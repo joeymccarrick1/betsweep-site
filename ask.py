@@ -89,6 +89,8 @@ CSS = """
 .methmrow{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin:12px 0 4px}
 .methmrow > span{font-family:var(--ctl,'Barlow Condensed',sans-serif);font-weight:700;font-size:13.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute,#6b655c)}
 .methm{display:flex;gap:6px;flex-wrap:wrap}
+.methmrow > label{font-family:var(--ctl,'Barlow Condensed',sans-serif);font-weight:700;font-size:13.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute,#6b655c)}
+.methmrow select.mefav{font:inherit;font-size:16px;min-height:40px;padding:0 12px;border:1.5px solid var(--line,#d3cbb8);border-radius:999px;background:var(--card,#f7f3e8);color:var(--ink,#141a24);max-width:100%}
 .methm button{font:inherit;font-family:var(--ctl,'Barlow Condensed',sans-serif);font-weight:700;font-size:14.5px;letter-spacing:.05em;text-transform:uppercase;min-height:40px;padding:0 18px;border:1.5px solid var(--line,#d3cbb8);border-radius:999px;background:transparent;color:var(--ink,#141a24);cursor:pointer}
 .methm button.on{background:var(--ink,#141a24);border-color:var(--ink,#141a24);color:var(--bg,#efe9da)}
 """

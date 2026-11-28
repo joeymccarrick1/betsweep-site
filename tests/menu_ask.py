@@ -187,9 +187,9 @@ with sync_playwright() as pw:
     if not older: print("note: SITE has no older pages (receipts, /season/, old short links); run against the scratch copy of the clone to check them")
     for p in older:
         path = "/" + p[:-len("index.html")]; pg, errs = page(path); pg.click("#sitenav .menu"); pg.wait_for_timeout(250)
-        groups = pg.evaluate("[].map.call(document.querySelectorAll('#sitenav .ddb'), function(b){ return b.textContent.replace(/[^A-Za-z]/g, ''); })")
+        groups = pg.evaluate("[].map.call(document.querySelectorAll('#sitenav .ddb'), function(b){ return (b.querySelector('.ddl b') || b).textContent.replace(/[^A-Za-z ]/g, '').trim(); })")
         txt = ask(pg, TEAM, 2000); st = pg.evaluate("({over: document.documentElement.scrollWidth - window.innerWidth, navh: document.querySelector('#sitenav .in').getBoundingClientRect().height, tabs: getComputedStyle(document.querySelector('.apptabs')).display})")
-        ok(groups == ["Games", "Betting", "Play", "Players", "Fantasy", "Results"] and " at " in txt and st["over"] <= 0 and st["navh"] <= 60 and st["tabs"] == "flex" and not errs, f"older page {path}: this build's menu, Ask answers, nothing broken", f"{groups} {st} {str(errs)[:120]}")
+        ok(groups == ["Games", "Picks", "Slip tools", "Players", "Fantasy", "Play", "Results"] and " at " in txt and st["over"] <= 0 and st["navh"] <= 60 and st["tabs"] == "flex" and not errs, f"older page {path}: this build's menu, Ask answers, nothing broken", f"{groups} {st} {str(errs)[:120]}")
         pg.context.close()
     b.close()
 print("menu ask:", "all checks passed" if not fails else f"{len(fails)} FAILED: {fails}")

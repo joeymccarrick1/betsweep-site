@@ -1162,6 +1162,12 @@ BUILDER_CSS = r"""
 .altpair{display:grid;grid-template-columns:1fr 1fr;gap:6px} .altcol.mid .glb{min-height:46px}
 @media (max-width:560px){ .altpanel{grid-template-columns:minmax(0,1fr) 82px minmax(0,1fr);gap:6px} .altcol{max-width:82px} .altpair{grid-template-columns:1fr;gap:5px} }
 .gsw{display:none}
+/* 11/28: the Trends and Preview links in that row. On a desktop the two openers stay away (the header and the open grid do their work)
+   and the links sit alone at the right; on a phone all four share the row. */
+.gsw a.glnk{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:34px;padding:0 12px;font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.06em;text-transform:uppercase;line-height:1.2;white-space:nowrap;color:var(--ink);text-decoration:none;background:transparent;border:1.5px solid var(--line);border-radius:8px}
+.gsw a.glnk::after{content:"\203A";font-size:1.3em;line-height:1;margin-top:-.14em;color:var(--red)}
+.gsw a.glnk:hover{border-color:var(--red)} .gsw a.glnk:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+@media (min-width:761px){ .gsw.haslnk{display:flex;justify-content:flex-end;gap:8px;padding:8px 14px;border-top:1px solid var(--line)} .gsw.haslnk > button.gswb{display:none} }
 @media (max-width:560px){ .glgrid{grid-template-columns:minmax(0,1fr) 82px minmax(0,1fr);gap:6px;padding:8px 10px} .glside{gap:5px;width:82px} .glb b{font-size:14px} .glb small{font-size:11px} .glb{min-height:46px;padding:4px 2px} }
 .gteamlist h3{margin:0;padding:8px 14px;font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);background:color-mix(in srgb,var(--chalk) 60%,transparent);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
 .gteamlist h3 .hint{margin-left:auto;display:inline-flex;align-items:center;gap:5px;font-family:var(--display);font-weight:700;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--red);border:1.5px solid var(--red);border-radius:99px;padding:3px 10px;white-space:nowrap} .gteamlist h3 .hint .car{font-style:normal} @media (max-width:560px){ .gteamlist h3 .hint span{display:none} .gteamlist h3 .hint{font-size:10.5px;padding:3px 8px} }
@@ -1195,8 +1201,15 @@ BUILDER_CSS = r"""
   .gsw .gswb{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 8px;font:inherit;font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);background:transparent;border:1.5px solid var(--line);border-radius:8px;cursor:pointer}
   .gsw .gswb.on{background:var(--ink);border-color:var(--ink);color:var(--bg)} .gsw .gswb .car{font-style:normal;font-size:11px}
   .gsw .gswb:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+  .gsw a.glnk{flex:1;min-height:44px;padding:0 8px}
+  /* three or four in the row: each as wide as its word needs, in a size that fits a 360px phone; under 420px the two openers drop their
+     carets (the filled button already says which is open), under 380px the links drop their chevrons, under 350px the row is two by two */
+  .gsw.g4{gap:6px;padding:8px 8px 10px} .gsw.g4 .gswb{flex:1 1 auto;padding:0 5px;gap:4px;font-size:12px;letter-spacing:.04em;white-space:nowrap}
   .gcard .ghd .gsum{justify-content:center;text-align:center} .gcard .ghd .gsum .opn{display:none}
 }
+@media (max-width:419px){ .gsw.g4 .gswb .car{display:none} }
+@media (max-width:379px){ .gsw.g4 a.glnk::after{display:none} }
+@media (max-width:349px){ .gsw.g4{flex-wrap:wrap} .gsw.g4 .gswb{flex:1 1 40%} }
 .lg{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto auto;gap:4px 10px;align-items:center;padding:8px 14px;border-bottom:1px solid var(--line);font-size:13px}
 .lg:nth-child(even){background:color-mix(in srgb,var(--chalk) 35%,transparent)}
 .lg > .pz{font-family:var(--display);font-weight:700;font-size:11px;letter-spacing:.08em;color:var(--red);width:22px}
@@ -1633,6 +1646,9 @@ BUILDER_JS = r"""
   function hrUrl(ls){ var ids = ls.map(function(l){ var x = bookPick(l, 'hr'); return x && x.s; }).filter(Boolean); if (!ids.length || ids.length !== ls.length) return null; return ids.length > 1 ? 'hardrock://betslip/' + ids.join(',') : 'https://share.hardrock.bet/Pt0T/bet?deep_link_value=hardrock://betslip/' + ids[0]; /* owner-tested 10/21: the share link only carries one selection into the app; the hardrock:// scheme carries the whole parlay (needs the app installed) */ }
   function bookParlay(ls, k){ var d = 1, n = 0; ls.forEach(function(l){ var x = k === 'fd' ? {o: l.o} : bookPick(l, k); if (x && x.o != null){ d *= dec(x.o); n++; } }); return n === ls.length ? d : null; }
   function bookSubbed(ls, k){ return ls.some(function(l){ var x = bookPick(l, k); return x && x.sub; }); }
+  /*SLIPMATH<*/   /* from here to the closing mark: the slip's price and chance, and nothing that touches the page. home.slipmath_js() lifts
+     this text as it stands for the home pages' betslip bar (11/28), so the bar and this slip can never disagree. Keep it free of $(),
+     of the page's own state, and of anything declared outside the marks other than D. */
   function dec(o){ return o > 0 ? 1 + o/100 : 1 + 100/(-o); }
   function toAm(p){ if(p <= 0 || p >= 1) return '—'; return p < 0.5 ? '+' + Math.round((1/p - 1) * 100) : '-' + Math.round(p/(1-p) * 100); }
   function decToAm(d){ return d >= 2 ? '+' + Math.round((d-1)*100) : '-' + Math.round(100/(d-1)); }
@@ -1701,6 +1717,7 @@ BUILDER_JS = r"""
       same = true; d *= Math.max(1.01, Math.exp(-c * Math.pow(v.length - 1, pw) - (dg ? D.sgp.dog * dg : 0)) / pb); });
     var est = same ? d : mult, q = same ? SGQ[key] : null, sd = Math.sqrt(lg), rng = same && sd > 0 ? [Math.max(1.01, est / Math.exp(sd)), est * Math.exp(sd)] : null;
     _spK = key; _spV = q ? {d: dec(q), mult: mult, same: true, quoted: q, est: est, rng: rng} : {d: est, mult: mult, same: same, rng: rng}; return _spV; }
+  /*>SLIPMATH*/
   function sgqSet(){ var inp = $('#sgq'), sg = $('#sgqSign'); if(!inp) return; var n = parseInt(String(inp.value).replace(/[^0-9]/g, ''), 10), neg = /^\s*[-\u2212]/.test(inp.value) || !!(sg && sg.getAttribute('data-s') === '-');
     if(!(n >= 100 && n <= 200000)){ inp.classList.add('bad'); inp.focus(); return; }
     var ls0 = slipLegs(), q0 = neg ? -n : n; delete SGQ[slipKey(ls0)]; _spK = null; var est0 = slipPrice(ls0).d;
@@ -1951,6 +1968,7 @@ BUILDER_JS = r"""
       '<div class="glmid">' + cell(ov, ov ? 'O ' + ov.ln : 'Over') + cell(un, un ? 'U ' + un.ln : 'Under') + '</div>' + side(g.b, 'r') +
       '<span class="glnote">' + (anyCons ? 'market-average prices (FanDuel\'s game lines are not posted yet) · ' : '') + 'bottom number = model edge vs the price (%)</span>' + altPanel() + '</div>';
   }
+  var GLK = window.__BSG || {};   /* {tr: {game: streak legs}, pv: {game: 1}} */
   function renderGames(){
     var wrap = $('#games'); if(!wrap) return;
     var posOrd = {QB:0, RB:1, WR:2, TE:3};
@@ -1999,7 +2017,13 @@ BUILDER_JS = r"""
       var grid = finished(gid) ? '' : glGrid(g, off), showL = !!openL[gid];
       var bL = grid ? '<button type="button" class="gswb' + (showL ? ' on' : '') + '" data-gl="' + gid + '" aria-expanded="' + showL + '">Game lines <i class="car">' + (showL ? '▴' : '▾') + '</i></button>' : '';
       var bP = (off || !gl.length) ? '' : '<button type="button" class="gswb' + (open ? ' on' : '') + '" data-gp="' + gid + '" aria-expanded="' + open + '">Player legs <i class="car">' + (open ? '▴' : '▾') + '</i></button>';
-      return '<section class="gcard' + (open ? ' open' : '') + (showL ? '' : ' glz') + (off ? ' off' : '') + (finished(gid) ? ' done' : '') + (lv && lv.st === 'in' ? ' live' : '') + '" id="g-' + gid + '">' + head + (bL || bP ? '<div class="gsw">' + bL + bP + '</div>' : '') +
+      // owner 11/28 9:13 AM ("on the boards and the builder we have a trends button that just takes it to that games trends") and 9:15 AM
+      // ("Also get to game previews on boards and builder quicker"): two links beside the two openers, for a game that can still be bet.
+      // Which games have streak legs, and which have a preview, is known only after this page is built: build_site fills window.__BSG.
+      var nT = off ? 0 : +((GLK.tr || {})[gid] || 0), bT = nT ? '<a class="gswb glnk" href="/trends/?g=' + gid + '" title="' + nT + (nT === 1 ? ' leg' : ' legs') + ' in this game on a 4-of-5 run">Trends</a>' : '';
+      var bV = (!off && (GLK.pv || {})[gid]) ? '<a class="gswb glnk" href="/dossier/' + gid + '/" title="The read before the bet">Preview</a>' : '';
+      var nB = [bL, bP, bT, bV].filter(Boolean).length;
+      return '<section class="gcard' + (open ? ' open' : '') + (showL ? '' : ' glz') + (off ? ' off' : '') + (finished(gid) ? ' done' : '') + (lv && lv.st === 'in' ? ' live' : '') + '" id="g-' + gid + '">' + head + (nB ? '<div class="gsw' + (bT || bV ? ' haslnk' : '') + (nB >= 3 ? ' g4' : '') + '">' + bL + bP + bT + bV + '</div>' : '') +
         '<div class="tick' + (lv && lv.st === 'post' ? ' final' : '') + '" id="tk-' + gid + '" aria-live="polite"' + (tk ? '' : ' hidden') + '>' + tk + '</div>' + grid + body + '</section>';
     }
     wrap.innerHTML = up.map(one).join('') + (dn.length ? '<details class="gdone"' + (doneOpen || !up.length ? ' open' : '') + '><summary><b>' + dn.length + ' game' + (dn.length === 1 ? '' : 's') + ' already played</b> <small>finals and what the model projected</small></summary>' + dn.map(one).join('') + '</details>' : '');
@@ -2808,6 +2832,7 @@ body = f'''<div class="bld">
 </div>
 {SOCIAL.POST_HTML}<style>{SOCIAL.POST_CSS}</style>
 <script>window.__BS = {json.dumps(DATA, separators=(",", ":"))};</script>
+<script>window.__BSG = /*bs:gmap*/null;</script>
 <script>{LIVE.LIVE_JS}</script>
 <script>{BOOKS.BOOKS_JS}</script>
 <script>{BUILDER_JS.replace('__HM_TEAMS__', ' '.join(__import__('helmets').TEAMS)).replace('__PLUS_TXT__', _PLUS_TXT).replace('__EVEN_TXT__', _TIER_TXT['even']).replace('__TD_TXT__', _TIER_TXT['td']).replace('__SAFE_TXT__', _TIER_TXT['safe']).replace('__FAV_TXT__', _FS['fav'])}</script>'''
@@ -2818,12 +2843,24 @@ page = (open(os.path.join(HERE, "template.html")).read()
         .replace("<h1>Week {{WEEK}} · <b>Matchup Boards</b></h1>", "<h1>Week {{WEEK}} · <b>Parlay Builder</b></h1>")
         .replace("</style>", BUILDER_CSS + LIVE.LIVE_CSS + BOOKS.BOOKS_CSS + "\n</style>", 1)
         .replace("{{DESC}}", f"Every FanDuel player prop on the Week {WEEK} slate, priced against the model. Filter to what you like, tap legs into a slip, and see the model's fair odds for the whole parlay next to FanDuel's. Built {stamp} CT.")
-        .replace("{{NAV}}", '<a href="https://claude.ai/artifact/RTTqiN3sdMHGgojimQ9hZv" class="tool">Matchup Boards →</a> ' + " ".join(f'<a href="#g-{g["gid"]}"{" class=\"played\"" if (g.get("ko") or 0) and g["ko"] < _NOW_MS else ""}>{g["a"]}·{g["b"]}</a>' for g in sorted(GAMES, key=lambda g: (1 if (g.get("ko") or 0) and g["ko"] < _NOW_MS else 0, g.get("ko") or 0)))).replace("{{CARDS}}", body)
+        .replace("{{NAV}}", '<a href="https://claude.ai/artifact/RTTqiN3sdMHGgojimQ9hZv" class="tool">Matchup Boards →</a> <!--bs:trl-->' + " ".join(f'<a href="#g-{g["gid"]}"{" class=\"played\"" if (g.get("ko") or 0) and g["ko"] < _NOW_MS else ""}>{g["a"]}·{g["b"]}</a>' for g in sorted(GAMES, key=lambda g: (1 if (g.get("ko") or 0) and g["ko"] < _NOW_MS else 0, g.get("ko") or 0)))).replace("{{CARDS}}", body)
         .replace("{{LOGO}}", LOGO).replace("{{BANNER}}", BANNER).replace("{{WEEK}}", str(WEEK)).replace("{{STAMP}}", stamp).replace("{{ARCHIVE}}", ""))
 page = re.sub(r'<div class="key">.*?</div>\n', '', page, count=1, flags=re.S)
 page = page.replace('<div class="grid">', '<div class="grid" style="display:block">', 1)
 page += SOCIAL.POST_JS + SHORTL.BTN_JS
 out = os.path.join(OUT, "builder.html"); open(out, "w").write(page)
 json.dump(DATA, open(os.path.join(OUT, "builder_data.json"), "w"), separators=(",", ":"))   # for build_live.py
+# 11/28 (owner: "Yes all of them" - the slip's chance on the home betslip bar): what the slip maths between the SLIPMATH marks needs to
+# price any slip, and nothing else - each leg under its slip key (the first leg with that key, as KEYIDX has it), the correlation tables,
+# the same-game fit and the kickoffs. build_site.py publishes it as /b/slip.json; the home pages fetch it once a slip has a leg.
+try:
+    _sk = {}
+    for _l in LEGS:
+        _k = f'{_l["pl"]}|{_l["m"]}|{int(_mth.floor(float(_l.get("ln") or 1) + 0.5))}'   # legKey(): Math.round(l.ln || 1)
+        if _k not in _sk: _sk[_k] = [_l["i"], _l["p"], _l["o"], _l.get("bk"), _l["g"], _l.get("c") or "", _l.get("tm") or "", 1 if _l.get("u") else 0, _l.get("ln"), _l.get("gl") or 0]
+    json.dump({"week": DATA["week"], "corr": DATA.get("corr") or {}, "glcorr": DATA.get("glcorr") or {}, "sgp": DATA.get("sgp"), "ko": {g["gid"]: g.get("ko") for g in DATA["games"]}, "gs": {g["gid"]: g.get("sort") or "" for g in DATA["games"]}, "legs": _sk},
+              open(os.path.join(OUT, "slip_legs.json"), "w"), separators=(",", ":"))
+    print(f"wrote out/slip_legs.json: {len(_sk)} slip keys for the home pages' betslip bar")
+except Exception as _e: print("warn: slip_legs.json skipped:", _e)
 print(f"game lines: {NGL} legs ({NGL_FD} FanDuel-priced, {NGL - NGL_FD} consensus, {NALT} alternate spreads/totals)")
 print(f"wrote {out}: {len(LEGS)} legs, {len(GAMES)} games, week {WEEK}, {NLINK} with FanDuel links, {NFTD} first-TD legs")

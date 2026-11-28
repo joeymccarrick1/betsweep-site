@@ -1,18 +1,18 @@
-"""Site-wide style blocks reach every page: helmets.css(), why.css() and wxfx.css() are added to the one stylesheet all pages load.
+"""Site-wide style blocks reach every page: helmets.css(), why.css(), wxfx.css() and psheet.SHEET_CSS are added to the one stylesheet all pages load.
 A rule there that STARTS with a class name another generator already uses restyles that generator's element as well.
 
 11/28, found by the owner on his phone: the leg cards' reasons list was `.why`; the Parlay Builder's "Flags on this leg" block (and
 the boards' slip, and two captions on Today) were also `.why`. The new rules made every flag a two-column grid with a 16px column for
 its label. The list is `.legwhy` now.
 
-This test reads the three blocks and fails when a rule starts with a class name that also appears in another generator's markup or
+This test reads the blocks and fails when a rule starts with a class name that also appears in another generator's markup or
 styles, unless the name is on the short list below of names that are meant to be shared (the rule is there to style that very
 element: a logo inside a board's team block, the weather layer inside a game header). Adding a rule that starts with an existing
 name therefore takes a decision, written down here. No browser.
   python3 tests/css_clash.py"""
 import glob, os, re, sys
 HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."); sys.path.insert(0, HERE)
-import helmets, why, wxfx
+import helmets, why, wxfx, psheet
 ok = [0, 0]
 def check(c, what): ok[0 if c else 1] += 1; print(("PASS " if c else "FAIL ") + what)
 
@@ -25,8 +25,9 @@ SHARED = {
     "why": set(),   # the reasons list is this module's alone
     "wxfx": {"wxfx", "wxhost",                                # the layer and its host, emitted by the boards, Live and Today through wxfx.py
              "card", "done", "ghd", "ghd2", "hd", "wash"},      # the game headers the layer sits in; a finished card switches it off
+    "psheet": set(),   # 11/28: the player sheet opens from the search on every page; every rule of it starts with a psh... name of its own
 }
-BLOCKS = {"helmets": helmets.css(), "why": why.css(), "wxfx": wxfx.css()}
+BLOCKS = {"helmets": helmets.css(), "why": why.css(), "wxfx": wxfx.css(), "psheet": psheet.SHEET_CSS}
 SRC = {os.path.basename(f): open(f, encoding="utf-8", errors="ignore").read() for f in glob.glob(os.path.join(HERE, "*.py")) + [os.path.join(HERE, "template.html")]}
 
 def roots(css):

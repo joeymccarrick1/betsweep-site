@@ -190,6 +190,7 @@ CSS = r"""
 .lg2 .ghd2{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-areas:"a m b" "p p p" "s s s";align-items:center;gap:6px 10px;padding:12px 14px;background:var(--chalk);border:0;border-bottom:1px solid var(--line);width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
 .lg2 .ghd2 > .t:first-child{grid-area:a} .lg2 .ghd2 > .mid{grid-area:m} .lg2 .ghd2 > .t.r{grid-area:b}
 .lg2 .ghd2 .tog{grid-area:s;display:flex;align-items:center;justify-content:space-between;margin-top:4px;padding-top:6px;border-top:1px dashed var(--line);font-size:12px;color:var(--mute)}
+.lg2 .ghd2 .tog .bsfavt{font-family:var(--display);font-weight:800;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--red);border:1.5px solid var(--red);border-radius:99px;padding:1px 8px;margin-right:8px;white-space:nowrap}
 .lg2 .ghd2 .tog .car{font-style:normal;font-family:var(--display);font-weight:800;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--red);border:1.5px solid var(--red);border-radius:99px;padding:3px 10px}
 .lg2 .ghd2 .tog .car::before{content:"Show "} .lg2.open > .ghd2 .tog .car::before{content:"Hide "}
 .logcard .ghd2 .t{color:var(--red)} .logbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 14px;border-bottom:1px solid var(--line);font-size:12px;color:var(--mute)} .logcard td.st{font-size:14px;font-weight:700} .logcard tr.hit td.st{color:var(--good)} .logcard tr.dead td.st{color:var(--bad)}
@@ -935,6 +936,12 @@ JS = r"""
     var liveG = order.filter(function(gid){ var s = STATE[gid]; return s && s.st === 'in'; });
     var preG = order.filter(function(gid){ var s = STATE[gid]; return !s || s.st === 'pre'; });
     var doneG = order.filter(function(gid){ var s = STATE[gid]; return s && s.st === 'post'; });
+    /* 11/28 (owner: "Yes all of them" - your team on Boards, Live and News): the reader's team (bs_fav, chosen on Today or My BetSweep,
+       kept on this device) has its game first among the live ones, the ones to come and the finals; while another game is live its
+       game is not folded into "Later this week"; its header says "Your team" and its chip comes first. No game this week: no change. */
+    var favT = ''; try { favT = localStorage.getItem('bs_fav') || ''; } catch(e){}
+    var favG = function(gid){ var g = games[gid]; return !!favT && !!g && (g.a === favT || g.b === favT); }, favFirst = function(a){ return a.filter(favG).concat(a.filter(function(x){ return !favG(x); })); };
+    liveG = favFirst(liveG); preG = favFirst(preG); doneG = favFirst(doneG);
     var seq = liveG.concat(preG).concat(doneG);
     if(!liveG.length){
       if(preG.length){ var nxt = games[preG.slice().sort(function(x, y){ return (games[x].ko || 0) - (games[y].ko || 0); })[0]];
@@ -963,7 +970,7 @@ JS = r"""
       if(isOpen && s.st === 'post' && open.length) NEEDSUM[gid] = 1;   // an open card of a final with legs it cannot grade: ask ESPN for that one box score
       var hx = sides(g, s);
       var head = '<button type="button" class="ghd2 wash" style="--wa:' + hx.l.c[0] + ';--wb:' + hx.r.c[0] + '" data-g="' + gid + '" aria-expanded="' + isOpen + '">' + (g.info && g.info.wxk && s.st !== 'post' ? '<i class="wxfx ' + g.info.wxk + '" aria-hidden="true"></i>' : '') + '<span class="t">' + badge(hx.l.t, hx.l.c) + hx.l.t + '<small>' + esc(hx.l.n) + '</small></span><span class="mid"><b' + (s.st === 'pre' ? ' class="vs"' : '') + '>' + (s.st === 'pre' ? '<i>' + (hx.sw || hx.ah ? '@' : 'vs') + '</i>' : (hx.l.s != null ? hx.l.s : '–') + '<i>–</i>' + (hx.r.s != null ? hx.r.s : '–')) + '</b><small>' + (s.st === 'in' ? '<span class="lvtag">Live</span> · ' + esc(s.det || '') : s.st === 'post' ? 'Final' : esc(g.kick)) + '</small></span><span class="t r"><small>' + esc(hx.r.n) + '</small>' + hx.r.t + badge(hx.r.t, hx.r.c) + '</span><span class="mdl">' + modelLine(g, s.st) + '</span>' +
-        '<span class="tog">' + (s.st === 'in' ? open.length + ' open · ' + hit.length + ' hit' : s.st === 'pre' ? open.length + ' on the watch list' : hit.length + ' hit · ' + dead.length + ' gone' + (open.length ? ' · ' + open.length + ' not graded yet' : '')) + '<i class="car">' + (isOpen ? '▴' : '▾') + '</i></span></button>';
+        '<span class="tog">' + (favG(gid) ? '<span class="togt"><b class="bsfavt">Your team</b>' : '') + (s.st === 'in' ? open.length + ' open · ' + hit.length + ' hit' : s.st === 'pre' ? open.length + ' on the watch list' : hit.length + ' hit · ' + dead.length + ' gone' + (open.length ? ' · ' + open.length + ' not graded yet' : '')) + (favG(gid) ? '</span>' : '') + '<i class="car">' + (isOpen ? '▴' : '▾') + '</i></span></button>';
       var sit = s.st === 'in' ? '<div class="sit">' + (s.poss ? '<b>' + esc(s.poss) + ' ball</b>' + (s.dd ? ', ' + esc(s.dd) : '') + ' · ' : '') + Math.round(f*100) + '% of regulation left' + (s.last ? ' · last: ' + esc(s.last) : '') + (BOX && Object.keys(BOX).length ? '' : ' · box score loading…') + '</div>' : '';
       var tr = function(x){ var l = x.l, r = x.r; var d = r.p - l.p; var k = legKey(l), sk = starKey(l), ins = legSlips(l); var cls = (r.status === 'hit' ? 'hit' : r.status === 'dead' ? 'dead' : '') + (FLASH[k] ? ' flash' : '') + (STARS[sk] ? ' starred' : '');
         var chips = verdictChip(l, r) + (r.status === 'hit' ? '<span class="chip hit">Hit</span>' : r.status === 'void' ? '<span class="chip">Void</span>' : '') + (ins ? '<span class="chip slip">' + (ins.length > 1 ? ins.length + ' slips' : esc((slipById(ins[0]) || {name: 'slip'}).name)) + '</span>' : '') + (l.bp ? '<span class="chip bp">Best parlay</span>' : '') + (r.rz ? '<span class="chip rz">Red zone</span>' : '') + (l.w ? '<span class="chip warn" title="' + esc(l.w) + '">⚠</span>' : '') + pace(l, r, s) + (l.gl ? '' : swChip(k));
@@ -997,7 +1004,7 @@ JS = r"""
       var notes = '';
       if(isOpen && s.st !== 'pre'){ var nov = (gid + '|notes') in OPEN ? OPEN[gid + '|notes'] : false; notes = '<h4 class="subtog" data-g="' + gid + '|notes" aria-expanded="' + nov + '">Pregame notes<i>' + (nov ? '▴' : '▾') + '</i></h4>' + (nov ? details(g, s) : ''); }
       var sec = '<section class="lg2 ' + (s.st === 'in' ? 'live' : s.st) + (isOpen ? ' open' : '') + '" id="lv-' + gid + '">' + head + (isOpen ? (s.st === 'pre' ? details(g, s) : '') + sit + drill + teamBar + body + notes : '') + '</section>';
-      if(s.st === 'post') FIN.push([gid, sec, hit.length, dead.length, open.length]); else if(s.st === 'pre' && liveG.length) UP.push([gid, sec, g]); else parts.push([gid, sec]);
+      if(s.st === 'post') FIN.push([gid, sec, hit.length, dead.length, open.length]); else if(s.st === 'pre' && liveG.length && !favG(gid)) UP.push([gid, sec, g]); else parts.push([gid, sec]);
     });
     if(UP.length){   // owner 11/5: "more collapsible" - while a game is live, the rest of the week folds into one group
       var uo = OPEN.__up === true;
@@ -1009,7 +1016,10 @@ JS = r"""
     FLASH = {}; legs.forEach(function(l){ var s = STATE[l.g]; if(!s || s.st !== 'in') return; var r = live(l, games[l.g], s); var k = legKey(l); if(PREV[k] && PREV[k] !== r.status) FLASH[k] = true; PREV[k] = r.status; });
     if(Object.keys(FLASH).length){ parts = parts.map(function(p){ return [p[0], p[1].replace(/<tr class="([^"]*)" data-k="([^"]*)"/g, function(m0, c, k){ return FLASH[k.replace(/&amp;/g,'&').replace(/&#39;/g, "'").replace(/&quot;/g,'"')] ? '<tr class="' + c + ' flash" data-k="' + k + '"' : m0; })]; }); }
     applyParts(wrap, parts);
-    try { [].forEach.call(document.querySelectorAll('nav.nav a[href^="#lv-"]'), function(a){ var st = (STATE[a.getAttribute('href').slice(4)] || {}).st; a.classList.toggle('played', st === 'post'); a.classList.toggle('livenow', st === 'in'); });
+    try { var chips = [].slice.call(document.querySelectorAll('nav.nav a[href^="#lv-"]'));
+      chips.forEach(function(a, i){ var gid0 = a.getAttribute('href').slice(4), st = (STATE[gid0] || {}).st; if(a.dataset.ord == null) a.dataset.ord = i; a.classList.toggle('played', st === 'post'); a.classList.toggle('livenow', st === 'in'); a.classList.toggle('bsfav', favG(gid0)); });
+      var cwant = chips.slice().sort(function(x, y){ return (x.classList.contains('bsfav') ? -500 : 0) + (+x.dataset.ord) - ((y.classList.contains('bsfav') ? -500 : 0) + (+y.dataset.ord)); });
+      if(cwant.some(function(a, i){ return a !== chips[i]; })) cwant.forEach(function(a){ a.parentNode.appendChild(a); });   /* the reader's team's chip first, the rest as built */
       var lc = document.querySelector('nav.nav a.livenow'); if(lc && !CHIPSEEN){ CHIPSEEN = true; var nv = lc.parentNode; if(nv.scrollWidth > nv.clientWidth) nv.scrollLeft = Math.max(0, lc.offsetLeft - nv.offsetLeft - 130); } } catch(e){}   // bring the game that is on into view in the chip row, once
     var nLiveOpen = 0; order.forEach(function(gid){ var s = STATE[gid]; if(s && s.st === 'in') nLiveOpen++; }); document.title = (nLiveOpen ? '● ' : '') + 'BetSweep Live';
     var fs = (window.BSLive.status && window.BSLive.status()) || {}; var ft = fs.at ? new Date(fs.at).toLocaleTimeString([], {hour: 'numeric', minute: '2-digit', second: '2-digit'}) : '';
@@ -1440,7 +1450,7 @@ JS = r"""
   window.addEventListener('pageshow', function(e){ if(e.persisted){ loadSlips(); render(); } });   // owner 10/28: same slip on every page
   document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'visible'){ loadSlips(); render(); } });
   document.addEventListener('bs-account', function(e){ if(e.detail && e.detail.changed){ loadSlips(); render(); } });
-  window.addEventListener('storage', function(e){ if(e.key === 'bs_slipk_w' + D.week || e.key === 'bs_slipg_w' + D.week || e.key === SLKEY || e.key === SKEY){ if(e.key === SKEY){ STARS = {}; try { (JSON.parse(e.newValue || '[]')).forEach(function(k){ STARS[k] = true; }); } catch(x){} } render(); } });
+  window.addEventListener('storage', function(e){ if(e.key === 'bs_slipk_w' + D.week || e.key === 'bs_slipg_w' + D.week || e.key === SLKEY || e.key === SKEY || e.key === 'bs_fav'){ if(e.key === SKEY){ STARS = {}; try { (JSON.parse(e.newValue || '[]')).forEach(function(k){ STARS[k] = true; }); } catch(x){} } render(); } });
   [].forEach.call(document.querySelectorAll('#lvmode button'), function(){}); document.querySelectorAll('#lvmode button').forEach(function(b){ b.addEventListener('click', function(){ document.querySelectorAll('#lvmode button').forEach(function(x){ x.classList.remove('on'); }); b.classList.add('on'); mode = b.dataset.v; render(); }); });
   render();
 })();

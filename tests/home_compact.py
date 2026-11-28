@@ -88,9 +88,9 @@ with sync_playwright() as pw:
     # ---- menu and strips, read from the built files ----
     idx = open(os.path.join(SITE, "boards", "index.html"), encoding="utf-8").read()
     nav = re.search(r'<nav class="sitenav".*?</nav>', idx, re.S).group(0); links = re.findall(r'<a href="([^"]+)"', nav)
-    groups = re.findall(r'class="ddb"[^>]*>([^<]+?) <i', nav); sizes = [len(re.findall(r"<a ", m)) for m in re.findall(r'<div class="ddm">(.*?)</div>', nav, re.S)]
+    groups = re.findall(r'class="ddb"[^>]*><span class="ddl"><b>([^<]+)</b>', nav);   # 11/28: the name sits beside the folder's summary line sizes = [len(re.findall(r"<a ", m)) for m in re.findall(r'<div class="ddm">(.*?)</div>', nav, re.S)]
     ok(all(has_file(h) for h in links), "menu: every link is a page", str([h for h in links if not has_file(h)]))
-    ok(max(sizes) <= 8 and len(groups) == len(sizes), "menu: no group longer than eight", str(dict(zip(groups, sizes))))
+    ok(max(sizes) <= 6 and len(groups) == len(sizes), "menu: no group longer than six", str(dict(zip(groups, sizes))))
     miss, bad, n = [], [], 0
     for d, _, fs in os.walk(SITE):
         if "index.html" not in fs: continue

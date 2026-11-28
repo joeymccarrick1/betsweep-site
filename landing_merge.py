@@ -39,9 +39,12 @@ def merge(today, parts):
     anchor = re.search(r'<section class="sec" id="tdyou"', today)
     if not anchor: raise ValueError("Today page has no #tdyou section")
     body = today[:anchor.start()] + week + "\n" + today[anchor.start():]
-    # 2. the doors, the posts and the footer after the track record, before the first script that follows it
+    # 2. the doors, the posts and the footer after the track record, before the first script that follows it.
+    #    11/28 (owner: "Lines to check and under of the day can be a lot lower on the today page"): those two cards now sit under the
+    #    track record, and each brings its own script - so the place is the betslip bar that closes the page's content, when there is one.
     rec = body.find('id="record"')
-    sc = body.find("<script>", rec if rec > 0 else 0)
+    sc = body.find('<div class="hsbar"', rec if rec > 0 else 0)
+    if sc < 0: sc = body.find("<script>", rec if rec > 0 else 0)
     if sc < 0: sc = len(body)
     extra = ((parts.get("doors") or "")
              + (('<section class="sec" id="posts"><h2 class="t">Latest from @bet_sweep</h2><div class="feed"><div class="wrap">' + parts["gal"] + '</div></div></section>\n') if parts.get("gal") else "")

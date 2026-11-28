@@ -49,7 +49,11 @@ body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:14p
 .nav{display:flex;flex-wrap:wrap;gap:6px;max-width:1360px;margin:0 auto;padding-block:0 12px}
 .nav a{display:inline-flex;align-items:center;min-height:36px;font-family:var(--display);font-weight:700;font-size:14px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink);text-decoration:none;background:var(--chalk);padding:0 12px;border-radius:8px;border:1.5px solid transparent}
 .nav a.tool{background:var(--red);color:#fff;border-color:var(--red)}
+.nav a.trl{background:var(--ink);color:var(--bg);border-color:var(--ink)}   /* 11/28: Trend check, one tap from the boards and the builder */
 .nav a.played{color:var(--mute);background:transparent;border-color:var(--line)}
+/* 11/28: the reader's team (bs_fav, this device only): a star on its chip, a tag on its board's kickoff line */
+nav.nav a.bsfav::before{content:"\2605";margin-right:5px;font-size:.82em;color:var(--red)}
+.card > .ginfo .bsfavt{margin-left:auto;font-family:var(--display);font-weight:800;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--red);border:1.5px solid var(--red);border-radius:99px;padding:1px 8px;white-space:nowrap}
 .nav a:hover,.nav a:focus-visible{border-color:var(--red);outline:none}
 
 .archive{display:flex;flex-wrap:wrap;gap:6px;align-items:center;max-width:1360px;margin:0 auto;padding:0 0 10px;font-size:12px;color:var(--mute)}
@@ -278,6 +282,21 @@ body.compact .card:not(.expanded) > .conf .cl{display:none}
 .vbtns{display:flex;gap:8px;padding:10px 14px;background:color-mix(in srgb,var(--ink) 7%,var(--card));border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .vbtn{flex:1;min-height:38px;font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.06em;text-transform:uppercase;padding:8px 12px;border-radius:8px;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
 .vbtn:hover{border-color:var(--red)} .card[data-view="script"] .vbtn[data-view="script"],.card[data-view="proj"] .vbtn[data-view="proj"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+/* owner 11/28 9:13 AM ("on the boards and the builder we have a trends button that just takes it to that games trends") and 9:15 AM
+   ("Also get to game previews on boards and builder quicker"): two links beside the two view buttons (build_site.game_links() writes
+   them at the board's mark). A link carries a chevron, a button that opens the board in place does not. Trends leaves at kickoff, when
+   the game's streak legs leave the Trend check page. With three or four in the row on a phone each is as wide as its word needs, in a
+   size that fits 360px; under 380px the chevrons go, under 350px the row is two by two. */
+.vbtns a.vbtn{display:inline-flex;align-items:center;justify-content:center;gap:4px;box-sizing:border-box;line-height:1.2;text-decoration:none;white-space:nowrap}
+.vbtns a.vbtn::after{content:"\203A";font-size:1.3em;line-height:1;margin-top:-.14em;color:var(--red)}
+.vbtns a.vbtn:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.card.started .vbtns a.vtr{display:none}
+@media (max-width:760px){
+  .vbtns .vbtn:first-child:nth-last-child(n+3),.vbtns .vbtn:first-child:nth-last-child(n+3) ~ .vbtn{flex:1 1 auto;padding:8px 5px;font-size:12px;letter-spacing:.04em;white-space:nowrap}
+  .card > .vbtns:has(a.vbtn){gap:6px}
+}
+@media (max-width:379px){ .vbtns a.vbtn::after{display:none} }
+@media (max-width:349px){ .vbtns:has(a.vbtn){flex-wrap:wrap} .vbtns .vbtn:first-child:nth-last-child(n+3),.vbtns .vbtn:first-child:nth-last-child(n+3) ~ .vbtn{flex:1 1 40%} }
 .card.expanded[data-view="script"] .cols,.card.expanded[data-view="script"] .ft{display:none}
 .card.expanded[data-view="proj"] .scripts,.card.expanded[data-view="proj"] .schint,.card.expanded[data-view="proj"] .legend,.card.expanded[data-view="proj"] .splays,.card.expanded[data-view="proj"] .slip,.card.expanded[data-view="proj"] .bestslip{display:none}
 body.compact .card:not(.expanded) > .ginfo{display:flex;padding:7px 12px;border-top:0}
@@ -857,7 +876,15 @@ body.compact details.bdone>.bdgrid{grid-template-columns:repeat(auto-fill,minmax
     var cards = [].slice.call(grid.querySelectorAll('.card[data-ko]'));   // in the grid or in its fold
     cards.forEach(function(c, i){ if(c.dataset.ord == null) c.dataset.ord = i; });
     cards.sort(function(x, y){ return (+x.dataset.ord) - (+y.dataset.ord); });
-    var up = cards.filter(function(c){ return !c.classList.contains('done'); }), dn = cards.filter(function(c){ return c.classList.contains('done'); });
+    // 11/28 (owner: "Yes all of them" - your team on Boards, Live and News): the reader's team, chosen on Today or My BetSweep and kept on
+    // this device (bs_fav), has its board first among the games still to come (and first among the finals), a "Your team" tag on its
+    // kickoff line, and its chip first in the row. A team with no game this week changes nothing.
+    var fav = ''; try { fav = localStorage.getItem('bs_fav') || ''; } catch(e){}
+    var mine = function(id){ return !!fav && String(id || '').split('-').indexOf(fav) >= 0; }, favFirst = function(a){ return a.filter(function(c){ return mine(c.id); }).concat(a.filter(function(c){ return !mine(c.id); })); };
+    cards.forEach(function(c){ var m = mine(c.id), gi = c.querySelector(':scope > .ginfo'), t = gi && gi.querySelector('.bsfavt'); c.classList.toggle('myteam', m);
+      if(m && gi && !t){ t = document.createElement('span'); t.className = 'bsfavt'; t.textContent = 'Your team'; gi.appendChild(t); } else if(!m && t) t.remove(); });
+    var up = favFirst(cards.filter(function(c){ return !c.classList.contains('done'); })), dn = favFirst(cards.filter(function(c){ return c.classList.contains('done'); }));
+    var before0 = sinkPlayed.ran ? null : [].slice.call(grid.querySelectorAll('.card[data-ko]'))[0];
     var fold = grid.querySelector(':scope > details.bdone'), same = function(x, y){ return x.length === y.length && !x.some(function(c, i){ return c !== y[i]; }); };
     if(up.length && dn.length && !document.body.classList.contains('render')){
       var made = !fold;
@@ -880,9 +907,14 @@ body.compact details.bdone>.bdgrid{grid-template-columns:repeat(auto-fill,minmax
     var nav = document.querySelector('nav.nav'); if(!nav) return;
     var links = [].slice.call(nav.querySelectorAll('a[href^="#"]')).filter(function(a){ return a.getAttribute('href') !== '#summary'; });
     var played = {}; cards.forEach(function(c){ if(c.classList.contains('done')) played[c.id] = 1; });
-    links.forEach(function(a, i){ if(a.dataset.ord == null) a.dataset.ord = i; a.classList.toggle('played', !!played[a.getAttribute('href').slice(1)]); });
-    links.sort(function(x, y){ return (x.classList.contains('played') ? 1000 : 0) + (+x.dataset.ord) - ((y.classList.contains('played') ? 1000 : 0) + (+y.dataset.ord)); }).forEach(function(a){ nav.appendChild(a); });
+    links.forEach(function(a, i){ if(a.dataset.ord == null) a.dataset.ord = i; a.classList.toggle('played', !!played[a.getAttribute('href').slice(1)]); a.classList.toggle('bsfav', mine(a.getAttribute('href').slice(1))); });
+    var rank = function(a){ return (a.classList.contains('played') ? 1000 : 0) + (a.classList.contains('bsfav') ? -500 : 0) + (+a.dataset.ord); };
+    links.sort(function(x, y){ return rank(x) - rank(y); }).forEach(function(a){ nav.appendChild(a); });
+    // the page arrived on a link to a game and the reader's own board has just moved above it: keep the game that was asked for in place
+    if(!sinkPlayed.ran){ sinkPlayed.ran = true; var h0 = location.hash && document.getElementById(location.hash.slice(1));
+      if(h0 && before0 && [].slice.call(grid.querySelectorAll('.card[data-ko]'))[0] !== before0 && h0.classList.contains('card')) h0.scrollIntoView({block: 'start'}); }
   }
+  window.addEventListener('storage', function(e){ if(e.key === 'bs_fav') sinkPlayed(); });
   function lockGames(){
     var now = Date.now();
     document.querySelectorAll('.card[data-ko]').forEach(function(card){
@@ -1097,6 +1129,7 @@ body.compact details.bdone>.bdgrid{grid-template-columns:repeat(auto-fill,minmax
   document.addEventListener('bs-account', function(e){ if(e.detail && e.detail.changed) resync(); });
   load(); render(); lockGames(); setInterval(function(){ lockGames(); render(); }, 60000);
   if(window.BSLive){ var LG = [].slice.call(document.querySelectorAll('.card[data-ko]')).map(function(c){ var p = c.id.split('-'); return {gid: c.id, a: p[0], b: p[1], ko: +c.dataset.ko, fin: c.dataset.final || ''}; });
+    sinkPlayed();   /* the reader's team comes first from the start, before the first score check answers */
     window.BSLive.start(LG, applyLive); }
 })();
 

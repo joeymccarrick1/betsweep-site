@@ -147,20 +147,31 @@ NAV_ITEMS = [("/", "Home"), ("/boards/", "Matchup Boards"), ("/build/", "Parlay 
 # rather than the menu. Put short view access just on the home page not in the menu." So the menu is Ask BetSweep (a box, ask.py), Today
 # and the six groups. The Theme switch is a card on /me/ (account.me_page). The Short view is reached from the home page's own button
 # (build_today.py #tdsimple) and from nowhere else: no line here, no door in NEXT, no entry on /all/.
+# owner 11/28 9:25 AM: "Can we make the menu organization a little better. Add folders if you have to just make everything optimized a
+# bit better". What was wrong: Betting was one folder of ten pages - the picks the model makes and the tools for a slip of your own in
+# one list - and First TD sat with the games while Either-or TDs sat with the bets. Now seven folders, none longer than six, each
+# named for what the visitor is doing and led by its most-used page:
+#   Games (read the week) / Picks (what the model likes) / Slip tools (build and check your own) / Players / Fantasy / Play / Results
+# NAV_SUM is the line a phone shows under a shut folder's name, so nobody has to open four folders to find a page; it sits beside the
+# list it describes and a folder without one fails the build. My BetSweep is the second line of a phone's menu (it was the last).
 NAV_GROUPS = [("/", "Today", None),
-              (None, "Games", [("/boards/", "Matchup Boards", "One board per game"), ("/dossier/", "Game previews", "The read before the bet"), ("/news/", "News desk", "Who is out, limited or back"), ("/firsttd/", "First TD", "Who scores first"), ("/live/", "Live", "Your legs vs the box score")]),
-              (None, "Betting", [("/best/", "Model's Best", "The week's edges in one list"), ("/trends/", "Trend check", "Hot streaks against the price"), ("/hunches/", "Hunches", "Matchups, streaks, weather"), ("/build/", "Parlay Builder", "Every prop, priced"), ("/sweep/", "Sweep my slip", "A verdict from a screenshot"), ("/me/#import", "Import FanDuel slips", "From screenshots, 12 at a time"), ("/pairs/", "Either-or TDs", "Two names, one leg"), ("/shop/", "Line shop", "Same leg, better price"), ("/boost/", "Boost finder", "The best slip for a boost"), ("/teasers/", "Teaser finder", "6, 6.5 and 7 points, priced")]),
-              (None, "Play", [("/beat/", "Beat the model", "Your five vs its five"), ("/survivor/", "Survivor planner", "Your pick, and who to save"), ("/social/", "Social", "Slips people posted this week")]),
-              (None, "Players", [("/player/", "All players", "Lines, hit rates, game logs"), ("/stocks/", "Stock Market", "Who is rising, in graphs"), ("/teams/", "Teams", "Stats, results, box scores"), ("/usage/", "Usage trends", "Rising and falling roles"), ("/benefits/", "Who benefits", "When a starter is out")]),
+              (None, "Games", [("/boards/", "Matchup Boards", "One board per game"), ("/dossier/", "Game previews", "The read before the bet"), ("/news/", "News desk", "Who is out, limited or back"), ("/live/", "Live", "Your legs vs the box score")]),
+              (None, "Picks", [("/best/", "Model's Best", "The week's edges in one list"), ("/trends/", "Trend check", "Hot streaks against the price"), ("/firsttd/", "First TD", "Who scores first"), ("/pairs/", "Either-or TDs", "Two names, one leg"), ("/hunches/", "Hunches", "Matchups, streaks, weather")]),
+              (None, "Slip tools", [("/build/", "Parlay Builder", "Every prop, priced"), ("/sweep/", "Sweep my slip", "A verdict from a screenshot"), ("/shop/", "Line shop", "Same leg, better price"), ("/boost/", "Boost finder", "The best slip for a boost"), ("/teasers/", "Teaser finder", "6, 6.5 and 7 points, priced"), ("/me/#import", "Import FanDuel slips", "From screenshots, 12 at a time")]),
+              (None, "Players", [("/player/", "All players", "Lines, hit rates, game logs"), ("/teams/", "Teams", "Stats, results, box scores"), ("/stocks/", "Stock Market", "Who is rising, in graphs"), ("/usage/", "Usage trends", "Rising and falling roles"), ("/benefits/", "Who benefits", "When a starter is out")]),
               (None, "Fantasy", [("/team/", "My team", "Start / sit, Sleeper import"), ("/team/compare/", "Who should I start?", "Compare players for your flex"), ("/trade/", "Trade calculator", "Rest-of-season values"), ("/targets/", "Trade desk", "Buy low, sell high"), ("/dfs/", "DFS", "Lineup builder")]),
+              (None, "Play", [("/social/", "Social", "Slips people posted this week"), ("/beat/", "Beat the model", "Your five vs its five"), ("/survivor/", "Survivor planner", "Your pick, and who to save")]),
               (None, "Results", [("/receipts/", "Receipts", "Every week, graded"), ("/season/", "Season", "The running record"), ("/badbeats/", "Missed by one", "The week's bad beats"), ("/how/", "How BetSweep picks", "The method and the record"), ("/guide/", "How to read BetSweep", "Colors, ranks, edge"), ("/all/", "Every page", "The whole site on one screen")])]
+NAV_SUM = {"Games": "Boards, previews, news, live", "Picks": "Model's Best, trends, TD scorers, hunches", "Slip tools": "Builder, Sweep my slip, line shop, boosts", "Players": "Every player and team, stocks, usage",
+           "Fantasy": "My team, start or sit, trades, DFS", "Play": "Social, Beat the model, Survivor", "Results": "Receipts, the season, how it works"}
+assert all(t in NAV_SUM for _p, t, k in NAV_GROUPS if k) and all(len(k) <= 6 for _p, t, k in NAV_GROUPS if k), "a menu folder has no summary line, or runs past six pages"
 
 # ---- where to next (owner 11/10 9:33 PM: "make sure all of the pages are more fluid and make more sense moving from one to the next").
 # Every page ended at the disclaimer; the only way on was the menu. Each page now closes with up to three doors to the pages a visitor
 # on THIS page most plausibly wants next (research -> build -> check -> track -> results). Longest matching prefix wins; a page with
 # no entry (the home page, the legal pages, /all/) gets no strip.
 NEXT = {
- "/boards/": [("/build/", "Parlay Builder", "Turn these boards into a slip"), ("/dossier/", "Game previews", "The read before the bet"), ("/best/", "Model's Best", "The week's edges in one list")],
+ "/boards/": [("/build/", "Parlay Builder", "Turn these boards into a slip"), ("/trends/", "Trend check", "Who is on a run, against the price"), ("/best/", "Model's Best", "The week's edges in one list")],   # 11/28: each board has its own Preview button now; the door goes to Trend check
  "/dossier/": [("/boards/", "Matchup Boards", "Every player's lines for the game"), ("/build/", "Parlay Builder", "Build the slip"), ("/news/", "News desk", "What moved the numbers")],
  "/news/": [("/benefits/", "Who benefits", "Where the work goes when a starter sits"), ("/usage/", "Usage trends", "Rising and falling roles"), ("/boards/", "Matchup Boards", "See it in the lines")],
  "/best/": [("/build/?best=1", "Open them in the builder", "Every Model's Best leg, ready to add"), ("/boards/", "Matchup Boards", "The full read on each game"), ("/season/", "How it has graded", "Every week, in public")],
@@ -254,7 +265,15 @@ NAV_CSS = """<style>""" + ACCT.ACCOUNT_CSS + BIGGER_CSS + """
 .sitenav .ddm a small{display:block;font-family:'IBM Plex Sans',system-ui,sans-serif;font-weight:500;font-size:12px;color:#5d6676;letter-spacing:0;margin-top:1px}
 .sitenav .ddm a:hover,.sitenav .ddm a.on{background:#e4ddcb} .sitenav .ddm a.on{box-shadow:inset 3px 0 0 #d7332a}
 .sitenav .ddh{display:none}
+/* 11/28: a folder's name and, on a phone, one line of what is inside it (shown while the folder is shut) */
+.sitenav .ddb .ddl b{font-weight:inherit} .sitenav .ddb .dds{display:none}
+.sitenav .tabs .mme{order:8}
 @media (max-width:1240px){
+  .sitenav .tabs .mme{order:0}
+  .sitenav .ddb .ddl{display:flex;flex-direction:column;gap:1px;min-width:0}
+  .sitenav .ddb .dds{display:block;font-family:'IBM Plex Sans',system-ui,sans-serif;font-weight:500;font-size:12.5px;letter-spacing:0;text-transform:none;color:#5d6676;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sitenav .dd.open .ddb .dds{display:none}
+  .sitenav .dd:not(.open) .ddb{padding-top:10px;padding-bottom:10px}   /* two lines in the room one and a half took */
   .sitenav .dd{display:block;border-bottom:1px solid #d9d1bf}
   .sitenav .ddb{display:flex;width:100%;justify-content:space-between;align-items:center;text-align:left;padding:13px 18px;font-size:17px;border:0;margin:0;color:#4a5260}
   .sitenav .dd.on .ddb{color:#141a24;box-shadow:inset 4px 0 0 #d7332a} .sitenav .ddb i{font-size:12px}
@@ -457,9 +476,11 @@ def _write_shared():
         if os.path.isdir(os.path.join(_ASSETS, "wm")): shutil.copytree(os.path.join(_ASSETS, "wm"), os.path.join(SITE, "s", "wm"), dirs_exist_ok=True)
     import why as _WHY; site_css += _WHY.css()   # 11/27 late: a leg's reasons, a line each (leg cards on Today and Model's Best, the Trend check page)
     import wxfx as _WXFX; site_css += _WXFX.css()   # 11/28: rain, snow or wind across a game header when the kickoff forecast plainly says so
+    import psheet as _PSH; site_css += _PSH.SHEET_CSS   # 11/28: the player sheet opens from the search on every page, so its styles and script are site-wide
     # the section tabs ride in the shared script too (11/17): the pages a reprice keeps as they are - the weekly receipts - get
     # their tabs from foldScore() below and have no inline copy. A page that carries its own copy has already defined it.
     app_js = "if(!window.bsTabs){" + _FN.TABS_JS + "}\n" + _inner(APP_JS, "script")
+    app_js += "\n" + _PSH.SHEET_JS
     try:   # owner 11/10: anonymous page counts ride in the shared script, only when account.PAGE_COUNTS is on (see account.py)
         import account as _ACCT_HIT; app_js += _ACCT_HIT.hit_js()
     except Exception: pass
@@ -592,7 +613,8 @@ APP_JS = r"""<script>
     if(cards.length < 4) return;
     cards.forEach(function(c){ c.dataset.fold = '1'; c.classList.add('bstidy');
       var gi = c.querySelector(':scope > .ginfo');
-      if(gi){ var kids = [].slice.call(gi.children), shown = function(el){ return el.tagName === 'SPAN' && !el.classList.contains('bsx'); };
+      if(gi){ var kids = [].slice.call(gi.children).filter(function(el){ return !el.classList.contains('bsfavt'); }),   /* the "Your team" tag (template.html) is not one of the line's pieces: it is never folded and takes no dot */
+            shown = function(el){ return el.tagName === 'SPAN' && !el.classList.contains('bsx'); };
         kids.forEach(function(el){ if(el.tagName === 'SPAN' && ((!el.classList.contains('gk') && !el.classList.contains('wx') && !el.classList.contains('mkt')) || (el.classList.contains('mkt') && el.classList.contains('agree')))) el.classList.add('bsx'); });
         // a dot stays only between two pieces that are still showing
         kids.forEach(function(el, i){ if(el.tagName !== 'I') return; var before = false, after = false, k;
@@ -634,15 +656,20 @@ APP_JS = r"""<script>
   // 3. player search from any page: /b/players.json (name, slug, team, pos, opp, has props) -> player page, builder, boards
   var sb = document.getElementById('bssrchbtn');
   if(sb){ var IDX = null, box = null, list = null, inp = null, sel = 0;
-    function build(){ box = document.createElement('div'); box.className = 'bssrch'; box.innerHTML = '<div class="box"><div class="row"><input type="search" placeholder="Player, team or position" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Find a player"><button type="button" class="x" aria-label="Close">×</button></div><ul></ul><div class="hint">Tap a name for his page. Builder opens his legs in the Parlay Builder; Board opens his game. Type a team code (BUF) or a position (TE).</div></div>'; document.body.appendChild(box); inp = box.querySelector('input'); list = box.querySelector('ul');
-      box.addEventListener('click', function(e){ if(e.target === box || e.target.classList.contains('x')) close(); }); inp.addEventListener('input', function(){ sel = 0; render(); });
-      inp.addEventListener('keydown', function(e){ var items = list.querySelectorAll('li'); if(e.key === 'ArrowDown'){ sel = Math.min(sel + 1, items.length - 1); paint(); e.preventDefault(); } else if(e.key === 'ArrowUp'){ sel = Math.max(sel - 1, 0); paint(); e.preventDefault(); } else if(e.key === 'Enter'){ var a = items[sel] && items[sel].querySelector('a.pl'); if(a) location.href = a.getAttribute('href'); } else if(e.key === 'Escape') close(); }); }
+    function build(){ box = document.createElement('div'); box.className = 'bssrch'; box.innerHTML = '<div class="box"><div class="row"><input type="search" placeholder="Player, team or position" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Find a player"><button type="button" class="x" aria-label="Close">×</button></div><ul></ul><div class="hint">Tap a name for his lines and prices this week (his page when he has none). Builder opens his legs in the Parlay Builder; Board opens his game. Type a team code (BUF) or a position (TE).</div></div>'; document.body.appendChild(box); inp = box.querySelector('input'); list = box.querySelector('ul');
+      box.addEventListener('click', function(e){ if(e.target === box || e.target.classList.contains('x')){ close(); return; }
+        /* 11/28 (owner: "Yes all of them" - the player sheet from search): a player with lines this week opens his sheet over the page
+           the reader is on (psheet.SHEET_JS); a modified click, or a player with no lines, goes to his page as before */
+        var a = e.target.closest && e.target.closest('a.pl[data-psh]'); if(a && sheet(a) && !(e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)) e.preventDefault(); });
+      inp.addEventListener('input', function(){ sel = 0; render(); });
+      inp.addEventListener('keydown', function(e){ var items = list.querySelectorAll('li'); if(e.key === 'ArrowDown'){ sel = Math.min(sel + 1, items.length - 1); paint(); e.preventDefault(); } else if(e.key === 'ArrowUp'){ sel = Math.max(sel - 1, 0); paint(); e.preventDefault(); } else if(e.key === 'Enter'){ var a = items[sel] && items[sel].querySelector('a.pl'); if(a && a.getAttribute('href') && !sheet(a)) location.href = a.getAttribute('href'); } else if(e.key === 'Escape') close(); }); }
+    function sheet(a){ if(!a.hasAttribute('data-psh') || !window.bsPsheet) return false; close(); window.bsPsheet.open(a, a.getAttribute('data-psh'), null, sb); return true; }
     function paint(){ list.querySelectorAll('li').forEach(function(li, i){ li.classList.toggle('on', i === sel); }); }
     function norm(s){ return String(s || '').toLowerCase().replace(/[.'\u2019]/g, ''); }
     function render(){ var q = norm(inp.value).trim(); if(!IDX){ list.innerHTML = '<li><a class="pl">Loading players…</a></li>'; return; }
       var terms = q.split(/\s+/).filter(Boolean); var hits = !terms.length ? [] : IDX.filter(function(p){ var hay = norm(p.n) + ' ' + norm(p.t) + ' ' + norm(p.p) + ' ' + norm(p.o); return terms.every(function(t){ return hay.indexOf(t) >= 0; }); });
       hits.sort(function(a, b){ var an = norm(a.n).indexOf(terms[0]) === 0 ? 0 : 1, bn = norm(b.n).indexOf(terms[0]) === 0 ? 0 : 1; return an - bn || (b.l - a.l) || a.n.localeCompare(b.n); });
-      list.innerHTML = hits.slice(0, 12).map(function(p){ var gid = p.t && p.o ? [p.t, p.o].sort().join('-') : ''; return '<li><a class="pl" href="/player/' + p.s + '/">' + esc(p.n) + '<small>' + esc(p.p) + ' · ' + esc(p.t) + (p.o ? ' ' + (p.o === 'BYE' ? '· bye' : 'vs ' + esc(p.o)) : '') + (p.l ? ' · props this week' : '') + '</small></a><span class="go">' + (p.l ? '<a href="/build/?p=' + encodeURIComponent(p.n) + '">Builder</a>' : '') + (gid && p.o !== 'BYE' ? '<a href="/boards/#' + gid + '">Board</a>' : '') + '</span></li>'; }).join('') || (terms.length ? '<li><a class="pl">No player, team or position matches "' + esc(inp.value) + '"</a></li>' : ''); paint(); }
+      list.innerHTML = hits.slice(0, 12).map(function(p){ var gid = p.t && p.o ? [p.t, p.o].sort().join('-') : ''; return '<li><a class="pl" href="/player/' + p.s + '/"' + (p.l ? ' data-psh="' + esc(p.s) + '" data-n="' + esc(p.n) + '"' : '') + '>' + esc(p.n) + '<small>' + esc(p.p) + ' · ' + esc(p.t) + (p.o ? ' ' + (p.o === 'BYE' ? '· bye' : 'vs ' + esc(p.o)) : '') + (p.l ? ' · props this week' : '') + '</small></a><span class="go">' + (p.l ? '<a href="/build/?p=' + encodeURIComponent(p.n) + '">Builder</a>' : '') + (gid && p.o !== 'BYE' ? '<a href="/boards/#' + gid + '">Board</a>' : '') + '</span></li>'; }).join('') || (terms.length ? '<li><a class="pl">No player, team or position matches "' + esc(inp.value) + '"</a></li>' : ''); paint(); }
     function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
     function open(){ if(!box) build(); box.classList.add('open'); inp.value = ''; list.innerHTML = ''; setTimeout(function(){ inp.focus(); }, 30);
       if(!IDX){ fetch('/b/players.json', {cache: 'force-cache'}).then(function(r){ return r.ok ? r.json() : []; }).then(function(j){ IDX = Array.isArray(j) ? j : []; render(); }).catch(function(){ IDX = []; render(); }); } }
@@ -704,9 +731,14 @@ def sitenav(path):
     def on(p): return path == p or (p != "/" and path.startswith(p))
     tabs = ""
     for p, t, kids in NAV_GROUPS:
-        if not kids: tabs += f'<a href="{p}" class="{"on" if on(p) else ""}">{t}</a>'; continue
+        if not kids:
+            tabs += f'<a href="{p}" class="{"on" if on(p) else ""}">{t}</a>'
+            # 11/28: My BetSweep, second line of a phone's menu. account.py takes the line away for a signed-in visitor (the header pill is
+            # his way in) and on a desktop it keeps its old place at the end of the row (CSS order).
+            if p == "/": tabs += f'<a href="/me/" class="mme{" on" if path.startswith("/me/") else ""}">My BetSweep</a>'
+            continue
         con = any(on(k[0]) for k in kids)
-        tabs += (f'<div class="dd{" on" if con else ""}"><button type="button" class="ddb" aria-expanded="false" aria-haspopup="true">{t} <i aria-hidden="true">▾</i></button>'
+        tabs += (f'<div class="dd{" on" if con else ""}"><button type="button" class="ddb" aria-expanded="false" aria-haspopup="true"><span class="ddl"><b>{t}</b><small class="dds">{html.escape(NAV_SUM[t])}</small></span> <i aria-hidden="true">▾</i></button>'
                  f'<span class="ddh">{t}</span><div class="ddm">' + "".join(f'<a href="{kp}" class="{"on" if on(kp) else ""}">{kt}<small>{kd}</small></a>' for kp, kt, kd in kids) + '</div></div>')
     return (f'<nav class="sitenav" id="sitenav"><div class="in"><a class="brand" href="/" aria-label="BetSweep home"><img class="cream" src="/wordmark.png" alt="BetSweep"><img class="ink" src="/wordmark-ink.png" alt="BetSweep"></a>'
             f'<button class="srch" type="button" id="bssrchbtn" aria-label="Find a player" title="Find a player"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>'
@@ -715,8 +747,40 @@ def sitenav(path):
             '<script>(function(){var n=document.getElementById("sitenav");if(window.matchMedia("(max-width:1240px)").matches){var c=n.querySelector(".dd.on");if(c)c.classList.add("open");}n.querySelectorAll(".ddb").forEach(function(b){b.addEventListener("click",function(e){e.stopPropagation();var dd=b.parentNode,o=!dd.classList.contains("open");n.querySelectorAll(".dd.open").forEach(function(x){x.classList.remove("open");x.querySelector(".ddb").setAttribute("aria-expanded","false");});if(o){dd.classList.add("open");b.setAttribute("aria-expanded","true");}});});document.addEventListener("click",function(e){if(e.target.closest&&(e.target.closest("#sitenav .tabs")||e.target.closest("#sitenav .menu")))return;n.querySelectorAll(".dd.open").forEach(function(x){x.classList.remove("open");});});document.addEventListener("keydown",function(e){if(e.key==="Escape")n.querySelectorAll(".dd.open").forEach(function(x){x.classList.remove("open");});});})();</script>\n'
             '<script>(function(){var n=document.getElementById("sitenav"),d=document.documentElement.style;d.setProperty("--bs-inset","0px");d.setProperty("--bs-top","0px");var r=n.getBoundingClientRect(),l=Math.round(r.left),t=Math.round(r.top+(window.scrollY||0));if(l>0)d.setProperty("--bs-inset",l+"px");if(t>0&&t<40)d.setProperty("--bs-top",t+"px");var a=n.querySelector(".tabs a.on"),tb=n.querySelector(".tabs");if(a&&tb&&tb.scrollWidth>tb.clientWidth)tb.scrollLeft=a.offsetLeft-tb.offsetLeft-40;})();</script>\n')
 
+# owner 11/28 9:13 AM: "Trend check is awesome. We need to make it more plain and obvious to get to like how Fanduel does it. Maybe on the
+# boards and the builder we have a trends button that just takes it to that games trends." 9:15 AM: "Also get to game previews on
+# boards and builder quicker". The boards and the builder are built before the Trend check page and the previews, so they cannot know
+# which games have streak legs or a preview. They leave marks; this step runs last and fills them:
+#   <!--bs:gl:GID-->   in a board's button row     -> that game's Trends link (when it has streak legs) and Preview link (when it has a page)
+#   <!--bs:trl-->      in the chip row of both     -> a Trends chip (when the week has any streak legs)
+#   /*bs:gmap*/null    in the builder's script     -> {"tr": {game: streak legs}, "pv": {game: 1}} for the cards it draws itself
+# A mark nobody fills is a comment (or null): the page works without the links.
+_GLK = None
+def _glk():
+    global _GLK
+    if _GLK is None:
+        tr = {}
+        try:
+            for l in (json.load(open(os.path.join(OUT, "trends.json"))).get("legs") or []):
+                if l.get("g"): tr[l["g"]] = tr.get(l["g"], 0) + 1
+        except Exception as e: print("note: no Trend check counts for the boards and the builder:", e)
+        pv = {f[:-5]: 1 for f in (os.listdir(os.path.join(OUT, "dossier")) if os.path.isdir(os.path.join(OUT, "dossier")) else []) if f.endswith(".html") and f != "index.html"}
+        _GLK = {"tr": tr, "pv": pv}
+    return _GLK
+def game_links(body):
+    if "bs:gl:" not in body and "bs:trl" not in body and "bs:gmap" not in body: return body
+    G = _glk()
+    def one(m):
+        gid = m.group(1); n = G["tr"].get(gid, 0)
+        return ((f'<a class="vbtn vtr" href="/trends/?g={gid}" title="{n} leg{"" if n == 1 else "s"} in this game on a 4-of-5 run">Trends</a>' if n else "")
+                + (f'<a class="vbtn vpv" href="/dossier/{gid}/" title="The read before the bet">Preview</a>' if G["pv"].get(gid) else ""))
+    body = re.sub(r"<!--bs:gl:([A-Z]{2,3}-[A-Z]{2,3})-->", one, body)
+    body = body.replace("<!--bs:trl-->", '<a href="/trends/" class="trl">Trends</a> ' if G["tr"] else "")
+    return body.replace("/*bs:gmap*/null", json.dumps(G, separators=(",", ":")), 1)
+
 def wrap(body, title, desc, path, og_img):
     body = re.sub(r"https://claude\.ai/artifact/([A-Za-z0-9]+)", lambda m: ART.get(m.group(1), m.group(0)), body)
+    body = game_links(body)
     # owner 10/30: the page slip (template.html) has the Parlay Builder's Post to BetSweep Social + Short link buttons; their dialog and
     # scripts come from social.py / shortlinks.py (one copy of the code). The builder already carries its own (id="sdlg") - never twice.
     if 'id="postsl"' in body and 'id="sdlg"' not in body:
@@ -926,6 +990,12 @@ if os.path.isdir(_PD) and os.path.exists(os.path.join(_PD, "index.html")):
     if os.path.exists(os.path.join(_PD, "index.json")):
         os.makedirs(os.path.join(SITE, "b"), exist_ok=True); shutil.copy(os.path.join(_PD, "index.json"), os.path.join(SITE, "b", "players.json"))
     print(f"player pages: {_np}")
+# 11/28: /b/slip.json - the legs, tables and kickoffs the home pages' betslip bar prices a slip from (build_builder.py's out/slip_legs.json,
+# read with the builder's own slip maths: home.slipmath_js)
+try:
+    if os.path.exists(os.path.join(OUT, "slip_legs.json")):
+        os.makedirs(os.path.join(SITE, "b"), exist_ok=True); shutil.copy(os.path.join(OUT, "slip_legs.json"), os.path.join(SITE, "b", "slip.json")); print("wrote /b/slip.json (the betslip bar's legs)")
+except Exception as _e: print("slip.json skipped:", _e)
 # owner 11/5: /dossier/ + /dossier/<gid>/ (build_dossier.py) - the Game Dossier: similar-defense splits, leaks by role, script, weather, injuries, news, tested spots
 _DD = os.path.join(OUT, "dossier")
 if os.path.isdir(_DD) and os.path.exists(os.path.join(_DD, "index.html")):
@@ -1180,6 +1250,7 @@ article.play.bcapx{display:none} .tdnewsmore.bmore{margin:12px 0 4px} .tdnewsmor
 .wkh{max-width:1360px;margin:0 auto;padding:0 16px} .wkh h1{margin:0 0 6px;font-family:var(--brand);font-style:italic;font-weight:800;font-size:40px;letter-spacing:-.02em;line-height:1} .wkh .lead{margin:0;color:var(--mute);font-size:15px;line-height:1.5;max-width:70ch}
 .wk .sec:first-of-type{margin-top:18px}
 .nwf{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch} .nwf::-webkit-scrollbar{display:none}
+.nwf button.bsfav::before{content:"\\2605";margin-right:5px;font-size:.82em;color:var(--red)} .nwf button.bsfav.on::before{color:inherit}
 .nwf button{flex:none;font:inherit;font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.05em;text-transform:uppercase;min-height:36px;padding:0 12px;border-radius:8px;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer} .nwf button.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .nwh:first-of-type{margin-top:6px}
 @media (max-width:560px){ .wkh h1{font-size:34px} }
@@ -1251,6 +1322,13 @@ NEWS_JS = r"""(function(){
   [].forEach.call(sec.querySelectorAll('.nwgrp .tdnewsl li'), function(li){ li.setAttribute('tabindex', '0'); li.setAttribute('role', 'button'); li.setAttribute('aria-expanded', 'false'); });
   sec.addEventListener('click', function(e){ var li = e.target.closest('.nwgrp .tdnewsl li'); if(li && !e.target.closest('a')) tog(li); });
   sec.addEventListener('keydown', function(e){ if(e.key !== 'Enter' && e.key !== ' ') return; var li = e.target.closest('.nwgrp .tdnewsl li'); if(li && e.target === li){ e.preventDefault(); tog(li); } });
+  /* 11/28 (owner: "Yes all of them" - your team on Boards, Live and News): the reader's team (bs_fav, chosen on Today or My BetSweep, kept
+     on this device) has its chip first after All teams, with a star. A tap filters as before; a team with no note has no chip. */
+  function favChip(){ var t = ''; try { t = localStorage.getItem('bs_fav') || ''; } catch(e){}
+    var bs = [].slice.call(f.querySelectorAll('button[data-t]')); bs.forEach(function(b, i){ if(b.dataset.ord == null) b.dataset.ord = i; b.classList.toggle('bsfav', !!t && b.getAttribute('data-t') === t); });
+    var rank = function(b){ return (b.classList.contains('bsfav') ? -500 : 0) + (+b.dataset.ord); }, want = bs.slice().sort(function(x, y){ return (x.getAttribute('data-t') ? rank(x) : -1e6) - (y.getAttribute('data-t') ? rank(y) : -1e6); });
+    if(want.some(function(b, i){ return b !== bs[i]; })) want.forEach(function(b){ f.appendChild(b); }); }
+  favChip(); window.addEventListener('storage', function(e){ if(e.key === 'bs_fav') favChip(); });
   apply();
 })();"""
 HOME_COMPACT_CSS = """

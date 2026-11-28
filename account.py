@@ -741,6 +741,15 @@ MEP_JS = r"""
   var n = 0; (function wait(){ var A = acc(); if(A && A.user) return load(); if(++n < 40) setTimeout(wait, 150); })();
 })();
 """
+# 11/28 (owner: "Yes all of them" - your team on Boards, Live and News): the one place on every device to choose the team those pages put
+# first. It writes localStorage.bs_fav and nothing else - no account field, no request (the alerts card's own team list, for team news
+# alerts, is a separate, saved choice; picking one there also sets this when none is set).
+MEFAV_JS = r"""(function(){ var s = document.getElementById('mefav'); if(!s) return;
+  function get(){ try { return localStorage.getItem('bs_fav') || ''; } catch(e){ return ''; } }
+  function show(){ var v = get(); s.value = v; if(s.value !== v) s.value = ''; }
+  s.addEventListener('change', function(){ try { if(s.value) localStorage.setItem('bs_fav', s.value); else localStorage.removeItem('bs_fav'); } catch(e){} });
+  window.addEventListener('storage', function(e){ if(e.key === 'bs_fav') show(); }); document.addEventListener('bs-fav', show); show(); })();"""
+
 def _mep_js():
     """The avatar lists come from social.py's own picker, so the two editors can never offer different sets."""
     import re, os
@@ -771,10 +780,12 @@ def me_page():
  <div class="card" id="ctrd" data-def="shut"><h2>Trade calculator <a href="/trade/">Open →</a></h2><ul id="trades"></ul></div>
  <div class="card" id="cfan" data-def="shut"><h2>Fantasy teams &amp; DFS lineups <a href="/team/">Fantasy →</a></h2><ul id="fantasy"></ul></div>
  <div class="methmrow" id="cthm" title="How BetSweep looks on this device. Auto follows your phone or computer's light or dark setting."><span id="thmlab">Theme</span><div class="thm methm" role="group" aria-labelledby="thmlab"><button type="button" data-thm="auto">Auto</button><button type="button" data-thm="dark">Dark</button><button type="button" data-thm="light">Light</button></div></div>
+ <div class="methmrow" id="cfav" title="Your team's game comes first on Today, the Matchup Boards and Live, and its chip first on the News desk. The choice is kept on this device only."><label for="mefav">Your team</label><select id="mefav" class="mefav"><option value="">No team</option>{"".join(f'<option value="{c}">{n}</option>' for c, n in TEAMS32)}</select></div>
  <p class="m">Accounts are optional and free. Sign out from the header at any time; to delete your account and everything saved with it, email support@betsweep.co from the signed-in address.</p>
 </div>
 <script>{ME_JS}</script>
 <script>{_mep_js()}</script>
+<script>{MEFAV_JS}</script>
 <script defer src="/import.js"></script>
 {__import__("social").POST_HTML}
 {__import__("social").POST_JS}
@@ -795,7 +806,7 @@ PUSH_JS = r"""
   var pn = document.getElementById('ppnews'), pnl = document.getElementById('ppnewslab');
   if(pn) pn.addEventListener('change', function(){ if(!curEp) return; K.save(curEp, {news: pn.checked}).then(function(r){ if(r && r.error){ pn.checked = !pn.checked; say('Could not save that: ' + r.error.message, 'err'); } else say(pn.checked ? 'On - you will hear when a big name is out, released or traded.' : 'Saved.', 'ok'); }); });
   var pt = document.getElementById('ppteam'), ptl = document.getElementById('ppteamlab'), ptWas = '';
-  if(pt) pt.addEventListener('change', function(){ if(!curEp) return; var v = pt.value || null; K.save(curEp, {team: v}).then(function(r){ if(r && r.error){ pt.value = ptWas; say('Could not save that: ' + r.error.message, 'err'); } else { ptWas = pt.value; try { if(v) localStorage.setItem('bs_fav', v); else localStorage.removeItem('bs_fav'); } catch(e){}   /* 11/28: the same choice Today reads - its game first, its card marked */
+  if(pt) pt.addEventListener('change', function(){ if(!curEp) return; var v = pt.value || null; K.save(curEp, {team: v}).then(function(r){ if(r && r.error){ pt.value = ptWas; say('Could not save that: ' + r.error.message, 'err'); } else { ptWas = pt.value; try { if(v) localStorage.setItem('bs_fav', v); else localStorage.removeItem('bs_fav'); document.dispatchEvent(new CustomEvent('bs-fav')); } catch(e){}   /* 11/28: the same choice Today reads - its game first, its card marked */
       say(v ? 'On - you will get ' + pt.options[pt.selectedIndex].text + ' news.' : 'Saved.', 'ok'); } }); });
   function savePref(){ if(!curEp) return; K.save(curEp, {live: pl.checked, weekly: pw.checked}).then(function(r){ if(r && r.error) say(/column/i.test(r.error.message) ? 'Saved alerts work; these two settings switch on after the next server update.' : r.error.message, 'err'); else say('Saved.', 'ok'); }); }
   if(pl) pl.addEventListener('change', savePref); if(pw) pw.addEventListener('change', savePref);
@@ -803,7 +814,7 @@ PUSH_JS = r"""
   function fill(row){
     if(pp){ if(row && 'promo' in row){ ppl.hidden = false; pp.checked = !!row.promo; } else ppl.hidden = true; }
     if(pn){ if(row && 'news' in row){ pnl.hidden = false; pn.checked = !!row.news; } else pnl.hidden = true; }
-    if(pt){ if(row && 'team' in row){ ptl.hidden = false; pt.value = row.team || ''; ptWas = pt.value; try { if(row.team && !localStorage.getItem('bs_fav')) localStorage.setItem('bs_fav', row.team); } catch(e){} } else ptl.hidden = true; }
+    if(pt){ if(row && 'team' in row){ ptl.hidden = false; pt.value = row.team || ''; ptWas = pt.value; try { if(row.team && !localStorage.getItem('bs_fav')){ localStorage.setItem('bs_fav', row.team); document.dispatchEvent(new CustomEvent('bs-fav')); } } catch(e){} } else ptl.hidden = true; }
     if(row){ pl.checked = row.live !== false; pw.checked = row.weekly !== false; }
   }
   /* says so when the device had lost its sign-up and it was put back: the reader should know it happened, and it is the only count of how often it does */

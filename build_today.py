@@ -344,7 +344,10 @@ def sections(IN_, OUT_, clone=None):
         # below today's game, never above it (owner's 11/11 rule for this page: the head, then the game; only the day's own callouts between)
         import social as _SOC; social_strip = _SOC.strip_html(W)
     except Exception as _e: print("note: Social strip skipped:", _e); social_strip = ""
-    # owner 11/27 10:34 PM: one line to the Trend check page (build_trends.py -> out/trends.json), under today's games
+    # owner 11/27 10:34 PM: one line to the Trend check page (build_trends.py -> out/trends.json), under today's games.
+    # owner 11/28 9:13 AM: "Lines to check and under of the day can be a lot lower on the today page. Trend check is awesome. We need to
+    # make it more plain and obvious to get to". The door takes the place those two had, under the promos and above the day's games;
+    # Lines to check and the Under of the day close the page, under the track record.
     trend_door = ("<style>" + _TRD.get("door_css", "") + "</style>" + _TRD["door"]) if _TRD.get("door") else ""
     # ---- page ------------------------------------------------------------------------------------------------------------------------
     stamp = built.strftime("%a %-m/%-d %-I:%M %p")
@@ -361,16 +364,16 @@ try{{ var bsv = localStorage.getItem('bs_view'); if((bsv === 'short' || bsv === 
 {sweep_html}
 {winners_html}
 <!--bs:promos-->
-{under_html}
-{stale_html}
+{trend_door}
 <section class="sec" id="tdlooks" hidden><h2 class="t">Today's looks <small class="tsub">plus-money edges</small></h2><div class="plays" id="tdlooksgrid"></div><p class="none" style="margin-top:8px;font-size:12.5px">The model's chance vs what FanDuel's price needs, +150 or longer, 5+ points of edge. {_PLUS_TXT}. Tap + Slip to collect them, then open the betslip.</p></section>
 <section class="sec tdday" id="tdday"><div class="tdgames" id="tdgames">{"".join(cards)}</div><p class="none" id="tdnone" hidden></p>
  <p class="tdall"><a href="/boards/">All {len(games)} games this week</a></p></section>
-{trend_door}
 {social_strip}
 <section class="sec" id="tdyou" hidden><h2 class="t">You today</h2><div class="tdyou" id="tdyoubox"></div></section>
 <section class="sec" id="tdnewsS"><div class="sech"><h2 class="t">News desk</h2><a class="seeall" href="/news/">All {len(news)} notes</a></div>{("<ul class='tdnewsl' id='tdnewsl' data-cap='3'>" + news_items + "</ul>") if news_items else "<p class='none'>Quiet so far. The news desk refreshes with every rebuild.</p>"}</section>
 <section class="sec" id="record"><div class="sech"><h2 class="t">Track record</h2><a class="seeall" href="/receipts/">Every week</a></div>{rec_html}<p class="none" style="margin-top:8px;font-size:12.5px"><a href="/how/" style="color:var(--ink)">How BetSweep picks</a></p></section>
+{stale_html}
+{under_html}
 <div class="hsbar" id="hsbar" data-week="{E(str(W))}"><b></b><a href="/build/">Open betslip</a></div>
 <script>window.__TD = {json.dumps({"week": W, "built": built.isoformat(), "games": [{"gid": g["gid"], "a": g["a"], "b": g["b"], "ko": g.get("ko"), "kick": g.get("kick", ""), "fin": g.get("fin", ""), "home": (GL.get(g["gid"]) or {}).get("home", g["b"]), "away": (GL.get(g["gid"]) or {}).get("away", g["a"]),
                                                                                          "pa": round(float(g["pa"]), 1), "pb": round(float(g["pb"]), 1), "sp": (GL.get(g["gid"]) or {}).get("spread"), "tot": (GL.get(g["gid"]) or {}).get("total"),

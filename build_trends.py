@@ -191,6 +191,10 @@ TRENDS_JS = r"""(function(){
   var grps = [].slice.call(sec.querySelectorAll('.trgrp')), fs = document.getElementById('trs'), fg = document.getElementById('trg'), none = document.getElementById('trnone');
   var stat = '', game = '', PAGE = 12, open = {};
   try { var q = new URLSearchParams(location.search); if(q.get('g')) game = q.get('g'); if(q.get('s')) stat = q.get('s'); } catch(e){}
+  /* a link names a game or a stat (the Trends button on a board, in the builder, on Today): one this page has no chip for is not a filter */
+  function has(row, attr, val){ return [].some.call(row.children, function(x){ return (x.getAttribute(attr) || '') === val; }); }
+  if(game && !has(fg, 'data-g', game)) game = ''; if(stat && !has(fs, 'data-s', stat)) stat = '';
+  var came = game;
   var T = null; T = bsTabs.mount(host, grps.map(function(g){ return { id: g.getAttribute('data-tab'), label: g.getAttribute('data-label') }; }), { root: sec, key: 'bs_tab_trends', onShow: function(){ apply(true); } });
   function live(c){ return !c.classList.contains('started'); }
   function apply(keep){ if(!T) return; var total = 0, first = null, cur = T.cur(), curN = 0;
@@ -202,16 +206,42 @@ TRENDS_JS = r"""(function(){
       g.querySelector('.tre').hidden = n > 0; T.count(id, n); var b = host.querySelector('[data-t="' + id + '"]'); if(b) b.classList.toggle('zero', !n);
       total += n; if(n && !first) first = id; if(id === cur) curN = n; });
     none.hidden = total > 0;
-    if(!keep && !curN && first) T.show(first, true); }
+    if(!keep && !curN && first) T.show(first, true);
+    return total; }
   function pickBtn(row, attr, val){ [].forEach.call(row.children, function(x){ x.classList.toggle('on', (x.getAttribute(attr) || '') === val); }); }
   fs.addEventListener('click', function(e){ var b = e.target.closest('button'); if(!b) return; stat = b.getAttribute('data-s') || ''; pickBtn(fs, 'data-s', stat); open = {}; apply(); });
-  fg.addEventListener('click', function(e){ var b = e.target.closest('button'); if(!b) return; game = b.getAttribute('data-g') || ''; pickBtn(fg, 'data-g', game); open = {}; apply(); });
+  fg.addEventListener('click', function(e){ var b = e.target.closest('button'); if(!b) return; game = b.getAttribute('data-g') || ''; came = ''; var gn = document.getElementById('trgone'); if(gn) gn.remove(); pickBtn(fg, 'data-g', game); open = {}; apply(); });
   sec.addEventListener('click', function(e){ var b = e.target.closest('.trmore'); if(!b) return; open[b.parentNode.getAttribute('data-tab')] = 1; apply(true); });
   pickBtn(fs, 'data-s', stat); pickBtn(fg, 'data-g', game);
   // the first group with anything in it opens first, unless the reader chose a tab earlier in this visit
   var had = null; try { had = sessionStorage.getItem('bs_tab_trends'); } catch(e){}
-  apply(!!had); setTimeout(function(){ apply(true); }, 1500); setInterval(function(){ apply(true); }, 60000);
-  document.addEventListener('bs-live', function(){ apply(true); });   // a game kicked off: its cards have just left
+  /* arriving for one game: the first group that has one of its legs opens, whatever tab was open earlier in the visit, and its chip is
+     brought into its row's view. A game with nothing left (it has kicked off - now, or while the page is open) gives way to every game,
+     with a line that says so; once the reader picks a chip himself the page stops deciding for him. */
+  function gone(){ var b = fg.querySelector('button.on span'), gn = b ? b.textContent : came; game = ''; came = ''; pickBtn(fg, 'data-g', ''); apply(false);
+    if(!document.getElementById('trgone')){ var note = document.createElement('p'); note.className = 'none trgone'; note.id = 'trgone'; note.setAttribute('role', 'status');
+      note.textContent = 'No streak legs left for ' + gn + ': a game\u2019s cards leave at kickoff. Showing every game.'; fg.parentNode.insertBefore(note, fg.nextSibling); } }
+  function leftFor(g){ return [].filter.call(sec.querySelectorAll('.trplays > .play'), function(c){ return live(c) && c.getAttribute('data-gid') === g; }).length; }   /* whatever the stat filter says */
+  function tick(){ apply(true); if(came && game === came && !leftFor(came)) gone(); }
+  apply(!!had && !came);
+  if(came && !leftFor(came)) gone();
+  else if(came){
+    /* the chips' widths settle as the type and the logos arrive, so the chip is put in the middle of its row now, when the page has
+       loaded and when the type is in - and never again after the reader has moved the row or picked a chip himself */
+    var mine = true, center = function(){ var onb = mine && came ? fg.querySelector('button.on') : null; if(!onb) return;
+      try { fg.scrollLeft += onb.getBoundingClientRect().left - fg.getBoundingClientRect().left - (fg.clientWidth - onb.offsetWidth) / 2; } catch(e){} };
+    ['touchstart', 'wheel', 'mousedown'].forEach(function(ev){ fg.addEventListener(ev, function(){ mine = false; }, {passive: true}); });
+    center(); window.addEventListener('load', center); try { document.fonts.ready.then(center); } catch(e){} setTimeout(center, 700);
+    /* and the page opens on the legs, not on the page's head: the tab row is brought to where it pins under the site bar (the place a tap
+       on a tab brings it to), so the first thing under it is the game's own cards. Not on the way back to the page - the browser puts
+       the reader where he was - and not once he has touched the screen. */
+    var back = false; try { back = performance.getEntriesByType('navigation')[0].type === 'back_forward'; } catch(e){}
+    var land = function(){ if(!mineY || back || !came) return; var an = host.previousElementSibling; if(!an || !an.classList.contains('fxanchor')) return;
+      var off = parseFloat(getComputedStyle(host).top) || 0; window.scrollTo(0, Math.max(0, Math.round(an.getBoundingClientRect().top + (window.scrollY || 0) - off))); };
+    var mineY = true; ['touchstart', 'wheel', 'keydown'].forEach(function(ev){ window.addEventListener(ev, function(){ mineY = false; }, {passive: true, once: true}); });
+    land(); window.addEventListener('load', function(){ land(); setTimeout(land, 120); }); }
+  setTimeout(tick, 1500); setInterval(tick, 60000);
+  document.addEventListener('bs-live', tick);   // a game kicked off: its cards have just left
 })();"""
 
 if __name__ == "__main__":

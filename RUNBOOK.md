@@ -4629,3 +4629,71 @@ section; these are the next two.
 - Measured and left alone: Boards (about 450 ms, 64,000 nodes; its cards already skip layout out of sight), Today, Live, First TD
   (360), every other page under 300. The weather rule that keeps a board wearing rain always drawn costs 10-25 ms with three
   such boards.
+
+## 11/28 10:00 AM: your team beyond Today, the player sheet from search, the slip's price on the bar, Trends and Preview on every game, the menu in seven folders
+Two sets of asks in one batch. 8:34 AM, of four things offered: "Yes all of them" (three are here; Share the win on My BetSweep for
+past weeks is next). Then 9:13 AM: "Lines to check and under of the day can be a lot lower on the today page. Trend check is
+awesome. We need to make it more plain and obvious to get to like how Fanduel does it. Maybe on the boards and the builder we have
+a trends button that just takes it to that games trends." 9:15 AM: "Also get to game previews on boards and builder quicker."
+9:25 AM: "Can we make the menu organization a little better. Add folders if you have to just make everything optimized a bit better."
+
+- **Your team on Boards, Live, the News desk and My BetSweep.** The team picked on Today (`localStorage.bs_fav`, this device only:
+  it is not in the account sync list, so the Privacy Policy needs no new line - keep it that way) now leads everywhere a list of
+  games is shown. Boards (template.html `sinkPlayed()`): his board first among the games still to play, a "Your team" tag on its
+  kickoff line (`.bsfavt`; build_site's `tidyBoards` leaves it out of the pieces it folds), a star on its chip, and a link that
+  arrived at another game still lands on that game. Live (build_live.py `favFirst`): his game first in its group, and not put away
+  under "Later this week". News desk: his team's chip first. My BetSweep: a "Your team" row (`#mefav`) that reads and writes the same
+  key; the alerts card's team picker and this one tell each other (`bs-fav`). Every page listens for `storage`, so a change in one
+  tab shows in the others. tests/fav_pages.py (new, port 8913).
+- **The player sheet opens from the site search.** psheet.py now owns the sheet's styles and script (`SHEET_CSS`, `SHEET_JS`), and
+  build_site.py puts them in the site's stylesheet and script, so the sheet is on every page instead of the three home pages.
+  A search result for a player with lines this week carries `data-psh`; a tap (or Enter) opens his sheet over the page he is on,
+  `window.bsPsheet.open(link, slug, wanted market, element to give focus back to)`. A price tap in the sheet adds the leg to the
+  one shared slip (`bs_slipk_w<W>`) and tells the page's own slip: the home pages' bar, the builder (`bsSlipToggle`), and a
+  `storage` event for the rest; a line under the ladder says how many legs the slip holds. A modified click still opens his page.
+  home.py lost its copy. tests/sheet_search.py (new, port 8914) opens it on six pages and compares its look part for part with
+  Model's Best; tests/css_clash.py reads psheet.SHEET_CSS (**a site-wide rule never starts with a plain, short class name**).
+- **The betslip bar says what the slip pays and its chance.** "3 legs in your slip" is now "3 legs · ≈ +197" over "32% to hit",
+  repriced at each tap. The numbers are the Parlay Builder's, not a second estimate: build_builder.py marks its slip maths
+  (`/*SLIPMATH<*/ ... /*>SLIPMATH*/`: `joint()`, `slipPrice()` and what they call - keep that stretch free of the page's own
+  state) and `home.slipmath_js()` lifts the text as it stands into `window.bsSlipMath(D)`. The builder also writes
+  out/slip_legs.json (-> /b/slip.json, 53 KB zipped, fetched once a slip has a leg): each leg under its slip key (the first with
+  that key, as `KEYIDX` has it), the correlation tables, the same-game fit, kickoffs and the games' sort key. **The chance is a
+  seeded simulation, so the order of the legs is part of the answer**: the bar sorts them the way the builder's `slipLegs()` does
+  (game, then leg). A slip it cannot price - a key this build does not know, a game that has kicked off, the file not in yet -
+  shows the count alone, as before. tests/slip_bar.py (new, port 8915) builds the same slips in the builder and compares to the
+  character.
+- **Trends and Preview on every game.** Each board's button row is Game Script, Projections, Trends, Preview; each builder game
+  card's is Game lines, Player legs, Trends, Preview. Trends goes to `/trends/?g=<game>`, Preview to `/dossier/<game>/`; a link
+  carries a red chevron, a button that opens in place does not. Trends shows only for a game with streak legs and leaves at
+  kickoff (boards: `.card.started .vtr`; builder: no links on a started game). Both chip rows lead with the other tool and then a
+  **Trends** chip. On a phone the four sit on one line in 12px type from 350px up (the builder's two openers lose their carets
+  under 420px, the links their chevrons under 380px), two rows of two below that; a desktop builder shows the two links alone.
+  - **The boards and the builder are built before the Trend check page and the previews** (reprice.py order), so they cannot
+    know which games have streak legs or a preview. They leave marks and build_site.py, which runs last, fills them
+    (`game_links()`, called first thing in `wrap()`): `<!--bs:gl:GID-->` in a board's row, `<!--bs:trl-->` in both chip rows,
+    `/*bs:gmap*/null` in the builder (`window.__BSG = {tr: {game: legs}, pv: {game: 1}}`, read by `renderGames()`). A mark nobody
+    fills is a comment or null and the page works without the links.
+  - **Arriving for one game** (build_trends.py): a game the page has no chip for is no filter; the first group with one of its
+    legs opens whatever tab was open earlier in the visit; its chip is centered in its row (again when the type and logos are
+    in); the page is scrolled so the tab row sits where it pins and the first card is on the first screen (not on the way back to
+    the page, not once the reader has touched the screen); a game with nothing left gives way to every game with a line that
+    says so. **The tab row is sticky: its own rectangle says where it is pinned, not where it lives. Scroll by the helper's
+    place-holder (`.fxanchor`, the element before the row), as a tap on a tab does.** A `#wktabs` hash was tried first and
+    landed the page 90px low, or at its foot when the filter made the page short.
+- **Today.** The Trend check door is under the promos and above the day's games (it was under them); Lines to check and the
+  Under of the day close the page, under the track record. landing_merge.py put the doors, the posts and the footer "before the
+  first script after the track record" - which, with two cards that bring their own scripts sitting there, was between them; it
+  now uses the betslip bar (`.hsbar`) as the place when there is one.
+- **The menu.** Betting was one folder of ten. Seven folders now, none longer than six (the build fails past that): Games
+  (boards, previews, news, live), Picks (Model's Best, Trend check, First TD, Either-or TDs, Hunches), Slip tools (Parlay Builder,
+  Sweep my slip, line shop, boost and teaser finders, import), Players, Fantasy, Play, Results. On a phone a shut folder shows
+  one line of what is inside (`NAV_SUM`, beside `NAV_GROUPS`; the folder's name is now `.ddb .ddl b`), My BetSweep is the second
+  line instead of the last (a static `.mme` link; account.py still removes it for a signed-in visitor and CSS `order` keeps its
+  old place on a desktop), and with every folder shut the whole menu fits a 390x844 screen. "Every page" and the older pages'
+  menus follow from the same list. tests/menu_folders.py (new, port 8917) holds the list, the phone menu, the desktop row at
+  four widths with and without the signed-in pill, and the older pages; tests/menu_ask.py and tests/home_compact.py (neither in
+  the set) read the new markup.
+- tests/game_links.py (new, port 8916) holds the links, their addresses, the fit at 320 to 428px, kickoff, arriving, Preview and
+  the Today order; tests/trend_check.py expects the door above the games. All three new tests are in tests/prepublish.sh.
+- **In a test, `:nth-of-type` counts tags, not classes** (the Ask box is a div too): pick an element by what it says.

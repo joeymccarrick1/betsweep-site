@@ -59,7 +59,7 @@ async def main():
             await ctx.close()
             # ---- builder ----
             ctx, pg, errs = await page(b, "/build/", theme=theme)
-            CARDS = """() => [...document.querySelectorAll('#games > .gcard')].map(c => { const vis = e => !!e && e.getClientRects().length > 0, bs = [...c.querySelectorAll(':scope > .gsw .gswb')];
+            CARDS = """() => [...document.querySelectorAll('#games > .gcard')].map(c => { const vis = e => !!e && e.getClientRects().length > 0, bs = [...c.querySelectorAll(':scope > .gsw button.gswb')];   /* the two openers; the Trends and Preview links beside them (11/28) are tests/game_links.py's */
               return {id: c.id, btns: bs.map(x => x.textContent.replace(/[▾▴]/g, '').trim()), on: bs.map(x => x.classList.contains('on')), ax: bs.map(x => x.getAttribute('aria-expanded')), h: bs.map(x => Math.round(x.getBoundingClientRect().height / 1.1)),
                       grid: vis(c.querySelector('.glgrid')), body: !!c.querySelector('.gbody'), pill: vis(c.querySelector('.ghd .opn')), old: !!c.querySelector('.gll'), props: !/not posted|locked/i.test((c.querySelector('.ghd .gsum') || {}).textContent || ''), lines: !!c.querySelector('.glgrid'),
                       order: (() => { const g = c.querySelector('.glgrid'), y = c.querySelector('.gbody'); return g && y && vis(g) ? g.getBoundingClientRect().top < y.getBoundingClientRect().top : null; })()}; })"""
@@ -157,7 +157,8 @@ async def main():
         for path, sel in (("/boards/", ".bstidy, .bpmore, .bsgtog"), ("/guide/", "h2.bsdfh"), ("/", "#hometabs"), ("/survivor/", ".svcap")):
             ctx, pg, errs = await page(b, path, w=1200); check(await pg.evaluate(f"document.querySelectorAll('{sel}').length") == 0 and not errs, f"{path} on a wide screen: nothing is folded"); await ctx.close()
         ctx, pg, errs = await page(b, "/build/", w=1200)
-        check(not await pg.evaluate(VIS, ".gsw") and await pg.evaluate("[...document.querySelectorAll('#games > .gcard:not(.done) .glgrid')].every(g => g.getClientRects().length > 0)") and await pg.evaluate(VIS, "#games .ghd .opn"), "builder on a wide screen: no button row - every game shows its prices and the header's pill opens the legs"); await ctx.close()
+        # 11/28: the row is back on a wide screen for the Trends and Preview links alone - the two phone openers stay away
+        check(not await pg.evaluate(VIS, ".gsw button.gswb") and await pg.evaluate("[...document.querySelectorAll('#games > .gcard:not(.done) .glgrid')].every(g => g.getClientRects().length > 0)") and await pg.evaluate(VIS, "#games .ghd .opn"), "builder on a wide screen: no opener buttons - every game shows its prices and the header's pill opens the legs"); await ctx.close()
         await b.close()
     srv.shutdown(); print(f"\n{ok} passed, {bad} failed"); sys.exit(1 if bad else 0)
 asyncio.run(main())

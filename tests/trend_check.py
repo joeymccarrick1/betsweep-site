@@ -194,9 +194,9 @@ async def main():
             pg, ctx, errs = await open_("/", theme, BUILT + 1000)
             d = await pg.evaluate("""() => { var a = document.querySelector('#trdoor a.trdoor'), r = a ? a.getBoundingClientRect() : null; var nav = Array.from(document.querySelectorAll('nav.sitenav a')).map(function(x){ return x.getAttribute('href'); });
                 var secs = Array.from(document.querySelectorAll('section')).filter(function(x){ return x.offsetParent !== null; }).map(function(x){ return x.id || x.className; });
-                return {href: a ? a.getAttribute('href') : null, txt: a ? a.textContent.replace(/\\s+/g, ' ') : '', fits: r ? r.right <= innerWidth + 0.5 : false, nav: nav.indexOf('/trends/') >= 0, after: secs.indexOf('trdoor') > secs.indexOf('tdday') && secs.indexOf('tdday') >= 0, over: document.documentElement.scrollWidth - innerWidth}; }""")
+                return {href: a ? a.getAttribute('href') : null, txt: a ? a.textContent.replace(/\\s+/g, ' ') : '', fits: r ? r.right <= innerWidth + 0.5 : false, nav: nav.indexOf('/trends/') >= 0, after: secs.indexOf('trdoor') >= 0 && secs.indexOf('trdoor') < secs.indexOf('tdday'), over: document.documentElement.scrollWidth - innerWidth}; }""")
             check(d["href"] == "/trends/" and f"{n_exp} legs are on a 4-of-5 run" in d["txt"] and f'{want["ok"]} clear' in d["txt"] and d["fits"] and d["after"] and d["over"] <= 0 and not errs,
-                  f"[{theme}] Today carries one line to the page, under today's games, with the week's counts ({d['txt'][:90]!r}; {errs[:1]})")
+                  f"[{theme}] Today carries one line to the page, above the day's games (owner 11/28: 'more plain and obvious to get to'), with the week's counts ({d['txt'][:90]!r}; {errs[:1]})")
             check(d["nav"], f"[{theme}] the menu lists Trend check")
             if SHOTS:
                 await pg.evaluate("document.querySelector('#trdoor').scrollIntoView(); window.scrollBy(0, -260)"); await pg.wait_for_timeout(250); await pg.screenshot(path=os.path.join(SHOTS, f"trend_check_door_{theme}.png"))
