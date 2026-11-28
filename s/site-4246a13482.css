@@ -93,7 +93,15 @@
 .sitenav .ddm a small{display:block;font-family:'IBM Plex Sans',system-ui,sans-serif;font-weight:500;font-size:12px;color:#5d6676;letter-spacing:0;margin-top:1px}
 .sitenav .ddm a:hover,.sitenav .ddm a.on{background:#e4ddcb} .sitenav .ddm a.on{box-shadow:inset 3px 0 0 #d7332a}
 .sitenav .ddh{display:none}
+/* 11/28: a folder's name and, on a phone, one line of what is inside it (shown while the folder is shut) */
+.sitenav .ddb .ddl b{font-weight:inherit} .sitenav .ddb .dds{display:none}
+.sitenav .tabs .mme{order:8}
 @media (max-width:1240px){
+  .sitenav .tabs .mme{order:0}
+  .sitenav .ddb .ddl{display:flex;flex-direction:column;gap:1px;min-width:0}
+  .sitenav .ddb .dds{display:block;font-family:'IBM Plex Sans',system-ui,sans-serif;font-weight:500;font-size:12.5px;letter-spacing:0;text-transform:none;color:#5d6676;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sitenav .dd.open .ddb .dds{display:none}
+  .sitenav .dd:not(.open) .ddb{padding-top:10px;padding-bottom:10px}   /* two lines in the room one and a half took */
   .sitenav .dd{display:block;border-bottom:1px solid #d9d1bf}
   .sitenav .ddb{display:flex;width:100%;justify-content:space-between;align-items:center;text-align:left;padding:13px 18px;font-size:17px;border:0;margin:0;color:#4a5260}
   .sitenav .dd.on .ddb{color:#141a24;box-shadow:inset 4px 0 0 #d7332a} .sitenav .ddb i{font-size:12px}
@@ -122,6 +130,16 @@
 .apptabs a svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 @media (hover:none){ .apptabs a:active{transform:scale(.94)} button:active{transform:scale(.98)} }
 .apptabs a.on{color:#fff} .apptabs a.on svg{stroke:#d7332a}
+/* 11/28: the tab under the finger answers at once (the page it opens takes over a moment later) */
+.apptabs a.go{color:#fff} .apptabs a.go svg{stroke:#d7332a} .apptabs:has(a.go) a.on:not(.go){color:#a9a294} .apptabs:has(a.go) a.on:not(.go) svg{stroke:currentColor}
+/* owner 11/28 9:59 AM ("Your book first"): html[data-book] is the book picked on My BetSweep. Its button leads wherever a leg or a slip
+   offers the three; on a single leg's row it takes the wide place and the words and FanDuel the short one - when the leg has that book
+   at all (a leg it does not price keeps FanDuel as it was). FanDuel's price stays the reference on the card either way. */
+html[data-book="dk"] .bks > a.dkb,html[data-book="hr"] .bks > a.hrb,html[data-book="dk"] .acts.books3 > a.dk,html[data-book="hr"] .acts.books3 > a.hr{order:-1}
+html[data-book="dk"] .play .foot .bks > a.dkb::before,html[data-book="hr"] .play .foot .bks > a.hrb::before{content:"Add to ";white-space:pre}
+html[data-book="dk"] .play .foot .bks:has(> a.dkb) > a.fdb,html[data-book="hr"] .play .foot .bks:has(> a.hrb) > a.fdb{font-size:0;flex-grow:1}
+html[data-book="dk"] .play .foot .bks:has(> a.dkb) > a.fdb::before,html[data-book="hr"] .play .foot .bks:has(> a.hrb) > a.fdb::before{content:"FD";font-size:12.5px}
+html[data-book="dk"] .play .foot .bks > a.dkb,html[data-book="hr"] .play .foot .bks > a.hrb{flex-grow:1.8}
 @media (max-width:760px){ .dfs .mt{font-size:12px} .apptabs{display:flex} body{padding-bottom:calc(64px + env(safe-area-inset-bottom))} :root{--bs-tabs:calc(64px + env(safe-area-inset-bottom))} .slipwrap,.bslip{bottom:var(--bs-tabs)} .dfs .mbar{bottom:calc(var(--bs-tabs) + 12px)} }
 @media (display-mode: standalone){ .apptabs{display:flex} body{padding-bottom:calc(64px + env(safe-area-inset-bottom))} .sitenav .menu{display:inline-flex} :root{--bs-tabs:calc(64px + env(safe-area-inset-bottom))} .slipwrap,.bslip{bottom:var(--bs-tabs)} .dfs .mbar{bottom:calc(var(--bs-tabs) + 12px)} }
 .installbar{display:none;align-items:center;gap:10px;max-width:1360px;margin:10px auto 0;padding:10px 14px;background:#141a24;color:#f1e8d8;border-radius:8px;font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:13px}
@@ -193,6 +211,8 @@
 .methmrow{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin:12px 0 4px}
 .methmrow > span{font-family:var(--ctl,'Barlow Condensed',sans-serif);font-weight:700;font-size:13.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute,#6b655c)}
 .methm{display:flex;gap:6px;flex-wrap:wrap}
+.methmrow > label{font-family:var(--ctl,'Barlow Condensed',sans-serif);font-weight:700;font-size:13.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute,#6b655c)}
+.methmrow select.mefav{font:inherit;font-size:16px;min-height:40px;padding:0 12px;border:1.5px solid var(--line,#d3cbb8);border-radius:999px;background:var(--card,#f7f3e8);color:var(--ink,#141a24);max-width:100%}
 .methm button{font:inherit;font-family:var(--ctl,'Barlow Condensed',sans-serif);font-weight:700;font-size:14.5px;letter-spacing:.05em;text-transform:uppercase;min-height:40px;padding:0 18px;border:1.5px solid var(--line,#d3cbb8);border-radius:999px;background:transparent;color:var(--ink,#141a24);cursor:pointer}
 .methm button.on{background:var(--ink,#141a24);border-color:var(--ink,#141a24);color:var(--bg,#efe9da)}
 
@@ -603,3 +623,128 @@ a.wma .wm[data-wm]{display:inline-block;height:18px;width:96px;vertical-align:mi
 .card.done .wxfx{display:none}
 .card:has(> .hd > .wxfx){content-visibility:visible}
 @media (prefers-reduced-motion: reduce){ .wxfx::before,.wxfx::after{animation:none !important} }
+
+/* the player sheet (psheet.py): his lines open in place over the page - from a name on a leg card, and from the search on every page
+   (11/28), so these rules are in every page's stylesheet. Own class names throughout (psh...) and its own type, so it looks the same
+   whatever page is behind it; the chart, the reasons, the shirt and the logos are the cards' own pieces, a size up. */
+html.pshopen{overflow:hidden}
+.pshov{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
+.psh{position:relative;width:100%;max-width:560px;max-height:90%;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-bottom:0;border-radius:16px 16px 0 0;outline:none;
+  font-family:var(--body,"IBM Plex Sans",system-ui,sans-serif);font-size:16px;font-weight:400;line-height:normal;letter-spacing:normal;text-transform:none;text-align:left}
+@media (min-width:700px){ .pshov{align-items:center} .psh{border-bottom:1px solid var(--line);border-radius:16px;max-height:84%} }
+.pshx{position:absolute;top:10px;right:10px;z-index:2;width:40px;height:40px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:16px;line-height:1;cursor:pointer}
+.pshin{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:14px 14px calc(16px + env(safe-area-inset-bottom,0px))}
+.pshwait{margin:0;padding:18px 48px 26px 2px;color:var(--mute);font-size:14px}
+.pshhd{display:flex;align-items:center;gap:12px;padding-right:48px;margin-bottom:12px}
+.pshwho{min-width:0} .pshwho h2{margin:0;font-family:var(--display);font-weight:700;font-size:24px;line-height:1.05;letter-spacing:.01em;color:var(--ink)}
+.pshwho p{margin:3px 0 0;color:var(--mute);font-size:13px;line-height:1.3} .pshwho p i.hm{height:14px;margin:0 4px 0 0;vertical-align:-2px}
+.pshst{display:inline-block;margin-top:5px;font-size:11.5px;font-weight:600;line-height:1.5;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:0 7px}
+.pshchips{display:flex;gap:6px;overflow-x:auto;margin:0 -14px 10px;padding:0 14px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch} .pshchips::-webkit-scrollbar{display:none}
+.pshchips button{flex:none;font:inherit;font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.05em;text-transform:uppercase;min-height:36px;padding:0 12px;border-radius:8px;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.pshchips button.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.pshp[hidden],.pshwhy[hidden],.pshrk[hidden],.pshkonote[hidden],.pshbks[hidden]{display:none}
+/* the rung on the chart, at each book: the leg cards' own buttons (FanDuel, DK, HR) with each book's price, the best one marked */
+.pshbks .bks{display:flex;gap:8px;margin:2px 0 0} .pshbks .bks a{flex:1 1 0;min-width:0;display:inline-flex;align-items:center;justify-content:center;min-height:40px;margin:0;padding:0 6px;text-align:center;white-space:nowrap;
+  text-decoration:none;font-family:var(--display);font-weight:700;font-size:12.5px;line-height:normal;letter-spacing:.06em;text-transform:uppercase;border:0;border-radius:6px}
+.pshbks .bks a.fdb{flex-grow:1.4;color:#0b0f15;background:#1493ff} .pshbks .bks a.dkb{background:#53d337;color:#0b1a07} .pshbks .bks a.hrb{background:#5b2d8e;color:#fff} .pshbks .bks a:hover{filter:brightness(1.08)}
+.pshbks .bks a.best{position:relative;box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--good)} .pshbks .bks a::before{content:none}
+.pshbks .bks a.best::after{content:"best";position:absolute;top:-9px;right:-6px;font-size:9px;letter-spacing:.08em;padding:1px 5px;border-radius:99px;background:var(--good);color:#0b1a07}
+.pshko .pshbks{display:none}
+.pshsel{display:grid;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px}
+.pshmk{margin:0;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;line-height:1.25} .pshmk b{font-weight:600;font-size:16px;color:var(--ink)}
+.pshproj{color:var(--mute);font-size:12.5px}
+.pshrk{margin-left:auto;font-family:var(--display);font-weight:700;font-size:11px;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--line);border-radius:999px;padding:2px 8px;color:var(--mute);white-space:nowrap}
+.pshrk.hi{border-color:var(--bad,#e07070);color:var(--bad,#e07070)}
+.psh .h5{gap:14px;--bw:26px} .psh .h5 .plot{--bh:52px} .psh .h5 ol{gap:7px} .psh .h5 li .v{font-size:11px}
+.psh .h5 li .b{transition:height .18s ease} .psh .h5 .ln{transition:bottom .18s ease}
+.psh .h5 p{font-size:12.5px} .psh .h5 p b{display:block;font-size:20px;margin:0 0 1px} .psh .h5 p small[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){ .psh .h5 li .b,.psh .h5 .ln{transition:none} }
+.pshlad{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.pshlad th,.pshlad td{padding:4px 0 4px 8px;text-align:right;font-size:14px;font-weight:400;border-top:1px solid var(--line);color:var(--ink);white-space:nowrap}
+.pshlad thead th{border-top:0;padding-bottom:4px;font-size:10.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--mute)}
+.pshlad th:first-child{text-align:left;padding-left:0;width:99%} .pshlad td.pshb{padding-left:12px}
+.pshln{font:inherit;font-family:var(--display);font-weight:700;font-size:18px;line-height:1;color:var(--ink);background:none;border:0;border-left:3px solid transparent;margin:0;padding:0 8px;min-height:40px;min-width:64px;text-align:left;cursor:pointer}
+.pshln0{display:inline-block;font-family:var(--display);font-weight:700;font-size:18px;line-height:1;padding:0 8px 0 11px}
+.pshr.on .pshln{border-left-color:var(--red)} .pshr.on th,.pshr.on td{background:color-mix(in srgb,var(--chalk) 60%,transparent)}
+.pshlad td.pshm{font-weight:600} .pshlad td.pshn{color:var(--mute)} .pshlad td.pshe.pos{color:var(--good);font-weight:600} .pshlad td.pshe.neg{color:var(--bad,#e07070)}
+.pshlad .more.px{display:inline-flex;align-items:center;justify-content:space-between;gap:6px;min-width:92px;min-height:36px;padding:0 4px 0 10px;border:1.5px solid var(--line);border-radius:10px;font-family:var(--display);font-weight:700;font-size:17px;line-height:1;color:var(--ink);text-decoration:none}
+.pshlad .more.px b{font-weight:700} .pshlad .more.px i{display:grid;place-items:center;width:24px;height:24px;border-radius:7px;background:var(--chalk);font-style:normal;font-family:var(--body);font-weight:600;font-size:16px;line-height:1;color:var(--ink)}
+.pshlad .more.px:hover{border-color:var(--red)} .pshlad .more.px.inslip{background:var(--red);border-color:var(--red);color:#fff} .pshlad .more.px.inslip i{background:rgba(255,255,255,.22);color:#fff}
+.pshko .pshlad .more.px{display:none} .pshko .pshlad thead th:last-child{visibility:hidden}
+.pshkonote{margin:10px 0 0;color:var(--mute);font-size:13px}
+.pshno{margin:10px 0 0;color:var(--bad,#b3372b);font-size:13px} .pshno[hidden]{display:none}
+.pshslip{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;margin:12px 0 0;padding:6px 6px 6px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--mute);font-size:14px;line-height:1.3}
+.pshslip[hidden]{display:none} .pshslip b{color:var(--ink);font-weight:600}
+.pshslip a{flex:none;display:inline-flex;align-items:center;min-height:32px;padding:0 12px;border-radius:8px;background:var(--red);color:#fff;font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;white-space:nowrap}
+.pshfull{display:block;margin-top:12px;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;color:var(--ink);font-weight:600;font-size:13.5px;line-height:1.3;text-decoration:none;text-align:center}
+.pshfull:hover{border-color:var(--red)}
+
+/* the betslip that opens anywhere (slipdrawer.py). Own class names (bsdr...) and its own type, so it looks the same on every page. */
+html.bsdropen{overflow:hidden}
+.bsdrov{position:fixed;inset:0;z-index:82;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
+.bsdr{position:relative;width:100%;max-width:560px;max-height:88%;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-bottom:0;border-radius:16px 16px 0 0;outline:none;
+  font-family:var(--body,"IBM Plex Sans",system-ui,sans-serif);font-size:15px;font-weight:400;line-height:1.35;letter-spacing:normal;text-transform:none;text-align:left}
+@media (min-width:700px){ .bsdrov{align-items:center} .bsdr{border-bottom:1px solid var(--line);border-radius:16px;max-height:84%} }
+.bsdr .bsdrh{display:flex;align-items:center;gap:10px;padding:12px 12px 10px 16px;border-bottom:1px solid var(--line)}
+.bsdr .bsdrh h2{margin:0;font-family:var(--brand,"Barlow",sans-serif);font-style:italic;font-weight:800;font-size:22px;line-height:1.1;letter-spacing:-.01em;color:var(--ink)}
+.bsdr .bsdrh small{color:var(--mute);font-size:13px;font-weight:500}
+.bsdr .bsdrx{margin-left:auto;flex:none;width:40px;height:40px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:16px;line-height:1;cursor:pointer}
+.bsdr .bsdrin{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:12px 14px calc(14px + env(safe-area-inset-bottom,0px))}
+.bsdr .bsdrq{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden;margin:0 0 10px}
+.bsdr .bsdrq > div{padding:9px 12px 8px;min-width:0} .bsdr .bsdrq > div + div{border-left:1px solid var(--line)}
+.bsdr .bsdrq small{display:block;color:var(--mute);font-size:11.5px;font-weight:600;letter-spacing:.02em}
+.bsdr .bsdrq b{display:block;font-family:var(--display,"Barlow Condensed",sans-serif);font-weight:800;font-size:30px;line-height:1.05;font-variant-numeric:tabular-nums;color:var(--ink)}
+.bsdr .bsdrq span{display:block;color:var(--mute);font-size:12px;line-height:1.3}
+.bsdr .bsdrl{list-style:none;margin:0 0 10px;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
+.bsdr .bsdrl li{display:flex;align-items:center;gap:10px;padding:9px 6px 9px 12px;border-top:1px solid var(--line);min-height:56px;box-sizing:border-box} .bsdr .bsdrl li:first-child{border-top:0}
+.bsdr .bsdrl li i.hm{flex:none;height:22px;width:26px;margin:0}
+.bsdr .bsdrl .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px} .bsdr .bsdrl .t b{font-weight:600;font-size:15px;line-height:1.25;color:var(--ink)} .bsdr .bsdrl .t small{color:var(--mute);font-size:12.5px;line-height:1.3}
+.bsdr .bsdrl em{flex:none;font-style:normal;font-family:var(--display,"Barlow Condensed",sans-serif);font-weight:700;font-size:18px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.bsdr .bsdrl .rk{display:inline-block;margin-left:6px;font-family:var(--display,"Barlow Condensed",sans-serif);font-weight:700;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--line);border-radius:999px;padding:0 6px;color:var(--mute);vertical-align:1px;white-space:nowrap}
+.bsdr .bsdrl .rk.hi{border-color:var(--bad);color:var(--bad)}
+.bsdr .bsdrl .t small .wy{font-weight:600;color:var(--ink)} .bsdr .bsdrl .t small .wy.hi{color:var(--bad)}
+.bsdr .bsdrl li.off .t b,.bsdr .bsdrl li.off em{color:var(--mute);text-decoration:line-through} .bsdr .bsdrl li.off .t small{color:var(--bad)}
+.bsdr .bsdrl button.rm{flex:none;width:44px;height:44px;border:0;border-radius:10px;background:transparent;color:var(--mute);font:inherit;font-size:18px;line-height:1;cursor:pointer} .bsdr .bsdrl button.rm:hover{color:var(--ink);background:var(--chalk)}
+.bsdr .bsdrno{margin:0 0 10px;padding:9px 12px;border-radius:10px;background:var(--chalk);color:var(--ink);font-size:13.5px;line-height:1.4} .bsdr .bsdrno button{font:inherit;font-weight:700;color:var(--ink);background:none;border:0;padding:0;margin-left:4px;text-decoration:underline;cursor:pointer}
+.bsdr .bsdra{display:flex;gap:8px;margin:0 0 8px}
+.bsdr .bsdra a{flex:1 1 0;display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 10px;border-radius:10px;text-decoration:none;font-family:var(--display,"Barlow Condensed",sans-serif);font-weight:700;font-size:15px;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;text-align:center}
+.bsdr .bsdra a.fd{flex-grow:2;background:#1493ff;color:#0b0f15} .bsdr .bsdra a.dk{background:#53d337;color:#0b1a07} .bsdr .bsdra a.hr{background:#5b2d90;color:#fff}
+.bsdr .bsdra a[aria-disabled="true"]{opacity:.45;pointer-events:none} .bsdr .bsdra a[hidden]{display:none}
+html[data-book="dk"] .bsdr .bsdra a.dk,html[data-book="hr"] .bsdr .bsdra a.hr{order:-1;flex-grow:2} html[data-book="dk"] .bsdr .bsdra a.fd,html[data-book="hr"] .bsdr .bsdra a.fd{flex-grow:1}
+.bsdr .bsdrsub{margin:0 0 10px;color:var(--mute);font-size:12px;line-height:1.4}
+.bsdr .bsdrf{display:flex;align-items:center;gap:8px}
+.bsdr .bsdrf a,.bsdr .bsdrf button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:var(--ink);text-decoration:none;font:inherit;font-family:var(--display,"Barlow Condensed",sans-serif);font-weight:700;font-size:13.5px;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;white-space:nowrap}
+.bsdr .bsdrf a{flex:1} .bsdr .bsdrf button.go{flex:1;background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.bsdr .bsdre{margin:6px 0 12px;color:var(--mute);font-size:14px;line-height:1.45}
+/* "Did you place it?" */
+.bsdr .bsdrp{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end;margin:0 0 12px}
+.bsdr .bsdrp label{display:flex;flex-direction:column;gap:4px;color:var(--mute);font-size:12px;font-weight:600;min-width:0}
+.bsdr .bsdrp .f{display:flex;align-items:stretch;border:1.5px solid var(--line);border-radius:10px;background:var(--card);overflow:hidden;min-height:48px}
+.bsdr .bsdrp .f button,.bsdr .bsdrp .f i{flex:none;width:42px;display:inline-flex;align-items:center;justify-content:center;border:0;border-right:1.5px solid var(--line);background:var(--chalk);color:var(--ink);font:inherit;font-style:normal;font-family:var(--display,"Barlow Condensed",sans-serif);font-weight:700;font-size:20px;cursor:pointer}
+.bsdr .bsdrp .f i{cursor:default}
+.bsdr .bsdrp .f input{flex:1;min-width:0;width:100%;border:0;background:transparent;color:var(--ink);font:inherit;font-family:var(--display,"Barlow Condensed",sans-serif);font-weight:700;font-size:22px;padding:0 10px;outline:none;-webkit-appearance:none;appearance:none}
+.bsdr .bsdrok{display:flex;align-items:center;gap:10px;margin:2px 0 12px;font-size:15px;line-height:1.4} .bsdr .bsdrok i{flex:none;width:30px;height:30px;border-radius:50%;background:var(--good);color:#0b1a07;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-weight:700}
+/* the bar on a page that has no slip of its own (the home pages' own bar is home.py's .hsbar; this is its twin) */
+.bsdbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--bs-tabs,0px) + 12px);z-index:65;display:none;align-items:center;gap:12px;background:var(--ink);color:var(--bg);border-radius:999px;padding:8px 8px 8px 16px;box-shadow:0 8px 24px rgba(0,0,0,.4);
+  font-family:var(--body,"IBM Plex Sans",system-ui,sans-serif);font-size:13px;font-weight:600;line-height:1.3;white-space:nowrap}
+.bsdbar.on{display:flex} .bsdbar .t{display:grid;gap:1px;min-width:0} .bsdbar .t small{font-size:12px;line-height:1.2;opacity:.8;font-weight:500} .bsdbar .t small[hidden]{display:none}
+.bsdbar button{font:inherit;font-weight:700;background:var(--red);color:#fff;border:0;border-radius:999px;padding:6px 12px;cursor:pointer;white-space:nowrap}
+
+/* a page opened over the page you are on (peek.py) */
+html.bspkopen{overflow:hidden}
+.bspkov{position:fixed;inset:0;z-index:78;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
+/* the site zooms what sits in <body> (build_site.BIGGER_CSS: 1.1 on a phone, 1.06 on a desktop), and a zoomed box zooms the page in a frame
+   inside it. The page in the frame already zooms itself - twice would make it a tenth bigger and a tenth narrower than on its own address. */
+body > .bspkov{zoom:1 !important}
+.bspk{position:relative;width:100%;max-width:820px;height:94%;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);border:0;border-top:1px solid var(--line);border-radius:16px 16px 0 0;overflow:hidden;outline:none;
+  font-family:var(--body,"IBM Plex Sans",system-ui,sans-serif);font-size:15px;font-weight:400;line-height:1.3;letter-spacing:normal;text-transform:none;text-align:left}
+@media (min-width:900px){ .bspkov{align-items:center} .bspk{height:90%;border:1px solid var(--line);border-radius:16px} }
+.bspk .bspkh{flex:none;display:flex;align-items:center;gap:8px;padding:8px 8px 8px 16px;border-bottom:1px solid var(--line);background:var(--card)}
+.bspk .bspkh b{flex:1;min-width:0;font-family:var(--display,"Barlow Condensed",sans-serif);font-weight:700;font-size:18px;letter-spacing:.04em;text-transform:uppercase;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bspk .bspkh a,.bspk .bspkh button{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-family:var(--display,"Barlow Condensed",sans-serif);font-weight:700;font-size:13px;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;cursor:pointer}
+.bspk .bspkh a{padding:0 12px} .bspk .bspkh button{width:40px;font-size:16px}
+.bspk .bspkb{position:relative;flex:1;min-height:0} .bspk iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--bg)}
+.bspk .bspkw{position:absolute;left:0;right:0;top:0;margin:0;padding:18px 16px;color:var(--mute);font-size:14px} .bspk.in .bspkw{display:none}
+/* this page, shown inside that sheet: the site's furniture steps aside (the sheet has the title and the way out) */
+html.bsembed .sitenav,html.bsembed .apptabs,html.bsembed .installbar,html.bsembed .wk > .wkh,html.bsembed nav.nx{display:none !important}
+html.bsembed{--bs-tabs:0px !important} html.bsembed body{padding-bottom:0 !important} html.bsembed .fxtabs{top:0 !important}
