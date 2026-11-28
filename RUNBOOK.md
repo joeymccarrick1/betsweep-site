@@ -4715,8 +4715,9 @@ Owner 9:54 AM: "What else can we do to optimize workflow and best fanduel as a u
   (the builder's risk tag, or Clears / Priced in); the tab row is All and the three groups as filters of that list (no
   `[data-tab]` sections any more - the script hides cards; a filter that leaves the open tab empty goes back to All). Arriving
   for a game shows all of the game's legs, best first. **Four tabs have to fit a phone**: at the tab row's usual spacing they
-  ran 67px past a 390px screen and "Flagged" - the fullest - was cut; the page tightens its own row (`#trends > #wktabs`), and
-  tests/trend_check.py holds the row to the screen. Still built the way it opens: the first twelve cards, the rest `trw`, a
+  ran 67px past a 390px screen and "Flagged" - the fullest - was cut; the page tightens its own row (`#trends > #wktabs`: 6px
+  of padding, 5px gaps), and tests/trend_check.py holds the row to the screen. (The first tightening, 8px, fit the scratch
+  tree's stale counts and ran 2px over on the day's real ones: the full set caught it and was restarted. Measure on fresh data.) Still built the way it opens: the first twelve cards, the rest `trw`, a
   run's heading hidden while its first card waits. tests/trend_check.py, game_links.py and player_sheet.py read the new markup.
 - **Your book first.** `bs_book` ('dk' or 'hr'; FanDuel is no entry), picked on My BetSweep ("Your book", under Your team), kept
   on this device only (not in the account's sync list - the Privacy Policy needs no new line; keep it that way). A page's <head>
@@ -4738,8 +4739,14 @@ Owner 9:54 AM: "What else can we do to optimize workflow and best fanduel as a u
   cache off: a test of caching cuts the outside world off at the resolver (`--host-resolver-rules`) instead.**
 - **The betslip opens where you are (slipdrawer.py, new).** `window.bsSlip` is the one shared slip for every page (get / put /
   `quote(keys)`: the builder's maths, the SLIPMATH marks, on /b/slip.json, legs in the builder's own order) and `window.bsDrawer`
-  is the slip as a sheet: legs with team, FanDuel price, the model's chance and the builder's risk tag (precomputed per slip key in
-  slip.json, `sweep.risk_score`), a x on each, the price and the chance, the three book buttons - their links made by the
+  is the slip as a sheet: legs with team, FanDuel price, the model's chance and the builder's risk tag, a x on each, the price and
+  the chance, the three book buttons. **The tag is the builder's own at that moment, not the build's**: slip.json carries what the
+  page's `riskScore()` starts from - per slip key `[10]` the plain sum of the leg's flag weights and `[12]` whether it has a tag
+  that never washes out (`sweep.risk_parts`, new; `risk_score` is built on it) - and the sheet's `riskNow()` adds what is live step
+  for step as the page does (a drifted price, the injury / weather / owner list in risk.js; it repaints on `bs-risk`). Beside the
+  tag is the name of what is against the leg: the live reason when there is one ("Ruled out"), else the label of the first
+  "against" line on its card (`[11]`, a number into the file's `why` list; why.py). Keep riskNow in step with riskScore. The book
+  buttons' links are made by the
   builder's own functions (`bookPick`, `dkUrl`, `hrUrl`, `fdUrl`, the **SLIPLINK** marks in build_builder.py: keep them free of
   the page's state; `started` is the one outside name) from /b/slipbk.json (the keys' ids at each book, 85 KB zipped, fetched when
   the sheet first opens). The home pages' bar opens it ("Open betslip" is still a link to the builder without scripts) and now
@@ -4791,5 +4798,14 @@ Owner 9:54 AM: "What else can we do to optimize workflow and best fanduel as a u
   a leg in the slip, the builder and the boards included (they price their own slips from their own data): tests/slip_bar.py
   counted five requests where it expects one. Only a page with the home bar asks at load now; the sheet and the small bar ask
   when they are shown.
+- **Two standing failures of the full set closed, both by saying what is true.** tests/page_fold.py asked the Season card's
+  picture to have a phone card's shape; the Season page is built on Tuesdays with its pictures already made
+  (render_images.py), from the wide page, and offers that file - the check now holds that the offered picture loads whole.
+  tests/new_markets.py asked every quarterback's game log to carry passing TDs for any game of 150+ yards; the builder writes
+  the column for games of 15+ pass attempts (the games the price counts), and Trevor Lawrence's Week 8 was 14 attempts, 210
+  yards, 3 TDs - four legs failed for four days. The check reads the attempts from the same game log the builder reads
+  (in/gamelog.json). **Left as it is: that game is not on his passing-TD chart and not in his price's count. Whether 14
+  attempts and 210 yards is a cameo is a model question for a Tuesday, not a test's.**
 - **Publish path, unchanged.** New tests in tests/prepublish.sh: game_peek, slip_sheet, book_first, quick_nav, me_win. Ports
-  8918-8922 are theirs; the next free one is 8923.
+  8918-8922 are theirs; the next free one is 8923. A fresh full-set folder is also the place for a quick rebuild on the
+  day's data (copy the changed files in, run the steps) once its own set is over - /tmp/gpT1's inputs are days old.

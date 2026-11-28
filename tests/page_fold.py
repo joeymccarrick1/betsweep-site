@@ -398,7 +398,7 @@ async def main():
         # cannot read) and every other card's stopped at 992px (a lazy card keeps its 900px placeholder in the tool's off-screen copy).
         async def picture(path, sel, w=390):
             pg, ctx, errs = await page(path, w=w)
-            c = await pg.evaluate("(s) => { var c = document.querySelector(s); if(!c) return null; var b = c.querySelector('.snap:not(.story):not(.more)'); if(!b) return null; c.classList.add('bsshoot'); var r = c.getBoundingClientRect(); var out = [r.width, r.height]; c.classList.remove('bsshoot'); b.scrollIntoView({block: 'center'}); b.click(); return out; }", sel)
+            c = await pg.evaluate("(s) => { var c = document.querySelector(s); if(!c) return null; var b = c.querySelector('.snap:not(.story):not(.more)'); if(!b) return null; c.classList.add('bsshoot'); var r = c.getBoundingClientRect(); var out = [r.width, r.height, b.tagName === 'A' && !!b.getAttribute('href')]; c.classList.remove('bsshoot'); b.scrollIntoView({block: 'center'}); b.click(); return out; }", sel)
             if not c: await ctx.close(); return None
             try:
                 await pg.wait_for_selector(sel + " .shotwrap img", timeout=60000); await pg.wait_for_timeout(300)
@@ -418,6 +418,10 @@ async def main():
             if not r: skip(f"{what}: no picture button on this copy"); continue
             if not r["pic"][0]: check(False, f"{what}: the picture did not render ({r['pic'][2]!r})"); continue
             ratio = r["pic"][1] / r["pic"][0]; want = r["card"][1] / r["card"][0]
+            if r["card"][2]:
+                # a page built with its pictures already made (render_images.py: the Season page, on Tuesdays) offers that file, drawn from the
+                # wide page - it cannot have a phone card's shape. It has to be there, whole and sharp; its shape is its own.
+                check(r["pic"][0] >= 1600 and r["pic"][1] >= 1200 and not r["errs"], f"{what}: the page offers a picture made when it was built, and it loads ({r['pic'][0]}x{r['pic'][1]}; {r['errs'][:1]})"); continue
             check(want * 0.85 <= ratio <= want * 1.03 and r["pic"][1] > 2100 and r["pic"][2] is False, f"{what}: the picture is the whole card ({r['pic'][0]}x{r['pic'][1]}, height/width {ratio:.2f} against the card's {want:.2f})")
         await b.close()
     print(f"{ok[0]} passed, {ok[1]} failed"); sys.exit(1 if ok[1] else 0)

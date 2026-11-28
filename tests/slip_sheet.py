@@ -37,7 +37,7 @@ SHEET = """() => { var o = document.querySelector('.bsdrov'), d = o ? o.querySel
   return {title: d.querySelector('h2').textContent, n: (d.querySelector('.bsdrn') || {}).textContent || '', path: location.pathname, y: Math.round(scrollY), in: r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight + 1 && r.top >= 0, w: Math.round(r.width),
     price: q ? q.querySelectorAll('b')[0].textContent : '', chance: q ? q.querySelectorAll('b')[1].textContent : '', how: q ? q.querySelector('span').textContent : '',
     rows: Array.from(d.querySelectorAll('.bsdrl li')).map(function(li){ var hm = li.querySelector('i.hm'), rk = li.querySelector('.rk'), rm = li.querySelector('button.rm'), b = li.querySelector('.t b').cloneNode(true); Array.from(b.querySelectorAll('.rk')).forEach(function(x){ x.remove(); });
-      return {k: li.getAttribute('data-k'), off: li.classList.contains('off'), says: b.textContent.trim(), sub: (li.querySelector('.t small') || {}).textContent || '', px: (li.querySelector('em') || {}).textContent || '', tm: hm ? hm.getAttribute('data-hm') : null, risk: rk ? rk.textContent : '', rmH: rm ? Math.round(rm.getBoundingClientRect().height) : 0, in: li.getBoundingClientRect().right <= r.right + 0.5}; }),
+      return {k: li.getAttribute('data-k'), off: li.classList.contains('off'), says: b.textContent.trim(), sub: (li.querySelector('.t small') || {}).textContent || '', px: (li.querySelector('em') || {}).textContent || '', tm: hm ? hm.getAttribute('data-hm') : null, risk: rk ? rk.textContent : '', why: (li.querySelector('.t small .wy') || {}).textContent || '', rmH: rm ? Math.round(rm.getBoundingClientRect().height) : 0, in: li.getBoundingClientRect().right <= r.right + 0.5}; }),
     note: (d.querySelector('.bsdrno') || {}).textContent || '', empty: (d.querySelector('.bsdre') || {}).textContent || '', fd: A('fd'), dk: A('dk'), hr: A('hr'), sub: (d.querySelector('.bsdrsub') || {}).textContent || '',
     foot: Array.from(d.querySelectorAll('.bsdrf a, .bsdrf button')).map(function(x){ return [x.textContent.trim(), x.getAttribute('href')]; }), focusIn: d.contains(document.activeElement)}; }"""
 BAR = """() => { var b = document.getElementById('hsbar') || document.getElementById('bsdbar'); if(!b) return null; var s = b.querySelector('small');
@@ -68,9 +68,17 @@ async def main():
     if not pair or not B:
         check(True, "not enough priced legs in two games to build the slips: nothing to check"); print(f"{ok[0]} passed, {ok[1]} failed"); sys.exit(0)
     A, C = pair; K3 = [key(A), key(C), key(B)]
-    tagof = lambda k: {0: "", 1: "Some risk", 2: "High risk"}[(SD["legs"][k][10] if len(SD["legs"][k]) > 10 else 0) or 0]
-    risky = next((k for k, r in SD["legs"].items() if len(r) > 10 and r[10] and kos.get(r[4], 0) > T0 + 3600e3 and r[4] not in (A["g"], B["g"])), None)
-    clean = next((k for k, r in SD["legs"].items() if len(r) > 10 and not r[10] and kos.get(r[4], 0) > T0 + 3600e3 and (not risky or r[4] != SD["legs"][risky][4])), None)
+    # the builder's tag as built (no live news in this test's world): the sum of the leg's flag weights, never under 2 with a tag that does
+    # not wash out, never under 0; 2-3 Some risk, 4+ High risk; a game line has none
+    def cls(k):
+        r = SD["legs"][k]; sc = (r[10] if len(r) > 10 else 0) or 0; sc = max(sc, 2) if (len(r) > 12 and r[12]) else sc; sc = max(0, sc)
+        return 0 if r[9] else 2 if sc >= 4 else 1 if sc >= 2 else 0
+    tagof = lambda k: {0: "", 1: "Some risk", 2: "High risk"}[cls(k)]
+    whyof = lambda k: ((SD.get("why") or [])[SD["legs"][k][11] - 1] if len(SD["legs"][k]) > 11 and SD["legs"][k][11] else "") if tagof(k) else ""
+    # (one whose card names what is against it, when there is such a leg - most tagged legs do)
+    _rk = [k for k, r in SD["legs"].items() if cls(k) and kos.get(r[4], 0) > T0 + 3600e3 and r[4] not in (A["g"], B["g"])]
+    risky = next((k for k in _rk if len(SD["legs"][k]) > 11 and SD["legs"][k][11]), None) or (_rk[0] if _rk else None)
+    clean = next((k for k, r in SD["legs"].items() if not cls(k) and not r[9] and (r[10] or 0) <= 0 and kos.get(r[4], 0) > T0 + 3600e3 and (not risky or r[4] != SD["legs"][risky][4])), None)
     print(f"   legs: {K3[0]} + {K3[1]} ({A['g']}) + {K3[2]} ({B['g']}); a leg with a risk tag: {risky}; one without: {clean}")
     class H(http.server.SimpleHTTPRequestHandler):
         def log_message(self, *a): pass
@@ -104,8 +112,8 @@ async def main():
             if not s: await c.close(); continue
             check(q["n"] == 3 and s["price"] == q["price"] and s["chance"] == q["fair"] and bar["top"] == f"3 legs · {s['price']}" and bar["sub"] == f"{s['chance']} to hit", f"[{theme}] its price and chance are the Parlay Builder's, and the bar's: {s['price']!r}, {s['chance']!r} (builder {q['price']!r}, {q['fair']!r}; bar {bar['top']!r})")
             want = {key(l): l for l in (A, C, B)}; rows = {r["k"]: r for r in s["rows"]}
-            badr = [(k, rows.get(k)) for k, l in want.items() if not rows.get(k) or rows[k]["px"] != am(l["o"]) or f"model {round(l['p'] * 100)}%" not in rows[k]["sub"] or l["pl"] not in rows[k]["says"] or rows[k]["tm"] != l["tm"] or rows[k]["rmH"] < 44 or not rows[k]["in"] or rows[k]["off"] or rows[k]["risk"] != tagof(k)]
-            check(len(s["rows"]) == 3 and not badr, f"[{theme}] each leg is there with its team, its FanDuel price, the model's chance, the builder's risk tag when it has one, and a 44px x ({[(r['says'], r['px'], r['risk']) for r in s['rows']]}; {badr[:1]})")
+            badr = [(k, rows.get(k)) for k, l in want.items() if not rows.get(k) or rows[k]["px"] != am(l["o"]) or f"model {round(l['p'] * 100)}%" not in rows[k]["sub"] or l["pl"] not in rows[k]["says"] or rows[k]["tm"] != l["tm"] or rows[k]["rmH"] < 44 or not rows[k]["in"] or rows[k]["off"] or rows[k]["risk"] != tagof(k) or rows[k]["why"] != whyof(k)]
+            check(len(s["rows"]) == 3 and not badr, f"[{theme}] each leg is there with its team, its FanDuel price, the model's chance, the builder's risk tag when it has one with what is against the leg named beside it, and a 44px x ({[(r['says'], r['px'], r['risk'], r['why']) for r in s['rows']]}; {badr[:1]})")
             same = lambda a, b_: (a is None and (b_ is None or b_["off"] or not b_["vis"])) or (a is not None and b_ is not None and b_["href"] == a and not b_["off"] and b_["vis"])
             check(same(q["fd"], s["fd"]) and same(q["dk"], s["dk"]) and same(q["hr"], s["hr"]) and s["fd"]["txt"] == "Bet on FanDuel" and s["fd"]["h"] >= 44, f"[{theme}] the book buttons carry the builder's own links for this slip (FanDuel {'same' if same(q['fd'], s['fd']) else 'DIFFERENT'}, DraftKings {'same' if same(q['dk'], s['dk']) else 'DIFFERENT'}, Hard Rock {'same' if same(q['hr'], s['hr']) else 'DIFFERENT'})")
             if SHOTS: await home.screenshot(path=os.path.join(SHOTS, f"slip_sheet_{theme}.png"))
@@ -124,7 +132,13 @@ async def main():
             # ---- a leg with the builder's risk tag ----
             if risky and clean:
                 await put(home, [clean, risky]); await home.wait_for_timeout(300); await home.tap('#hsbar a[href="/build/"]'); s3 = await sheet(home, want_links=False); r = next((x for x in s3["rows"] if x["k"] == risky), None); r0 = next((x for x in s3["rows"] if x["k"] == clean), None)
-                check(bool(r) and bool(r0) and r["risk"] == tagof(risky) and r["risk"] and r0["risk"] == "" and r["in"] and r0["in"], f"[{theme}] a leg the builder tags is tagged in the slip, a leg it does not tag is not ({r and r['says']!r}: {r and r['risk']!r}; {r0 and r0['says']!r}: {r0 and r0['risk']!r})")
+                check(bool(r) and bool(r0) and r["risk"] == tagof(risky) and r["risk"] and r["why"] == whyof(risky) and r0["risk"] == "" and r0["why"] == "" and r["in"] and r0["in"],
+                      f"[{theme}] a leg the builder tags is tagged in the slip and says what is against it; a leg it does not tag says neither ({r and r['says']!r}: {r and r['risk']!r}, {r and r['why']!r}; {r0 and r0['says']!r}: {r0 and r0['risk']!r})")
+                # the live list (risk.js) rules the untagged leg's player out while the sheet is open: its tag and its reason follow, as they do in the builder
+                await home.evaluate("(pl) => { var o = window.BSRisk || {}; window.BSRisk = Object.assign({}, o, {verdict: function(p){ return p === pl ? {level: 'block', why: 'Ruled out'} : null; }}); document.dispatchEvent(new CustomEvent('bs-risk')); }", clean.split("|")[0])
+                await home.wait_for_timeout(300); s3b = await home.evaluate(SHEET); r1 = next((x for x in s3b["rows"] if x["k"] == clean), None); r2 = next((x for x in s3b["rows"] if x["k"] == risky), None)
+                check(bool(r1) and r1["risk"] == "High risk" and r1["why"] == "Ruled out" and bool(r2) and r2["risk"] == r["risk"] and r2["why"] == r["why"], f"[{theme}]    the live injury list reaches the open sheet: a player it rules out turns High risk, named Ruled out; the other leg is unchanged ({r1 and (r1['risk'], r1['why'])})")
+                await home.evaluate("() => { var o = window.BSRisk || {}; window.BSRisk = Object.assign({}, o, {verdict: function(){ return null; }}); document.dispatchEvent(new CustomEvent('bs-risk')); }")
                 await home.tap(".bsdrx"); await home.wait_for_timeout(200)
             # ---- Clear ----
             await put(home, K3); await home.wait_for_timeout(200); await home.tap('#hsbar a[href="/build/"]'); await sheet(home, want_links=False); await home.tap(".bsdrall"); await home.wait_for_timeout(300); s4 = await home.evaluate(SHEET); bar4 = await home.evaluate(BAR)

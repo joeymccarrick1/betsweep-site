@@ -14,7 +14,10 @@ What is here, for every page (build_site.py puts DRAWER_CSS in the site's styles
                      builder's script at build (the SLIPMATH marks, as home.py did until today) and run on /b/slip.json; the legs are
                      put in the builder's own order first, because the chance is a seeded simulation.
   window.bsDrawer    open(opener) / close(): the slip as a sheet over the page. Each leg with its team, its FanDuel price, the
-                     model's chance and the builder's risk tag when it has one; a tap takes a leg out; the price and the chance
+                     model's chance and the builder's risk tag when it has one - the tag the Parlay Builder shows at that moment,
+                     the live injury / weather list included (riskNow) - with the name of the strongest thing against the leg
+                     beside it ("Ruled out" from the live list, else "Backup QB", "Fringe role": the first "against" line of its
+                     card, why.py); a tap takes a leg out; the price and the chance
                      follow; the book buttons send the whole slip (links made by the builder's own functions, the SLIPLINK marks,
                      from /b/slipbk.json, fetched when the sheet first opens). A leg that has kicked off or left the board is named
                      and can be cleared in one tap; until then there is no price, as on the bar.
@@ -81,6 +84,7 @@ html.bsdropen{overflow:hidden}
 .bsdr .bsdrl em{flex:none;font-style:normal;font-family:var(--display,"Barlow Condensed",sans-serif);font-weight:700;font-size:18px;font-variant-numeric:tabular-nums;color:var(--ink)}
 .bsdr .bsdrl .rk{display:inline-block;margin-left:6px;font-family:var(--display,"Barlow Condensed",sans-serif);font-weight:700;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--line);border-radius:999px;padding:0 6px;color:var(--mute);vertical-align:1px;white-space:nowrap}
 .bsdr .bsdrl .rk.hi{border-color:var(--bad);color:var(--bad)}
+.bsdr .bsdrl .t small .wy{font-weight:600;color:var(--ink)} .bsdr .bsdrl .t small .wy.hi{color:var(--bad)}
 .bsdr .bsdrl li.off .t b,.bsdr .bsdrl li.off em{color:var(--mute);text-decoration:line-through} .bsdr .bsdrl li.off .t small{color:var(--bad)}
 .bsdr .bsdrl button.rm{flex:none;width:44px;height:44px;border:0;border-radius:10px;background:transparent;color:var(--mute);font:inherit;font-size:18px;line-height:1;cursor:pointer} .bsdr .bsdrl button.rm:hover{color:var(--ink);background:var(--chalk)}
 .bsdr .bsdrno{margin:0 0 10px;padding:9px 12px;border-radius:10px;background:var(--chalk);color:var(--ink);font-size:13.5px;line-height:1.4} .bsdr .bsdrno button{font:inherit;font-weight:700;color:var(--ink);background:none;border:0;padding:0;margin-left:4px;text-decoration:underline;cursor:pointer}
@@ -127,7 +131,17 @@ DRAWER_JS = r"""
       if(j && j.legs && +j.week === W && window.bsSlipLink){ BK = j.legs; LK = window.bsSlipLink(started); } return BK; }).catch(function(){ return null; })); }
   function started(g){ var ko = SD && SD.ko ? SD.ko[g] : 0; return !!(ko && Date.now() >= ko); }
   function legOf(k){ var r = SD && SD.legs[k]; if(!r) return null; var q = k.split('|');
-    return {k: k, i: r[0], p: r[1], o: r[2], bk: r[3], g: r[4], c: r[5], tm: r[6], u: r[7] ? 1 : 0, ln: r[8], gl: r[9] || null, risk: r[10] || 0, pl: q[0], m: q[1] || '', n: q[2]}; }
+    return {k: k, i: r[0], p: r[1], o: r[2], bk: r[3], g: r[4], c: r[5], tm: r[6], u: r[7] ? 1 : 0, ln: r[8], gl: r[9] || null, rs: +r[10] || 0, hard: r[12] ? 1 : 0, why: r[11] ? ((SD.why || [])[r[11] - 1] || '') : '', pl: q[0], m: q[1] || '', n: q[2]}; }
+  /* a leg's risk as the Parlay Builder shows it at this moment - its riskScore(), step for step: the build's sum of flag weights, a point
+     for a price that has drifted against the leg, never under 2 with a tag that does not wash out, then the live list (ruled out 10,
+     injury / weather / note 3, a good note -1). 0-1 no tag, 2-3 Some risk, 4+ High risk. The name beside the tag is the live reason when
+     there is one ("Ruled out", "Questionable (hamstring)"), else the strongest line against the leg on its card. */
+  function riskNow(l){ if(l.gl) return {n: 0, why: ''}; var s = l.rs, R = window.BSRisk, v = null;
+    try { var mv = R && R.move && R.move(l.k); if(mv && !mv.news && mv.dir === 'DRIFTED') s += 1; } catch(e){}
+    if(l.hard) s = Math.max(s, 2);
+    try { v = R && R.verdict ? R.verdict(l.pl, l.m) : null; } catch(e){ v = null; }
+    if(v) s += v.level === 'block' ? 10 : v.level === 'warn' ? 3 : -1; s = Math.max(0, s);
+    var n = s >= 4 ? 2 : s >= 2 ? 1 : 0; return {n: n, why: n ? (v && v.level !== 'good' && v.why ? String(v.why) : l.why) : ''}; }
   /* quote(keys): null until the legs file is in. legs = the ones that can be priced, in the builder's own order (its slipLegs(): by game, then
      by leg - the chance is a seeded simulation, so the order is part of the answer); bad = the ones that cannot (gone from the board, kicked
      off). A price only when every leg can be priced, as the bar has always done. */
@@ -169,8 +183,8 @@ DRAWER_JS = r"""
       h += '<p class="bsdrno" role="status">' + (off ? off + (off === 1 ? ' leg’s game has' : ' legs’ games have') + ' kicked off' : '') + (off && gone ? ', and ' : '') + (gone ? gone + (gone === 1 ? ' leg is' : ' legs are') + ' not on this week’s board' : '') + '. No price until ' + (q.bad.length === 1 ? 'it is' : 'they are') + ' out.<button type="button" class="bsdrclr">Take ' + (q.bad.length === 1 ? 'it' : 'them') + ' out</button></p>'; }
     h += '<ul class="bsdrl">' + keys.map(function(k){ var l = q ? legOf(k) : null, dead = l ? started(l.g) : !!q;
       if(!l) return '<li class="' + (q ? 'off' : '') + '" data-k="' + esc(k) + '"><span class="t"><b>' + esc(plain(k)) + '</b>' + (q ? '<small>not on this week’s board</small>' : '') + '</span><button type="button" class="rm" aria-label="Take ' + esc(plain(k)) + ' out">✕</button></li>';
-      var w = words(l), gn = (SD.gn || {})[l.g] || l.g, tm = l.gl ? (l.gl.side === l.tm ? l.tm : '') : l.tm;
-      return '<li class="' + (dead ? 'off' : '') + '" data-k="' + esc(k) + '">' + (tm ? '<i class="hm" data-hm="' + esc(tm) + '" role="img" aria-label="' + esc(tm) + '"></i>' : '<i class="hm"></i>') + '<span class="t"><b>' + esc(w.a) + (w.b ? ' ' + esc(w.b) : '') + (l.risk ? '<span class="rk' + (l.risk > 1 ? ' hi' : '') + '">' + (l.risk > 1 ? 'High risk' : 'Some risk') + '</span>' : '') + '</b><small>' + (dead ? 'kicked off' : esc(gn) + ' · model ' + Math.round(l.p * 100) + '%') + '</small></span><em>' + esc(am(l.o)) + '</em><button type="button" class="rm" aria-label="Take ' + esc(w.a + (w.b ? ' ' + w.b : '')) + ' out">✕</button></li>'; }).join('') + '</ul>';
+      var w = words(l), gn = (SD.gn || {})[l.g] || l.g, tm = l.gl ? (l.gl.side === l.tm ? l.tm : '') : l.tm, rk = riskNow(l);
+      return '<li class="' + (dead ? 'off' : '') + '" data-k="' + esc(k) + '">' + (tm ? '<i class="hm" data-hm="' + esc(tm) + '" role="img" aria-label="' + esc(tm) + '"></i>' : '<i class="hm"></i>') + '<span class="t"><b>' + esc(w.a) + (w.b ? ' ' + esc(w.b) : '') + (rk.n ? '<span class="rk' + (rk.n > 1 ? ' hi' : '') + '">' + (rk.n > 1 ? 'High risk' : 'Some risk') + '</span>' : '') + '</b><small>' + (dead ? 'kicked off' : esc(gn) + ' · model ' + Math.round(l.p * 100) + '%' + (rk.n && rk.why ? ' · <span class="wy' + (rk.n > 1 ? ' hi' : '') + '">' + esc(rk.why) + '</span>' : '')) + '</small></span><em>' + esc(am(l.o)) + '</em><button type="button" class="rm" aria-label="Take ' + esc(w.a + (w.b ? ' ' + w.b : '')) + ' out">✕</button></li>'; }).join('') + '</ul>';
     var L = links(q), ready = !!(BK && LK), can = !!(q && q.price);
     h += '<div class="bsdra"><a class="fd" target="_blank" rel="noopener" data-book="fd"' + (L.fd ? ' href="' + esc(L.fd) + '"' : ' href="#" aria-disabled="true"') + '>' + (can && !ready ? 'Getting the link…' : 'Bet on FanDuel') + '</a>'
        + '<a class="dk" target="_blank" rel="noopener" data-book="dk"' + (L.dk ? ' href="' + esc(L.dk) + '"' : ' href="#" aria-disabled="true"' + (L.dkAny ? '' : ' hidden')) + '>DraftKings</a>'
@@ -234,6 +248,7 @@ DRAWER_JS = r"""
   window.addEventListener('popstate', function(){ if(ov) closeDom(); });
   document.addEventListener('keydown', function(e){ if(ov && e.key === 'Escape'){ e.preventDefault(); close(); } });
   window.addEventListener('storage', function(e){ if(!e.key || e.key === KEY){ paint(); bar(); } });
+  document.addEventListener('bs-risk', function(){ if(ov && mode === 'slip') paint(); });   /* the live list has news (risk.js): the tags follow */
   function back(){ if(document.visibilityState && document.visibilityState !== 'visible') return; if(went()) load().then(function(){ setTimeout(askPlaced, 350); }); }
   document.addEventListener('visibilitychange', back); window.addEventListener('pageshow', back); window.addEventListener('focus', back);
   /* ---- the bar, on a page that has no slip of its own ---- */

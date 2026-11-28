@@ -188,8 +188,8 @@ TRENDS_CSS = r"""
 .trf{padding-bottom:8px} .trf button{display:inline-flex;align-items:center;gap:5px} .trg button i.hm{height:18px;margin:0;vertical-align:0} .trg button.on i.hm{filter:none}
 .trcap.nwcap{margin:2px 0 10px;color:var(--mute);font-size:12.5px;line-height:1.45;max-width:70ch}
 /* 11/28: four tabs (All and the three groups) share a phone's width; at the row's usual spacing they ran 67px past a 390px screen */
-@media (max-width:760px){ #trends > #wktabs{gap:5px} #trends > #wktabs .tab{padding-left:8px;padding-right:8px;letter-spacing:.02em} }
-@media (max-width:380px){ #trends > #wktabs .tab{font-size:12.5px;padding-left:6px;padding-right:6px} }
+@media (max-width:760px){ #trends > #wktabs{gap:5px} #trends > #wktabs .tab{padding-left:6px;padding-right:6px;letter-spacing:.01em} #trends > #wktabs .tab small{margin-left:1px} }
+@media (max-width:380px){ #trends > #wktabs .tab{font-size:12.5px;padding-left:5px;padding-right:5px} }
 /* 11/28: one list. A run's heading spans the grid; a card that carries no risk tag wears its group's instead. */
 .trplays .trdiv{grid-column:1 / -1;display:flex;align-items:baseline;gap:8px;margin:6px 0 -2px;font-family:var(--display);font-weight:700;font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}
 .trplays .trdiv:first-child{margin-top:0} .trplays .trdiv[hidden]{display:none}

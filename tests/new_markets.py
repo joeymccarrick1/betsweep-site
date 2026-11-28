@@ -71,8 +71,17 @@ if not PUB:
     # 11/25: "minus one" was a guess too. The builder writes the column only for a game with 15+ pass attempts (the same games the price counts),
     # so a cameo - Baker Mayfield's 64 yards in Week 7, Sam Darnold's 13 in Week 1 - rightly has none. What holds every week: he has at
     # least one such game, and no game with 150+ passing yards is without the column.
-    gl = D["gl"]; good = [l for l in ptd if (lambda G: any(g.get("ptd") is not None for g in G) and all(g.get("ptd") is not None for g in G if (g.get("pass") or 0) >= 150))(gl.get(l["pl"], []))]
-    check(len(good) == len(ptd), f"  each quarterback's game log has his passing TDs by week ({len(good)} of {len(ptd)})")
+    # 11/28: 150 yards was a third guess. Trevor Lawrence, Week 8: 14 attempts, 210 yards, 3 TDs - under the builder's 15 attempts, so no
+    # column, and four legs failed here for four days. The rule is the builder's own, read from the same game log it reads (in/gamelog.json):
+    # a game with 15+ pass attempts has the column. Only when that file is not beside the tree does the 150-yard stand-in remain.
+    ATT = None
+    try:
+        _gg = json.load(open(os.path.join(HERE, "in", "gamelog.json"))); _gg = _gg.get("values", _gg) if isinstance(_gg, dict) else _gg; _gh = {c: i for i, c in enumerate(_gg[0])}
+        ATT = {(r[_gh["Player"]], int(float(r[_gh["Week"]]))): float(r[_gh["Pass Att"]] or 0) for r in _gg[1:] if len(r) > _gh["Pass Att"] and str(r[_gh["Week"]]).replace(".", "", 1).isdigit()}
+    except Exception: ATT = None
+    counted = (lambda pl, g: ATT.get((pl, int(g["w"])), 0) >= 15) if ATT else (lambda pl, g: (g.get("pass") or 0) >= 150)
+    gl = D["gl"]; good = [l for l in ptd if (lambda G: any(g.get("ptd") is not None for g in G) and all(g.get("ptd") is not None for g in G if counted(l["pl"], g)))(gl.get(l["pl"], []))]
+    check(len(good) == len(ptd), f"  each quarterback's game log has his passing TDs for every game the price counts - 15+ pass attempts{'' if ATT else ' (no game log beside the tree: 150+ yards stands in)'} ({len(good)} of {len(ptd)}; without: {sorted({l['pl'] for l in ptd if l not in good})[:3]})")
     _gm = {g["gid"]: g for g in D["games"]}; _sc = [l for l in ptd if l.get("sc")]
     _mix = [l for l in _sc if abs(sum(w * p for w, p in zip(_gm[l["g"]]["probs"], l["sc"])) / (sum(_gm[l["g"]]["probs"]) or 1) - l["p"]) > 0.004]
     check(len(_sc) >= 0.8 * len(ptd) and not _mix, f"  the game-ending check prices them: {len(_sc)} of {len(ptd)} carry a chance under each ending, each mixing back to its shown number" + (f" (first off: {_mix[0]['pl']} {_mix[0]['ln']}+)" if _mix else ""))

@@ -2878,15 +2878,27 @@ json.dump(DATA, open(os.path.join(OUT, "builder_data.json"), "w"), separators=("
 # price any slip, and nothing else - each leg under its slip key (the first leg with that key, as KEYIDX has it), the correlation tables,
 # the same-game fit and the kickoffs. build_site.py publishes it as /b/slip.json; the home pages fetch it once a slip has a leg.
 try:
-    _sk = {}; _sb = {}
+    import why as _WHYS
+    _sk = {}; _sb = {}; _swl = []
     for _l in LEGS:
         _k = f'{_l["pl"]}|{_l["m"]}|{int(_mth.floor(float(_l.get("ln") or 1) + 0.5))}'   # legKey(): Math.round(l.ln || 1)
         if _k in _sk: continue
-        # 11/28 (the betslip that opens anywhere): the builder's risk tag for the leg, 0 none / 1 Some risk / 2 High risk (sweep.risk_score,
-        # the same call the Trend check page makes), so the slip can flag a leg wherever it is opened
-        try: _rt = _SWP.risk_tag(_SWP.risk_score(_l, DATA))
-        except Exception: _rt = ""
-        _sk[_k] = [_l["i"], _l["p"], _l["o"], _l.get("bk"), _l["g"], _l.get("c") or "", _l.get("tm") or "", 1 if _l.get("u") else 0, _l.get("ln"), _l.get("gl") or 0, 2 if _rt == "High risk" else 1 if _rt else 0]
+        # 11/28 (the betslip that opens anywhere): what the page's own riskScore() starts from - the plain sum of the leg's flag weights and
+        # whether it carries a tag that never washes out (sweep.risk_parts). The sheet adds what is live exactly as the page does (a price
+        # that drifted, the injury / weather / owner list in risk.js), so its tag is the builder's at that moment wherever it is opened.
+        try: _rs, _rh = _SWP.risk_parts(_l, DATA); _rt = _SWP.risk_tag(_SWP.risk_score(_l, DATA))
+        except Exception: _rs, _rh, _rt = 0, False, ""
+        # and, for a tagged leg, the name of the strongest thing against it - the label of the first "against" line its card shows (why.py:
+        # "Backup QB", "Fringe role", "Tough matchup"). A number into the file's own short list ("why"), 0 when the card has no such line.
+        _wy = 0
+        if _rt:
+            try:
+                _wl = next((r[1] for r in _WHYS.reasons(_l, PF) if r[0] == "bad"), "")
+                if _wl:
+                    if _wl not in _swl: _swl.append(_wl)
+                    _wy = _swl.index(_wl) + 1
+            except Exception: _wy = 0
+        _sk[_k] = [_l["i"], _l["p"], _l["o"], _l.get("bk"), _l["g"], _l.get("c") or "", _l.get("tm") or "", 1 if _l.get("u") else 0, _l.get("ln"), _l.get("gl") or 0, _rs, _wy, 1 if _rh else 0]
         _fd = _l.get("fd") or {}; _row = [_fd.get("m") or 0, _fd.get("s") or 0]
         for _b in ("dk", "hr"):
             _x = (_l.get("bks") or {}).get(_b); _a = (_l.get("ba") or {}).get(_b)
@@ -2894,7 +2906,7 @@ try:
         _sb[_k] = _row
     def _gname(g): return f'{g["away"]} @ {g["home"]}' if (g.get("home") and g.get("away") and not g.get("nt")) else f'{g["a"]} vs {g["b"]}'
     json.dump({"week": DATA["week"], "corr": DATA.get("corr") or {}, "glcorr": DATA.get("glcorr") or {}, "sgp": DATA.get("sgp"), "ko": {g["gid"]: g.get("ko") for g in DATA["games"]}, "gs": {g["gid"]: g.get("sort") or "" for g in DATA["games"]},
-               "gn": {g["gid"]: _gname(g) for g in DATA["games"]}, "legs": _sk},
+               "gn": {g["gid"]: _gname(g) for g in DATA["games"]}, "why": _swl, "legs": _sk},
               open(os.path.join(OUT, "slip_legs.json"), "w"), separators=(",", ":"))
     # the same keys' ids at each book - FanDuel's market and selection, DraftKings' and Hard Rock's selection at the exact rung ([id, price])
     # or at the book's nearest line ([id, price, line]) - fetched only when the betslip is opened (/b/slipbk.json)

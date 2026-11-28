@@ -140,8 +140,10 @@ def one_per_day(promos):
         seen[p["day"]] = p.get("slot")
     return warn
 
-def risk_score(leg, bd):
-    """leg = a builder_data.json leg (fh = [[kind, tag], ...] or [kind, ...]); bd["pf"][player] = the player-level flags."""
+def risk_parts(leg, bd):
+    """(the plain sum of the leg's flag weights, whether it carries a tag that never washes out) - the two things the builder's page
+    starts from before it adds what is live (a price that drifted, the injury / weather / owner list). The betslip sheet (slipdrawer.py)
+    is handed these, so its tag is the builder's own at any moment, not the build's."""
     W = {"bad": 3, "watch": 1, "good": -1}
     def weights(fs):
         for f in fs or []:
@@ -153,7 +155,12 @@ def risk_score(leg, bd):
     # owner 11/15: these never wash out against good flags - a leg carrying one is at least "Some risk" and stays off slips and promos
     # (Dalton Schultz 20+ yards rode four Week 10 slips from a losing price zone because three good flags cancelled the bad one)
     tags = {f[1] for f in list(leg.get("fh") or []) + list(((bd or {}).get("pf") or {}).get(leg.get("pl")) or []) if isinstance(f, (list, tuple)) and len(f) > 1}
-    if tags & HARD_RISK: s = max(s, 2)
+    return s, bool(tags & HARD_RISK)
+
+def risk_score(leg, bd):
+    """leg = a builder_data.json leg (fh = [[kind, tag], ...] or [kind, ...]); bd["pf"][player] = the player-level flags."""
+    s, hard = risk_parts(leg, bd)
+    if hard: s = max(s, 2)
     return max(0, s)
 
 # owner 11/15 ("grade the flags themselves"): per-tag weights that replace the kind's default when the graded record says so
@@ -270,6 +277,7 @@ def selftest():
     eq(len(dependence([{"pl": "a", "tm": "X", "m": "Receptions"}, {"pl": "b", "tm": "X", "m": "Receiving Yards"}, {"pl": "c", "tm": "Y", "m": "Rushing Yards"}])), 1, "two of three on one passing game")
     eq(len(dependence([{"pl": "a", "tm": "X", "m": "Receptions"}, {"pl": "b", "tm": "Z", "m": "Receiving Yards"}, {"pl": "c", "tm": "Y", "m": "Rushing Yards"}])), 0, "spread out")
     eq(risk_tag(4), "High risk", "tag 4"); eq(risk_tag(2), "Some risk", "tag 2"); eq(risk_tag(1), "", "tag 1")
+    eq(risk_parts({"pl": "C", "fh": [["bad", "Losing zone"], ["good", "g"], ["good", "g"], ["good", "g"]]}, bd), (0, True), "risk_parts: the plain sum and the hard tag"); eq(risk_parts({"pl": "C", "fh": [["good", "g"], ["good", "g"]]}, bd), (-2, False), "risk_parts keeps a sum below zero")
     print(f"sweep selftest: {'ok' if not bad else str(bad) + ' failed'}"); return bad
 
 if __name__ == "__main__":
