@@ -990,6 +990,23 @@ try:
         _l["dv"] = [_inf["role"], _inf["over"], _inf["n"], round(_inf["lg"], 3), _inf["fd"][0], _inf["fd"][1]]; _ndr += 1
     print(f"defense vs role: {_ndr} legs nudged")
 except Exception as _e: print("warn: defense vs role skipped:", _e)
+# 11/28: a short-priced tier pick is "Model 65%+ and at or above the price, priced longer than -200" - of the number the page shows. The
+# tier is given further up, before the three steps just above settle that number (the blend with FanDuel's price, the ladder pass, the
+# defense-vs-role nudge), so a pick could keep its chip under 65%: J.J. McCarthy 200+ passing yards on 11/28 was a Model's Best pick
+# shown at 64.4% against a 65.3% price (tests/calib_floor.py failed on it in that morning's full set; the rule had never been broken
+# on a board before). A pick whose shown number has fallen under 65% gives the tier back - and with it the trial-pool mark and the row
+# in the frozen copy that only the tier had earned it.
+_unt = [_l for _l in LEGS if _l.get("tier") == "safe" and (_l.get("p") or 0) < 0.65]
+for _l in _unt:
+    del _l["tier"]
+    if _l.get("sp") and not (_l["raw_p"] - _l["bk"] >= 0.08 and _l["m"] != "Passing Yards"): del _l["sp"]
+if _unt:
+    try:
+        _br = json.load(open(os.path.join(OUT, "best_rows.json"))); _gone = {(_l["pl"], _l["m"], _l["ln"]) for _l in _unt}
+        _br["values"] = [_r for _r in _br["values"] if not (_r[10] == "safe" and (_r[3], _r[5], _r[6]) in _gone)]
+        json.dump(_br, open(os.path.join(OUT, "best_rows.json"), "w"))
+    except Exception as _e: print("warn: the frozen copy of Model's Best was not trimmed:", _e)
+    print("short-priced tier: " + ", ".join(f"{_l['pl']} {_l['ln']:g}+ {_l['m']} ({_l['p'] * 100:.1f}%)" for _l in _unt) + " gave the tier back - shown under 65% once the number was settled")
 # owner 11/6 "a track record on every leg": graded frozen legs ('V2 - FanDuel Leg Snapshots', Latest Snapshot TRUE, HIT / MISS) by market and
 # 10-point band of the % the site showed at the freeze (raw model blended toward the price, calib.shrink) -> D.rec[market][band] = [hits, n]
 REC = {}
@@ -1518,7 +1535,10 @@ BUILDER_JS = r"""
   // Other books: a leg is sent to DraftKings / Hard Rock at its exact rung when the book posts it (l.bks[b]), otherwise at the book's nearest
   // line (l.ba[b], hrswap.py / glbooks.py). The slip itself stays priced at FanDuel; the note under the buttons lists every substituted line.
   var BN = {dk: 'DraftKings', hr: 'Hard Rock'};
+  /*SLIPLINK<*/ /* the four functions between these marks make a slip's link at each book and touch nothing on the page; slipdrawer.py lifts
+     them as they stand (11/28) so the betslip that opens on other pages sends the same links. `started` is the only name they use from outside. */
   function bookPick(l, b){ if(l.bks && l.bks[b]) return {s: l.bks[b].s, o: l.bks[b].o, sub: false}; if(l.ba && l.ba[b]) return {s: l.ba[b].s, o: l.ba[b].o, ln: l.ba[b].ln, sub: true}; return null; }
+  /*>SLIPLINK*/
   function subName(l, x){ if(l.gl){ var sd = l.gl.side; return l.m === 'Total' ? (sd === 'OVER' ? 'Over ' : 'Under ') + x.ln : sd + ' ' + (x.ln > 0 ? '+' : '') + x.ln; } return l.pl + ' ' + x.ln + '+'; }
   var TIERL = {plus: "Model's Best · plus-money edge", even: "Model's Best · even odds", td: "Model's Best · TD", safe: "Model's Best · short-priced"};
   var TIERT = {plus: '+150 or longer and the model is 5+ points over FanDuel\'s implied chance (receptions, receiving yards, TDs, passing) - __PLUS_TXT__', even: 'Priced near even money and the model is 8+ pts off FanDuel - __EVEN_TXT__', td: 'Anytime TD at +200 or shorter that the model rates at or above FanDuel\'s price, for a player with a real role - __TD_TXT__', safe: 'Model 65%+ and at or above the price, priced longer than -200, none of our red flags - __SAFE_TXT__'};
@@ -1640,13 +1660,15 @@ BUILDER_JS = r"""
   // phone layout (owner 10/28): one line of prices - FD first, then DK / HR where they post the leg
   function booksLine(l){ var rows = [[l.src === 'cons' ? 'Mkt' : 'FD', l.o]]; if (l.bks && l.bks.dk && l.bks.dk.o != null) rows.push(['DK', l.bks.dk.o]); if (l.bks && l.bks.hr && l.bks.hr.o != null) rows.push(['HR', l.bks.hr.o]);
     var best = rows.reduce(function(b, r){ return dec(r[1]) > dec(b[1]) ? r : b; }); return rows.map(function(r){ return '<span class="' + (rows.length > 1 && r[0] === best[0] ? 'best' : '') + '">' + r[0] + ' ' + am(r[1]) + '</span>'; }).join(' '); }
+  /*SLIPLINK<*/
   function dkUrl(ls){ var ids = ls.map(function(l){ var x = bookPick(l, 'dk'); return x && x.s; }).filter(Boolean); if (!ids.length || ids.length !== ls.length) return null; return 'https://sportsbook.draftkings.com/?outcomes=' + ids.map(encodeURIComponent).join('+'); /* DraftKings joins betslip outcomes with '+' (each '#' as %23); a comma loaded only the first leg */ }
   // Hard Rock: the format of a real shared Hard Rock parlay (share.hardrock.bet/Pt0T/bet?deep_link_value=hardrock://betslip/<id>,<id>,...),
   // ids = the outcome ids The Odds API returns for hardrockbet (the same ids its per-leg links use)
   function hrUrl(ls){ var ids = ls.map(function(l){ var x = bookPick(l, 'hr'); return x && x.s; }).filter(Boolean); if (!ids.length || ids.length !== ls.length) return null; return ids.length > 1 ? 'hardrock://betslip/' + ids.join(',') : 'https://share.hardrock.bet/Pt0T/bet?deep_link_value=hardrock://betslip/' + ids[0]; /* owner-tested 10/21: the share link only carries one selection into the app; the hardrock:// scheme carries the whole parlay (needs the app installed) */ }
+  /*>SLIPLINK*/
   function bookParlay(ls, k){ var d = 1, n = 0; ls.forEach(function(l){ var x = k === 'fd' ? {o: l.o} : bookPick(l, k); if (x && x.o != null){ d *= dec(x.o); n++; } }); return n === ls.length ? d : null; }
   function bookSubbed(ls, k){ return ls.some(function(l){ var x = bookPick(l, k); return x && x.sub; }); }
-  /*SLIPMATH<*/   /* from here to the closing mark: the slip's price and chance, and nothing that touches the page. home.slipmath_js() lifts
+  /*SLIPMATH<*/   /* from here to the closing mark: the slip's price and chance, and nothing that touches the page. slipdrawer.slipmath_js() lifts
      this text as it stands for the home pages' betslip bar (11/28), so the bar and this slip can never disagree. Keep it free of $(),
      of the page's own state, and of anything declared outside the marks other than D. */
   function dec(o){ return o > 0 ? 1 + o/100 : 1 + 100/(-o); }
@@ -2277,12 +2299,14 @@ BUILDER_JS = r"""
     return '<div class="wide books3"><small>Same slip at each book (legs multiplied; SGP quotes differ)</small>' + rows.map(function(r){ var sub = (r[0] === 'DraftKings' && bookSubbed(ls, 'dk')) || (r[0] === 'Hard Rock' && bookSubbed(ls, 'hr')); return '<span class="' + (r[0] === best[0] ? 'best' : '') + '">' + r[0] + ' <b>' + (sub ? '≈' : '') + decToAm(r[1]) + '</b></span>'; }).join('') + (dk == null && ls.length ? '<i>DraftKings: not every leg priced</i>' : '') + (bookSubbed(ls, 'dk') || bookSubbed(ls, 'hr') ? '<i>≈ uses that book\'s nearest line for a leg it doesn\'t post</i>' : '') + '</div>'; }
   function dkButton(ls){ var a = $('#senddk'); if(!a) return; var url = ls.length ? dkUrl(ls.filter(function(l){ return !started(l.g); })) : null; if (!url || ls.some(function(l){ return started(l.g); })){ a.style.display = ls.length && ls.some(function(l){ return bookPick(l, 'dk'); }) ? '' : 'none'; a.setAttribute('aria-disabled', 'true'); a.href = '#'; a.title = 'DraftKings does not price every leg in this slip'; return; } a.style.display = ''; a.removeAttribute('aria-disabled'); a.href = url; a.title = 'Opens DraftKings with these ' + ls.length + ' legs on the betslip'; }
   function hrButton(ls){ var a = $('#sendhr'); if(!a) return; var url = ls.length && !ls.some(function(l){ return started(l.g); }) ? hrUrl(ls) : null; if (!url){ a.style.display = ls.length && ls.some(function(l){ return bookPick(l, 'hr'); }) ? '' : 'none'; a.setAttribute('aria-disabled', 'true'); a.href = '#'; a.title = 'Hard Rock does not price every leg in this slip'; return; } a.style.display = ''; a.removeAttribute('aria-disabled'); a.href = url; a.title = 'Opens Hard Rock Bet with these ' + ls.length + ' legs on the betslip'; }
+  /*SLIPLINK<*/
   function fdUrl(ls){
     var ok = ls.filter(function(l){ return l.fd && l.fd.m && l.fd.s && !started(l.g); });
     if(!ok.length) return null;
     if(ok.length === 1 && ok[0].fd.u) return ok[0].fd.u;
     return 'https://sportsbook.fanduel.com/addToBetslip?' + ok.map(function(l, i){ return 'marketId[' + i + ']=' + encodeURIComponent(l.fd.m) + '&selectionId[' + i + ']=' + encodeURIComponent(l.fd.s); }).join('&');
   }
+  /*>SLIPLINK*/
   function fdButton(ls){
     var a = $('#sendfd'), note = $('#fdnote'); if(!a) return;
     var missing = ls.filter(function(l){ return !(l.fd && l.fd.m && l.fd.s); });
@@ -2854,13 +2878,28 @@ json.dump(DATA, open(os.path.join(OUT, "builder_data.json"), "w"), separators=("
 # price any slip, and nothing else - each leg under its slip key (the first leg with that key, as KEYIDX has it), the correlation tables,
 # the same-game fit and the kickoffs. build_site.py publishes it as /b/slip.json; the home pages fetch it once a slip has a leg.
 try:
-    _sk = {}
+    _sk = {}; _sb = {}
     for _l in LEGS:
         _k = f'{_l["pl"]}|{_l["m"]}|{int(_mth.floor(float(_l.get("ln") or 1) + 0.5))}'   # legKey(): Math.round(l.ln || 1)
-        if _k not in _sk: _sk[_k] = [_l["i"], _l["p"], _l["o"], _l.get("bk"), _l["g"], _l.get("c") or "", _l.get("tm") or "", 1 if _l.get("u") else 0, _l.get("ln"), _l.get("gl") or 0]
-    json.dump({"week": DATA["week"], "corr": DATA.get("corr") or {}, "glcorr": DATA.get("glcorr") or {}, "sgp": DATA.get("sgp"), "ko": {g["gid"]: g.get("ko") for g in DATA["games"]}, "gs": {g["gid"]: g.get("sort") or "" for g in DATA["games"]}, "legs": _sk},
+        if _k in _sk: continue
+        # 11/28 (the betslip that opens anywhere): the builder's risk tag for the leg, 0 none / 1 Some risk / 2 High risk (sweep.risk_score,
+        # the same call the Trend check page makes), so the slip can flag a leg wherever it is opened
+        try: _rt = _SWP.risk_tag(_SWP.risk_score(_l, DATA))
+        except Exception: _rt = ""
+        _sk[_k] = [_l["i"], _l["p"], _l["o"], _l.get("bk"), _l["g"], _l.get("c") or "", _l.get("tm") or "", 1 if _l.get("u") else 0, _l.get("ln"), _l.get("gl") or 0, 2 if _rt == "High risk" else 1 if _rt else 0]
+        _fd = _l.get("fd") or {}; _row = [_fd.get("m") or 0, _fd.get("s") or 0]
+        for _b in ("dk", "hr"):
+            _x = (_l.get("bks") or {}).get(_b); _a = (_l.get("ba") or {}).get(_b)
+            _row.append([_x["s"], _x.get("o")] if _x and _x.get("s") else ([_a["s"], _a.get("o"), _a.get("ln")] if _a and _a.get("s") else 0))
+        _sb[_k] = _row
+    def _gname(g): return f'{g["away"]} @ {g["home"]}' if (g.get("home") and g.get("away") and not g.get("nt")) else f'{g["a"]} vs {g["b"]}'
+    json.dump({"week": DATA["week"], "corr": DATA.get("corr") or {}, "glcorr": DATA.get("glcorr") or {}, "sgp": DATA.get("sgp"), "ko": {g["gid"]: g.get("ko") for g in DATA["games"]}, "gs": {g["gid"]: g.get("sort") or "" for g in DATA["games"]},
+               "gn": {g["gid"]: _gname(g) for g in DATA["games"]}, "legs": _sk},
               open(os.path.join(OUT, "slip_legs.json"), "w"), separators=(",", ":"))
-    print(f"wrote out/slip_legs.json: {len(_sk)} slip keys for the home pages' betslip bar")
+    # the same keys' ids at each book - FanDuel's market and selection, DraftKings' and Hard Rock's selection at the exact rung ([id, price])
+    # or at the book's nearest line ([id, price, line]) - fetched only when the betslip is opened (/b/slipbk.json)
+    json.dump({"week": DATA["week"], "legs": _sb}, open(os.path.join(OUT, "slip_books.json"), "w"), separators=(",", ":"))
+    print(f"wrote out/slip_legs.json and out/slip_books.json: {len(_sk)} slip keys for the betslip bar and the betslip that opens anywhere")
 except Exception as _e: print("warn: slip_legs.json skipped:", _e)
 print(f"game lines: {NGL} legs ({NGL_FD} FanDuel-priced, {NGL - NGL_FD} consensus, {NALT} alternate spreads/totals)")
 print(f"wrote {out}: {len(LEGS)} legs, {len(GAMES)} games, week {WEEK}, {NLINK} with FanDuel links, {NFTD} first-TD legs")

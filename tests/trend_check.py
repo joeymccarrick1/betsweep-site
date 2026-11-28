@@ -1,5 +1,8 @@
 """Trend check, /trends/ (owner 11/27 10:34 PM, after FanDuel shipped its "Trends" cards: "make the best most efficient legs and show them
 why as quickly and as best as it can"): this week's streak legs, each with the model's chance, the price it needs and the reason.
+Owner 11/28 9:59 AM ("Please do 1-6"; the third: "Trend check opens on the legs, not a near-empty tab ... One list, best first, tag on
+each card, tabs as filters"): one list - the legs that clear the model's check, then the ones the price already pays for, then the ones
+the builder flags - with All and the three groups in the tab row.
 
 Everything expected is worked out here from the build's own files, by this file's own code, so the test runs in any week:
   the Parlay Builder's data file  ->  which legs are on a 4-of-5 run (five logged games, this exact line, the highest such line per
@@ -74,10 +77,14 @@ READ = """() => { var vis = function(e){ return !!(e && (e.offsetWidth || e.offs
     tabs: Array.from(document.querySelectorAll('#wktabs .tab')).map(function(b){ return {id: b.getAttribute('data-t'), on: b.classList.contains('on'), n: +((b.querySelector('small') || {}).textContent || 0), label: b.childNodes[0].textContent.trim()}; }),
     stats: Array.from(document.querySelectorAll('#trs button')).map(function(b){ return b.getAttribute('data-s'); }), games: Array.from(document.querySelectorAll('#trg button')).map(function(b){ return b.getAttribute('data-g'); }),
     base: Array.from(document.querySelectorAll('#trbase > div b')).map(function(b){ return b.textContent; }), baseNote: (document.querySelector('#trbase p') || {}).textContent || '',
-    groups: Array.from(document.querySelectorAll('.trgrp')).map(function(g){ var cards = Array.from(g.querySelectorAll('.trplays > .play')); var more = g.querySelector('.trmore');
-      return {id: g.getAttribute('data-tab'), open: !g.classList.contains('fxoff'), more: vis(more) ? more.textContent : '', empty: vis(g.querySelector('.tre')),
+    cur: (document.querySelector('#wktabs .tab.on') || {getAttribute: function(){ return ''; }}).getAttribute('data-t'), cap: (document.getElementById('trcap') || {}).textContent || '',
+    more: (function(){ var m = document.querySelector('#trends .trmore'); return vis(m) ? m.textContent : ''; })(), empty: vis(document.querySelector('#trends .tre')),
+    order: Array.from(document.querySelectorAll('#trlist > *')).filter(vis).map(function(e){ return e.classList.contains('trdiv') ? 'H:' + e.getAttribute('data-grp') + ':' + ((e.querySelector('small') || {}).textContent || '') : e.getAttribute('data-grp'); }),
+    heads: Array.from(document.querySelectorAll('#trlist > .trdiv')).filter(vis).map(function(e){ return e.childNodes[0].textContent.trim(); }),
+    groups: ['ok', 'mid', 'no'].map(function(id){ var cards = Array.from(document.querySelectorAll('#trlist > .play[data-grp="' + id + '"]'));
+      return {id: id,
         cards: cards.map(function(a){ var h5 = a.querySelector('.h5'), k = a.querySelector('.trk'), r = a.getBoundingClientRect();
-          return {k: a.getAttribute('data-k'), st: a.getAttribute('data-st'), g: a.getAttribute('data-gid'), h: +a.getAttribute('data-h'), shown: vis(a), big: h5 ? h5.querySelector('p b').textContent : '', risk: k ? k.textContent : '',
+          return {k: a.getAttribute('data-k'), st: a.getAttribute('data-st'), g: a.getAttribute('data-gid'), h: +a.getAttribute('data-h'), shown: vis(a), big: h5 ? h5.querySelector('p b').textContent : '', tag: k ? k.textContent : '',
             ops: h5 ? Array.from(h5.querySelectorAll('li i.hm')).map(function(i){ return i.getAttribute('data-hm'); }) : [], same: h5 ? h5.querySelectorAll('li.same').length : 0,
             why: Array.from(a.querySelectorAll('.legwhy li')).map(function(li){ return [li.className, li.querySelector('b').textContent, li.querySelector('span').textContent.replace(li.querySelector('b').textContent, '').trim()]; }),
             slip: !!a.querySelector('.what a.more.px'), fd: !!a.querySelector('.foot a.fdb'), ht: Math.round(r.height), inside: Array.from(a.querySelectorAll('.ptop, .what, .nums, .hrow, .legwhy, .foot')).every(function(e){ var q = e.getBoundingClientRect(); return !vis(e) || (q.left >= r.left - 0.5 && q.right <= r.right + 0.5); })}; })}; })}; }"""
@@ -94,14 +101,15 @@ async def main():
     if not os.path.exists(page_file): print(f"{ok[0]} passed, {ok[1]} failed"); sys.exit(1)
     # ---- 11/28: the page is built the way it opens. Every card of every group used to be in the page un-hidden until the script put all
     # but twelve away, so the browser laid out and painted the lot first. Read off the file itself, before any script runs. ----
-    src = open(page_file, encoding="utf-8").read(); built = []
-    for m in re.finditer(r'<div class="trgrp( fxoff)?" data-tab="(\w+)"', src):
-        end = src.find('<button type="button" class="trmore"', m.end()); blk = src[m.end():end]
-        built.append({"id": m.group(2), "off": bool(m.group(1)), "open": len(re.findall(r'<article class="play trc"', blk)), "wait": len(re.findall(r'<article class="trw play trc"', blk))})
-    want_n = {g: sum(1 for x in EXP.values() if x["grp"] == g) for g in ("ok", "mid", "no")}; first_on = next((g for g in ("ok", "mid", "no") if want_n[g]), "ok")
-    check([b["id"] for b in built] == ["ok", "mid", "no"] and [b["id"] for b in built if not b["off"]] == [first_on] and all(b["open"] == min(12, want_n[b["id"]]) and b["wait"] == max(0, want_n[b["id"]] - 12) for b in built)
-          and ".play.trw{display:none}" in src.replace(" ", "") and "<noscript><style>.fxoff{display:block!important}" in src,
-          f"as built, before any script: one group on screen ({first_on}), twelve cards a group and the rest waiting, and everything shown when scripts are off ({built})")
+    src = open(page_file, encoding="utf-8").read()
+    want_n = {g: sum(1 for x in EXP.values() if x["grp"] == g) for g in ("ok", "mid", "no")}
+    lst = src[src.find('id="trlist"'):]; lst = lst[:lst.find('<p class="none tre"')]
+    seq = re.findall(r'<h2 class="trdiv" data-grp="(\w+)"( hidden)?>|<article class="(trw )?play trc"[^>]*data-grp="(\w+)"', lst)
+    arts = [(x[3], bool(x[2])) for x in seq if x[3]]; hds = {x[0]: bool(x[1]) for x in seq if x[0]}
+    firsts = {}; [firsts.setdefault(g, i) for i, (g, _) in enumerate(arts)]
+    check([g for g, _ in arts] == [g for g in ("ok", "mid", "no") for _ in range(want_n[g])] and [w for _, w in arts] == [i >= 12 for i in range(len(arts))] and hds == {g: firsts[g] >= 12 for g in firsts}
+          and ".play.trw{display:none}" in src.replace(" ", "") and "<noscript><style>.trplays .play.trw{display:revert}" in src,
+          f"as built, before any script: one list in order (clears, priced in, flagged), its first twelve cards on screen and the rest waiting, a run's heading shown only if a card under it is, and everything shown when scripts are off ({len(arts)} cards, headings hidden: {hds})")
     class H(http.server.SimpleHTTPRequestHandler):
         def log_message(self, *a): pass
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", PORT), functools.partial(H, directory=ROOT)); threading.Thread(target=srv.serve_forever, daemon=True).start()
@@ -121,12 +129,20 @@ async def main():
             # ---- which legs, in which group ----
             miss = sorted(set(EXP) - set(cards)); extra = sorted(set(cards) - set(EXP)); wrong = [(k, cards[k]["grp"], EXP[k]["grp"]) for k in cards if k in EXP and cards[k]["grp"] != EXP[k]["grp"]]
             check(not miss and not extra and not wrong and not errs, f"[{theme}] the page lists exactly this week's streak legs, each in its group ({len(cards)} cards; missing {miss[:2]}, extra {extra[:2]}, wrong group {wrong[:2]}; {errs[:1]})")
-            bad = [(k, c["h"], c["big"], c["st"], c["g"], c["risk"]) for k, c in cards.items() if k in EXP and (c["h"] != EXP[k]["h"] or c["big"] != f'{EXP[k]["h"]} of 5' or c["st"] != EXP[k]["st"] or c["g"] != EXP[k]["g"] or c["risk"] != EXP[k]["risk"])]
-            check(not bad, f"[{theme}] each card states its streak (4 of 5 or 5 of 5), carries its stat and game, and wears the builder's risk tag only when the builder gives one (first wrong: {bad[:1]})")
-            tabs = {t["id"]: t for t in s["tabs"]}; want = {g: sum(1 for x in EXP.values() if x["grp"] == g) for g in ("ok", "mid", "no")}
-            check([t["id"] for t in s["tabs"]] == ["ok", "mid", "no"] and all(tabs[g]["n"] == want[g] for g in want), f"[{theme}] three tabs - Clears, Priced in, Flagged - each counting its cards ({[(t['label'], t['n']) for t in s['tabs']]} against {want})")
-            first = next((g for g in ("ok", "mid", "no") if want[g]), None); op = [g["id"] for g in s["groups"] if g["open"]]
-            check(op == [first], f"[{theme}] the page opens on the first group that has a leg ({op} against {first})")
+            TAGW = {"ok": "Clears", "mid": "Priced in"}
+            bad = [(k, c["h"], c["big"], c["st"], c["g"], c["tag"]) for k, c in cards.items() if k in EXP and (c["h"] != EXP[k]["h"] or c["big"] != f'{EXP[k]["h"]} of 5' or c["st"] != EXP[k]["st"] or c["g"] != EXP[k]["g"] or c["tag"] != (EXP[k]["risk"] or TAGW[EXP[k]["grp"]]))]
+            check(not bad, f"[{theme}] each card states its streak (4 of 5 or 5 of 5), carries its stat and game, and wears a tag: the builder's risk tag when it gives one, Clears or Priced in when it does not (first wrong: {bad[:1]})")
+            tabs = {t["id"]: t for t in s["tabs"]}; want = {g: sum(1 for x in EXP.values() if x["grp"] == g) for g in ("ok", "mid", "no")}; want_all = dict(want, all=n_exp)
+            check([t["id"] for t in s["tabs"]] == ["all", "ok", "mid", "no"] and all(tabs[g]["n"] == want_all[g] for g in want_all), f"[{theme}] four tabs - All, Clears, Priced in, Flagged - each counting its cards ({[(t['label'], t['n']) for t in s['tabs']]} against {want_all})")
+            fit = await pg.evaluate("() => { var h = document.getElementById('wktabs'); return [h.scrollWidth, h.clientWidth, innerWidth]; }")
+            check(fit[0] <= fit[1] + 1, f"[{theme}] the four tabs share the phone's width: none runs off the side ({fit[0]}px of tabs in a {fit[1]}px row, a {fit[2]}px screen)")
+            # one list, best first: it opens on All, the three runs in order, each under its own heading with its count
+            runs = [g for g in ("ok", "mid", "no") if any(c["shown"] for c in next(x for x in s["groups"] if x["id"] == g)["cards"])]
+            exp_order = []
+            for g in ("ok", "mid", "no"):
+                nsh = sum(1 for c in next(x for x in s["groups"] if x["id"] == g)["cards"] if c["shown"])
+                if nsh: exp_order += [f"H:{g}:{want[g]}"] + [g] * nsh
+            check(s["cur"] == "all" and s["order"] == exp_order and len(s["heads"]) == len(runs) and "Best first" in s["cap"], f"[{theme}] the page opens on All: one list, the legs that clear first, then priced in, then flagged, each run under its heading with its count ({s['heads']}; {[x for x in s['order'] if x.startswith('H:')]})")
             for g in s["groups"]:
                 es = [EXP[c["k"]]["e"] for c in g["cards"] if c["k"] in EXP]
                 if g["id"] != "no": check(all(es[i] >= es[i + 1] - 1e-9 for i in range(len(es) - 1)), f"[{theme}] {tabs[g['id']]['label']} runs from the best price against the model down ({len(es)} cards)")
@@ -142,10 +158,11 @@ async def main():
             withwhy = sum(1 for c in cards.values() if c["why"]); nolog = sum(1 for c in cards.values() if not c["ops"])
             check(withwhy >= 0.9 * len(cards) and all(c["slip"] for c in cards.values()), f"[{theme}] {withwhy} of {len(cards)} cards say why, and every card's price is its add button ({nolog} without opponent logos)")
             # ---- on screen: twelve at a time, nothing off the card or the page ----
-            og = next(g for g in s["groups"] if g["open"]); shown = [c for c in og["cards"] if c["shown"]]
-            check(len(shown) == min(12, want[og["id"]]) and (bool(og["more"]) == (want[og["id"]] > 12)) and s["over"] <= 0 and all(c["inside"] for c in shown), f"[{theme}] the open group shows {len(shown)} cards ({'with' if og['more'] else 'no'} 'Show all' button), nothing runs off the card or the page ({s['over']}px)")
+            shown = [c for g in s["groups"] for c in g["cards"] if c["shown"]]
+            check(len(shown) == min(12, n_exp) and s["more"] == (f"Show all {n_exp}" if n_exp > 12 else "") and s["over"] <= 0 and all(c["inside"] for c in shown), f"[{theme}] the list opens on {len(shown)} cards ({'with ' + repr(s['more']) if s['more'] else 'no Show all button'}), nothing runs off the card or the page ({s['over']}px)")
             tall = max([c["ht"] for c in shown] or [0])
-            check(0 < tall <= 430, f"[{theme}] a card is at most {tall}px tall on a phone (limit 430)")
+            # 11/28: every card wears a tag now (Clears / Priced in beside the risk tags), and a tag takes a little of the name's line: 430 -> 440
+            check(0 < tall <= 440, f"[{theme}] a card is at most {tall}px tall on a phone (limit 440)")
             # ---- the record in the banner ----
             if os.environ.get("SITE"): print("   (published copy: the banner's numbers are not re-counted, the sheet may have moved on)")
             elif os.path.exists(os.path.join(IN, "legsnaps.json")) and os.path.exists(os.path.join(IN, "stats_player_week_2026.csv")):
@@ -154,38 +171,38 @@ async def main():
             if SHOTS: await pg.screenshot(path=os.path.join(SHOTS, f"trend_check_top_{theme}.png"))
             # ---- Flagged: the long group, its Show all button, the filters ----
             if want["no"]:
-                await pg.evaluate("document.querySelector('#wktabs .tab[data-t=\"no\"]').click()"); await pg.wait_for_timeout(350); s2 = await pg.evaluate(READ); g2 = next(g for g in s2["groups"] if g["id"] == "no")
-                sh = [c for c in g2["cards"] if c["shown"]]
-                check(g2["open"] and len(sh) == min(12, want["no"]) and (want["no"] <= 12 or g2["more"] == f"Show all {want['no']}"), f"[{theme}] Flagged opens with {len(sh)} cards and '{g2['more']}'")
+                await pg.evaluate("document.querySelector('#wktabs .tab[data-t=\"no\"]').click()"); await pg.wait_for_timeout(350); s2 = await pg.evaluate(READ)
+                sh = [(g["id"], c) for g in s2["groups"] for c in g["cards"] if c["shown"]]
+                check(s2["cur"] == "no" and len(sh) == min(12, want["no"]) and all(g == "no" for g, _ in sh) and not s2["heads"] and (want["no"] <= 12 or s2["more"] == f"Show all {want['no']}") and "Some risk or High risk" in s2["cap"],
+                      f"[{theme}] the Flagged tab is a filter: {len(sh)} flagged cards, no run headings, '{s2['more']}', and the line that says what the group is")
                 if want["no"] > 12:
-                    await pg.evaluate("document.querySelector('.trgrp[data-tab=\"no\"] .trmore').click()"); await pg.wait_for_timeout(300); s3 = await pg.evaluate(READ); g3 = next(g for g in s3["groups"] if g["id"] == "no")
-                    check(sum(1 for c in g3["cards"] if c["shown"]) == want["no"] and not g3["more"], f"[{theme}]   Show all opens all {want['no']}")
+                    await pg.evaluate("document.querySelector('#trends .trmore').click()"); await pg.wait_for_timeout(300); s3 = await pg.evaluate(READ)
+                    check(sum(1 for g in s3["groups"] for c in g["cards"] if c["shown"]) == want["no"] and not s3["more"], f"[{theme}]   Show all opens all {want['no']}")
                 # a stat with flagged legs, then a game with any leg
                 st = next((x for x in s["stats"] if x and any(e["st"] == x and e["grp"] == "no" for e in EXP.values())), None)
                 if st:
                     await pg.evaluate("(x) => document.querySelector('#trs button[data-s=\"' + x + '\"]').click()", st); await pg.wait_for_timeout(300); s4 = await pg.evaluate(READ)
-                    vis4 = [c for g in s4["groups"] for c in g["cards"] if c["shown"]]; w4 = {g: sum(1 for e in EXP.values() if e["grp"] == g and e["st"] == st) for g in want}
+                    vis4 = [c for g in s4["groups"] for c in g["cards"] if c["shown"]]; w4 = {g: sum(1 for e in EXP.values() if e["grp"] == g and e["st"] == st) for g in want}; w4["all"] = sum(w4.values())
                     check(vis4 and all(c["st"] == st for c in vis4) and all(t["n"] == w4[t["id"]] for t in s4["tabs"]), f"[{theme}] a stat filter ({st}) leaves only that stat and re-counts the tabs ({[(t['label'], t['n']) for t in s4['tabs']]} against {w4})")
                     await pg.evaluate("document.querySelector('#trs button[data-s=\"\"]').click()"); await pg.wait_for_timeout(200)
                 gm = next((x for x in s["games"] if x and any(e["g"] == x for e in EXP.values())), None)
                 if gm:
                     await pg.evaluate("(x) => document.querySelector('#trg button[data-g=\"' + x + '\"]').click()", gm); await pg.wait_for_timeout(300); s5 = await pg.evaluate(READ)
-                    vis5 = [c for g in s5["groups"] for c in g["cards"] if c["shown"]]; w5 = {g: sum(1 for e in EXP.values() if e["grp"] == g and e["g"] == gm) for g in want}
-                    open5 = [g["id"] for g in s5["groups"] if g["open"]]
-                    check(bool(vis5) and all(c["g"] == gm for c in vis5) and all(t["n"] == w5[t["id"]] for t in s5["tabs"]) and len(open5) == 1 and w5[open5[0]] > 0,
-                          f"[{theme}] a game filter ({gm}) leaves only that game, re-counts the tabs and stays on a group that has a leg ({[(t['label'], t['n']) for t in s5['tabs']]} against {w5}, open {open5})")
+                    vis5 = [c for g in s5["groups"] for c in g["cards"] if c["shown"]]; w5 = {g: sum(1 for e in EXP.values() if e["grp"] == g and e["g"] == gm) for g in want}; w5["all"] = sum(w5.values())
+                    check(bool(vis5) and all(c["g"] == gm for c in vis5) and all(t["n"] == w5[t["id"]] for t in s5["tabs"]) and w5[s5["cur"]] > 0 and (s5["cur"] == "no" or w5["no"] == 0),
+                          f"[{theme}] a game filter ({gm}) leaves only that game and re-counts the tabs; the tab stays when it still has a leg and gives way to All when it does not ({[(t['label'], t['n']) for t in s5['tabs']]} against {w5}, on {s5['cur']})")
                     if SHOTS:
-                        await pg.evaluate("() => { var a = Array.from(document.querySelectorAll('.trgrp:not(.fxoff) .play')).filter(function(e){ return e.offsetWidth; })[0]; if(a){ a.scrollIntoView(); window.scrollBy(0, -120); } }"); await pg.wait_for_timeout(300)
+                        await pg.evaluate("() => { var a = Array.from(document.querySelectorAll('#trlist > .play')).filter(function(e){ return e.offsetWidth; })[0]; if(a){ a.scrollIntoView(); window.scrollBy(0, -120); } }"); await pg.wait_for_timeout(300)
                         await pg.screenshot(path=os.path.join(SHOTS, f"trend_check_game_{theme}.png"))
                     await pg.evaluate("document.querySelector('#trg button[data-g=\"\"]').click()"); await pg.wait_for_timeout(200)
             # ---- + Slip is one tap, and a second tap takes it back ----
-            r = await pg.evaluate("""(W) => { var k = 'bs_slipk_w' + W; localStorage.removeItem(k); var a = Array.from(document.querySelectorAll('.trgrp:not(.fxoff) .play')).filter(function(e){ return e.offsetWidth; })[0], m = a.querySelector('.what a.more.px');
+            r = await pg.evaluate("""(W) => { var k = 'bs_slipk_w' + W; localStorage.removeItem(k); var a = Array.from(document.querySelectorAll('#trlist > .play')).filter(function(e){ return e.offsetWidth; })[0], m = a.querySelector('.what a.more.px');
                 m.click(); var one = JSON.parse(localStorage.getItem(k) || '[]'), lab = m.getAttribute('aria-pressed') + ' ' + m.querySelector('i').textContent, bar = document.getElementById('hsbar'), on = bar && bar.classList.contains('on'), txt = bar ? bar.querySelector('b').textContent : ''; m.click();
                 return {want: a.getAttribute('data-k'), one: one, lab: lab, on: on, txt: txt, two: JSON.parse(localStorage.getItem(k) || '[]').length, href: location.pathname}; }""", W)
             check(r["one"] == [r["want"]] and r["lab"] == "true ✓" and r["on"] and r["txt"].startswith("1 leg") and r["two"] == 0 and r["href"] == "/trends/", f"[{theme}] a tap on the price adds that leg to the betslip without leaving the page, the bar counts it, a second tap removes it ({r})")
             await ctx.close()
             # ---- after a kickoff that game's cards are gone and the tabs count what is left ----
-            gk = min((e["g"] for e in EXP.values()), key=lambda g: KO[g]); t_after = KO[gk] + 60e3; left = {g: sum(1 for e in EXP.values() if e["grp"] == g and KO[e["g"]] > t_after) for g in want}
+            gk = min((e["g"] for e in EXP.values()), key=lambda g: KO[g]); t_after = KO[gk] + 60e3; left = {g: sum(1 for e in EXP.values() if e["grp"] == g and KO[e["g"]] > t_after) for g in want}; left["all"] = sum(left.values())
             pg, ctx, errs = await open_("/trends/", theme, t_after); s6 = await pg.evaluate(READ)
             gone = [c for g in s6["groups"] for c in g["cards"] if c["shown"] and KO[c["g"]] <= t_after]
             check(not gone and all(t["n"] == left[t["id"]] for t in s6["tabs"]) and not errs, f"[{theme}] a minute after {gk} kicks off its cards have left and the tabs read {[(t['label'], t['n']) for t in s6['tabs']]} (expected {left}; {errs[:1]})")

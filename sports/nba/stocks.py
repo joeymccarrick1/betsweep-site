@@ -67,7 +67,9 @@ def build(d, now=None, depth=None):
                         "pos": PS.slot(depth, str(last["team"]), str(int(pid)), str(last["grp"])), "gp": int(len(pl)),
                         "fp": round(float(pl["fp"].mean()), 1), "min": round(smin, 1), "r": round(r, 1), "p": round(p, 1), "d": round(move, 1),
                         "rmin": round(rmin, 1), "pmin": round(pmin, 1), "nr": int(len(rec)), "np": int(len(pri)), "sat": sat,
-                        "dir": "up" if (move >= MOVE and r >= FLOOR) else ("dn" if (move <= -MOVE and p >= FLOOR) else ""),
+                        # rising / falling from the numbers as the page shows them (one decimal): a player shown "+6.0" with the rule "6+" beside
+                        # him is rising. (11/28: Dyson Daniels, 5.98 shown as 6.0, and Allen Graves, 21.96 shown as 22.0, were not.)
+                        "dir": "up" if (round(move, 1) >= MOVE and round(r, 1) >= FLOOR) else ("dn" if (round(move, 1) <= -MOVE and round(p, 1) >= FLOOR) else ""),
                         "avg": {k: round(float(pl[k].mean()), 1) for k in ("pts", "reb", "ast", "fg3", "stl", "blk", "tov")},
                         "ravg": {k: round(float(rec[k].mean()), 1) for k in ("pts", "reb", "ast", "fg3", "stl", "blk", "tov")},
                         "g": rows})

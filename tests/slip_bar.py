@@ -2,7 +2,7 @@
 
 The bar under Today, Model's Best and Trend check said "3 legs in your slip". It now says what the slip pays at FanDuel and the model's
 chance that every leg hits, repriced at each tap. Those two numbers are the builder's: the bar runs the builder's own slip maths
-(home.slipmath_js lifts the text between the SLIPMATH marks in build_builder.py) on the builder's own legs (/b/slip.json). This test
+(slipdrawer.slipmath_js lifts the text between the SLIPMATH marks in build_builder.py) on the builder's own legs (/b/slip.json). This test
 holds it to that the direct way - it builds the same slip on the Parlay Builder and reads the price and the chance off its slip:
   - one leg, two legs in different games, two legs in one game (a same-game estimate, marked with the "about" sign), three legs with a
     same-game pair: the bar's price and chance are the builder's, to the character;

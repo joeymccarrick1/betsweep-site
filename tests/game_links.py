@@ -11,7 +11,7 @@ What is held here, on the built pages themselves:
             off; one line at the same three widths; on a desktop the links show without the two phone buttons.
   Arriving  a tap on a board's Trends lands on that game's streak legs: its chip on and in view, only its cards, a group that has some
             open (whatever tab was open earlier in the visit), and the page opened on the legs - tabs under the header, the first card
-            on the first screen. A game that has kicked off gives way to every
+            on the first screen. (The page is one list since 11/28: arriving for a game shows all of that game's legs, best first.) A game that has kicked off gives way to every
             game with a line that says so; a game the page has never heard of is no filter at all.
   Preview   a tap on a board's Preview opens that game's preview page.
   Today     the Trend check door sits above the day's games; Lines to check and the Under of the day sit under the track record; a
@@ -42,7 +42,7 @@ ROW = """(sel) => Array.from(document.querySelectorAll(sel)).map(function(c){ va
 CHIP = """() => { var n = document.querySelector('nav.nav'), a = n ? n.querySelector('a.trl') : null; if(!a) return null; var r = a.getBoundingClientRect(), kids = Array.from(n.children);
   return {href: a.getAttribute('href'), txt: a.textContent.trim(), pos: kids.indexOf(a), first: kids[0] ? kids[0].className : '', in: r.left >= 0 && r.right <= innerWidth + 0.5 && r.width > 0, h: Math.round(r.height)}; }"""
 LAND = """() => { var fg = document.getElementById('trg'), on = fg ? fg.querySelector('button.on') : null, fr = fg ? fg.getBoundingClientRect() : null, r = on ? on.getBoundingClientRect() : null, host = document.getElementById('wktabs');
-  var vis = function(e){ return e.getClientRects().length > 0; }, shown = Array.from(document.querySelectorAll('#trends .trgrp')).filter(vis).map(function(g){ return Array.from(g.querySelectorAll('.trplays > .play')).filter(vis); });
+  var vis = function(e){ return e.getClientRects().length > 0; }, shown = [Array.from(document.querySelectorAll('#trlist > .play')).filter(vis)];   /* one list since 11/28 */
   var nav = document.querySelector('.sitenav'), nb = nav ? nav.getBoundingClientRect().bottom : 0, hr = host ? host.getBoundingClientRect() : null, an = host ? host.previousElementSibling : null, first = shown[0] && shown[0][0], fs = document.getElementById('trs');
   return {on: on ? (on.getAttribute('data-g') || '') : null, chipIn: !!(r && fr && r.left >= fr.left - 1 && r.right <= fr.right + 1), groups: shown.length, gids: (shown[0] || []).map(function(c){ return c.getAttribute('data-gid'); }),
           tabsTop: hr ? Math.round(hr.top) : null, tabsBottom: hr ? Math.round(hr.bottom) : null, navBottom: Math.round(nb), anchorTop: an ? Math.round(an.getBoundingClientRect().top) : null, pin: host ? Math.round(parseFloat(getComputedStyle(host).top) || 0) : null, statsTop: fs ? Math.round(fs.getBoundingClientRect().top) : null,
@@ -144,20 +144,22 @@ async def main():
         if G1:
             c = await ctx_(390); pg, errs = await open_(c, "/boards/")
             await pg.evaluate("(id) => document.getElementById(id).scrollIntoView({block: 'center'})", G1); await pg.wait_for_timeout(150)
-            await pg.tap(f"#{G1} > .vbtns a.vtr"); await pg.wait_for_load_state("load"); await pg.wait_for_timeout(1900)
+            # (since the same afternoon a tap opens the address in a sheet over the board - tests/game_peek.py; here the address itself is opened)
+            href = await pg.evaluate("(id) => document.querySelector('#' + id + ' > .vbtns a.vtr').getAttribute('href')", G1)
+            await pg.goto(f"http://127.0.0.1:{PORT}{href}", wait_until="load"); await pg.wait_for_timeout(1900)
             s = await pg.evaluate(LAND)
             check(s["path"] == f"/trends/?g={G1}" and s["on"] == G1 and s["chipIn"] and s["groups"] == 1 and s["gids"] and set(s["gids"]) == {G1} and not s["note"] and not errs,
-                  f"a tap on {G1}'s Trends lands on its streak legs: its chip on and in view, {len(s['gids'])} cards showing, all its own ({s['path']}; on {s['on']!r}; {errs[:1]})")
+                  f"the address behind {G1}'s Trends button lands on its streak legs: its chip on and in view, {len(s['gids'])} cards showing, all its own ({s['path']}; on {s['on']!r}; {errs[:1]})")
             # the tab row sits exactly where it pins (its place-holder is at the pinning line: nothing of the list has gone under the row), the two
             # rows of chips come next, and the first card starts on the first screen
             check(s["y"] > 0 and s["anchorTop"] is not None and abs(s["anchorTop"] - s["pin"]) <= 2 and s["tabsTop"] >= s["navBottom"] - 2 and s["statsTop"] >= s["tabsBottom"] - 2 and s["chipsTop"] > s["statsTop"] and s["cardTop"] is not None and s["cardTop"] < s["vh"] * 0.6,
                   f"   and the page opens on the legs: tabs under the header ({s['tabsTop']}px), the stat and game chips under them ({s['statsTop']}px, {s['chipsTop']}px), the first card at {s['cardTop']}px of a {s['vh']}px screen")
             if SHOTS: await pg.screenshot(path=os.path.join(SHOTS, "game_links_arrive.png"))
             # a tab chosen earlier in the visit that has none of this game's legs does not win
-            empty = await pg.evaluate("""(g) => { var out = null; Array.from(document.querySelectorAll('#trends .trgrp')).forEach(function(x){ if(out) return; if(!Array.from(x.querySelectorAll('.trplays > .play')).some(function(c){ return c.getAttribute('data-gid') === g && !c.classList.contains('started'); })) out = x.getAttribute('data-tab'); }); return out; }""", G1)
+            empty = await pg.evaluate("(g) => ['ok', 'mid', 'no'].filter(function(id){ return !Array.from(document.querySelectorAll('#trlist > .play[data-grp=\"' + id + '\"]')).some(function(c){ return c.getAttribute('data-gid') === g && !c.classList.contains('started'); }); })[0] || null", G1)
             if empty:
                 await pg.evaluate("(t) => sessionStorage.setItem('bs_tab_trends', t)", empty); await pg.goto(f"http://127.0.0.1:{PORT}/trends/?g={G1}", wait_until="load"); await pg.wait_for_timeout(1900); s = await pg.evaluate(LAND)
-                check(s["on"] == G1 and s["gids"] and set(s["gids"]) == {G1}, f"   and when the tab open earlier in the visit ({empty}) has none of its legs, a group that has some opens instead ({len(s['gids'])} cards)")
+                check(s["on"] == G1 and s["gids"] and set(s["gids"]) == {G1}, f"   and when the tab open earlier in the visit ({empty}) has none of its legs, the whole list for the game opens instead ({len(s['gids'])} cards)")
             await pg.goto(f"http://127.0.0.1:{PORT}/trends/?g=ZZZ-YYY", wait_until="load"); await pg.wait_for_timeout(1500); s = await pg.evaluate(LAND)
             check(s["on"] == "" and s["gids"] and not s["note"] and not errs, f"a link to a game the page has never heard of is no filter: every game shows ({len(set(s['gids']))} games in the open group; {errs[:1]})")
             await c.close()
@@ -172,9 +174,10 @@ async def main():
         if pvg:
             c = await ctx_(390); pg, errs = await open_(c, "/boards/")
             await pg.evaluate("(id) => document.getElementById(id).scrollIntoView({block: 'center'})", pvg); await pg.wait_for_timeout(150)
-            await pg.tap(f"#{pvg} > .vbtns a.vpv"); await pg.wait_for_load_state("load"); await pg.wait_for_timeout(900)
+            href = await pg.evaluate("(id) => document.querySelector('#' + id + ' > .vbtns a.vpv').getAttribute('href')", pvg)
+            await pg.goto(f"http://127.0.0.1:{PORT}{href}", wait_until="load"); await pg.wait_for_timeout(900)
             d = await pg.evaluate("() => ({path: location.pathname, h1: (document.querySelector('h1') || {}).textContent || '', title: document.title})"); a, bb = pvg.split("-")
-            check(d["path"] == f"/dossier/{pvg}/" and (a in d["h1"] + d["title"]) and (bb in d["h1"] + d["title"]) and not errs, f"a tap on {pvg}'s Preview opens that game's preview ({d['path']}; {d['title'][:60]!r}; {errs[:1]})")
+            check(d["path"] == f"/dossier/{pvg}/" and (a in d["h1"] + d["title"]) and (bb in d["h1"] + d["title"]) and not errs, f"the address behind {pvg}'s Preview button is that game's preview ({d['path']}; {d['title'][:60]!r}; {errs[:1]})")
             await c.close()
         # ---------------- Today ----------------
         if read("index.html"):

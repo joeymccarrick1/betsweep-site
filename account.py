@@ -398,6 +398,8 @@ ME_CSS = """
 .me .legs .lg i.g{flex:none;box-sizing:border-box;width:20px;height:20px;line-height:20px;font-size:12px;margin-right:0} .me .legs .lg i.g.na{background:transparent;border:1.5px solid var(--line);color:var(--mute);line-height:17px}
 .me .lgt{font:inherit;font-size:12px;font-weight:600;color:var(--mute,#6b655c);background:none;border:1px solid var(--line,#d8d1c2);border-radius:12px;padding:1px 9px;cursor:pointer} .me .lgt i{font-style:normal;display:inline-block;transition:transform .15s} .me li.sl.lo .lgt i{transform:rotate(180deg)}
 .me a.fdl{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase;background:#1493ff;color:#fff;padding:3px 9px;border-radius:4px;text-decoration:none}
+.me .sla button.wsb{font:inherit;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;min-height:34px;padding:0 13px;border-radius:17px;border:1.5px solid var(--good);background:transparent;color:var(--good);cursor:pointer;white-space:nowrap}
+.me .sla button.wsb:disabled{opacity:.6}
 """
 
 ME_JS = r"""
@@ -444,12 +446,18 @@ ME_JS = r"""
   var SETLOPEN = false;   // this week's Settled fold under Your slips: shut until the reader opens it, and it stays as he left it when the list redraws
   /* owner 11/27: a small team logo beside each saved leg. A saved leg does not carry its team, so the page reads this week's
      player -> team list once; a spread or moneyline leg names its team itself. A player not on the list gets no logo. */
+  var WINS = {};   // "week:row" -> what that winner's picture says (made when the button is tapped)
   var PT = null, PTP = null;
+  function ptLoad(){ if (!PTP) PTP = fetch('/data/pteam.json').then(function(r){ return r.ok ? r.json() : {}; }).catch(function(){ return {}; }).then(function(d){ PT = d || {}; }); return PTP; }
+  /* a leg's team, from its first word(s): a player on this week's list, the first of an either-or pair, the code a spread starts with,
+     the nickname a moneyline starts with. A total has none. (11/28: also what the win picture puts a logo beside.) */
+  function legTeam(p){ p = String(p || ''); var t = (PT && (PT[p] || PT[p.split(/\s+or\s+/)[0].trim()])) || ((p.match(/^([A-Z]{2,3}) [+-]/) || [])[1]);
+    if (!t){ var ml = p.match(/^(.+) ML$/); if (ml && NICK[ml[1]]) t = NICK[ml[1]]; }
+    return t && /^[A-Z]{2,3}$/.test(t) ? t : ''; }
   function hmFill(){
-    if (!PTP) PTP = fetch('/data/pteam.json').then(function(r){ return r.ok ? r.json() : {}; }).catch(function(){ return {}; }).then(function(d){ PT = d || {}; });
-    PTP.then(function(){ [].forEach.call(document.querySelectorAll('.sl .legs .ln[data-pl]:not([data-hmd])'), function(n){
-      n.setAttribute('data-hmd', '1'); var p = n.getAttribute('data-pl') || '', t = PT[p] || ((p.match(/^([A-Z]{2,3}) [+-]/) || [])[1]);
-      if (t && /^[A-Z]{2,3}$/.test(t)){ var i = document.createElement('i'); i.className = 'hm'; i.setAttribute('data-hm', t); i.setAttribute('role', 'img'); i.setAttribute('aria-label', t); n.insertBefore(i, n.firstChild); } }); });
+    ptLoad().then(function(){ [].forEach.call(document.querySelectorAll('.sl .legs .ln[data-pl]:not([data-hmd])'), function(n){
+      n.setAttribute('data-hmd', '1'); var p = n.getAttribute('data-pl') || '', t = legTeam(p);
+      if (t){ var i = document.createElement('i'); i.className = 'hm'; i.setAttribute('data-hm', t); i.setAttribute('role', 'img'); i.setAttribute('aria-label', t); n.insertBefore(i, n.firstChild); } }); });
   }
   function getBox(w){ if (BOX[w] !== undefined) return Promise.resolve(BOX[w]); if (BOXP[w]) return BOXP[w]; return BOXP[w] = fetch('/data/box-w'+w+'.json').then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }).then(function(d){ return d || espnBox(w); }).then(function(d){ BOX[w] = d; return d; }); }
   // owner 11/5 ("your CLV"): closing FanDuel prices per leg key (data/close-w<W>.json from build_mydata.py) + the build prices as the fallback for slips saved before prices were stored
@@ -529,7 +537,7 @@ ME_JS = r"""
     var el = document.getElementById('slips');
     if (!sl.length){ bankRender([]); hubRender(null); el.innerHTML = '<li class="none">No saved slips yet. Import the bets you placed on FanDuel, or build one here, and each is graded from the box scores after the games.<span class="meact"><a class="bsbtn" href="#import" data-impgo>Import FanDuel screenshots</a><a class="bsbtn sec" href="/build/">Build a slip</a><a class="bsbtn sec" href="/social/">Tail a posted slip</a></span></li>'; document.getElementById('record').textContent = ''; }
     else { el.innerHTML = '<li class="none">Grading…</li>';
-      Promise.all(sl.map(function(x){ return getBox(x.w); }).concat(sl.map(function(x){ return getClose(x.w); }))).then(function(all){ var ds = all.slice(0, sl.length), cs = all.slice(sl.length); var W = 0, L = 0, U = 0, P = 0, OPEN = [], BK = [], BRK = {m:{}, n:{}, o:{}}, html = '', lastW = null, topW = sl.length ? sl[0].w : 0, CB = 0, CN = 0, CP = 0, ROWS = [], MARK = {};
+      Promise.all(sl.map(function(x){ return getBox(x.w); }).concat(sl.map(function(x){ return getClose(x.w); }))).then(function(all){ var ds = all.slice(0, sl.length), cs = all.slice(sl.length); var W = 0, L = 0, U = 0, P = 0, OPEN = [], BK = [], BRK = {m:{}, n:{}, o:{}}, html = '', lastW = null, topW = sl.length ? sl[0].w : 0, CB = 0, CN = 0, CP = 0, ROWS = [], MARK = {}; WINS = {};
         sl.forEach(function(x, i){ var s = x.s, d = ds[i], c = cs[i], seen = {}, gs = (s.keys||[]).map(function(k){ var n = seen[k] = (seen[k] || 0) + 1, gid = s.g && s.g[k] ? s.g[k][n - 1] : (/\|Total\|/.test(k) ? onlyGame(k) : null); return {k:k, g: gradeKey(k, d, gid), clv: clvOf(s, k, c)}; });
           var withClv = gs.filter(function(g){ return g.clv; }), beat = withClv.filter(function(g){ return g.clv.pts > 0; }).length, avg = withClv.length ? withClv.reduce(function(a,g){ return a + g.clv.pts; }, 0) / withClv.length : null;
           CB += beat; CN += withClv.length; CP += withClv.reduce(function(a,g){ return a + g.clv.pts; }, 0);
@@ -553,6 +561,15 @@ ME_JS = r"""
             extra += '<small class="away">One leg away: <b>' + esc(q0[0]) + ' ' + esc(q0[1].toLowerCase()) + '</b> ' + esc(short) + '</small>'; }
           var bet = (res==='PENDING' && !early && s.fd && !d) ? '<a class="fdl" href="'+esc(s.fd)+'" target="_blank" rel="noopener">Bet on FanDuel</a>' : '';
           if (res==='PENDING' && !early) bet += '<button type="button" class="fdl ldb" data-keys="'+esc(JSON.stringify(s.keys||[]))+'" data-g="'+esc(JSON.stringify(s.g||{}))+'">Load into betslip</button>';   // owner 11/1
+          // owner 11/28 8:34 AM ("Yes all of them" - Share the win on My BetSweep, for past weeks): a slip the week's box score graded a
+          // winner gets the Live page's "Share the win" picture (wincard.py), any week. The picture says what this row says: the legs that
+          // hit, the ticket's price - unless a leg pushed, when the ticket did not pay that price and the picture reads "3 FOR 3" - and
+          // the bet and its return when the row has a dollar stake.
+          if (res === 'HIT'){ (function(s, w, gs){ var wk = w + ':' + i;
+            WINS[wk] = function(){ var hit = gs.filter(function(g){ return g.g.r === 'HIT'; }), price = (+s.odds && hit.length === gs.length) ? +s.odds : 0, wg = wagerOf(s), dd2 = price ? dec(price) : 0;
+              return {price: price, name: s.name || '', week: w, legs: hit.map(function(g){ return {t: window.bsWin.words(g.k), tm: legTeam(String(g.k).split('|')[0])}; }),
+                      note: 'Week ' + w + (wg > 0 && dd2 ? ' \u00b7 $' + wg.toFixed(2) + ' \u2192 $' + (wg * dd2).toFixed(2) : '')}; };
+            bet += '<button type="button" class="wsb" data-wsb="' + wk + '">Share the win</button>'; })(s, x.w, gs); }
           // owner 11/22 ("Make it easier for you to send saved betslips to social"): this week's open slips of your own post from here (social.py SAVED_JS);
           // a slip saved from someone's post, or a tailed BetSweep promo, is not yours to post. Once posted the row links to it instead.
           if (res==='PENDING' && !early && x.w === topW && s.id != null && !s.promo && !s.post) bet += s.posted ? '<a class="fdl pon" href="/social/'+(s.posted === true ? '' : '#p'+esc(s.posted))+'">On Social \u2713</a>' : '<button type="button" class="fdl psb" data-psb data-w="'+x.w+'" data-id="'+esc(s.id)+'">Post to Social</button>';   // NOT class ldb: that is Load into betslip's own handler
@@ -666,6 +683,8 @@ ME_JS = r"""
       var w = e.target.closest && e.target.closest('.wkt'); if (w){ var li = w.parentNode, on = !li.classList.contains('on'); li.classList.toggle('on', on); document.querySelectorAll('.me li.sl.w' + li.dataset.w + ', .me li.setlh.w' + li.dataset.w + ', .me li.setn.w' + li.dataset.w).forEach(function(x){ x.classList.toggle('wkoff', !on); }); return; }
       var sb = e.target.closest && e.target.closest('.setlt'); if (sb){ SETLOPEN = sb.getAttribute('aria-expanded') !== 'true'; sb.setAttribute('aria-expanded', SETLOPEN ? 'true' : 'false'); document.querySelectorAll('.me li.sl.setl.w' + sb.dataset.w).forEach(function(x){ x.classList.toggle('stoff', !SETLOPEN); }); return; }
       var g = e.target.closest && e.target.closest('.lgt'); if (g){ var gl = g.closest('li'); if (gl){ g.setAttribute('aria-expanded', gl.classList.toggle('lo') ? 'true' : 'false'); } } }); })();
+  document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('button[data-wsb]'); if (!b || !window.bsWin) return;
+    var mk = WINS[b.getAttribute('data-wsb')]; if (!mk) return; ptLoad().then(function(){ window.bsWin.card(mk(), b); }); });   // the legs' teams come from the same list the rows' logos do
   document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('.ldb'); if (!b) return; var ks = [], gm = {}; try{ ks = JSON.parse(b.getAttribute('data-keys')) || []; gm = JSON.parse(b.getAttribute('data-g') || '{}') || {}; }catch(x){}
     if (window.BSLoadSlip) window.BSLoadSlip(ks, gm); else { b.textContent = 'Loading…'; setTimeout(function(){ if (window.BSLoadSlip) window.BSLoadSlip(ks, gm); }, 800); } });
 })();
@@ -748,7 +767,14 @@ MEFAV_JS = r"""(function(){ var s = document.getElementById('mefav'); if(!s) ret
   function get(){ try { return localStorage.getItem('bs_fav') || ''; } catch(e){ return ''; } }
   function show(){ var v = get(); s.value = v; if(s.value !== v) s.value = ''; }
   s.addEventListener('change', function(){ try { if(s.value) localStorage.setItem('bs_fav', s.value); else localStorage.removeItem('bs_fav'); } catch(e){} });
-  window.addEventListener('storage', function(e){ if(e.key === 'bs_fav') show(); }); document.addEventListener('bs-fav', show); show(); })();"""
+  window.addEventListener('storage', function(e){ if(e.key === 'bs_fav') show(); }); document.addEventListener('bs-fav', show); show(); })();
+/* owner 11/28 9:59 AM: Your book - the same kind of row. `bs_book` is 'dk' or 'hr'; FanDuel is no entry. The site script (build_site
+   APP_JS) puts it on <html data-book>, which is all the pages' styles read. This device only: it is not in the account's sync list. */
+(function(){ var s = document.getElementById('mebook'); if(!s) return;
+  function get(){ try { var b = localStorage.getItem('bs_book') || ''; return (b === 'dk' || b === 'hr') ? b : ''; } catch(e){ return ''; } }
+  function show(){ s.value = get(); }
+  s.addEventListener('change', function(){ try { if(s.value) localStorage.setItem('bs_book', s.value); else localStorage.removeItem('bs_book'); } catch(e){} document.dispatchEvent(new CustomEvent('bs-book')); });
+  window.addEventListener('storage', function(e){ if(e.key === 'bs_book') show(); }); show(); })();"""
 
 def _mep_js():
     """The avatar lists come from social.py's own picker, so the two editors can never offer different sets."""
@@ -781,8 +807,10 @@ def me_page():
  <div class="card" id="cfan" data-def="shut"><h2>Fantasy teams &amp; DFS lineups <a href="/team/">Fantasy →</a></h2><ul id="fantasy"></ul></div>
  <div class="methmrow" id="cthm" title="How BetSweep looks on this device. Auto follows your phone or computer's light or dark setting."><span id="thmlab">Theme</span><div class="thm methm" role="group" aria-labelledby="thmlab"><button type="button" data-thm="auto">Auto</button><button type="button" data-thm="dark">Dark</button><button type="button" data-thm="light">Light</button></div></div>
  <div class="methmrow" id="cfav" title="Your team's game comes first on Today, the Matchup Boards and Live, and its chip first on the News desk. The choice is kept on this device only."><label for="mefav">Your team</label><select id="mefav" class="mefav"><option value="">No team</option>{"".join(f'<option value="{c}">{n}</option>' for c, n in TEAMS32)}</select></div>
+ <div class="methmrow" id="cbook" title="That book's button leads on every leg and slip. FanDuel's prices stay the ones the model is measured against. The choice is kept on this device only."><label for="mebook">Your book</label><select id="mebook" class="mefav"><option value="">FanDuel</option><option value="dk">DraftKings</option><option value="hr">Hard Rock</option></select></div>
  <p class="m">Accounts are optional and free. Sign out from the header at any time; to delete your account and everything saved with it, email support@betsweep.co from the signed-in address.</p>
 </div>
+<script>{__import__("wincard").js()}</script>
 <script>{ME_JS}</script>
 <script>{_mep_js()}</script>
 <script>{MEFAV_JS}</script>

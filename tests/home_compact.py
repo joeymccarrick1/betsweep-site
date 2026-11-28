@@ -40,9 +40,13 @@ with sync_playwright() as pw:
     # again. Only the day's two single-card callouts - the Daily Sweep and the Under of the day - may sit between the head and the games.
     before = first[1:first.index("tdday")] if "tdday" in first else None
     # 11/28 (owner 11/27 8:31 PM: Today opens with the next game): the opener sits straight under the head, so six sections are read
-    first = pg.evaluate("(function(){ var s = [].slice.call(document.querySelectorAll('section')).filter(function(x){ return x.offsetParent !== null; }); return s.slice(0, 6).map(function(x){ return x.id || x.className; }); })()")
+    first = pg.evaluate("(function(){ var s = [].slice.call(document.querySelectorAll('section')).filter(function(x){ return x.offsetParent !== null; }); return s.slice(0, 8).map(function(x){ return x.id || x.className; }); })()")
+    anyday = pg.evaluate("!!document.getElementById('tdday') && document.getElementById('tdday').offsetParent !== null")
     before = first[1:first.index("tdday")] if "tdday" in first else None
-    ok(first[:1] == ["tdhead"] and before is not None and all(x in ("tdhero", "sweep", "winners", "promo", "bsunder") for x in before), "home: the head, the opener, then today's game - only the Daily Sweep and the Under of the day may come between", str(first))
+    # 11/28: the Trend check door sits above the day's games (owner 9:13 AM: "more plain and obvious to get to"); a day with no game has no
+    # "today's game" block at all (a Saturday in late November), and then only the head's place is held
+    ok(first[:1] == ["tdhead"] and ((before is not None and all(x in ("tdhero", "sweep", "winners", "promo", "bsunder", "trdoor", "tdlooks") for x in before)) or not anyday),
+       "home: the head, the opener, then today's game - only the Daily Sweep, the winners, the Under of the day, the Trend check door and Today's looks may come between (a day without a game has no such block)", str(first))
     st = pg.evaluate("(function(){ var c = document.querySelector('.tdgame.show'); if(!c) return null; return {stats: [].slice.call(c.querySelectorAll('.tdstats span')).map(function(x){ return x.textContent; }), cd: (c.querySelector('.tdcd') || {}).textContent, pri: (c.querySelector('.tdlinks a.pri') || {}).getAttribute('href')}; })()")
     ok(st and len(st["stats"]) >= 2 and st["pri"] and st["pri"].startswith("/boards/#g-"), "today's game: a number strip and one main button to its board", str(st))
     ok(st and re.match(r"^in \d+[dhm]", st["cd"] or ""), "today's game: a kickoff countdown", str(st and st["cd"]))
@@ -88,7 +92,8 @@ with sync_playwright() as pw:
     # ---- menu and strips, read from the built files ----
     idx = open(os.path.join(SITE, "boards", "index.html"), encoding="utf-8").read()
     nav = re.search(r'<nav class="sitenav".*?</nav>', idx, re.S).group(0); links = re.findall(r'<a href="([^"]+)"', nav)
-    groups = re.findall(r'class="ddb"[^>]*><span class="ddl"><b>([^<]+)</b>', nav);   # 11/28: the name sits beside the folder's summary line sizes = [len(re.findall(r"<a ", m)) for m in re.findall(r'<div class="ddm">(.*?)</div>', nav, re.S)]
+    groups = re.findall(r'class="ddb"[^>]*><span class="ddl"><b>([^<]+)</b>', nav)   # 11/28: the name sits beside the folder's summary line
+    sizes = [len(re.findall(r"<a ", m)) for m in re.findall(r'<div class="ddm">(.*?)</div>', nav, re.S)]
     ok(all(has_file(h) for h in links), "menu: every link is a page", str([h for h in links if not has_file(h)]))
     ok(max(sizes) <= 6 and len(groups) == len(sizes), "menu: no group longer than six", str(dict(zip(groups, sizes))))
     miss, bad, n = [], [], 0
@@ -96,6 +101,7 @@ with sync_playwright() as pw:
         if "index.html" not in fs: continue
         rel = "/" + os.path.relpath(d, SITE).replace(os.sep, "/") + "/"; rel = "/" if rel == "/./" else rel
         if rel == "/" or rel.startswith(("/terms", "/privacy", "/responsible", "/all/", "/today/", "/simple/", "/app/", "/p/", "/b/", "/s/", "/data/")): continue
+        if rel.startswith(("/nba/", "/cfb/", "/epl/", "/bundesliga/", "/laliga/", "/seriea/", "/mls/", "/lab/", "/studio/")): continue   # the other leagues' preview boards carry their own league bar; /lab/ and /studio/ are workbenches: none has the NFL pages' closing doors
         h = open(os.path.join(d, "index.html"), encoding="utf-8", errors="ignore").read()
         if 'http-equiv="refresh"' in h[:600]: continue
         m = re.search(r'<nav class="nx".*?</nav>', h, re.S); n += 1

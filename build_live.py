@@ -499,50 +499,12 @@ JS = r"""
   // canvas (no library): CASHED, the ticket price, the legs with their ticks, the stake and return when the visitor typed them, and
   // the wordmark. Shared through the phone's share sheet when it takes files, saved as a PNG otherwise.
   function winCard(sl, btn){
-    var ls = slipLegs(sl); if(!ls.length) return; btn.disabled = true;
+    /* 11/28: the drawing itself is wincard.py's (window.bsWin.card), shared with My BetSweep; this says what the slip was */
+    var ls = slipLegs(sl); if(!ls.length || !window.bsWin) return;
     var legsDec = ls.reduce(function(a, l){ return a * dec(l.o); }, 1), price = sl.odds || amer(legsDec);
-    var W = 1080, H = 1350, pad = 84, c = document.createElement('canvas'); c.width = W; c.height = H; var x = c.getContext('2d');
-    var cs = getComputedStyle(document.documentElement), brand = "'Barlow','Barlow Condensed',sans-serif", disp = "'Barlow Condensed','IBM Plex Sans',sans-serif", body = "'IBM Plex Sans',system-ui,sans-serif";
-    function fit(txt, font, size, max, min){ do { x.font = font.replace('SZ', size); if(x.measureText(txt).width <= max) break; size -= 2; } while(size > min); return size; }
-    function draw(logo){
-      x.fillStyle = '#0e1820'; x.fillRect(0, 0, W, H);
-      x.save(); x.translate(W / 2, 318); x.rotate(-0.045); x.fillStyle = '#d7332a'; x.beginPath(); x.moveTo(-470, -118); x.lineTo(486, -132); x.lineTo(468, 112); x.lineTo(-488, 124); x.closePath(); x.fill(); x.restore();
-      x.fillStyle = '#efe9da'; x.textAlign = 'center'; x.textBaseline = 'middle';
-      x.font = "italic 800 216px " + brand; x.save(); x.translate(W / 2, 322); x.rotate(-0.045); x.fillText('CASHED', 0, 0); x.restore();
-      x.textBaseline = 'alphabetic'; x.font = "800 150px " + disp; x.fillText(am(price), W / 2, 590);
-      var nm = String(sl.name || '').trim(); if(nm && !/^(slip|my slip|builder slip)\b/i.test(nm)){ var ns = fit(nm, "italic 800 SZpx " + brand, 54, W - 2 * pad, 34); x.font = "italic 800 " + ns + "px " + brand; x.fillStyle = '#97a5b3'; x.fillText(nm, W / 2, 664); }
-      var n = Math.min(ls.length, 9), top = 742, room = 1120 - top, step = Math.min(104, room / n), fs = Math.max(30, Math.min(58, step * 0.56)); x.textAlign = 'left';
-      /* one column for the logos, as wide as the widest allowed, so every leg's words start on the same line (a total has no logo and leaves its place empty) */
-      var lcol = ls.slice(0, n).some(function(l){ var g = LG[wteam(l)]; return g && g.naturalWidth; }) ? fs * 0.92 * 1.5 + 18 : 0;
-      ls.slice(0, n).forEach(function(l, i){ var y = top + i * step + step * 0.62, t = legText(l);
-        x.fillStyle = '#5fcf93'; x.font = "800 " + fs + "px " + disp; x.fillText('✓', pad, y);
-        /* 11/28: the leg's team logo after the tick (the owner's logo files, the dark-background set): a player's team, or the side of a
-           moneyline or spread. A total has no side, so it gets none. */
-        var lg = LG[wteam(l)], lx = pad + 62;
-        if(lg && lg.naturalWidth){ var lh2 = fs * 0.92, lw2 = Math.min(lh2 * lg.naturalWidth / lg.naturalHeight, lh2 * 1.5); x.drawImage(lg, lx + (lcol - 18 - lw2) / 2, y - lh2 * 0.82, lw2, lh2); }
-        lx += lcol;
-        var sz = fit(t, "600 SZpx " + body, fs, W - pad - lx - 8, 24); x.font = "600 " + sz + "px " + body; x.fillStyle = '#efe9da'; x.fillText(t, lx, y); });
-      if(ls.length > n){ x.fillStyle = '#97a5b3'; x.font = "500 30px " + body; x.fillText('+ ' + (ls.length - n) + ' more', pad + 62, top + n * step + 30); }
-      x.strokeStyle = '#2a3b4b'; x.lineWidth = 2; x.beginPath(); x.moveTo(pad, 1168); x.lineTo(W - pad, 1168); x.stroke();
-      if(logo && logo.naturalWidth){ var lw = 400, lh = lw * logo.naturalHeight / logo.naturalWidth; x.drawImage(logo, pad, 1262 - lh / 2, lw, lh); }
-      else { x.fillStyle = '#d7332a'; x.font = "italic 800 64px " + brand; x.textAlign = 'left'; x.fillText('BetSweep', pad, 1282); }
-      x.textAlign = 'right'; x.fillStyle = '#97a5b3'; x.font = "600 30px " + body;
-      var st = +sl.stake > 0 ? '$' + (+sl.stake).toFixed(2) + ' → $' + ((+sl.stake) * dec(price)).toFixed(2) : 'Week ' + D.week;
-      x.fillText(st, W - pad, 1250); x.fillText('betsweep.co', W - pad, 1294);
-      c.__logos = Object.keys(LG).filter(function(k){ return LG[k] && LG[k].naturalWidth; });   /* which team logos made it onto the picture (tests/live_finals.py) */
-      c.toBlob(function(blob){ btn.disabled = false; if(!blob) return;
-        var f = new File([blob], 'betsweep-cashed-w' + D.week + '.png', {type: 'image/png'});
-        try { if(navigator.canShare && navigator.canShare({files: [f]})){ navigator.share({files: [f], title: 'Cashed on BetSweep', text: 'Cashed ' + am(price) + ' - betsweep.co'}).catch(function(){}); return; } } catch(e){}
-        var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); }, 'image/png'); }
-    var go = function(img){ try { if(document.fonts && document.fonts.ready){ document.fonts.ready.then(function(){ draw(img); }); return; } } catch(e){} draw(img); };
-    /* the wordmark and the legs' team logos load first (a logo that will not load is simply left out); then the picture is drawn once */
-    function wteam(l){ return (!l.gl || l.gl.side === l.tm) ? tcode(l.tm || '') : ''; }
-    var LG = {}, wm = null, waiting = 1, fired = false, fire = function(){ if(fired || --waiting > 0) return; fired = true; go(wm); };
-    ls.slice(0, 9).forEach(function(l){ var k = wteam(l); if(!k || k in LG) return; LG[k] = null; waiting++;
-      var ti = new Image(); ti.onload = function(){ LG[k] = ti; fire(); }; ti.onerror = fire; ti.src = '/s/nfl/' + k.toLowerCase() + '.webp'; });
-    var im = new Image(); im.onload = function(){ wm = im; fire(); }; im.onerror = fire; im.src = '/wordmark.png';
-    setTimeout(function(){ if(!fired){ fired = true; go(wm); } }, 2500);   /* a picture that never answers does not hold the card up */
-    window.__bsWinCard = c;
+    window.bsWin.card({price: price, name: sl.name, week: D.week,
+      legs: ls.map(function(l){ return {t: window.bsWin.words(l.pl + '|' + l.m + '|' + Math.round(l.ln || 1), (l.u || /^Under /.test(l.m || '')) ? l.ln : null), tm: (!l.gl || l.gl.side === l.tm) ? (l.tm || '') : ''}; }),   /* a total has no side, so it gets no logo */
+      note: +sl.stake > 0 ? '$' + (+sl.stake).toFixed(2) + ' \u2192 $' + ((+sl.stake) * dec(price)).toFixed(2) : 'Week ' + D.week}, btn);
   }
   window.__bsWin = function(keys, name, odds, stake){ winCard({id: 'demo', name: name, keys: keys, odds: odds, stake: stake}, document.createElement('button')); return window.__bsWinCard; };   // tests/deepdive_pages.py
   window.__bsWinKeys = function(n){ return Object.keys(LEGIDX).slice(0, n || 4); };
@@ -1468,6 +1430,7 @@ body = f'''<div class="lv">
 </div>
 <script>window.__LV = {json.dumps(LD, separators=(",", ":"))};</script>
 <script>{LIVE.LIVE_JS}</script>
+<script>{__import__("wincard").js()}</script>
 <script>{JS.replace("__HMSET__", __import__("helmets").SET).replace("__HMTEAMS__", ",".join(__import__("helmets").TEAMS))}</script>'''
 page = (open(os.path.join(HERE, "template.html")).read()
         .replace("<title>BetSweep Matchup Boards</title>", "<title>BetSweep Live</title>")

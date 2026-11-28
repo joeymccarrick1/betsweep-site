@@ -1396,15 +1396,7 @@ def sections(IN, OUT, latest_week=None):
     B["bar"] = out[-1]; B["js"] = home_js(D["bd"]["games"]) + HOME_SLIP_JS; B["games"] = D["bd"]["games"]
     return "\n".join(out), home_js(D["bd"]["games"]) + HOME_SLIP_JS
 
-def slipmath_js():
-    """The Parlay Builder's slip maths, lifted as it stands from build_builder.py's script (the text between its SLIPMATH marks), wrapped
-    so a page can make one over its own copy of the legs: window.bsSlipMath(D) -> {joint, slipPrice, decToAm, pc}. One source: a change
-    to the builder's maths is a change here at the next build. tests/slip_bar.py holds the bar to the builder's own numbers."""
-    src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "build_builder.py"), encoding="utf-8").read()
-    a, b = "/*SLIPMATH<*/", "/*>SLIPMATH*/"; i = src.index(a) + len(a); j = src.index(b, i)
-    return "window.bsSlipMath = function(D){\n" + src[i:j] + "\n  return {joint: joint, slipPrice: slipPrice, decToAm: decToAm, pc: pc};\n};"
-
-HOME_SLIP_JS = r"""<script>/*__SLIPMATH__*/
+HOME_SLIP_JS = r"""<script>
 (function(){
   var bar = document.getElementById('hsbar'); if(!bar) return; var W = +bar.getAttribute('data-week'); if(!W) return;
   var KEY = 'bs_slipk_w' + W;
@@ -1422,20 +1414,16 @@ HOME_SLIP_JS = r"""<script>/*__SLIPMATH__*/
       a.title = all ? 'In your betslip - tap to remove' : 'Add to your betslip (stays on this page)'; });
     bar.classList.toggle('on', s.length > 0); label(s); }
   /* 11/28 (owner: "Yes all of them" - the slip's chance on the betslip bar): the bar prices the slip as legs are tapped - FanDuel's price
-     and the model's chance that every leg hits. The numbers are the Parlay Builder's own: its code (lifted from its script at build,
-     bsSlipMath below) on its legs (/b/slip.json, written by the builder). A slip it cannot price - a leg from an earlier build, a game
-     that has kicked off, two first-touchdown legs in one game, the file not loaded - shows the count alone, as it always did. */
-  var SD = null, SM = null, asked = false, tb = bar.querySelector('b'), t2 = document.createElement('small'), tw = document.createElement('span');
+     and the model's chance that every leg hits. The numbers are the Parlay Builder's own. Since the betslip sheet (slipdrawer.py, the
+     same day) they come from the site's one slip object, window.bsSlip.quote(): the builder's code, lifted at build, on the builder's
+     legs (/b/slip.json). That script arrives after this one has painted, and calls bsSlipPaint when it has the legs. A slip it cannot
+     price - a leg from an earlier build, a game that has kicked off, two first-touchdown legs in one game, the file not loaded -
+     shows the count alone, as it always did. */
+  var tb = bar.querySelector('b'), t2 = document.createElement('small'), tw = document.createElement('span');
   tw.className = 'hst'; bar.insertBefore(tw, tb); tw.appendChild(tb); tw.appendChild(t2); t2.hidden = true;
-  function nums(s){ if(!s.length || !SD || !SM) return null;
-    var ls = []; for(var i = 0; i < s.length; i++){ var r = SD.legs[s[i]]; if(!r) return null; var k = s[i].split('|'), ko = SD.ko[r[4]]; if(ko && Date.now() >= ko) return null;
-      ls.push({i: r[0], p: r[1], o: r[2], bk: r[3], g: r[4], c: r[5], tm: r[6], u: r[7] ? 1 : 0, ln: r[8], gl: r[9] || null, pl: k[0], m: k[1]}); }
-    /* the builder's own order (its slipLegs(): by game, then by leg) - the chance is a seeded simulation, so the order of the legs is part of the answer */
-    var gs = SD.gs || {}; ls.sort(function(x, y){ return String((gs[x.g] || '') + x.g).localeCompare(String((gs[y.g] || '') + y.g)) || x.i - y.i; });
-    try { var p = SM.joint(ls); if(!(p > 0)) return null; var sp = SM.slipPrice(ls); return {price: (sp.same ? '\u2248 ' : '') + SM.decToAm(sp.d), chance: SM.pc(p)}; } catch(e){ return null; } }
-  function label(s){ var n = nums(s), c = s.length + (s.length === 1 ? ' leg' : ' legs');
+  function label(s){ var S = window.bsSlip && +window.bsSlip.week === W ? window.bsSlip : null, q = s.length && S ? S.quote(s) : null, n = q && q.price ? q : null, c = s.length + (s.length === 1 ? ' leg' : ' legs');
     tb.textContent = n ? c + ' \u00b7 ' + n.price : c + ' in your slip'; t2.textContent = n ? n.chance + ' to hit' : ''; t2.hidden = !n;
-    if(s.length && !asked){ asked = true; fetch('/b/slip.json').then(function(r){ return r.ok ? r.json() : null; }).then(function(j){ if(j && j.legs && +j.week === W && window.bsSlipMath){ SD = j; SM = window.bsSlipMath(j); label(get()); } }).catch(function(){}); } }
+    if(s.length && S && !q) S.load().then(function(d){ if(d && S.quote(get())) label(get()); }); }
   document.addEventListener('click', function(ev){ var a = ev.target.closest && ev.target.closest('a.more[href^="/build/?add="]'); if(!a) return;
     if(ev.metaKey || ev.ctrlKey || ev.shiftKey) return;   // a modified click still opens the builder
     ev.preventDefault(); var ks = keysOf(a), s = get(), m = {}; s.forEach(function(k){ m[k] = 1; });
@@ -1457,4 +1445,3 @@ HOME_SLIP_JS = r"""<script>/*__SLIPMATH__*/
   run(); setTimeout(run, 600); setTimeout(run, 2500);
   document.addEventListener('click', function(e){ if(e.target.closest && e.target.closest('.tdtog')) setTimeout(run, 40); });
 })();</script>"""
-HOME_SLIP_JS = HOME_SLIP_JS.replace("/*__SLIPMATH__*/", slipmath_js(), 1)   # the builder's own slip maths, for the bar's price and chance

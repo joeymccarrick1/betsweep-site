@@ -37,6 +37,9 @@ STAT_OF = {m: sid for sid, _, ms in STATS for m in ms}
 GROUPS = [("ok", "Clears", "No risk tag in the builder, and the model's chance is at or above what FanDuel's price needs. Not a promise: the record above is for streak legs as a whole."),
           ("mid", "Priced in", "No risk tag, but the price already asks for more than the model gives. The streak is real; you are paying for it."),
           ("no", "Flagged", "The builder tags these Some risk or High risk. The first line on each card is the reason.")]
+TAG = {"ok": "Clears", "mid": "Priced in"}                                            # the tag on a card that carries no risk tag
+HEAD = {"ok": "Clears the model's check", "mid": "Priced in", "no": "Flagged"}       # the heading over each run of the one list
+CAP_ALL = "Best first. Not a promise: the record above is for streak legs as a whole."
 
 
 def pm(x): return ("+" if x > 0 else "−" if x < 0 else "") + f"{abs(x):.1f}"
@@ -116,12 +119,19 @@ def record(IN_, season=2026):
 def build(IN_=IN, OUT_=OUT):
     D = HOME.load(IN_, OUT_); bd = D["bd"]; W = bd.get("week") or 0; G = {g["gid"]: g for g in bd["games"]}
     now_ms = int(time.time() * 1000); rows = pick(bd, now_ms); rec = record(IN_)
+    # owner 11/28 9:59 AM ("Please do 1-6. I like all of that"; the third was: "Trend check opens on the legs, not a near-empty tab ...
+    # One list, best first, tag on each card, tabs as filters"). The page opened on Clears, which held one card that week while 170 sat
+    # behind two other tabs. It is one list now, in the old tabs' order - the legs that clear the model's check, then the ones the
+    # price already pays for, then the ones the builder flags - each run under its own heading, every card wearing its group's tag
+    # (a flagged card wears the builder's risk tag, as before). The tab row is All and the three groups as filters.
+    order = {gid: i for i, (gid, _, _) in enumerate(GROUPS)}
+    rows.sort(key=lambda r: order[r["grp"]])   # stable: pick()'s own order stays inside each group
     by = {gid: [r for r in rows if r["grp"] == gid] for gid, _, _ in GROUPS}
     def card(r):
         l = r["l"]; x = HOME._mb(D, l, G)
-        badge = f'<span class="trk{" hi" if r["risk"] == "High risk" else ""}">{E(r["risk"])}</span>' if r["risk"] else ""
+        badge = (f'<span class="trk{" hi" if r["risk"] == "High risk" else ""}">{E(r["risk"])}</span>' if r["risk"] else f'<span class="trk {r["grp"]}">{E(TAG[r["grp"]])}</span>')
         c = HOME.play_card(x, cls="trc", badge=badge)
-        return c.replace('<article class="play trc"', f'<article class="play trc" data-k="{E(HOME.leg_key(l["pl"], l["m"], l["ln"]))}" data-st="{STAT_OF[l["m"]]}" data-h="{r["h"]}"', 1)
+        return c.replace('<article class="play trc"', f'<article class="play trc" data-k="{E(HOME.leg_key(l["pl"], l["m"], l["ln"]))}" data-st="{STAT_OF[l["m"]]}" data-h="{r["h"]}" data-grp="{r["grp"]}"', 1)
     games = [g for g in sorted(bd["games"], key=lambda g: g.get("ko") or 0) if any(r["l"]["g"] == g["gid"] for r in rows)]
     def sides(g):   # away, home when the schedule says so (home.at prints the same order)
         return (g["away"], g["home"], "@") if (g.get("home") and g.get("away") and not g.get("nt")) else (g["a"], g["b"], "vs")
@@ -134,20 +144,26 @@ def build(IN_=IN, OUT_=OUT):
                 f'<div><b>{rec["need"] * 100:.0f}%</b><span>what the price needed</span></div>'
                 f'<p>{rec["n"]:,} graded FanDuel legs on a 4-or-5-of-5 run, Weeks {rec["weeks"][0]}–{rec["weeks"][1]}. A unit on each returned {pm(rec["roi"] * 100)}%. '
                 f'The model\'s average on them was {rec["model"] * 100:.0f}%. 5-of-5 streaks hit {rec["hit5"] * 100:.0f}%.</p></div>')
-    # 11/28: the page is built the way it opens - the first group that has a card on screen, twelve cards a group - instead of every
-    # card of every group, which the script then put away. The browser laid out and painted all 172 cards first: a third of a second
-    # of layout on a desktop processor, well over a second on a phone, and a long page that jumped shut. `trw` (waiting) is dropped by
-    # the script's first pass, which then shows and hides cards as before; with scripts off every card and every group shows.
-    assert f"PAGE = {PAGE}," in TRENDS_JS, "the page's script opens a group on a different number of cards than the build marks"
+    # 11/28: the page is built the way it opens - the first twelve cards of the list - instead of every card, which the script then put
+    # away. The browser laid out and painted all 172 cards first: a third of a second of layout on a desktop processor, well over a
+    # second on a phone, and a long page that jumped shut. `trw` (waiting) is dropped by the script's first pass, which then shows and
+    # hides cards as before; a run's heading whose first card is still waiting is hidden with it; with scripts off everything shows.
+    assert f"PAGE = {PAGE}," in TRENDS_JS, "the page's script opens the list on a different number of cards than the build marks"
     def waiting(h, i): return h.replace('<article class="', '<article class="trw ', 1) if i >= PAGE else h
-    first = next((gid for gid, _, _ in GROUPS if by[gid]), GROUPS[0][0])
-    groups = "".join(f'<div class="trgrp{"" if gid == first else " fxoff"}" data-tab="{gid}" data-label="{E(lab)}"><p class="nwcap">{E(cap)}</p><div class="plays trplays">{"".join(waiting(card(r), i) for i, r in enumerate(by[gid]))}</div>'
-                     f'<p class="none tre" hidden>Nothing in this group for that filter.</p><button type="button" class="trmore" hidden></button></div>' for gid, lab, cap in GROUPS)
-    groups += '<noscript><style>.fxoff{display:block!important} .trplays .play.trw{display:revert}</style></noscript>'
-    inner = (f'<section class="sec" id="trends" data-week="{E(str(W))}" data-built="{now_ms}">{base}<div id="wktabs"></div>'
+    parts = []; i = 0
+    for gid, lab, cap in GROUPS:
+        if not by[gid]: continue
+        parts.append(f'<h2 class="trdiv" data-grp="{gid}"{" hidden" if i >= PAGE else ""}>{E(HEAD[gid])} <small>{len(by[gid])}</small></h2>')
+        for r in by[gid]: parts.append(waiting(card(r), i)); i += 1
+    tabs = [{"id": "all", "label": "All"}] + [{"id": gid, "label": lab} for gid, lab, _ in GROUPS]
+    caps = dict({gid: cap for gid, _, cap in GROUPS}, all=CAP_ALL)
+    lst = (f'<p class="nwcap trcap" id="trcap">{E(CAP_ALL)}</p><div class="plays trplays" id="trlist">{"".join(parts)}</div>'
+           f'<p class="none tre" hidden>Nothing under this tab for that filter.</p><button type="button" class="trmore"{"" if len(rows) > PAGE else " hidden"}>Show all {len(rows)}</button>'
+           '<noscript><style>.trplays .play.trw{display:revert} .trplays .trdiv[hidden]{display:block}</style></noscript>')
+    inner = (f'<section class="sec" id="trends" data-week="{E(str(W))}" data-built="{now_ms}" data-tabs="{E(json.dumps(tabs, separators=(",", ":")))}" data-caps="{E(json.dumps(caps, separators=(",", ":")))}">{base}<div id="wktabs"></div>'
              f'<div class="nwf trf" id="trs" aria-label="Stat"><button type="button" data-s="" class="on">All stats</button>{schips}</div>'
              f'<div class="nwf trf trg" id="trg" aria-label="Game"><button type="button" data-g="" class="on">All games</button>{gchips}</div>'
-             f'{groups}<p class="none" id="trnone" hidden>No streak legs for that filter.</p>'
+             f'{lst}<p class="none" id="trnone" hidden>No streak legs for that filter.</p>'
              f'<p class="none trnote">A streak here means the player cleared this exact line in at least 4 of his last 5 games (the bars, oldest first). One leg per player and stat: the highest FanDuel line still on the run. '
              f'Cards leave when their game kicks off. <a href="/how/">How BetSweep picks</a></p></section>')
     n = len(rows); cnt = {gid: len(by[gid]) for gid, _, _ in GROUPS}
@@ -170,7 +186,16 @@ TRENDS_CSS = r"""
 .trbase span{font-size:12px;line-height:1.3;color:var(--mute)} .trbase .act span{color:var(--ink);font-weight:600}
 .trbase p{grid-column:1 / -1;margin:0;padding:8px 12px;border-top:1px solid var(--line);background:var(--chalk);font-size:12px;line-height:1.45;color:var(--mute)}
 .trf{padding-bottom:8px} .trf button{display:inline-flex;align-items:center;gap:5px} .trg button i.hm{height:18px;margin:0;vertical-align:0} .trg button.on i.hm{filter:none}
-.trgrp .nwcap{margin:2px 0 10px;color:var(--mute);font-size:12.5px;line-height:1.45;max-width:70ch}
+.trcap.nwcap{margin:2px 0 10px;color:var(--mute);font-size:12.5px;line-height:1.45;max-width:70ch}
+/* 11/28: four tabs (All and the three groups) share a phone's width; at the row's usual spacing they ran 67px past a 390px screen */
+@media (max-width:760px){ #trends > #wktabs{gap:5px} #trends > #wktabs .tab{padding-left:8px;padding-right:8px;letter-spacing:.02em} }
+@media (max-width:380px){ #trends > #wktabs .tab{font-size:12.5px;padding-left:6px;padding-right:6px} }
+/* 11/28: one list. A run's heading spans the grid; a card that carries no risk tag wears its group's instead. */
+.trplays .trdiv{grid-column:1 / -1;display:flex;align-items:baseline;gap:8px;margin:6px 0 -2px;font-family:var(--display);font-weight:700;font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}
+.trplays .trdiv:first-child{margin-top:0} .trplays .trdiv[hidden]{display:none}
+.trplays .trdiv small{font-family:var(--body);font-weight:600;font-size:12.5px;letter-spacing:0;color:var(--mute);font-variant-numeric:tabular-nums}
+.trplays .trdiv::after{content:"";flex:1;height:1px;background:var(--line);align-self:center}
+.play .ptop .trk.ok{border-color:var(--good);color:var(--good)}
 .trplays.plays{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
 .trplays .play[hidden],.trplays .play.trw{display:none}
 .play .ptop .trk{margin-left:auto;flex:none;align-self:flex-start;font-family:var(--display);font-weight:700;font-size:11px;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--line);border-radius:999px;padding:2px 8px;color:var(--mute);white-space:nowrap}
@@ -185,45 +210,50 @@ DOOR_CSS = r"""
 .trdoor .trd1 em{display:block;font-style:normal;font-size:14px;line-height:1.4;margin-top:3px} .trdoor .trd2{grid-column:1;font-size:12.5px;line-height:1.4;color:var(--mute)}
 .trdoor i{grid-column:2;grid-row:1 / span 2;font-style:normal;font-family:var(--display);font-weight:800;font-size:22px;color:var(--red)}
 """
-PAGE = 12   # cards a group opens on (the script's own PAGE; build() checks they agree)
+PAGE = 12   # cards the list opens on (the script's own PAGE; build() checks they agree)
 TRENDS_JS = r"""(function(){
-  var sec = document.getElementById('trends'), host = document.getElementById('wktabs'); if(!sec || !host || !window.bsTabs) return;
-  var grps = [].slice.call(sec.querySelectorAll('.trgrp')), fs = document.getElementById('trs'), fg = document.getElementById('trg'), none = document.getElementById('trnone');
-  var stat = '', game = '', PAGE = 12, open = {};
+  var sec = document.getElementById('trends'), host = document.getElementById('wktabs'), list = document.getElementById('trlist'); if(!sec || !host || !list || !window.bsTabs) return;
+  var fs = document.getElementById('trs'), fg = document.getElementById('trg'), none = document.getElementById('trnone'), capEl = document.getElementById('trcap'), more = sec.querySelector('.trmore'), tre = sec.querySelector('.tre');
+  var cards = [].slice.call(list.querySelectorAll(':scope > .play')), divs = [].slice.call(list.querySelectorAll(':scope > .trdiv')), TABS = [], CAPS = {};
+  try { TABS = JSON.parse(sec.getAttribute('data-tabs') || '[]'); CAPS = JSON.parse(sec.getAttribute('data-caps') || '{}'); } catch(e){}
+  if(!TABS.length) return;
+  var stat = '', game = '', PAGE = 12, open = false;
   try { var q = new URLSearchParams(location.search); if(q.get('g')) game = q.get('g'); if(q.get('s')) stat = q.get('s'); } catch(e){}
   /* a link names a game or a stat (the Trends button on a board, in the builder, on Today): one this page has no chip for is not a filter */
   function has(row, attr, val){ return [].some.call(row.children, function(x){ return (x.getAttribute(attr) || '') === val; }); }
   if(game && !has(fg, 'data-g', game)) game = ''; if(stat && !has(fs, 'data-s', stat)) stat = '';
   var came = game;
-  var T = null; T = bsTabs.mount(host, grps.map(function(g){ return { id: g.getAttribute('data-tab'), label: g.getAttribute('data-label') }; }), { root: sec, key: 'bs_tab_trends', onShow: function(){ apply(true); } });
+  /* the tab row: All, and the three groups as filters of the one list (nothing on the page is a tab's own section) */
+  var T = null; T = bsTabs.mount(host, TABS, { root: sec, key: 'bs_tab_trends', onShow: function(){ open = false; apply(true); } });
   function live(c){ return !c.classList.contains('started'); }
-  function apply(keep){ if(!T) return; var total = 0, first = null, cur = T.cur(), curN = 0;
-    grps.forEach(function(g){ var id = g.getAttribute('data-tab'), n = 0, shown = 0, cap = open[id] ? 1e9 : PAGE;
-      [].forEach.call(g.querySelectorAll('.trplays > .play'), function(c){ c.classList.remove('trw');   /* as built: waiting beyond the first twelve */
-        var on = live(c) && (!stat || c.getAttribute('data-st') === stat) && (!game || c.getAttribute('data-gid') === game);
-        if(on) n++; c.hidden = !(on && n <= cap); if(on && n <= cap) shown++; });
-      var more = g.querySelector('.trmore'); more.hidden = n <= shown; more.textContent = 'Show all ' + n; more.setAttribute('data-n', n);
-      g.querySelector('.tre').hidden = n > 0; T.count(id, n); var b = host.querySelector('[data-t="' + id + '"]'); if(b) b.classList.toggle('zero', !n);
-      total += n; if(n && !first) first = id; if(id === cur) curN = n; });
-    none.hidden = total > 0;
-    if(!keep && !curN && first) T.show(first, true);
+  function apply(keep){ if(!T) return 0; var cur = T.cur(), grp = cur === 'all' ? '' : cur, n = {}, total = 0, inTab = 0, shown = 0, seen = {}, cap = open ? 1e9 : PAGE;
+    cards.forEach(function(c){ c.classList.remove('trw');   /* as built: waiting beyond the first twelve */
+      var g = c.getAttribute('data-grp'), on = live(c) && (!stat || c.getAttribute('data-st') === stat) && (!game || c.getAttribute('data-gid') === game);
+      if(on){ n[g] = (n[g] || 0) + 1; total++; }
+      var mine = on && (!grp || g === grp); if(mine) inTab++;
+      var vis = mine && inTab <= cap; c.hidden = !vis; if(vis){ shown++; seen[g] = 1; } });
+    /* a run's heading shows over the cards of its run that are on screen - under All; a filter's own tab already names the run */
+    divs.forEach(function(d){ var g = d.getAttribute('data-grp'), sm = d.querySelector('small'); d.hidden = !!grp || !seen[g]; if(sm) sm.textContent = n[g] || 0; });
+    more.hidden = inTab <= shown; more.textContent = 'Show all ' + inTab; more.setAttribute('data-n', inTab);
+    tre.hidden = inTab > 0 || !total; none.hidden = total > 0;
+    TABS.forEach(function(t){ var k = t.id === 'all' ? total : (n[t.id] || 0); T.count(t.id, k); var b = host.querySelector('[data-t="' + t.id + '"]'); if(b) b.classList.toggle('zero', !k); });
+    if(capEl) capEl.textContent = CAPS[cur] || '';
+    if(!keep && !inTab && total) T.show('all', true);   /* the filter left this tab empty: back to the whole list */
     return total; }
   function pickBtn(row, attr, val){ [].forEach.call(row.children, function(x){ x.classList.toggle('on', (x.getAttribute(attr) || '') === val); }); }
-  fs.addEventListener('click', function(e){ var b = e.target.closest('button'); if(!b) return; stat = b.getAttribute('data-s') || ''; pickBtn(fs, 'data-s', stat); open = {}; apply(); });
-  fg.addEventListener('click', function(e){ var b = e.target.closest('button'); if(!b) return; game = b.getAttribute('data-g') || ''; came = ''; var gn = document.getElementById('trgone'); if(gn) gn.remove(); pickBtn(fg, 'data-g', game); open = {}; apply(); });
-  sec.addEventListener('click', function(e){ var b = e.target.closest('.trmore'); if(!b) return; open[b.parentNode.getAttribute('data-tab')] = 1; apply(true); });
+  fs.addEventListener('click', function(e){ var b = e.target.closest('button'); if(!b) return; stat = b.getAttribute('data-s') || ''; pickBtn(fs, 'data-s', stat); open = false; apply(); });
+  fg.addEventListener('click', function(e){ var b = e.target.closest('button'); if(!b) return; game = b.getAttribute('data-g') || ''; came = ''; var gn = document.getElementById('trgone'); if(gn) gn.remove(); pickBtn(fg, 'data-g', game); open = false; apply(); });
+  more.addEventListener('click', function(){ open = true; apply(true); });
   pickBtn(fs, 'data-s', stat); pickBtn(fg, 'data-g', game);
-  // the first group with anything in it opens first, unless the reader chose a tab earlier in this visit
-  var had = null; try { had = sessionStorage.getItem('bs_tab_trends'); } catch(e){}
-  /* arriving for one game: the first group that has one of its legs opens, whatever tab was open earlier in the visit, and its chip is
-     brought into its row's view. A game with nothing left (it has kicked off - now, or while the page is open) gives way to every game,
-     with a line that says so; once the reader picks a chip himself the page stops deciding for him. */
+  /* arriving for one game: the whole list for that game, best first, whatever tab was open earlier in the visit, and its chip brought into
+     its row's view. A game with nothing left (it has kicked off - now, or while the page is open) gives way to every game, with a line
+     that says so; once the reader picks a chip himself the page stops deciding for him. */
   function gone(){ var b = fg.querySelector('button.on span'), gn = b ? b.textContent : came; game = ''; came = ''; pickBtn(fg, 'data-g', ''); apply(false);
     if(!document.getElementById('trgone')){ var note = document.createElement('p'); note.className = 'none trgone'; note.id = 'trgone'; note.setAttribute('role', 'status');
-      note.textContent = 'No streak legs left for ' + gn + ': a game\u2019s cards leave at kickoff. Showing every game.'; fg.parentNode.insertBefore(note, fg.nextSibling); } }
-  function leftFor(g){ return [].filter.call(sec.querySelectorAll('.trplays > .play'), function(c){ return live(c) && c.getAttribute('data-gid') === g; }).length; }   /* whatever the stat filter says */
+      note.textContent = 'No streak legs left for ' + gn + ': a game’s cards leave at kickoff. Showing every game.'; fg.parentNode.insertBefore(note, fg.nextSibling); } }
+  function leftFor(g){ return cards.filter(function(c){ return live(c) && c.getAttribute('data-gid') === g; }).length; }   /* whatever the stat filter says */
   function tick(){ apply(true); if(came && game === came && !leftFor(came)) gone(); }
-  apply(!!had && !came);
+  if(came && T.cur() !== 'all') T.show('all', true); else apply(false);
   if(came && !leftFor(came)) gone();
   else if(came){
     /* the chips' widths settle as the type and the logos arrive, so the chip is put in the middle of its row now, when the page has

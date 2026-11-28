@@ -181,6 +181,8 @@ SHEET_JS = r"""
       var pb = t.closest('.pshlad a.more.px');
       if(pb && window.bsSlipPaint){ var pr = pb.closest('.pshroot'); setTimeout(function(){ if(pr && pr.isConnected) slipLine(pr); }, 0); }   /* a home page's own handler takes the tap; the count follows it */
       else if(pb && !(ev.button || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey)){ ev.preventDefault(); toggle(pb); return; }
+      /* 11/28 afternoon: the betslip opens over this sheet (slipdrawer.py) - shut it and you are back on his lines. On every page, the builder too: it is the one shared slip */
+      var os = t.closest('.pshslip a'); if(os && window.bsDrawer && !(ev.button || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey)){ ev.preventDefault(); window.bsDrawer.open(os); return; }
       var fl = t.closest('a.pshfull, .pshslip a'); if(fl && !(ev.button || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey)){   /* his page (or the betslip) takes the sheet's history entry, so Back returns to this page with the sheet shut */
         var mine = false; try { mine = !!(history.state && history.state.bsPsh); } catch(e){} if(mine){ ev.preventDefault(); closeDom(); location.replace(fl.href); } return; }
     }

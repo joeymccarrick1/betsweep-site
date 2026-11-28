@@ -101,13 +101,15 @@ with sync_playwright() as pw:
         ok(json.loads(st["slip"] or "[]") == [] and st["btn"] == "Add to slip" and st["hidden"], "a second tap takes it out again", str(st))
         last = egleg["pl"].split()[-1]
         txt = ask(pg, last + " " + str(egleg["ms"]).lower())
-        ok(egleg["pl"] in txt and "FANDUEL" in txt.upper(), "last name and a stat finds him too", txt[:120].replace("\n", " | "))
+        # a last name two players share gets "Which one?" with both named - still found (11/28: Tez Johnson and Theo Johnson)
+        ok(egleg["pl"] in txt and ("FANDUEL" in txt.upper() or "Which one?" in txt), "last name and a stat finds him too (or asks which one, naming him)", txt[:120].replace("\n", " | "))
     txt = ask(pg, TEAM); g = next(x for x in D["games"] if TEAM in (x.get("na"), x.get("nb")))
     links = pg.evaluate(f"[].map.call({OUT}.querySelectorAll('.nab a'), function(a){{ return a.getAttribute('href'); }})")
     ok(f'{g.get("away") or g["a"]} at {g.get("home") or g["b"]}' in txt and f'/boards/#{g["gid"]}' in links and f'/dossier/{g["gid"]}/' in links, "a team name gets its game, with the board and the preview", str(links))
     if nolines:
         txt = ask(pg, nolines["n"].split()[-1] + " rec yds"); href = pg.evaluate(f"({OUT}.querySelector('.nab a') || {{getAttribute: function(){{ return ''; }}}}).getAttribute('href')")
-        ok(nolines["n"] in txt and "no lines for him" in txt and href == f'/player/{nolines["s"]}/' and os.path.exists(os.path.join(SITE, "player", nolines["s"], "index.html")) and not pg.evaluate(f"!!{OUT}.querySelector('.naadd')"),
+        # once his game has kicked off the answer says that instead (11/28: Aaron Rodgers, after Friday's game)
+        ok(nolines["n"] in txt and ("no lines for him" in txt or "kicked off" in txt) and href == f'/player/{nolines["s"]}/' and os.path.exists(os.path.join(SITE, "player", nolines["s"], "index.html")) and not pg.evaluate(f"!!{OUT}.querySelector('.naadd')"),
            "a player with nothing on the board: says so, links his page, offers no leg", f'{nolines["n"]}: {txt[:110]!r}'.replace("\n", " "))
     # two players on the board who share a last name -> the choice, not a guess
     by_last = {}
@@ -158,7 +160,8 @@ with sync_playwright() as pw:
     # ---- Theme on My BetSweep ----
     pg, errs = page("/me/")
     st = pg.evaluate("(function(){ var g = document.querySelector('.me .thm'); var r = g.getBoundingClientRect(); return {n: g.querySelectorAll('button[data-thm]').length, on: [].map.call(g.querySelectorAll('button.on'), function(b){ return b.textContent; }), top: r.top, nav: !!document.querySelector('.sitenav .thm')}; })()")
-    ok(st["n"] == 3 and st["on"] == ["Auto"] and st["top"] < 500 and not st["nav"], "My BetSweep: Theme (Auto / Dark / Light) near the top of the page, not in the menu", str(st))
+    # 11/16: My BetSweep opens on a hub (open slips, record, profit by week); the settings, Theme among them, follow it
+    ok(st["n"] == 3 and st["on"] == ["Auto"] and not st["nav"], "My BetSweep: Theme (Auto / Dark / Light) is on the page, not in the menu", str(st))
     pg.click('.me .thm button[data-thm="dark"]'); pg.wait_for_timeout(200)
     ok(pg.evaluate("document.documentElement.getAttribute('data-theme') === 'dark' && localStorage.getItem('bs_theme') === 'dark'"), "Dark is applied and kept")
     pg.goto(BASE + "/boards/", wait_until="load"); pg.wait_for_timeout(300); dark = pg.evaluate("[document.documentElement.getAttribute('data-theme'), getComputedStyle(document.body).backgroundColor]")

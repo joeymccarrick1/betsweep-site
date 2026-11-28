@@ -4697,3 +4697,99 @@ a trends button that just takes it to that games trends." 9:15 AM: "Also get to 
 - tests/game_links.py (new, port 8916) holds the links, their addresses, the fit at 320 to 428px, kickoff, arriving, Preview and
   the Today order; tests/trend_check.py expects the door above the games. All three new tests are in tests/prepublish.sh.
 - **In a test, `:nth-of-type` counts tags, not classes** (the Ask box is a div too): pick an element by what it says.
+
+## 11/28 afternoon: the six after "What else can we do to ... best fanduel as a user", and Share the win for any week
+Owner 9:54 AM: "What else can we do to optimize workflow and best fanduel as a user". Six things were offered; 9:59 AM: "Please do
+1-6. I like all of that". Share the win on My BetSweep was the last of the morning's four ("Yes all of them", 8:34 AM).
+
+- **Share the win, any week (wincard.py, new).** The "CASHED" picture was the Live page's own code and could only be made while the
+  slip was on Live. The drawing is now `window.bsWin.card(o, btn)` in wincard.py, loaded by Live and by My BetSweep; a row My
+  BetSweep grades a winner from the week's box score carries **Share the win**. The picture says what the row says: the legs that
+  hit, the ticket's price, the week, the bet and its return when the row has a dollar stake. **A winner with a pushed leg did not
+  pay its ticket price, so the picture reads "2 FOR 2" instead of a price.** Legs are worded by `bsWin.words(key)` on both pages
+  (the builder's short market names, read from build_builder.py's `SHORT` at build - one table); all legs are set in one size of
+  type (each used to be fitted alone). A leg's logo is the team the row shows (`legTeam()`: this week's player list, a spread's
+  code, a moneyline's nickname). tests/me_win.py (new, port 8918) builds its slips from a finished week's real box score.
+- **Trend check is one list (build_trends.py).** It opened on Clears, which held one card while 170 sat behind two tabs. Now one
+  list in the old tabs' order - clears, priced in, flagged - each run under a heading with its count, every card wearing a tag
+  (the builder's risk tag, or Clears / Priced in); the tab row is All and the three groups as filters of that list (no
+  `[data-tab]` sections any more - the script hides cards; a filter that leaves the open tab empty goes back to All). Arriving
+  for a game shows all of the game's legs, best first. **Four tabs have to fit a phone**: at the tab row's usual spacing they
+  ran 67px past a 390px screen and "Flagged" - the fullest - was cut; the page tightens its own row (`#trends > #wktabs`), and
+  tests/trend_check.py holds the row to the screen. Still built the way it opens: the first twelve cards, the rest `trw`, a
+  run's heading hidden while its first card waits. tests/trend_check.py, game_links.py and player_sheet.py read the new markup.
+- **Your book first.** `bs_book` ('dk' or 'hr'; FanDuel is no entry), picked on My BetSweep ("Your book", under Your team), kept
+  on this device only (not in the account's sync list - the Privacy Policy needs no new line; keep it that way). A page's <head>
+  puts it on `<html data-book>` before the first paint (the site script does it for a page built earlier and follows other tabs)
+  and the site stylesheet does the rest: that book's button comes first wherever the three are offered (`.bks`, the slips'
+  `.acts.books3`, the betslip sheet); on a single leg's row it takes the wide place and reads "Add to DK ...", FanDuel becomes
+  "FD" - only on a leg that book prices (`:has()`), others keep FanDuel as it was. **FanDuel's price stays the reference on every
+  card.** tests/book_first.py (new, port 8919).
+- **Faster page to page.** The bottom tab under the finger lights on finger-down (`.apptabs a.go`), and the page behind a bottom
+  tab or a menu line is fetched on finger-down - a head start of the length of the tap, which the browser's cache hands to the
+  navigation (GitHub Pages serves a page with ten minutes of cache). Only those links: a touch there is never the start of a
+  scroll, so nothing is fetched that is not about to be opened. Not on save-data or 2G. tests/quick_nav.py (new, port 8920) taps
+  with a real held touch and prints the measured times on a slowed line (its server zips text, as the live host does - unzipped,
+  the times were five times a reader's). **Measured 11/28, Chromium, 1.6 Mbit and 150 ms away, a 110 ms tap, Today to Boards:
+  first content 0.56 s after the finger went down against 0.68 s without the head start; the whole page read after 4.3 s
+  against 4.4 s. The gain is the length of the tap and no more.** What costs the four seconds is the Boards page itself: 2.4 MB
+  as written, 0.4 MB zipped. Loading Boards ahead of the tap (while Today is read) would make that tab instant at 0.4 MB of data
+  a visit - not built, the owner's call. Safari was not measured (no Safari engine here). **Playwright's request routing switches the browser's
+  cache off: a test of caching cuts the outside world off at the resolver (`--host-resolver-rules`) instead.**
+- **The betslip opens where you are (slipdrawer.py, new).** `window.bsSlip` is the one shared slip for every page (get / put /
+  `quote(keys)`: the builder's maths, the SLIPMATH marks, on /b/slip.json, legs in the builder's own order) and `window.bsDrawer`
+  is the slip as a sheet: legs with team, FanDuel price, the model's chance and the builder's risk tag (precomputed per slip key in
+  slip.json, `sweep.risk_score`), a x on each, the price and the chance, the three book buttons - their links made by the
+  builder's own functions (`bookPick`, `dkUrl`, `hrUrl`, `fdUrl`, the **SLIPLINK** marks in build_builder.py: keep them free of
+  the page's state; `started` is the one outside name) from /b/slipbk.json (the keys' ids at each book, 85 KB zipped, fetched when
+  the sheet first opens). The home pages' bar opens it ("Open betslip" is still a link to the builder without scripts) and now
+  reads its numbers from `bsSlip.quote` (home.py lost `slipmath_js`). A page in `slipdrawer.BARS` with no slip of its own gets a
+  bar of the same look once the slip holds a leg. A leg that has kicked off or left the board is struck through, there is no
+  price until it is out, one tap takes it out. The boards' and the builder's own slips are unchanged.
+- **"Did you place it?"** A tap on a book button - in the sheet, on the builder's slip, on a board's - is remembered for the
+  visit (`sessionStorage.bs_went`). Back on the page (visible again, at least 2.5 s later, the slip unchanged) the sheet asks
+  once. Yes writes the slip to `bs_slips_w<W>` with the builder's own Save fields plus `placed`, at the price typed (ours is
+  offered; under 100 keeps ours), the dollars typed in `stake` (what Live reads: "$10.00 wins ...") and `wager` (what My
+  BetSweep reads first) - both fields the list already had - and empties the open slip. **Which book the reader went to is
+  not written down**: that list goes to the account when signed in, and the book would be a new kind of fact in it (same
+  reasoning as `bs_fav` and `bs_book`; the Privacy Policy is the owner's document). The builder answers "Already saved" for
+  the same legs afterwards; Live and My BetSweep pick it up from the
+  list as they do any saved slip. Nothing is sent anywhere new. **The slip's own sheet is usually still open when the reader
+  comes back - the book button is in it - and the question takes its place** (`mount()` keeps the one history entry and the
+  opener; the first draft only asked when no sheet was open, which is the path nobody takes). tests/slip_sheet.py (new, port
+  8921) holds the sheet to the builder (price, chance, all three links) and the saved record to the builder's own Save.
+- **A game in one place (peek.py, new).** A board's Trends and Preview (and the builder's, and the Today card's) open in a sheet
+  over the page: the page itself in a frame. The framed page puts the site's furniture away (`html.bsembed`, set in <head> only
+  when the frame's parent is this same site) and pins its tabs to the top; a link in it to another page takes the whole window;
+  its betslip bar stays and writes the one shared slip, which the board's own slip hears through `storage`. Closing leaves the
+  board exactly as it was. The links are still links (long press, new tab, no scripts). **The site zooms what sits in <body>
+  (BIGGER_CSS, 1.1 on a phone) and a zoomed box zooms the page in a frame inside it: the sheet is `zoom:1`, or the page in it
+  comes out a tenth bigger and a tenth narrower than on its own address** (found because the test's taps inside the frame
+  landed on the wrong element; the test now compares a card's size in the sheet with the same card on the page). A link in the
+  sheet to the page it lies over (a preview's "Matchup board", opened from the boards) closes the sheet instead of reloading
+  the page; it goes to that place on the page only when it is another game's. tests/game_peek.py (new, port 8922);
+  tests/game_links.py now opens the buttons' addresses directly. **Not checked: an iPhone** - the sheet is the player sheet's
+  shape, which the owner's phone has had since 11/28.
+- **A short-priced pick is 65% or better on the number the card shows (build_builder.py).** Found by tests/calib_floor.py in
+  the 10 AM full set: J.J. McCarthy 200+ passing yards wore the short-priced tier at a shown 64.45%. The tier was given on the
+  number before the last adjustments (the blend toward the market, the ladder pass, the defense-vs-role nudge). After those,
+  a leg under 0.65 loses the tier (and its `sp` mark unless it qualifies on its own), and its row leaves out/best_rows.json;
+  the build prints how many. The rule itself has not moved.
+- **NBA Stock Market: rising and falling follow the numbers as shown (sports/nba/stocks.py).** tests/nba_stocks.py failed in the
+  same full set on two players at the edge: 5.98 shown as "+6.0" beside the rule "6+" and not marked rising; 21.96 shown as 22.0
+  beside "22+ a game". The direction is now decided on the one-decimal numbers the page prints. The file is written by the
+  feeds-sports job from the engine's head, so the page follows on that job's next run after the push (it runs every ten
+  minutes); until then the test keeps failing on the old file.
+- **tests/css_clash.py reads the two new site-wide blocks** (slipdrawer.DRAWER_CSS, peek.PEEK_CSS). One name is on the shared
+  list with its reason: `pshov`, which peek.py's script names only to ask whether a player's sheet is open.
+- **Two older tests brought back to life (not in the pre-publish list; they need `python3 -m http.server 8802 --directory
+  <site>` beside them).** tests/home_compact.py had stopped at a NameError since the morning's menu change (a comment had
+  swallowed the next statement) and expected Today's sections as they were two weeks ago; tests/menu_ask.py expected a unique
+  last name, a player whose game had not kicked off, and Theme near the top of My BetSweep (it moved under the hub on 11/16).
+  Both pass on the published copy now.
+- **The legs file is fetched only where a bar needs it.** The site script asked for /b/slip.json on every page that loaded with
+  a leg in the slip, the builder and the boards included (they price their own slips from their own data): tests/slip_bar.py
+  counted five requests where it expects one. Only a page with the home bar asks at load now; the sheet and the small bar ask
+  when they are shown.
+- **Publish path, unchanged.** New tests in tests/prepublish.sh: game_peek, slip_sheet, book_first, quick_nav, me_win. Ports
+  8918-8922 are theirs; the next free one is 8923.

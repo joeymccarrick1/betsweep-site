@@ -157,10 +157,10 @@ async def main():
             rows = EXP[c["name"]]["rows"].get(STAT_OF.get(c["k"].split("|")[1], ""), []); mine = next((r for r in rows if r["k"] == c["k"]), None)
             return bool(mine and mine["need"] is not None and len(rows) >= 3 and any(r["need"] is not None and r["hits"] != mine["hits"] for r in rows))
         async def pick_tab(pg, k=None):
-            """Trend check shows one group at a time: the cards of the first group that holds leg k (or, with no k, a card with a ladder to test; failing that, any card)"""
+            """Trend check's tabs filter one list (All first): the cards under the first tab that holds leg k (or, with no k, a card with a ladder to test; failing that, any card)"""
             first = []
             for i in range(await pg.evaluate("document.querySelectorAll('#wktabs .tab').length") or 1):
-                await pg.evaluate("(i) => { var t = document.querySelectorAll('#wktabs .tab')[i]; if(t) t.click(); document.querySelectorAll('.trgrp:not(.fxoff) .trmore').forEach(function(b){ if(b.offsetParent !== null) b.click(); }); }", i); await pg.wait_for_timeout(250)
+                await pg.evaluate("(i) => { var t = document.querySelectorAll('#wktabs .tab')[i]; if(t) t.click(); document.querySelectorAll('#trends .trmore').forEach(function(b){ if(b.offsetParent !== null) b.click(); }); }", i); await pg.wait_for_timeout(250)
                 cs = [c for c in await pg.evaluate(NAME) if c["name"] in EXP and have.get(c["name"])]
                 if (k and any(c["k"] == k for c in cs)) or (not k and any(ladder(c) for c in cs)): return cs
                 first = first or cs

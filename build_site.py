@@ -302,6 +302,16 @@ NAV_CSS = """<style>""" + ACCT.ACCOUNT_CSS + BIGGER_CSS + """
 .apptabs a svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 @media (hover:none){ .apptabs a:active{transform:scale(.94)} button:active{transform:scale(.98)} }
 .apptabs a.on{color:#fff} .apptabs a.on svg{stroke:#d7332a}
+/* 11/28: the tab under the finger answers at once (the page it opens takes over a moment later) */
+.apptabs a.go{color:#fff} .apptabs a.go svg{stroke:#d7332a} .apptabs:has(a.go) a.on:not(.go){color:#a9a294} .apptabs:has(a.go) a.on:not(.go) svg{stroke:currentColor}
+/* owner 11/28 9:59 AM ("Your book first"): html[data-book] is the book picked on My BetSweep. Its button leads wherever a leg or a slip
+   offers the three; on a single leg's row it takes the wide place and the words and FanDuel the short one - when the leg has that book
+   at all (a leg it does not price keeps FanDuel as it was). FanDuel's price stays the reference on the card either way. */
+html[data-book="dk"] .bks > a.dkb,html[data-book="hr"] .bks > a.hrb,html[data-book="dk"] .acts.books3 > a.dk,html[data-book="hr"] .acts.books3 > a.hr{order:-1}
+html[data-book="dk"] .play .foot .bks > a.dkb::before,html[data-book="hr"] .play .foot .bks > a.hrb::before{content:"Add to ";white-space:pre}
+html[data-book="dk"] .play .foot .bks:has(> a.dkb) > a.fdb,html[data-book="hr"] .play .foot .bks:has(> a.hrb) > a.fdb{font-size:0;flex-grow:1}
+html[data-book="dk"] .play .foot .bks:has(> a.dkb) > a.fdb::before,html[data-book="hr"] .play .foot .bks:has(> a.hrb) > a.fdb::before{content:"FD";font-size:12.5px}
+html[data-book="dk"] .play .foot .bks > a.dkb,html[data-book="hr"] .play .foot .bks > a.hrb{flex-grow:1.8}
 @media (max-width:760px){ .dfs .mt{font-size:12px} .apptabs{display:flex} body{padding-bottom:calc(64px + env(safe-area-inset-bottom))} :root{--bs-tabs:calc(64px + env(safe-area-inset-bottom))} .slipwrap,.bslip{bottom:var(--bs-tabs)} .dfs .mbar{bottom:calc(var(--bs-tabs) + 12px)} }
 @media (display-mode: standalone){ .apptabs{display:flex} body{padding-bottom:calc(64px + env(safe-area-inset-bottom))} .sitenav .menu{display:inline-flex} :root{--bs-tabs:calc(64px + env(safe-area-inset-bottom))} .slipwrap,.bslip{bottom:var(--bs-tabs)} .dfs .mbar{bottom:calc(var(--bs-tabs) + 12px)} }
 .installbar{display:none;align-items:center;gap:10px;max-width:1360px;margin:10px auto 0;padding:10px 14px;background:#141a24;color:#f1e8d8;border-radius:8px;font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:13px}
@@ -481,6 +491,14 @@ def _write_shared():
     # their tabs from foldScore() below and have no inline copy. A page that carries its own copy has already defined it.
     app_js = "if(!window.bsTabs){" + _FN.TABS_JS + "}\n" + _inner(APP_JS, "script")
     app_js += "\n" + _PSH.SHEET_JS
+    # owner 11/28 9:59 AM ("One betslip that opens anywhere"; "Did you place it?"): slipdrawer.py - the slip as a sheet on every page, with the
+    # builder's own maths and link makers lifted into it. It needs the week (the shared slip's key is the week's) and the builder's two files.
+    try:
+        import slipdrawer as _SDR
+        _sdw = int(json.load(open(os.path.join(OUT, "slip_legs.json"))).get("week") or 0)
+        if _sdw: site_css += _SDR.DRAWER_CSS; app_js += "\n" + _SDR.js(_sdw)
+    except Exception as _e: print("note: the betslip sheet is not in this build:", _e)
+    import peek as _PEEK; site_css += _PEEK.PEEK_CSS; app_js += "\n" + _PEEK.PEEK_JS   # 11/28: a game's Trends and Preview open over the board (the fourth of the six)
     try:   # owner 11/10: anonymous page counts ride in the shared script, only when account.PAGE_COUNTS is on (see account.py)
         import account as _ACCT_HIT; app_js += _ACCT_HIT.hit_js()
     except Exception: pass
@@ -693,6 +711,34 @@ APP_JS = r"""<script>
   bar.querySelector('.x').addEventListener('click', function(){ bar.classList.remove('show'); try { localStorage.setItem('bs_install_dismissed', String(Date.now())); } catch(e){} });
 })();
 (function(){
+  // owner 11/28 9:59 AM ("Please do 1-6"; the fifth: "Your book first. Pick FanDuel, DraftKings or Hard Rock once and that book's button
+  // leads on every leg and slip"). The choice is `bs_book` ('dk' or 'hr'; FanDuel is no entry), made on My BetSweep and kept on this
+  // device only. A page's <head> puts it on <html data-book> before the first paint and the site stylesheet does the rest; this
+  // sets it for a page built before 11/28 (its head has no such line) and follows a change made in another tab.
+  function book(){ var b = ''; try { b = localStorage.getItem('bs_book') || ''; } catch(e){} var h = document.documentElement;
+    if(b === 'dk' || b === 'hr') h.setAttribute('data-book', b); else h.removeAttribute('data-book'); }
+  book(); window.addEventListener('storage', function(e){ if(e.key === 'bs_book') book(); }); document.addEventListener('bs-book', book);
+})();
+(function(){
+  // owner 11/28 9:59 AM (the sixth: "Faster page to page. Start loading a page the moment a finger touches its link, so the five main
+  // tabs feel instant"). Two things. The tab under the finger lights the moment it is touched - until now nothing on the screen
+  // answered until the next page arrived. And the page behind it starts loading on finger-down instead of finger-up: a head start of
+  // the length of the tap (about a tenth of a second), which the browser's cache hands to the navigation that follows. Only the
+  // bottom tabs and the menu - a touch there is never the start of a scroll, so nothing is fetched that is not about to be opened -
+  // and never on a connection that asked to save data or a 2G one. A mouse gets the same after resting on a link for a moment.
+  var seen = {}, conn = navigator.connection || {}, lean = !!conn.saveData || /(^|-)2g$/.test(conn.effectiveType || '');
+  function warm(a){ if(lean || !a || a.target === '_blank' || !window.fetch) return; var u; try { u = new URL(a.href, location.href); } catch(e){ return; }
+    if(u.origin !== location.origin || u.pathname === location.pathname || seen[u.pathname] || !/\/$/.test(u.pathname)) return;   /* pages only (their addresses end in a slash), once each */
+    seen[u.pathname] = 1; try { fetch(u.pathname + u.search, {credentials: 'same-origin'}).catch(function(){}); } catch(e){} }
+  window.__bsWarmed = seen;
+  document.addEventListener('touchstart', function(e){ var a = e.target.closest && e.target.closest('.apptabs a, .sitenav .tabs a'); if(!a) return;
+    if(a.parentNode.classList.contains('apptabs')){ [].forEach.call(a.parentNode.children, function(x){ x.classList.toggle('go', x === a); }); }
+    warm(a); }, {passive: true, capture: true});
+  var hov = null; document.addEventListener('mouseover', function(e){ var a = e.target.closest && e.target.closest('a[href]'); if(!a) return; clearTimeout(hov); hov = setTimeout(function(){ warm(a); }, 90); });
+  document.addEventListener('mouseout', function(){ clearTimeout(hov); });
+  window.addEventListener('pageshow', function(){ [].forEach.call(document.querySelectorAll('.apptabs a.go'), function(x){ x.classList.remove('go'); }); });   /* back from the page-cache: no tab left lit */
+})();
+(function(){
   // 11/4 UX audit: Theme switch (Auto / Dark / Light). Auto follows the phone; the choice is kept in localStorage and applied before
   // paint by the one-line script in <head>. Home stays dark (hero landing); every app page honours data-theme.
   // 11/11 (owner: "put theme in My Betsweep rather than the menu"): the buttons are a card on /me/ (account.me_page); this binds any .thm group.
@@ -778,6 +824,8 @@ def game_links(body):
     body = body.replace("<!--bs:trl-->", '<a href="/trends/" class="trl">Trends</a> ' if G["tr"] else "")
     return body.replace("/*bs:gmap*/null", json.dumps(G, separators=(",", ":")), 1)
 
+import peek as _PEEK0
+_PEEK_HEAD = _PEEK0.HEAD_JS   # a page shown inside the site's own sheet (peek.py) puts its furniture away before the first paint
 def wrap(body, title, desc, path, og_img):
     body = re.sub(r"https://claude\.ai/artifact/([A-Za-z0-9]+)", lambda m: ART.get(m.group(1), m.group(0)), body)
     body = game_links(body)
@@ -805,7 +853,7 @@ def wrap(body, title, desc, path, og_img):
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#d7332a">
-<script>try{{var _t=localStorage.getItem("bs_theme");if(_t==="dark"||_t==="light")document.documentElement.setAttribute("data-theme",_t)}}catch(e){{}}</script>
+<script>try{{var _t=localStorage.getItem("bs_theme");if(_t==="dark"||_t==="light")document.documentElement.setAttribute("data-theme",_t);var _b=localStorage.getItem("bs_book");if(_b==="dk"||_b==="hr")document.documentElement.setAttribute("data-book",_b)}}catch(e){{}}{_PEEK_HEAD}</script>
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="BetSweep">
 <link rel="canonical" href="{BASE}{path}">
@@ -991,10 +1039,12 @@ if os.path.isdir(_PD) and os.path.exists(os.path.join(_PD, "index.html")):
         os.makedirs(os.path.join(SITE, "b"), exist_ok=True); shutil.copy(os.path.join(_PD, "index.json"), os.path.join(SITE, "b", "players.json"))
     print(f"player pages: {_np}")
 # 11/28: /b/slip.json - the legs, tables and kickoffs the home pages' betslip bar prices a slip from (build_builder.py's out/slip_legs.json,
-# read with the builder's own slip maths: home.slipmath_js)
+# read with the builder's own slip maths: slipdrawer.slipmath_js)
 try:
     if os.path.exists(os.path.join(OUT, "slip_legs.json")):
         os.makedirs(os.path.join(SITE, "b"), exist_ok=True); shutil.copy(os.path.join(OUT, "slip_legs.json"), os.path.join(SITE, "b", "slip.json")); print("wrote /b/slip.json (the betslip bar's legs)")
+    if os.path.exists(os.path.join(OUT, "slip_books.json")):   # the same keys' ids at each book, for the betslip sheet's book buttons (fetched when the sheet opens)
+        shutil.copy(os.path.join(OUT, "slip_books.json"), os.path.join(SITE, "b", "slipbk.json")); print("wrote /b/slipbk.json (the betslip sheet's book links)")
 except Exception as _e: print("slip.json skipped:", _e)
 # owner 11/5: /dossier/ + /dossier/<gid>/ (build_dossier.py) - the Game Dossier: similar-defense splits, leaks by role, script, weather, injuries, news, tested spots
 _DD = os.path.join(OUT, "dossier")

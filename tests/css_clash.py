@@ -1,4 +1,5 @@
-"""Site-wide style blocks reach every page: helmets.css(), why.css(), wxfx.css() and psheet.SHEET_CSS are added to the one stylesheet all pages load.
+"""Site-wide style blocks reach every page: helmets.css(), why.css(), wxfx.css(), psheet.SHEET_CSS, slipdrawer.DRAWER_CSS and peek.PEEK_CSS are added to the
+one stylesheet all pages load.
 A rule there that STARTS with a class name another generator already uses restyles that generator's element as well.
 
 11/28, found by the owner on his phone: the leg cards' reasons list was `.why`; the Parlay Builder's "Flags on this leg" block (and
@@ -12,7 +13,7 @@ name therefore takes a decision, written down here. No browser.
   python3 tests/css_clash.py"""
 import glob, os, re, sys
 HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."); sys.path.insert(0, HERE)
-import helmets, why, wxfx, psheet
+import helmets, why, wxfx, psheet, slipdrawer, peek
 ok = [0, 0]
 def check(c, what): ok[0 if c else 1] += 1; print(("PASS " if c else "FAIL ") + what)
 
@@ -25,9 +26,11 @@ SHARED = {
     "why": set(),   # the reasons list is this module's alone
     "wxfx": {"wxfx", "wxhost",                                # the layer and its host, emitted by the boards, Live and Today through wxfx.py
              "card", "done", "ghd", "ghd2", "hd", "wash"},      # the game headers the layer sits in; a finished card switches it off
-    "psheet": set(),   # 11/28: the player sheet opens from the search on every page; every rule of it starts with a psh... name of its own
+    "psheet": {"pshov"},   # 11/28: the player sheet opens from the search on every page; every rule of it starts with a psh... name of its own. pshov is named in peek.py's script only to ask "is a player's sheet open?" before Escape closes the sheet under it
+    "slipdrawer": set(),   # 11/28: the betslip sheet and its bar, on every page: every rule starts with a bsdr... / bsdbar name of its own
+    "peek": set(),         # 11/28: a game's Trends and Preview over the board: bspk... names, and html.bsembed for the page inside the sheet
 }
-BLOCKS = {"helmets": helmets.css(), "why": why.css(), "wxfx": wxfx.css(), "psheet": psheet.SHEET_CSS}
+BLOCKS = {"helmets": helmets.css(), "why": why.css(), "wxfx": wxfx.css(), "psheet": psheet.SHEET_CSS, "slipdrawer": slipdrawer.DRAWER_CSS, "peek": peek.PEEK_CSS}
 SRC = {os.path.basename(f): open(f, encoding="utf-8", errors="ignore").read() for f in glob.glob(os.path.join(HERE, "*.py")) + [os.path.join(HERE, "template.html")]}
 
 def roots(css):
