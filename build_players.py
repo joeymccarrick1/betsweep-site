@@ -17,6 +17,7 @@ Add to betslip writes the same browser key the boards / builder slip uses (bs_sl
 is in the slip on every page.
 """
 import os, re, json, csv, html, math, datetime as dt
+import json
 import plydata as PD
 import fantasy_nav as _FN   # the section tabs (bsTabs) - player pages open on this week's props
 from zoneinfo import ZoneInfo
@@ -190,6 +191,16 @@ PCSS = r""".l10 .l10w{display:grid;grid-template-columns:repeat(auto-fit,minmax(
 .pp .bars div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:10.5px;color:var(--mute)}
 .pp .bars i{display:block;width:100%;max-width:38px;background:var(--red);border-radius:3px 3px 0 0;min-height:2px}
 .pp .bars i.lim{background:var(--warn)} .pp .bars span{margin-top:3px}
+/* owner 11/28 1:12 PM: every stat box is a button that charts its stat */
+.pp .use button.ucell{display:block;text-align:left;font:inherit;color:inherit;background:transparent;border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 14px;cursor:pointer;min-height:64px;-webkit-tap-highlight-color:transparent}
+.pp .use button.ucell[aria-pressed="true"]{background:var(--chalk);box-shadow:inset 0 -3px 0 var(--red)}
+.pp .use em.pj{color:var(--mute)}
+.pp .usew .ush{margin:12px 14px 0;font-family:var(--display);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink)} .pp .usew .ush small{font-family:var(--body);text-transform:none;letter-spacing:0;font-weight:400;color:var(--mute);margin-left:6px;font-size:12px}
+.pp .usew .uchart{margin:12px 14px 0;font-size:13px;color:var(--mute)} .pp .usew .uchart b{color:var(--ink)}
+.pp .bars{position:relative;height:auto} .pp .bars b.bv{font-family:var(--display);font-size:11px;line-height:14px;height:14px;color:var(--ink);font-weight:700;margin-bottom:2px;white-space:nowrap}
+.pp .bars em.pl{display:flex;align-items:flex-end;justify-content:center;width:100%;height:80px;flex:none} .pp .bars em.pl i{flex:none}
+.pp .bars div > span{display:block;height:14px;line-height:14px;margin-top:3px}
+.pp .bars .pjl{position:absolute;left:14px;right:14px;margin:0;border-top:2px dashed var(--ink);pointer-events:none}
 .pp .note{margin:0;padding:8px 14px 10px;color:var(--mute);font-size:12px;line-height:1.45}
 .pp .mates{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px}
 .pp .mates a{font-size:12.5px;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:4px 10px;background:var(--chalk)}
@@ -247,6 +258,22 @@ PP_TABS_CSS = """
 .pp .fxtabs{margin:0 0 12px} .pp header + .fxanchor + .fxtabs{margin-top:-4px}
 """
 PJS = r"""
+(function(){
+  /* owner 11/28 1:12 PM: a tap on a stat box charts that stat by week; a projection is a dashed line */
+  var dj = document.getElementById('usedata'), bx = document.getElementById('ubars'), cap = document.getElementById('uchart'); if(!dj || !bx) return;
+  var D = {}; try { D = JSON.parse(dj.textContent); } catch(e){ return; }
+  function draw(key){ var S = D.s[key]; if(!S) return; var vs = S.v.filter(function(v){ return v != null; }), top = Math.max.apply(null, vs.concat([S.p || 0, S.pct ? 100 : 0.0001]));
+    if(S.pct) top = 100;
+    var h = '';
+    D.w.forEach(function(w, i){ var v = S.v[i], hh = v == null ? 0 : Math.max(2, Math.round(v / top * 100));
+      h += '<div title="Week ' + w + ': ' + (v == null ? 'did not play' : v + (S.pct ? '%' : '')) + '"><b class="bv">' + (v == null ? '' : (S.pct ? Math.round(v) + '%' : (Math.round(v * 10) / 10))) + '</b><em class="pl"><i style="height:' + hh + '%"></i></em><span>' + (v == null ? 'out' : 'W' + w) + '</span></div>'; });
+    if(S.p != null) h += '<p class="pjl" style="bottom:calc(4px + 17px + 80px * ' + Math.min(1, S.p / top) + ')"></p>';
+    bx.innerHTML = h; bx.setAttribute('aria-label', S.l + ' by week');
+    if(cap) cap.innerHTML = '<b>' + S.l + '</b> by week' + (S.p != null ? ' \u00b7 dashed line: Week ' + D.W + ' projection, <b>' + S.p + '</b>' : '');
+    [].forEach.call(document.querySelectorAll('.use button.ucell'), function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-s') === key ? 'true' : 'false'); }); }
+  document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('.use button.ucell'); if(b) draw(b.getAttribute('data-s')); });
+  if(D.s.snap) draw('snap');
+})();
 (function(){
   var wk = document.querySelector('[data-week]'), W = wk ? +wk.getAttribute('data-week') : 0; if(!W) return;
   var KEY = 'bs_slipk_w' + W;
@@ -440,35 +467,90 @@ def flags_block(p):
     if not items: return ""
     return '<section><h2>What the model sees</h2><ul class="fl">' + "".join(items[:14]) + '</ul></section>'
 
+# owner 11/28 1:12 PM: "Stats tab should actually have the projected stats along with the usage stats. When you click on a box, snap share,
+# carries, passing yards, etc., the chart should adjust accordingly." The model's numbers for this week sit beside his season average, and
+# every box is a button: the chart below draws that stat week by week (this week's projection as a dashed line where there is one).
+# The projection is the one the site prices with: his leg's projection in that market when he has a leg (build_builder), else the sheet's
+# projection tab for his position (in/proj_<pos>.json, Step 2). Nothing is computed here.
+_PROJ = None
+def _proj_tabs():
+    global _PROJ
+    if _PROJ is not None: return _PROJ
+    _PROJ = {}
+    COLS = {"qb": {"pass": "Proj Pass Yds", "ptd": "Proj Pass TD", "int": "Proj INT", "rush": "Proj Rush Yds", "fp": "Proj Fantasy Pts"},
+            "rb": {"car": "Proj Carries", "rush": "Proj Rush Yds", "rec": "Projected Receptions (Audit)", "recy": "Proj Rec Yds", "fp": "Proj Fantasy Pts"},
+            "wr": {"rec": "Projected Receptions (Audit)", "recy": "Proj Rec Yds", "fp": "Proj Fantasy Pts"},
+            "te": {"recy": "Proj Rec Yds", "fp": "Proj Fantasy Pts"}}
+    for pos, cols in COLS.items():
+        try:
+            v = json.load(open(os.path.join(IN, f"proj_{pos}.json"))); v = v.get("values", v) if isinstance(v, dict) else v
+            h = {c: n for n, c in enumerate(v[0])}
+            for r in v[1:]:
+                if not r or len(r) < 2: continue
+                d = {}
+                for key, col in cols.items():
+                    try: d[key] = float(str(r[h[col]]).replace(",", ""))
+                    except Exception: pass
+                if d: _PROJ[(PD.norm(r[h["Player"]]), str(r[h["Team"]]).strip())] = d
+        except Exception as e: print("note: projection tab", pos, "not read:", e)
+    return _PROJ
+
+LEGM = {"pass": "Passing Yards", "ptd": "Passing TDs", "int": "Interceptions", "rush": "Rushing Yards", "car": "Rush Attempts", "rec": "Receptions", "recy": "Receiving Yards"}
+def proj_of(p):
+    out = dict(_proj_tabs().get((PD.norm(p["name"]), p["team"])) or {})
+    for key, m in LEGM.items():
+        v = next((l.get("proj") for l in p["legs"] if l.get("m") == m and isinstance(l.get("proj"), (int, float))), None)
+        if v is not None: out[key] = float(v)
+    return out
+
 def usage_block(k, p):
     gs = p["games"]
     if not gs: return ""
     past = [g for g in gs if g["w"] < W] or gs
     tw = [w for w in S.team_weeks.get(p["team"], []) if w < W]; l3 = tw[-3:]
     s = S.usage(k, [g["w"] for g in past]); r = S.usage(k, l3)
-    def cell(lab, a, b, fmt, pct=False):
-        if a is None: return ""
-        d = "" if (b is None) else (b - a)
-        em = ""
-        if b is not None and abs(d) >= (0.03 if pct else 0.5):
-            em = f'<em class="{"up" if d > 0 else "dn"}">L3 {fmt(b)}</em>'
-        elif b is not None: em = f'<em>L3 {fmt(b)}</em>'
-        return f'<div><small>{lab}</small><b>{fmt(a)}</b>{em}</div>'
     P = lambda x: f"{100 * x:.0f}%"; N = lambda x: f"{x:.1f}"
-    cells = cell("Snap share", s["snap"], r["snap"] if r else None, P, True)
-    if p["pos"] in ("WR", "TE", "RB"): cells += cell("Target share", s["ts"], r["ts"] if r else None, P, True) + cell("Targets / game", s["tgt"], r["tgt"] if r else None, N)
-    if p["pos"] in ("RB", "QB"): cells += cell("Carries / game", s["car"], r["car"] if r else None, N)
-    if p["pos"] == "RB": cells += cell("Carry share", s["cs"], r["cs"] if r else None, P, True)
-    cells += cell("PPR pts / game", s["ppr"], r["ppr"] if r else None, N)
-    # snap bars, one per team week (a missed week shows as a gap labelled "-")
+    have = {g["w"]: g for g in gs}; weeks = S.team_weeks.get(p["team"], [])
+    def avg(key):
+        xs = [g.get(key) for g in past if g.get(key) is not None]; return sum(xs) / len(xs) if xs else None
+    series = {}
+    def cell(key, lab, a, b, fmt, pct=False, proj=None, gkey=None):
+        if a is None and proj is None: return ""
+        gk = gkey or key
+        series[key] = {"l": lab, "pct": 1 if pct else 0, "v": [None if (w not in have or have[w].get(gk) is None) else round(have[w][gk] * (100 if pct else 1), 1) for w in weeks],
+                       "p": None if proj is None else round(proj, 1)}
+        em = ""
+        if proj is not None: em = f'<em class="pj">avg {fmt(a)}</em>' if a is not None else ""
+        elif b is not None and a is not None:
+            d = b - a; em = f'<em class="{("up" if d > 0 else "dn") if abs(d) >= (0.03 if pct else 0.5) else ""}">L3 {fmt(b)}</em>'
+        big = fmt(proj) if proj is not None else fmt(a)
+        return f'<button type="button" class="ucell" data-s="{key}" aria-pressed="false"><small>{lab}</small><b>{big}</b>{em}</button>'
+    pj = proj_of(p); pos = p["pos"]
+    top = ""
+    if pj:
+        Q = {"QB": [("pass", "Pass yds", N), ("ptd", "Pass TD", lambda x: f"{x:.2f}".rstrip("0").rstrip(".") if x < 10 else N(x)), ("int", "INT", lambda x: f"{x:.2f}".rstrip("0").rstrip(".")), ("rush", "Rush yds", N)],
+             "RB": [("car", "Carries", N), ("rush", "Rush yds", N), ("rec", "Receptions", N), ("recy", "Rec yds", N)],
+             "WR": [("rec", "Receptions", N), ("recy", "Rec yds", N)], "TE": [("rec", "Receptions", N), ("recy", "Rec yds", N)]}.get(pos, [])
+        for key, lab, fmt in Q:
+            if key in pj: top += cell("p" + key, lab, avg(key), None, fmt, proj=pj[key], gkey=key)
+        # (the tab's fantasy points are not on the PPR scale the season average uses, so they are left out rather than set side by side)
+    cells = cell("snap", "Snap share", s["snap"], r["snap"] if r else None, P, True)
+    if pos in ("WR", "TE", "RB"): cells += cell("ts", "Target share", s["ts"], r["ts"] if r else None, P, True) + cell("tgt", "Targets / game", s["tgt"], r["tgt"] if r else None, N)
+    if pos in ("RB", "QB"): cells += cell("car", "Carries / game", s["car"], r["car"] if r else None, N)
+    if pos == "RB": cells += cell("cs", "Carry share", s["cs"], r["cs"] if r else None, P, True)
+    cells += cell("ppr", "PPR pts / game", s["ppr"], r["ppr"] if r else None, N)
+    # the chart starts on snap share, drawn here so it is there without scripts; a tap on any box redraws it (player.js)
     bars = ""
-    have = {g["w"]: g for g in gs}
-    for w in S.team_weeks.get(p["team"], []):
+    for w in weeks:
         g = have.get(w); v = (g or {}).get("snap")
         h = 0 if v is None else max(2, round(v * 100))
-        bars += f'<div title="Week {w}{(" vs " + g["opp"]) if g else ""}: {("%d%% of snaps" % round(v * 100)) if v is not None else ("did not play" if not g else "no snap data")}"><i style="height:{h}%"></i><span>{("W" + str(w)) if g else "out"}</span></div>'
-    return ('<section><h2>Usage <small>season (games played) · last 3 team games (L3) · snap share by week</small></h2><div class="use">' + cells + '</div>'
-            f'<div class="bars" aria-label="snap share by week">{bars}</div></section>')
+        bars += f'<div title="Week {w}{(" vs " + g["opp"]) if g else ""}: {("%d%% of snaps" % round(v * 100)) if v is not None else ("did not play" if not g else "no snap data")}"><b class="bv">{("%d%%" % round(v * 100)) if v is not None else ""}</b><em class="pl"><i style="height:{h}%"></i></em><span>{("W" + str(w)) if g else "out"}</span></div>'
+    data = json.dumps({"w": weeks, "s": series, "W": W}, separators=(",", ":")).replace("</", "<\\/")
+    head_ = (f'<h3 class="ush">Week {W} projection <small>the model\'s number, season average beside it - tap one to chart it</small></h3><div class="use upj">{top}</div>' if top else "")
+    return (f'<section class="usew"><h2>Stats <small>projection for Week {W}, then usage: season and last 3 team games (L3)</small></h2>' + head_ +
+            '<h3 class="ush">Usage</h3><div class="use">' + cells + '</div>'
+            f'<p class="uchart" id="uchart"><b>Snap share</b> by week</p><div class="bars" id="ubars" aria-label="snap share by week">{bars}</div>'
+            f'<script type="application/json" id="usedata">{data}</script></section>')
 
 def log_block(p):
     gs = sorted(p["games"] + p.get("prev_games", []), key=lambda g: g["w"])   # audit 11/10: a traded player's games for his earlier team are his games too

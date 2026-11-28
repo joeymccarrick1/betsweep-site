@@ -4809,3 +4809,15 @@ Owner 9:54 AM: "What else can we do to optimize workflow and best fanduel as a u
 - **Publish path, unchanged.** New tests in tests/prepublish.sh: game_peek, slip_sheet, book_first, quick_nav, me_win. Ports
   8918-8922 are theirs; the next free one is 8923. A fresh full-set folder is also the place for a quick rebuild on the
   day's data (copy the changed files in, run the steps) once its own set is over - /tmp/gpT1's inputs are days old.
+
+## 11/28 1:15 PM: the player page's Stats tab shows this week's projection, and every box charts its stat
+Owner 1:12 PM: "Stats tab should actually have the projected stats tab along with the usage stats. When you click on a box, snap share,
+carries, passing yards, ect., the chart graph should adjust accordingly."
+- build_players.usage_block: a "Week N projection" row first - QB pass yds, pass TD, INT, rush yds; RB carries, rush yds, receptions,
+  rec yds; WR/TE receptions (WR), rec yds - each beside his season average. The number is the one the site prices with: his leg's
+  `proj` in that market when he has a leg, else his position's projection tab (in/proj_<pos>.json: Proj Pass Yds, Proj Carries,
+  Projected Receptions (Audit), ...). The tabs' Proj Fantasy Pts are **left out**: they are not on the PPR scale the average uses.
+- Every box (projection and usage) is a button; player.js redraws the chart (`#ubars`) for its stat from the page's `#usedata` JSON
+  (one value per team week, a projection where there is one, drawn as a dashed line). Bars sit in a fixed 80px plot (`em.pl`) so a
+  bar's height is its value over the largest; the first draft let flex shrink them and every bar looked alike. Starts on snap share.
+- tests/stats_tab.py (new, port 8923; next free 8924), in the pre-publish list.
