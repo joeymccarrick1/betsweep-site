@@ -4849,3 +4849,5 @@ Owner 2:18 PM: "Make it so you can sort between afc/nfc." build_teams.py: a thre
 - No First TD strip on a board (the First TD page has every player). Sweep says moved to right above the best parlay; Coverage now
   follows the receiver face-off (they read the same matchups).
 - tests/boards_tidy.py (new, port 8926; next free 8927); tests/fav_pages.py reads the mark under the name.
+
+- 4:22 PM: the "+ Add N legs" button centres its words (`.fdgo` was align-items:baseline with a min-height, so the words sat high); tests/boards_tidy.py checks it.

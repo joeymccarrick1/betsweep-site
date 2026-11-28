@@ -35,6 +35,8 @@ async def main():
         check(g and not any(x["num"] or x["warn"] for x in g), f"no numbers line and no 'no +EV build' note under a board's best parlay ({len(g)} checked)")
         al = [x for x in g if len({(l["w"], l["l"], l["px"], l["pct"], l["btn"]) for l in x["legs"]}) > 1]
         check(g and not al and not errs, f"the best parlay's legs are one width, the price, the chance and the + in the same columns ({[x['legs'] for x in al[:1]]}; {errs[:1]})")
+        ctr = await pg.evaluate("""() => Array.from(document.querySelectorAll('.bestslip > .fdgo')).slice(0, 6).map(function(b){ b.scrollIntoView({block: 'center'}); var r = b.getBoundingClientRect(), t = document.createRange(); t.selectNodeContents(b); var q = t.getBoundingClientRect(); return Math.abs((q.top + q.bottom) / 2 - (r.top + r.bottom) / 2); })""")
+        check(ctr and max(ctr) <= 2, f"the '+ Add N legs' words sit in the middle of their button (owner 4:22 PM; off-centre by {[round(x, 1) for x in ctr]} px)")
         await b.close()
     srv.shutdown(); print(f"{ok[0]} passed, {ok[1]} failed"); sys.exit(1 if ok[1] else 0)
 asyncio.run(main())
