@@ -4876,3 +4876,4 @@ curve around like that".
   over a brushed red stroke; the kickoff line's separators are red bars and the Social link sits at its right end. The kickoff line keeps
   its type size: at 13px five more cards wrapped to two lines (tests/page_tight.py).
 - 5:13 PM (his 32-team sheet): the sweep always runs left to right, on either side; an away winner's name steps 10px from its logo and AWAY 22px from the arrow.
+- 5:24 PM ("doesn't look enough like what I sent"): the sweep is bold - a thick run, a big ring, a big open arrow, a tapered brush arc over the top - and a tall loop round the letters (drawing: letters at y 15-51 of 70).

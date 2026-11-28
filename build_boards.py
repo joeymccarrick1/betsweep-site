@@ -276,12 +276,13 @@ exec(open(os.path.join(HERE, "brand.py")).read())   # NAMES, TEAMCOL, badge(), P
 # owner 11/28 4:43 PM: the sweep round a team's name (ring before the first letter, the run under them, rising past the last into the arrow);
 # template.html's fitSweep() fits it to the letters once the fonts are in
 NAMESWEEP = ('<svg class="bssw" viewBox="0 0 160 70" preserveAspectRatio="none" aria-hidden="true">'
-             # owner 11/28 5:01 PM (his mock-up): a loop round the name - the ring at the lower left, the run under the letters climbing into the
-             # arrow at the right, and a thin brush arc over the top that comes down into the same arrow. The letters sit in x 20-130, y 10-55.
-             '<path d="M34 10 C 70 -1, 122 0, 146 20" fill="none" stroke="#d7332a" stroke-width="2.2" stroke-linecap="round" opacity=".9" vector-effect="non-scaling-stroke"/>'
-             '<circle cx="10" cy="58" r="5.5" fill="none" stroke="#d7332a" stroke-width="3" vector-effect="non-scaling-stroke"/>'
-             '<path d="M16 59 C 60 67, 118 63, 139 46 C 146 40, 150 33, 152 25" fill="none" stroke="#d7332a" stroke-width="3.4" stroke-linecap="round" vector-effect="non-scaling-stroke"/>'
-             '<path d="M142 28 L 152.5 22.5 L 155 34" fill="none" stroke="#d7332a" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>')
+             # owner 11/28 5:13 PM (his 32-team sheet) and 5:24 PM ("doesn't look enough like what I sent"): a bold sweep - a big ring just
+             # left of the first letter at the baseline, a thick run under the name climbing the right side into a big open arrow at the top
+             # right, and a tapered brush arc over the top into the same arrow. The letters sit in x 20-130, y 10-55.
+             '<path d="M50 9.5 C 88 -2.5, 134 1, 152 21 C 133 6, 90 2, 50 11.5 Z" fill="#e0262b"/>'
+             '<path d="M17 58.5 C 55 68, 114 66, 139 51 C 147 45.5, 152 37, 154.5 27" fill="none" stroke="#e0262b" stroke-width="5.5" stroke-linecap="round" vector-effect="non-scaling-stroke"/>'
+             '<circle cx="10" cy="57" r="6.5" fill="none" stroke="#e0262b" stroke-width="4.5" vector-effect="non-scaling-stroke"/>'
+             '<path d="M140.5 31 L 155.5 21.5 L 158.5 39" fill="none" stroke="#e0262b" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>')
 
 FULL = {v if k not in("LA","LAC","NYG","NYJ") else k: k for k, v in NAMES.items()}
 FULLNAME = {"Arizona Cardinals":"ARI","Atlanta Falcons":"ATL","Baltimore Ravens":"BAL","Buffalo Bills":"BUF","Carolina Panthers":"CAR","Chicago Bears":"CHI","Cincinnati Bengals":"CIN",
