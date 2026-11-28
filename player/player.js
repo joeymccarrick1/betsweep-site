@@ -1,5 +1,36 @@
 
 (function(){
+  /* owner 11/28 1:20 PM: a star keeps a player in "your players" - on this device only (bs_favp: [{s, n, t}]), like your team */
+  var KEY = 'bs_favp';
+  function get(){ try { var a = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(a) ? a : []; } catch(e){ return []; } }
+  function paint(){ var a = get(); [].forEach.call(document.querySelectorAll('button.pfav'), function(b){ var on = a.some(function(x){ return x.s === b.getAttribute('data-slug'); });
+    b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.firstChild.textContent = on ? '\u2605' : '\u2606'; b.setAttribute('aria-label', (on ? 'Remove ' : 'Add ') + b.getAttribute('data-n') + (on ? ' from' : ' to') + ' your players'); }); }
+  document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('button.pfav'); if(!b) return; var s = b.getAttribute('data-slug'), a = get(), had = a.some(function(x){ return x.s === s; });
+    a = had ? a.filter(function(x){ return x.s !== s; }) : a.concat([{s: s, n: b.getAttribute('data-n'), t: b.getAttribute('data-t')}]);
+    try { localStorage.setItem(KEY, JSON.stringify(a)); } catch(x){} paint(); });
+  window.addEventListener('storage', function(e){ if(e.key === KEY) paint(); }); paint();
+  /* the Players list: a row of your players above it */
+  var pd = document.querySelector('.pd'), a0 = get(); if(pd && a0.length && !document.querySelector('.pmine')){ var row = document.createElement('p'); row.className = 'pmine';
+    row.innerHTML = '<b>\u2605 Your players</b>' + a0.map(function(x){ return '<a href="/player/' + encodeURIComponent(x.s) + '/">' + String(x.n).replace(/[&<>"]/g, '') + ' <small>' + String(x.t || '').replace(/[^A-Z]/g, '') + '</small></a>'; }).join('');
+    pd.insertBefore(row, pd.firstChild); }
+})();
+(function(){
+  /* owner 11/28 1:12 PM: a tap on a stat box charts that stat by week; a projection is a dashed line */
+  var dj = document.getElementById('usedata'), bx = document.getElementById('ubars'), cap = document.getElementById('uchart'); if(!dj || !bx) return;
+  var D = {}; try { D = JSON.parse(dj.textContent); } catch(e){ return; }
+  function draw(key){ var S = D.s[key]; if(!S) return; var vs = S.v.filter(function(v){ return v != null; }), top = Math.max.apply(null, vs.concat([S.p || 0, S.pct ? 100 : 0.0001]));
+    if(S.pct) top = 100;
+    var h = '';
+    D.w.forEach(function(w, i){ var v = S.v[i], hh = v == null ? 0 : Math.max(2, Math.round(v / top * 100));
+      h += '<div title="Week ' + w + ': ' + (v == null ? 'did not play' : v + (S.pct ? '%' : '')) + '"><b class="bv">' + (v == null ? '' : (S.pct ? Math.round(v) + '%' : (Math.round(v * 10) / 10))) + '</b><em class="pl"><i style="height:' + hh + '%"></i></em><span>' + (v == null ? 'out' : 'W' + w) + '</span></div>'; });
+    if(S.p != null) h += '<p class="pjl" style="bottom:calc(4px + 17px + 80px * ' + Math.min(1, S.p / top) + ')"></p>';
+    bx.innerHTML = h; bx.setAttribute('aria-label', S.l + ' by week');
+    if(cap) cap.innerHTML = '<b>' + S.l + '</b> by week' + (S.p != null ? ' \u00b7 dashed line: Week ' + D.W + ' projection, <b>' + S.p + '</b>' : '');
+    [].forEach.call(document.querySelectorAll('.use button.ucell'), function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-s') === key ? 'true' : 'false'); }); }
+  document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('.use button.ucell'); if(b) draw(b.getAttribute('data-s')); });
+  if(D.s.snap) draw('snap');
+})();
+(function(){
   var wk = document.querySelector('[data-week]'), W = wk ? +wk.getAttribute('data-week') : 0; if(!W) return;
   var KEY = 'bs_slipk_w' + W;
   function get(){ try{ var a = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(a) ? a : []; }catch(e){ return []; } }
