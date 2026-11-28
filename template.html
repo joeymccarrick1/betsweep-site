@@ -54,10 +54,9 @@ body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:14p
 /* 11/28: the reader's team (bs_fav, this device only): a star on its chip, a tag on its board's kickoff line */
 nav.nav a.bsfav::before{content:"\2605";margin-right:5px;font-size:.82em;color:var(--red)}
 /* your team: the BetSweep sweep (the logo's ring and arrow, in red) under its name in the board header */
-.card > .hd .tm.win b{position:relative} .card > .hd .tm.b.win .badge{margin-left:14px} .card > .hd .tm.a.win .badge{margin-right:14px}   /* room for the arrow before the logo */ .hd.hmh .tm.a.win b::after{margin-left:16px} .hd.hmh .tm.b.win b::before{margin-right:14px}
+.card > .hd .tm.win b{position:relative} .card > .hd .tm.b.win .badge{margin-left:14px} .card > .hd .tm.a.win b{margin-left:10px}   /* room for the arrow before the logo */ .hd.hmh .tm.a.win b::after{margin-left:22px} .hd.hmh .tm.b.win b::before{margin-right:14px}
 .card > .hd .tm b > .bsstar{font-style:normal;color:#e0a526;font-size:.5em;line-height:1;margin-right:.12em;vertical-align:.55em;text-shadow:0 1px 0 rgba(0,0,0,.25)}
-/* owner 11/28 4:45 PM: a projected winner on the left (the away side) gets the sweep mirrored - ring on the right, arrow climbing to the left */
-.card > .hd .tm.a.win b > .bssw{transform:scaleX(-1)}
+/* owner 11/28 5:13 PM (his 32-team sheet): the sweep always runs left to right, on either side (the 4:45 PM mirroring is undone) */
 /* owner 11/28 5:01 PM: closer to his mock-up - italic score with a red bar between, AWAY / HOME in italic, a bigger TOTAL / WINNER line with a
    brushed red stroke, the kickoff line in bigger type with red bars between its parts and the Social link at its right end */
 .card > .hd .score .pt{font-style:italic;font-weight:800;letter-spacing:-.01em}

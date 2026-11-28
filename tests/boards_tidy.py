@@ -37,8 +37,8 @@ async def main():
         check(g and not al and not errs, f"the best parlay's legs are one width, the price, the chance and the + in the same columns ({[x['legs'] for x in al[:1]]}; {errs[:1]})")
         wn = await pg.evaluate("""() => Array.from(document.querySelectorAll('section.card[data-ko]')).map(function(c){ var w = c.querySelectorAll(':scope > .hd .tm.win'), sw = c.querySelector(':scope > .hd .tm.win b > svg.bssw'), pts = Array.from(c.querySelectorAll(':scope > .hd .score .pt')).map(function(x){ return +x.textContent; });
             return {n: w.length, sw: !!sw, left: w.length ? w[0].classList.contains('a') : null, flip: sw ? getComputedStyle(sw).transform : '', lw: pts[0] > pts[1], tie: Math.abs(pts[0] - pts[1]) < 0.5, old: !!c.querySelector(':scope > .hd .score > svg.swoosh')}; })""")
-        bad = [x for x in wn if x["tie"] and x["n"] or (not x["tie"] and (x["n"] != 1 or not x["sw"] or x["left"] != x["lw"] or (x["left"] and "-1" not in x["flip"]) or (not x["left"] and "-1" in x["flip"]))) or x["old"]]
-        check(wn and not bad, f"the sweep goes round the team projected to win, mirrored when it is on the left; no sweep under the score (owner 4:43 and 4:45 PM; {len(wn)} boards; {bad[:2]})")
+        bad = [x for x in wn if x["tie"] and x["n"] or (not x["tie"] and (x["n"] != 1 or not x["sw"] or x["left"] != x["lw"] or "-1" in x["flip"])) or x["old"]]
+        check(wn and not bad, f"the sweep goes round the team projected to win, always left to right (owner 5:13 PM); no sweep under the score (owner 4:43 and 4:45 PM; {len(wn)} boards; {bad[:2]})")
         ctr = await pg.evaluate("""() => Array.from(document.querySelectorAll('.bestslip > .fdgo')).slice(0, 6).map(function(b){ b.scrollIntoView({block: 'center'}); var r = b.getBoundingClientRect(), t = document.createRange(); t.selectNodeContents(b); var q = t.getBoundingClientRect(); return Math.abs((q.top + q.bottom) / 2 - (r.top + r.bottom) / 2); })""")
         check(ctr and max(ctr) <= 2, f"the '+ Add N legs' words sit in the middle of their button (owner 4:22 PM; off-centre by {[round(x, 1) for x in ctr]} px)")
         await b.close()

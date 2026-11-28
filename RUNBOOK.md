@@ -4875,3 +4875,4 @@ curve around like that".
   Score in italic with a red bar between; AWAY / HOME italic; "TOTAL 41.5" italic and spaced, a tall red slash, the winner's margin bigger
   over a brushed red stroke; the kickoff line's separators are red bars and the Social link sits at its right end. The kickoff line keeps
   its type size: at 13px five more cards wrapped to two lines (tests/page_tight.py).
+- 5:13 PM (his 32-team sheet): the sweep always runs left to right, on either side; an away winner's name steps 10px from its logo and AWAY 22px from the arrow.
