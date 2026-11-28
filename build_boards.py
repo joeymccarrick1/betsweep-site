@@ -275,9 +275,13 @@ import calib as CALIB
 exec(open(os.path.join(HERE, "brand.py")).read())   # NAMES, TEAMCOL, badge(), PLAYS, SWOOSH, LOGO, LOGO_S, BANNER
 # owner 11/28 4:43 PM: the sweep round a team's name (ring before the first letter, the run under them, rising past the last into the arrow);
 # template.html's fitSweep() fits it to the letters once the fonts are in
-NAMESWEEP = ('<svg class="bssw" viewBox="0 0 140 60" preserveAspectRatio="none" aria-hidden="true"><circle cx="8" cy="49" r="5" fill="none" stroke="#d7332a" stroke-width="3" vector-effect="non-scaling-stroke"/>'
-             '<path d="M13 49 C45 53 85 52 110 42 C122 37 129 27 133 13" fill="none" stroke="#d7332a" stroke-width="3.2" stroke-linecap="round" vector-effect="non-scaling-stroke"/>'
-             '<path d="M122 15 L134 11 L135 24" fill="none" stroke="#d7332a" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>')
+NAMESWEEP = ('<svg class="bssw" viewBox="0 0 160 70" preserveAspectRatio="none" aria-hidden="true">'
+             # owner 11/28 5:01 PM (his mock-up): a loop round the name - the ring at the lower left, the run under the letters climbing into the
+             # arrow at the right, and a thin brush arc over the top that comes down into the same arrow. The letters sit in x 20-130, y 10-55.
+             '<path d="M34 10 C 70 -1, 122 0, 146 20" fill="none" stroke="#d7332a" stroke-width="2.2" stroke-linecap="round" opacity=".9" vector-effect="non-scaling-stroke"/>'
+             '<circle cx="10" cy="58" r="5.5" fill="none" stroke="#d7332a" stroke-width="3" vector-effect="non-scaling-stroke"/>'
+             '<path d="M16 59 C 60 67, 118 63, 139 46 C 146 40, 150 33, 152 25" fill="none" stroke="#d7332a" stroke-width="3.4" stroke-linecap="round" vector-effect="non-scaling-stroke"/>'
+             '<path d="M142 28 L 152.5 22.5 L 155 34" fill="none" stroke="#d7332a" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>')
 
 FULL = {v if k not in("LA","LAC","NYG","NYJ") else k: k for k, v in NAMES.items()}
 FULLNAME = {"Arizona Cardinals":"ARI","Atlanta Falcons":"ATL","Baltimore Ravens":"BAL","Buffalo Bills":"BUF","Carolina Panthers":"CAR","Chicago Bears":"CHI","Cincinnati Bengals":"CIN",

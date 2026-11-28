@@ -4869,3 +4869,9 @@ curve around like that".
 - Your team: a gold star in front of its name (`.bsstar`, inside the name) instead of the sweep; tests/fav_pages.py reads the star.
 - The kickoff line's separators are red.
 - tests/boards_tidy.py checks the winner sweep, its mirroring and that no sweep is left under the score.
+- 5:01 PM ("The picture I gave you looks a lot better"): closer to the mock-up. The sweep is a loop round the winner's name (ring lower
+  left, run under the letters climbing into the arrow, a thin brush arc over the top into the same arrow), fitted to the letters' cap
+  height (fitSweep: drawing has the letters at x 20-130, y 10-55 of 160 x 70); the winner's logo steps 14px away to leave the arrow room.
+  Score in italic with a red bar between; AWAY / HOME italic; "TOTAL 41.5" italic and spaced, a tall red slash, the winner's margin bigger
+  over a brushed red stroke; the kickoff line's separators are red bars and the Social link sits at its right end. The kickoff line keeps
+  its type size: at 13px five more cards wrapped to two lines (tests/page_tight.py).

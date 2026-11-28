@@ -54,10 +54,24 @@ body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:14p
 /* 11/28: the reader's team (bs_fav, this device only): a star on its chip, a tag on its board's kickoff line */
 nav.nav a.bsfav::before{content:"\2605";margin-right:5px;font-size:.82em;color:var(--red)}
 /* your team: the BetSweep sweep (the logo's ring and arrow, in red) under its name in the board header */
-.card > .hd .tm.win b{position:relative} .hd.hmh .tm.a.win b::after{margin-left:16px} .hd.hmh .tm.b.win b::before{margin-right:14px}
+.card > .hd .tm.win b{position:relative} .card > .hd .tm.b.win .badge{margin-left:14px} .card > .hd .tm.a.win .badge{margin-right:14px}   /* room for the arrow before the logo */ .hd.hmh .tm.a.win b::after{margin-left:16px} .hd.hmh .tm.b.win b::before{margin-right:14px}
 .card > .hd .tm b > .bsstar{font-style:normal;color:#e0a526;font-size:.5em;line-height:1;margin-right:.12em;vertical-align:.55em;text-shadow:0 1px 0 rgba(0,0,0,.25)}
 /* owner 11/28 4:45 PM: a projected winner on the left (the away side) gets the sweep mirrored - ring on the right, arrow climbing to the left */
 .card > .hd .tm.a.win b > .bssw{transform:scaleX(-1)}
+/* owner 11/28 5:01 PM: closer to his mock-up - italic score with a red bar between, AWAY / HOME in italic, a bigger TOTAL / WINNER line with a
+   brushed red stroke, the kickoff line in bigger type with red bars between its parts and the Social link at its right end */
+.card > .hd .score .pt{font-style:italic;font-weight:800;letter-spacing:-.01em}
+.card > .hd .score .dash{display:inline-block;width:20px;height:6px;margin:0 12px;background:var(--red);color:transparent;font-size:0;vertical-align:middle;transform:skewX(-16deg) translateY(-3px);border-radius:1px}
+.hd.hmh.ah .tm.a b::after,.hd.hmh.ah .tm.b b::before{font-style:italic}
+.card > .hd .score small.tline{font-size:13px;margin-top:2px}
+.card > .hd .score small.tline > span{font-family:var(--display);font-style:italic;font-weight:600;letter-spacing:.16em;color:var(--mute)}
+.card > .hd .score small.tline > i{width:3px;height:1.6em;transform:skewX(-18deg)}
+.card > .hd .score small.tline > b{font-size:1.75em;letter-spacing:.03em;padding-bottom:5px}
+.card > .hd .score small.tline > b::after{left:-4px;right:-6px;bottom:-4px;height:7px;transform:none;border-radius:0;
+  background:no-repeat center/100% 100% url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 8' preserveAspectRatio='none'%3E%3Cpath d='M1 6.5 C 30 3.2, 70 2.4, 99 1.2 L 99 2.6 C 70 4.6, 30 6.4, 3 7.6 Z' fill='%23d7332a'/%3E%3C/svg%3E")}
+.card > .ginfo{gap:3px 8px}
+.card > .ginfo > i{font-size:0;display:inline-block;width:2px;height:15px;background:var(--red);border-radius:1px}
+.card > .ginfo .socn{margin-left:auto}
 /* the line under the score: TOTAL 41.5 / MIN BY 7.0 (the projected winner's margin the louder part) */
 .card > .hd .score small.tline{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:nowrap}
 .card > .hd .score small.tline > i{display:inline-block;width:2px;height:1.2em;background:var(--red);transform:skewX(-14deg);border-radius:1px}
@@ -902,7 +916,9 @@ body.compact details.bdone>.bdgrid{grid-template-columns:repeat(auto-fill,minmax
     /* the sweep is fitted to the letters themselves (the AWAY / HOME word is part of the same box): ring left of the first, arrow past the last */
     function fitSweep(b){ var sw = b.querySelector('.bssw'), tn = [].filter.call(b.childNodes, function(n){ return n.nodeType === 3 && n.nodeValue.trim(); })[0]; if(!sw || !tn) return; var rg = document.createRange(); rg.selectNodeContents(tn);
       var r = rg.getBoundingClientRect(), br = b.getBoundingClientRect(), z = b.offsetWidth ? br.width / b.offsetWidth : 1; if(!r.width || !z) return;
-      sw.style.left = ((r.left - br.left) / z - 13) + 'px'; sw.style.top = ((r.top - br.top) / z + r.height / z * 0.12) + 'px'; sw.style.width = (r.width / z + 22) + 'px'; sw.style.height = (r.height / z * 0.86 + 10) + 'px'; sw.style.right = 'auto'; sw.style.bottom = 'auto'; }
+      /* the letters' cap height is about 70% of the line box, from 16% down; the drawing has them in x 20-130 and y 10-55 of 160 x 70 */
+      var tw = r.width / z, ty = (r.top - br.top) / z + r.height / z * 0.16, th = r.height / z * 0.70;
+      sw.style.left = ((r.left - br.left) / z - tw * 20 / 110) + 'px'; sw.style.width = (tw * 160 / 110) + 'px'; sw.style.top = (ty - th * 10 / 45) + 'px'; sw.style.height = (th * 70 / 45) + 'px'; sw.style.right = 'auto'; sw.style.bottom = 'auto'; }
     if(!window.__bsSwFit){ window.__bsSwFit = 1; var refit = function(){ [].forEach.call(document.querySelectorAll('.card > .hd .tm.win b'), fitSweep); };
       try { document.fonts.ready.then(refit); } catch(e){} window.addEventListener('resize', refit); setTimeout(refit, 700); }
     /* owner 11/28 2:27 PM: no "Your team" tag on the kickoff line - a little sweep under the team's own name in the header instead */
