@@ -4821,3 +4821,15 @@ carries, passing yards, ect., the chart graph should adjust accordingly."
   (one value per team week, a projection where there is one, drawn as a dashed line). Bars sit in a fixed 80px plot (`em.pl`) so a
   bar's height is its value over the largest; the first draft let flex shrink them and every bar looked alike. Starts on snap share.
 - tests/stats_tab.py (new, port 8923; next free 8924), in the pre-publish list.
+
+## 11/28 1:40 PM: player cards get a status band, age / height / weight / experience, and a favorite star
+Owner 1:20 PM, with Sleeper player cards: "I like being able to add the players as favorites, I like seeing OUT if a players out, or IR or
+Questionable ... I like the other descriptions too age height weight experience." He also sent Sleeper's cards "to test" headshots:
+**the photos were not cut out of them** - they are the league's licensed images (headshots stay on hold until there is a licensed source).
+- build_players.bio_row: Age (from birth_date), Height, Weight, Exp (Rookie for 0) from in/roster_2026.csv (nflverse; the jersey-number
+  file). 403 of 425 pages have it; a player not on the roster gets none.
+- status_band: across the top of the card - IR (roster status RES), else this week's report Out / Doubtful / Questionable with the body part
+  (pulled out of the availability note: "AUTO HOURLY: X: Out (Ankle) - ..." -> "Ankle"). The small badge in the sub-line is not repeated.
+- The star (`button.pfav`) keeps a player in "your players" on this device only (`bs_favp`, [{s, n, t}]; not in account.py's SYNC list -
+  same reasoning as bs_fav and bs_book). The Players list shows a "Your players" row above it.
+- tests/player_card.py (new, port 8924; next free 8925), in the pre-publish list.

@@ -90,6 +90,54 @@ def news_url(name):
     import urllib.parse
     return "https://news.google.com/search?q=" + urllib.parse.quote(f'"{name}" NFL'), "Google News"
 
+# owner 11/28 1:20 PM (Sleeper's player cards: "I like being able to add the players as favorites, I like seeing OUT if a player's out, or
+# IR or Questionable ... I like the other descriptions too age height weight experience"). The facts are the season roster's (in/roster_2026.csv,
+# nflverse - the file the jersey numbers come from): birth date, height in inches, weight, years in the league, and status RES = injured reserve.
+_BIO = None
+def bio_of(p):
+    global _BIO
+    if _BIO is None:
+        _BIO = {}
+        try:
+            import csv as _csv
+            with open(os.path.join(IN, "roster_2026.csv"), newline="", encoding="utf-8") as f:
+                for r in _csv.DictReader(f):
+                    if r.get("game_type", "REG") not in ("REG", ""): continue
+                    k = (PD.norm(r.get("full_name")), r.get("team"))
+                    if k not in _BIO or int(r.get("week") or 0) >= int(_BIO[k].get("week") or 0): _BIO[k] = r
+        except Exception as e: print("note: roster not read for player bios:", e)
+    return _BIO.get((PD.norm(p["name"]), p["team"]))
+
+def bio_row(p):
+    r = bio_of(p)
+    if not r: return ""
+    import datetime as _dt
+    cells = []
+    try:
+        bd = _dt.date.fromisoformat(r["birth_date"]); cells.append(("Age", f"{(_dt.date.today() - bd).days / 365.25:.1f}"))
+    except Exception: pass
+    try: h = int(float(r["height"])); cells.append(("Height", f"{h // 12}′{h % 12}″"))
+    except Exception: pass
+    try: cells.append(("Weight", f"{int(float(r['weight']))} lbs"))
+    except Exception: pass
+    try:
+        x = int(float(r["years_exp"])); cells.append(("Exp", "Rookie" if x == 0 else str(x)))
+    except Exception: pass
+    if not cells: return ""
+    return '<dl class="pbio">' + "".join(f'<div><dt>{a}</dt><dd>{E(v)}</dd></div>' for a, v in cells) + '</dl>'
+
+def status_band(p):
+    """the band across the top of his card: injured reserve (roster), else this week's report when it is Out, Doubtful or Questionable"""
+    r = bio_of(p) or {}
+    if r.get("status") == "RES": return '<p class="pband out" role="status"><b>IR</b> Injured reserve</p>', True
+    st = p.get("status")
+    if st and st[0] in ("Out", "Doubtful", "Questionable"):
+        inj = st[2] or ""; m = re.search(r"(?:Out|Doubtful|Questionable)\s*\(([^)]{2,30})\)", inj)
+        short = m.group(1).strip() if m else ("" if re.match(r"^[A-Z ]+:", inj) else re.split(r" - |; |\(", inj)[0].strip()[:40])   # "AUTO HOURLY: X: Out (Ankle) - ..." -> "Ankle"
+        cls = {"Out": "out", "Doubtful": "dbt", "Questionable": "q"}[st[0]]
+        return f'<p class="pband {cls}" role="status"><b>{ {"Out": "OUT", "Doubtful": "D", "Questionable": "Q"}[st[0]] }</b> {(E(short) or "Ruled out") if st[0] == "Out" else E(st[0]) + ((" · " + E(short)) if short else "")}</p>', True
+    return "", False
+
 def status_badge(st):
     if not st: return ""
     rep, prac, inj = st
@@ -147,6 +195,17 @@ PCSS = r""".l10 .l10w{display:grid;grid-template-columns:repeat(auto-fit,minmax(
 .pp header.pwash{position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(100deg,transparent 46%,color-mix(in srgb,var(--wa,transparent) 34%,transparent)),var(--chalk) var(--plays) center/360px 130px repeat}
 .pp header .pnum{position:absolute;right:10px;bottom:-22px;z-index:-1;font-style:italic;font-family:var(--brand);font-weight:800;font-size:132px;line-height:1;letter-spacing:-.04em;color:color-mix(in srgb,var(--ink) 11%,transparent);pointer-events:none;user-select:none}
 .pp header .sub .jnum{font-family:var(--display);font-weight:700;color:var(--ink)}
+/* owner 11/28 1:20 PM: status band, bio row, favorite star */
+.pp .pband{margin:0 0 -1px;padding:7px 14px;border:1px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0;font-size:13.5px;font-weight:600;color:var(--ink);background:var(--chalk);display:flex;align-items:center;gap:8px}
+.pp .pband b{font-family:var(--display);font-weight:800;font-size:13px;letter-spacing:.06em;padding:1px 8px;border-radius:999px;color:#fff;background:var(--bad)}
+.pp .pband.q b{background:#c98a12} .pp .pband.dbt b{background:#d0602a}
+.pp .pband + header{border-top-left-radius:0;border-top-right-radius:0}
+.pp header .pbio{grid-column:1 / -1;display:flex;gap:0;margin:6px 0 2px;padding:0} .pp header .pbio div{flex:1;min-width:0;padding:0 10px;border-left:1px solid var(--line)} .pp header .pbio div:first-child{padding-left:0;border-left:0}
+.pp header .pbio dt{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)} .pp header .pbio dd{margin:0;font-family:var(--display);font-weight:800;font-size:20px;color:var(--ink);white-space:nowrap}
+.pp header .acts button.pfav{display:inline-flex;align-items:center;justify-content:center;width:44px;min-height:44px;margin-left:auto;border:1.5px solid var(--line);border-radius:50%;background:var(--card);color:var(--ink);font-size:22px;line-height:1;cursor:pointer}
+.pp header .acts button.pfav[aria-pressed="true"]{border-color:#c98a12;color:#c98a12}
+.pmine{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 12px} .pmine b{font-family:var(--display);font-size:14px;letter-spacing:.04em;text-transform:uppercase;margin-right:4px}
+.pmine a{display:inline-flex;align-items:center;gap:4px;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);text-decoration:none;font-weight:600;font-size:14px} .pmine a small{color:var(--mute);font-weight:500}
 @media (max-width:560px){ .pp header .pnum{font-size:104px;bottom:-16px;right:6px} }
 .pp .tb{grid-row:1/3;display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:10px;background:var(--p,#333);box-shadow:inset 0 -6px 0 var(--s,#000);color:#fff;font-family:var(--display);font-weight:700;font-size:22px;letter-spacing:.04em}
 .pp h1{margin:0;font-family:var(--brand);font-style:italic;font-weight:800;font-size:clamp(28px,5vw,40px);line-height:1;letter-spacing:-.01em}
@@ -258,6 +317,21 @@ PP_TABS_CSS = """
 .pp .fxtabs{margin:0 0 12px} .pp header + .fxanchor + .fxtabs{margin-top:-4px}
 """
 PJS = r"""
+(function(){
+  /* owner 11/28 1:20 PM: a star keeps a player in "your players" - on this device only (bs_favp: [{s, n, t}]), like your team */
+  var KEY = 'bs_favp';
+  function get(){ try { var a = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(a) ? a : []; } catch(e){ return []; } }
+  function paint(){ var a = get(); [].forEach.call(document.querySelectorAll('button.pfav'), function(b){ var on = a.some(function(x){ return x.s === b.getAttribute('data-slug'); });
+    b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.firstChild.textContent = on ? '\u2605' : '\u2606'; b.setAttribute('aria-label', (on ? 'Remove ' : 'Add ') + b.getAttribute('data-n') + (on ? ' from' : ' to') + ' your players'); }); }
+  document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('button.pfav'); if(!b) return; var s = b.getAttribute('data-slug'), a = get(), had = a.some(function(x){ return x.s === s; });
+    a = had ? a.filter(function(x){ return x.s !== s; }) : a.concat([{s: s, n: b.getAttribute('data-n'), t: b.getAttribute('data-t')}]);
+    try { localStorage.setItem(KEY, JSON.stringify(a)); } catch(x){} paint(); });
+  window.addEventListener('storage', function(e){ if(e.key === KEY) paint(); }); paint();
+  /* the Players list: a row of your players above it */
+  var pd = document.querySelector('.pd'), a0 = get(); if(pd && a0.length && !document.querySelector('.pmine')){ var row = document.createElement('p'); row.className = 'pmine';
+    row.innerHTML = '<b>\u2605 Your players</b>' + a0.map(function(x){ return '<a href="/player/' + encodeURIComponent(x.s) + '/">' + String(x.n).replace(/[&<>"]/g, '') + ' <small>' + String(x.t || '').replace(/[^A-Z]/g, '') + '</small></a>'; }).join('');
+    pd.insertBefore(row, pd.firstChild); }
+})();
 (function(){
   /* owner 11/28 1:12 PM: a tap on a stat box charts that stat by week; a projection is a dashed line */
   var dj = document.getElementById('usedata'), bx = document.getElementById('ubars'), cap = document.getElementById('uchart'); if(!dj || !bx) return;
@@ -597,10 +671,12 @@ def page(k, p):
     _l10 = last10_block(p); _n10 = min(10, len(p["games"] + p.get("prev_games", [])))
     _blocks = [(i, lab, h) for i, lab, h in (("props", "Props", props_block(p)), ("last", f"Last {_n10}", _l10), ("model", "Model", flags_block(p) + record_block(p)),
                                              ("stats", "Stats", usage_block(k, p) + log_block(p) + mates_block(k, p))) if h]
+    _bandh, _band = status_band(p)
     _th, _tb = _FN.panels("ppTabs", _blocks, None, start="props" if p["legs"] else next((i for i, _, _ in _blocks if i != "props"), "props"))
     body = (head(f'{p["name"]} props, stats & matchup · Week {W} · BetSweep', desc) +
             f'<div class="pp" data-week="{W}"><p class="crumb"><a href="/player/">Players</a> › <a href="/teams/{p["team"].lower()}/">{E(p["team"])}</a> › {E(p["name"])}</p>'
-            f'<header class="pwash" style="--wa:{c1}">{f'<i class="pnum" aria-hidden="true">{E(_jn)}</i>' if _jn else ""}<a class="tb" data-hm="{E(p["team"])}" href="/teams/{p["team"].lower()}/" title="{E(p["team"])} team page: stats, results, box scores" style="--p:{c1};--s:{c2}">{E(p["team"])}</a><h1>{E(p["name"])}</h1><div class="sub">{sub} {status_badge(p["status"])}</div><div class="acts">{acts}</div></header>'
+            + _bandh +
+            f'<header class="pwash{" hasband" if _band else ""}" style="--wa:{c1}">{f'<i class="pnum" aria-hidden="true">{E(_jn)}</i>' if _jn else ""}<a class="tb" data-hm="{E(p["team"])}" href="/teams/{p["team"].lower()}/" title="{E(p["team"])} team page: stats, results, box scores" style="--p:{c1};--s:{c2}">{E(p["team"])}</a><h1>{E(p["name"])}</h1><div class="sub">{sub} {"" if _band else status_badge(p["status"])}</div>{bio_row(p)}<div class="acts">{acts}<button type="button" class="pfav" data-slug="{E(p["slug"])}" data-n="{E(p["name"])}" data-t="{E(p["team"])}" aria-pressed="false" aria-label="Add {E(p["name"])} to your players"><span aria-hidden="true">☆</span></button></div></header>'
             + _th + _tb + jsonld(p, opp) +
             '</div><div class="ppbar" id="ppbar"><b></b><a href="/build/">Open betslip</a></div><script src="/player/player.js" defer></script>')
     return body, desc
