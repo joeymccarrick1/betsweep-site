@@ -4838,3 +4838,14 @@ Questionable ... I like the other descriptions too age height weight experience.
 Owner 2:18 PM: "Make it so you can sort between afc/nfc." build_teams.py: a three-button switch above the Standings / League table tabs
 (`.confsw`); divisions and table rows carry `data-conf`, the switch hides the other conference in both tabs and is kept for the visit
 (sessionStorage `bs_conf`). Column sorting works on what is shown. tests/teams_conf.py (new, port 8925; next free 8926).
+
+## 11/28 2:40 PM: the board, tidied (owner 2:23-2:32 PM)
+- Best parlay: the numbers line (`.bpnum`: graded %, fair, EV, "does best if") and the "no +EV build lands..." note (`.bpwarn`) are hidden
+  on a board (CSS; the markup stays for the record and the empty-state note "no build this run" still shows). "Too much to look at."
+- Its legs are grid rows of one width - star, name, price, chance, edge, + in fixed columns; the name sits in `.bpn` (build_boards
+  leg_html) and wraps rather than cut a line off.
+- Your team: no "Your team" tag on the kickoff line - the BetSweep sweep (ring + arrow, red SVG) under that team's logo in the header
+  (`.tm.bsmine .badge::after`). Under the name it ran into the AWAY / HOME word.
+- No First TD strip on a board (the First TD page has every player). Sweep says moved to right above the best parlay; Coverage now
+  follows the receiver face-off (they read the same matchups).
+- tests/boards_tidy.py (new, port 8926; next free 8927); tests/fav_pages.py reads the mark under the name.

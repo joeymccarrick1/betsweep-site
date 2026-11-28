@@ -1274,7 +1274,7 @@ def best_parlay(a, b, players, s, wts=None, lean=None, edge_min=0.08):
         if l.get("gl"):
             by_end = ", ".join(f"{lab[k]} {r['ps'][k]*100:.0f}%" for k in range(4))
             why = f'{r["prob"]*100:.0f}% to hit mixing its chance under each ending ({by_end}); {"FanDuel" if l["src"] == "fd" else "the consensus line"} implies {l["book"]*100:.0f}%. ' + flag_tip(l)
-        return (f'<span class="bpl{" best" if r is best else ""}{" glbpl" if l.get("gl") else ""}" title="{E(why)}">{"<em title=\"best leg\">★</em>" if r is best else ""}{E(l["player"])}{(" " + mk) if mk else ""}{" <span class=wf role=button tabindex=0 title=" + chr(34) + E(flag) + chr(34) + " data-f=" + chr(34) + E(flag) + chr(34) + " data-p=" + chr(34) + E(l["player"]) + chr(34) + ">⚠</span>" if flag else ""} <small>{odds_str(l["odds"])}</small>'
+        return (f'<span class="bpl{" best" if r is best else ""}{" glbpl" if l.get("gl") else ""}" title="{E(why)}">{"<em title=\"best leg\">★</em>" if r is best else ""}<span class="bpn">{E(l["player"])}{(" " + mk) if mk else ""}{" <span class=wf role=button tabindex=0 title=" + chr(34) + E(flag) + chr(34) + " data-f=" + chr(34) + E(flag) + chr(34) + " data-p=" + chr(34) + E(l["player"]) + chr(34) + ">⚠</span>" if flag else ""}</span> <small>{odds_str(l["odds"])}</small>'
                 f'<b>{min(0.99, r["prob"] * r.get("hf", 1.0))*100:.0f}%</b>{ei(e)}{plus_btn(l)}</span>')
     legs_html = "".join(leg_html(r) for r in combo)
     def work_txt(r):   # owner 11/15 (show the work on every best bet): how often he has done it, FanDuel's chance, what legs at this price hit
@@ -1504,6 +1504,8 @@ for a, b, pl_all in blocks:
     _hg = game_for(a, b); _ah = bool(_hg) and str(_hg.get("location") or "").strip().lower() != "neutral"
     _hl, _hr = ((b, a) if (_ah and _hg["home_team"] == a) else (a, b)); _sl, _sr = ((s[3], s[2]) if _hl == b else (s[2], s[3]))
     _sco = sc_order(a, b); _scl = [f"{a} by 10+", "close, low", "shootout", f"{b} by 10+"]; _scw = [f"{a} wins by 10+", "close game, under 51 total points", "shootout (close, 51+ points)", f"{b} wins by 10+"]
+    # owner 11/28 2:32 PM: no First TD strip on a board (the First TD page has every player); Sweep says sits right above the best parlay;
+    # Coverage follows the receiver face-off (they read the same matchups)
     cards.append(f'''<section class="card{" scf" if _sco[0] == 3 else ""}" id="{gid}"{f' data-ko="{_ko}"' if _ko else ""}{f' data-final="{E(_fin)}"' if _fin else ""}>
  <header class="hd hmh wash{" ah" if _ah else ""}" style="--wa:{BRAND_COL(_hl)};--wb:{BRAND_COL(_hr)}">{WXFX.tag(WXFX.kind(WX.get(frozenset([a, b]))))}{PLAYS}
   <div class="tm a">{badge(_hl)}<b title="{NAMES.get(_hl, _hl)}">{_hl}</b></div>
@@ -1513,6 +1515,7 @@ for a, b, pl_all in blocks:
  </header>
  {info}
  {conf_html}
+ {voice_line(gid)}
  {bp_html}
  <div class="scripts" aria-label="game script odds · tap a script to see its plays" data-on="{kk}">
   {"".join(f'<i class="s{_i+1}{" on" if kk == _k else ""}" data-sc="{_k}" role="button" tabindex="0" style="--p:{s[5+_k]:.0f}%"><em>{_scl[_k]}</em><b>{s[5+_k]:.0f}%</b></i>' for _i, _k in enumerate(_sco))}
@@ -1521,11 +1524,9 @@ for a, b, pl_all in blocks:
  <p class="legend"><b>{"How the game should end, from FanDuel's spread and total" if cf["form"]["used"] else ("How the model sees the game ending" + ((" · model total " + format(s[4], ".1f") + (" vs market " + format(tot, "g") if gi and tot else "")) if s[4] else ""))}:</b>
   {"".join(f'<span><i class="d s{_i+1}"></i>{s[5+_k]:.0f}% {_scw[_k]}</span>' for _i, _k in enumerate(_sco))}</p>
  {sc_blocks}
- {ftd_strip(a, b)}
+ {faceoff_block(a, b)}
  {cov_strip(a, b)}
  {ctx_strip(a, b)}
- {voice_line(gid)}
- {faceoff_block(a, b)}
  {mbs_block(a, b)}
  <div class="cols"><ul class="col">{team_col(pl, a, maxppr)}</ul><ul class="col">{team_col(pl, b, maxppr)}</ul></div>
  <footer class="ft"><span class="brand"><img src="data:image/png;base64,{LOGO_S}" alt=""><span>BetSweep</span></span><span>PPR projection · bar scaled to this game's top player · Week {WEEK}</span><button class="snap more" type="button" data-target="{gid}">Show all players</button></footer>

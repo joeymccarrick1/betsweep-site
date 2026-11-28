@@ -53,6 +53,10 @@ body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:14p
 .nav a.played{color:var(--mute);background:transparent;border-color:var(--line)}
 /* 11/28: the reader's team (bs_fav, this device only): a star on its chip, a tag on its board's kickoff line */
 nav.nav a.bsfav::before{content:"\2605";margin-right:5px;font-size:.82em;color:var(--red)}
+/* your team: the BetSweep sweep (the logo's ring and arrow, in red) under its name in the board header */
+.card > .hd .tm.bsmine .badge{position:relative;overflow:visible}
+.card > .hd .tm.bsmine .badge::after{content:"";position:absolute;left:4%;right:-4%;bottom:-11px;height:10px;pointer-events:none;
+  background:no-repeat center/100% 100% url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 14' preserveAspectRatio='none'%3E%3Ccircle cx='5' cy='9' r='3.2' fill='none' stroke='%23d7332a' stroke-width='2'/%3E%3Cpath d='M9 9 C40 12 80 11 112 5' fill='none' stroke='%23d7332a' stroke-width='2.4' stroke-linecap='round'/%3E%3Cpath d='M104 2 L113 5 L106 11' fill='none' stroke='%23d7332a' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
 .card > .ginfo .bsfavt{margin-left:auto;font-family:var(--display);font-weight:800;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--red);border:1.5px solid var(--red);border-radius:99px;padding:1px 8px;white-space:nowrap}
 .nav a:hover,.nav a:focus-visible{border-color:var(--red);outline:none}
 
@@ -337,6 +341,13 @@ body.compact .card:not(.expanded) > .vbtns{display:flex;padding:10px 12px}
 .bestslip .bpwarn{flex-basis:100%;color:var(--warn);font-size:11px}
 .bpsw{flex-basis:100%;color:var(--mute);font-size:11px}.bpsw b{color:var(--ink);font-weight:600}
 .bestslip .fdgo{margin-left:auto} .bestslip.none{background:transparent}
+/* owner 11/28 2:23-2:24 PM: the board's best parlay without the numbers line and the "no +EV build" note ("too much to look at"), and its
+   legs as rows of one width with their pieces in the same columns ("more aligned and on similar lines") */
+.bestslip:not(.none) > .bpnum,.bestslip:not(.none) > .bpwarn{display:none}
+.bestslip:not(.none) > .bpl{display:grid;flex:1 1 100%;grid-template-columns:16px minmax(0,1fr) 44px 40px 28px 40px;align-items:center;column-gap:6px;white-space:nowrap;padding:4px 4px 4px 8px}
+.bestslip:not(.none) > .bpl > em{grid-column:1} .bestslip:not(.none) > .bpl > .bpn{grid-column:2;white-space:normal;line-height:1.3}   /* a long leg wraps rather than lose its line */
+.bestslip:not(.none) > .bpl > small{grid-column:3;text-align:right} .bestslip:not(.none) > .bpl > b{grid-column:4;text-align:right}
+.bestslip:not(.none) > .bpl > i{grid-column:5;text-align:right} .bestslip:not(.none) > .bpl > button{grid-column:6;justify-self:end}
 .storyframe .bestslip{display:flex} .storyframe .bestslip .fdgo{display:none}
 .faceoff{border-bottom:1px solid var(--line);border-left:4px solid #5b2d8e;padding:0 14px 0 10px;font-size:11.5px} .faceoff>summary{list-style:none;cursor:pointer;padding:8px 0} .faceoff>summary::-webkit-details-marker{display:none} .faceoff>summary .lt small::after{content:" ▾"} .faceoff[open]>summary .lt small::after{content:" ▴"}
 .faceoff .fotbl{overflow-x:auto;margin:0 0 10px}
@@ -881,8 +892,9 @@ body.compact details.bdone>.bdgrid{grid-template-columns:repeat(auto-fill,minmax
     // kickoff line, and its chip first in the row. A team with no game this week changes nothing.
     var fav = ''; try { fav = localStorage.getItem('bs_fav') || ''; } catch(e){}
     var mine = function(id){ return !!fav && String(id || '').split('-').indexOf(fav) >= 0; }, favFirst = function(a){ return a.filter(function(c){ return mine(c.id); }).concat(a.filter(function(c){ return !mine(c.id); })); };
-    cards.forEach(function(c){ var m = mine(c.id), gi = c.querySelector(':scope > .ginfo'), t = gi && gi.querySelector('.bsfavt'); c.classList.toggle('myteam', m);
-      if(m && gi && !t){ t = document.createElement('span'); t.className = 'bsfavt'; t.textContent = 'Your team'; gi.appendChild(t); } else if(!m && t) t.remove(); });
+    /* owner 11/28 2:27 PM: no "Your team" tag on the kickoff line - a little sweep under the team's own name in the header instead */
+    cards.forEach(function(c){ var m = mine(c.id); c.classList.toggle('myteam', m);
+      [].forEach.call(c.querySelectorAll(':scope > .hd .tm'), function(t){ var b = t.querySelector('b'); t.classList.toggle('bsmine', m && !!b && b.textContent.trim() === fav); }); });
     var up = favFirst(cards.filter(function(c){ return !c.classList.contains('done'); })), dn = favFirst(cards.filter(function(c){ return c.classList.contains('done'); }));
     var before0 = sinkPlayed.ran ? null : [].slice.call(grid.querySelectorAll('.card[data-ko]'))[0];
     var fold = grid.querySelector(':scope > details.bdone'), same = function(x, y){ return x.length === y.length && !x.some(function(c, i){ return c !== y[i]; }); };

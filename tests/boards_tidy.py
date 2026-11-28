@@ -1,0 +1,40 @@
+"""The board, tidied (owner 11/28 2:23-2:32 PM): no numbers line or "no +EV build" note under the best parlay ("too much to look at"); its
+legs one width with their pieces in the same columns ("more aligned and on similar lines"); no First TD strip on a board; Sweep says right
+above the best parlay; Coverage right after the receiver face-off.
+  python3 tests/boards_tidy.py        (SITE=/path/to/a/published/copy to check that instead of ./site)"""
+import asyncio, functools, http.server, os, sys, threading
+from playwright.async_api import async_playwright
+HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+ROOT = os.environ.get("SITE") or os.path.join(HERE, "site"); PORT = 8926; ok = [0, 0]
+def check(c, what): ok[0 if c else 1] += 1; print(("PASS " if c else "FAIL ") + what)
+async def main():
+    f = os.path.join(ROOT, "boards", "index.html")
+    if not os.path.exists(f): check(True, "no boards"); print(f"{ok[0]} passed, {ok[1]} failed"); sys.exit(0)
+    h = open(f, encoding="utf-8").read()
+    check('class="splays ftd"' not in h, "no board carries a First TD strip")
+    class H(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *a): pass
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", PORT), functools.partial(H, directory=ROOT)); srv.handle_error = lambda *a: None
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    async with async_playwright() as p:
+        b = await p.chromium.launch(); c = await b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True, service_workers="block")
+        await c.route("**/*", lambda r: r.continue_() if "127.0.0.1" in r.request.url else r.abort())
+        pg = await c.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
+        await pg.goto(f"http://127.0.0.1:{PORT}/boards/", wait_until="load"); await pg.wait_for_timeout(1200)
+        r = await pg.evaluate("""() => Array.from(document.querySelectorAll('section.card[data-ko]')).map(function(c){ var kids = Array.from(c.children).map(function(x){ return x.className.split(' ')[0]; });
+            return {id: c.id, kids: kids, cov: kids.indexOf('splays') >= 0 ? Array.from(c.children).findIndex(function(x){ return x.classList.contains('cov'); }) : -1, fo: kids.indexOf('faceoff'), sw: kids.indexOf('sweepsays'), bp: kids.indexOf('bestslip')}; })""")
+        bad_sw = [x["id"] for x in r if x["sw"] >= 0 and x["bp"] >= 0 and not (x["sw"] < x["bp"] and all(k in ("swcard",) for k in x["kids"][x["sw"] + 1:x["bp"]]))]
+        bad_cov = [x["id"] for x in r if x["cov"] >= 0 and x["fo"] >= 0 and x["cov"] != x["fo"] + 1]
+        check(not bad_sw, f"Sweep says sits right above the best parlay on every board that has both ({sum(1 for x in r if x['sw'] >= 0)} boards; {bad_sw[:3]})")
+        check(not bad_cov, f"Coverage follows the receiver face-off on every board that has both ({sum(1 for x in r if x['cov'] >= 0)} boards; {bad_cov[:3]})")
+        for x in r[:4]:
+            await pg.evaluate("(id) => document.getElementById(id).scrollIntoView({block: 'start'})", x["id"]); await pg.wait_for_timeout(150)
+        g = await pg.evaluate("""() => Array.from(document.querySelectorAll('section.card[data-ko] > .bestslip:not(.none)')).slice(0, 4).map(function(s){ s.scrollIntoView(); var vis = function(e){ return !!e && e.getClientRects().length > 0; };
+            var ls = Array.from(s.querySelectorAll(':scope > .bpl')).map(function(l){ var r = l.getBoundingClientRect(), col = function(q){ var e = l.querySelector(':scope > ' + q); return e ? Math.round(e.getBoundingClientRect().right) : null; }; return {w: Math.round(r.width), l: Math.round(r.left), px: col('small'), pct: col('b'), btn: col('button')}; });
+            return {num: vis(s.querySelector('.bpnum')), warn: vis(s.querySelector('.bpwarn')), legs: ls}; })""")
+        check(g and not any(x["num"] or x["warn"] for x in g), f"no numbers line and no 'no +EV build' note under a board's best parlay ({len(g)} checked)")
+        al = [x for x in g if len({(l["w"], l["l"], l["px"], l["pct"], l["btn"]) for l in x["legs"]}) > 1]
+        check(g and not al and not errs, f"the best parlay's legs are one width, the price, the chance and the + in the same columns ({[x['legs'] for x in al[:1]]}; {errs[:1]})")
+        await b.close()
+    srv.shutdown(); print(f"{ok[0]} passed, {ok[1]} failed"); sys.exit(1 if ok[1] else 0)
+asyncio.run(main())
