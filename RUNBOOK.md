@@ -4851,3 +4851,12 @@ Owner 2:18 PM: "Make it so you can sort between afc/nfc." build_teams.py: a thre
 - tests/boards_tidy.py (new, port 8926; next free 8927); tests/fav_pages.py reads the mark under the name.
 
 - 4:22 PM: the "+ Add N legs" button centres its words (`.fdgo` was align-items:baseline with a min-height, so the words sat high); tests/boards_tidy.py checks it.
+
+## 11/28 4:40 PM: the sweep curves like the logo's, everywhere
+Owner 4:23 PM: "can the sweep go around TEN like it does to the BS on our logo?" and 4:27 PM: "everywhere we had a sweep if it could
+curve around like that".
+- Your team on a board: the sweep is drawn round the name itself (template.html `fitSweep`): an inline SVG inside the name, fitted by
+  script to the letters' own box (the AWAY / HOME word is part of the same element, so plain CSS sized it to both) - ring left of the
+  first letter, line under them, rising past the last into the arrow. Refitted after fonts load and on resize. AWAY / HOME step aside.
+- brand.SWOOSH (and build_nba's copy; CFB reads NBA's): the same shape - a flat run that climbs at its end into the arrow - in a
+  220x30 box; `.swoosh` 26px tall (was 20), the Slate card's 18px (was 12). Every board, results, Slate, NBA and CFB header use it.

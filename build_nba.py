@@ -35,9 +35,7 @@ GRPS = {"G": "guards", "F": "forwards", "C": "centers"}
 STATS = [("pts", "points", "Points"), ("reb", "rebounds", "Rebounds"), ("ast", "assists", "Assists"), ("fg3", "threes", "Threes")]
 # a nickname that is more than the last word of the team's name (ESPN's short name is used when the mirror carries it)
 NICK = {"Portland Trail Blazers": "Trail Blazers"}
-SWOOSH = ('<svg class="swoosh" viewBox="0 0 220 22" aria-hidden="true"><circle cx="9" cy="14" r="5.5" fill="none" stroke="#d7332a" stroke-width="3"/>'
-          '<path d="M15 14.5 C 60 19, 120 19, 170 13 C 185 11, 196 8, 206 5" fill="none" stroke="#d7332a" stroke-width="3.4" stroke-linecap="round"/>'
-          '<path d="M194 2.5 L 209 4.2 L 199 14" fill="none" stroke="#d7332a" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>')
+SWOOSH = ('<svg class="swoosh" viewBox="0 0 220 30" aria-hidden="true"><circle cx="9" cy="23" r="5.5" fill="none" stroke="#d7332a" stroke-width="3"/><path d="M15 23.5 C 70 27.5, 130 27, 168 20 C 186 16.5, 198 10, 206 3" fill="none" stroke="#d7332a" stroke-width="3.4" stroke-linecap="round"/><path d="M194 4 L 207.5 1.8 L 207 15" fill="none" stroke="#d7332a" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>')
 # team colours when the mirror did not carry them (ESPN's own, 2026-27)
 COL = {"ATL": ("c8102e", "fdb927"), "BOS": ("008348", "ffffff"), "BKN": ("000000", "ffffff"), "CHA": ("008ca8", "1d1060"), "CHI": ("ce1141", "000000"), "CLE": ("860038", "bc945c"),
        "DAL": ("0064b1", "bbc4ca"), "DEN": ("0e2240", "fec524"), "DET": ("1d428a", "c8102e"), "GS": ("fdb927", "1d428a"), "HOU": ("ce1141", "000000"), "IND": ("0c2340", "ffd520"),

@@ -54,9 +54,8 @@ body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:14p
 /* 11/28: the reader's team (bs_fav, this device only): a star on its chip, a tag on its board's kickoff line */
 nav.nav a.bsfav::before{content:"\2605";margin-right:5px;font-size:.82em;color:var(--red)}
 /* your team: the BetSweep sweep (the logo's ring and arrow, in red) under its name in the board header */
-.card > .hd .tm.bsmine .badge{position:relative;overflow:visible}
-.card > .hd .tm.bsmine .badge::after{content:"";position:absolute;left:4%;right:-4%;bottom:-11px;height:10px;pointer-events:none;
-  background:no-repeat center/100% 100% url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 14' preserveAspectRatio='none'%3E%3Ccircle cx='5' cy='9' r='3.2' fill='none' stroke='%23d7332a' stroke-width='2'/%3E%3Cpath d='M9 9 C40 12 80 11 112 5' fill='none' stroke='%23d7332a' stroke-width='2.4' stroke-linecap='round'/%3E%3Cpath d='M104 2 L113 5 L106 11' fill='none' stroke='%23d7332a' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.card > .hd .tm.bsmine b{position:relative} .hd.hmh .tm.a.bsmine b::after{margin-left:16px} .hd.hmh .tm.b.bsmine b::before{margin-right:14px}
+.card > .hd .tm.bsmine b > .bssw{position:absolute;left:-16px;right:-20px;top:4%;bottom:-16px;width:auto;height:auto;overflow:visible;pointer-events:none;z-index:1}
 .card > .ginfo .bsfavt{margin-left:auto;font-family:var(--display);font-weight:800;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--red);border:1.5px solid var(--red);border-radius:99px;padding:1px 8px;white-space:nowrap}
 .nav a:hover,.nav a:focus-visible{border-color:var(--red);outline:none}
 
@@ -246,7 +245,7 @@ body.compact .storyframe .card > *{display:revert}
 .score .pt{font-size:38px;font-weight:700}
 .score .dash{font-size:26px;color:var(--red);margin:0 8px}
 .score small{display:block;font-family:var(--body);font-size:11px;color:var(--mute);letter-spacing:.06em;text-transform:uppercase}
-.swoosh{display:block;width:200px;max-width:100%;height:20px;margin:6px auto 0;overflow:visible}
+.swoosh{display:block;width:200px;max-width:100%;height:26px;margin:4px auto 0;overflow:visible}
 
 /* game confidence (confidence.py, owner 10/26) */
 .conf{border-top:1px solid var(--line);font-size:12px;line-height:1.4;color:var(--ink);-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -375,7 +374,7 @@ body.compact .card:not(.expanded) > .vbtns{display:flex;padding:10px 12px}
 .summary .tm b{font-size:34px}
 body.compact .card.summary .hd{grid-template-columns:1fr auto;grid-template-areas:"a s";row-gap:0;padding:12px 14px 14px}
 body.compact .card.summary .tm.b{display:none} body.compact .card.summary .tm b{font-size:30px} body.compact .card.summary .score .pt{font-size:30px}
-body.compact .card.summary .score .swoosh{height:12px;margin-top:0}
+body.compact .card.summary .score .swoosh{height:18px;margin-top:0}
 .calib{margin-top:16px;padding:14px 16px 12px}.calib h2{margin:0 0 4px;font-family:var(--display);font-weight:700;font-size:17px;letter-spacing:.06em;text-transform:uppercase}.calib h2 small{display:block;font-family:var(--body);font-weight:400;font-size:11px;letter-spacing:0;text-transform:none;color:var(--mute)}.calib p{color:var(--mute);font-size:13px;line-height:1.45;margin:4px 0 10px}.calgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:4px 22px}.calgrid h3{margin:0 0 4px;font-family:var(--display);font-weight:700;font-size:14px;letter-spacing:.08em;text-transform:uppercase}.calib .fn{margin:10px 0 0}
 .sumgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:0;border-top:1px solid var(--line)}
 .sumgrid>div{padding:10px 14px 12px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);min-width:0}
@@ -892,9 +891,18 @@ body.compact details.bdone>.bdgrid{grid-template-columns:repeat(auto-fill,minmax
     // kickoff line, and its chip first in the row. A team with no game this week changes nothing.
     var fav = ''; try { fav = localStorage.getItem('bs_fav') || ''; } catch(e){}
     var mine = function(id){ return !!fav && String(id || '').split('-').indexOf(fav) >= 0; }, favFirst = function(a){ return a.filter(function(c){ return mine(c.id); }).concat(a.filter(function(c){ return !mine(c.id); })); };
+    /* the sweep is fitted to the letters themselves (the AWAY / HOME word is part of the same box): ring left of the first, arrow past the last */
+    function fitSweep(b){ var sw = b.querySelector('.bssw'), tn = b.firstChild; if(!sw || !tn || tn.nodeType !== 3) return; var rg = document.createRange(); rg.selectNodeContents(tn);
+      var r = rg.getBoundingClientRect(), br = b.getBoundingClientRect(), z = b.offsetWidth ? br.width / b.offsetWidth : 1; if(!r.width || !z) return;
+      sw.style.left = ((r.left - br.left) / z - 14) + 'px'; sw.style.top = ((r.top - br.top) / z + r.height / z * 0.12) + 'px'; sw.style.width = (r.width / z + 30) + 'px'; sw.style.height = (r.height / z * 0.86 + 10) + 'px'; sw.style.right = 'auto'; sw.style.bottom = 'auto'; }
+    if(!window.__bsSwFit){ window.__bsSwFit = 1; var refit = function(){ [].forEach.call(document.querySelectorAll('.tm.bsmine b'), fitSweep); };
+      try { document.fonts.ready.then(refit); } catch(e){} window.addEventListener('resize', refit); setTimeout(refit, 700); }
     /* owner 11/28 2:27 PM: no "Your team" tag on the kickoff line - a little sweep under the team's own name in the header instead */
     cards.forEach(function(c){ var m = mine(c.id); c.classList.toggle('myteam', m);
-      [].forEach.call(c.querySelectorAll(':scope > .hd .tm'), function(t){ var b = t.querySelector('b'); t.classList.toggle('bsmine', m && !!b && b.textContent.trim() === fav); }); });
+      [].forEach.call(c.querySelectorAll(':scope > .hd .tm'), function(t){ var b = t.querySelector('b'), on = m && !!b && b.textContent.trim() === fav, sw = b && b.querySelector('.bssw'); t.classList.toggle('bsmine', on);
+        /* owner 11/28 4:23 PM: the sweep goes round the name the way it goes round the BS on our logo - a ring at the left, a line under the letters, rising past the last one into the arrow */
+        if(on && !sw){ b.insertAdjacentHTML('beforeend', '<svg class="bssw" viewBox="0 0 140 60" preserveAspectRatio="none" aria-hidden="true"><circle cx="8" cy="49" r="5" fill="none" stroke="#d7332a" stroke-width="3" vector-effect="non-scaling-stroke"/><path d="M13 49 C45 53 85 52 110 42 C122 37 129 27 133 13" fill="none" stroke="#d7332a" stroke-width="3.2" stroke-linecap="round" vector-effect="non-scaling-stroke"/><path d="M122 15 L134 11 L135 24" fill="none" stroke="#d7332a" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>'); fitSweep(b); }
+        else if(!on && sw) sw.remove(); }); });
     var up = favFirst(cards.filter(function(c){ return !c.classList.contains('done'); })), dn = favFirst(cards.filter(function(c){ return c.classList.contains('done'); }));
     var before0 = sinkPlayed.ran ? null : [].slice.call(grid.querySelectorAll('.card[data-ko]'))[0];
     var fold = grid.querySelector(':scope > details.bdone'), same = function(x, y){ return x.length === y.length && !x.some(function(c, i){ return c !== y[i]; }); };

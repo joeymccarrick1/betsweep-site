@@ -15,7 +15,8 @@ TEAMCOL = {"ARI":("#97233F","#000000"),"ATL":("#A71930","#000000"),"BAL":("#2417
 "NYJ":("#125740","#000000"),"PHI":("#004C54","#A5ACAF"),"PIT":("#FFB612","#101820"),"SF":("#AA0000","#B3995D"),"SEA":("#002244","#69BE28"),"TB":("#D50A0A","#34302B"),
 "TEN":("#0C2340","#4B92DB"),"WAS":("#5A1414","#FFB612")}
 PLAYS = ''   # chalk play diagram is now a repeating CSS tile on .hd (template --plays)
-SWOOSH = '''<svg class="swoosh" viewBox="0 0 220 22" aria-hidden="true"><circle cx="9" cy="14" r="5.5" fill="none" stroke="#d7332a" stroke-width="3"/><path d="M15 14.5 C 60 19, 120 19, 170 13 C 185 11, 196 8, 206 5" fill="none" stroke="#d7332a" stroke-width="3.4" stroke-linecap="round"/><path d="M194 2.5 L 209 4.2 L 199 14" fill="none" stroke="#d7332a" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'''
+# owner 11/28 4:27 PM: every sweep curves up at its end the way it does round the BS on the logo
+SWOOSH = '''<svg class="swoosh" viewBox="0 0 220 30" aria-hidden="true"><circle cx="9" cy="23" r="5.5" fill="none" stroke="#d7332a" stroke-width="3"/><path d="M15 23.5 C 70 27.5, 130 27, 168 20 C 186 16.5, 198 10, 206 3" fill="none" stroke="#d7332a" stroke-width="3.4" stroke-linecap="round"/><path d="M194 4 L 207.5 1.8 L 207 15" fill="none" stroke="#d7332a" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'''
 def lum(h):
     h = h.lstrip("#"); r, g, b = [int(h[i:i+2], 16) / 255 for i in (0, 2, 4)]; return 0.2126 * r + 0.7152 * g + 0.0722 * b
 def badge(t):
