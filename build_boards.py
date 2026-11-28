@@ -273,6 +273,11 @@ def sweep_card(gid, line):
 PROBIT = {r[0]: r[3:11] for r in json.load(open(os.path.join(HERE, "probit.json")))}
 import calib as CALIB
 exec(open(os.path.join(HERE, "brand.py")).read())   # NAMES, TEAMCOL, badge(), PLAYS, SWOOSH, LOGO, LOGO_S, BANNER
+# owner 11/28 4:43 PM: the sweep round a team's name (ring before the first letter, the run under them, rising past the last into the arrow);
+# template.html's fitSweep() fits it to the letters once the fonts are in
+NAMESWEEP = ('<svg class="bssw" viewBox="0 0 140 60" preserveAspectRatio="none" aria-hidden="true"><circle cx="8" cy="49" r="5" fill="none" stroke="#d7332a" stroke-width="3" vector-effect="non-scaling-stroke"/>'
+             '<path d="M13 49 C45 53 85 52 110 42 C122 37 129 27 133 13" fill="none" stroke="#d7332a" stroke-width="3.2" stroke-linecap="round" vector-effect="non-scaling-stroke"/>'
+             '<path d="M122 15 L134 11 L135 24" fill="none" stroke="#d7332a" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>')
 
 FULL = {v if k not in("LA","LAC","NYG","NYJ") else k: k for k, v in NAMES.items()}
 FULLNAME = {"Arizona Cardinals":"ARI","Atlanta Falcons":"ATL","Baltimore Ravens":"BAL","Buffalo Bills":"BUF","Carolina Panthers":"CAR","Chicago Bears":"CHI","Cincinnati Bengals":"CIN",
@@ -1506,12 +1511,16 @@ for a, b, pl_all in blocks:
     _sco = sc_order(a, b); _scl = [f"{a} by 10+", "close, low", "shootout", f"{b} by 10+"]; _scw = [f"{a} wins by 10+", "close game, under 51 total points", "shootout (close, 51+ points)", f"{b} wins by 10+"]
     # owner 11/28 2:32 PM: no First TD strip on a board (the First TD page has every player); Sweep says sits right above the best parlay;
     # Coverage follows the receiver face-off (they read the same matchups)
+    # owner 11/28 4:43 PM (his mock-up): the sweep goes round the team the model projects to win - the BS logo's ring, run and rising arrow -
+    # in place of the sweep under the score; the line under the score is "TOTAL 41.5 / MIN BY 7.0", the winner's part the louder one.
+    # Under half a point there is no winner to mark.
+    _win = fav if margin >= 0.5 else None
     cards.append(f'''<section class="card{" scf" if _sco[0] == 3 else ""}" id="{gid}"{f' data-ko="{_ko}"' if _ko else ""}{f' data-final="{E(_fin)}"' if _fin else ""}>
  <header class="hd hmh wash{" ah" if _ah else ""}" style="--wa:{BRAND_COL(_hl)};--wb:{BRAND_COL(_hr)}">{WXFX.tag(WXFX.kind(WX.get(frozenset([a, b]))))}{PLAYS}
-  <div class="tm a">{badge(_hl)}<b title="{NAMES.get(_hl, _hl)}">{_hl}</b></div>
+  <div class="tm a{" win" if _hl == _win else ""}">{badge(_hl)}<b title="{NAMES.get(_hl, _hl)}">{_hl}{NAMESWEEP if _hl == _win else ""}</b></div>
   <div class="score"><span class="pt">{_sl:.1f}</span><span class="dash">–</span><span class="pt">{_sr:.1f}</span>
-    <small>total {s[4]:.1f} · {fav} by {margin:.1f}</small>{SWOOSH}</div>
-  <div class="tm b">{badge(_hr)}<b title="{NAMES.get(_hr, _hr)}">{_hr}</b></div>
+    <small class="tline"><span>total {s[4]:.1f}</span><i aria-hidden="true"></i><b>{fav} by {margin:.1f}</b></small></div>
+  <div class="tm b{" win" if _hr == _win else ""}">{badge(_hr)}<b title="{NAMES.get(_hr, _hr)}">{_hr}{NAMESWEEP if _hr == _win else ""}</b></div>
  </header>
  {info}
  {conf_html}

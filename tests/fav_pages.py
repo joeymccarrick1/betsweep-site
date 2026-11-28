@@ -22,8 +22,8 @@ h = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read(); m = re.sear
 TD = json.loads(m.group(1)) if m else {"games": [], "teams": []}
 
 BOARDS = """() => { var vis = function(e){ return !!(e && (e.offsetWidth || e.offsetHeight)); }, grid = document.querySelector('.grid');
-  var cards = Array.from(grid.querySelectorAll(':scope > .card[data-ko]')).map(function(c){ var t = c.querySelector(':scope > .hd .tm.bsmine b'), sw = t && t.querySelector('svg.bssw'), cr = c.getBoundingClientRect(), tr = t ? t.getBoundingClientRect() : null;
-    return {id: c.id, ko: +c.dataset.ko, mine: c.classList.contains('myteam'), tag: t && sw ? t.textContent : '', tagOk: !t || (vis(t) && tr.left >= cr.left && tr.right <= cr.right + 0.5)}; });
+  var cards = Array.from(grid.querySelectorAll(':scope > .card[data-ko]')).map(function(c){ var t = c.querySelector(':scope > .hd .tm.bsmine b'), sw = c.querySelector(':scope > .hd .tm.bsmine b > .bsstar'), cr = c.getBoundingClientRect(), tr = t ? t.getBoundingClientRect() : null;
+    return {id: c.id, ko: +c.dataset.ko, mine: c.classList.contains('myteam'), tag: t && sw ? Array.from(t.childNodes).filter(function(n){ return n.nodeType === 3; }).map(function(n){ return n.nodeValue; }).join('').trim() : '', tagOk: !t || (vis(t) && tr.left >= cr.left && tr.right <= cr.right + 0.5)}; });
   var chips = Array.from(document.querySelectorAll('nav.nav a[href^="#"]')).filter(function(a){ return a.getAttribute('href') !== '#summary'; }).map(function(a){ return {id: a.getAttribute('href').slice(1), fav: a.classList.contains('bsfav'), star: getComputedStyle(a, '::before').content, played: a.classList.contains('played')}; });
   return {cards: cards, chips: chips, folded: Array.from(grid.querySelectorAll('details.bdone .card[data-ko]')).map(function(c){ return c.id; }), over: document.documentElement.scrollWidth - document.documentElement.clientWidth}; }"""
 TOP = """(id) => { var c = document.getElementById(id), h = c.querySelector(':scope > .hd'), g = c.querySelector(':scope > .ginfo'), v = c.querySelector(':scope > .vbtns');
@@ -74,7 +74,7 @@ async def main():
             await pg.evaluate("(id) => document.getElementById(id).scrollIntoView({block: 'center'})", gid); await pg.wait_for_timeout(300)   # a board out of sight is not laid out, so bring it up before measuring its tag
             b1 = await pg.evaluate(BOARDS); up1 = [c["id"] for c in b1["cards"]]; c1 = b1["cards"][0]
             check(up1 == [gid] + [x for x in up0 if x != gid] and c1["mine"] and c1["tag"] == fav and c1["tagOk"] and sum(1 for c in b1["cards"] if c["mine"]) == 1 and b1["over"] <= 0 and not errs,
-                  f"Boards: with {fav} chosen its board ({gid}) is first of the games to come and has the sweep under its own name in the header (owner 11/28 2:27 PM), inside the card; the others keep their order ({up1[:3]}; {errs[:1]})")
+                  f"Boards: with {fav} chosen its board ({gid}) is first of the games to come and has a gold star beside its name in the header (owner 11/28 4:43 PM), inside the card; the others keep their order ({up1[:3]}; {errs[:1]})")
             ch1 = [c["id"] for c in b1["chips"]]; f1 = b1["chips"][0]
             check(ch1 == [gid] + [x for x in chips0 if x != gid] and f1["fav"] and star(f1["star"]) and sum(1 for c in b1["chips"] if c["fav"]) == 1, f"Boards:   its chip is first in the row with a star, the rest as they were ({ch1[:3]}, {f1['star']})")
             shut = await pg.evaluate(TOP, gid)

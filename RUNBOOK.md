@@ -4860,3 +4860,12 @@ curve around like that".
   first letter, line under them, rising past the last into the arrow. Refitted after fonts load and on resize. AWAY / HOME step aside.
 - brand.SWOOSH (and build_nba's copy; CFB reads NBA's): the same shape - a flat run that climbs at its end into the arrow - in a
   220x30 box; `.swoosh` 26px tall (was 20), the Slate card's 18px (was 12). Every board, results, Slate, NBA and CFB header use it.
+
+## 11/28 4:50 PM: board headers after the owner's mock-up (4:43 and 4:45 PM)
+- The sweep goes round the team the model projects to win (build_boards `NAMESWEEP` inside its name, `.tm.win`; fitted to the letters by
+  template.html `fitSweep`), mirrored when that team is on the left (the away side): ring on the right, arrow climbing left. Under half a
+  point, no winner is marked. The sweep under the score is gone from game boards (the Slate card and other headers keep brand.SWOOSH).
+- The line under the score: "TOTAL 41.5 / MIN BY 7.0" - a red slash between, the winner's margin in bold italic with a red stroke under.
+- Your team: a gold star in front of its name (`.bsstar`, inside the name) instead of the sweep; tests/fav_pages.py reads the star.
+- The kickoff line's separators are red.
+- tests/boards_tidy.py checks the winner sweep, its mirroring and that no sweep is left under the score.
