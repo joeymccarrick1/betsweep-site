@@ -331,13 +331,24 @@ for t in TEAMS:
             f'<header><span class="tb" data-hm="{E(t)}" style="--p:{c1};--s:{c2}">{E(t)}</span><h1>{__import__("helmets").wm(t, full(t))}</h1><div class="sub">{sub}</div><div class="acts">{acts}</div></header>'
             + _th + _tb + '</div><script src="/teams/teams.js" defer></script>')
     open(os.path.join(OUT, "teams", t.lower() + ".html"), "w").write(body)
+# owner 11/28 2:18 PM ("Make it so you can sort between afc/nfc"): All / AFC / NFC above both tabs - the standings show that conference's four
+# divisions, the league table its sixteen rows (sorting still works on what is shown). The choice holds for the visit.
+CONF_ROW = '<div class="confsw" role="group" aria-label="Conference"><button type="button" data-cf="" aria-pressed="true">All</button><button type="button" data-cf="AFC" aria-pressed="false">AFC</button><button type="button" data-cf="NFC" aria-pressed="false">NFC</button></div>'
+CONF_CSS = (".tdir .confsw{display:flex;gap:8px;margin:0 0 12px} .tdir .confsw button{flex:1;min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);"
+            "font:inherit;font-family:var(--display);font-weight:700;font-size:14px;letter-spacing:.06em;text-transform:uppercase;cursor:pointer} .tdir .confsw button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}")
+CONF_JS = r"""(function(){ var row = document.querySelector('.confsw'); if(!row) return;
+  function set(cf){ [].forEach.call(row.querySelectorAll('button'), function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-cf') === cf ? 'true' : 'false'); });
+    [].forEach.call(document.querySelectorAll('.tdir [data-conf]'), function(e){ e.hidden = !!cf && e.getAttribute('data-conf') !== cf; });
+    try { sessionStorage.setItem('bs_conf', cf); } catch(x){} }
+  row.addEventListener('click', function(e){ var b = e.target.closest('button[data-cf]'); if(b) set(b.getAttribute('data-cf')); });
+  var c0 = ''; try { c0 = sessionStorage.getItem('bs_conf') || ''; } catch(x){} if(c0 === 'AFC' || c0 === 'NFC') set(c0); })();"""
 # ---- directory: divisions + a sortable league table ------------------------------------------------------------------------------------
 divs = collections.OrderedDict()
 for d in ("AFC East", "AFC North", "AFC South", "AFC West", "NFC East", "NFC North", "NFC South", "NFC West"):
     divs[d] = sorted([t for t in TEAMS if DIV.get(t) == d], key=lambda t: (-(S[t]["w"] + 0.5 * S[t]["t"]) / (S[t]["g"] or 1), -(S[t]["pf"] - S[t]["pa"])))
 other = [t for t in TEAMS if not DIV.get(t)]
 if other: divs["Teams"] = other
-dhtml = "".join(f'<section class="div"><h2>{E(d)}</h2><div class="grid">' + "".join(
+dhtml = "".join(f'<section class="div" data-conf="{E(d[:3])}"><h2>{E(d)}</h2><div class="grid">' + "".join(
     f'<a href="/teams/{t.lower()}/">{badge(t, True)}<b>{E(BR.NAMES.get(t, t))}</b><span class="r">{S[t]["w"]}-{S[t]["l"]}{("-" + str(S[t]["t"])) if S[t]["t"] else ""}<small>{S[t]["pf"] - S[t]["pa"]:+.0f}</small></span>'
     f'<small>{S[t]["off"]["pts"]:.1f} scored · {S[t]["def"]["pts"]:.1f} allowed</small></a>' for t in ts) + '</div></section>' for d, ts in divs.items() if ts)
 LCOL = [("W-L", lambda t: (S[t]["w"] + 0.5 * S[t]["t"]) / (S[t]["g"] or 1), lambda t: f'{S[t]["w"]}-{S[t]["l"]}' + (f'-{S[t]["t"]}' if S[t]["t"] else ""), 0),
@@ -348,15 +359,15 @@ LCOL = [("W-L", lambda t: (S[t]["w"] + 0.5 * S[t]["t"]) / (S[t]["g"] or 1), lamb
         ("ATS", lambda t: S[t]["ats"][0] - S[t]["ats"][1], lambda t: rec(S[t]["ats"]), 0), ("Overs", lambda t: S[t]["ou"][0] - S[t]["ou"][1], lambda t: f'{S[t]["ou"][0]}-{S[t]["ou"][1]}', 0)]
 lt = ('<section><h2>League table <small>per game · tap a column to sort</small></h2><div class="tw"><table id="leaguet"><thead><tr><th>Team</th>' +
       "".join(f'<th class="sort" data-c="{i + 1}" data-a="{a}">{E(h)}</th>' for i, (h, _, _, a) in enumerate(LCOL)) + '</tr></thead><tbody>' +
-      "".join(f'<tr><td>{badge(t)} <a href="/teams/{t.lower()}/">{E(BR.NAMES.get(t, t))}</a></td>' + "".join(f'<td data-v="{v(t):.3f}">{x(t)}</td>' for _, v, x, _ in LCOL) + '</tr>'
+      "".join(f'<tr data-conf="{E((DIV.get(t) or "")[:3])}"><td>{badge(t)} <a href="/teams/{t.lower()}/">{E(BR.NAMES.get(t, t))}</a></td>' + "".join(f'<td data-v="{v(t):.3f}">{x(t)}</td>' for _, v, x, _ in LCOL) + '</tr>'
               for t in sorted(TEAMS, key=lambda t: -LCOL[0][1](t))) + '</tbody></table></div></section>')
 nwk = max([int(g["week"]) for g in G if played(g)] or [0])
 idx = (head("NFL teams: stats, results & box scores · BetSweep", "Every NFL team's 2026 season: record, points and yards per game with league ranks, against-the-spread and over/under records, and the box score of every game.") +
        f'<div class="pp tdir"><p class="crumb"><a href="/">Home</a> › Teams</p><header><span class="tb" style="--p:#d7332a;--s:#8f1d17">NFL</span><h1>Teams</h1>'
        f'<div class="sub"><span>2026 regular season</span><span>through Week {nwk}</span><span>box scores for every game</span></div><div class="acts"><a href="/player/">Players</a><a class="pri" href="/boards/">Matchup boards</a></div></header>'
        # 11/17 (page pass): the eight divisions and the 32-row league table were one 6.9-screen scroll on a phone; one of the two per tab
-       + '<style>' + _FN.TABS_CSS + '</style><div id="tdTabs"></div><div data-tab="div">' + dhtml + '</div><div data-tab="lt">' + lt + '</div>'
+       + '<style>' + _FN.TABS_CSS + CONF_CSS + '</style><div id="tdTabs"></div>' + CONF_ROW + '<div data-tab="div">' + dhtml + '</div><div data-tab="lt">' + lt + '</div>'
        + '</div><script>' + _FN.TABS_JS + '</script><script>(function(){var h=document.getElementById("tdTabs"),r=document.querySelector(".tdir");if(h&&r&&window.bsTabs)bsTabs.mount(h,[{id:"div",label:"Standings"},{id:"lt",label:"League table"}],{root:r,key:"bs_tab_teams",start:location.hash==="#leaguet"?"lt":null});})();</script>'
-       + '<script src="/teams/teams.js" defer></script>')
+       + '<script>' + CONF_JS + '</script><script src="/teams/teams.js" defer></script>')
 open(os.path.join(OUT, "teams", "index.html"), "w").write(idx)
 print(f"wrote out/teams: {len(TEAMS)} team pages + directory, {nbox} game box scores, through week {nwk}")

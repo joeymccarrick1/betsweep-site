@@ -4833,3 +4833,8 @@ Questionable ... I like the other descriptions too age height weight experience.
 - The star (`button.pfav`) keeps a player in "your players" on this device only (`bs_favp`, [{s, n, t}]; not in account.py's SYNC list -
   same reasoning as bs_fav and bs_book). The Players list shows a "Your players" row above it.
 - tests/player_card.py (new, port 8924; next free 8925), in the pre-publish list.
+
+## 11/28 2:20 PM: Teams page - All / AFC / NFC
+Owner 2:18 PM: "Make it so you can sort between afc/nfc." build_teams.py: a three-button switch above the Standings / League table tabs
+(`.confsw`); divisions and table rows carry `data-conf`, the switch hides the other conference in both tabs and is kept for the visit
+(sessionStorage `bs_conf`). Column sorting works on what is shown. tests/teams_conf.py (new, port 8925; next free 8926).
