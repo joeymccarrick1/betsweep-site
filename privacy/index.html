@@ -21,7 +21,7 @@
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script defer src="/account.js"></script><script defer src="/risk.js"></script>
 <link rel="preload" href="/s/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/s/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin><meta charset="utf-8">
 <title>BetSweep Privacy Policy</title>
-<link rel="stylesheet" href="/s/tpl-d9289b1d2d.css">
+<link rel="stylesheet" href="/s/tpl-8e2fb5dc5e.css">
 <style>/*LIVECSS*/
 /*BOOKSCSS*/
 /* 11/4 page weight: off-screen game cards skip layout and paint (the boards page is ~1.5 MB of markup); render mode keeps everything live for screenshots */
@@ -412,8 +412,9 @@ body.compact details.bdone>.bdgrid{grid-template-columns:repeat(auto-fill,minmax
     // kickoff line, and its chip first in the row. A team with no game this week changes nothing.
     var fav = ''; try { fav = localStorage.getItem('bs_fav') || ''; } catch(e){}
     var mine = function(id){ return !!fav && String(id || '').split('-').indexOf(fav) >= 0; }, favFirst = function(a){ return a.filter(function(c){ return mine(c.id); }).concat(a.filter(function(c){ return !mine(c.id); })); };
-    cards.forEach(function(c){ var m = mine(c.id), gi = c.querySelector(':scope > .ginfo'), t = gi && gi.querySelector('.bsfavt'); c.classList.toggle('myteam', m);
-      if(m && gi && !t){ t = document.createElement('span'); t.className = 'bsfavt'; t.textContent = 'Your team'; gi.appendChild(t); } else if(!m && t) t.remove(); });
+    /* owner 11/28 2:27 PM: no "Your team" tag on the kickoff line - a little sweep under the team's own name in the header instead */
+    cards.forEach(function(c){ var m = mine(c.id); c.classList.toggle('myteam', m);
+      [].forEach.call(c.querySelectorAll(':scope > .hd .tm'), function(t){ var b = t.querySelector('b'); t.classList.toggle('bsmine', m && !!b && b.textContent.trim() === fav); }); });
     var up = favFirst(cards.filter(function(c){ return !c.classList.contains('done'); })), dn = favFirst(cards.filter(function(c){ return c.classList.contains('done'); }));
     var before0 = sinkPlayed.ran ? null : [].slice.call(grid.querySelectorAll('.card[data-ko]'))[0];
     var fold = grid.querySelector(':scope > details.bdone'), same = function(x, y){ return x.length === y.length && !x.some(function(c, i){ return c !== y[i]; }); };
