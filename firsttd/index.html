@@ -21,7 +21,7 @@
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script defer src="/account.js"></script><script defer src="/risk.js"></script>
 <link rel="preload" href="/s/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/s/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin><meta charset="utf-8">
 <title>BetSweep First TD</title>
-<link rel="stylesheet" href="/s/tpl-00e06af4d3.css">
+<link rel="stylesheet" href="/s/tpl-d870beff9a.css">
 <style>/*LIVECSS*/
 /*BOOKSCSS*/
 /* 11/4 page weight: off-screen game cards skip layout and paint (the boards page is ~1.5 MB of markup); render mode keeps everything live for screenshots */
@@ -116,7 +116,7 @@ body.compact details.bdone>.bdgrid{grid-template-columns:repeat(auto-fill,minmax
   <div class="mast">
     <img src="/logo.png" alt="BetSweep">
     <h1><small>Week 12</small><b>First TD Scorer</b></h1>
-    <p>Who scores first in every Week 12 game: the model's first-touchdown probability for every active skill player, the fair odds, and FanDuel's first touchdown scorer price next to it with the edge. Built Sat 11/28 8:36 PM CT.</p>
+    <p>Who scores first in every Week 12 game: the model's first-touchdown probability for every active skill player, the fair odds, and FanDuel's first touchdown scorer price next to it with the edge. Built Sat 11/28 9:49 PM CT.</p>
   </div>
   <nav class="nav" aria-label="jump to game"><a href="#ftd-GB-LA">GB·LA</a><a href="#ftd-CHI-DET">CHI·DET</a><a href="#ftd-PHI-DAL">PHI·DAL</a><a href="#ftd-KC-BUF">KC·BUF</a><a href="#ftd-DEN-PIT">DEN·PIT</a><a href="#ftd-ATL-MIN">ATL·MIN</a><a href="#ftd-BAL-HOU">BAL·HOU</a><a href="#ftd-NO-CIN">NO·CIN</a><a href="#ftd-NYG-IND">NYG·IND</a><a href="#ftd-NYJ-MIA">NYJ·MIA</a><a href="#ftd-TEN-JAX">TEN·JAX</a><a href="#ftd-NE-LAC">NE·LAC</a><a href="#ftd-SEA-SF">SEA·SF</a><a href="#ftd-WAS-ARI">WAS·ARI</a><a href="#ftd-LV-CLE">LV·CLE</a><a href="#ftd-CAR-TB">CAR·TB</a></nav>
   
@@ -133,7 +133,7 @@ body.compact details.bdone>.bdgrid{grid-template-columns:repeat(auto-fill,minmax
  <details class="how"><summary>How we get the number</summary>
   <p>Each player's chance of the game's first touchdown is his share of the projected touchdowns in that game: his projected rushing + receiving TD over both teams' total, times 94.6% (the remaining 5.4% covers a defensive or special-teams first TD and games with no TD). That is the whole model: team strength, pace and game script are already inside the projections, so the share is the clean way to convert them. Tested on every 2025 and 2026 game since Week 3 (317 games): it beats an even split by a wide margin and is calibrated top to bottom, and no extra tilt toward the favorite or the top option improved it.</p>
   <dl><dt>First TD</dt><dd>the model's probability he scores the game's first touchdown</dd><dt>Fair</dt><dd>the American odds that probability converts to, no vig</dd><dt>FanDuel / Book %</dt><dd>FanDuel's first touchdown scorer price and the hit rate it implies</dd><dt>Edge</dt><dd>First TD % minus Book %, in points: <b>VALUE</b> at +3 or better, <b>FAIR</b> from 0 to +3, <b>PASS</b> below 0</dd></dl>
-  <p style="margin-top:8px;color:var(--mute);font-size:13px">First TD is a high-variance market by nature: the best number on the slate is usually under 20%. Treat these as single legs or small plays, and shop the price. Built Sat 11/28 8:36 PM CT from the live sheet. Information only, not a guarantee; 21+, please bet responsibly.</p>
+  <p style="margin-top:8px;color:var(--mute);font-size:13px">First TD is a high-variance market by nature: the best number on the slate is usually under 20%. Treat these as single legs or small plays, and shop the price. Built Sat 11/28 9:49 PM CT from the live sheet. Information only, not a guarantee; 21+, please bet responsibly.</p>
  </details>
  <section class="ftd" id="ftd-GB-LA" data-ko="1795654800000">
  <details class="fgd">
@@ -674,7 +674,7 @@ body.compact details.bdone>.bdgrid{grid-template-columns:repeat(auto-fill,minmax
     /* owner 11/28 2:27 PM: no "Your team" tag on the kickoff line - a little sweep under the team's own name in the header instead */
     cards.forEach(function(c){ var m = mine(c.id); c.classList.toggle('myteam', m);
       /* owner 11/28 4:43 PM: your team gets a gold star beside its name (the sweep now marks the team the model projects to win) */
-      [].forEach.call(c.querySelectorAll(':scope > .hd .tm'), function(t){ var b = t.querySelector('b'), tx = b ? [].filter.call(b.childNodes, function(n){ return n.nodeType === 3; }).map(function(n){ return n.nodeValue; }).join('').trim() : '', on = m && tx === fav, st = t.querySelector('.bsstar'); t.classList.toggle('bsmine', on);
+      [].forEach.call(c.querySelectorAll(':scope > .hd .tm'), function(t){ var b = t.querySelector('b'), tx = b ? (b.getAttribute('data-t') || [].filter.call(b.childNodes, function(n){ return n.nodeType === 3; }).map(function(n){ return n.nodeValue; }).join('').trim()) : '', on = m && tx === fav, st = t.querySelector('.bsstar'); t.classList.toggle('bsmine', on);
         if(on && !st){ b.insertAdjacentHTML('afterbegin', '<i class="bsstar" role="img" aria-label="Your team">\u2605</i>'); fitSweep(b); } else if(!on && st) st.remove(); }); });
     [].forEach.call(document.querySelectorAll('.card > .hd .tm.win b'), fitSweep); [].forEach.call(document.querySelectorAll('.card > .hd.hmh'), function(h){ if(h.querySelector('.tm.win')) bsTight(h); }); [].forEach.call(document.querySelectorAll('.card > .hd .tm.win b'), fitSweep);
     var up = favFirst(cards.filter(function(c){ return !c.classList.contains('done'); })), dn = favFirst(cards.filter(function(c){ return c.classList.contains('done'); }));
