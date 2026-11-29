@@ -39,7 +39,8 @@ async def main():
         def log_message(self, *a): pass
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", PORT), functools.partial(H, directory=ROOT)); srv.handle_error = lambda *a: None
     threading.Thread(target=srv.serve_forever, daemon=True).start()
-    check(len(K) == 3, f"three legs with ladders from three games still to play ({K})")
+    # 11/29: late on a game day fewer than three games may be left to play - two legs check the same things
+    check(len(K) >= 2, f"{len(K)} legs with ladders from {len(K)} games still to play ({K})")
     async with async_playwright() as p:
         b = await p.chromium.launch()
         for theme in ("dark", "light"):
@@ -49,7 +50,7 @@ async def main():
             await pg.goto(f"http://127.0.0.1:{PORT}/build/#slip"); await pg.wait_for_timeout(2500)
             s = await pg.evaluate(READ, ".panel.slip")
             check(s["tiles"] == 2 and s["t0"] == "FanDuel price" and s["t1"] == "Model", f"[{theme}] builder: two tiles, the FanDuel price and the model's chance ({s['t0']!r}, {s['t1']!r})")
-            check(s["rows"] == 3 and s["faders"] == 3 and s["tgt"], f"[{theme}] builder: three leg rows, each with its line fader, and the target-price fader ({s['rows']}, {s['faders']}, {s['tgt']})")
+            check(s["rows"] == len(K) and s["faders"] == len(K) and s["tgt"], f"[{theme}] builder: {len(K)} leg rows, each with its line fader, and the target-price fader ({s['rows']}, {s['faders']}, {s['tgt']})")
             check(s["books"] >= 1 and s["oneLine"], f"[{theme}] builder: the book buttons sit on one line ({s['books']})")
             check(all(x in s["tools"] for x in ("savesl", "sweepbtn", "postsl", "copy", "shortl", "clear")), f"[{theme}] builder: every tool is kept - Save, Sweep this slip, Post to Social, Copy, Short link, Clear ({s['tools']})")
             check([f[0] for f in s["folds"]] == ["More numbers", "Build a slip for me", "Saved slips", "How the slip is priced"] and not any(f[1] for f in s["folds"]), f"[{theme}] builder: the extras fold away ({s['folds']})")
@@ -58,7 +59,7 @@ async def main():
             try: await pg.tap("#bslipbar"); await pg.wait_for_timeout(500)
             except Exception: pass
             t = await pg.evaluate(READ, "#bslip")
-            check(t["tiles"] == 2 and t["t0"] == s["t0"] and t["t1"] == s["t1"] and t["rows"] == 3 and t["oneLine"] and "bslipSave" in t["tools"] and "postsl" in t["tools"] and not errs,
+            check(t["tiles"] == 2 and t["t0"] == s["t0"] and t["t1"] == s["t1"] and t["rows"] == len(K) and t["oneLine"] and "bslipSave" in t["tools"] and "postsl" in t["tools"] and not errs,
                   f"[{theme}] a board's slip looks the same: the tiles, the rows, the book line, Save and Post ({t['tiles']}, {t['rows']}, {t['tools']}; {errs[:1]})")
             await c.close()
         await b.close()
