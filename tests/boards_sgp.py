@@ -16,7 +16,7 @@ PICK = """() => { var D = window.__BSL || {}, L = (D.legs || []).filter(function
   var same = null, other = null; for(var i = 0; i < gs.length; i++){ var t = three(gs[i]); if(t.length === 3){ if(!same) same = t; else if(!other){ other = t[0]; break; } } }
   var key = function(l){ return l.pl + '|' + l.m + '|' + Math.round(l.ln || 1); };
   return {week: D.week, sgp: D.sgp || null, same: same && same.map(function(l){ return {k: key(l), o: l.o, g: l.g}; }), other: other && {k: key(other), o: other.o, g: other.g}}; }"""
-READ = "() => ({price: (document.getElementById('bslipPrice') || {}).textContent || '', tgt: ((document.querySelector('#btgt .row span') || {}).textContent || ''), n: document.querySelectorAll('#bslipLegs li').length})"
+READ = "() => ({price: ((document.getElementById('bslipPrice') || {}).textContent || '') + ' ' + ((document.getElementById('bslipPriceMore') || {}).textContent || ''), tgt: ((document.querySelector('#btgt .row span') || {}).textContent || ''), n: document.querySelectorAll('#bslipLegs li').length})"
 async def main():
     if not os.path.exists(os.path.join(ROOT, "boards", "index.html")): check(True, "(no built boards page here)"); return
     class H(http.server.SimpleHTTPRequestHandler):
