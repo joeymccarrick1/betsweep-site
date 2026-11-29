@@ -81,9 +81,16 @@ def _gl_find(w):
         AMBIG.add(w.strip())
         print(f"WARN promo leg '{w}' matches game lines in {sorted({l['g'] for l in hits})} - write it as '{name} (GAME)', e.g. '{name} ({hits[0]['g']})'")
     return hits[0] if hits else None
+def norm_mk(mk):
+    """FanDuel's own wording on a share-code slip - "Receiving Yards Over 35.5" - is the board's "Receiving Yards 36+" (owner 11/29: the
+    Favorite 6 card read "35.5+ receiving yards over" and found none of its games). Anything else is returned as it came."""
+    m = re.match(r"\s*(.+?)\s+over\s+(\d+(?:\.\d+)?)\s*$", mk or "", re.I)
+    if not m: return mk
+    ln = float(m.group(2)); n = int(ln) + 1 if ln != int(ln) else int(ln)
+    return f"{m.group(1).strip()} {n}+"
 def slip_key(w, mk):
     """the builder's 'player|market|line' key for a promo leg, so Tail can save it to a slip and /me/ can grade it"""
-    ml = mk.lower()
+    mk = norm_mk(mk); ml = mk.lower()
     if ml in ("anytime td", "anytime touchdown", "atd"): return f"{w}|Anytime TD|1"
     if ml in ("first td", "first touchdown", "ftd"): return f"{w}|First TD|1"
     if ml.startswith("either"): return f"{w}|Either TD|1"
@@ -92,9 +99,31 @@ def slip_key(w, mk):
     l = _gl_find(w)   # game lines incl. FanDuel's alternate spreads / totals (10/25: 'KC -3.5' is an alt spread)
     if l: return f"{l['pl']}|{l['m']}|{int(__import__('math').floor(float(l['ln'] or 1) + 0.5))}"
     return f"{w}|{mk}|1"
+_PLN = sorted({l["pl"] for l in LEGS if l.get("pl") and not l.get("gl")})
+def _name(w):
+    """a player's name as the board spells it: FanDuel's slip says "Kenneth Gainwell", the board "Kenny Gainwell" (owner 11/29). Same last
+    name and the first three letters of the first name, and only when exactly one board player fits; otherwise the name as given."""
+    if w in TD or any(l["pl"] == w for l in LEGS[:1]) or w in _PLN: return w
+    q = w.replace(".", "").split()
+    if len(q) < 2: return w
+    c = [n for n in _PLN if n.replace(".", "").split()[-1:] == q[-1:] and n.replace(".", "")[:3].lower() == q[0][:3].lower()]
+    return c[0] if len(c) == 1 else w
+def _ctx(w, out):
+    """owner 11/29 2:14 PM ("Why isn't jets logo next to Breece and falcons logo next to Bijan?"): a leg on a line the board does not carry
+    (Hall 70+ / Bijan 80+ rush + rec, alternate lines with no rung near them) still has its player's game, team, opponent and kickoff - from
+    any of his lines this week. No price comes with it."""
+    if out.get("gid"): return
+    l = next((x for x in LEGS if x.get("pl") == w and x.get("tm") and not x.get("gl")), None) or TD.get(w)
+    if not l: return
+    g = GAMES.get(l.get("g"), {}); out.update(gid=l.get("g", ""), tm=l.get("tm", ""), opp=l.get("opp", ""), pos=l.get("pos", ""), kick=g.get("kick", ""), ko=g.get("ko"))
 def price_leg(who, market, odds):
+    """the leg as priced below, with the name in its words as the slip spells it (a board spelling - "Kenny" - stays out of the text)"""
+    out = _price_leg(who, market, odds); w0, w = who.strip(), _name(who.strip())
+    if w != w0 and isinstance(out.get("disp"), str): out["disp"] = out["disp"].replace(w, w0)
+    return out
+def _price_leg(who, market, odds):
     """-> dict(p, bk, gid, tm, opp, kick, ko, disp, rank)"""
-    mk = market.strip(); w = who.strip(); out = {"p": None, "bk": None, "gid": "", "tm": "", "opp": "", "kick": "", "ko": None, "disp": f"{w} · {mk}", "rank": None, "key": slip_key(w, mk)}
+    mk = norm_mk(market.strip()); w = _name(who.strip()); out = {"p": None, "bk": None, "gid": "", "tm": "", "opp": "", "kick": "", "ko": None, "disp": f"{w} · {mk}", "rank": None, "key": slip_key(w, mk)}
     def fill(l):
         out["src"] = {k: l.get(k) for k in ("pl", "m", "g", "tm", "c", "gl")}
         out["hp"] = l.get("hp"); out["br"] = l.get("bnd")   # owner 11/15: the honest chance (honest.py, set by build_builder.py) rides with the leg
@@ -159,13 +188,13 @@ def price_leg(who, market, odds):
                     if sd > 0:
                         fill(a); out["p"] = min(0.98, max(0.02, 1 - N.cdf((line - 0.5 - mu) / sd))); out["bk"] = None; out["est"] = True; out["fdid"] = None; out["_bl"] = None   # estimated rung: no betslip ID (would add the wrong line)
             except Exception: pass
-        return out
+        _ctx(w, out); return out
     l = _gl_find(w)   # game lines: builder leg text ("Bears ML", "Over 44.5", "Ravens -6.5", "Over 43.5 (KC-SEA)"), alternate lines included
     if l:
         fill(l); out["p"] = l["p"]; out["tm"] = ""; out["opp"] = ""; out["disp"] = f"{l['pl']} ({l.get('ms') or l['m']})"
         out["glx"] = {"k": l["gl"]["k"], "side": l["gl"]["side"], "ln": l["ln"], "m": l["m"]}   # live grading on the home page
         return out
-    return out
+    _ctx(w, out); return out
 
 # ---------- slip probability: the parlay builder's method (owner 10/26 - one number on the site) ----------
 # Gaussian copula over the legs' model probabilities with the builder's same-game correlations (bd["corr"]: same player / teammate /

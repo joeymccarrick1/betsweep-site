@@ -61,6 +61,11 @@ nav.nav a.bsfav::before{content:"\2605";margin-right:5px;font-size:.82em;color:v
 /* owner 11/28 5:01 PM: closer to his mock-up - italic score with a red bar between, AWAY / HOME in italic, a bigger TOTAL / WINNER line with a
    brushed red stroke, the kickoff line in bigger type with red bars between its parts and the Social link at its right end */
 .card > .hd .score .pt{font-style:italic;font-weight:800;letter-spacing:-.01em}
+/* owner 11/29 2:10 PM: his "GAMES ON THE BOARD" art under the Slate's count - black outline taken away (assets/sw/gob.webp is the red
+   arrow, gob-l.webp the letters' shape), the letters painted in the site's text color; the count above it stays live */
+.card.summary > .hd .score .bsgob{position:relative;display:block;width:190px;aspect-ratio:900/117;margin:2px auto 0;color:var(--ink)} @media (min-width:700px){ .card.summary > .hd .score .bsgob{width:280px} .card.summary > .hd .score > .pt{font-size:56px} }
+.card.summary > .hd .score small.bsvh{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap} .card.summary > .hd .score{display:flex;flex-direction:column;align-items:center;justify-content:center} .card.summary > .hd .score .pt{font-size:44px;line-height:.95} .card.summary > .hd .score .bsgob > img{display:block;width:100%;height:100%}
+.card.summary > .hd .score .bsgob > i{position:absolute;inset:0;background:currentColor;-webkit-mask:var(--m) center/100% 100% no-repeat;mask:var(--m) center/100% 100% no-repeat}
 .card > .hd .score .dash{display:inline-block;width:20px;height:6px;margin:0 12px;background:var(--red);color:transparent;font-size:0;vertical-align:middle;transform:skewX(-16deg) translateY(-3px);border-radius:1px}
 .hd.hmh.ah .tm.a b::after,.hd.hmh.ah .tm.b b::before{font-style:italic}
 .card > .hd .score small.tline{font-size:13px;margin-top:2px}

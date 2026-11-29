@@ -53,8 +53,9 @@ def _phm(p):   # a promo card's helmet row: both helmets for each game on the sl
     if len(gids) == 1:   # owner 11/27: a one-game slip wears both wordmarks under its title, like its promo page
         ts = _r.findall(r"[A-Z]{2,3}", _hh.unescape(at_gid(gids[0])))[:2]; mu = HM.matchup(ts[0], ts[1], at="@" in _hh.unescape(at_gid(gids[0]))) if len(ts) == 2 else ""
         if mu: return mu.replace('class="wmrow"', 'class="wmrow l"')
-    prs = [x for x in prs if x]
-    return ('<div class="phm">' + "".join(f"<span>{x}</span>" for x in prs) + "</div>") if prs else ""
+    # owner 11/29 2:14 PM: "We don't need all the logos under the Sunday floors. Just logos next to the players." - a slip across several
+    # games no longer stacks every game's helmets under its title; each leg keeps its team's logo
+    return ""
 def at_gid(gid):
     return AT.get(gid) or E(str(gid or "").replace("-", " vs "))
 
@@ -694,7 +695,7 @@ def promo_card(p, kicker="Promoted", hero=False):
         else: mp = f'<span class="mp">model {l["p"]*100:.0f}%</span>' if l.get("p") is not None else ""
         _gx = f' data-glx="{E(json.dumps(l["glx"]))}"' if l.get("glx") else ""
         # data-at (11/18): the game the way the schedule has it ("IND @ HOU") - the Promo Studio draws it; a game id is alphabetical, not away-at-home
-        legs += f'<li data-g="{E(l.get("gid") or "")}" data-at="{at_gid(l.get("gid")) if l.get("gid") else ""}" data-who="{E(who)}" data-mk="{E(l.get("market") or "")}"{_gx}><b>{HM.hm(l.get("tm") or "")}{E(who)}</b><span class="o">{E(odds_str(l["o"])) if l.get("o") is not None else ""}</span><small>{E(sub)}</small>{mp}</li>'
+        legs += f'<li data-g="{E(l.get("gid") or "")}" data-at="{at_gid(l.get("gid")) if l.get("gid") else ""}" data-who="{E(who)}" data-mk="{E(l.get("market") or "")}"{_gx}><b>{"".join(HM.hm(t) for t in str(l.get("tm") or "").split("/"))}{E(who)}</b><span class="o">{E(odds_str(l["o"])) if l.get("o") is not None else ""}</span><small>{E(sub)}</small>{mp}</li>'
     res = (p.get("result") or "").upper()
     st = '<span class="st win">Cashed</span>' if res in ("W", "WIN", "HIT") else ('<span class="st loss">Missed</span>' if res in ("L", "LOSS", "MISS") else _pst(p))
     # audit 10/26: a +11825 lotto showing "Model 0.1% to hit · fair +181169" read like the site arguing against its own post -

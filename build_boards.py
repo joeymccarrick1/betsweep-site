@@ -1618,7 +1618,7 @@ for a, b, pl_all in blocks:
 allplays.sort(key=lambda x: -x[0])
 plays_html = "".join(f'<li><span class="bl-p">{p}{" <span class=warn>!</span>" if w else ""}{(chr(32)[:0] + f'<button type="button" class="addmini addbs" data-k="{k}" title="Add to your betslip">+</button>') if k else ""}</span><span class="bl-m">if {E(most)} <small>{o}</small></span><span class="bl-n">{hit}%</span><b class="pos">{e:+d}</b></li>' for e, p, o, hit, most, w, k in allplays[:6]) or "<li class='none'>No script plays above 55% yet.</li>"
 summary = f'''<section class="card summary" id="summary">
- <header class="hd">{PLAYS}<div class="tm a"><b>Slate</b><span>Week {WEEK} at a glance</span></div><div class="score"><span class="pt">{len(cards)}</span><small>games on the board</small>{SWOOSH}</div><div class="tm b"><img class="bsmark" src="data:image/png;base64,{LOGO_S}" alt="BS"><span>BetSweep model</span></div></header>
+ <header class="hd">{PLAYS}<div class="tm a"><b>Slate</b><span>Week {WEEK} at a glance</span></div><div class="score"><span class="pt">{len(cards)}</span><small class="bsvh">games on the board</small><span class="bsgob" style="--m:url(/s/sw/gob-l.webp)"><img src="/s/sw/gob.webp" alt="" width="900" height="117" decoding="async"><i></i></span></div><div class="tm b"><img class="bsmark" src="data:image/png;base64,{LOGO_S}" alt="BS"><span>BetSweep model</span></div></header>
  <div class="sumgrid">
   <div><h3>Best clean legs <small>model edge, no risk flags this season</small></h3><ul class="bl">{best_html}</ul></div>
   <div><h3>Script plays <small>if the likely script happens</small></h3><ul class="bl">{plays_html}</ul></div>

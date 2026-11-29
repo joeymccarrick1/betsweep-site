@@ -4973,3 +4973,12 @@ curve around like that".
 - build_builder.py renderGames: games not yet kicked off first (kickoff order), then an "In progress · N games already kicked off" heading (`h3.ginp`) with the games in play, then the finals' fold as before. The page re-draws at each kickoff, so a game moves down as it starts.
 - Test: tests/builder_order.py (port 8931, in prepublish).
 - 11/29: tests/today_states.py and tests/fav_team.py start their faked clock from the first game of the day not yet final, so a run during the early games still checks the morning view (both failed only on the time of day).
+
+## Promo cards: a logo beside every leg, no helmet row; FanDuel's "Over 35.5" wording (owner 11/29 2:14-2:15 PM)
+- Owner: "We don't need all the logos under the Sunday floors. Just logos next to the players. Why isn't jets logo next to Breece and falcons logo next to Bijan?" and, on Favorite 6, "Same with this. This one's messy".
+- home.py `_phm`: a slip across several games no longer shows every game's helmets under its title (a one-game slip keeps its two wordmarks). Each leg keeps its team's logo; an either-or pair across two teams shows both logos.
+- build_promo.py: a leg on a line the board does not carry (Hall 70+ / Bijan 80+ rush + rec - alternate lines) now still gets its player's game, team, opponent and kickoff from any of his lines this week (`_ctx`), so it has its logo and kickoff; no price comes with it. FanDuel's own wording on a share-code slip, "Receiving Yards Over 35.5", is read as the board's "Receiving Yards 36+" (`norm_mk`) - it had matched nothing, so Favorite 6 found one game and wore ATL @ MIN's wordmarks. A name the board spells differently ("Kenneth" / "Kenny" Gainwell) is matched on last name + first three letters when exactly one board player fits (`_name`); the card keeps the slip's spelling.
+
+## Slate header: "GAMES ON THE BOARD" art (owner 11/29 2:10 PM)
+- Owner: "Can you add this to the Slate on the matchup board. You can take away the black outline." and "We can also add graphics for any other scores as well".
+- His art was split with the black outline taken out: assets/sw/gob.webp (the red arrow, as drawn) and gob-l.webp (the letters' shape, painted in the site's text color through a mask, like the team stickers). build_boards.py's Slate header shows the live game count above it in the site's italic display type (so 13, 14 or any count works without a new graphic); "games on the board" stays as hidden text. CSS: template.html `.card.summary > .hd .score .bsgob`.
