@@ -277,7 +277,7 @@ exec(open(os.path.join(HERE, "brand.py")).read())   # NAMES, TEAMCOL, badge(), P
 # template.html's fitSweep() fits it to the letters once the fonts are in
 # owner 11/28 8:15 PM: his own 32 name stickers (assets/sw/<team>.webp, transparent; letter holes made black, all scaled by one factor so
 # the letters match; shipped to /s/sw/). The projected winner's name IS his sticker; the plain letters stay for screen readers and the star.
-SW_DIMS = {"ARI": [266, 106], "ATL": [274, 106], "BAL": [271, 106], "BUF": [284, 106], "CAR": [267, 106], "CHI": [258, 106], "CIN": [255, 106], "CLE": [261, 106], "DAL": [264, 106], "DEN": [280, 106], "DET": [276, 106], "GB": [238, 106], "HOU": [289, 106], "IND": [268, 106], "JAX": [276, 106], "KC": [250, 106], "LA": [286, 106], "LAC": [276, 106], "LV": [254, 106], "MIA": [269, 106], "MIN": [277, 106], "NE": [255, 106], "NO": [247, 106], "NYG": [272, 106], "NYJ": [290, 106], "PHI": [281, 106], "PIT": [272, 106], "SEA": [273, 106], "SF": [238, 106], "TB": [228, 106], "TEN": [283, 106], "WAS": [295, 106]}
+SW_DIMS = {"ARI": [214, 127], "ATL": [216, 127], "BAL": [214, 127], "BUF": [221, 126], "CAR": [217, 129], "CHI": [213, 129], "CIN": [210, 129], "CLE": [223, 130], "DAL": [227, 137], "DEN": [227, 137], "DET": [221, 137], "GB": [215, 135], "HOU": [228, 133], "IND": [221, 133], "JAX": [220, 133], "KC": [221, 133], "LAC": [214, 129], "LA": [213, 125], "LV": [210, 130], "MIA": [211, 131], "MIN": [214, 127], "NE": [212, 126], "NO": [209, 126], "NYG": [210, 126], "NYJ": [239, 112], "PHI": [232, 112], "PIT": [221, 112], "SEA": [224, 112], "SF": [218, 117], "TB": [216, 116], "TEN": [235, 118], "WAS": [254, 120]}
 SW_ALIAS = {"LAR": "LA", "WSH": "WAS"}
 def win_name(t):
     k = SW_ALIAS.get(t, t); d = SW_DIMS.get(k)
