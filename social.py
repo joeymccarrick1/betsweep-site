@@ -534,7 +534,7 @@ READ_JS = r"""  // ---- what is known about the week's games (social.READ_JS) --
         order.forEach(function(gid){ var p = gid.split('-'); if(!(p[0] in by) || !(p[1] in by)) return; var ty = ((ev.status || c.status || {}).type) || {};
           G[gid] = {eid: ev.id, st: ty.state || 'pre', a: p[0], b: p[1], sa: by[p[0]], sb: by[p[1]]}; }); });
       var on = order.filter(function(gid){ return G[gid] && G[gid].eid && G[gid].st !== 'pre' && need.some(function(l){ return l.g === gid && !l.gl; }); }).slice(0, cap || 4);
-      return Promise.all(on.map(function(gid){ return fetch('https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=' + G[gid].eid, {cache: 'no-store'}).then(function(r){ return r.ok ? r.json() : null; }).then(function(s){ if(s){ parseBox(s, gid); ESPNOK[gid] = 1; } }).catch(function(){}); }));
+      return Promise.all(on.map(function(gid){ return (window.bsSummary = window.bsSummary || function(id){ var c = window.__bsSumC = window.__bsSumC || {}, h = c[id]; if(h && Date.now() - h.t < 60000) return h.p; var p = fetch('https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=' + id, {cache: 'no-store'}).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }); c[id] = {t: Date.now(), p: p}; return p; })(G[gid].eid).then(function(s){ if(s){ parseBox(s, gid); ESPNOK[gid] = 1; } }).catch(function(){}); }));
     }).catch(function(){});
     return cut ? Promise.race([job, new Promise(function(res){ setTimeout(res, cut); })]) : job;
   }
@@ -932,7 +932,7 @@ __READ__
         Object.keys(want).forEach(function(gid){ var p = gid.split('-'); if(!(p[0] in by) || !(p[1] in by)) return; var ty = ((ev.status || c.status || {}).type) || {};
           G[gid] = {eid: ev.id, st: ty.state || 'pre', a: p[0], b: p[1], sa: by[p[0]], sb: by[p[1]]}; }); });
       var on = Object.keys(want).filter(function(gid){ return G[gid] && G[gid].eid && G[gid].st !== 'pre'; });   // .eid: a game known only from the box file has no ESPN event to ask for
-      return Promise.all(on.map(function(gid){ return fetch('https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=' + G[gid].eid, {cache: 'no-store'}).then(function(r){ return r.ok ? r.json() : null; }).then(function(s){ if(s){ parseBox(s, gid); ESPNOK[gid] = 1; if(G[gid].st === 'post') DONE[gid] = 1; } }).catch(function(){}); }));   // a final game is read once
+      return Promise.all(on.map(function(gid){ return (window.bsSummary = window.bsSummary || function(id){ var c = window.__bsSumC = window.__bsSumC || {}, h = c[id]; if(h && Date.now() - h.t < 60000) return h.p; var p = fetch('https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=' + id, {cache: 'no-store'}).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }); c[id] = {t: Date.now(), p: p}; return p; })(G[gid].eid).then(function(s){ if(s){ parseBox(s, gid); ESPNOK[gid] = 1; if(G[gid].st === 'post') DONE[gid] = 1; } }).catch(function(){}); }));   // a final game is read once
     }).then(function(){ busy = false; grade(); }).catch(function(){ busy = false; });
   }
   client(function(acc){ A = acc; load(); setInterval(poll, 60000); setInterval(load, 180000); });

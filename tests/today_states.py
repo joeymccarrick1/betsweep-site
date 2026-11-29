@@ -41,7 +41,7 @@ async def main():
                 u = request.url
                 if "127.0.0.1" in u: return await route.continue_()
                 if "espn.com" in u and "scoreboard" in u and board is not None: asked.append("sb"); return await route.fulfill(status=200, content_type="application/json", body=json.dumps(board))
-                if "espn.com" in u and "summary" in u and box is not None: asked.append("sm"); return await route.fulfill(status=200, content_type="application/json", body=json.dumps(box))
+                if "espn.com" in u and "summary" in u and box is not None: asked.append("sm"); asked.append("sm:" + u.rsplit("=", 1)[-1]); return await route.fulfill(status=200, content_type="application/json", body=json.dumps(box))
                 await route.abort()
             await ctx.route("**/*", gate)
             pg = await ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
@@ -149,8 +149,9 @@ async def main():
                     await pg.evaluate("(g) => document.querySelector('#td-' + g + ' .flt').click()", GT["gid"]); await pg.wait_for_timeout(900); s = await pg.evaluate(READ); cT = next((c for c in s["cards"] if c["gid"] == GT["gid"]), None)
                 nh = sum(1 for w in want if w[0] == "hit"); ng = sum(1 for w in want if w[0]); no = len(want) - ng
                 tail = (f"{nh} of {ng} hit" + (f" · {no} not graded" if no else "")) if ng else "not graded"
-                check(bool(cT) and cT["flkOpen"] and [list(x) for x in want] == cT["flk"] and tail in (cT["flt"] or "") and asked.count("sm") == 1,
-                      f"[{theme}]   its {len(lk)} frozen looks are graded from the box score - one request - a cleared line a hit, one short a miss, a man with no line left open ({cT and cT['flk']}; '{tail}'; {asked.count('sm')} box-score requests)")
+                check(bool(cT) and cT["flkOpen"] and [list(x) for x in want] == cT["flk"] and tail in (cT["flt"] or "") and asked.count("sm:" + str(4000 + [g["gid"] for g in games].index(GT["gid"]))) == 1,   # 11/29: one request for this game; a posted Daily Sweep on other games reads theirs too
+
+                      f"[{theme}]   its {len(lk)} frozen looks are graded from the box score - one request - a cleared line a hit, one short a miss, a man with no line left open ({cT and cT['flk']}; '{tail}'; {asked.count('sm:' + str(4000 + [g['gid'] for g in games].index(GT['gid'])))} box-score requests for this game)")
             else: skip(f"[{theme}] {GT['gid']} had no looks frozen, so there is nothing to grade on its Final card")
             day = [c["gid"] for c in s["cards"] if c["vis"]]; h = s["hero"]
             tF = k1 + 3.4 * 3600e3

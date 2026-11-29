@@ -594,7 +594,7 @@ PROMO_LIVE_JS = r"""<script>(function(){ function start(){
         Object.keys(want).forEach(function(gid){ var p = gid.split('-'); if(!(p[0] in by) || !(p[1] in by)) return; var ty = ((ev.status || c.status || {}).type) || {};
           G[gid] = {eid: ev.id, st: ty.state || 'pre', a: p[0], b: p[1], sa: by[p[0]], sb: by[p[1]]}; }); });
       var live = Object.keys(G).filter(function(gid){ return G[gid].st !== 'pre'; });
-      return Promise.all(live.map(function(gid){ return fetch('https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=' + G[gid].eid, {cache: 'no-store'}).then(function(r){ return r.ok ? r.json() : null; }).then(function(s){ if(s) parseBox(s, gid); }).catch(function(){}); }));
+      return Promise.all(live.map(function(gid){ return (window.bsSummary = window.bsSummary || function(id){ var c = window.__bsSumC = window.__bsSumC || {}, h = c[id]; if(h && Date.now() - h.t < 60000) return h.p; var p = fetch('https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=' + id, {cache: 'no-store'}).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }); c[id] = {t: Date.now(), p: p}; return p; })(G[gid].eid).then(function(s){ if(s) parseBox(s, gid); }).catch(function(){}); }));
     }).then(function(){ busy = false; paint(); }).catch(function(){ busy = false; });
   }
   // 11/16 late: the label follows the clock even when live scores never load (blocked, offline): Pregame -> In play at the first
