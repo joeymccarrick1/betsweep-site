@@ -1,9 +1,9 @@
 {
  "news": [],
  "week": 12,
- "built": "Sun 11/29 12:21 PM",
- "checked": "2026-11-29T18:42:13Z",
- "legs_checked": 545,
+ "built": "Sun 11/29 12:47 PM",
+ "checked": "2026-11-29T19:12:17Z",
+ "legs_checked": 542,
  "moves": [
   {
    "key": "Ashton Jeanty|Longest Reception|20",
@@ -19,7 +19,7 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-11-29 11:34",
+   "pulled": "2026-11-29 12:35",
    "detail": "Ashton Jeanty long rec 20+: FanDuel +240 at build -> +165 now (+8.3 implied pts toward the model)"
   },
   {
@@ -53,7 +53,7 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-11-29 11:34",
+   "pulled": "2026-11-29 12:35",
    "detail": "Mack Hollins rec yds 25+: FanDuel -132 at build -> -168 now (+5.8 implied pts toward the model)"
   },
   {
@@ -70,25 +70,8 @@
    "value": false,
    "dir": "DRIFTED",
    "tier": "",
-   "pulled": "2026-11-29 11:34",
+   "pulled": "2026-11-29 12:35",
    "detail": "KC Concepcion rec yds 60+: FanDuel +128 at build -> +162 now (-5.7 implied pts against us)"
-  },
-  {
-   "key": "KC Concepcion|Receptions|6",
-   "pl": "KC Concepcion",
-   "m": "Receptions",
-   "ln": 6.0,
-   "gid": "CLE-LV",
-   "ko": 1796001600000,
-   "built": 182,
-   "now": 235.0,
-   "pts": -5.6,
-   "p": 0.2889,
-   "value": false,
-   "dir": "DRIFTED",
-   "tier": "",
-   "pulled": "2026-11-29 11:34",
-   "detail": "KC Concepcion rec 6+: FanDuel +182 at build -> +235 now (-5.6 implied pts against us)"
   },
   {
    "key": "AJ Barner|Receiving Yards|25",
@@ -104,7 +87,7 @@
    "value": true,
    "dir": "DRIFTED",
    "tier": "",
-   "pulled": "2026-11-29 11:34",
+   "pulled": "2026-11-29 12:35",
    "detail": "AJ Barner rec yds 25+: FanDuel +124 at build -> +154 now (-5.3 implied pts against us)"
   },
   {
@@ -121,8 +104,25 @@
    "value": false,
    "dir": "DRIFTED",
    "tier": "",
-   "pulled": "2026-11-29 11:34",
+   "pulled": "2026-11-29 12:35",
    "detail": "Zach Charbonnet rush yds 60+: FanDuel +108 at build -> +134 now (-5.3 implied pts against us)"
+  },
+  {
+   "key": "KC Concepcion|Receptions|6",
+   "pl": "KC Concepcion",
+   "m": "Receptions",
+   "ln": 6.0,
+   "gid": "CLE-LV",
+   "ko": 1796001600000,
+   "built": 182,
+   "now": 230.0,
+   "pts": -5.2,
+   "p": 0.2889,
+   "value": false,
+   "dir": "DRIFTED",
+   "tier": "",
+   "pulled": "2026-11-29 12:35",
+   "detail": "KC Concepcion rec 6+: FanDuel +182 at build -> +230 now (-5.2 implied pts against us)"
   },
   {
    "key": "Austin Ekeler|Rushing Yards|25",
@@ -138,7 +138,7 @@
    "value": false,
    "dir": "DRIFTED",
    "tier": "",
-   "pulled": "2026-11-29 11:34",
+   "pulled": "2026-11-29 12:35",
    "detail": "Austin Ekeler rush yds 25+: FanDuel +116 at build -> +142 now (-5.0 implied pts against us)"
   },
   {
@@ -155,7 +155,7 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-11-29 11:34",
+   "pulled": "2026-11-29 12:35",
    "detail": "Ashton Jeanty rec yds 30+: FanDuel -113 at build -> -138 now (+4.9 implied pts toward the model)"
   },
   {
@@ -172,7 +172,7 @@
    "value": false,
    "dir": "DRIFTED",
    "tier": "",
-   "pulled": "2026-11-29 11:34",
+   "pulled": "2026-11-29 12:35",
    "detail": "Dylan Sampson long rec 20+: FanDuel +250 at build -> +320 now (-4.8 implied pts against us)"
   },
   {
@@ -189,7 +189,7 @@
    "value": false,
    "dir": "DRIFTED",
    "tier": "",
-   "pulled": "2026-11-29 11:34",
+   "pulled": "2026-11-29 12:35",
    "detail": "Christian McCaffrey rec 4+: FanDuel -188 at build -> -154 now (-4.6 implied pts against us)"
   },
   {
@@ -206,7 +206,7 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-11-29 11:34",
+   "pulled": "2026-11-29 12:35",
    "detail": "Tre Harris rec 4+: FanDuel +240 at build -> +194 now (+4.6 implied pts toward the model)"
   },
   {
@@ -223,7 +223,7 @@
    "value": false,
    "dir": "DRIFTED",
    "tier": "",
-   "pulled": "2026-11-29 11:34",
+   "pulled": "2026-11-29 12:35",
    "detail": "Eli Raridon rec yds 10+: FanDuel -235 at build -> -194 now (-4.2 implied pts against us)"
   },
   {
@@ -240,7 +240,7 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-11-29 11:34",
+   "pulled": "2026-11-29 12:35",
    "detail": "Mack Hollins long rec 10+: FanDuel -300 at build -> -380 now (+4.2 implied pts toward the model)"
   },
   {
@@ -257,25 +257,8 @@
    "value": false,
    "dir": "DRIFTED",
    "tier": "",
-   "pulled": "2026-11-29 11:34",
+   "pulled": "2026-11-29 12:35",
    "detail": "AJ Barner rec 5+: FanDuel +350 at build -> +450 now (-4.0 implied pts against us)"
-  },
-  {
-   "key": "Dylan Sampson|Receptions|5",
-   "pl": "Dylan Sampson",
-   "m": "Receptions",
-   "ln": 5.0,
-   "gid": "CLE-LV",
-   "ko": 1796001600000,
-   "built": 280,
-   "now": 230.0,
-   "pts": 4.0,
-   "p": 0.211,
-   "value": false,
-   "dir": "SHORTENED",
-   "tier": "",
-   "pulled": "2026-11-29 11:34",
-   "detail": "Dylan Sampson rec 5+: FanDuel +280 at build -> +230 now (+4.0 implied pts toward the model)"
   },
   {
    "key": "Christian McCaffrey|Rushing Yards|60",
@@ -291,7 +274,7 @@
    "value": false,
    "dir": "DRIFTED",
    "tier": "",
-   "pulled": "2026-11-29 11:34",
+   "pulled": "2026-11-29 12:35",
    "detail": "Christian McCaffrey rush yds 60+: FanDuel +114 at build -> +134 now (-4.0 implied pts against us)"
   },
   {
@@ -308,7 +291,7 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-11-29 11:34",
+   "pulled": "2026-11-29 12:35",
    "detail": "DeMario Douglas long rec 10+: FanDuel -250 at build -> -300 now (+3.6 implied pts toward the model)"
   },
   {
@@ -325,7 +308,7 @@
    "value": false,
    "dir": "DRIFTED",
    "tier": "",
-   "pulled": "2026-11-29 11:34",
+   "pulled": "2026-11-29 12:35",
    "detail": "Eli Raridon long rec 20+: FanDuel +310 at build -> +380 now (-3.6 implied pts against us)"
   },
   {
@@ -342,7 +325,7 @@
    "value": false,
    "dir": "DRIFTED",
    "tier": "",
-   "pulled": "2026-11-29 11:34",
+   "pulled": "2026-11-29 12:35",
    "detail": "Zach Charbonnet rec yds 5+: FanDuel -225 at build -> -192 now (-3.5 implied pts against us)"
   },
   {
@@ -359,7 +342,7 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-11-29 11:34",
+   "pulled": "2026-11-29 12:35",
    "detail": "Josh Johnson pass yds 175+: FanDuel -106 at build -> -122 now (+3.5 implied pts toward the model)"
   },
   {
@@ -376,8 +359,25 @@
    "value": false,
    "dir": "DRIFTED",
    "tier": "",
-   "pulled": "2026-11-29 11:34",
+   "pulled": "2026-11-29 12:35",
    "detail": "Zach Charbonnet anytime TD: FanDuel +130 at build -> +150 now (-3.5 implied pts against us)"
+  },
+  {
+   "key": "Dylan Sampson|Receptions|5",
+   "pl": "Dylan Sampson",
+   "m": "Receptions",
+   "ln": 5.0,
+   "gid": "CLE-LV",
+   "ko": 1796001600000,
+   "built": 280,
+   "now": 235.0,
+   "pts": 3.5,
+   "p": 0.211,
+   "value": false,
+   "dir": "SHORTENED",
+   "tier": "",
+   "pulled": "2026-11-29 12:35",
+   "detail": "Dylan Sampson rec 5+: FanDuel +280 at build -> +235 now (+3.5 implied pts toward the model)"
   },
   {
    "key": "DeMario Douglas|Receiving Yards|20",
@@ -393,7 +393,7 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-11-29 11:34",
+   "pulled": "2026-11-29 12:35",
    "detail": "DeMario Douglas rec yds 20+: FanDuel -158 at build -> -182 now (+3.3 implied pts toward the model)"
   },
   {
@@ -410,7 +410,7 @@
    "value": false,
    "dir": "DRIFTED",
    "tier": "",
-   "pulled": "2026-11-29 11:34",
+   "pulled": "2026-11-29 12:35",
    "detail": "Eli Raridon rec 3+: FanDuel +182 at build -> +210 now (-3.2 implied pts against us)"
   },
   {
@@ -427,7 +427,7 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-11-29 11:34",
+   "pulled": "2026-11-29 12:35",
    "detail": "Bam Knight rec yds 6+: FanDuel -113 at build -> -128 now (+3.1 implied pts toward the model)"
   },
   {
@@ -444,7 +444,7 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-11-29 11:34",
+   "pulled": "2026-11-29 12:35",
    "detail": "Jaxon Smith-Njigba anytime TD: FanDuel +130 at build -> +115 now (+3.0 implied pts toward the model)"
   }
  ]
