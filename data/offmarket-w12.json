@@ -624,6 +624,66 @@
    "gap": 3.2,
    "p": 0.4005,
    "seen": "2026-11-29 6:34"
+  },
+  "Austin Ekeler|Rushing Yards|25": {
+   "pl": "Austin Ekeler",
+   "m": "Rushing Yards",
+   "ln": 25.0,
+   "g": "ARI-WAS",
+   "fd": 140.0,
+   "dk": 122.0,
+   "hr": 115.0,
+   "gap": 3.4,
+   "p": 0.3626,
+   "seen": "2026-11-29 10:34"
+  },
+  "AJ Barner|Receiving Yards|25": {
+   "pl": "AJ Barner",
+   "m": "Receiving Yards",
+   "ln": 25.0,
+   "g": "SEA-SF",
+   "fd": 152.0,
+   "dk": 122.0,
+   "hr": 125.0,
+   "gap": 4.8,
+   "p": 0.4421,
+   "seen": "2026-11-29 10:34"
+  },
+  "Garrett Wilson|Receptions|6": {
+   "pl": "Garrett Wilson",
+   "m": "Receptions",
+   "ln": 6.0,
+   "g": "MIA-NYJ",
+   "fd": 136.0,
+   "dk": 112.0,
+   "hr": 120.0,
+   "gap": 3.1,
+   "p": 0.4143,
+   "seen": "2026-11-29 10:34"
+  },
+  "Justin Jefferson|Receptions|8": {
+   "pl": "Justin Jefferson",
+   "m": "Receptions",
+   "ln": 8.0,
+   "g": "ATL-MIN",
+   "fd": 140.0,
+   "dk": 117.0,
+   "hr": 115.0,
+   "gap": 4.4,
+   "p": 0.3201,
+   "seen": "2026-11-29 10:34"
+  },
+  "Cam Skattebo|Rushing Yards|80": {
+   "pl": "Cam Skattebo",
+   "m": "Rushing Yards",
+   "ln": 80.0,
+   "g": "IND-NYG",
+   "fd": 104.0,
+   "dk": -112.0,
+   "hr": -110.0,
+   "gap": 3.4,
+   "p": 0.3878,
+   "seen": "2026-11-29 10:34"
   }
  }
 }
