@@ -2052,6 +2052,7 @@ BUILDER_JS = r"""
       var mkd = MKF ? ' disabled title="Clear the market row to use this"' : '';
       var bL = grid ? '<button type="button" class="gswb' + (showL ? ' on' : '') + '" data-gl="' + gid + '" aria-expanded="' + showL + '"' + mkd + '>Game lines <i class="car">' + (showL ? '▴' : '▾') + '</i></button>' : '';
       if(MKF) grid = '';
+      if(off && !finished(gid)){ bL = ''; grid = ''; }   // 11/29: a game in play sits under "In progress"; its prices are locked, so no Game lines button (owner 2:03 PM: upcoming games on top)
       var bP = (off || !gl.length) ? '' : '<button type="button" class="gswb' + (open && !MKF ? ' on' : '') + '" data-gp="' + gid + '" aria-expanded="' + (open && !MKF) + '"' + mkd + '>Player legs <i class="car">' + (open && !MKF ? '▴' : '▾') + '</i></button>';
       // owner 11/28 9:13 AM ("on the boards and the builder we have a trends button that just takes it to that games trends") and 9:15 AM
       // ("Also get to game previews on boards and builder quicker"): two links beside the two openers, for a game that can still be bet.

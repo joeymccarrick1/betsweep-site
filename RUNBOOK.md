@@ -4985,3 +4985,4 @@ curve around like that".
 
 ## 11/29 2:38 PM: team stickers stay as they were
 - Owner tried a second sticker look (the sweep under the letters, built for all 32 from his MIN drawing) and said "I don't like your mocks. Keep it how we had it" - it was never published, and the generator and files were taken back out. The stickers are his first set (assets/sw/<t>.webp, <t>-l.webp).
+- 11/29 3 PM: a game in play under "In progress" loses its Game lines button (its prices are locked at kickoff), which keeps the page inside page_tight's 6 screens with nine games live. tests/wx_fx.py's roof check counts only games still to come (a game in play shows the game, not the forecast line).

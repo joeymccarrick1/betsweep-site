@@ -135,7 +135,10 @@ async def main():
             gs = {r[2] + "-" + r[3], r[3] + "-" + r[2]}
             wx = [f[1] for l in _bd["legs"] if l["g"] in gs for f in (l.get("fh") or []) + _pf.get(l["pl"], []) if f[1] in ("Rain", "Wind", "Snow", "Rain = run game", "Wind = run game")]
             check(not wx, f"{r[2]}-{r[3]} ({r[4]}): a roof that can close - no weather flags on its players ({len(wx)})")
-        check(not _rf or "Roof likely closed" in _bh, f"the board says the roof is likely closed for {len(_rf)} game(s) with weather outside")
+        # 11/29: once a game kicks off its card shows the game, not the forecast line - only games still to come need the words
+        import time as _t; _ko = {g["gid"]: g.get("ko") or 0 for g in _bd.get("games", [])}
+        _up = [r for r in _rf if any((_ko.get(x) or 0) > _t.time() * 1000 for x in (r[2] + "-" + r[3], r[3] + "-" + r[2]))]
+        check(not _up or "Roof likely closed" in _bh, f"the board says the roof is likely closed for {len(_up)} game(s) still to come with weather outside ({len(_rf) - len(_up)} already kicked off)")
     except FileNotFoundError as e: print("note: no weather inputs here -", e)
     srv.shutdown()
     print(f"{ok[0]} passed, {ok[1]} failed"); sys.exit(1 if ok[1] else 0)
