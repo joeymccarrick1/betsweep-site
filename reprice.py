@@ -211,7 +211,7 @@ def check_site(W, live):
         p = os.path.join(SITE, path)
         if not os.path.exists(p): bad.append(f"{path} is missing")
         elif os.path.getsize(p) < min_kb * 1024: bad.append(f"{path} is only {os.path.getsize(p) // 1024} KB")
-    for path, kb in (("index.html", 60), ("boards/index.html", 300), ("build/index.html", 100), ("live/index.html", 100), ("short/index.html", 8),
+    for path, kb in (("index.html", 60), ("boards/index.html", 300), ("build/index.html", 100), ("live/index.html", 100),
                      ("sw.js", 1), ("manifest.webmanifest", 0), ("404.html", 1), ("s", 0), ("b/index.html", 1)):
         need(path, kb)
     try: bd = json.load(open(os.path.join(OUT, "builder_data.json")))
@@ -225,7 +225,7 @@ def check_site(W, live):
     try:
         b = open(os.path.join(SITE, "boards", "index.html"), encoding="utf-8").read()
         if f"Week {W}" not in b: bad.append(f"boards page does not say Week {W}")
-        for path in ("index.html", "short/index.html"):
+        for path in ("index.html",):
             t = re.sub(r"<script\b.*?</script>|<style\b.*?</style>|<[^>]+>", " ", open(os.path.join(SITE, path), encoding="utf-8").read(), flags=re.S)
             for w in ("undefined", "NaN%", "Traceback"):
                 if re.search(r"\b" + re.escape(w), t): bad.append(f"{path} shows '{w}' in its text")

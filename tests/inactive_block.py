@@ -144,7 +144,7 @@ async def main():
           return {plays: plays.length, playsShown: plays.filter(vis).length, fd: plays.reduce(function(n, a){ return n + qa('a.fdb, a.more', a).filter(vis).length; }, 0), note: qa('.bsrhid').filter(vis).map(function(e){ return e.textContent; }).join(' | '),
                   ud: ud ? ud.getAttribute('data-pl') : null, udSec: !!(sec && !sec.hidden), mb: qa('.mbl.teaser .mbrow').filter(vis).map(function(e){ return e.getAttribute('data-k').split('|')[0]; }),
                   over: document.documentElement.scrollWidth - document.documentElement.clientWidth}; }"""
-        for path, label in (("/", "Today"), ("/short/", "Short view")):
+        for path, label in (("/", "Today"),):   # owner 11/28 8:36 PM: no Short view any more
             if not os.path.isfile(os.path.join(ROOT, path.strip("/"), "index.html")): skip(f"no {label} page"); continue
             pg, ctx, errs, _ = await page(path); t0 = await pg.evaluate(TREAD); await ctx.close()
             if label == "Today":

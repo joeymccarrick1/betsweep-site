@@ -275,6 +275,15 @@ import calib as CALIB
 exec(open(os.path.join(HERE, "brand.py")).read())   # NAMES, TEAMCOL, badge(), PLAYS, SWOOSH, LOGO, LOGO_S, BANNER
 # owner 11/28 4:43 PM: the sweep round a team's name (ring before the first letter, the run under them, rising past the last into the arrow);
 # template.html's fitSweep() fits it to the letters once the fonts are in
+# owner 11/28 8:15 PM: his own 32 name stickers (assets/sw/<team>.webp, transparent; letter holes made black, all scaled by one factor so
+# the letters match; shipped to /s/sw/). The projected winner's name IS his sticker; the plain letters stay for screen readers and the star.
+SW_DIMS = {"ARI": [225, 127], "ATL": [226, 127], "BAL": [224, 127], "BUF": [227, 126], "CAR": [228, 129], "CHI": [224, 129], "CIN": [221, 129], "CLE": [230, 130], "DAL": [237, 137], "DEN": [232, 137], "DET": [232, 137], "GB": [219, 135], "HOU": [234, 133], "IND": [227, 133], "JAX": [227, 133], "KC": [227, 133], "LAC": [226, 131], "LA": [224, 131], "LV": [222, 131], "MIA": [222, 131], "MIN": [226, 132], "NE": [224, 132], "NO": [221, 132], "NYG": [222, 132], "NYJ": [240, 112], "PHI": [232, 112], "PIT": [222, 112], "SEA": [224, 112], "SF": [219, 117], "TB": [216, 116], "TEN": [235, 118], "WAS": [254, 120]}
+SW_ALIAS = {"LAR": "LA", "WSH": "WAS"}
+def win_name(t):
+    k = SW_ALIAS.get(t, t); d = SW_DIMS.get(k)
+    if not d: return f'<b title="{NAMES.get(t, t)}" data-t="{t}">{t}{NAMESWEEP}</b>'
+    return (f'<b title="{NAMES.get(t, t)}" data-t="{t}" class="bsstkb"><span class="bsvh">{t}</span>'
+            f'<img class="bsstk" src="/s/sw/{k.lower()}.webp" alt="" width="{d[0]}" height="{d[1]}" style="--k:{d[1] / 132:.3f}" decoding="async"></b>')
 # owner 11/28 7:33 PM: traced from his own 32 team tiles (BAL tile, 653 x 304 crop); letters sit in x 108-523, y 60-229.
 NAMESWEEP = ('<svg class="bssw" viewBox="0 0 653 304" preserveAspectRatio="none" aria-hidden="true">'
   '<path fill="#e0262b" fill-rule="evenodd" d="M641.8 107.0 639.0 101.5 635.2 98.8 627.0 98.0 559.5 128.2 557.2 131.2 556.0 136.8 558.8 142.2 564.5 145.2 574.0 142.8 596.0 134.0 597.8 135.0 576.2 164.0 554.0 188.2 528.0 209.2 493.2 229.8 458.8 245.5 417.0 257.8 360.5 266.0 319.5 269.0 260.2 269.0 256.8 268.0 243.2 268.0 199.2 264.0 154.8 257.8 117.8 249.8 96.0 243.0 93.8 239.5 93.8 229.0 92.2 223.5 84.5 211.2 71.8 201.8 58.8 198.0 46.0 198.0 36.8 201.0 28.5 205.8 21.8 211.5 16.8 219.0 13.2 227.0 12.0 233.0 12.0 245.8 15.8 256.8 19.8 263.2 26.5 270.0 31.2 273.5 46.0 278.8 57.8 278.8 66.0 276.8 78.2 270.0 85.2 263.2 88.0 263.0 126.0 275.5 179.0 285.8 208.0 289.8 262.0 293.8 316.8 293.8 342.8 291.8 356.2 289.8 364.8 289.8 422.8 279.8 457.8 270.5 485.2 260.2 506.8 250.0 534.0 233.2 558.2 215.0 573.0 201.2 595.0 176.2 614.2 150.0 616.0 152.2 614.0 177.8 615.2 181.5 620.0 185.8 626.8 185.8 630.2 184.0 633.0 180.8 634.8 175.8 640.8 128.8ZM51.8 216.0 61.8 218.2 67.0 221.5 71.8 227.5 75.0 237.2 73.8 244.2 70.2 251.0 62.2 257.8 55.5 260.0 47.8 259.8 38.8 255.2 34.0 249.2 30.8 239.5 32.2 231.0 37.8 222.5 44.0 218.2ZM312.0 28.8 312.0 30.5 315.8 30.8 332.2 27.8 362.2 24.8 421.5 23.8 474.0 30.0 498.0 36.0 516.8 42.2 546.2 56.0 562.0 66.5 574.2 76.8 592.2 98.2 601.8 95.0 606.8 90.8 605.2 84.8 591.0 66.5 577.2 53.8 563.0 43.5 540.2 31.5 527.2 26.5 495.8 18.0 471.8 14.0 450.8 12.0 410.0 12.0 358.0 18.0 327.0 24.0 320.2 26.8 314.2 27.0Z"/></svg>')
@@ -1517,10 +1526,10 @@ for a, b, pl_all in blocks:
     _win = fav if margin >= 0.5 else None
     cards.append(f'''<section class="card{" scf" if _sco[0] == 3 else ""}" id="{gid}"{f' data-ko="{_ko}"' if _ko else ""}{f' data-final="{E(_fin)}"' if _fin else ""}>
  <header class="hd hmh wash{" ah" if _ah else ""}" style="--wa:{BRAND_COL(_hl)};--wb:{BRAND_COL(_hr)}">{WXFX.tag(WXFX.kind(WX.get(frozenset([a, b]))))}{PLAYS}
-  <div class="tm a{" win" if _hl == _win else ""}">{badge(_hl)}<b title="{NAMES.get(_hl, _hl)}">{_hl}{NAMESWEEP if _hl == _win else ""}</b></div>
+  <div class="tm a{" win" if _hl == _win else ""}">{badge(_hl)}{win_name(_hl) if _hl == _win else f'<b title="{NAMES.get(_hl, _hl)}" data-t="{_hl}">{_hl}</b>'}</div>
   <div class="score"><span class="pt">{_sl:.1f}</span><span class="dash">–</span><span class="pt">{_sr:.1f}</span>
     <small class="tline"><span>total {s[4]:.1f}</span><i aria-hidden="true"></i><b>{fav} by {margin:.1f}</b></small></div>
-  <div class="tm b{" win" if _hr == _win else ""}">{badge(_hr)}<b title="{NAMES.get(_hr, _hr)}">{_hr}{NAMESWEEP if _hr == _win else ""}</b></div>
+  <div class="tm b{" win" if _hr == _win else ""}">{badge(_hr)}{win_name(_hr) if _hr == _win else f'<b title="{NAMES.get(_hr, _hr)}" data-t="{_hr}">{_hr}</b>'}</div>
  </header>
  {info}
  {conf_html}

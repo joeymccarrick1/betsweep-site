@@ -357,9 +357,8 @@ def sections(IN_, OUT_, clone=None):
     body = f'''<title>Today · BetSweep</title>
 <meta name="description" content="Today on BetSweep: what kicks off, the model's plus-money looks for today's games, the news that moved the numbers, your slips and your Sleeper team.">
 <style>{TODAY_CSS}</style>
-<script data-early>/* owner 11/10, Short view: a visitor who chose it opens there. Only the bare home address (or the installed app's) moves - a link with a hash or any other query stays on this page. ('simple' is the same choice, stored before the view was renamed.) */
-try{{ var bsv = localStorage.getItem('bs_view'); if((bsv === 'short' || bsv === 'simple') && location.pathname === '/' && !location.hash && (!location.search || location.search === '?source=app')) location.replace('/short/'); }}catch(e){{}}</script>
-<section class="tdhead"><div class="tdh1"><h1 id="tdtitle">Today</h1><span class="tdsub" id="tdsub">Week {W}</span></div><div class="tdact"><a class="tdshare" id="tdsimple" href="/short/" title="The short version: picks first, reading optional" onclick="try{{localStorage.setItem('bs_view','short')}}catch(e){{}}">Short view</a><a class="tdlive" href="/live/">Live</a></div></section>
+<script data-early>/* owner 11/28 8:36 PM: "we lose the short view altogether" - the stored choice that used to open /short/ is cleared */ try{{ localStorage.removeItem('bs_view'); }}catch(e){{}}</script>
+<section class="tdhead"><div class="tdh1"><h1 id="tdtitle">Today</h1><span class="tdsub" id="tdsub">Week {W}</span></div><div class="tdact"></div></section>
 <section class="tdhero" id="tdhero" aria-label="The next game" hidden></section>
 {sweep_html}
 {winners_html}
@@ -410,10 +409,10 @@ TODAY_CSS = r"""
 @media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){--bg:#efe9da;--card:#f7f3e8;--chalk:#e4ddcb;--ink:#141a24;--mute:#5d6676;--line:#d3cbb8;--good:#1f7a4d;--bad:#b3372b;--warn:#a86400;--redtxt:#b8261d;color-scheme:light} }
 :root[data-theme="light"]{--bg:#efe9da;--card:#f7f3e8;--chalk:#e4ddcb;--ink:#141a24;--mute:#5d6676;--line:#d3cbb8;--good:#1f7a4d;--bad:#b3372b;--warn:#a86400;--redtxt:#b8261d;color-scheme:light}
 .play .nums .edge.neg,.play .hist.bad,.promo .ph .st.loss{color:var(--bad)}
-.tdhead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;max-width:1360px;margin:14px auto 0;padding:0 16px}
+.tdhead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;max-width:1360px;margin:14px auto 0;padding:0 16px}
 .tdh1 h1{margin:0;font-family:var(--brand);font-style:italic;font-weight:800;font-size:40px;letter-spacing:-.02em;line-height:1} .tdsub{display:block;margin-top:6px;color:var(--mute);font-family:var(--body);font-weight:500;font-size:14px;letter-spacing:0;text-transform:none;line-height:1.4;max-width:34ch}
 .tdact{display:flex;gap:8px;align-items:center}
-@media (max-width:560px){ .tdhead{flex-direction:column;align-items:stretch} .tdact{flex-wrap:wrap} } .tdshare,.tdlive{font:inherit;font-family:var(--display);font-weight:700;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 14px;cursor:pointer;text-decoration:none} .tdlive{background:var(--red);border-color:var(--red);color:#fff}
+.tdh1{min-width:0} .tdact{flex:none;margin-top:2px} @media (max-width:560px){ .tdhead .tdh1 h1{font-size:32px} .tdhead{gap:8px} }   /* owner 11/28 8:36 PM: the team picker on the same line as 'Next up', top right, phones too */ .tdshare,.tdlive{font:inherit;font-family:var(--display);font-weight:700;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 14px;cursor:pointer;text-decoration:none} .tdlive{background:var(--red);border-color:var(--red);color:#fff}
 .tdday .tdgames{display:grid;gap:12px}
 .tdhunch{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:center;margin:10px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--ink);font-size:14px;line-height:1.3}
 .tdhunch i{font-style:normal;font-family:var(--display);font-weight:700;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--red)} .tdhunch span{font-weight:600;overflow-wrap:anywhere}

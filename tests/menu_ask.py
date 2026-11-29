@@ -33,7 +33,10 @@ ok(not bad, "no menu carries the Theme switch", str(bad[:8]))
 bad = [p for p, m in menus.items() if "/short/" in m]
 ok(not bad, "no menu links the Short view", str(bad[:8]))
 short = sorted(p for p, t in pages.items() if 'href="/short/"' in t and 'http-equiv="refresh"' not in t[:800])
-ok(short == ["index.html"], "the Short view is linked from the home page and nowhere else", str(short[:8]))
+ok(not short, "nothing links the Short view any more (owner 11/28 8:36 PM)", str(short[:8]))
+for _d in ("short", "simple"):
+    _t = pages.get(_d + "/index.html", "")
+    ok('http-equiv="refresh" content="0;url=/"' in _t, f"/{_d}/ sends to the home page", _t[:120])
 apps = sorted({x for t in pages.values() for x in re.findall(r"/s/app-[0-9a-f]+\.js", t)}); css = sorted({x for p in menus for x in re.findall(r"/s/site-[0-9a-f]+\.css", pages[p])})
 ok(len(apps) == 1 and len(css) == 1, "one shared script and one shared stylesheet across the whole site", f"{apps} {css}")
 bad = [p for p, t in pages.items() if 'id="tdask"' in t or 'id="askform"' in t or 'class="askbox"' in t or 'id="askq"' in t]
@@ -152,10 +155,13 @@ with sync_playwright() as pw:
         pg, errs = page("/news/", when=ko); pg.click("#sitenav .menu"); txt = ask(pg, EG, 2000)
         ok("kicked off" in txt and not pg.evaluate(f"!!{OUT}.querySelector('.naadd')"), "after kickoff: no leg is offered for a game under way", txt[:120].replace("\n", " | ")); pg.context.close()
 
-    # ---- the home page: no ask section; the Short view button is there ----
+    # ---- the home page: no ask section, no Short view or Live button; the team picker on the title's line ----
     pg, errs = page("/")
-    st = pg.evaluate("({ask: !!document.getElementById('tdask') || !!document.getElementById('askform'), pill: (function(){ var a = document.getElementById('tdsimple'); return a ? [a.textContent.trim(), a.getAttribute('href'), a.offsetParent !== null] : null; })()})")
-    ok(not st["ask"] and st["pill"] == ["Short view", "/short/", True] and not errs, "home: no Ask section; the Short view button is on the page", str(st)); pg.context.close()
+    pg.wait_for_timeout(600)
+    st = pg.evaluate("""({ask: !!document.getElementById('tdask') || !!document.getElementById('askform'), short: !!document.getElementById('tdsimple') || [...document.querySelectorAll('.tdhead a')].some(a => /short/i.test(a.textContent)),
+        live: !!document.querySelector('.tdhead .tdlive'), pick: (function(){ var p = document.querySelector('.tdhead .tdact #tdfavp'), h = document.getElementById('tdtitle'); if(!p || !h) return null; var a = p.getBoundingClientRect(), b = h.getBoundingClientRect(); return {top: Math.round(a.top - b.top), right: Math.round(window.innerWidth - a.right), over: a.left < b.right - 1 && a.top < b.bottom}; })()})""")
+    ok(not st["ask"] and not st["short"] and not st["live"] and not errs, "home: no Ask section, no Short view button and no Live button (owner 11/28 8:36 PM)", str(st))
+    ok(st["pick"] and st["pick"]["top"] < 40 and st["pick"]["right"] < 40 and not st["pick"]["over"], "home: the favorite-team picker sits top right on the title's line, clear of the title", str(st["pick"])); pg.context.close()
 
     # ---- Theme on My BetSweep ----
     pg, errs = page("/me/")

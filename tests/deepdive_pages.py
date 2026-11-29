@@ -119,19 +119,7 @@ def browser_checks():
             last_ko = max(r["ko"] for r in SH["rows"]); page.clock.set_fixed_time(datetime.datetime.fromtimestamp(last_ko / 1000 + 120, datetime.timezone.utc)); page.reload()
             check(page.evaluate("[...document.querySelectorAll('.shl li')].every(li => li.hidden) && !document.getElementById('shnone').hidden"), "shop: after the last kickoff every row is gone and the page says so")
             page.clock.set_fixed_time(datetime.datetime.fromtimestamp(first_ko / 1000 - 6 * 3600, datetime.timezone.utc))
-        # ---- short view
-        page.goto(BASE + "/short/"); page.evaluate("try{localStorage.removeItem('bs_view')}catch(e){}")
-        if SJ.get("easy"):
-            check(page.inner_text("#sveasy h2").strip().lower() == "3 favorites", "short: the card is called 3 favorites")
-            pall = 1.0
-            for e in SJ["easy"]: pall *= e["p"]
-            check(page.inner_text("#sveasy .all3").replace("\n", " ").strip() == f"All three hit about {round(pall * 100)}%", f"short: all-three chance is the product ({round(pall * 100)}%; page {page.inner_text('#sveasy .all3')!r})")
-            alt = page.query_selector("#sveasy a.bsbtn.alt")
-            if alt:
-                bk = alt.get_attribute("data-book"); legs = [next(l for l in BD["legs"] if l["pl"] == e["pl"] and l["m"] == e["m"] and round(l["ln"], 1) == round(e["ln"], 1)) for e in SJ["easy"]]
-                dfd = 1.0; dbk = 1.0
-                for l in legs: dfd *= dec(l["o"]); dbk *= dec(l["bks"][bk]["o"])
-                check(dbk > dfd * 1.01, f"short: the second book button only shows when it pays more ({bk}: {dbk:.3f} vs FanDuel {dfd:.3f})")
+        # ---- short view: gone (owner 11/28 8:36 PM); /short/ sends to the home page (menu_ask checks that)
         # ---- home: the new blocks do not break the page; the record leads with the Daily Sweep
         page.goto(BASE + "/"); page.wait_for_timeout(300)
         check(page.inner_text("#record .rec div:first-child span").startswith("The Daily Sweep"), "home: Track record leads with the Daily Sweep")

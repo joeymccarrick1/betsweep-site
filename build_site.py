@@ -484,6 +484,7 @@ def _write_shared():
     if os.path.isdir(os.path.join(_ASSETS, _HMS.SET)):   # only the set that is up is shipped (helmets.SET)
         shutil.copytree(os.path.join(_ASSETS, _HMS.SET), os.path.join(SITE, "s", _HMS.SET), dirs_exist_ok=True); site_css += _HMS.css()
         if os.path.isdir(os.path.join(_ASSETS, "wm")): shutil.copytree(os.path.join(_ASSETS, "wm"), os.path.join(SITE, "s", "wm"), dirs_exist_ok=True)
+        if os.path.isdir(os.path.join(_ASSETS, "sw")): shutil.copytree(os.path.join(_ASSETS, "sw"), os.path.join(SITE, "s", "sw"), dirs_exist_ok=True)   # owner 11/28 8:15 PM: his name stickers
     import why as _WHY; site_css += _WHY.css()   # 11/27 late: a leg's reasons, a line each (leg cards on Today and Model's Best, the Trend check page)
     import wxfx as _WXFX; site_css += _WXFX.css()   # 11/28: rain, snow or wind across a game header when the kickoff forecast plainly says so
     import psheet as _PSH; site_css += _PSH.SHEET_CSS   # 11/28: the player sheet opens from the search on every page, so its styles and script are site-wide
@@ -985,10 +986,10 @@ if os.path.exists(os.path.join(OUT, "pairs.html")):
 try:
     import build_simple as _SIMPLE
     print(_SIMPLE.build(OUT))
-    made.append(place_plain(os.path.join(OUT, "simple.html"), os.path.join(SITE, "short"), "/short/"))
-    # the page first went live as /simple/ ("Simple view") for an afternoon: that address keeps working and lands on /short/
-    os.makedirs(os.path.join(SITE, "simple"), exist_ok=True)
-    open(os.path.join(SITE, "simple", "index.html"), "w").write('<!doctype html><html><head><meta charset="utf-8"><title>BetSweep</title><link rel="canonical" href="/short/"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=/short/"><script>location.replace("/short/" + location.search + location.hash)</script></head><body><a href="/short/">BetSweep, the short version</a></body></html>')
+    # owner 11/28 8:36 PM: "we lose the short view altogether" - /short/ and the older /simple/ now send to the home page (bookmarks, saved app icons)
+    for _d in ("short", "simple"):
+        os.makedirs(os.path.join(SITE, _d), exist_ok=True)
+        open(os.path.join(SITE, _d, "index.html"), "w").write('<!doctype html><html><head><meta charset="utf-8"><title>BetSweep</title><link rel="canonical" href="/"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=/"><script>try{localStorage.removeItem("bs_view")}catch(e){}location.replace("/"+location.search)</script></head><body><a href="/">BetSweep</a></body></html>')
 except BaseException as _e: print("note: Short view not built this run:", _e)
 # owner 11/10: /survivor/ - the Survivor planner (build_survivor.py): elimination pools, the best pick now and the team to save for each week left
 if os.path.exists(os.path.join(OUT, "survivor.html")):

@@ -60,7 +60,7 @@ with sync_playwright() as pw:
     ok(r["verdict"] and r["verdict"]["level"] == "block", "an owner Out note on the player page still blocks")
     r = look(pw, feed("QUESTIONABLE", "Hamstring"), OWNER)
     ok(r["verdict"] and r["verdict"]["level"] == "warn", "a Questionable tag is left alone", json.dumps(r["verdict"])[:100])
-    for path in ("/", "/boards/", "/pairs/", "/short/"):
+    for path in ("/", "/boards/", "/pairs/"):
         r0 = look(pw, feed(), None, path); r = look(pw, feed(), OWNER, path)
         ok(r["verdict"] and r["verdict"]["label"] == "Good to go" and not r["errs"], f"{path}: Good to go, no errors", f"chips before {r0['chips']} after {r['chips']}; buttons refused before {r0['blocked']}/{r0['nbtn']} after {r['blocked']}/{r['nbtn']}")
         ok(not any("Ruled out" in c for c in r["chips"]) and r["blocked"] == 0, f"{path}: nothing on the page still says Ruled out")
