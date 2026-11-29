@@ -4904,3 +4904,8 @@ curve around like that".
 - Folded under `details.more2`: More numbers (the full table, #priceMore / #bslipPriceMore, plus Take it at, the scenario block, the warnings and the typed same-game quote #sgq), Build a slip for me, Saved slips, How the slip is priced (or, on a board, Other books and how it is priced). A typed quote keeps "our estimate was ≈" in the price tile; a same-game estimate keeps "legs multiply to".
 - A 3-leg Builder slip on a phone: ~1,250px tall (was ~3,100).
 - tests/slip_look.py (port 8927, in prepublish): the tiles, rows, faders, book line, every tool, the folds and the height, on the Builder and on a board. slip_bar, slip_sheet and sgp_price now read the tiles and #priceMore.
+
+## 10:31 PM (11/28): AWAY / HOME on one line; 10:39 PM: Best Parlay only with no card button pressed
+- Board headers on a phone (≤560px): AWAY sits under the away team's logo and HOME under the home team's, both in row 2 of their `.tm` grid, so the two words are always on one line. They no longer sit beside the names, where a sticker and a logo left no room and pushed the logo off the card. The home name sits against its logo (justify-self:end). Wider screens keep the words beside the names, with every header `<b>` an inline-flex centred the same way. bsTight now also counts a logo pushed off the card.
+- `.card.expanded[data-view] > .bestslip{display:none}`: while Game Script or Projections is pressed, the card's Best Parlay is hidden; letting go of the button brings it back.
+- tests/boards_tidy.py checks both.

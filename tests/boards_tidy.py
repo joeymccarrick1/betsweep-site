@@ -45,6 +45,19 @@ async def main():
             return {g: h.parentElement.id, gap: Math.round(yr.left - xr.right), path: !!(sw && (sw.classList.contains('bsstk') ? (function(){ var im = sw.querySelector('img'), m = getComputedStyle(sw.querySelector('i')); return !!im && im.complete && im.naturalWidth > 0 && /\/s\/sw\/[a-z]+\.webp$/.test(im.getAttribute('src')) && /-l\.webp/.test(m.maskImage || m.webkitMaskImage) && m.backgroundColor === getComputedStyle(sw.closest('b')).color; })() : sw.querySelector('path[fill-rule="evenodd"]'))), logo: s ? Math.round(Math.min.apply(null, lg.map(function(r){ return Math.max(r.left - s.right, s.left - r.right); }))) : null}; }).filter(Boolean)""")
         hit = [x for x in col if x["gap"] < 2]
         check(col and not hit, f"on a phone the two team names (and their AWAY / HOME words) never run into each other ({len(col)} headers; {hit[:2]})")
+        vb = await pg.evaluate("""async () => { var c = Array.from(document.querySelectorAll('section.card[data-ko]')).filter(function(c){ return c.querySelector(':scope > .bestslip:not(.none)') && c.querySelector('.vbtn[data-view="script"]'); })[0]; if(!c) return null;
+            var vis = function(){ var b = c.querySelector(':scope > .bestslip'); return !!(b && b.getClientRects().length); }, out = [vis()], btn = c.querySelector('.vbtn[data-view="script"]'), pj = c.querySelector('.vbtn[data-view="proj"]');
+            btn.click(); await new Promise(function(r){ setTimeout(r, 120); }); out.push(vis()); if(pj){ pj.click(); await new Promise(function(r){ setTimeout(r, 120); }); out.push(vis()); pj.click(); } else { btn.click(); }
+            await new Promise(function(r){ setTimeout(r, 120); }); out.push(vis()); return out; }""")
+        check(vb and vb[0] and not any(vb[1:-1]) and vb[-1], f"the Best Parlay hides while Game Script or Projections is pressed and comes back when it is let go (owner 10:39 PM; {vb})")
+        lab = await pg.evaluate("""() => Array.from(document.querySelectorAll('section.card[data-ko] > .hd.hmh.ah')).map(function(h){ var a = h.querySelector(':scope > .tm.a'), b = h.querySelector(':scope > .tm.b'), hr = h.getBoundingClientRect();
+            var ya = a ? getComputedStyle(a, '::after').content : '', yb = b ? getComputedStyle(b, '::after').content : '';
+            var off = Array.from(h.querySelectorAll(':scope > .tm > .badge')).some(function(g){ var r = g.getBoundingClientRect(); return r.right > hr.right + 1 || r.left < hr.left - 1; });
+            return {g: h.parentElement.id, a: ya, b: yb, off: off}; })""")
+        bad = [x for x in lab if x["a"] != '"away"' or x["b"] != '"home"']
+        check(lab and not bad, f"on a phone AWAY and HOME sit under the two logos, on one line (owner 10:31 PM; {len(lab)} boards; {bad[:2]})")
+        offs = [x["g"] for x in lab if x["off"]]
+        check(len(offs) <= 1, f"the logos stay on the card ({offs})")
         trc = [x for x in col if x["logo"] is not None]
         check(trc and all(x["path"] for x in trc) and all(x["logo"] > -12 for x in trc), f"the projected winner's name is the owner's own sticker (8:15 PM; no black outline, letters in the name colour, 8:52 PM), loaded, and stays off the logos ({[(x['g'], x['logo']) for x in trc if x['logo'] <= -12][:3]})")
         ctr = await pg.evaluate("""() => Array.from(document.querySelectorAll('.bestslip > .fdgo')).slice(0, 6).map(function(b){ b.scrollIntoView({block: 'center'}); var r = b.getBoundingClientRect(), t = document.createRange(); t.selectNodeContents(b); var q = t.getBoundingClientRect(); return Math.abs((q.top + q.bottom) / 2 - (r.top + r.bottom) / 2); })""")
