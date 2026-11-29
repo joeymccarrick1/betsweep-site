@@ -106,6 +106,7 @@ a.more.inslip{background:var(--red);border-color:var(--red);color:#fff}
 .promo .pfold:focus-visible{outline:2px solid var(--red);outline-offset:-2px}
 .promo.fold{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:start}
 .promo.fold > .ph,.promo.fold > .pa,.promo.fold > .pfold{grid-column:1 / -1}
+.promo.fold > .phm{grid-column:1 / -1;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px} .promo.fold > .phm::-webkit-scrollbar{display:none} .promo.fold > .phm span{flex:none}
 .promo.fold > h3{grid-column:1;font-size:24px;margin-top:6px} .promo.fold > .meta{grid-column:1;margin-bottom:2px}
 .promo.fold > .pf{grid-column:2;grid-row:2 / span 2;align-self:center;display:block;padding:0 16px 0 0} .promo.fold > .pf .md{display:none} .promo.fold > .pf .big{font-size:30px;text-align:right} .promo.fold > .pf .big small{font-size:9.5px;margin-bottom:2px}
 .promo.fold > .pl,.promo.fold > .pshare,.promo.fold > .cap,.promo.fold > .bknote,.promo.fold > .slink,.promo.fold > .pa > :not(.fd):not(.tail){display:none}

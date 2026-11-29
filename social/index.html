@@ -677,7 +677,7 @@ a{color:var(--ink)}
         order.forEach(function(gid){ var p = gid.split('-'); if(!(p[0] in by) || !(p[1] in by)) return; var ty = ((ev.status || c.status || {}).type) || {};
           G[gid] = {eid: ev.id, st: ty.state || 'pre', a: p[0], b: p[1], sa: by[p[0]], sb: by[p[1]]}; }); });
       var on = order.filter(function(gid){ return G[gid] && G[gid].eid && G[gid].st !== 'pre' && need.some(function(l){ return l.g === gid && !l.gl; }); }).slice(0, cap || 4);
-      return Promise.all(on.map(function(gid){ return fetch('https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=' + G[gid].eid, {cache: 'no-store'}).then(function(r){ return r.ok ? r.json() : null; }).then(function(s){ if(s){ parseBox(s, gid); ESPNOK[gid] = 1; } }).catch(function(){}); }));
+      return Promise.all(on.map(function(gid){ return (window.bsSummary = window.bsSummary || function(id){ var c = window.__bsSumC = window.__bsSumC || {}, h = c[id]; if(h && Date.now() - h.t < 60000) return h.p; var p = fetch('https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=' + id, {cache: 'no-store'}).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }); c[id] = {t: Date.now(), p: p}; return p; })(G[gid].eid).then(function(s){ if(s){ parseBox(s, gid); ESPNOK[gid] = 1; } }).catch(function(){}); }));
     }).catch(function(){});
     return cut ? Promise.race([job, new Promise(function(res){ setTimeout(res, cut); })]) : job;
   }
@@ -706,7 +706,7 @@ a{color:var(--ink)}
         Object.keys(want).forEach(function(gid){ var p = gid.split('-'); if(!(p[0] in by) || !(p[1] in by)) return; var ty = ((ev.status || c.status || {}).type) || {};
           G[gid] = {eid: ev.id, st: ty.state || 'pre', a: p[0], b: p[1], sa: by[p[0]], sb: by[p[1]]}; }); });
       var on = Object.keys(want).filter(function(gid){ return G[gid] && G[gid].eid && G[gid].st !== 'pre'; });   // .eid: a game known only from the box file has no ESPN event to ask for
-      return Promise.all(on.map(function(gid){ return fetch('https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=' + G[gid].eid, {cache: 'no-store'}).then(function(r){ return r.ok ? r.json() : null; }).then(function(s){ if(s){ parseBox(s, gid); ESPNOK[gid] = 1; if(G[gid].st === 'post') DONE[gid] = 1; } }).catch(function(){}); }));   // a final game is read once
+      return Promise.all(on.map(function(gid){ return (window.bsSummary = window.bsSummary || function(id){ var c = window.__bsSumC = window.__bsSumC || {}, h = c[id]; if(h && Date.now() - h.t < 60000) return h.p; var p = fetch('https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=' + id, {cache: 'no-store'}).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }); c[id] = {t: Date.now(), p: p}; return p; })(G[gid].eid).then(function(s){ if(s){ parseBox(s, gid); ESPNOK[gid] = 1; if(G[gid].st === 'post') DONE[gid] = 1; } }).catch(function(){}); }));   // a final game is read once
     }).then(function(){ busy = false; grade(); }).catch(function(){ busy = false; });
   }
   client(function(acc){ A = acc; load(); setInterval(poll, 60000); setInterval(load, 180000); });
@@ -721,11 +721,17 @@ a{color:var(--ink)}
   function open(on){ box.hidden = !on; btn.setAttribute('aria-expanded', on ? 'true' : 'false'); if(on){ if(window.BSSavedPanel) window.BSSavedPanel(false); box.scrollIntoView({block: 'nearest'}); } }
   window.BSShotPanel = open;
   btn.addEventListener('click', function(){ open(box.hidden); }); $('shotx').addEventListener('click', function(){ open(false); out.innerHTML = ''; });
+  // owner 11/29 12:56 AM (Dulcich 2+ catches): a leg BetSweep has no line for still posts - its game, team and kickoff come from any line
+  // the same player has on this week's board; it carries no model price and is graded from the box score like every other leg
+  function offBoard(k, BS, odds){ var q = String(k).split('|'), pl = q[0], m = q[1] || '', n = +q[2] || 1; if(!pl || !m || /Either TD|First TD/.test(m)) return null;
+    var o = (BS.legs || []).filter(function(l){ return l && l.pl === pl && !l.gl && l.g; })[0]; if(!o) return null;
+    return {pl: pl, m: m, ms: m, ln: n, o: odds != null && Math.abs(+odds) >= 100 ? +odds : null, g: o.g, tm: o.tm, opp: o.opp, pos: o.pos, fd: null, gl: null, ob: 1}; }
   function show(R, BS){
     var now = Date.now(), G = {}; (BS.games || []).forEach(function(g){ if(g && g.gid) G[g.gid] = g; });   // 11/22: the board ships games as a list - read as a map it never found a kickoff, so a started game's leg got as far as the builder
     var rows = (R.legs || []).map(function(l){
       if(!l.ok) return {no: 1, text: l.raw, why: l.why || 'not a market BetSweep prices'};
       var g = l.leg && l.leg.g, ko = g && G[g] && G[g].ko;
+      if((l.unpriced || !l.leg) && l.key){ var ob2 = offBoard(l.key, BS, l.odds), k2 = ob2 && G[ob2.g] && G[ob2.g].ko; if(ob2 && !(k2 && now >= k2)) return {l: {leg: ob2, key: l.key, label: l.label, odds: l.odds}, text: l.label}; }
       if(l.unpriced || !l.leg) return {no: 1, text: l.label, why: "not on this week's board at that exact line, so it cannot be posted"};
       if(ko && now >= ko) return {no: 1, text: l.label, why: 'that game has already kicked off'};
       return {l: l, text: l.label}; });
@@ -737,6 +743,8 @@ a{color:var(--ink)}
     var part = good.length < rows.length;
     out.innerHTML = h + (part && R.odds ? '<p class="st">The ' + am(R.odds) + ' on the picture is for the whole slip, so it is left off a post with fewer legs.</p>' : '') + '<div class="row"><button type="button" class="go" id="shotgo">Post ' + (good.length === 1 ? 'this leg' : 'these ' + good.length + ' legs') + '</button></div>';
     $('shotgo').addEventListener('click', function(){ var ls = good.map(function(r){ return r.l; }), keys = ls.map(function(x){ return x.key; });
+      if(ls.some(function(x){ return x.leg && x.leg.ob; }) && window.BSPostLegs){   // a leg off our board cannot ride through the builder: post the legs as read
+        window.BSPostLegs(ls.map(function(x){ return x.leg; }), {week: +BS.week, ko: function(g){ return G[g] && G[g].ko ? +G[g].ko : null; }, odds: part ? null : (R.odds || null), say: function(t){ say(esc(t), 1); }, done: function(pid){ say('<span class="ok">Posted to Social.</span>'); }}); return; }
       // the builder opens its post form for exactly these legs (single use, two minutes); the price is only carried when every leg came along
       try{ sessionStorage.setItem('bs_postnow', JSON.stringify({odds: part ? null : (R.odds || null), keys: keys.slice().sort(), t: Date.now()})); }catch(e){}
       say('Opening the Parlay Builder with your slip…'); window.BSLoadSlip(keys, window.BSImport.gmap ? window.BSImport.gmap(BS, ls) : {}); }); }
@@ -812,9 +820,10 @@ a{color:var(--ink)}
     var kos = ls.map(function(l){ return koOf(l.g); }).filter(Boolean);
     if(!kos.length){ msg('Could not read kickoff times for these legs.', true); return; }
     var legs = ls.map(function(l){ return {k: l.pl + '|' + l.m + '|' + Math.round(l.ln || 1), pl: l.pl, m: l.m, ms: l.ms, ln: l.ln, o: l.o, g: l.g, tm: l.tm, opp: l.opp,
-      fd: l.fd && l.fd.m && l.fd.s ? {m: l.fd.m, s: l.fd.s} : null, gl: l.gl ? {k: l.gl.k, side: l.gl.side} : null, ko: koOf(l.g)}; });
+      fd: l.fd && l.fd.m && l.fd.s ? {m: l.fd.m, s: l.fd.s} : null, gl: l.gl ? {k: l.gl.k, side: l.gl.side} : null, ko: koOf(l.g), ob: l.ob ? 1 : undefined}; });
     if(SRC && SRC.sc && legs.length) legs[0].sc = SRC.sc;   // 11/25: the poster's own FanDuel share code rides on the first leg (no new column); the feed rebuilds the link from it
-    var dec = ls.reduce(function(a, l){ return a * (l.o > 0 ? 1 + l.o / 100 : 1 + 100 / -l.o); }, 1);
+    if(odds == null && ls.some(function(l){ return !l.o; })){ msg('Type the FanDuel price for the whole slip - a leg BetSweep has no line for has no price of its own.', true); return; }
+    var dec = ls.reduce(function(a, l){ return l.o ? a * (l.o > 0 ? 1 + l.o / 100 : 1 + 100 / -l.o) : a; }, 1);
     var row = {handle: h, title: t || null, week: ((SRC && SRC.week) || (window.__BS || {}).week || (window.__BSL || {}).week || +window.__BSW || null), legs: legs, fd_odds: odds != null ? odds : Math.round(dec >= 2 ? (dec - 1) * 100 : -100 / (dec - 1)),
       first_ko: new Date(Math.min.apply(null, kos)).toISOString(), last_ko: new Date(Math.max.apply(null, kos)).toISOString()};
     $('sdGo').disabled = true; msg('Posting…');
@@ -837,6 +846,11 @@ a{color:var(--ink)}
   // A saved slip's keys -> this week's board legs, the way the builder does it (first leg per key and game). A key that sits in more
   // than one game (a total, a spread) goes to the game the slip has on record for it and to no other: the wrong game's line under
   // someone's name is worse than a leg left out.
+  // owner 11/29 12:56 AM (Dulcich 2+ catches): a leg BetSweep has no line for still posts - its game, team and kickoff come from any line
+  // the same player has on this week's board; it carries no model price and is graded from the box score like every other leg
+  function offBoard(k, BS, odds){ var q = String(k).split('|'), pl = q[0], m = q[1] || '', n = +q[2] || 1; if(!pl || !m || /Either TD|First TD/.test(m)) return null;
+    var o = (BS.legs || []).filter(function(l){ return l && l.pl === pl && !l.gl && l.g; })[0]; if(!o) return null;
+    return {pl: pl, m: m, ms: m, ln: n, o: odds != null && Math.abs(+odds) >= 100 ? +odds : null, g: o.g, tm: o.tm, opp: o.opp, pos: o.pos, fd: null, gl: null, ob: 1}; }
   function check(w, id){
     if(!window.BSImport || !window.BSImport.data) return Promise.reject(new Error('no reader'));
     return window.BSImport.data().then(function(BS){
@@ -847,6 +861,7 @@ a{color:var(--ink)}
       var seen = {}, used = {}, ok = [], no = [];
       (s.keys || []).forEach(function(k){ var m = by[k] || {}, all = Object.keys(m), gs = all.filter(function(g){ return !used[k + '@' + g]; }), n = seen[k] = (seen[k] || 0) + 1, want = s.g && s.g[k] ? s.g[k][n - 1] : null;
         var g = want != null ? (gs.indexOf(want) >= 0 ? want : null) : (gs.length === 1 ? gs[0] : null);
+        if(g == null && !all.length){ var ob = offBoard(k, BS, null), oko = ob && G[ob.g] && G[ob.g].ko; if(ob && !(oko && now >= +oko)){ ok.push(ob); return; } }
         if(g == null){ no.push({k: k, why: !all.length ? (/\|Either TD\|/.test(k) ? 'either-player touchdowns are not posted' : 'not on this week’s board') : want != null ? 'that game’s line has come off the board' : 'the same line is in more than one game'}); return; }
         var ko = G[g] && G[g].ko; if(ko && now >= +ko){ no.push({k: k, why: 'that game has already kicked off'}); return; }
         used[k + '@' + g] = 1; ok.push(m[g]); });
