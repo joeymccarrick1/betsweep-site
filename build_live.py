@@ -236,7 +236,34 @@ table.bx.sc td{text-align:left} table.bx.sc td.q,table.bx.sc td.tm{white-space:n
 .ovl{margin:8px 12px 10px;padding:9px 12px;border-left:3px solid var(--warn);background:color-mix(in srgb,var(--warn) 10%,transparent);border-radius:6px;font-size:12.5px;line-height:1.4} .ovl b{color:var(--warn)}
 .lg2.slipcard{transition:box-shadow .3s;scroll-margin-top:96px} .lg2.slipcard.hl{box-shadow:0 0 0 3px var(--red)}
 table.lvt td.st,table.lvt td.who{display:table-cell;background:none;border-radius:0;gap:0;line-height:1.3;font-size:13px;white-space:normal;flex:none;padding:7px 14px;text-align:left} table.lvt td.st{width:28px;padding-right:0;vertical-align:top;text-align:center;padding-top:6px} .star{margin-top:-1px} .star{font:inherit;font-size:17px;line-height:1;background:none;border:0;color:var(--mute);cursor:pointer;padding:2px 4px} tr.starred .star{color:var(--warn)}
-table.lvt .chip.slip{background:var(--ink);border-color:var(--ink);color:var(--bg)} table.lvt .chip.rz{background:var(--red);border-color:var(--red);color:#fff}
+table.lvt .chip.slip{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+/* owner 11/29: red zone - a strip at the top of the page and a banner over the game's card */
+.lvrz{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:0 0 12px;padding:8px 12px;border-radius:12px;background:var(--red);color:#fff;font-size:13.5px}
+.lvrz > b{font-family:var(--display);font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin-right:2px}
+.lvrz > a{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.16);color:#fff;text-decoration:none;font-weight:700}
+.lvrz > a small{font-weight:500;opacity:.9;font-size:12px}
+.lg2.inrz{border-color:var(--red);box-shadow:0 0 0 1px var(--red)}
+.lvrz > a .badge{width:24px;height:24px;min-width:0;font-size:0;margin:0;flex:none}
+/* owner 11/29: a touchdown - a short celebration over the scoring game's card, and a toast at the top of the screen */
+.lg2{position:relative}
+.lg2 > .tdcel{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden;border-radius:inherit;background:linear-gradient(120deg,color-mix(in srgb,var(--c1) 82%,transparent),color-mix(in srgb,var(--c2) 70%,transparent));animation:tdin .35s ease-out both}
+.lg2 > .tdcel.out{animation:tdout .45s ease-in both}
+.lg2 > .tdcel .tdw{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:4px;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.45);animation:tdpop .6s cubic-bezier(.2,1.4,.4,1) both}
+.lg2 > .tdcel .tdw b{font-family:var(--display);font-weight:800;font-size:clamp(30px,9vw,46px);letter-spacing:.06em;text-transform:uppercase;line-height:1} .lg2 > .tdcel .tdw span{font-family:var(--display);font-weight:700;font-size:16px;letter-spacing:.12em}
+.lg2 > .tdcel .tdw .badge{width:44px;height:44px;font-size:0}
+.lg2 > .tdcel > i{position:absolute;top:-12px;left:var(--x);width:8px;height:14px;border-radius:2px;background:var(--k);transform:rotate(var(--r));animation:tdfall 2.6s linear var(--d) both}
+@keyframes tdin{from{opacity:0}to{opacity:1}} @keyframes tdout{to{opacity:0}} @keyframes tdpop{from{transform:translate(-50%,-50%) scale(.4);opacity:0}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
+@keyframes tdfall{to{transform:translateY(420px) rotate(calc(var(--r) + 540deg))}}
+#tdtoast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:90;transform:translate(-50%,-140%);transition:transform .35s ease;max-width:calc(100% - 24px)}
+#tdtoast.on{transform:translate(-50%,0)}
+#tdtoast a{display:flex;align-items:center;gap:10px;padding:8px 16px 8px 8px;border-radius:999px;background:linear-gradient(90deg,var(--c1),var(--c2));color:#fff;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.35);white-space:nowrap}
+#tdtoast a .badge{width:30px;height:30px;font-size:0;flex:none} #tdtoast a b{font-family:var(--display);font-weight:800;font-size:17px;letter-spacing:.06em;text-transform:uppercase} #tdtoast a span{font-size:13px;opacity:.92}
+@media (prefers-reduced-motion:reduce){ .lg2 > .tdcel,.lg2 > .tdcel .tdw{animation:none} .lg2 > .tdcel > i{display:none} #tdtoast{transition:none} }
+.lg2 > .rzban{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;padding:7px 12px;background:var(--red);color:#fff;font-size:13px;line-height:1.3}
+.lg2 > .rzban b{font-family:var(--display);font-weight:800;font-size:14px;letter-spacing:.06em;text-transform:uppercase}
+.lg2 > .rzban small{opacity:.92;font-size:12.5px} .lg2 > .rzban em{margin-left:auto;font-style:normal;font-weight:700;font-size:12px;background:rgba(0,0,0,.18);border-radius:999px;padding:2px 8px}
+.lg2 > .rzban .rzf{width:9px;height:9px;border-radius:50%;background:#fff;animation:rzp 1.4s ease-in-out infinite}
+@keyframes rzp{0%,100%{opacity:1}50%{opacity:.25}} @media (prefers-reduced-motion:reduce){ .lg2 > .rzban .rzf{animation:none} } table.lvt .chip.rz{background:var(--red);border-color:var(--red);color:#fff}
 .pace{display:inline-block;font-size:10.5px;font-weight:600;color:var(--mute);margin-left:6px;vertical-align:1px} .pace.up{color:var(--good)} .pace.dn{color:var(--bad)}
 @keyframes lvflash{0%{background:color-mix(in srgb,var(--warn) 35%,var(--card))}100%{background:transparent}} table.lvt tr.flash td{animation:lvflash 2.5s ease-out}
 .lg2.slipcard{border-color:var(--ink)} .lg2 .ghd2.static{cursor:default} .lg2 .ghd2.static .t{font-size:18px}
@@ -911,6 +938,12 @@ JS = r"""
       else {   // 11/17: every game is final - this used to promise a watch list "below" that was not there
         var nx = D.next;
         parts.push(['bar', '<div class="lvbar lvdone"><span><b>Week ' + D.week + ' is finished.</b> Every game is final' + (nx ? ' · next kickoff <b>' + esc(nx.kick) + '</b> (' + esc(nx.a) + ' at ' + esc(nx.h) + ')' : '') + '</span><span class="lvgo"><a href="/results/">How the week graded</a><a href="/me/">Your slips and record</a></span></div>']); } }
+    /* owner 11/29 1:57 PM: "On the live page can we have a banner or flag when there's a team in the red zone?" - ESPN's situation says
+       so (live.py: rz, with the team that has the ball and the down & distance). A strip at the top names every game with a team inside
+       the 20 (a tap goes to that game) and the game's own card carries a red banner over its header. */
+    var RZG = liveG.filter(function(gid){ var s = STATE[gid]; return s && s.st === 'in' && s.rz; });
+    if(RZG.length) parts.push(['rz', '<div class="lvrz" role="status"><b>Red zone</b>' + RZG.map(function(gid){ var g = games[gid], s = STATE[gid], ps = s.poss || '';
+      return '<a href="#lv-' + gid + '">' + (ps ? badge(ps, ps === g.a ? g.ca : g.cb) : esc(g.a + '·' + g.b)) + (s.dd ? '<small>' + esc(s.dd) + '</small>' : '') + '</a>'; }).join('') + '</div>']);
     var FIN = [], UP = [];
     seq.forEach(function(gid){
       var g = games[gid], s = STATE[gid] || {st:'pre'}; var f = remainingFrac(s);
@@ -931,7 +964,9 @@ JS = r"""
       var isOpen = (gid in OPEN) ? OPEN[gid] : false;   // owner 11/8: every game starts collapsed, live ones too
       if(isOpen && s.st === 'post' && open.length) NEEDSUM[gid] = 1;   // an open card of a final with legs it cannot grade: ask ESPN for that one box score
       var hx = sides(g, s);
-      var head = '<button type="button" class="ghd2 wash" style="--wa:' + hx.l.c[0] + ';--wb:' + hx.r.c[0] + '" data-g="' + gid + '" aria-expanded="' + isOpen + '">' + (g.info && g.info.wxk && s.st !== 'post' ? '<i class="wxfx ' + g.info.wxk + '" aria-hidden="true"></i>' : '') + '<span class="t">' + badge(hx.l.t, hx.l.c) + hx.l.t + '<small>' + esc(hx.l.n) + '</small></span><span class="mid"><b' + (s.st === 'pre' ? ' class="vs"' : '') + '>' + (s.st === 'pre' ? '<i>' + (hx.sw || hx.ah ? '@' : 'vs') + '</i>' : (hx.l.s != null ? hx.l.s : '–') + '<i>–</i>' + (hx.r.s != null ? hx.r.s : '–')) + '</b><small>' + (s.st === 'in' ? '<span class="lvtag">Live</span> · ' + esc(s.det || '') : s.st === 'post' ? 'Final' : esc(g.kick)) + '</small></span><span class="t r"><small>' + esc(hx.r.n) + '</small>' + hx.r.t + badge(hx.r.t, hx.r.c) + '</span><span class="mdl">' + modelLine(g, s.st) + '</span>' +
+      var rzN = s.st === 'in' && s.rz ? rows.filter(function(x){ return x.r.status === 'open' && x.r.rz; }).length : 0;
+      var rzb = s.st === 'in' && s.rz ? '<div class="rzban" role="status"><span class="rzf" aria-hidden="true"></span><b>' + (s.poss ? esc(s.poss) + ' in the red zone' : 'Red zone') + '</b>' + (s.dd ? '<small>' + esc(s.dd) + '</small>' : '') + (rzN ? '<em>' + rzN + (rzN === 1 ? ' TD leg' : ' TD legs') + ' live</em>' : '') + '</div>' : '';
+      var head = rzb + '<button type="button" class="ghd2 wash" style="--wa:' + hx.l.c[0] + ';--wb:' + hx.r.c[0] + '" data-g="' + gid + '" aria-expanded="' + isOpen + '">' + (g.info && g.info.wxk && s.st !== 'post' ? '<i class="wxfx ' + g.info.wxk + '" aria-hidden="true"></i>' : '') + '<span class="t">' + badge(hx.l.t, hx.l.c) + hx.l.t + '<small>' + esc(hx.l.n) + '</small></span><span class="mid"><b' + (s.st === 'pre' ? ' class="vs"' : '') + '>' + (s.st === 'pre' ? '<i>' + (hx.sw || hx.ah ? '@' : 'vs') + '</i>' : (hx.l.s != null ? hx.l.s : '–') + '<i>–</i>' + (hx.r.s != null ? hx.r.s : '–')) + '</b><small>' + (s.st === 'in' ? '<span class="lvtag">Live</span> · ' + esc(s.det || '') : s.st === 'post' ? 'Final' : esc(g.kick)) + '</small></span><span class="t r"><small>' + esc(hx.r.n) + '</small>' + hx.r.t + badge(hx.r.t, hx.r.c) + '</span><span class="mdl">' + modelLine(g, s.st) + '</span>' +
         '<span class="tog">' + (favG(gid) ? '<span class="togt"><b class="bsfavt">Your team</b>' : '') + (s.st === 'in' ? open.length + ' open · ' + hit.length + ' hit' : s.st === 'pre' ? open.length + ' on the watch list' : hit.length + ' hit · ' + dead.length + ' gone' + (open.length ? ' · ' + open.length + ' not graded yet' : '')) + (favG(gid) ? '</span>' : '') + '<i class="car">' + (isOpen ? '▴' : '▾') + '</i></span></button>';
       var sit = s.st === 'in' ? '<div class="sit">' + (s.poss ? '<b>' + esc(s.poss) + ' ball</b>' + (s.dd ? ', ' + esc(s.dd) : '') + ' · ' : '') + Math.round(f*100) + '% of regulation left' + (s.last ? ' · last: ' + esc(s.last) : '') + (BOX && Object.keys(BOX).length ? '' : ' · box score loading…') + '</div>' : '';
       var tr = function(x){ var l = x.l, r = x.r; var d = r.p - l.p; var k = legKey(l), sk = starKey(l), ins = legSlips(l); var cls = (r.status === 'hit' ? 'hit' : r.status === 'dead' ? 'dead' : '') + (FLASH[k] ? ' flash' : '') + (STARS[sk] ? ' starred' : '');
@@ -965,7 +1000,7 @@ JS = r"""
       // they now come last, folded. Before kickoff they stay where they were - that is when they are read.
       var notes = '';
       if(isOpen && s.st !== 'pre'){ var nov = (gid + '|notes') in OPEN ? OPEN[gid + '|notes'] : false; notes = '<h4 class="subtog" data-g="' + gid + '|notes" aria-expanded="' + nov + '">Pregame notes<i>' + (nov ? '▴' : '▾') + '</i></h4>' + (nov ? details(g, s) : ''); }
-      var sec = '<section class="lg2 ' + (s.st === 'in' ? 'live' : s.st) + (isOpen ? ' open' : '') + '" id="lv-' + gid + '">' + head + (isOpen ? (s.st === 'pre' ? details(g, s) : '') + sit + drill + teamBar + body + notes : '') + '</section>';
+      var sec = '<section class="lg2 ' + (s.st === 'in' ? 'live' : s.st) + (rzb ? ' inrz' : '') + (isOpen ? ' open' : '') + '" id="lv-' + gid + '">' + head + (isOpen ? (s.st === 'pre' ? details(g, s) : '') + sit + drill + teamBar + body + notes : '') + '</section>';
       if(s.st === 'post') FIN.push([gid, sec, hit.length, dead.length, open.length]); else if(s.st === 'pre' && liveG.length && !favG(gid)) UP.push([gid, sec, g]); else parts.push([gid, sec]);
     });
     if(UP.length){   // owner 11/5: "more collapsible" - while a game is live, the rest of the week folds into one group
@@ -1306,8 +1341,31 @@ JS = r"""
   var SBASK = 0;
   function askScores(){ if(SBASK && Date.now() - SBASK < 3e5) return; if(!order.some(function(gid){ var s = STATE[gid]; return s && s.st === 'post' && !s.eid; })) return;
     SBASK = Date.now(); if(window.BSLive.refresh) window.BSLive.refresh(); }
+  /* owner 11/29 1:59 PM: "can we add an animation or something for a little when a touchdown happens on the live page?" - between two
+     live updates a minute or two apart, a team's score going up by 6 to 9 is a touchdown (a field goal is 3, a safety 2). The game's card
+     gets a short celebration in the scoring team's colors and a toast at the top of the screen says it, for about four seconds. Nothing
+     on the first update after the page opens (the scores it remembers may be hours old), and no motion for readers who ask for less. */
+  var TDPREV = null;
+  function tdCheck(prev, next){ var out = []; if(!prev) return out;
+    Object.keys(next || {}).forEach(function(gid){ var a = prev[gid], b = next[gid], g = games[gid]; if(!a || !b || !g || b.st === 'pre') return;
+      [['sa', g.a], ['sb', g.b]].forEach(function(x){ var o = +a[x[0]], n = +b[x[0]]; if(a[x[0]] === '' || a[x[0]] == null || isNaN(o) || isNaN(n)) return; var d = n - o; if(d >= 6 && d <= 9) out.push({gid: gid, tm: x[1]}); }); });
+    return out; }
+  function celebrate(gid, tm){ var g = games[gid]; if(!g) return; var col = tm === g.a ? g.ca : g.cb, s = STATE[gid] || {}, other = tm === g.a ? g.b : g.a, sc = s.sa != null && s.sb != null ? (tm === g.a ? s.sa + '–' + s.sb : s.sb + '–' + s.sa) : '';
+    var card = document.getElementById('lv-' + gid);
+    if(card){ var old = card.querySelector(':scope > .tdcel'); if(old) old.remove();
+      var c = document.createElement('div'); c.className = 'tdcel'; c.setAttribute('aria-hidden', 'true'); c.style.setProperty('--c1', col[0]); c.style.setProperty('--c2', col[1] || col[0]);
+      var bits = ''; for(var i = 0; i < 18; i++) bits += '<i style="--x:' + Math.round(Math.random() * 100) + '%;--d:' + (Math.random() * 0.5).toFixed(2) + 's;--r:' + Math.round(Math.random() * 360) + 'deg;--k:' + (i % 2 ? 'var(--c1)' : 'var(--c2)') + '"></i>';
+      c.innerHTML = '<div class="tdw">' + badge(tm, col) + '<b>Touchdown</b><span>' + esc(tm) + '</span></div>' + bits; card.appendChild(c);
+      setTimeout(function(){ c.classList.add('out'); setTimeout(function(){ c.remove(); }, 500); }, 3800); }
+    var t = document.getElementById('tdtoast'); if(!t){ t = document.createElement('div'); t.id = 'tdtoast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+    t.style.setProperty('--c1', col[0]); t.style.setProperty('--c2', col[1] || col[0]);
+    t.innerHTML = '<a href="#lv-' + gid + '">' + badge(tm, col) + '<b>Touchdown ' + esc(tm) + '</b>' + (sc ? '<span>' + esc(tm) + ' ' + esc(sc) + ' ' + esc(other) + '</span>' : '') + '</a>';
+    t.classList.remove('on'); void t.offsetWidth; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(function(){ t.classList.remove('on'); }, 4200); }
+  window.bsCelebrate = celebrate;   // for the tests
   window.BSLive.start(D.games.map(function(g){ return {gid: g.gid, a: g.a, b: g.b, ko: g.ko, fin: g.fin}; }), function(m){
+    var tds = [], tnow = Date.now(); if(TDPREV && tnow - TDPREV.t < 3 * 60e3) tds = tdCheck(TDPREV.s, m); TDPREV = {t: tnow, s: JSON.parse(JSON.stringify(m || {}))};
     STATE = withFinals(m); render(); cacheSave();
+    tds.forEach(function(x, i){ setTimeout(function(){ celebrate(x.gid, x.tm); }, i * 1200); });
     pullWanted(); askScores();
   });
   $('#lv').addEventListener('click', function(ev){

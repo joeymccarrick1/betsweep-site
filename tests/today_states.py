@@ -64,7 +64,9 @@ async def main():
         pg, ctx, errs, _ = await open_("dark", 0); T = await pg.evaluate("window.__TD"); await ctx.close()
         import datetime
         built = datetime.datetime.fromisoformat(T["built"]).timestamp() * 1000; games = sorted([g for g in T["games"] if g.get("ko")], key=lambda g: g["ko"])
-        todo = [g for g in games if g["ko"] > built and not g.get("fin")]
+        # 11/29: a run during the early games (not final yet) would put "three hours before the next kickoff" while they are live; the
+        # clock is faked, so the states start from the earliest game not yet final that kicked off within the last six hours or later
+        todo = [g for g in games if not g.get("fin") and g["ko"] > built - 6 * 3600e3]
         check(all(isinstance(g.get("pa"), (int, float)) and "fz" in g and "wx" in g for g in games) and isinstance(T.get("col"), dict), f"the page carries each game's model score, its frozen copy and its weather kind ({len(games)} games, {sum(1 for g in games if g.get('fz'))} with a frozen copy)")
         check(all(g.get("fz") and g["fz"].get("at") for g in todo), f"every game still to come when the page was built has a frozen copy ({len(todo)} games)")
         if not todo:
