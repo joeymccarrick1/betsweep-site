@@ -684,6 +684,18 @@
    "gap": 3.4,
    "p": 0.3878,
    "seen": "2026-11-29 10:34"
+  },
+  "Christian McCaffrey|Receptions|4": {
+   "pl": "Christian McCaffrey",
+   "m": "Receptions",
+   "ln": 4.0,
+   "g": "SEA-SF",
+   "fd": -154.0,
+   "dk": -186.0,
+   "hr": -180.0,
+   "gap": 3.7,
+   "p": 0.609,
+   "seen": "2026-11-29 11:34"
   }
  }
 }
