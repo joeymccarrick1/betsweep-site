@@ -28,7 +28,7 @@ BAR = """() => { var b = document.getElementById('hsbar'); if(!b) return null; v
   return {on: b.classList.contains('on'), top: (b.querySelector('b') || {}).textContent || '', sub: s && !s.hidden ? s.textContent : '', left: Math.round(r.left), right: Math.round(r.right), h: Math.round(r.height), vw: innerWidth,
           go: a.getAttribute('href'), goH: Math.round(ar.height), goIn: ar.right <= r.right + 0.5 && ar.left >= r.left}; }"""
 BUILDER = """() => { var p = document.getElementById('price'), d = p ? p.children : []; if(!d.length) return null;
-  return {price: d[0].querySelector('b').textContent.trim(), fair: (d[1].querySelector('span') || {}).textContent || '', n: document.querySelectorAll('#slipLegs > li:not(.empty)').length}; }"""
+  return {price: d[0].querySelector('b').textContent.trim(), fair: d[1] ? d[1].querySelector('b').textContent.trim() + ' to hit' : '', n: document.querySelectorAll('#slipLegs > li:not(.empty)').length}; }"""
 
 async def main():
     if not SD:

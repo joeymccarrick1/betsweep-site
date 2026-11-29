@@ -40,8 +40,8 @@ want = sgp.price(2, pb, S) if pair else None
 mult2 = dec(pair[0]["o"]) * dec(pair[1]["o"]) if pair else None
 
 READ = """() => { var p = document.querySelector('#price'), d = p ? p.querySelector('div') : null, o = document.documentElement;
-  return {price: d ? d.querySelector('b').textContent : '', sub: d ? d.querySelector('span').textContent : '', why: p && p.querySelector('.sgwhy') ? p.querySelector('.sgwhy').textContent : '',
-          bar: (document.querySelector('.slipbar b') || {}).textContent || '', pay: p ? Array.from(p.querySelectorAll('.wide small')).map(function(x){ return x.textContent; }).join(' | ') : '',
+  return {price: d ? d.querySelector('b').textContent : '', sub: d ? d.querySelector('span').textContent : '', why: document.querySelector('#priceMore .sgwhy, #price .sgwhy') ? document.querySelector('#priceMore .sgwhy, #price .sgwhy').textContent : '',
+          bar: (document.querySelector('.slipbar b') || {}).textContent || '', pay: p ? Array.from(document.querySelectorAll('#price .wide small, #priceMore .wide small')).map(function(x){ return x.textContent; }).join(' | ') : '',
           tgt: (document.querySelector('#tgt .row span') || {}).textContent || '', n: document.querySelectorAll('#slip li, #sliplist li').length, over: o.scrollWidth - o.clientWidth}; }"""
 async def main():
     class H(http.server.SimpleHTTPRequestHandler):
@@ -86,8 +86,9 @@ async def main():
             await pg.evaluate("document.querySelector('.slipwrap') && document.querySelector('.slipwrap').classList.add('open')")
             await pg.evaluate("document.querySelector('#sgq') && document.querySelector('#sgq').scrollIntoView({block: 'center'})"); await pg.wait_for_timeout(250)
             check(await pg.evaluate("!!document.querySelector('#sgq') && !!document.querySelector('#sgqGo') && !document.querySelector('#sgqClr')"), f"{theme}: a same-game slip has the box for FanDuel's own price")
+            await pg.evaluate("(function(){ var m = document.getElementById('slipMore'); if(m) m.open = true; })()")   # 11/28 9:12 PM: the typed quote sits under More numbers
             await pg.fill('#sgq', '300'); await pg.click('#sgqGo'); await pg.wait_for_timeout(350); q1 = await pg.evaluate(READ)
-            pay = await pg.evaluate("(function(){ var w = [].slice.call(document.querySelectorAll('#price .wide')).filter(function(x){ return /Payout on/.test(x.textContent); })[0]; return w ? w.querySelector('b').textContent : ''; })()")
+            pay = await pg.evaluate("(function(){ var w = [].slice.call(document.querySelectorAll('#price .wide, #priceMore .wide')).filter(function(x){ return /Payout on/.test(x.textContent); })[0]; return w ? w.querySelector('b').textContent : ''; })()")
             check(q1["price"] == "+300" and "you typed" in q1["sub"] and "estimate was" in q1["sub"] and not q1["why"] and "≈" not in q1["bar"], f"{theme}: a typed +300 becomes the slip's price, with the estimate kept beside it ({q1['price']}; {q1['sub'][:70]}; bar {q1['bar']})")
             check(pay == "$40.00", f"{theme}: the payout follows the typed price ({pay})")
             await pg.evaluate("document.querySelector('#sgq').scrollIntoView({block: 'center'})"); await pg.click('#sgqSign'); await pg.fill('#sgq', '120'); await pg.click('#sgqGo'); await pg.wait_for_timeout(350); q2 = await pg.evaluate(READ)

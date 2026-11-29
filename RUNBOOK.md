@@ -4892,3 +4892,15 @@ curve around like that".
 - Short view removed: /short/ and /simple/ are small pages that send to "/" (old bookmarks and saved app icons). build_simple still writes out/simple.json; the page itself is no longer placed. reprice.py no longer requires short/index.html ≥ 8 KB.
 - Tests: menu_ask (no Short view / Live button; picker on the title line; /short/ and /simple/ redirect), boards_tidy (the sticker loads and stays off the logos), fav_pages (reads data-t); inactive_block, risk_notout and deepdive_pages dropped their /short/ parts.
 - 8:52 PM: "remove the black outline" and "make the font color match". Each sticker is now two files. `<team>.webp` is the red sweep only (black dropped, its edge alpha taken from how red each pixel is). `<team>-l.webp` is the letters as a white cut-out, used as a CSS mask over `currentColor`, so the letters are cream on dark and ink on light, like every other name. Markup: `<span class="bsstk" style="--k;--ar;--m:url(...-l.webp)"><img><i></i></span>`. The span needs `color:inherit !important`, because a header rule greys spans inside .tm. Height is 50px × --k.
+
+## 9:12 PM (11/28): one betslip look on every page
+- Owner: "I want the betslip to look consistent on all pages ... The parlay builder still has a lot that needs to be kept ... The betslip on the parlay builder had way too much scrolling."
+- The look is the betslip sheet's (slipdrawer.py). The Parlay Builder's slip (build_builder.py) and a board's slip (template.html #bslip) now draw the same parts. Shared CSS: template.html `/*SLIP2*/`, scoped `:is(.slipwrap .panel.slip, aside.bslip)`. The parts:
+  - two tiles in `.price`: FanDuel price, and the model's chance with fair odds and edge
+  - leg rows `ul.legs2 > li.l2`: helmet, the leg with its risk tag and the ! reasons, a `.ln2` line fader under it when it has a ladder, matchup · model vs book · edge, the price `em.o2`, ✕
+  - the book buttons on one line (`.acts.books3`)
+  - one row of tools `.acts.tools2`
+- Builder tools, all kept with their old ids and code: Save (#savesl), Sweep this slip (#sweepbtn), Post to Social (#postsl, now a plain button), Copy, Short link, Clear. The target-price fader sits under the tiles; its long hint is hidden. The phone-only pinned red Save (#savepin) is hidden (Save is in the tools row), and the 1.1 zoom on the phone sheet is off.
+- Folded under `details.more2`: More numbers (the full table, #priceMore / #bslipPriceMore, plus Take it at, the scenario block, the warnings and the typed same-game quote #sgq), Build a slip for me, Saved slips, How the slip is priced (or, on a board, Other books and how it is priced). A typed quote keeps "our estimate was ≈" in the price tile; a same-game estimate keeps "legs multiply to".
+- A 3-leg Builder slip on a phone: ~1,250px tall (was ~3,100).
+- tests/slip_look.py (port 8927, in prepublish): the tiles, rows, faders, book line, every tool, the folds and the height, on the Builder and on a board. slip_bar, slip_sheet and sgp_price now read the tiles and #priceMore.

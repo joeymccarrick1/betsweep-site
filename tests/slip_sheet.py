@@ -43,7 +43,7 @@ SHEET = """() => { var o = document.querySelector('.bsdrov'), d = o ? o.querySel
 BAR = """() => { var b = document.getElementById('hsbar') || document.getElementById('bsdbar'); if(!b) return null; var s = b.querySelector('small');
   return {id: b.id, on: b.classList.contains('on'), top: (b.querySelector('b') || {}).textContent || '', sub: s && !s.hidden ? s.textContent : ''}; }"""
 BUILDER = """() => { var p = document.getElementById('price'), d = p ? p.children : []; var L = function(id){ var a = document.getElementById(id); return a && a.style.display !== 'none' && a.getAttribute('aria-disabled') !== 'true' ? a.getAttribute('href') : null; };
-  return {price: d.length ? d[0].querySelector('b').textContent.trim() : '', fair: d.length ? ((d[1].querySelector('span') || {}).textContent || '').split(' to hit')[0] : '', n: document.querySelectorAll('#slipLegs > li:not(.empty)').length, fd: L('sendfd'), dk: L('senddk'), hr: L('sendhr')}; }"""
+  return {price: d.length ? d[0].querySelector('b').textContent.trim() : '', fair: d.length > 1 ? d[1].querySelector('b').textContent.trim() : '', n: document.querySelectorAll('#slipLegs > li:not(.empty)').length, fd: L('sendfd'), dk: L('senddk'), hr: L('sendhr')}; }"""
 
 async def main():
     if not SD or not SB:

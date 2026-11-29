@@ -1511,6 +1511,8 @@ a.pname{color:inherit;text-decoration:none;cursor:pointer} a.pname:hover,a.pname
 .acts .social:hover{background:linear-gradient(135deg,color-mix(in srgb,var(--red) 24%,var(--card)),var(--card))}
 .acts.share #shortl{border-radius:10px;padding:8px 12px;align-self:center}
 
+/* owner 11/28 9:12 PM: the slip's sheet look is shared with the boards' slip - template.html (SLIP2 CSS) */
+@media (max-width:900px){ body > .slipwrap > .panel.slip{zoom:1} .slipwrap{background:var(--bg)} .slipwrap .slipbar{background:var(--bg)} .slipwrap.open .panel.slip > .acts.books3{position:sticky;bottom:0;z-index:3;background:var(--bg);padding:8px 14px;box-shadow:0 -8px 14px rgba(0,0,0,.14)} }
 """
 
 try:
@@ -2230,13 +2232,17 @@ BUILDER_JS = r"""
     if(scb){ try { scb.innerHTML = ls.length ? scenBlock(ls) : ''; } catch(e){ scb.innerHTML = ''; } }
     $$('.slipbar .n').forEach(function(n){ n.textContent = ls.length; });
     if(!ls.length){ ul.innerHTML = '<li class="empty">Tap <b>+ Add</b> on any leg. The slip prices the combination against the model, with same-game legs correlated the way the boards do it.</li>'; $('#price').innerHTML = ''; $('#take').style.display='none'; $('#flags').innerHTML=''; try { sweepBlock([], 0, 1, []); } catch(e){} $('.slipbar b').textContent = 'Your slip'; $('#tgt').hidden = true; fdButton(ls); dkButton(ls); hrButton(ls); bookNote(ls); save(); if (typeof renderSaved === 'function') renderSaved(); return; }
-    ul.innerHTML = ls.map(function(l){ return '<li><div><b>' + esc(l.pl) + riskTag(l) + ' ' + (isGL(l) ? '<small class="glsrc">' + esc(l.ms) + (l.src === 'fd' ? '' : ' · consensus') + '</small>' : l.m === 'First TD' ? 'first TD scorer' : isTD(l) ? 'anytime TD' : esc(lms(l)) + ' ' + (ladderOf(l).length > 1 ? fader(l, 'sl') : lnTxt(l))) + flagMark(l) + '</b><span>' + (started(l.g) ? '<em class="stx">Game started</em> · ' : '') + l.tm + ' vs ' + l.opp + ' · ' + (l.src === 'cons' ? 'Mkt ' : 'FD ') + am(l.o) + ' · model ' + pc(l.p) + ' vs book ' + pc(l.bk) + '</span></div><span class="e ' + (l.e>=0?'up':'dn') + '">' + (l.e>=0?'+':'') + (l.e*100).toFixed(1) + '</span><button class="x" type="button" data-i="' + l.i + '" aria-label="remove">×</button>' + whyBlock(l) + '</li>'; }).join('');
+    ul.innerHTML = ls.map(function(l){ var lad = !isGL(l) && !isTD(l) && l.m !== 'First TD' && ladderOf(l).length > 1, tm2 = isGL(l) ? (l.side || l.tm || '') : l.tm;
+      return '<li class="l2"><i class="hm"' + (tm2 ? ' data-hm="' + esc(tm2) + '" role="img" aria-label="' + esc(tm2) + '"' : '') + '></i><div class="t"><b>' + esc(l.pl) + ' ' + (isGL(l) ? '<small class="glsrc">' + esc(l.ms) + (l.src === 'fd' ? '' : ' · consensus') + '</small>' : l.m === 'First TD' ? 'first TD scorer' : isTD(l) ? 'anytime TD' : esc(lms(l)) + (lad ? '' : ' ' + lnTxt(l))) + riskTag(l) + flagMark(l) + '</b>'
+        + (lad ? '<span class="ln2">' + fader(l, 'sl') + '</span>' : '')
+        + '<small>' + (started(l.g) ? '<em class="stx">Game started</em> · ' : '') + esc(l.tm) + ' vs ' + esc(l.opp) + ' · model ' + pc(l.p) + ' vs book ' + pc(l.bk) + ' · <i class="e ' + (l.e>=0?'up':'dn') + '">' + (l.e>=0?'+':'') + (l.e*100).toFixed(1) + '</i></small></div>'
+        + '<em class="o2">' + (l.src === 'cons' ? 'Mkt ' : '') + am(l.o) + '</em><button class="x" type="button" data-i="' + l.i + '" aria-label="remove">✕</button>' + whyBlock(l) + '</li>'; }).join('');
     var bls = bookLegs(ls), implied = ls.length - bls.length;
     var sp = slipPrice(ls), bookDec = sp.d, bookP = 1/bookDec;
     var ind = ls.reduce(function(a,l){ return a*l.p; }, 1), fair = joint(ls);
     var ev = fair*bookDec - 1;
     var sameGame = {}; ls.forEach(function(l){ sameGame[l.g] = (sameGame[l.g]||0) + 1; }); var sgp = Object.keys(sameGame).filter(function(g){ return sameGame[g] > 1; });
-    $('#price').innerHTML =
+    var __pm =
       '<div><small>FanDuel price</small><b>' + (sp.same && !sp.quoted ? '≈ ' : '') + decToAm(bookDec) + '</b><span>' + (sp.quoted ? 'the price you typed · our estimate was ≈ ' + decToAm(sp.est) : sp.same ? 'same-game estimate' + (sp.rng ? ' · likely ' + decToAm(sp.rng[0]) + ' to ' + decToAm(sp.rng[1]) + ' (four in five slips this long landed that close)' : '') + ' · legs multiply to ' + decToAm(sp.mult) : 'legs multiplied') + (implied ? ' (implied anytime TD not counted)' : '') + ' · implies ' + pc(bookP) + '</span></div>' +
       '<div><small>Model fair</small><b>' + toAm(fair) + '</b><span>' + pc(fair) + ' to hit' + (Math.abs(fair-ind) > 0.002 ? ' · ' + pc(ind) + ' if independent' : '') + '</span></div>' +
       '<div><small>Edge</small><b class="e ' + (fair-bookP>=0?'up':'dn') + '">' + (fair-bookP>=0?'+':'') + ((fair-bookP)*100).toFixed(1) + ' pts</b></div>' +
@@ -2244,6 +2250,11 @@ BUILDER_JS = r"""
       '<div class="wide"><small>Payout on $10 at ' + (sp.same && !sp.quoted ? 'about that price' : 'the FanDuel price') + '</small><b>' + (sp.same && !sp.quoted ? '≈ ' : '') + '$' + (10*bookDec).toFixed(2) + '</b></div>' +
       (sp.same && !sp.quoted ? '<div class="wide sgwhy"><small>Why not the legs multiplied</small><span>' + esc(sgWhy()) + ' Check the quote on FanDuel before you bet.</span></div>' : '') +
       (sp.same ? '<div class="wide sgq"><small>' + (sp.quoted ? 'Using FanDuel\'s price for this slip' : 'Type FanDuel\'s price for this slip') + '</small><span class="sgqr"><button type="button" id="sgqSign" data-s="' + (sp.quoted < 0 ? '-' : '+') + '" aria-label="' + (sp.quoted < 0 ? 'Minus price - tap for plus' : 'Plus price - tap for minus') + '">' + (sp.quoted < 0 ? '\u2212' : '+') + '</button><input id="sgq" type="text" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="' + String(decToAm(sp.quoted ? sp.est : bookDec)).replace(/^[+-]/, '') + '" value="' + (sp.quoted ? Math.abs(sp.quoted) : '') + '" aria-label="FanDuel\'s price for this exact slip"><button type="button" id="sgqGo">' + (sp.quoted ? 'Update' : 'Use it') + '</button>' + (sp.quoted ? '<button type="button" id="sgqClr">Back to the estimate</button>' : '') + '</span></div>' : '') + stakeRow(fair, bookDec, ls.length) + bookRow(ls, sp.mult);
+    // owner 11/28 9:12 PM: the slip looks like the betslip sheet on every page - two tiles up top (the price, the model's chance); the full
+    // table (fair odds, edge, EV, payout, the same-game note and the typed FanDuel quote) folds under "More numbers"
+    $('#price').innerHTML = '<div><small>FanDuel price</small><b>' + (sp.same && !sp.quoted ? '≈ ' : '') + decToAm(bookDec) + '</b><span>' + (sp.quoted ? 'the price you typed · our estimate was ≈ ' + decToAm(sp.est) : sp.same ? 'same-game estimate · legs multiply to ' + decToAm(sp.mult) : ls.length === 1 ? 'this leg' : 'legs multiplied') + '</span></div>'
+      + '<div><small>Model</small><b>' + pc(fair) + '</b><span>to hit · fair ' + toAm(fair) + ' · edge <i class="e ' + (fair-bookP>=0?'up':'dn') + '">' + (fair-bookP>=0?'+':'') + ((fair-bookP)*100).toFixed(1) + '</i></span></div>';
+    var __pmb = $('#priceMore'); if(__pmb) __pmb.innerHTML = __pm;
     $('#take').style.display = ''; $('#take').innerHTML = 'Take it at <b>' + toAm(fair*0.95) + '</b> or better' + (sgp.length ? ' — it has same-game legs, so compare that number to FanDuel\'s same-game quote, not the multiplied price.' : '.');
     var flags = [];
     if(sgp.length) flags.push(sgp.length + ' game' + (sgp.length>1?'s':'') + ' with multiple legs (correlation priced in)');
@@ -2823,7 +2834,20 @@ body = f'''<div class="bld">
   <div class="slipbar" role="button" aria-label="open slip"><b>Your slip</b><span class="n">0</span></div>
   <section class="panel slip">
    <h2>Your slip <span class="n" style="margin-left:auto;background:var(--red);color:#fff;border-radius:99px;padding:1px 8px;font-size:12px"></span></h2>
-   <details class="buildbox" id="buildBox"><summary><b>Build a slip for me</b><small>quick builds · pick a target price</small><i class="car">▾</i></summary>
+   <div class="price" id="price"></div>
+   <div class="tgt" id="tgt" hidden>
+    <div class="row"><span>Target FanDuel price</span><b id="tgtVal">—</b></div>
+    <input type="range" id="tgtRange" min="0" max="1000" step="1" aria-label="target FanDuel price">
+    <div class="ends"><span id="tgtMin"></span><span>drag to re-pick lines</span><span id="tgtMax"></span></div>
+    <p class="hint" id="tgtHint" hidden>Moves the ‹ › faders for you: every leg with a ladder is re-picked so the slip's FanDuel price lands near the target, keeping the best model edge among the ways to get there.</p>
+   </div>
+   <ul id="slipLegs" class="legs2"></ul>
+   <div class="acts books3"><a class="fd" id="sendfd" href="#" target="_blank" rel="noopener" aria-disabled="true">Bet on FanDuel</a><a class="fd dk" id="senddk" href="#" target="_blank" rel="noopener" aria-disabled="true" style="display:none">DraftKings</a><a class="fd hr" id="sendhr" href="#" target="_blank" rel="noopener" aria-disabled="true" style="display:none">Hard Rock</a><button type="button" class="pri" id="savepin">Save</button></div>
+   <p class="note" id="fdnote" style="padding-top:0"></p>
+   <div class="acts tools2"><button type="button" class="pri save2" id="savesl">Save</button><button type="button" id="sweepbtn" title="A plain verdict on this slip: its chance against its price, the weakest leg and an easier swap">Sweep this slip</button><button type="button" class="social" id="postsl" title="Post this slip to BetSweep Social for others to tail and upvote">Post to Social</button><button type="button" class="pri" id="copy">Copy</button>{SHORTL.BTN_HTML}<button type="button" id="clear">Clear</button></div>
+   <div class="sweepv" id="sweepv" hidden></div>
+   <details class="more2" id="slipMore"><summary><b>More numbers</b><small>fair odds, edge, payout, warnings</small></summary><div class="price pm2" id="priceMore"></div><div class="take" id="take" style="display:none"></div><div class="flags" id="flags"></div></details>
+   <details class="buildbox more2" id="buildBox"><summary><b>Build a slip for me</b><small>quick builds · pick a target price</small><i class="car">▾</i></summary>
    <div class="quick"><button type="button" data-k="anchor">Anchor 3</button><button type="button" data-k="value">Value 4</button><button type="button" data-k="moon">Moonshot 5</button><span class="note" style="padding:4px 0 0;flex-basis:100%">Quick builds use clean legs (player props and game lines), one per player, one per game when "All games" is selected. Edit freely.</span></div>
    <div class="gen" id="gen">
     <div class="grow"><b>Build me a</b><input id="genT" type="text" inputmode="numeric" value="+500" aria-label="target odds"><span class="presets"><button type="button" data-t="+150">+150</button><button type="button" data-t="+300">+300</button><button type="button" data-t="+500">+500</button><button type="button" data-t="+1000">+1000</button><button type="button" data-t="+5000">+5000</button></span></div>
@@ -2832,25 +2856,14 @@ body = f'''<div class="bld">
     <div id="genOut"></div>
    </div>
    </details>
-   <ul id="slipLegs"></ul>
-   <div class="sweepv" id="sweepv" hidden></div>
-   <div class="tgt" id="tgt" hidden>
-    <div class="row"><span>Target FanDuel price</span><b id="tgtVal">—</b></div>
-    <input type="range" id="tgtRange" min="0" max="1000" step="1" aria-label="target FanDuel price">
-    <div class="ends"><span id="tgtMin"></span><span>drag to re-pick lines</span><span id="tgtMax"></span></div>
-    <p class="hint" id="tgtHint">Moves the ‹ › faders for you: every leg with a ladder is re-picked so the slip's FanDuel price lands near the target, keeping the best model edge among the ways to get there.</p>
-   </div>
-   <div class="price" id="price"></div>
-   <div class="take" id="take" style="display:none"></div>
-   <div class="flags" id="flags"></div>
-   <div class="acts books3"><a class="fd" id="sendfd" href="#" target="_blank" rel="noopener" aria-disabled="true">FanDuel</a><a class="fd dk" id="senddk" href="#" target="_blank" rel="noopener" aria-disabled="true" style="display:none">DraftKings</a><a class="fd hr" id="sendhr" href="#" target="_blank" rel="noopener" aria-disabled="true" style="display:none">Hard Rock</a><button type="button" class="pri" id="savepin">Save</button></div>
-   <div class="acts"><button type="button" class="pri" id="savesl">Save slip</button><button type="button" class="pri" id="copy">Copy slip</button><button type="button" id="sweepbtn" title="A plain verdict on this slip: its chance against its price, the weakest leg and an easier swap">Sweep this slip</button><button type="button" id="clear">Clear</button></div>
-   <div class="acts share"><button type="button" class="social" id="postsl" title="Post this slip to BetSweep Social for others to tail and upvote"><img src="data:image/png;base64,{LOGO_S}" alt=""><span><b>Post to BetSweep Social</b><small>let people tail it · upvotes put it on top</small></span></button>{SHORTL.BTN_HTML}</div>
-   <p class="note" id="fdnote" style="padding-top:0"></p>
+   <details class="more2" id="savedBox"><summary><b>Saved slips</b><small id="savedN">build a few, compare, send the one you like</small></summary>
+   <div class="saved" id="saved"><h3>Saved slips <small>build a few, compare, send the one you like · <a href="/me/#import" style="color:inherit">import a FanDuel screenshot</a></small></h3><div id="savedList"></div></div>
+   </details>
+   <details class="more2"><summary><b>How the slip is priced</b></summary>
    <p class="note" id="bknote" style="padding-top:0"></p>
    <p class="note" style="padding-top:0">DraftKings and Hard Rock load the same legs on their betslip at their price (nearest line where they don't post ours - the note above lists any). Model, edges and grading stay against FanDuel.</p>
-   <div class="saved" id="saved"><h3>Saved slips <small>build a few, compare, send the one you like · <a href="/me/#import" style="color:inherit">import a FanDuel screenshot</a></small></h3><div id="savedList"></div></div>
    <p class="note">Model % is the model's history-adjusted hit rate for that line, blended 50/50 with FanDuel's price (see "What do the numbers mean?"); book % is what FanDuel's price implies; edge is the difference in points (positive = the price pays more than the risk deserves). "Fair" prices the whole combination: legs from different games are independent, legs from the same game are linked with the model's correlations (receptions ↔ receiving yards, QB ↔ his receivers, and so on). Odds move; this page was built {stamp} CT. Information only, not a guarantee — 21+, please bet responsibly.</p>
+   </details>
   </section>
  </aside>
 </div>
