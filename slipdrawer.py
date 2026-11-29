@@ -113,6 +113,25 @@ html[data-book="dk"] .bsdr .bsdra a.dk,html[data-book="hr"] .bsdr .bsdra a.hr{or
 .bsdbar button{font:inherit;font-weight:700;background:var(--red);color:#fff;border:0;border-radius:999px;padding:6px 12px;cursor:pointer;white-space:nowrap}
 """
 
+def slip2_css():
+    """owner 11/29 11:23 AM: the sheet wears the Parlay Builder's slip (template.html /*SLIP2*/), scoped to the sheet's .bsdr2 box, plus the
+    line fader's look. The sheet already has its own padding, so the parts' side margins go."""
+    src = open(os.path.join(HERE, "template.html"), encoding="utf-8").read(); i = src.index("/*SLIP2*/"); j = src.index("</style>", i)
+    css = src[i:j].replace(":is(:is(.slipwrap .panel.slip,aside.bslip),aside.bslip)", ".bsdr .bsdr2").replace(":is(.slipwrap .panel.slip,aside.bslip)", ".bsdr .bsdr2")
+    css = re.sub(r"@media[^{]*\{[^@]*\}\s*\}", "", css)   # the phone rules there are the builder's sheet's own
+    return css + """
+.bsdr .bsdr2{display:block} .bsdr .bsdrin .bsdr2 > ul.legs2{list-style:none;padding:0} .bsdr .bsdrin .bsdr2 > ul.legs2 > li.l2 > .t > .ln2{flex-wrap:wrap} .bsdr .bsdrin .bsdr2 > .price,.bsdr .bsdrin .bsdr2 > ul.legs2,.bsdr .bsdrin .bsdr2 > .bsdrno{margin-left:0;margin-right:0} .bsdr .bsdrin .bsdr2 > .acts.books3,.bsdr .bsdrin .bsdr2 > .acts.tools2,.bsdr .bsdrin .bsdr2 > .note{padding-left:0;padding-right:0}
+.bsdr .bsdr2 > .acts.tools2 > button:disabled{opacity:.45;cursor:default} .bsdr .bsdr2 > .acts.tools2 > .bsdrpost{border-color:var(--red)} .bsdr .bsdr2 > .bsdrf{margin-top:2px}
+.bsdr .bsdr2 > ul.legs2 > li.l2.off > .t > b,.bsdr .bsdr2 > ul.legs2 > li.l2.off > em.o2{color:var(--mute);text-decoration:line-through} .bsdr .bsdr2 > ul.legs2 > li.l2.off > .t > small{color:var(--bad)}
+.bsdr .bsdr2 .rk{display:inline-block;margin-left:6px;font-family:var(--display);font-weight:700;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--line);border-radius:999px;padding:0 6px;color:var(--mute);vertical-align:1px;white-space:nowrap} .bsdr .bsdr2 .rk.hi{border-color:var(--bad);color:var(--bad)}
+.bsdr .bsdr2 small .wy{font-weight:600;color:var(--ink)} .bsdr .bsdr2 small .wy.hi{color:var(--bad)} .bsdr .bsdr2 i.e{font-style:normal;font-weight:700}
+.bsdr .bsdr2 .lad{display:inline-flex;align-items:center;gap:4px;vertical-align:middle}
+.bsdr .bsdr2 .lad button{font:inherit;width:32px;height:30px;line-height:1;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--chalk);color:var(--ink);cursor:pointer;font-size:16px} .bsdr .bsdr2 .lad button:disabled{opacity:.3;cursor:default}
+.bsdr .bsdr2 .lad b{display:inline-block;min-width:38px;text-align:center;font-family:var(--display);font-weight:700;font-size:16px}
+.bsdr .bsdr2 .lad .dots{display:inline-flex;gap:3px;margin-left:4px} .bsdr .bsdr2 .lad .dots i{width:5px;height:5px;border-radius:50%;background:var(--line)} .bsdr .bsdr2 .lad .dots i.on{background:var(--red)}
+"""
+
+
 DRAWER_JS = r"""
 (function(){
   var W = +(window.__BSW || 0); if(!W) return;
@@ -174,23 +193,53 @@ DRAWER_JS = r"""
       [['dk', r[2]], ['hr', r[3]]].forEach(function(b){ var v = b[1]; if(!v) return; if(v.length > 2) x.ba[b[0]] = {s: v[0], o: v[1], ln: v[2]}; else x.bks[b[0]] = {s: v[0], o: v[1]}; }); return x; });
     try { out.fd = LK.fd(ls); out.dk = LK.dk(ls); out.hr = LK.hr(ls); out.dkAny = ls.some(function(l){ return LK.pick(l, 'dk'); }); out.hrAny = ls.some(function(l){ return LK.pick(l, 'hr'); }); out.fdN = ls.filter(function(l){ return l.fd; }).length; } catch(e){}
     return out; }
+  /* owner 11/29 11:23 AM: "Can this same betslip be on all pages? Tried opening on today page and I can't adjust sliders or anything" - the
+     sheet draws the Parlay Builder's slip (template.html SLIP2, lifted into this sheet's CSS by slip2_css()): the two tiles, the leg rows with
+     a line fader where the leg has other lines on the board, the book buttons on one line and one row of tools. Save, Copy and Clear work here;
+     Sweep this slip, Post to Social and Short link open the Parlay Builder with this slip and run that tool there (#do=...). */
+  var LAD = null;
+  function ladders(){ if(LAD || !SD) return LAD || {}; LAD = {};
+    Object.keys(SD.legs).forEach(function(k){ var r = SD.legs[k], q = k.split('|'); if(r[7] || r[9] || /TD$/.test(q[1] || '') || q.length < 3) return; (LAD[q[0] + '|' + q[1]] = LAD[q[0] + '|' + q[1]] || []).push(k); });
+    Object.keys(LAD).forEach(function(g){ LAD[g].sort(function(a, b){ return (+SD.legs[a][8] || 0) - (+SD.legs[b][8] || 0); }); }); return LAD; }
+  function ladOf(l){ if(!l || l.gl || l.u || /TD$/.test(l.m)) return null; var g = ladders()[l.pl + '|' + l.m]; return g && g.length > 1 && g.indexOf(l.k) >= 0 ? g : null; }
+  function fader(l){ var g = ladOf(l); if(!g) return ''; var i = g.indexOf(l.k);
+    return '<span class="lad sl" data-k="' + esc(l.k) + '"><button type="button" data-d="-1" ' + (i <= 0 ? 'disabled' : '') + ' aria-label="easier line">‹</button><b>' + esc(l.n) + '+</b><button type="button" data-d="1" ' + (i >= g.length - 1 ? 'disabled' : '') + ' aria-label="longer line">›</button><span class="dots" aria-hidden="true">' + g.map(function(_, j){ return '<i class="' + (j === i ? 'on' : '') + '"></i>'; }).join('') + '</span></span>'; }
+  function shift(k, d){ var l = legOf(k), g = ladOf(l); if(!g) return; var j = Math.max(0, Math.min(g.length - 1, g.indexOf(k) + d)); if(g[j] === k) return;
+    var keys = get(); if(keys.indexOf(g[j]) >= 0) return; put(keys.map(function(x){ return x === k ? g[j] : x; })); paint(); }
+  function pct(p){ return Math.round(p * 100) + '%'; }
+  function slipText(q){ return 'BetSweep slip · Week ' + W + '\n' + q.legs.map(function(l){ var w = words(l); return '• ' + w.a + (w.b ? ' ' + w.b : '') + ' (' + am(l.o) + ') — model ' + pct(l.p) + ' vs book ' + pct(l.bk); }).join('\n') + (q.price ? '\nFanDuel ' + q.price + (q.same ? ' (same-game estimate)' : '') + ' · model ' + q.chance : '') + '\nbetsweep.co'; }
+  function saveSlip(){ var keys = get(); if(!keys.length) return null; var q = quote(keys), all = saved(), o = q && q.dec ? +SM.decToAm(q.dec).replace('+', '').replace('−', '-') : null, fd = null, g = {};
+    try { fd = links(q).fd; } catch(e){} try { var gm = JSON.parse(localStorage.getItem(GKEY) || '{}'); keys.forEach(function(k){ if(gm && gm[k]) g[k] = gm[k]; }); } catch(e){}
+    for(var i = 0; i < all.length; i++) if(all[i] && Array.isArray(all[i].keys) && same(all[i].keys, keys)) return all[i];   /* already saved: the same slip is not written twice */
+    var rec = {id: 's' + Date.now().toString(36), name: 'Slip ' + (all.length + 1) + (o != null && !isNaN(o) ? ' · ' + (o > 0 ? '+' : '') + o : ''), keys: keys.slice(), odds: isNaN(o) ? null : o, stake: 1, fd: fd || null, fair: q && q.p ? Math.round(q.p * 10000) / 10000 : null,
+               px: q ? q.legs.reduce(function(m, l){ m[l.k] = {o: l.o, p: l.p}; return m; }, {}) : {}, g: g, saved: Date.now()};
+    all.push(rec); var v = JSON.stringify(all); try { localStorage.setItem(SKEY, v); } catch(e){} told(SKEY, v); return rec; }
   function paint(){ if(!ov || mode !== 'slip') return; var keys = get(), q = quote(keys), box = $('.bsdrin', ov), n = keys.length;
     $('.bsdrn', ov).textContent = n ? n + (n === 1 ? ' leg' : ' legs') : '';
     if(!n){ box.innerHTML = '<p class="bsdre">Nothing in your slip yet. Tap the price on any leg to add it - on a leg card, in a player’s sheet, on a board.</p><div class="bsdrf"><a href="/best/">Model’s Best</a><a href="/build/">Parlay Builder</a></div>'; return; }
-    var h = '';
-    if(q && q.price) h += '<div class="bsdrq"><div><small>FanDuel price</small><b>' + esc(q.price) + '</b><span>' + (q.same ? 'same-game estimate' : n === 1 ? 'this leg' : 'legs multiplied') + '</span></div><div><small>Model</small><b>' + esc(q.chance) + '</b><span>to hit</span></div></div>';
+    var h = '<div class="bsdr2">';
+    if(q && q.price){ var bp = q.dec ? 1 / q.dec : 0, ed = (q.p - bp) * 100;
+      h += '<div class="price"><div><small>FanDuel price</small><b>' + esc(q.price) + '</b><span>' + (q.same ? 'same-game estimate' : n === 1 ? 'this leg' : 'legs multiplied') + '</span></div>'
+         + '<div><small>Model</small><b>' + esc(q.chance) + '</b><span>to hit · fair ' + esc(SM.decToAm(1 / q.p)) + ' · edge <i class="e ' + (ed >= 0 ? 'up' : 'dn') + '">' + (ed >= 0 ? '+' : '') + ed.toFixed(1) + '</i></span></div></div>'; }
     if(q && q.bad.length){ var off = q.bad.filter(function(b){ return b.why === 'off'; }).length, gone = q.bad.length - off;
       h += '<p class="bsdrno" role="status">' + (off ? off + (off === 1 ? ' leg’s game has' : ' legs’ games have') + ' kicked off' : '') + (off && gone ? ', and ' : '') + (gone ? gone + (gone === 1 ? ' leg is' : ' legs are') + ' not on this week’s board' : '') + '. No price until ' + (q.bad.length === 1 ? 'it is' : 'they are') + ' out.<button type="button" class="bsdrclr">Take ' + (q.bad.length === 1 ? 'it' : 'them') + ' out</button></p>'; }
-    h += '<ul class="bsdrl">' + keys.map(function(k){ var l = q ? legOf(k) : null, dead = l ? started(l.g) : !!q;
-      if(!l) return '<li class="' + (q ? 'off' : '') + '" data-k="' + esc(k) + '"><span class="t"><b>' + esc(plain(k)) + '</b>' + (q ? '<small>not on this week’s board</small>' : '') + '</span><button type="button" class="rm" aria-label="Take ' + esc(plain(k)) + ' out">✕</button></li>';
-      var w = words(l), gn = (SD.gn || {})[l.g] || l.g, tm = l.gl ? (l.gl.side === l.tm ? l.tm : '') : l.tm, rk = riskNow(l);
-      return '<li class="' + (dead ? 'off' : '') + '" data-k="' + esc(k) + '">' + (tm ? '<i class="hm" data-hm="' + esc(tm) + '" role="img" aria-label="' + esc(tm) + '"></i>' : '<i class="hm"></i>') + '<span class="t"><b>' + esc(w.a) + (w.b ? ' ' + esc(w.b) : '') + (rk.n ? '<span class="rk' + (rk.n > 1 ? ' hi' : '') + '">' + (rk.n > 1 ? 'High risk' : 'Some risk') + '</span>' : '') + '</b><small>' + (dead ? 'kicked off' : esc(gn) + ' · model ' + Math.round(l.p * 100) + '%' + (rk.n && rk.why ? ' · <span class="wy' + (rk.n > 1 ? ' hi' : '') + '">' + esc(rk.why) + '</span>' : '')) + '</small></span><em>' + esc(am(l.o)) + '</em><button type="button" class="rm" aria-label="Take ' + esc(w.a + (w.b ? ' ' + w.b : '')) + ' out">✕</button></li>'; }).join('') + '</ul>';
+    h += '<ul class="legs2">' + keys.map(function(k){ var l = q ? legOf(k) : null, dead = l ? started(l.g) : !!q;
+      if(!l) return '<li class="l2' + (q ? ' off' : '') + '" data-k="' + esc(k) + '"><i class="hm"></i><div class="t"><b>' + esc(plain(k)) + '</b>' + (q ? '<small>not on this week’s board</small>' : '') + '</div><button type="button" class="x" aria-label="Take ' + esc(plain(k)) + ' out">✕</button></li>';
+      var w = words(l), tm = l.gl ? (l.gl.side === l.tm ? l.tm : '') : l.tm, rk = riskNow(l), fd = dead ? '' : fader(l), gs = String(l.g).split('-'), opp = gs[0] === l.tm ? gs[1] : gs[0], e = (l.p - l.bk) * 100;
+      var what = fd ? ' ' + esc(l.m.toLowerCase().replace(/\btds\b/, 'TDs')) : (w.b ? ' ' + esc(w.b) : '');
+      return '<li class="l2' + (dead ? ' off' : '') + '" data-k="' + esc(k) + '">' + (tm ? '<i class="hm" data-hm="' + esc(tm) + '" role="img" aria-label="' + esc(tm) + '"></i>' : '<i class="hm"></i>')
+        + '<div class="t"><b>' + esc(w.a) + what + (rk.n ? '<span class="rk' + (rk.n > 1 ? ' hi' : '') + '">' + (rk.n > 1 ? 'High risk' : 'Some risk') + '</span>' : '') + '</b>'
+        + (fd ? '<span class="ln2">' + fd + '</span>' : '')
+        + '<small>' + (dead ? 'kicked off' : (l.gl ? esc((SD.gn || {})[l.g] || l.g) : esc(l.tm) + ' vs ' + esc(opp)) + ' · model ' + pct(l.p) + ' vs book ' + pct(l.bk) + ' · <i class="e ' + (e >= 0 ? 'up' : 'dn') + '">' + (e >= 0 ? '+' : '') + e.toFixed(1) + '</i>' + (rk.n && rk.why ? ' · <span class="wy' + (rk.n > 1 ? ' hi' : '') + '">' + esc(rk.why) + '</span>' : '')) + '</small></div>'
+        + '<em class="o2">' + esc(am(l.o)) + '</em><button type="button" class="x" aria-label="Take ' + esc(w.a + (w.b ? ' ' + w.b : '')) + ' out">✕</button></li>'; }).join('') + '</ul>';
     var L = links(q), ready = !!(BK && LK), can = !!(q && q.price);
-    h += '<div class="bsdra"><a class="fd" target="_blank" rel="noopener" data-book="fd"' + (L.fd ? ' href="' + esc(L.fd) + '"' : ' href="#" aria-disabled="true"') + '>' + (can && !ready ? 'Getting the link…' : 'Bet on FanDuel') + '</a>'
-       + '<a class="dk" target="_blank" rel="noopener" data-book="dk"' + (L.dk ? ' href="' + esc(L.dk) + '"' : ' href="#" aria-disabled="true"' + (L.dkAny ? '' : ' hidden')) + '>DraftKings</a>'
-       + '<a class="hr" target="_blank" rel="noopener" data-book="hr"' + (L.hr ? ' href="' + esc(L.hr) + '"' : ' href="#" aria-disabled="true"' + (L.hrAny ? '' : ' hidden')) + '>Hard Rock</a></div>';
-    h += '<p class="bsdrsub">' + (can ? (ready && !L.fd ? 'FanDuel has no link for these legs yet.' : 'Opens the book with the slip on its betslip, at its price now. Set your stake there.') + (L.fd && L.fdN < q.legs.length ? ' ' + (q.legs.length - L.fdN) + ' of the legs cannot be linked: add by hand.' : '') : (q ? '' : 'Pricing the slip…')) + '</p>';
-    h += '<div class="bsdrf"><a href="/build/">Open in the Parlay Builder</a><button type="button" class="bsdrall">Clear</button></div>';
+    h += '<div class="acts books3"><a class="fd" target="_blank" rel="noopener" data-book="fd"' + (L.fd ? ' href="' + esc(L.fd) + '"' : ' href="#" aria-disabled="true"') + '>' + (can && !ready ? 'Getting the link…' : 'Bet on FanDuel') + '</a>'
+       + '<a class="fd dk" target="_blank" rel="noopener" data-book="dk"' + (L.dk ? ' href="' + esc(L.dk) + '"' : ' href="#" aria-disabled="true"' + (L.dkAny ? '' : ' hidden')) + '>DraftKings</a>'
+       + '<a class="fd hr" target="_blank" rel="noopener" data-book="hr"' + (L.hr ? ' href="' + esc(L.hr) + '"' : ' href="#" aria-disabled="true"' + (L.hrAny ? '' : ' hidden')) + '>Hard Rock</a></div>';
+    h += '<p class="note">' + (can ? (ready && !L.fd ? 'FanDuel has no link for these legs yet.' : 'Opens the book with the slip on its betslip, at its price now. Set your stake there.') + (L.fd && L.fdN < q.legs.length ? ' ' + (q.legs.length - L.fdN) + ' of the legs cannot be linked: add by hand.' : '') : (q ? '' : 'Pricing the slip…')) + '</p>';
+    h += '<div class="acts tools2"><button type="button" class="save2 bsdrsave"' + (can ? '' : ' disabled') + '>Save</button><a href="/build/#do=sweep" title="A plain verdict on this slip, in the Parlay Builder">Sweep this slip</a><a class="bsdrpost" href="/build/#do=post" title="Post this slip to BetSweep Social, from the Parlay Builder">Post to Social</a>'
+       + '<button type="button" class="bsdrcopy"' + (q && q.legs.length ? '' : ' disabled') + '>Copy</button><a href="/build/#do=short" title="A short betsweep.co link for this slip, made in the Parlay Builder">Short link</a><button type="button" class="bsdrall">Clear</button></div>';
+    h += '<div class="bsdrf"><a href="/build/">Open in the Parlay Builder</a></div></div>';
     box.innerHTML = h; }
   function open(opener){ mode = 'slip'; mount('Your slip', '', opener); paint(); load().then(function(){ paint(); books().then(paint); }); }
   window.bsDrawer = {open: open, close: close};
@@ -226,15 +275,20 @@ DRAWER_JS = r"""
   document.addEventListener('click', function(ev){ var t = ev.target; if(!t || !t.closest) return; var plainTap = !(ev.button || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey);
     if(ov){
       if(t === ov || t.closest('.bsdrx') || t.closest('.bsdrnot')){ ev.preventDefault(); close(); return; }
-      var rm = t.closest('.bsdrl button.rm'); if(rm){ var k = rm.closest('li').getAttribute('data-k'); put(get().filter(function(x){ return x !== k; })); paint(); return; }
+      var rm = t.closest('.bsdr2 li.l2 button.x'); if(rm){ var k = rm.closest('li').getAttribute('data-k'); put(get().filter(function(x){ return x !== k; })); paint(); return; }
+      var lb = t.closest('.bsdr2 .lad button'); if(lb){ if(!lb.disabled) shift(lb.closest('.lad').getAttribute('data-k'), +lb.getAttribute('data-d')); return; }
+      var sv = t.closest('.bsdrsave'); if(sv){ if(sv.disabled) return; var rec = saveSlip(); sv.textContent = rec ? 'Saved ✓' : 'Save'; if(rec) setTimeout(function(){ if(sv.isConnected) sv.textContent = 'Save'; }, 1800); return; }
+      var cp = t.closest('.bsdrcopy'); if(cp){ var qq = quote(get()); if(!qq || !qq.legs.length) return; var txt = slipText(qq), dn = function(ok){ cp.textContent = ok ? 'Copied' : 'Copy failed'; setTimeout(function(){ if(cp.isConnected) cp.textContent = 'Copy'; }, 1800); };
+        if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function(){ dn(true); }, function(){ dn(false); }); else dn(false); return; }
       if(t.closest('.bsdrclr')){ var q = quote(get()); if(q) put(get().filter(function(x){ return !q.bad.some(function(b){ return b.k === x; }); })); paint(); return; }
       if(t.closest('.bsdrall')){ put([]); try { localStorage.removeItem(GKEY); } catch(e){} paint(); return; }
       var sg = t.closest('.bsdrsg'); if(sg){ var neg = sg.getAttribute('data-s') !== '-'; sg.setAttribute('data-s', neg ? '-' : '+'); sg.textContent = neg ? '−' : '+'; sg.setAttribute('aria-label', neg ? 'Minus price - tap for plus' : 'Plus price - tap for minus'); return; }
       if(t.closest('.bsdryes')){ place(); return; }
-      var bk = t.closest('.bsdra a[href]'); if(bk && bk.getAttribute('aria-disabled') !== 'true'){ leave(bk.getAttribute('data-book')); return; }   /* the link itself opens the book in a new tab */
+      var bk = t.closest('.bsdr2 .books3 a[href]'); if(bk && bk.getAttribute('aria-disabled') !== 'true'){ leave(bk.getAttribute('data-book')); return; }   /* the link itself opens the book in a new tab */
       var out = t.closest('.bsdr a[href]'); if(out && plainTap && out.target !== '_blank'){ ev.preventDefault();
         var here = false; try { var ou = new URL(out.href, location.href); here = ou.pathname === location.pathname && !ou.search; } catch(e){}
-        if(here){ close(); return; }   /* "Open in the Parlay Builder", on the Parlay Builder: its own slip is right under the sheet */
+        if(here && !out.hash){ close(); return; }
+        if(here){ closeDom(); location.hash = out.hash; return; }   /* the builder's own #do= tools, on the builder */   /* "Open in the Parlay Builder", on the Parlay Builder: its own slip is right under the sheet */
         var mine = false; try { mine = !!(history.state && history.state.bsDr); } catch(e){} closeDom(); if(mine) location.replace(out.href); else location.href = out.href; return; }   /* a page takes the sheet's history entry */
       return; }
     /* the bars: the home pages' own (its "Open betslip" is a link to the builder for a browser without scripts) and this file's */

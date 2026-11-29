@@ -4943,3 +4943,11 @@ curve around like that".
 - Each team's players run QB, RB, WR, TE, then by the line (TDs: most likely first) - `mkPlayers`.
 - The Daily Sweep card on the home page shows its "Short link betsweep.co/b/w<wk>-<slot> · Copy · open" row again (home.py promo_card hero branch no longer strips `.slink`); Share stays.
 - Test: tests/mkt_row.py (short cards, no All props, order, no overlap, the sweep's short link).
+
+## The betslip sheet on every page is the builder's slip (owner 11/29 11:23 AM)
+- Owner: "Love the new betslip on board and builder. Can this same betslip be on all pages? Tried opening on today page and I can't adjust sliders or anything."
+- slipdrawer.py paint() now draws the SLIP2 parts inside the sheet (`.bsdr .bsdr2`): the two tiles (FanDuel price; model chance, fair odds, edge), leg rows `ul.legs2 > li.l2` with a line fader (`.lad`, ‹ N+ ›, dots) on any leg that has other lines of the same player and market on the board, the book buttons in one row (`.acts.books3`), and one row of tools (`.acts.tools2`).
+- The fader moves the leg to the next rung in the shared slip (`bs_slipk_w<W>`), so the price, the bar and the Parlay Builder all follow. The ladder comes from /b/slip.json (keys `player|market|line`, unders, game lines and TDs left out).
+- Tools: Save (written straight to `bs_slips_w<W>`, the same fields as the builder's Save; the same slip is not saved twice), Copy (the builder's text), Clear, and three that run in the Parlay Builder with the same slip: Sweep this slip, Post to Social, Short link - links to `/build/#do=sweep|post|short`; build_builder.py opens the slip and clicks that button, then drops the hash.
+- CSS: `slipdrawer.slip2_css()` lifts template.html's `/*SLIP2*/` block at build and scopes it to `.bsdr .bsdr2` (build_site.py adds it after DRAWER_CSS), so the sheet keeps the boards' and builder's look when that block changes.
+- Tests: tests/sheet_look.py (port 8929, in prepublish): Today, the home page and a player page, both themes - tiles, rows, faders, one book line, the six tools, the fader moving the leg and the price, Save once, and the Sweep hand-off. tests/slip_sheet.py reads the new markup.

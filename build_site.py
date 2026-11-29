@@ -497,7 +497,7 @@ def _write_shared():
     try:
         import slipdrawer as _SDR
         _sdw = int(json.load(open(os.path.join(OUT, "slip_legs.json"))).get("week") or 0)
-        if _sdw: site_css += _SDR.DRAWER_CSS; app_js += "\n" + _SDR.js(_sdw)
+        if _sdw: site_css += _SDR.DRAWER_CSS + _SDR.slip2_css(); app_js += "\n" + _SDR.js(_sdw)
     except Exception as _e: print("note: the betslip sheet is not in this build:", _e)
     import peek as _PEEK; site_css += _PEEK.PEEK_CSS; app_js += "\n" + _PEEK.PEEK_JS   # 11/28: a game's Trends and Preview open over the board (the fourth of the six)
     try:   # owner 11/10: anonymous page counts ride in the shared script, only when account.PAGE_COUNTS is on (see account.py)

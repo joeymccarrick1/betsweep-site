@@ -2829,6 +2829,13 @@ BUILDER_JS = r"""
     // 11/4 UX: /build/#g-BAL-JAX (Today, the boards' game chips, the player search) opens that game's card
     var gh = (location.hash || '').match(/^#g-([A-Z]{2,3}-[A-Z]{2,3})$/); if(gh && games[gh[1]]) openG[gh[1]] = true;
     try { mkRowInit(); } catch(e){}
+    // owner 11/29 11:23 AM: the betslip sheet on any page sends Sweep this slip / Post to Social / Short link here as /build/#do=<tool>; the
+    // slip is the shared one, so it is already loaded - open the slip and run the tool once the page is drawn
+    (function(){ function doIt(){ var m = (location.hash || '').match(/^#do=(sweep|post|short|save)$/); if(!m) return;
+      try { history.replaceState(history.state, '', location.pathname + location.search); } catch(e){}
+      var w = document.querySelector('.slipwrap'); if(w) w.classList.add('open');
+      setTimeout(function(){ var b = document.getElementById({sweep: 'sweepbtn', post: 'postsl', short: 'shortl', save: 'savesl'}[m[1]]); if(b && !b.disabled){ b.scrollIntoView({block: 'center'}); b.click(); } }, 400); }
+      window.addEventListener('hashchange', doIt); setTimeout(doIt, 0); })();
     setView('games'); renderSlip();
     if(gh && games[gh[1]]) setTimeout(function(){ var el = $('#g-' + gh[1]); if(el) el.scrollIntoView({block: 'start'}); }, 80);
   }

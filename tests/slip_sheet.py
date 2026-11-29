@@ -32,14 +32,14 @@ def jl(*p):
 SD = jl("b", "slip.json"); SB = jl("b", "slipbk.json")
 key = lambda l: f'{l["pl"]}|{l["m"]}|{int(math.floor(float(l.get("ln") or 1) + 0.5))}'
 am = lambda o: (f"+{int(o)}" if o > 0 else "−" + str(abs(int(o))))
-SHEET = """() => { var o = document.querySelector('.bsdrov'), d = o ? o.querySelector('.bsdr') : null; if(!d) return null; var vis = function(e){ return !!e && e.getClientRects().length > 0; }, r = d.getBoundingClientRect(), q = d.querySelector('.bsdrq');
-  var A = function(c){ var a = d.querySelector('.bsdra a.' + c); return a ? {href: a.getAttribute('href'), off: a.getAttribute('aria-disabled') === 'true', vis: vis(a), txt: a.textContent.trim(), h: Math.round(a.getBoundingClientRect().height), left: Math.round(a.getBoundingClientRect().left)} : null; };
+SHEET = """() => { var o = document.querySelector('.bsdrov'), d = o ? o.querySelector('.bsdr') : null; if(!d) return null; var vis = function(e){ return !!e && e.getClientRects().length > 0; }, r = d.getBoundingClientRect(), q = d.querySelector('.bsdr2 > .price');
+  var A = function(c){ var a = d.querySelector('.bsdr2 .books3 a.' + c); return a ? {href: a.getAttribute('href'), off: a.getAttribute('aria-disabled') === 'true', vis: vis(a), txt: a.textContent.trim(), h: Math.round(a.getBoundingClientRect().height), left: Math.round(a.getBoundingClientRect().left)} : null; };
   return {title: d.querySelector('h2').textContent, n: (d.querySelector('.bsdrn') || {}).textContent || '', path: location.pathname, y: Math.round(scrollY), in: r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight + 1 && r.top >= 0, w: Math.round(r.width),
     price: q ? q.querySelectorAll('b')[0].textContent : '', chance: q ? q.querySelectorAll('b')[1].textContent : '', how: q ? q.querySelector('span').textContent : '',
-    rows: Array.from(d.querySelectorAll('.bsdrl li')).map(function(li){ var hm = li.querySelector('i.hm'), rk = li.querySelector('.rk'), rm = li.querySelector('button.rm'), b = li.querySelector('.t b').cloneNode(true); Array.from(b.querySelectorAll('.rk')).forEach(function(x){ x.remove(); });
-      return {k: li.getAttribute('data-k'), off: li.classList.contains('off'), says: b.textContent.trim(), sub: (li.querySelector('.t small') || {}).textContent || '', px: (li.querySelector('em') || {}).textContent || '', tm: hm ? hm.getAttribute('data-hm') : null, risk: rk ? rk.textContent : '', why: (li.querySelector('.t small .wy') || {}).textContent || '', rmH: rm ? Math.round(rm.getBoundingClientRect().height) : 0, in: li.getBoundingClientRect().right <= r.right + 0.5}; }),
-    note: (d.querySelector('.bsdrno') || {}).textContent || '', empty: (d.querySelector('.bsdre') || {}).textContent || '', fd: A('fd'), dk: A('dk'), hr: A('hr'), sub: (d.querySelector('.bsdrsub') || {}).textContent || '',
-    foot: Array.from(d.querySelectorAll('.bsdrf a, .bsdrf button')).map(function(x){ return [x.textContent.trim(), x.getAttribute('href')]; }), focusIn: d.contains(document.activeElement)}; }"""
+    rows: Array.from(d.querySelectorAll('.bsdr2 ul.legs2 > li.l2')).map(function(li){ var hm = li.querySelector('i.hm'), rk = li.querySelector('.rk'), rm = li.querySelector('button.x'), b = li.querySelector('.t b').cloneNode(true); Array.from(b.querySelectorAll('.rk')).forEach(function(x){ x.remove(); });
+      return {k: li.getAttribute('data-k'), off: li.classList.contains('off'), says: b.textContent.trim(), sub: (li.querySelector('.t small') || {}).textContent || '', px: (li.querySelector('em.o2') || {}).textContent || '', tm: hm ? hm.getAttribute('data-hm') : null, risk: rk ? rk.textContent : '', why: (li.querySelector('.t small .wy') || {}).textContent || '', rmH: rm ? Math.round(rm.getBoundingClientRect().height) : 0, in: li.getBoundingClientRect().right <= r.right + 0.5}; }),
+    note: (d.querySelector('.bsdrno') || {}).textContent || '', empty: (d.querySelector('.bsdre') || {}).textContent || '', fd: A('fd'), dk: A('dk'), hr: A('hr'), sub: (d.querySelector('.bsdr2 > .note') || {}).textContent || '',
+    foot: Array.from(d.querySelectorAll('.bsdrf a, .bsdrf button, .bsdr2 .tools2 > *')).map(function(x){ return [x.textContent.trim(), x.getAttribute('href')]; }), focusIn: d.contains(document.activeElement)}; }"""
 BAR = """() => { var b = document.getElementById('hsbar') || document.getElementById('bsdbar'); if(!b) return null; var s = b.querySelector('small');
   return {id: b.id, on: b.classList.contains('on'), top: (b.querySelector('b') || {}).textContent || '', sub: s && !s.hidden ? s.textContent : ''}; }"""
 BUILDER = """() => { var p = document.getElementById('price'), d = p ? p.children : []; var L = function(id){ var a = document.getElementById(id); return a && a.style.display !== 'none' && a.getAttribute('aria-disabled') !== 'true' ? a.getAttribute('href') : null; };
@@ -118,7 +118,7 @@ async def main():
             check(same(q["fd"], s["fd"]) and same(q["dk"], s["dk"]) and same(q["hr"], s["hr"]) and s["fd"]["txt"] == "Bet on FanDuel" and s["fd"]["h"] >= 44, f"[{theme}] the book buttons carry the builder's own links for this slip (FanDuel {'same' if same(q['fd'], s['fd']) else 'DIFFERENT'}, DraftKings {'same' if same(q['dk'], s['dk']) else 'DIFFERENT'}, Hard Rock {'same' if same(q['hr'], s['hr']) else 'DIFFERENT'})")
             if SHOTS: await home.screenshot(path=os.path.join(SHOTS, f"slip_sheet_{theme}.png"))
             # ---- take a leg out ----
-            await home.tap(f'.bsdrl li[data-k="{K3[1]}"] button.rm'); await home.wait_for_timeout(350); s2 = await sheet(home); bar2 = await home.evaluate(BAR); left = await home.evaluate("(w) => JSON.parse(localStorage.getItem('bs_slipk_w' + w))", week)
+            await home.tap(f'.bsdr2 li.l2[data-k="{K3[1]}"] button.x'); await home.wait_for_timeout(350); s2 = await sheet(home); bar2 = await home.evaluate(BAR); left = await home.evaluate("(w) => JSON.parse(localStorage.getItem('bs_slipk_w' + w))", week)
             await put(bld, [K3[0], K3[2]]); await bld.reload(wait_until="domcontentloaded"); await bld.wait_for_timeout(2300); q2 = await bld.evaluate(BUILDER)
             check([r["k"] for r in s2["rows"]] and sorted(r["k"] for r in s2["rows"]) == sorted([K3[0], K3[2]]) and sorted(left) == sorted([K3[0], K3[2]]) and s2["n"] == "2 legs" and s2["price"] == q2["price"] and s2["chance"] == q2["fair"] and bar2["top"] == f"2 legs · {s2['price']}" and same(q2["fd"], s2["fd"]),
                   f"[{theme}] a tap on a leg's x takes it out: the sheet, the bar and the shared slip follow, and the price is the builder's for what is left ({s2['price']!r} against {q2['price']!r}; bar {bar2['top']!r})")
@@ -168,7 +168,7 @@ async def main():
         c = await ctx_(); home = await c.new_page(); errs = []; home.on("pageerror", lambda e: errs.append(str(e)[:200]))
         await home.goto(f"http://127.0.0.1:{PORT}/best/", wait_until="load"); await home.wait_for_timeout(1000); await put(home, [K3[0], K3[2]]); await home.wait_for_timeout(700)
         h0 = await home.evaluate("history.length"); await home.tap('#hsbar a[href="/build/"]'); s = await sheet(home); est = s["price"]
-        async with c.expect_page() as pop: await home.tap(".bsdra a.fd")
+        async with c.expect_page() as pop: await home.tap(".bsdr2 .books3 a.fd")
         book = await pop.value; await book.close(); await home.wait_for_timeout(200)      # the slip's sheet is left open, as it is for a reader who went to the book from it
         w0 = await home.evaluate("() => JSON.parse(sessionStorage.getItem('bs_went') || 'null')")
         check(bool(w0) and sorted(w0["keys"]) == sorted([K3[0], K3[2]]) and w0["book"] == "fd" and (("+" if w0["odds"] > 0 else "−") + str(abs(w0["odds"]))).replace("−", "-") == est.replace("≈ ", "").replace("−", "-"), f"a tap on Bet on FanDuel opens the book and is remembered for this visit ({w0 and w0['odds']} for {est!r})")
@@ -186,7 +186,7 @@ async def main():
         check(not st["open"] and st["slip"] == 2 and st["saved"] == 0 and st["path"] == "/best/" and not (st["st"] or {}).get("bsDr"), f"Not yet closes it, leaves the slip as it was, saves nothing, and the question is not asked again ({st})")
         # Yes: go to the book again, come back, type the price and the bet
         await home.tap('#hsbar a[href="/build/"]'); await sheet(home)
-        async with c.expect_page() as pop: await home.tap(".bsdra a.fd")
+        async with c.expect_page() as pop: await home.tap(".bsdr2 .books3 a.fd")
         book = await pop.value; await book.close(); await home.tap(".bsdrx"); await home.wait_for_timeout(2700); await home.evaluate("window.dispatchEvent(new Event('focus'))"); await home.wait_for_timeout(900)
         if await home.evaluate("document.querySelector('.bsdrsg').getAttribute('data-s')") == "-": await home.tap(".bsdrsg")
         await home.fill(".bsdrpo", "265"); await home.fill(".bsdrpw", "10"); await home.tap(".bsdryes"); await home.wait_for_timeout(500)
