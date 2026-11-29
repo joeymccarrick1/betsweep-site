@@ -4996,3 +4996,8 @@ curve around like that".
 ## Builder player cards on a phone: matchup and snaps on one line (owner 11/29 4:23 PM)
 - "When I just hit player legs, this looks a little messy. Maybe put the leg matchup on the same line as the Snaps percentage". build_builder.py card(): the line under the name is the matchup pill, then the snaps chip; on a phone (≤560px) the last-three-games numbers (`.sn3`) and the "player page" link step aside (the name itself opens the player page), the position, logo, name, flag and All props stay on the top line (the flag no longer wraps under the logo; a long name ends in "…"), and the team-color banner is a grid row-1 layer so it covers exactly the top line.
 - Tests (time of day, 11/29 afternoon): tests/fav_team.py picks a team whose game is not final; tests/week_end.py reads "two hours before kickoff" without the finals.
+
+## Builder: player cards in the Player legs folders open from an arrow (owner 11/29 4:42 PM)
+- "how about we don't have the Touchdown open on every player card when we hit player legs. What if there's just an arrow on every player card and when you hit that arrow it opens all of the potential legs for that player".
+- build_builder.py: the position folders call `cards(rs, true)`; `card(..., fold)` then draws the header only (position, logo, name, flag, team-color banner, the matchup + snaps line) with a round arrow button (`.pcall.pcarr`) in place of "All props". The arrow opens every market for that player (the same OPENP state All props used) and turns to ▴. The search list and Bet by market are unchanged.
+- tests/builder_fold.py: a card in a folder has its arrow and no boxes; the slip-count check opens the arrow first.

@@ -71,6 +71,8 @@ async def main():
                 var k = fs[0].getAttribute('data-pg'); fs[0].click(); g = document.querySelector('#games > section.gcard'); var on = g.querySelector('.pgrp.on');
                 out.cards1 = g.querySelectorAll('li.pc').length; out.inFolder = on ? on.querySelectorAll('li.pc').length : 0; out.openKey = (g.querySelector('.pgb[aria-expanded="true"]') || {getAttribute: function(){}}).getAttribute('data-pg') === k;
                 var o = document.documentElement; out.over = o.scrollWidth - o.clientWidth; out.right = Math.max.apply(null, Array.from(g.querySelectorAll('li.pc, li.pc .pb, li.pc .add')).map(function(e){ return Math.round(e.getBoundingClientRect().right); }).concat([0])); out.vw = innerWidth;
+                out.fold0 = g.querySelectorAll('li.pc .pb').length; out.arrows = g.querySelectorAll('li.pc .pcarr').length;
+                var arr = g.querySelector('li.pc .pcarr'); if(arr){ arr.click(); g = document.querySelector('#games > section.gcard'); }   /* 11/29: a card in a folder opens from its arrow */
                 var add = g.querySelector('li.pc .add:not(.lockd)'); if(add){ add.click(); g = document.querySelector('#games > section.gcard'); var em = g.querySelector('.pgb[data-pg="' + k + '"] em'); out.pill = em ? em.textContent : ''; add = g.querySelector('li.pc .add.in'); if(add) add.click(); g = document.querySelector('#games > section.gcard'); out.pillGone = !g.querySelector('.pgb[data-pg="' + k + '"] em'); }
                 g.querySelector('.pgb[data-pg="' + k + '"]').click(); g = document.querySelector('#games > section.gcard'); out.cards2 = g.querySelectorAll('li.pc').length; out.h2 = Math.round(g.getBoundingClientRect().height); return out; }""")
             if f.get("none"): print(f"   [{theme}] no game still to come - folder checks skipped")
@@ -80,6 +82,7 @@ async def main():
                 check(f["h0"] <= 1100, f"[{theme}] an open game with its folders shut is about a screen, not a scroll ({f['h0']}px)")
                 check(f["cards1"] >= 1 and f["cards1"] == f["inFolder"] and f["openKey"], f"[{theme}] opening a folder draws only that position's players ({f['cards1']} cards)")
                 check(f["over"] <= 0 and f["right"] <= f["vw"], f"[{theme}] the cards in a folder stay inside the screen (right edge {f['right']} of {f['vw']})")
+                check(f.get("fold0") == 0 and f.get("arrows") == f["cards1"], f"[{theme}] each player card in a folder is shut to its header with an arrow, no legs open (owner 11/29 4:42 PM: {f.get('arrows')} arrows, {f.get('fold0')} boxes)")
                 check(f.get("pill") == "1 in slip" and f.get("pillGone"), f"[{theme}] the folder says how many of its legs are in the slip, and stops when the leg comes out ({f.get('pill')!r})")
                 check(f["cards2"] == 0 and f["h2"] == f["h0"], f"[{theme}] closing the folder puts the game back to its short form ({f['h2']}px)")
             l = await pg.evaluate("""() => { var g = document.querySelector('#games > section.gcard'); if(!g) return {none: 'no game still to come'}; if(!g.classList.contains('open')) g.querySelector('.ghd').click();

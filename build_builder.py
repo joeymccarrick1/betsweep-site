@@ -1107,6 +1107,7 @@ except Exception as _e: DATA["sug"] = []; print("note: best-legs strip unavailab
 BUILDER_CSS = r"""
 .mkf{margin:4px 0 14px} .mkf .mkr{display:flex;gap:6px;overflow-x:auto;margin:8px 0;scrollbar-width:none} .mkf .mkr::-webkit-scrollbar{display:none} .mkf .mkr button,.mkf .mkx{flex:none;font:inherit;font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.05em;text-transform:uppercase;min-height:38px;padding:0 13px;border-radius:999px;border:1.5px solid var(--line);background:none;color:var(--ink);cursor:pointer} .mkf .mkr button.on{background:var(--ink);border-color:var(--ink);color:var(--bg)} .mkf .mktd button.on{background:var(--red);border-color:var(--red);color:#fff} .mkf .mkx{border-style:dashed;color:var(--mute);font-size:12px} .mkf .mkr[hidden],.mkf .mkx[hidden]{display:none}
 .gcard.mkon .gsw .gswb[disabled]{opacity:.38;cursor:not-allowed}
+.pc .pcall.pcarr{width:40px;height:40px;min-height:0;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;font-size:15px;background:var(--card);border:1.5px solid color-mix(in srgb,var(--ink) 45%,transparent);color:var(--ink)} .pc .pcall.pcarr .car{font-style:normal;margin:0} .pc:not(.open) .pcb:empty{display:none}
 /* owner 11/29 4:23 PM: "put the leg matchup on the same line as the Snaps percentage" - one line under the name on a phone: matchup, then snaps
    (the last-three-games numbers and the player-page link step aside there; the name itself opens the player page) */
 @media (max-width:560px){ #games .pc .pcg,#legs .pc .pcg{flex-wrap:nowrap;gap:6px;min-width:0} #games .pc .pcg .sn3,#legs .pc .pcg .sn3{display:none} #games .pc .pcg > small.pcgx{display:none} #games .pc .pcg .snchip,#legs .pc .pcg .snchip{flex:none;white-space:nowrap} #games .pc .pcg .mul,#legs .pc .pcg .mul{white-space:nowrap;flex:none} }
@@ -2042,7 +2043,7 @@ BUILDER_JS = r"""
           var html = ['QB', 'RB', 'WR', 'TE', 'X'].map(function(ps){ var rs = rows.filter(function(l){ return ps === 'X' ? posOrd[l.pos] == null : l.pos === ps; }); if(!rs.length) return '';
             var k = gid + '|' + tm + '|' + ps, on = !!openPos[k], ins = legs.filter(function(l){ return sel[l.i] && l.g === gid && l.tm === tm && !isGL(l) && (ps === 'X' ? posOrd[l.pos] == null : l.pos === ps); }).length;
             return '<div class="pgrp' + (on ? ' on' : '') + '"><button type="button" class="pgb" data-pg="' + esc(k) + '" aria-expanded="' + on + '"><b>' + PN[ps] + '</b><small>' + rs.map(function(l){ return esc(lastN(l.pl)); }).join(', ') + '</small>' +
-              (ins ? '<em>' + ins + ' in slip</em>' : '') + '<i class="car">' + (on ? '▴' : '▾') + '</i></button>' + (on ? '<ul class="legs">' + cards(rs) + '</ul>' : '') + '</div>'; }).join('');   // QB, then RB, WR, TE - one card per player
+              (ins ? '<em>' + ins + ' in slip</em>' : '') + '<i class="car">' + (on ? '▴' : '▾') + '</i></button>' + (on ? '<ul class="legs">' + cards(rs, true) + '</ul>' : '') + '</div>'; }).join('');   // QB, then RB, WR, TE - one card per player
           return '<div class="gteamlist"><h3>' + badge(tm, tm === g.a ? g.ca : g.cb) + ' <span class="wm" data-wm="' + tm + '">' + (tm === g.a ? esc(g.na) : esc(g.nb)) + '</span></h3>' + (html || '<ul class="legs"><li class="more">No FanDuel legs priced yet.</li></ul>') + '</div>';
         }).join('') + '</div>';
       }
@@ -2647,23 +2648,24 @@ BUILDER_JS = r"""
   function tband(tm, g){   // owner 11/29 11:32 AM: a team-color banner behind the card's top line (position, logo, name, flag)
     var c = g ? (tm === g.a ? g.ca : tm === g.b ? g.cb : null) : null; if(!c || !c.length) return '';
     return ' tband" style="--tc1:' + esc(c[0]) + ';--tc2:' + esc(c[1] || c[0]); }
-  function card(pl, gid, markets, pos, compact){   // compact (11/29, Bet by market): one market, no All props, a short card
+  function card(pl, gid, markets, pos, compact, fold){   // compact (11/29, Bet by market): one market, no All props, a short card
     var any = legs.filter(function(x){ return x.pl === pl && x.g === gid && !x.gl; })[0]; if(!any) return '';
     var g = games[gid]; var key = pl + '|' + gid; var open = !compact && !!OPENP[key];
     var all = (MORD[pos] || MORD.WR).filter(function(m){ return ladder(pl, m).length; }); var hasTD = TDM.some(function(m){ return (GROUPS[pl + '|' + m] || []).length; });
     var shownM = markets.slice(); if(open){ if(hasTD && shownM.indexOf('TD') < 0) shownM.push('TD'); all.forEach(function(m){ if(shownM.indexOf(m) < 0) shownM.push(m); }); }
     var nAll = all.length + (hasTD ? 1 : 0), more = nAll - shownM.length;
-    var boxes = shownM.map(function(m){ return m === 'TD' ? tdBox(pl, pos) : statBox(pl, m, pos); }).join('');
+    var boxes = (fold && !open) ? '' : shownM.map(function(m){ return m === 'TD' ? tdBox(pl, pos) : statBox(pl, m, pos); }).join('');
     if(compact) return '<li class="pc mkc" data-pk="' + esc(key) + '" data-i="' + any.i + '"><div class="pch' + tband(any.tm, g) + '"><span class="pz">' + pos + '</span><div class="pcn"><b>' + hmI(any.tm) + '<a class="pname" href="/player/' + plSlug(pl) + '/" title="' + esc(pl) + ': lines at every book, hit rates, game log">' + esc(pl) + '</a>' + flagMark(any) + (any.gd ? ' <span class="gdo">' + esc(any.gd) + '</span>' : '') + '</b></div></div>' + whyBlock(any) + '<div class="pcb">' + boxes + '</div></li>';
     return '<li class="pc' + (open ? ' open' : '') + '" data-pk="' + esc(key) + '" data-i="' + any.i + '">' +
       '<div class="pch' + tband(any.tm, g) + '"><span class="pz">' + pos + '</span><div class="pcn"><b>' + hmI(any.tm) + '<a class="pname" href="/player/' + plSlug(pl) + '/" title="' + esc(pl) + ': lines at every book, hit rates, game log">' + esc(pl) + '</a>' + flagMark(any) + (any.gd ? ' <span class="gdo">' + esc(any.gd) + '</span>' : '') + '</b>' +
       '<span class="pcg">' + posMatch(any) + snChip(any) + '<small class="pcgx">' + (st.view === 'games' ? '' : any.tm + ' vs ' + any.opp + ' · ' + esc(g.kick) + ' · ') + '<a class="pplink" href="https://betsweep.co/player/' + plSlug(pl) + '/" title="His page: lines at every book, hit rates, snap share, game log">player page</a></small></span></div>' +
-      (nAll > 1 ? '<button type="button" class="pcall" aria-expanded="' + open + '" title="Every prop for this player">' + (open ? 'Less <i class="car">▴</i>' : 'All props' + (more ? ' (' + nAll + ')' : '') + ' <i class="car">▾</i>') + '</button>' : '') + '</div>' +
+      (fold ? '<button type="button" class="pcall pcarr" aria-expanded="' + open + '" aria-label="' + (open ? 'Hide' : 'Show') + ' ' + esc(pl) + '’s ' + nAll + (nAll === 1 ? ' market' : ' markets') + '" title="Every leg for this player"><i class="car">' + (open ? '▴' : '▾') + '</i></button>'
+        : nAll > 1 ? '<button type="button" class="pcall" aria-expanded="' + open + '" title="Every prop for this player">' + (open ? 'Less <i class="car">▴</i>' : 'All props' + (more ? ' (' + nAll + ')' : '') + ' <i class="car">▾</i>') + '</button>' : '') + '</div>' +
       whyBlock(any) + '<div class="pcb">' + boxes + '</div></li>';
   }
   // owner 10/30: /player/<slug>/ pages (build_players.py; same slug rule as plydata.slugify - dots dropped, Jr/Sr/II.. suffix dropped)
   function plSlug(n){ return String(n).replace(/\./g, '').trim().replace(/\s+(jr|sr|ii|iii|iv|v)$/i, '').replace(/\s+/g, ' ').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); }
-  function cards(list){   // list = legs in display order -> one card per player+game, boxes for the markets that are in the list (their rung as the box default)
+  function cards(list, fold){   // fold (owner 11/29 4:42 PM, Player legs folders): each card shut to its header and an arrow until tapped   // list = legs in display order -> one card per player+game, boxes for the markets that are in the list (their rung as the box default)
     var out = [], seen = {};
     list.forEach(function(l){
       if(l.gl){ out.push({html: row(l)}); return; }
@@ -2672,7 +2674,7 @@ BUILDER_JS = r"""
       if(c.ms.indexOf(m) < 0){ c.ms.push(m);
         var bk = l.pl + '|' + m; if(!BOX[bk] || BOX[bk].auto){ if(m === 'TD') BOX[bk] = {m: l.m, auto: true}; else if(l.u) BOX[bk] = {side: 'u', i: mainIdx(l.pl, m), auto: true}; else BOX[bk] = {side: 'o', i: ladder(l.pl, m).indexOf(l), auto: true}; } }
     });
-    return out.map(function(c){ return c.html || card(c.pl, c.g, c.ms, c.pos); }).join('');
+    return out.map(function(c){ return c.html || card(c.pl, c.g, c.ms, c.pos, false, fold); }).join('');
   }
   // in-place updates: slider, Over/Under, TD switch, All props
   function refreshBox(box){ var pl = box.dataset.pl, m = box.dataset.m, l;
