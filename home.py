@@ -742,7 +742,7 @@ def promo_card(p, kicker="Promoted", hero=False):
         st = '<span class="st win">Cashed</span>' if kres == "W" else ('<span class="st loss">Missed</span>' if kres == "L" else _pst(p))
         _su = f"https://betsweep.co/b/w{p['week']}-{p['slot']}"
         import re as _re2
-        cap = _re2.sub(r'<p class="slink">.*?</p>', "", cap, count=1, flags=_re2.S)   # the Share button carries the short link; one row less on a phone
+        # owner 11/29: "Can we put the short link on the daily sweep?" - the Short link row (betsweep.co/b/w<wk>-<slot>, Copy, open) stays on the hero again
         btns = ((f'<a class="fd" href="{E(p["link"])}" target="_blank" rel="noopener">Bet it on FanDuel</a>' if p.get("link") else "") + bk + tail + edit
                 + f'<button type="button" class="swshare" data-url="{E(_su)}" data-title="{E("The Daily Sweep: " + title)}">Share</button>')
         gfx = f'<p class="swgfx">Graphics: <a href="{E(p["img"].get("feed", p["img"]["square"]))}" download>4:5</a> · <a href="{E(p["img"]["square"])}" download>Square</a> · <a href="{E(p["img"]["story"])}" download>Story</a> · <a href="{E(share)}" target="_blank" rel="noopener">Post on X</a></p>'

@@ -8,7 +8,11 @@ Checks, on a 390px phone, both themes: the "Bet by market" row sits right under 
 to bet; Receptions opens every game still to come with one Receptions box per player (slider on the line, no other markets, no game-line
 grid) and grays out that card's Game lines / Player legs buttons; a tap on a header does not close it; the TD sub-row (Anytime / First /
 2+ / 3+) shows only under TDs, and picking 2+ switches every touchdown box to 2+; a second tap on the market puts the cards back with the
-buttons working; no script errors. Port 8928."""
+buttons working; no script errors.
+11/29 7:36 AM (owner: "don't allow a user to hit all props on a player ... sort when available by each teams QB RB WR TE respectively ... condense
+the leg cards"): no All props button in the market view, each team's players run QB, RB, WR, TE, the cards are the short kind (.pc.mkc) and
+Over / Under never sits on top of the line, slider, dots or name. 7:37 AM ("put the short link on the daily sweep"): the home page's Daily Sweep
+card shows its betsweep.co/b/ short link. Port 8928."""
 import asyncio, functools, http.server, os, sys, threading
 from playwright.async_api import async_playwright
 ROOT = os.environ.get("SITE") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "site")
@@ -21,6 +25,10 @@ STATE = """() => { var cs = [].slice.call(document.querySelectorAll('#games > .g
     return {id: c.id, pcs: pcs.length, boxes: pcs.map(function(p){ return [].slice.call(p.querySelectorAll('.pb')).map(function(b){ return b.dataset.m; }).join(','); }),
       rng: pcs.filter(function(p){ return p.querySelector('.pb .rng') || p.querySelector('.pb .pbline'); }).length,
       td: [].slice.call(c.querySelectorAll('.pb.td .seg button.on')).map(function(b){ return b.textContent.trim(); }),
+      pos: [].slice.call(c.querySelectorAll('.mkb .gteamlist')).map(function(t){ return [].slice.call(t.querySelectorAll('.pc .pz')).map(function(z){ return z.textContent.trim(); }); }),
+      all: c.querySelectorAll('.pcall').length, mkc: c.querySelectorAll('.pc.mkc').length,
+      hit: pcs.filter(function(p){ var h = p.querySelector('.pbh'); if(!h || !h.getClientRects().length) return false; var r = h.getBoundingClientRect();
+        return [].some.call(p.querySelectorAll('.pbm *, .pch *, .pbline, .rng'), function(x){ var q = x.getBoundingClientRect(); return q.width && q.right > r.left + 1 && q.left < r.right - 1 && q.bottom > r.top + 1 && q.top < r.bottom - 1 && !h.contains(x); }); }).length,
       dis: [].slice.call(c.querySelectorAll('.gsw .gswb[data-gl], .gsw .gswb[data-gp]')).map(function(b){ return b.disabled; }), grid: !!c.querySelector('.glgrid'), note: !!c.querySelector('.mkb .mke')}; }); }"""
 async def main():
     class H(http.server.SimpleHTTPRequestHandler):
@@ -43,6 +51,10 @@ async def main():
                 await pg.tap('#mkf [data-mk="Receptions"]'); await pg.wait_for_timeout(700); s = await pg.evaluate(STATE); live = [c for c in s if c["pcs"]]
                 check(live and all(set(c["boxes"]) == {"Receptions"} and c["rng"] == c["pcs"] and not c["grid"] and c["dis"] and all(c["dis"]) for c in live) and all(c["pcs"] or c["note"] or not c["dis"] for c in s),
                       f"builder, {theme}: Receptions opens {len(live)} games with {sum(c['pcs'] for c in live)} players, one Receptions box and line each, no other markets or price grid, the two buttons grayed out")
+                PO = {"QB": 0, "RB": 1, "FB": 1, "WR": 2, "TE": 3}
+                inorder = all(all(PO.get(a, 4) <= PO.get(b, 4) for a, b in zip(t, t[1:])) for c in live for t in c["pos"])
+                check(all(c["all"] == 0 and c["mkc"] == c["pcs"] for c in live) and inorder and not any(c["hit"] for c in live),
+                      f"builder, {theme}: short cards with no All props, each team QB-RB-WR-TE ({live[0]['pos']}), Over/Under clear of everything ({sum(c['hit'] for c in live)} overlaps)")
                 gid = live[0]["id"]; await pg.tap(f"#{gid} .ghd"); await pg.wait_for_timeout(400); s2 = {c["id"]: c for c in await pg.evaluate(STATE)}
                 check(s2[gid]["pcs"] == live[0]["pcs"], f"builder, {theme}: a tap on a header leaves the market view open")
             if "TD" in row["mk"]:
@@ -60,6 +72,9 @@ async def main():
                 hid = await pg.evaluate("!document.querySelector('#mkf .mktd').getClientRects().length && !document.querySelector('#mkf .mkx').getClientRects().length")
                 check(all(not any(c["dis"]) for c in s) and sum(c["pcs"] for c in s) == 0 and hid, f"builder, {theme}: a second tap clears the market, the cards close and their buttons work again")
             check(not errs, f"builder, {theme}: no script errors ({errs[:2]})")
+            await pg.goto(f"http://127.0.0.1:{PORT}/", wait_until="domcontentloaded"); await pg.wait_for_timeout(1500)
+            sw = await pg.evaluate("(function(){ var a = [].slice.call(document.querySelectorAll('#sweep .promo.sweep')).filter(function(x){ return !x.hidden; })[0]; if(!a) return null; var s = a.querySelector('.slink'); return s && s.getClientRects().length ? s.querySelector('code').textContent : ''; })()")
+            check(sw is None or (sw or "").startswith("betsweep.co/b/w"), f"home, {theme}: the Daily Sweep card shows its short link ({sw})")
             await ctx.close()
         await b.close()
     srv.shutdown(); print(f"{ok[0]} passed, {ok[1]} failed"); sys.exit(1 if ok[1] else 0)

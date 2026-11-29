@@ -4937,3 +4937,9 @@ curve around like that".
 - While a market is on, each card's Game lines and Player legs buttons are grayed out and disabled, the price grid is hidden, and a tap on a card header does nothing. A second tap on the market, or "Clear market", puts the cards back as they were.
 - Code: build_builder.py - `MKF`/`MKTD` state, `MKL` list, `mkPlayers`, `mkBody`, `mkRowInit` (run at start-up after the best-legs strip), the `MKF` branches in renderGames' `one()`. `window.bsMarketRow(k, td)` sets it from a test. CSS `.mkf`, `.gcard.mkon`.
 - Test: tests/mkt_row.py (port 8928), in prepublish TESTS.
+
+## Bet by market: short cards, position order; Daily Sweep short link (owner 11/29 7:36-7:37 AM)
+- In the market view a player card is the short kind (`card(..., compact=true)`, class `.pc.mkc`): no All props button, no snaps / player-page line, no book % column, FanDuel price only, the extra model notes hidden; Over / Under sits at the top right of the box beside the line and slider (TD cards drop the per-player TD switch - the TD row above picks it). A box with one rung keeps the row height so Over / Under never covers the dots.
+- Each team's players run QB, RB, WR, TE, then by the line (TDs: most likely first) - `mkPlayers`.
+- The Daily Sweep card on the home page shows its "Short link betsweep.co/b/w<wk>-<slot> · Copy · open" row again (home.py promo_card hero branch no longer strips `.slink`); Share stays.
+- Test: tests/mkt_row.py (short cards, no All props, order, no overlap, the sweep's short link).
