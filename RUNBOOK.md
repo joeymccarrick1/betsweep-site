@@ -4877,3 +4877,9 @@ curve around like that".
   its type size: at 13px five more cards wrapped to two lines (tests/page_tight.py).
 - 5:13 PM (his 32-team sheet): the sweep always runs left to right, on either side; an away winner's name steps 10px from its logo and AWAY 22px from the arrow.
 - 5:24 PM ("doesn't look enough like what I sent"): the sweep is bold - a thick run, a big ring, a big open arrow, a tapered brush arc over the top - and a tall loop round the letters (drawing: letters at y 15-51 of 70).
+
+## 7:33 PM (11/28): header sweep traced from the owner's 32 team tiles
+- The owner sent 32 tiles (team abbreviation, red sweep, logo). They are NOT used as images (iPhone Live Text button and a stray arrow baked in, fixed dark backgrounds, flattened text). The sweep was traced from the BAL tile (the cleanest one) into one filled SVG path: `NAMESWEEP` in build_boards.py, viewBox 653 x 304, with the letters at x 108-523, y 60-229. The sweep is the same on every tile, so one path covers all 32 teams.
+- template.html `fitSweep(b)`: maps that box onto the text node (cap height ≈ 70% of the line box, from 16% down). The horizontal scale never drops below 0.8 of the vertical one, so two-letter names keep most of the loop. The room needed either side goes into `--swl` / `--swr`, which the header uses as margins (ring off the logo, arrow off the AWAY / HOME word).
+- `bsTight(h)`: on a phone a three-letter away winner can push AWAY into HOME (this already happened before this change). If the two names' boxes come within 6px, the card gets `.bstight` and drops the two small words on that card only. Order: fitSweep → bsTight → fitSweep again.
+- tests/boards_tidy.py now also checks that the names never touch on a 390px phone and that the traced path is used and stays off the logos.

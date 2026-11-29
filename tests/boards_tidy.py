@@ -39,6 +39,14 @@ async def main():
             return {n: w.length, sw: !!sw, left: w.length ? w[0].classList.contains('a') : null, flip: sw ? getComputedStyle(sw).transform : '', lw: pts[0] > pts[1], tie: Math.abs(pts[0] - pts[1]) < 0.5, old: !!c.querySelector(':scope > .hd .score > svg.swoosh')}; })""")
         bad = [x for x in wn if x["tie"] and x["n"] or (not x["tie"] and (x["n"] != 1 or not x["sw"] or x["left"] != x["lw"] or "-1" in x["flip"])) or x["old"]]
         check(wn and not bad, f"the sweep goes round the team projected to win, always left to right (owner 5:13 PM); no sweep under the score (owner 4:43 and 4:45 PM; {len(wn)} boards; {bad[:2]})")
+        await pg.wait_for_timeout(800)
+        col = await pg.evaluate("""() => Array.from(document.querySelectorAll('section.card[data-ko] > .hd.hmh')).map(function(h){ var x = h.querySelector(':scope > .tm.a b'), y = h.querySelector(':scope > .tm.b b'), sw = h.querySelector('.bssw'); if(!x || !y) return null;
+            var xr = x.getBoundingClientRect(), yr = y.getBoundingClientRect(), s = sw ? sw.getBoundingClientRect() : null, lg = Array.from(h.querySelectorAll(':scope > .tm .badge')).map(function(e){ return e.getBoundingClientRect(); });
+            return {g: h.parentElement.id, gap: Math.round(yr.left - xr.right), path: !!(sw && sw.querySelector('path[fill-rule="evenodd"]')), logo: s ? Math.round(Math.min.apply(null, lg.map(function(r){ return Math.max(r.left - s.right, s.left - r.right); }))) : null}; }).filter(Boolean)""")
+        hit = [x for x in col if x["gap"] < 2]
+        check(col and not hit, f"on a phone the two team names (and their AWAY / HOME words) never run into each other ({len(col)} headers; {hit[:2]})")
+        trc = [x for x in col if x["logo"] is not None]
+        check(trc and all(x["path"] for x in trc) and all(x["logo"] > -12 for x in trc), f"the sweep is the one traced from the owner's 7:33 PM tiles and stays off the logos ({[(x['g'], x['logo']) for x in trc if x['logo'] <= -12][:3]})")
         ctr = await pg.evaluate("""() => Array.from(document.querySelectorAll('.bestslip > .fdgo')).slice(0, 6).map(function(b){ b.scrollIntoView({block: 'center'}); var r = b.getBoundingClientRect(), t = document.createRange(); t.selectNodeContents(b); var q = t.getBoundingClientRect(); return Math.abs((q.top + q.bottom) / 2 - (r.top + r.bottom) / 2); })""")
         check(ctr and max(ctr) <= 2, f"the '+ Add N legs' words sit in the middle of their button (owner 4:22 PM; off-centre by {[round(x, 1) for x in ctr]} px)")
         await b.close()

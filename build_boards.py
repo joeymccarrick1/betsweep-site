@@ -275,14 +275,9 @@ import calib as CALIB
 exec(open(os.path.join(HERE, "brand.py")).read())   # NAMES, TEAMCOL, badge(), PLAYS, SWOOSH, LOGO, LOGO_S, BANNER
 # owner 11/28 4:43 PM: the sweep round a team's name (ring before the first letter, the run under them, rising past the last into the arrow);
 # template.html's fitSweep() fits it to the letters once the fonts are in
-NAMESWEEP = ('<svg class="bssw" viewBox="0 0 160 70" preserveAspectRatio="none" aria-hidden="true">'
-             # owner 11/28 5:13 PM (his 32-team sheet) and 5:24 PM ("doesn't look enough like what I sent"): a bold sweep - a big ring just
-             # left of the first letter at the baseline, a thick run under the name climbing the right side into a big open arrow at the top
-             # right, and a tapered brush arc over the top into the same arrow. The letters sit in x 20-130, y 10-55.
-             '<path d="M50 9.5 C 88 -2.5, 134 1, 152 21 C 133 6, 90 2, 50 11.5 Z" fill="#e0262b"/>'
-             '<path d="M17 58.5 C 55 68, 114 66, 139 51 C 147 45.5, 152 37, 154.5 27" fill="none" stroke="#e0262b" stroke-width="5.5" stroke-linecap="round" vector-effect="non-scaling-stroke"/>'
-             '<circle cx="10" cy="57" r="6.5" fill="none" stroke="#e0262b" stroke-width="4.5" vector-effect="non-scaling-stroke"/>'
-             '<path d="M140.5 31 L 155.5 21.5 L 158.5 39" fill="none" stroke="#e0262b" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>')
+# owner 11/28 7:33 PM: traced from his own 32 team tiles (BAL tile, 653 x 304 crop); letters sit in x 108-523, y 60-229.
+NAMESWEEP = ('<svg class="bssw" viewBox="0 0 653 304" preserveAspectRatio="none" aria-hidden="true">'
+  '<path fill="#e0262b" fill-rule="evenodd" d="M641.8 107.0 639.0 101.5 635.2 98.8 627.0 98.0 559.5 128.2 557.2 131.2 556.0 136.8 558.8 142.2 564.5 145.2 574.0 142.8 596.0 134.0 597.8 135.0 576.2 164.0 554.0 188.2 528.0 209.2 493.2 229.8 458.8 245.5 417.0 257.8 360.5 266.0 319.5 269.0 260.2 269.0 256.8 268.0 243.2 268.0 199.2 264.0 154.8 257.8 117.8 249.8 96.0 243.0 93.8 239.5 93.8 229.0 92.2 223.5 84.5 211.2 71.8 201.8 58.8 198.0 46.0 198.0 36.8 201.0 28.5 205.8 21.8 211.5 16.8 219.0 13.2 227.0 12.0 233.0 12.0 245.8 15.8 256.8 19.8 263.2 26.5 270.0 31.2 273.5 46.0 278.8 57.8 278.8 66.0 276.8 78.2 270.0 85.2 263.2 88.0 263.0 126.0 275.5 179.0 285.8 208.0 289.8 262.0 293.8 316.8 293.8 342.8 291.8 356.2 289.8 364.8 289.8 422.8 279.8 457.8 270.5 485.2 260.2 506.8 250.0 534.0 233.2 558.2 215.0 573.0 201.2 595.0 176.2 614.2 150.0 616.0 152.2 614.0 177.8 615.2 181.5 620.0 185.8 626.8 185.8 630.2 184.0 633.0 180.8 634.8 175.8 640.8 128.8ZM51.8 216.0 61.8 218.2 67.0 221.5 71.8 227.5 75.0 237.2 73.8 244.2 70.2 251.0 62.2 257.8 55.5 260.0 47.8 259.8 38.8 255.2 34.0 249.2 30.8 239.5 32.2 231.0 37.8 222.5 44.0 218.2ZM312.0 28.8 312.0 30.5 315.8 30.8 332.2 27.8 362.2 24.8 421.5 23.8 474.0 30.0 498.0 36.0 516.8 42.2 546.2 56.0 562.0 66.5 574.2 76.8 592.2 98.2 601.8 95.0 606.8 90.8 605.2 84.8 591.0 66.5 577.2 53.8 563.0 43.5 540.2 31.5 527.2 26.5 495.8 18.0 471.8 14.0 450.8 12.0 410.0 12.0 358.0 18.0 327.0 24.0 320.2 26.8 314.2 27.0Z"/></svg>')
 
 FULL = {v if k not in("LA","LAC","NYG","NYJ") else k: k for k, v in NAMES.items()}
 FULLNAME = {"Arizona Cardinals":"ARI","Atlanta Falcons":"ATL","Baltimore Ravens":"BAL","Buffalo Bills":"BUF","Carolina Panthers":"CAR","Chicago Bears":"CHI","Cincinnati Bengals":"CIN",
