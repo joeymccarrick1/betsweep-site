@@ -26,7 +26,12 @@ async def main():
     fut = sorted([g for g in games if g["ko"] > built + 60e3], key=lambda g: g["ko"])
     if not fut:
         check(True, "every game on this board has kicked off: nothing to check"); print(f"{ok[0]} passed, {ok[1]} failed"); sys.exit(0)
-    T0 = max(built + 1000, fut[0]["ko"] - 3 * 3600e3); first = fut[0]
+    # 11/29: on a game day the run can land while the early games are on, and three hours before the next kickoff they would be live.
+    # The clock is faked, so open the page three hours before the first kickoff of that day among the games not yet final.
+    import datetime as _dt
+    def _day(ms): return _dt.datetime.fromtimestamp(ms / 1000, _dt.timezone(_dt.timedelta(hours=-6))).date()
+    dayg = sorted([g for g in games if _day(g["ko"]) == _day(fut[0]["ko"]) and not g.get("fin")], key=lambda g: g["ko"]) or fut
+    first = dayg[0]; T0 = first["ko"] - 3 * 3600e3
     class H(http.server.SimpleHTTPRequestHandler):
         def log_message(self, *a): pass
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", PORT), functools.partial(H, directory=ROOT)); srv.handle_error = lambda *a: None
@@ -48,9 +53,17 @@ async def main():
                   f"[{theme}] with no team chosen one chip beside Short view and Live offers the choice, '+ Your team', over a list of all {len(teams)} teams; no card is marked ({pk}; {errs[:1]})")
             shown = [c for c in s["cards"]]; day = [g for g in games if any(c["gid"] == g["gid"] for c in shown)]
             # a team that plays on the day shown, not in the opener's game, whose card is not already first
-            cand = next((t for g in day[1:] if g["gid"] != first["gid"] for t in (g["a"], g["b"])), None)
+            # (11/29: a team at the opener's own kickoff now takes the opener - checked below - so this one plays later in the day when it can)
+            cand = next((t for g in day[1:] if g["gid"] != first["gid"] and g["ko"] != first["ko"] for t in (g["a"], g["b"])), None) or next((t for g in day[1:] if g["gid"] != first["gid"] for t in (g["a"], g["b"])), None)
             if cand:
                 g1 = next(g for g in games if cand in (g["a"], g["b"]))
+                # owner 11/29 1:44 PM: "if there's multiple games that start at the same time and your favorite team's part of that, you'll see it in Today"
+                same = [g for g in day if g["ko"] == first["ko"] and g["gid"] != first["gid"]]
+                if same:
+                    t2 = same[-1]["a"]; await pg.select_option("#tdfavsel", t2); await pg.wait_for_timeout(500); zs = await pg.evaluate(READ)
+                    check(zs["opener"] == same[-1]["gid"] and "your team" in zs["kick"] and not errs, f"[{theme}] {len(same) + 1} games kick off together: choosing {t2} puts its game in the opener, marked 'your team' (opener {zs['opener']})")
+                    await pg.select_option("#tdfavsel", ""); await pg.wait_for_timeout(300)
+                if g1["ko"] == first["ko"]: check(True, f"[{theme}] every game that day kicks off together: the later-kickoff row is not shown"); await ctx.close(); continue
                 await pg.select_option("#tdfavsel", cand); await pg.wait_for_timeout(500); z = await pg.evaluate(READ)
                 mine = next((r for r in z["rows"] if r["label"] == "Your team"), None); c0 = z["cards"][0] if z["cards"] else {}
                 pre = [c for c in z["cards"] if c["st"] == "pre"]
@@ -77,6 +90,11 @@ async def main():
                 pg, ctx, errs = await open_(theme, g1["ko"] + 20 * 60e3, fav=cand); z6 = await pg.evaluate(READ); mine6 = next((r for r in z6["rows"] if r["label"] == "Your team"), None)
                 on_opener = z6["opener"] == g1["gid"]
                 check((on_opener and "your team" in z6["kick"]) or (mine6 is not None and mine6["mine"] and mine6["mine"]["href"] == "/live/#lv-" + g1["gid"]) and not errs, f"[{theme}] twenty minutes after its kickoff the row points at Live ({'the opener is its game' if on_opener else (mine6 or {}).get('mine')}; {errs[:1]})")
+                # owner 11/29 1:44 PM: "when there's multiple games that are live, your favorite team is on the Today screen"
+                same = [g for g in day if g["ko"] == first["ko"] and g["gid"] != first["gid"]]
+                if same:
+                    t3 = same[-1]["b"]; await ctx.close(); pg, ctx, errs = await open_(theme, first["ko"] + 30 * 60e3, fav=t3); z7 = await pg.evaluate(READ)
+                    check(z7["opener"] == same[-1]["gid"] and "your team" in z7["kick"] and "Live now" in z7["kick"] and not errs, f"[{theme}] {len(same) + 1} games live at once: {t3}'s game is the opener, 'Live now · your team' (opener {z7['opener']}; {errs[:1]})")
             else: check(True, f"[{theme}] the day shown has one game: no second team to choose")
             await ctx.close()
         await b.close()

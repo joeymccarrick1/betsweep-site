@@ -644,7 +644,11 @@ TODAY_JS = r"""<script>
   /* ---- the opener ---- */
   function hero(){ var el = document.getElementById('tdhero'); if(!el) return; var now = Date.now();
     var live = T.games.filter(function(g){ return stateOf(g).st === 'in'; }), next = T.games.filter(function(g){ return g.ko && stateOf(g).st === 'pre'; }).sort(function(x, y){ return x.ko - y.ko; });
-    var g = live[0] || next[0]; if(!g){ el.hidden = true; el.innerHTML = ''; return; }
+    // owner 11/29 1:44 PM: "when there's multiple games that are live, your favorite team is on the Today screen. Same pre game too if
+    // there's multiple games that start at the same time" - the opener is your team's game when it is one of the live games, or (nothing
+    // live) one of the games at the next kickoff; otherwise the first, as before
+    var fg0 = favGame(fav()), g = live.length ? (fg0 && live.indexOf(fg0) >= 0 ? fg0 : live[0]) : next.length ? (fg0 && next.indexOf(fg0) >= 0 && fg0.ko === next[0].ko ? fg0 : next[0]) : null;
+    if(!g){ el.hidden = true; el.innerHTML = ''; return; }
     var s = stateOf(g), on = s.st === 'in', sc = on ? scoreOf(g, s) : null, away = g.away || g.a, home = g.home || g.b;
     var more = (on ? live : next.filter(function(x){ return x.ko === g.ko; })).filter(function(x){ return x !== g; }), mineG = favGame(fav()) === g;
     var mid = on ? (sc ? '<b>' + sc[away] + '<i>–</i>' + sc[home] + '</b>' : '<b>Live</b>') + '<small>' + esc(s.nofeed || !s.det ? 'In progress' : s.det) + '</small>'
