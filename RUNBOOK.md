@@ -4930,3 +4930,10 @@ curve around like that".
 ## Folded promo cards keep the helmet row to one line (11/29)
 - A folded promo card shows its helmet row (.phm) as one swipeable line, so an 11-game slip no longer stacks five rows of helmets (the card was 486px; it is now about 257px). Opening the card ("Show the legs") shows every helmet wrapped as before.
 - Rule: home.py, `.promo.fold > .phm`. Checked by tests/page_tight.py (a folded card is at most 280px).
+
+## Builder: "Bet by market" row (owner 11/29 1:30 AM)
+- A row of market buttons sits right under "Best legs near -110" on the Parlay Builder: TDs, Pass Yards, Pass TDs, Completions, Rush Yards, Rush Attempts, Rec Yards, Receptions, Longest Rec, Rush + Rec, INTs - only the markets with a leg still to bet are shown.
+- One tap opens every game still to come with just that market: each player who has it, under his team, sorted by the line (TDs: most likely first), each with the usual box and line slider starting on his line. TDs add a second row: Anytime / First / 2+ / 3+ (only the ones FanDuel posts); picking one switches every touchdown box, and a player's own switch still works.
+- While a market is on, each card's Game lines and Player legs buttons are grayed out and disabled, the price grid is hidden, and a tap on a card header does nothing. A second tap on the market, or "Clear market", puts the cards back as they were.
+- Code: build_builder.py - `MKF`/`MKTD` state, `MKL` list, `mkPlayers`, `mkBody`, `mkRowInit` (run at start-up after the best-legs strip), the `MKF` branches in renderGames' `one()`. `window.bsMarketRow(k, td)` sets it from a test. CSS `.mkf`, `.gcard.mkon`.
+- Test: tests/mkt_row.py (port 8928), in prepublish TESTS.

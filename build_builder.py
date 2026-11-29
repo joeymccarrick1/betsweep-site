@@ -1105,6 +1105,8 @@ try:
     DATA["sug"] = _SM.pick(LEGS, IN, WEEK); print(f"best legs near -110: {len(DATA['sug'])}")
 except Exception as _e: DATA["sug"] = []; print("note: best-legs strip unavailable:", _e)
 BUILDER_CSS = r"""
+.mkf{margin:4px 0 14px} .mkf .mkr{display:flex;gap:6px;overflow-x:auto;margin:8px 0;scrollbar-width:none} .mkf .mkr::-webkit-scrollbar{display:none} .mkf .mkr button,.mkf .mkx{flex:none;font:inherit;font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.05em;text-transform:uppercase;min-height:38px;padding:0 13px;border-radius:999px;border:1.5px solid var(--line);background:none;color:var(--ink);cursor:pointer} .mkf .mkr button.on{background:var(--ink);border-color:var(--ink);color:var(--bg)} .mkf .mktd button.on{background:var(--red);border-color:var(--red);color:#fff} .mkf .mkx{border-style:dashed;color:var(--mute);font-size:12px} .mkf .mkr[hidden],.mkf .mkx[hidden]{display:none}
+.gcard.mkon .gsw .gswb[disabled]{opacity:.38;cursor:not-allowed} .gcard .mkb .mke{color:var(--mute);font-size:13.5px;margin:10px 14px}
 .bq{margin:10px 0 14px} .bqh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:0 2px} .bqh b{font-family:var(--display);font-weight:700;font-size:18px} .bqh small{color:var(--mute);font-size:12.5px}
 .bqf{display:flex;gap:6px;overflow-x:auto;margin:8px 0;scrollbar-width:none} .bqf::-webkit-scrollbar{display:none} .bqf button{flex:none;font:inherit;font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.05em;text-transform:uppercase;min-height:38px;padding:0 13px;border-radius:999px;border:1.5px solid var(--line);background:none;color:var(--ink);cursor:pointer} .bqf button.on{background:var(--ink);border-color:var(--ink);color:var(--bg)} .bqf i{flex:none;width:1px;background:var(--line);margin:6px 3px}
 .bql{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 10px;-webkit-overflow-scrolling:touch}
@@ -1628,6 +1630,7 @@ BUILDER_JS = r"""
     return '<span class="snchip" title="Projected offensive snap share for this game; last three games newest first' + (l.snw ? '; ' + esc(l.snw) : '') + '">Snaps ~' + Math.round(l.sn*100) + '%' + (l3 ? ' (' + l3 + ')' : '') + '</span>'; }
   var openG = {};   // game cards opened on the Games view
   var openPos = {};   // 11/25: position folders opened inside a game card, keyed game|team|position
+  var MKF = null, MKTD = 'Anytime TD';   // 11/29: the market row - one market shown in every game (null = off); MKTD = which TD market
   var openL = {};   // 11/18: game cards whose price grid is open on a phone (the "Game lines" button; wide screens always show the grid)
   var openAlt = {}; // Alt game lines panel open per game
   function lum(h){ h = h.replace('#',''); var r = parseInt(h.substr(0,2),16)/255, g = parseInt(h.substr(2,2),16)/255, b = parseInt(h.substr(4,2),16)/255; return 0.2126*r + 0.7152*g + 0.0722*b; }
@@ -2013,9 +2016,10 @@ BUILDER_JS = r"""
         '<span class="gmid"><b>' + hx.l.p.toFixed(1) + '<i>–</i>' + hx.r.p.toFixed(1) + '</b><small>' + (finished(gid) ? (g.fin ? 'Final: ' + esc(g.fin) : 'Final') + ' · projected above' : off ? '<em class="livetag">Live</em> · projected above' : esc(g.kick) + ' · ' + esc(g.most)) + '</small></span>' +
         '<span class="gteam r">' + badge(hx.r.t, hx.r.c) + '<b>' + hx.r.t + '</b><small>' + esc(hx.r.n) + '</small></span>' +
         '<span class="gsum"><span>' + (off ? 'Legs locked at kickoff' : !gl.length ? 'Game lines only - player props not posted yet' : (gl.length + ' players · ' + nAll + ' legs' + (best ? ' · best edge ' + esc(best.pl.split(' ').slice(-1)[0]) + ' ' + (best.e>=0?'+':'') + (best.e*100).toFixed(1) : ''))) + '</span>' +
-        (off || !gl.length ? '' : '<span class="opn' + (open ? ' on' : '') + '">' + (open ? 'Hide player legs <i class="car">▴</i>' : 'Tap for player legs <i class="car">▾</i>') + '</span>') + '</span></button>';
+        (off || !gl.length ? '' : MKF ? '<span class="opn on">' + esc(mkName(MKF)) + '</span>' : '<span class="opn' + (open ? ' on' : '') + '">' + (open ? 'Hide player legs <i class="car">▴</i>' : 'Tap for player legs <i class="car">▾</i>') + '</span>') + '</span></button>';
       var body = '';
-      if(open){
+      if(MKF){ body = off ? '' : mkBody(gid); }
+      else if(open){
         // owner 11/25 11:35 PM ("There's too much scrolling on the parlay builder ... go by position group as folders and also make
         // everything more compact"): an open game was every player's card in one run - 18 players, about 6,900px on a phone. Each team
         // now shows a folder per position (Quarterbacks, Running backs, Wide receivers, Tight ends) naming who is inside; a folder's
@@ -2038,20 +2042,60 @@ BUILDER_JS = r"""
       // two different openers on a card (a pill inside the header for the player legs, a "Game lines" row under it) and treated the
       // next game differently from the rest. Every card now carries the same two buttons side by side, and each opens its own part
       // of the card: game lines first, player legs under them. The header still opens the player legs, as it always has.
-      var grid = finished(gid) ? '' : glGrid(g, off), showL = !!openL[gid];
-      var bL = grid ? '<button type="button" class="gswb' + (showL ? ' on' : '') + '" data-gl="' + gid + '" aria-expanded="' + showL + '">Game lines <i class="car">' + (showL ? '▴' : '▾') + '</i></button>' : '';
-      var bP = (off || !gl.length) ? '' : '<button type="button" class="gswb' + (open ? ' on' : '') + '" data-gp="' + gid + '" aria-expanded="' + open + '">Player legs <i class="car">' + (open ? '▴' : '▾') + '</i></button>';
+      var grid = finished(gid) ? '' : glGrid(g, off), showL = !!openL[gid] && !MKF;
+      // 11/29: while the market row is in use the two openers are grayed out and do nothing (owner: "those buttons can gray out")
+      var mkd = MKF ? ' disabled title="Clear the market row to use this"' : '';
+      var bL = grid ? '<button type="button" class="gswb' + (showL ? ' on' : '') + '" data-gl="' + gid + '" aria-expanded="' + showL + '"' + mkd + '>Game lines <i class="car">' + (showL ? '▴' : '▾') + '</i></button>' : '';
+      if(MKF) grid = '';
+      var bP = (off || !gl.length) ? '' : '<button type="button" class="gswb' + (open && !MKF ? ' on' : '') + '" data-gp="' + gid + '" aria-expanded="' + (open && !MKF) + '"' + mkd + '>Player legs <i class="car">' + (open && !MKF ? '▴' : '▾') + '</i></button>';
       // owner 11/28 9:13 AM ("on the boards and the builder we have a trends button that just takes it to that games trends") and 9:15 AM
       // ("Also get to game previews on boards and builder quicker"): two links beside the two openers, for a game that can still be bet.
       // Which games have streak legs, and which have a preview, is known only after this page is built: build_site fills window.__BSG.
       var nT = off ? 0 : +((GLK.tr || {})[gid] || 0), bT = nT ? '<a class="gswb glnk" href="/trends/?g=' + gid + '" title="' + nT + (nT === 1 ? ' leg' : ' legs') + ' in this game on a 4-of-5 run">Trends</a>' : '';
       var bV = (!off && (GLK.pv || {})[gid]) ? '<a class="gswb glnk" href="/dossier/' + gid + '/" title="The read before the bet">Preview</a>' : '';
       var nB = [bL, bP, bT, bV].filter(Boolean).length;
-      return '<section class="gcard' + (open ? ' open' : '') + (showL ? '' : ' glz') + (off ? ' off' : '') + (finished(gid) ? ' done' : '') + (lv && lv.st === 'in' ? ' live' : '') + '" id="g-' + gid + '">' + head + (nB ? '<div class="gsw' + (bT || bV ? ' haslnk' : '') + (nB >= 3 ? ' g4' : '') + '">' + bL + bP + bT + bV + '</div>' : '') +
+      return '<section class="gcard' + (open || (MKF && body) ? ' open' : '') + (MKF ? ' mkon' : '') + (showL ? '' : ' glz') + (off ? ' off' : '') + (finished(gid) ? ' done' : '') + (lv && lv.st === 'in' ? ' live' : '') + '" id="g-' + gid + '">' + head + (nB ? '<div class="gsw' + (bT || bV ? ' haslnk' : '') + (nB >= 3 ? ' g4' : '') + '">' + bL + bP + bT + bV + '</div>' : '') +
         '<div class="tick' + (lv && lv.st === 'post' ? ' final' : '') + '" id="tk-' + gid + '" aria-live="polite"' + (tk ? '' : ' hidden') + '>' + tk + '</div>' + grid + body + '</section>';
     }
     wrap.innerHTML = up.map(one).join('') + (dn.length ? '<details class="gdone"' + (doneOpen || !up.length ? ' open' : '') + '><summary><b>' + dn.length + ' game' + (dn.length === 1 ? '' : 's') + ' already played</b> <small>finals and what the model projected</small></summary>' + dn.map(one).join('') + '</details>' : '');
     chipState();
+  }
+  // ---- owner 11/29 1:30 AM: the market row ("a button slider at the top of the parlay builder under the best legs near -110"). One tap
+  // shows a single market in every game still to be bet: each scorecard opens with every player who has that market, under his team,
+  // each with the line slider starting on his main line. TDs take a second choice (Anytime / First / 2+ / 3+). While a market is on,
+  // the cards' Game lines and Player legs buttons gray out; a second tap on the market (or Clear) puts the cards back as they were.
+  var MKL = [['TD', 'TDs'], ['Passing Yards', 'Pass Yards'], ['Passing TDs', 'Pass TDs'], ['Completions', 'Completions'], ['Rushing Yards', 'Rush Yards'], ['Rush Attempts', 'Rush Attempts'],
+             ['Receiving Yards', 'Rec Yards'], ['Receptions', 'Receptions'], ['Longest Reception', 'Longest Rec'], ['Rush + Rec Yards', 'Rush + Rec'], ['Interceptions', 'INTs']];
+  function mkName(k){ if(k === 'TD') return MKTD === 'Anytime TD' ? 'Anytime TD' : MKTD; var x = MKL.filter(function(r){ return r[0] === k; })[0]; return x ? x[0] : k; }
+  function mkPlayers(gid, k){   // [{pl, tm, pos, sort}] with the market (TD: the chosen TD market), confirmed-out players left out
+    var seen = {}, out = [];
+    legs.forEach(function(l){ if(l.g !== gid || isGL(l) || seen[l.pl] || (l.gd || '').indexOf('CONFIRMED') === 0) return;
+      if(k === 'TD'){ var t = GROUPS[l.pl + '|' + MKTD] || []; if(!t.length) return; seen[l.pl] = 1; out.push({pl: l.pl, tm: l.tm, pos: l.pos, s: dec(t[0].o)}); return; }
+      var g = ladder(l.pl, k); if(!g.length) return; seen[l.pl] = 1; var r = g[mainIdx(l.pl, k)] || g[0]; out.push({pl: l.pl, tm: l.tm, pos: l.pos, s: -(r.ln || 0)}); });
+    return out.sort(function(a, b){ return a.s - b.s; }); }
+  function mkBody(gid){ var g = games[gid], ps = mkPlayers(gid, MKF);
+    if(!ps.length) return '<div class="gbody mkb"><p class="mke">No ' + esc(mkName(MKF)) + ' lines posted for this game yet.</p></div>';
+    return '<div class="gbody cmp mkb">' + [g.a, g.b].map(function(tm){ var rs = ps.filter(function(x){ return x.tm === tm; }); if(!rs.length) return '';
+      return '<div class="gteamlist"><h3>' + badge(tm, tm === g.a ? g.ca : g.cb) + ' <span class="wm" data-wm="' + tm + '">' + (tm === g.a ? esc(g.na) : esc(g.nb)) + '</span></h3><ul class="legs">' +
+        rs.map(function(x){ if(MKF === 'TD'){ var b = BOX[x.pl + '|TD']; if(!b || b.mk !== MKTD) BOX[x.pl + '|TD'] = {m: MKTD, mk: MKTD}; } return card(x.pl, gid, [MKF], x.pos); }).join('') + '</ul></div>'; }).join('') + '</div>'; }
+  function mkRowInit(){ var grid = document.querySelector('.grid'); if(!grid) return;   // run at start-up, after the best-legs strip is in place
+    var live = function(k){ return legs.some(function(l){ return !isGL(l) && !started(l.g) && (k === 'TD' ? isTD(l) : l.m === k); }); };
+    var have = MKL.filter(function(r){ return live(r[0]); }); if(!have.length) return;
+    var tds = TDM.filter(function(m){ return legs.some(function(l){ return l.m === m && !started(l.g); }); });
+    var box = document.createElement('section'); box.className = 'mkf'; box.id = 'mkf';
+    box.innerHTML = '<div class="bqh"><b>Bet by market</b><small>one market in every game · tap again to clear</small></div>' +
+      '<div class="mkr" role="group" aria-label="Show one market in every game">' + have.map(function(r){ return '<button type="button" data-mk="' + esc(r[0]) + '" aria-pressed="false">' + esc(r[1]) + '</button>'; }).join('') + '</div>' +
+      '<div class="mkr mktd" role="group" aria-label="Which touchdown market" hidden>' + tds.map(function(m){ return '<button type="button" data-td="' + esc(m) + '" aria-pressed="' + (m === MKTD) + '"' + (m === MKTD ? ' class="on"' : '') + '>' + (m === 'Anytime TD' ? 'Anytime' : m === 'First TD' ? 'First' : m.replace(' TD', '')) + '</button>'; }).join('') + '</div>' +
+      '<button type="button" class="mkx" hidden>Clear market · back to the cards</button>';
+    var bq = document.getElementById('bq'); if(bq && bq.parentNode === grid.parentNode) bq.parentNode.insertBefore(box, bq.nextSibling); else grid.parentNode.insertBefore(box, grid);
+    if(tds.indexOf(MKTD) < 0 && tds.length) MKTD = tds[0];
+    function paint(){ [].forEach.call(box.querySelectorAll('[data-mk]'), function(b){ var on = b.getAttribute('data-mk') === MKF; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+      [].forEach.call(box.querySelectorAll('[data-td]'), function(b){ var on = b.getAttribute('data-td') === MKTD; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+      box.querySelector('.mktd').hidden = MKF !== 'TD'; box.querySelector('.mkx').hidden = !MKF; document.body.classList.toggle('mkon', !!MKF); }
+    box.addEventListener('click', function(e){ var b = e.target.closest('button'); if(!b) return;
+      if(b.classList.contains('mkx')) MKF = null; else if(b.hasAttribute('data-td')) MKTD = b.getAttribute('data-td'); else { var k = b.getAttribute('data-mk'); MKF = MKF === k ? null : k; }
+      paint(); if(st.view !== 'games') setView('games'); else renderGames(); });
+    window.bsMarketRow = function(k, td){ if(td) MKTD = td; MKF = k || null; paint(); if(st.view !== 'games') setView('games'); else renderGames(); };   // for the tests
   }
   // Which chips are dimmed follows the clock, and since 11/17 so does their order (it was set once, when the page was built: a page
   // built on Tuesday and opened on Sunday afternoon led with thirteen played games). Games still to come lead, in kickoff order.
@@ -2625,7 +2669,7 @@ BUILDER_JS = r"""
   function cardsInput(ev){ var r = ev.target.closest('.rng'); if(!r) return; var box = r.closest('.pb'); var k = box.dataset.pl + '|' + box.dataset.m; BOX[k] = {side: 'o', i: +r.value}; refreshBox(box); }
   function cardsClick(ev){
     var sb = ev.target.closest('.seg button'); if(sb){ if(sb.disabled) return true; var box = sb.closest('.pb'); var pl = box.dataset.pl, m = box.dataset.m;
-      if(sb.dataset.td){ BOX[pl + '|TD'] = {m: sb.dataset.td}; } else { var cur = BOX[pl + '|' + m] || {i: mainIdx(pl, m)}; BOX[pl + '|' + m] = {side: sb.dataset.side, i: sb.dataset.side === 'u' ? mainIdx(pl, m) : (cur.i != null ? cur.i : mainIdx(pl, m))}; }
+      if(sb.dataset.td){ BOX[pl + '|TD'] = {m: sb.dataset.td, mk: (BOX[pl + '|TD'] || {}).mk}; } else { var cur = BOX[pl + '|' + m] || {i: mainIdx(pl, m)}; BOX[pl + '|' + m] = {side: sb.dataset.side, i: sb.dataset.side === 'u' ? mainIdx(pl, m) : (cur.i != null ? cur.i : mainIdx(pl, m))}; }
       refreshBox(box); return true; }
     var pa = ev.target.closest('.pcall'); if(pa){ var key = pa.closest('.pc').dataset.pk; if(OPENP[key]) delete OPENP[key]; else OPENP[key] = true; renderList(); return true; }
     return false;
@@ -2637,7 +2681,7 @@ BUILDER_JS = r"""
     var ab = ev.target.closest('.altbtn'); if(ab){ var ag = ab.dataset.g; if(openAlt[ag]) delete openAlt[ag]; else openAlt[ag] = true; renderGames(); return; }
     var gsl = ev.target.closest('.gswb[data-gl]'); if(gsl){ var lg = gsl.dataset.gl; if(openL[lg]) delete openL[lg]; else openL[lg] = true; renderGames(); return; }
     var pg = ev.target.closest('.pgb[data-pg]'); if(pg){ var pk = pg.dataset.pg; if(openPos[pk]) delete openPos[pk]; else openPos[pk] = true; renderGames(); return; }
-    var gh = ev.target.closest('.ghd, .gswb[data-gp]'); if(gh){ var gid = gh.dataset.g || gh.dataset.gp; if(openG[gid]) delete openG[gid]; else openG[gid] = true; renderGames(); if(openG[gid]) $('#g-' + gid).scrollIntoView({block:'start', behavior:'smooth'}); return; }
+    var gh = ev.target.closest('.ghd, .gswb[data-gp]'); if(gh && MKF) return; if(gh){ var gid = gh.dataset.g || gh.dataset.gp; if(openG[gid]) delete openG[gid]; else openG[gid] = true; renderGames(); if(openG[gid]) $('#g-' + gid).scrollIntoView({block:'start', behavior:'smooth'}); return; }
     var pn = ev.target.closest('.pn.cyc'); if(pn){ var ok = pn.dataset.orig; var li = pn.closest('.lg'); var cur = legs[+li.dataset.i];
       var orig = legs.filter(function(x){ return x.pl + '|' + x.m === ok; })[0]; if(!orig) return; var cl = cycleList(orig); var j = cl.findIndex(function(x){ return x.i === cur.i; }); var nx = cl[(j + 1) % cl.length];
       if(nx.i === orig.i) delete CYC[ok]; else CYC[ok] = nx.i; var html = row(orig); var tmp = document.createElement('ul'); tmp.innerHTML = html; li.replaceWith(tmp.firstElementChild); return; }
@@ -2781,6 +2825,7 @@ BUILDER_JS = r"""
   } else {
     // 11/4 UX: /build/#g-BAL-JAX (Today, the boards' game chips, the player search) opens that game's card
     var gh = (location.hash || '').match(/^#g-([A-Z]{2,3}-[A-Z]{2,3})$/); if(gh && games[gh[1]]) openG[gh[1]] = true;
+    try { mkRowInit(); } catch(e){}
     setView('games'); renderSlip();
     if(gh && games[gh[1]]) setTimeout(function(){ var el = $('#g-' + gh[1]); if(el) el.scrollIntoView({block: 'start'}); }, 80);
   }
