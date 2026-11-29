@@ -26,6 +26,7 @@ STATE = """() => { var cs = [].slice.call(document.querySelectorAll('#games > .g
       rng: pcs.filter(function(p){ return p.querySelector('.pb .rng') || p.querySelector('.pb .pbline'); }).length,
       td: [].slice.call(c.querySelectorAll('.pb.td .seg button.on')).map(function(b){ return b.textContent.trim(); }),
       pos: [].slice.call(c.querySelectorAll('.mkb .gteamlist')).map(function(t){ return [].slice.call(t.querySelectorAll('.pc .pz')).map(function(z){ return z.textContent.trim(); }); }),
+      band: pcs.filter(function(p){ var h = p.querySelector('.pch'); return h && h.classList.contains('tband') && /^#/.test(h.style.getPropertyValue('--tc1')) && getComputedStyle(h).backgroundImage.indexOf('gradient') >= 0; }).length,
       all: c.querySelectorAll('.pcall').length, mkc: c.querySelectorAll('.pc.mkc').length,
       hit: pcs.filter(function(p){ var h = p.querySelector('.pbh'); if(!h || !h.getClientRects().length) return false; var r = h.getBoundingClientRect();
         return [].some.call(p.querySelectorAll('.pbm *, .pch *, .pbline, .rng'), function(x){ var q = x.getBoundingClientRect(); return q.width && q.right > r.left + 1 && q.left < r.right - 1 && q.bottom > r.top + 1 && q.top < r.bottom - 1 && !h.contains(x); }); }).length,
@@ -55,6 +56,7 @@ async def main():
                 inorder = all(all(PO.get(a, 4) <= PO.get(b, 4) for a, b in zip(t, t[1:])) for c in live for t in c["pos"])
                 check(all(c["all"] == 0 and c["mkc"] == c["pcs"] for c in live) and inorder and not any(c["hit"] for c in live),
                       f"builder, {theme}: short cards with no All props, each team QB-RB-WR-TE ({live[0]['pos']}), Over/Under clear of everything ({sum(c['hit'] for c in live)} overlaps)")
+                check(all(c["band"] == c["pcs"] for c in live), f"builder, {theme}: every card's top line has its team-color banner ({sum(c['band'] for c in live)} of {sum(c['pcs'] for c in live)})")
                 gid = live[0]["id"]; await pg.tap(f"#{gid} .ghd"); await pg.wait_for_timeout(400); s2 = {c["id"]: c for c in await pg.evaluate(STATE)}
                 check(s2[gid]["pcs"] == live[0]["pcs"], f"builder, {theme}: a tap on a header leaves the market view open")
             if "TD" in row["mk"]:

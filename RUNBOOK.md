@@ -4951,3 +4951,8 @@ curve around like that".
 - Tools: Save (written straight to `bs_slips_w<W>`, the same fields as the builder's Save; the same slip is not saved twice), Copy (the builder's text), Clear, and three that run in the Parlay Builder with the same slip: Sweep this slip, Post to Social, Short link - links to `/build/#do=sweep|post|short`; build_builder.py opens the slip and clicks that button, then drops the hash.
 - CSS: `slipdrawer.slip2_css()` lifts template.html's `/*SLIP2*/` block at build and scopes it to `.bsdr .bsdr2` (build_site.py adds it after DRAWER_CSS), so the sheet keeps the boards' and builder's look when that block changes.
 - Tests: tests/sheet_look.py (port 8929, in prepublish): Today, the home page and a player page, both themes - tiles, rows, faders, one book line, the six tools, the fader moving the leg and the price, Save once, and the Sweep hand-off. tests/slip_sheet.py reads the new markup.
+
+## Builder player cards: team-color banner on the top line (owner 11/29 11:32 AM)
+- Owner: "Can we add a background banner on just the top line of each card? ... behind WR 'logo' Justin Jefferson 'flags marker'. Can it be gradient in their teams colors?"
+- build_builder.py `tband(tm, g)`: the card header `.pch` gets class `tband` and `--tc1` / `--tc2` = the team's primary and secondary colors (the game's `ca` / `cb`, TEAMCOL). CSS paints a left-to-right gradient (primary 55% → secondary 32% → clear) sized to the top line only (`--tbh`: 44px wide screens, 53px phones; the whole header on the short Bet by market cards), so the matchup / snaps line under it stays plain. Both card kinds (All props cards and the short market cards).
+- Checked by tests/mkt_row.py (every card header carries its team's colors).
