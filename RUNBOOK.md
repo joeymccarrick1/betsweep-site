@@ -4915,3 +4915,12 @@ curve around like that".
 - flags.py: no weather flags when the roof is dome, retractable or closed (an "open" roof counts as outdoors).
 - build_boards.py weather line: a retractable or closed roof with weather outside (30%+ precip, 15+ mph wind or 30+ gusts) says "Roof likely closed · rain outside (100%)" or "· windy outside", with the dome icon and no HIGH/MED tag.
 - tests/wx_fx.py checks both on the live inputs.
+
+## 11:05 PM-11:44 PM (11/28): Best Parlay leans on the projections (steps 1-3, option C)
+- Owner: "Are we sure that jags -14.5 is a good leg ... Surprised there's a lot of game lines ... I want our model projections to be better and utilized more", then "Go ahead with steps 1-3" and "C".
+- Game lines' chances come from FanDuel's own spread and total, so a game line is the market's coin flip. build_boards.best_parlay now leaves game lines out unless Sweep says calls that side or total. Only when no player-leg slip comes out at any bar does it retry with game lines (`allow_gl`, rec["gl_fallback"]), so every card still has a parlay.
+- Projection gates: a yardage / catches leg needs the model's projection to clear the line by 10% of the line and at least 5 yards (half a catch); unders are measured the other way. A second way in, besides the price route: the projection clears the line by 20%+ at -199 to +150, or by 25%+ at -200 to -250 (option C). Ranking adds up to 6 points for the cushion.
+- Option C, risk: "Some risk" (score 2-3) legs may ride with a "Some risk" tag on the card (.bprk) and a 5% ranking haircut. High risk (4+) stays out. The matchup rule: no leg with a "(hurts)" flag.
+- Each leg shows "proj N" beside the line (.bpproj).
+- Week 12 Sunday cards with player-only slips: BAL-HOU, IND-NYG, MIA-NYJ, LAC-NE, ARI-WAS, CAR-TB. Still game lines (no qualifying player legs): ATL-MIN, CIN-NO, JAX-TEN, SEA-SF, CLE-LV.
+- Weather line under a closable roof: "Roof likely closed", with the weather outside in the tooltip (one line on a phone). page_tight counts a posted Daily Sweep as a game-day block.

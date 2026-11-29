@@ -98,7 +98,7 @@ async def main():
                 # 11/22: the 6.5-screen limit is for the page itself. Three blocks come and go with the day and are measured on their own:
                 # the promos (five were live on Sunday 11/22 and ran the page to 13 screens - they fold now, see below), Lines to check
                 # (its own check further down) and the under of the day.
-                day = await pg.evaluate("['promo', 'bsstale', 'bsunder'].map(function(i){ var e = document.getElementById(i); return e && e.getClientRects().length ? Math.round(e.getBoundingClientRect().height) : 0; })")
+                day = await pg.evaluate("['promo', 'bsstale', 'bsunder', 'sweep'].map(function(i){ var e = document.getElementById(i); return e && e.getClientRects().length ? Math.round(e.getBoundingClientRect().height) : 0; })")
                 core = round(scr - sum(day) / 844, 1)
                 check(len(vis) == 1 and core <= 6.5 and await pg.evaluate(OVER) <= 0, f"home, {theme}: the lower sections sit under one row of tabs ({tabs}; showing {vis}; {core} screens without the day's promo, lines-to-check and under blocks, {scr} with them)")
                 pr = await pg.evaluate("(function(){ var c = [...document.querySelectorAll('#promo .promos > .promo')].filter(function(x){ return x.getClientRects().length; }); return {n: c.length, fold: c.filter(function(x){ return x.classList.contains('fold'); }).length, h: c.map(function(x){ return Math.round(x.getBoundingClientRect().height); }), sec: Math.round((document.getElementById('promo') || {getBoundingClientRect: function(){ return {height: 0}; }}).getBoundingClientRect().height),"

@@ -911,9 +911,9 @@ def wx_block(a, b, kick_hour):
     else:
         head = f"{lab} · {temp:.0f}°F"
         txt = f"wind {wind:.0f} mph" + (f" (gusts {gust:.0f})" if (gust or 0) >= 20 else "") + f" · {pch:.0f}% precip" + (" · roof can close" if roof == "retractable" else "")
-    if roof in ("retractable", "closed") and ic == "dome": risk = "LOW"; head = f"{lab} · " + ("rain" if not ptype.startswith("snow") else "snow") + f" outside ({pch:.0f}%)" if pch >= 30 else f"{lab} · windy outside"
+    if roof in ("retractable", "closed") and ic == "dome": risk = "LOW"; head = lab; txt = (("rain" if not ptype.startswith("snow") else "snow") + f" outside ({pch:.0f}%)" if pch >= 30 else "windy outside") + " · " + txt   # one line on a phone; the weather outside rides in the tooltip
     return (f'<span class="wx r-{risk.lower()}" title="{E(txt)} · {E(src)}{E(" · " + spread if spread else "")} · updated {E(w["updated"])}">{svg}{head}{f" <u>{risk}</u>" if risk in ("HIGH", "MED") else ""}'
-            f'{"" if roof == "dome" or temp is None else f"<small>wind {wind:.0f}" + (f" (g {gust:.0f})" if (gust or 0) >= 20 else "") + (f", {_rg.group(1)}-{_rg.group(2)}% precip" if spread else f", {pch:.0f}% precip") + "</small>"}</span>')   # a range when the forecasts disagree (the words are in the title; the line stays two lines on a phone)
+            f'{"" if roof == "dome" or temp is None or ic == "dome" else f"<small>wind {wind:.0f}" + (f" (g {gust:.0f})" if (gust or 0) >= 20 else "") + (f", {_rg.group(1)}-{_rg.group(2)}% precip" if spread else f", {pch:.0f}% precip") + "</small>"}</span>')   # a range when the forecasts disagree (the words are in the title; the line stays two lines on a phone)
 
 # ---- SGP pricing: Gaussian copula, Monte Carlo (deterministic seed) ----
 import random
@@ -1043,7 +1043,7 @@ def _team_total(tm):
     return None
 BP_RISK_OUT = []   # legs the game-card parlay passed over on the risk check (printed at the end of the build)
 BP_EDGE_STEPS = (0.08, 0.04, 0.0, -0.03)   # owner 11/17: "I want there to be a best parlay but do your best" - see the retry inside best_parlay
-def best_parlay(a, b, players, s, wts=None, lean=None, edge_min=0.08):
+def best_parlay(a, b, players, s, wts=None, lean=None, edge_min=0.08, allow_gl=False):
     """Legs come from the four script strips (top plays under each ending); each leg's chance is averaged over the model's
     script odds so the slip does not depend on one ending. Pick the combination (2-4 legs, distinct players, 2+ scripts
     represented) with the highest joint hit chance whose FanDuel price lands between -110 and +500 and is not worse than the
@@ -1067,6 +1067,7 @@ def best_parlay(a, b, players, s, wts=None, lean=None, edge_min=0.08):
         _rp = l.get("raw_p"); _o = l.get("odds")
         _zz = _EMB.zone(l["market"], l.get("odds"), l.get("raw_p")) if _EMB else None
         if _zz and _zz["z"] == "r": continue   # 11/6 edge map: no listed-parlay leg from a losing zone
+        if any(f.get("k") == "bad" and "(hurts)" in str(f.get("tag", "")) or "(hurts)" in str(f.get("tag", "")) for f in l.get("flags", [])): continue   # owner 11/21, the matchup rule: no leg whose WR/CB or similar-defense split hurts
         if l["market"] == "Longest Reception": continue   # owner 11/1: the model's weakest market stays out of listed parlays
         if l["market"] == "Rushing Yards": continue   # 11/4 audit: rushing yards -19% at every depth, both sides (Weeks 6-8) - out of listed parlays
         # owner 11/6 (Ravens TNF, implied 15 pts): receiving-yards overs on teams the market expects under 19 points went -21% / -11% / +3% in
@@ -1076,9 +1077,21 @@ def best_parlay(a, b, players, s, wts=None, lean=None, edge_min=0.08):
         # -200 or shorter hit 62.7% against 72.1% priced (-12.6% a leg, 161 legs); legs it had 8+ points over the price from -199 to +250
         # returned +5% to +14% a leg (mid 100 legs, even 124, plus 136; positive in three of four weeks, not yet proven). So: nothing at
         # -200 or shorter, and a player leg needs the model 8+ over the price (or 65%+ and at/above the price between -199 and -130).
-        if _o is None or _o <= -200: continue
-        if l["market"] != "Anytime TD" and not (_rp is not None and l["book"] is not None and ((_o <= 250 and _rp - l["book"] >= edge_min) or (-199 <= _o <= -130 and l["p"] >= 0.65 and _rp >= l["book"]))): continue
+        _pc0 = ((l["line"] - l["proj"]) if str(l["market"]).startswith("Under") else (l["proj"] - l["line"])) / l["line"] if (l.get("proj") is not None and l.get("line")) else None
+        # owner 11/28 11:44 PM (option C): a leg from -200 to -250 rides when the model's projection clears the line by 25%+
+        if _o is None or _o <= -251 or (_o <= -200 and not (_pc0 is not None and _pc0 >= 0.25 and l["market"] != "Anytime TD")): continue
+        # owner 11/28 11:05 PM: a second way in - the model's own projection clears the line by 20%+ (at -199 to +150). The price route above
+        # rarely opens: the shown chance is half FanDuel's, so it seldom sits 8 points over FanDuel's own price.
+        _pcush = (l["proj"] - l["line"]) / l["line"] if (l.get("proj") is not None and l.get("line")) else None
+        _byproj = bool(_pcush is not None and ((_pcush >= 0.20 and -199 <= _o <= 150) or (_pcush >= 0.25 and -250 <= _o <= -200)) and l["market"] in ("Receiving Yards", "Receptions", "Passing Yards", "Rush + Rec Yards", "Passing TDs"))
+        if l["market"] != "Anytime TD" and not _byproj and not (_rp is not None and l["book"] is not None and ((_o <= 250 and _rp - l["book"] >= edge_min) or (-199 <= _o <= -130 and l["p"] >= 0.65 and _rp >= l["book"]))): continue
         if l["market"] == "Anytime TD" and not (_rp is not None and _rp >= l["book"] and _o <= 200): continue
+        # owner 11/28 11:05 PM ("I want our model projections to be better and utilized more"; steps 1-3 approved): a yardage / catches leg
+        # rides on the card only when the model's own projection clears the line by a real margin - 10% of the line and at least 5 yards
+        # (half a catch) - not on the price comparison alone
+        if l["market"] != "Anytime TD" and l.get("proj") is not None and l.get("line"):
+            _cush = (l["line"] - l["proj"]) if str(l["market"]).startswith("Under") else (l["proj"] - l["line"]); _need = max(0.10 * l["line"], 0.5 if l["market"].replace("Under ", "") in ("Receptions", "Passing TDs") else 5.0)
+            if _cush < _need: continue
         role = roles.get(l["player"], ""); p = l["p"]; ps = []
         for k in range(4):
             sc_a = ["LEAD", "CLOSE_LOW", "SHOOTOUT", "TRAIL"][k]; sc = sc_a if l["team"] == a else {"LEAD": "TRAIL", "TRAIL": "LEAD"}.get(sc_a, sc_a)
@@ -1111,7 +1124,10 @@ def best_parlay(a, b, players, s, wts=None, lean=None, edge_min=0.08):
         # the ROLE_RISK gate above only reads `bad` flags. Weeks 8-9 best-parlay player legs: low risk 16 hit / 6 missed, Some or High 2 / 4.
         try:
             import sweep as _SWP
-            if _SWP.risk_score({"pl": l["player"], "fh": [[f["k"], f["tag"]] for f in l.get("flags", [])]}, None) >= 2: BP_RISK_OUT.append((l["player"], l["market"], l.get("line"))); continue
+            _rsk = _SWP.risk_score({"pl": l["player"], "fh": [[f["k"], f["tag"]] for f in l.get("flags", [])]}, None)
+            # owner 11/28 11:44 PM (option C): "Some risk" (2-3) legs may ride, shown with their tag; High risk (4+) stays out
+            if _rsk >= 4: BP_RISK_OUT.append((l["player"], l["market"], l.get("line"))); continue
+            l["_rsk"] = _rsk
             # and the builder's near-zero rule for floor legs: under half the line in a third or more of his games = not a "cash often" leg
             _nzc = {"Receiving Yards": "Rec Yds", "Receptions": "Receptions", "Passing Yards": "Pass Yds", "Rush + Rec Yards": "Rush+Rec Yds"}.get(l["market"])
             if _nzc and _o is not None and _o <= -180 and l.get("line"):
@@ -1119,12 +1135,18 @@ def best_parlay(a, b, players, s, wts=None, lean=None, edge_min=0.08):
                 if len(_gsz) >= 4 and sum(1 for x in _gsz if x < 0.5 * l["line"]) * 3 >= len(_gsz): BP_RISK_OUT.append((l["player"], l["market"], l.get("line"))); continue
         except Exception as _e: print("warn: best-parlay risk gate skipped:", _e)
         prob = sum(w[k] * ps[k] for k in range(4))
-        rows[id(l)] = {"l": l, "ps": ps, "prob": prob, "hf": (min(1.3, max(0.5, l["hp"] / l["p"])) if l.get("hp") and l.get("p") else 1.0), "padj": prob * (1 - 0.06 * nbad), "nbad": nbad, "pmin": min(ps), "scripts": set(), "floor": floor, "tb": trend_bad}
+        rows[id(l)] = {"l": l, "ps": ps, "prob": prob, "hf": (min(1.3, max(0.5, l["hp"] / l["p"])) if l.get("hp") and l.get("p") else 1.0), "padj": prob * (1 - 0.06 * nbad) * (0.95 if (l.get("_rsk") or 0) >= 2 else 1.0), "nbad": nbad, "pmin": min(ps), "scripts": set(), "floor": floor, "tb": trend_bad}
     # game lines (moneyline / spread / total) compete for the same slip: each already carries its chance under each ending, so it mixes with
     # the player legs coherently (a JAX -2.5 is near-certain when the game ends "JAX by 10+" and a coin flip when it ends close). Legs where the
     # model and the market disagree by 4+ points are left out (the model's game projections are not back-tested yet).
+    # owner 11/28 10:49 PM (JAX -14.5 with Parker Washington and Tuten out): the game lines' chances come from FanDuel's own spread and total,
+    # so a game line is the market's coin flip, not a model view. It rides only when Sweep says calls that side or total (backs(), below), or as
+    # the last resort when no card parlay can be built from player legs at any bar (allow_gl).
     for l in gl_legs(a, b, s):
         if l["warn"]: continue
+        if not allow_gl:
+            _g = l.get("gl") or {}
+            if not (lean and ((l["market"] == "Total" and _g.get("side") == lean.get("total")) or (l["market"] != "Total" and _g.get("side") == lean.get("side")))): continue
         ps = l["ps"]; prob = sum(w[k] * ps[k] for k in range(4))
         rows[id(l)] = {"l": l, "ps": ps, "prob": prob, "padj": prob, "nbad": 0, "pmin": min(ps), "scripts": set(), "floor": 0.55, "tb": False}
     # owner 11/6 (Ravens TNF: every Ravens catch / yardage over died together in the 31-? blowout): a leg is blowout-exposed when its own team is
@@ -1180,7 +1202,10 @@ def best_parlay(a, b, players, s, wts=None, lean=None, edge_min=0.08):
         for r in cands:
             pl = (r["l"]["player"], r["l"]["market"])
             if pl not in byp or r["prob"] > byp[pl]["prob"]: byp[pl] = r
-        cands = sorted(byp.values(), key=lambda r: -(r["padj"] + (r["prob"] - r["l"]["book"]) + _sdb(r)))[:18]
+        def _pc(r):   # owner 11/28: the projection's cushion over the line counts in the ranking (up to 6 points at a 50% cushion)
+            l = r["l"]
+            return 0.12 * max(0.0, min(0.5, (l["proj"] - l["line"]) / l["line"])) if (not l.get("gl") and l.get("proj") is not None and l.get("line")) else 0.0
+        cands = sorted(byp.values(), key=lambda r: -(r["padj"] + (r["prob"] - r["l"]["book"]) + _sdb(r) + _pc(r)))[:18]
         if need_back and not any(backs(r) for r in cands):   # the line's own game leg did not make the top 18: bring the best one in
             bk = sorted([r for r in byp.values() if backs(r)], key=lambda r: -(r["padj"] + (r["prob"] - r["l"]["book"])))
             if not bk: return None
@@ -1248,7 +1273,8 @@ def best_parlay(a, b, players, s, wts=None, lean=None, edge_min=0.08):
     # (nothing at -200 or shorter, the risk check, no losing zones, the role and trend gates). The card says which bar it used.
     if (free is None or all(r["l"].get("gl") for r in free[3])) and edge_min > BP_EDGE_STEPS[-1] and any(l["team"] in (a, b) and l.get("p") is not None and l.get("odds") is not None for l in LEGS):
         nxt = next(x for x in BP_EDGE_STEPS if x < edge_min)
-        h, rec = best_parlay(a, b, players, s, wts, lean, edge_min=nxt)
+        h, rec = best_parlay(a, b, players, s, wts, lean, edge_min=nxt, allow_gl=allow_gl)
+        if rec and rec.get("gl_fallback"): return h, rec   # the last-resort game-line slip (below), passed up as it is
         if rec and any(x[1] not in ("Spread", "Total", "Moneyline") for x in rec.get("legs", [])):
             if "bpbar" not in h:
                 note = "model 4+ over the price" if nxt >= 0.04 else "model at or above the price" if nxt >= 0 else "model within 3 points of the price"
@@ -1270,7 +1296,13 @@ def best_parlay(a, b, players, s, wts=None, lean=None, edge_min=0.08):
         _was = ("" if _same or not free else " Without the lean this run would have printed " + ", ".join(E(str(r["l"]["player"])) + ("" if r["l"].get("gl") else " " + E(str(r["l"]["market"]).lower())) for r in free[3]) + f" at {am_from_dec(free[2])}.")
         sw_note = (f'<span class="bpsw" title="Sweep says leads on this card: the slip uses no game line on the other side and no leg that needs the opposite kind of game.{_was}">'
                    f'{"Rebuilt to agree" if not _same and free else "Agrees"} with <b>Sweep says</b> ({E(lean_text(lean))})</span>')
-    if got is None: return "", None
+    if got is None:
+        # owner 11/17 "I want there to be a best parlay": nothing from player legs at the last bar - game lines come back as the last resort
+        if not allow_gl and edge_min <= BP_EDGE_STEPS[-1]:
+            h2, r2 = best_parlay(a, b, players, s, wts, lean, edge_min=BP_EDGE_STEPS[0], allow_gl=True)
+            if r2: r2["gl_fallback"] = True
+            return h2, r2
+        return "", None
     pj, ev, d, combo, C, plus, near = got
     d_mult = math.prod(dec_odds(r["l"]["odds"]) for r in combo)
     _pb = joint_prob([r["l"]["book"] for r in combo], C, n=30000)
@@ -1287,6 +1319,9 @@ def best_parlay(a, b, players, s, wts=None, lean=None, edge_min=0.08):
     def leg_html(r):
         l = r["l"]; e = r["prob"] - l["book"]
         mk = "" if l.get("gl") else ("anytime TD" if l["market"] == "Anytime TD" else f'{E(l["market"].lower())} {int(l["line"])}+')
+        if not l.get("gl") and (l.get("_rsk") or 0) >= 2: mk += ' <span class="bprk">Some risk</span>'   # option C: shown with its tag
+        # owner 11/28 (step 3): the model's projection beside the line
+        if not l.get("gl") and l["market"] != "Anytime TD" and l.get("proj") is not None: mk += f' <small class="bpproj">proj {l["proj"]:.1f}</small>' if l["market"] in ("Receptions", "Passing TDs") else f' <small class="bpproj">proj {l["proj"]:.0f}</small>' 
         why = f'{l["prob"]*100 if False else r["prob"]*100:.0f}% to hit averaged over the four endings (worst case {r["pmin"]*100:.0f}%); FanDuel price implies {l["book"]*100:.0f}%; shows up in the {", ".join(lab[k] for k in sorted(r["scripts"]))} strip{"s" if len(r["scripts"])>1 else ""}'
         flag = l["warn"]
         why += ". " + flag_tip(l)
