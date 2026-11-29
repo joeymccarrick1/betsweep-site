@@ -4909,3 +4909,9 @@ curve around like that".
 - Board headers on a phone (≤560px): AWAY sits under the away team's logo and HOME under the home team's, both in row 2 of their `.tm` grid, so the two words are always on one line. They no longer sit beside the names, where a sticker and a logo left no room and pushed the logo off the card. The home name sits against its logo (justify-self:end). Wider screens keep the words beside the names, with every header `<b>` an inline-flex centred the same way. bsTight now also counts a logo pushed off the card.
 - `.card.expanded[data-view] > .bestslip{display:none}`: while Game Script or Projections is pressed, the card's Best Parlay is hidden; letting go of the button brings it back.
 - tests/boards_tidy.py checks both.
+
+## 10:45 PM (11/28): a roof that can close means no weather
+- Owner: IND-NYG said "Rain likely · HIGH, 100% precip" with no rain on the header. Lucas Oil (and Houston's stadium) have retractable roofs, which are shut in rain or wind. The header effect was right to stay off (wxfx), but the board line still read Rain likely / HIGH, and flags.py gave every player in those games Rain / Wind flags ("Rain = run game" on backs, "Rain"/"Wind" against passers). 152 legs in IND-NYG were affected and the BAL-HOU legs too, which made their risk tags worse.
+- flags.py: no weather flags when the roof is dome, retractable or closed (an "open" roof counts as outdoors).
+- build_boards.py weather line: a retractable or closed roof with weather outside (30%+ precip, 15+ mph wind or 30+ gusts) says "Roof likely closed · rain outside (100%)" or "· windy outside", with the dome icon and no HIGH/MED tag.
+- tests/wx_fx.py checks both on the live inputs.

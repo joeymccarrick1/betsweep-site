@@ -890,6 +890,7 @@ def wx_block(a, b, kick_hour):
     # it is the pre-game forecast, not tonight's weather.
     pc = pch or 0
     if roof == "dome": ic, lab = "dome", "Dome"
+    elif roof in ("retractable", "closed") and (pc >= 30 or (wind or 0) >= 15 or (gust or 0) >= 30): ic, lab = "dome", ("Roof likely closed" if roof == "retractable" else "Roof closed")   # owner 11/28 10:45 PM: a roof that can close, with weather outside - the game is played indoors
     elif ptype.startswith("snow") and pc >= 30: ic, lab = "snow", ("Snow likely" if pc >= 60 else "Snow possible")
     elif pc >= 60: ic, lab = "rain", "Rain likely"
     elif pc >= 30: ic, lab = "rain", "Rain possible"
@@ -910,6 +911,7 @@ def wx_block(a, b, kick_hour):
     else:
         head = f"{lab} · {temp:.0f}°F"
         txt = f"wind {wind:.0f} mph" + (f" (gusts {gust:.0f})" if (gust or 0) >= 20 else "") + f" · {pch:.0f}% precip" + (" · roof can close" if roof == "retractable" else "")
+    if roof in ("retractable", "closed") and ic == "dome": risk = "LOW"; head = f"{lab} · " + ("rain" if not ptype.startswith("snow") else "snow") + f" outside ({pch:.0f}%)" if pch >= 30 else f"{lab} · windy outside"
     return (f'<span class="wx r-{risk.lower()}" title="{E(txt)} · {E(src)}{E(" · " + spread if spread else "")} · updated {E(w["updated"])}">{svg}{head}{f" <u>{risk}</u>" if risk in ("HIGH", "MED") else ""}'
             f'{"" if roof == "dome" or temp is None else f"<small>wind {wind:.0f}" + (f" (g {gust:.0f})" if (gust or 0) >= 20 else "") + (f", {_rg.group(1)}-{_rg.group(2)}% precip" if spread else f", {pch:.0f}% precip") + "</small>"}</span>')   # a range when the forecasts disagree (the words are in the title; the line stays two lines on a phone)
 

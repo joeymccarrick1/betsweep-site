@@ -669,7 +669,9 @@ class Engine:
         # --- weather ---
         if team and opp:
             w = self.WX.get(frozenset([team, opp]))
-            if w and w["roof"] != "dome" and w["temp"] is not None:
+            # owner 11/28 10:45 PM (IND-NYG, Lucas Oil): a roof that can close is shut in rain, snow or high wind - no weather flags there,
+            # as for a dome (an "open" roof is outdoors)
+            if w and str(w["roof"] or "").lower() not in ("dome", "retractable", "closed") and w["temp"] is not None:
                 wind, gust, pch, pt, temp = w["wind"] or 0, w["gust"] or 0, w["pch"] or 0, (w["ptype"] or ""), w["temp"]
                 if wind >= 15 or gust >= 28:
                     wt = f"wind {wind:.0f} mph" + (f", gusts {gust:.0f}" if gust >= 20 else "")

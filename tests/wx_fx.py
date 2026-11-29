@@ -123,6 +123,20 @@ async def main():
                     if SHOTS: await pg.screenshot(path=os.path.join(SHOTS, f"wx_fx_player_{theme}.png"))
                     await ctx.close()
         await b.close()
+    # owner 11/28 10:45 PM (IND-NYG, Lucas Oil): a roof that can close, with weather outside - the board says the roof is likely closed, no HIGH tag,
+    # and the model gives its players no weather flags (flags.py), as for a dome
+    try:
+        import json as _j
+        _wv = _j.load(open(os.path.join(ROOT, "..", "in", "weather.json")))["values"][1:]
+        _rf = [r for r in _wv if len(r) > 12 and str(r[5]).lower() == "retractable" and (float(r[12] or 0) >= 30 or float(r[9] or 0) >= 15 or float(r[10] or 0) >= 30)]
+        _bd = _j.load(open(os.path.join(ROOT, "..", "out", "builder_data.json"))); _pf = _bd.get("pf") or {}
+        _bh = open(os.path.join(ROOT, "boards", "index.html"), encoding="utf-8").read()
+        for r in _rf:
+            gs = {r[2] + "-" + r[3], r[3] + "-" + r[2]}
+            wx = [f[1] for l in _bd["legs"] if l["g"] in gs for f in (l.get("fh") or []) + _pf.get(l["pl"], []) if f[1] in ("Rain", "Wind", "Snow", "Rain = run game", "Wind = run game")]
+            check(not wx, f"{r[2]}-{r[3]} ({r[4]}): a roof that can close - no weather flags on its players ({len(wx)})")
+        check(not _rf or "Roof likely closed" in _bh, f"the board says the roof is likely closed for {len(_rf)} game(s) with weather outside")
+    except FileNotFoundError as e: print("note: no weather inputs here -", e)
     srv.shutdown()
     print(f"{ok[0]} passed, {ok[1]} failed"); sys.exit(1 if ok[1] else 0)
 asyncio.run(main())
