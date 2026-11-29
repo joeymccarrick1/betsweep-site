@@ -2,7 +2,25 @@
  "news": [],
  "week": 12,
  "built": "Sun 11/29 2:21 PM",
- "checked": "2026-11-29T20:52:44Z",
- "legs_checked": 601,
- "moves": []
+ "checked": "2026-11-29T21:12:17Z",
+ "legs_checked": 481,
+ "moves": [
+  {
+   "key": "Zach Charbonnet|Anytime TD|1",
+   "pl": "Zach Charbonnet",
+   "m": "Anytime TD",
+   "ln": 1.0,
+   "gid": "SEA-SF",
+   "ko": 1795987500000,
+   "built": 150,
+   "now": 130.0,
+   "pts": 3.5,
+   "p": 0.3907,
+   "value": false,
+   "dir": "SHORTENED",
+   "tier": "",
+   "pulled": "2026-11-29 14:34",
+   "detail": "Zach Charbonnet anytime TD: FanDuel +150 at build -> +130 now (+3.5 implied pts toward the model)"
+  }
+ ]
 }

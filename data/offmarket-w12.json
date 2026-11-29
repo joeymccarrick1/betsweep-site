@@ -708,6 +708,18 @@
    "gap": 4.5,
    "p": 0.292,
    "seen": "2026-11-29 13:34"
+  },
+  "Trey McBride|Receiving Yards|80": {
+   "pl": "Trey McBride",
+   "m": "Receiving Yards",
+   "ln": 80.0,
+   "g": "ARI-WAS",
+   "fd": 220.0,
+   "dk": 181.0,
+   "hr": 185.0,
+   "gap": 3.8,
+   "p": 0.3393,
+   "seen": "2026-11-29 14:34"
   }
  }
 }
