@@ -86,7 +86,8 @@ async def main():
         if not s["there"] or not s["ko"]: print("   (no lead parlay on the built Today page; its checks are skipped)")
         else:
             HTAB = "() => { var b = document.querySelector('#hometabs .fxtabs [data-t=\"parlay\"]'); if(b && !b.hidden) b.click(); }"   # 11/18: on a phone the parlay sits under a tab
-            pg, ctx, errs = await page("/", s["ko"] - 2 * 3600e3); await pg.evaluate(HTAB); a = await pg.evaluate(PREAD); await ctx.close()
+            # 11/29: a run after that game has gone final carries its final - "two hours before kickoff" is read without the finals
+            pg, ctx, errs = await page("/", s["ko"] - 2 * 3600e3, nofin=True); await pg.evaluate(HTAB); a = await pg.evaluate(PREAD); await ctx.close()
             pg, ctx, errs = await page("/", s["ko"] + 10 * 60e3); await pg.evaluate(HTAB); z = await pg.evaluate(PREAD); await ctx.close()
             check(a["shown"] and a["cards"] >= 1 and not z["shown"] and z["fd"] == 0 and not errs, f"Today shows its lead parlay before that game kicks off and drops it once it has (before: {a['cards']} card, {a['fd']} FanDuel link; after: shown {z['shown']})")
         # 11/17: Model's Best shows one section at a time under tabs - the parlays are on their own tab, so open it before reading

@@ -54,6 +54,7 @@ async def main():
             shown = [c for c in s["cards"]]; day = [g for g in games if any(c["gid"] == g["gid"] for c in shown)]
             # a team that plays on the day shown, not in the opener's game, whose card is not already first
             # (11/29: a team at the opener's own kickoff now takes the opener - checked below - so this one plays later in the day when it can)
+            day = [g for g in day if not g.get("fin")]   # a game already final has no kickoff to show
             cand = next((t for g in day[1:] if g["gid"] != first["gid"] and g["ko"] != first["ko"] for t in (g["a"], g["b"])), None) or next((t for g in day[1:] if g["gid"] != first["gid"] for t in (g["a"], g["b"])), None)
             if cand:
                 g1 = next(g for g in games if cand in (g["a"], g["b"]))

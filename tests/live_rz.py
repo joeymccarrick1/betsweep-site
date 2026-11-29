@@ -2,7 +2,8 @@
 
 A game in progress with a team inside the 20 (ESPN's situation.isRedZone) gets a red strip at the top of the page naming the team with
 the ball and the down and distance, linked to the game, and a red banner over the game's own card: "<team> in the red zone", the down and
-distance, and how many touchdown legs on the card are still live. Out of the red zone: no strip, no banner.
+distance, and how many touchdown legs on the card are still live. Out of the red zone: no strip, no banner. A little football sits beside
+the team with the ball (owner 11/29 3:56 PM).
 Touchdown (owner 11/29 1:59 PM: "can we add an animation or something for a little when a touchdown happens on the live page?"): the
 score going up by 7 between two updates shows a celebration over the card in the team's colors and a toast at the top, both gone after
 about four seconds; a field goal (+3) shows nothing.
@@ -60,6 +61,8 @@ async def main():
                     st, bn = s["strip"] or {}, s["ban"] or {}
                     check(bool(st) and st["href"] == "#lv-" + G["gid"] and st["team"] == AWAY and "Red zone" in st["txt"] and "12" in st["txt"] and st["fits"] and s["over"] <= 0 and not errs,
                           f"[{theme}] {AWAY} at the 12: a red strip at the top names {AWAY} with the down and distance and links to the game ({st.get('txt')!r}; {errs[:1]})")
+                    pb = await pg.evaluate("(gid) => { var c = document.getElementById('lv-' + gid), b = c && c.querySelectorAll('.ghd2 .pball'); return b ? [b.length, b[0] ? b[0].getAttribute('aria-label') : '', b[0] ? Math.round(b[0].getBoundingClientRect().width) : 0] : null; }", G["gid"])
+                    check(pb and pb[0] == 1 and pb[1] == f"{AWAY} has the ball" and pb[2] >= 14, f"[{theme}]   a little football marks {AWAY} as the team with the ball ({pb})")
                     check(bool(bn) and bn["first"] and f"{AWAY} in the red zone" in bn["txt"] and "2nd & 4" in bn["txt"] and s["inrz"] and 24 <= bn["h"] <= 60,
                           f"[{theme}]   the game's card carries a red banner over its header ({bn.get('txt')!r}, {bn.get('h')}px)")
                     if len(sys.argv) > 1: await pg.screenshot(path=os.path.join(sys.argv[1], f"live_rz_{theme}.png"))

@@ -4986,3 +4986,13 @@ curve around like that".
 ## 11/29 2:38 PM: team stickers stay as they were
 - Owner tried a second sticker look (the sweep under the letters, built for all 32 from his MIN drawing) and said "I don't like your mocks. Keep it how we had it" - it was never published, and the generator and files were taken back out. The stickers are his first set (assets/sw/<t>.webp, <t>-l.webp).
 - 11/29 3 PM: a game in play under "In progress" loses its Game lines button (its prices are locked at kickoff), which keeps the page inside page_tight's 6 screens with nine games live. tests/wx_fx.py's roof check counts only games still to come (a game in play shows the game, not the forecast line).
+
+## Live: a football beside the team with the ball (owner 11/29 3:56 PM)
+- "Can we also add a marker on the live page of when a team has possession. Maybe a little football next to their logo." build_live.py: while a game is in play, `pball(t)` puts a small football (inline SVG, `.ghd2 .pball`) beside the logo of the team ESPN says has the ball (live.py `poss`), labelled "<team> has the ball". tests/live_rz.py checks it.
+
+## Today: live scores first in the score strip (owner 11/29 4:00 PM)
+- "have live games show up first on the top of the screen on the Today page instead of the finals of games that have already played. Those can be at the end of the scrolling ticker". home.py's score strip (`#lstrip`, `order()`): games in play first (your team's first among them), the day's finals after, each group in kickoff order.
+
+## Builder player cards on a phone: matchup and snaps on one line (owner 11/29 4:23 PM)
+- "When I just hit player legs, this looks a little messy. Maybe put the leg matchup on the same line as the Snaps percentage". build_builder.py card(): the line under the name is the matchup pill, then the snaps chip; on a phone (≤560px) the last-three-games numbers (`.sn3`) and the "player page" link step aside (the name itself opens the player page), the position, logo, name, flag and All props stay on the top line (the flag no longer wraps under the logo; a long name ends in "…"), and the team-color banner is a grid row-1 layer so it covers exactly the top line.
+- Tests (time of day, 11/29 afternoon): tests/fav_team.py picks a team whose game is not final; tests/week_end.py reads "two hours before kickoff" without the finals.

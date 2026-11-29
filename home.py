@@ -1247,7 +1247,12 @@ def strip_js(games):
   function ymd(t){ var d = new Date(t); return d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0'); }
   function near(){ var n = Date.now(); return GAMES.filter(function(g){ return n >= g.ko - 15 * 60e3 && n < g.ko + 5 * 3600e3; }); }
   function lg(t){ return /^[A-Z]{2,3}$/.test(t) ? '<i class="hm" data-hm="' + t + '" role="img" aria-label="' + t + '"></i>' : esc(t); }
-  function draw(st){ var liveN = 0, chips = GAMES.map(function(g){ var s = st[g.gid]; if(!s || s.st === 'pre' || s.sa == null) return ''; if(s.st === 'post' && Date.now() - g.ko > 16 * 3600e3) return ''; if(s.st === 'in') liveN++;
+  /* owner 11/29 4:00 PM: "have live games show up first on the top of the screen on the Today page instead of the finals of games that
+     have already played. Those can be at the end of the scrolling ticker" - live chips first (your team's first among them), finals after */
+  function order(st){ var fv = ''; try { fv = localStorage.getItem('bs_fav') || ''; } catch(e){}
+    var rk = function(g){ var s = st[g.gid] || {}; return (s.st === 'in' ? 0 : 2) + (fv && (g.a === fv || g.b === fv) ? 0 : 1); };
+    return GAMES.map(function(g, i){ return [g, i]; }).sort(function(x, y){ return rk(x[0]) - rk(y[0]) || x[1] - y[1]; }).map(function(x){ return x[0]; }); }
+  function draw(st){ var liveN = 0, chips = order(st).map(function(g){ var s = st[g.gid]; if(!s || s.st === 'pre' || s.sa == null) return ''; if(s.st === 'post' && Date.now() - g.ko > 16 * 3600e3) return ''; if(s.st === 'in') liveN++;
       return '<a class="lsc ' + (s.st === 'in' ? 'in' : 'fin') + '" href="/live/#lv-' + esc(g.gid) + '">' + lg(g.a) + '<b>' + esc(s.sa) + '</b><span>–</span><b>' + esc(s.sb) + '</b>' + lg(g.b) + '<small>' + (s.st === 'in' ? '<em></em>' + esc(s.det || 'Live') : 'Final') + '</small></a>'; }).join('');
     var bar = document.getElementById('lstrip');
     if(liveN && chips){ if(!bar){ bar = document.createElement('div'); bar.id = 'lstrip'; bar.setAttribute('aria-label', 'Live scores'); var first = document.querySelector('section.sec, section'); if(!first) return; first.parentNode.insertBefore(bar, first); } bar.innerHTML = chips; }
