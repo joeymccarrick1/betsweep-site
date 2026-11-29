@@ -105,7 +105,7 @@ async def main():
         print("   Today after the week:", json.dumps(t)[:420])
         check("in the books" in t["title"] and "Tuesday" in t["sub"] and "Thursday morning" not in t["sub"] and "Thursday morning" not in t["none"], f"Today says next week's board posts Tuesday, as the short page does (was 'Thursday morning'): {t['sub']!r}")
         short = open(os.path.join(ROOT, "short", "index.html")).read()
-        check("land Tuesday" in short, "the short page still says Tuesday (the two pages agree)")
+        check('url=/"' in short, "/short/ now sends to the home page (owner 11/28 8:36 PM: no Short view)")
         try:
             sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
             import sweep as SW
