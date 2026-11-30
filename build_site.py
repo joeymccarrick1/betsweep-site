@@ -335,6 +335,7 @@ html[data-book="dk"] .play .foot .bks > a.dkb,html[data-book="hr"] .play .foot .
 /* 11/11: on a wide screen the header already has the Out button, so the menu's own "Sign out" line (added for phones 11/5) is not a
    ninth tab; and no tab wraps to two lines when the row is tight */
 @media (min-width:1241px){ .sitenav .tabs .mout{display:none} .sitenav .tabs > a,.sitenav .ddb{white-space:nowrap} }
+@media (min-width:1241px) and (max-width:1400px){ .sitenav .in{gap:10px} .sitenav .srch{width:34px;height:34px} .sitenav .msgb{margin-left:6px !important} .sitenav .tabs > a,.sitenav .ddb{padding-left:7px;padding-right:7px;letter-spacing:.03em} }   /* 11/30: room for the Messages button with the signed-in pill */
 """ + ASK.CSS + """</style>
 """
 
