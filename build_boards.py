@@ -596,13 +596,14 @@ def chip(label, val, opp, col, fd="", sub="", tm=None):
     sub = f'<em class="sub">{E(sub)}</em>' if sub else ""
     r = drank(opp, col) if col else None
     o = orank(tm, col); o3 = orank(tm, col, True); r3 = drank(opp, col, True) if r is not None else None
-    if r is None and o is None: return f'<span class="sc"><small>{E(label)}</small><b>{E(str(val))}</b>{sub}{fd}</span>'
+    if r is None and o is None: return f'<span class="sc"><span class="sch"><small>{E(label)}</small></span><b>{E(str(val))}</b>{sub}{fd}</span>'
     # owner 10/29 "when I say matchup, show the literal matchup": his offense's rank in this stat vs the opponent's defense rank, one pill
     tip = ((f"{tm} offense #{o} of 32 in {col} produced" + ("" if o3 is None else f" (last 3 weeks #{o3})") + ", 1 = produces the most") if o else "") + \
           (" | " if (o and r) else "") + ((f"{opp} defense #{r} of 32 in {col} allowed" + ("" if r3 is None else f" (last 3 weeks #{r3})") + ", 1 = allows the most") if r else "")
     mu = (f'<span class="mu">' + (f'<i style="background:{rank_color(o)}">{E(tm)} #{o}</i>' if o else (f'<i style="background:var(--line);color:var(--ink)">{E(tm)}</i>' if tm else '')) + '<b>vs</b>' +
           (f'<i style="background:{rank_color(r)}">{E(opp)} #{r}</i>' if r else f'<i style="background:var(--line);color:var(--ink)">{E(opp)}</i>') + '</span>')
-    return (f'<span class="sc"{(' style="--c:' + rank_color(r) + '"') if r else ""} title="{E(tip)}"><small>{E(label)}</small><b>{E(str(val))}</b>{sub}{mu}{fd}</span>')
+    # owner 11/30 2:52 PM ("we can make this look a lot better"): label and matchup share the tile's top line, the projection stands alone, FanDuel sits on the bottom line
+    return (f'<span class="sc"{(' style="--c:' + rank_color(r) + '"') if r else ""} title="{E(tip)}"><span class="sch"><small>{E(label)}</small>{mu}</span><b>{E(str(val))}<i class="pjl">proj</i></b>{sub}{fd}</span>')
 
 # advanced view (owner 10/29): every stat, each team's offense rank next to the other team's defense rank, season + last 3
 MBS_ROWS = [("QB", "pass yds", "QB Pass Yds"), ("QB", "pass TD", "QB Pass TD"), ("QB", "rush yds", "QB Rush Yds"), ("QB", "rush TD", "QB Rush TD"),
@@ -1587,7 +1588,7 @@ for a, b, pl_all in blocks:
  {ctx_strip(a, b)}
  {mbs_block(a, b)}
  <div class="cols"><ul class="col">{team_col(pl, a, maxppr)}</ul><ul class="col">{team_col(pl, b, maxppr)}</ul></div>
- <footer class="ft"><span class="brand"><img src="data:image/png;base64,{LOGO_S}" alt=""><span>BetSweep</span></span><span>PPR projection · bar scaled to this game's top player · Week {WEEK}</span><button class="snap more" type="button" data-target="{gid}">Show all players</button></footer>
+ <footer class="ft"><span class="brand"><img class="wmc" src="/wordmark.png" alt="BetSweep" width="104" height="22"><img class="wmi" src="/wordmark-ink.png" alt="BetSweep" width="104" height="22"></span><span>PPR projection · bar scaled to this game's top player · Week {WEEK}</span><button class="snap more" type="button" data-target="{gid}">Show all players</button></footer>
 </section>''')
 
 json.dump({"header": CONF_HDR, "values": CONF_ARC}, open(os.path.join(HERE if "HERE" in globals() else os.path.dirname(os.path.abspath(__file__)), "out", "conf_rows.json"), "w"))
@@ -1625,7 +1626,7 @@ summary = f'''<section class="card summary" id="summary">
   <div><h3>Trust least <small>most flags · tap a game</small></h3><ul class="bl">{conf_html_sum}</ul></div>
   <div><h3>Weather watch <small>kickoff-hour forecast</small></h3><ul class="bl">{wx_html}</ul></div>
  </div>
- <footer class="ft"><span class="brand"><img src="data:image/png;base64,{LOGO_S}" alt=""><span>BetSweep</span></span><span>Picks. Data. Edge. Sweep.</span></footer>
+ <footer class="ft"><span class="brand"><img class="wmc" src="/wordmark.png" alt="BetSweep" width="104" height="22"><img class="wmi" src="/wordmark-ink.png" alt="BetSweep" width="104" height="22"></span><span>Picks. Data. Edge. Sweep.</span></footer>
 </section>'''
 
 stamp = datetime.datetime.now(__import__("zoneinfo").ZoneInfo("America/Chicago")).strftime("%a %-m/%-d %-I:%M %p")

@@ -68,7 +68,7 @@ async def main():
                 await pg.select_option("#tdfavsel", cand); await pg.wait_for_timeout(500); z = await pg.evaluate(READ)
                 mine = next((r for r in z["rows"] if r["label"] == "Your team"), None); c0 = z["cards"][0] if z["cards"] else {}
                 pre = [c for c in z["cards"] if c["st"] == "pre"]
-                check(z["fav"] == cand and mine is not None and mine["mine"] and mine["mine"]["href"] == "/boards/#g-" + g1["gid"] and (g1.get("kick") or "") in mine["mine"]["txt"] and z["pick"]["txt"].startswith(cand) and z["pick"]["set"] and z["pick"]["logo"] and z["pick"]["fits"] and z["sel"]["v"] == cand and not errs,
+                check(z["fav"] == cand and mine is not None and mine["mine"] and mine["mine"]["href"] == "/boards/#at-g-" + g1["gid"] and (g1.get("kick") or "") in mine["mine"]["txt"] and z["pick"]["txt"].startswith(cand) and z["pick"]["set"] and z["pick"]["logo"] and z["pick"]["fits"] and z["sel"]["v"] == cand and not errs,
                       f"[{theme}] choosing {cand} keeps it in this browser and adds a 'Your team' row: its game with the kickoff, linked to its board, and the chip now reads {cand} ({(mine or {}).get('mine')}; {errs[:1]})")
                 check(bool(pre) and pre[0]["gid"] == g1["gid"] and pre[0]["fav"] and pre[0]["tag"] == "Your team" and pre[0]["shown"] and sum(1 for c in z["cards"] if c["fav"]) == 1 and not any("/boards/#g-" + g1["gid"] in r["chips"] for r in z["rows"]) and z["over"] <= 0,
                       f"[{theme}]   its card is first among the games still to kick off, marked 'Your team', and its game is not listed twice under the opener (first card {pre[0]['gid'] if pre else None})")

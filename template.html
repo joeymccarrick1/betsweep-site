@@ -455,6 +455,24 @@ body.compact .card.summary .score .swoosh{height:18px;margin-top:0}
 .pl .pdetail{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;padding:0 14px 10px 56px} .pl .pdetail[hidden]{display:none} .pl .pdetail .flags{margin:0;grid-area:auto}
 .pl .pdetail > *{grid-column:1} .pl .pdetail .sl{grid-area:auto} .pl .pdetail .leg{grid-area:auto}
 .pl .pdetail .leg{margin-top:2px} .pl .pdetail .leg .fdgo{margin-left:6px;padding:3px 8px;font-size:11.5px}
+/* owner 11/30 2:52 PM: the player dropdown, cleaner - an even two-up grid of stat tiles (label and matchup on top, the projection big, FanDuel's
+   line on a bottom rule with the gap colored and a round +), flags as quiet pills, the best leg as its own row */
+.pl .pdetail .sl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:4px}
+.pl .pdetail .sc{min-width:0;gap:4px;padding:10px 11px 9px;border-radius:12px;border:1px solid var(--line);border-left:1px solid var(--line);background:color-mix(in srgb,var(--chalk) 60%,transparent);position:relative;overflow:hidden}
+.pl .pdetail .sc::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c,var(--line))}
+.pl .pdetail .sc .sch{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
+.pl .pdetail .sc .sch small{font-size:11px;letter-spacing:.1em;white-space:nowrap}
+.pl .pdetail .sc .mu{margin:0;flex:none;font-size:10px;border-radius:999px;border:0} .pl .pdetail .sc .mu i{padding:1px 6px} .pl .pdetail .sc .mu b{background:transparent;padding:0 2px}
+.pl .pdetail .sc > b{display:flex;align-items:baseline;gap:5px;font-family:var(--display);font-weight:800;font-size:26px;line-height:1;letter-spacing:.01em}
+.pl .pdetail .sc > b .pjl{font-style:normal;font-family:var(--display);font-weight:600;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.pl .pdetail .sc em.sub{margin-top:-2px}
+.pl .pdetail .sc .fd{display:flex;align-items:center;gap:6px;margin-top:4px;padding-top:7px;border-top:1px solid var(--line);font-size:12px;color:var(--mute);white-space:nowrap;flex-wrap:nowrap}
+.pl .pdetail .sc .fd b{font-size:12px;padding:1px 6px;border-radius:999px;background:color-mix(in srgb,currentColor 0%,transparent)} .pl .pdetail .sc .fd.up b{color:var(--good);background:color-mix(in srgb,var(--good) 14%,transparent)} .pl .pdetail .sc .fd.down b{color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,transparent)}
+.pl .pdetail .sc .fd .fdo{font-size:12px;color:var(--ink);font-weight:600}
+.pl .pdetail .sc .fd .addmini{margin-left:auto;width:30px;height:30px;border-radius:50%;font-size:17px}
+.pl .pdetail .flags{display:flex;flex-wrap:wrap;gap:5px;margin-top:2px} .pl .pdetail .flags .fg{border-radius:999px;font-size:12px;padding:3px 10px}
+.pl .pdetail .leg{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 11px;border-radius:12px;border:1px solid var(--line);background:color-mix(in srgb,var(--chalk) 60%,transparent)}
+@media (max-width:380px){ .pl .pdetail .sc > b{font-size:23px} .pl .pdetail .sc .sch{flex-wrap:wrap} }
 .plegs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:4px;font-size:12px;font-variant-numeric:tabular-nums}
 .sc em.sub{display:block;font-style:normal;font-size:11px;color:var(--mute);margin-top:1px;line-height:1.2}
 .plegs .plt,.plegs .pl0{font-family:var(--display);font-weight:700;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);flex-basis:100%}
@@ -525,7 +543,9 @@ body.compact .card.summary .score .swoosh{height:18px;margin-top:0}
 
 .ft{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 14px;border-top:1px solid var(--line);font-size:11.5px;color:var(--mute)}
 .ft .brand{display:inline-flex;align-items:center;gap:8px}
-.ft .brand img{width:22px;height:22px}
+.ft .brand img{width:auto;height:22px}   /* owner 11/30 2:55 PM: the real wordmark (cream on dark, ink on light) */
+.ft .brand .wmi{display:none} :root[data-theme="light"] .ft .brand .wmi{display:inline} :root[data-theme="light"] .ft .brand .wmc{display:none}
+@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]) .ft .brand .wmi{display:inline} :root:not([data-theme="dark"]) .ft .brand .wmc{display:none} }
 .ft .brand span{font-family:var(--brand);font-style:italic;font-weight:800;font-size:15px;color:var(--ink);letter-spacing:-.02em}
 .snap{text-decoration:none;display:inline-block;line-height:normal;font-family:var(--body);font-size:12px;font-weight:600;color:var(--ink);background:none;border:1px solid var(--red);border-radius:3px;padding:4px 10px;cursor:pointer}
 .snap:hover,.snap:focus-visible{background:var(--red);color:var(--red-ink);outline:none}
@@ -765,7 +785,8 @@ body.compact details.bdone>.bdgrid{grid-template-columns:repeat(auto-fill,minmax
   var gameCards = document.querySelectorAll('.card[id]:not(.summary) .hd');
   if(gameCards.length > 1 && !document.body.classList.contains('nocompact')){
     document.body.classList.add('compact');
-    function expandHash(){ var h = location.hash && document.getElementById(location.hash.slice(1)); if(h && h.classList.contains('card')){ var d = h.closest('details.bdone'); if(d) d.open = true; h.classList.add('expanded'); h.scrollIntoView({block:'start'}); } }
+    // owner 11/30 2:47 PM: links from Today use #at-g-<game> - the board opens at that game with every card still collapsed
+    function expandHash(){ var at = /^#at-/.test(location.hash || ''), h = location.hash && document.getElementById(at ? location.hash.slice(4).replace(/^g-/, '') : location.hash.slice(1)); if(h && h.classList.contains('card')){ var d = h.closest('details.bdone'); if(d) d.open = true; if(!at) h.classList.add('expanded'); h.scrollIntoView({block:'start'}); } }
     // a link to a finished game (its chip, the slate table) opens the fold before the jump, also when the address already ends in that game
     document.addEventListener('click', function(ev){ var a = ev.target.closest && ev.target.closest('a[href^="#"]'); if(!a || a.getAttribute('href').length < 2) return; var t = document.getElementById(a.getAttribute('href').slice(1)), d = t && t.closest('details.bdone'); if(d && !d.open){ d.open = true; if(location.hash === a.getAttribute('href')){ t.classList.add('expanded'); t.scrollIntoView({block:'start'}); } } });
     document.querySelectorAll('.card.summary .hd').forEach(function(hd){

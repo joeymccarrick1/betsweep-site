@@ -85,14 +85,14 @@ async def main():
         for theme in ("dark", "light"):
             # ---- before kickoff: three hours out ----
             t0 = k1 - 3 * 3600e3 - 20e3; pg, ctx, errs, _ = await open_(theme, t0); s = await pg.evaluate(READ); h = s["hero"]
-            check(bool(h) and s["heroOn"] and h["gid"] == G0["gid"] and h["st"] == "pre" and h["href"] == f"/boards/#g-{G0['gid']}" and h["teams"] == [away(G0), home(G0)] and h["logos"] == [away(G0), home(G0)] and not errs,
+            check(bool(h) and s["heroOn"] and h["gid"] == G0["gid"] and h["st"] == "pre" and h["href"] == f"/boards/#at-g-{G0['gid']}" and h["teams"] == [away(G0), home(G0)] and h["logos"] == [away(G0), home(G0)] and not errs,
                   f"[{theme}] three hours out the page opens with the next game, away on the left, logos on both, a tap to its board ({h and (h['gid'], h['teams'], h['href'])}; {errs[:1]})")
             check(bool(h) and h["mid"] in ("3h 0m", "2h 59m") and h["small"] == G0.get("kick", "") and len(h["more"]) == len(grp) - 1 and h["top"] < 330 and 90 <= h["h"] <= 190,
                   f"[{theme}]   it counts down to kickoff ({h and h['mid']!r}, {h and h['small']!r}), lists the {len(grp) - 1} other games at that kickoff, and sits on the first screen ({h and h['top']}px down, {h and h['h']}px tall)")
             check(bool(h) and (("wxfx " + G0["wx"]) == h["wx"] if G0.get("wx") else h["wx"] == "") and ("Model" in h["line"]), f"[{theme}]   weather rides the opener only when the forecast calls for it ({G0.get('wx')!r} -> {h and h['wx']!r}), and the model's score is under it ({h and h['line'][:60]!r})")
             check(s["firstSecs"][:2] == ["tdhead", "tdhero"] and s["over"] <= 0, f"[{theme}]   the opener comes straight after the head; no sideways scroll ({s['firstSecs']}, {s['over']}px)")
             mine = [c for c in s["cards"] if c["gid"] in {g["gid"] for g in grp}]
-            check(bool(mine) and all(not c["live"] and not c["fin"] and c["logos"] == [away(next(g for g in grp if g["gid"] == c["gid"])), home(next(g for g in grp if g["gid"] == c["gid"]))] and c["pri"][0].startswith("/boards/#g-") for c in mine),
+            check(bool(mine) and all(not c["live"] and not c["fin"] and c["logos"] == [away(next(g for g in grp if g["gid"] == c["gid"])), home(next(g for g in grp if g["gid"] == c["gid"]))] and c["pri"][0].startswith("/boards/#at-g-") for c in mine),
                   f"[{theme}]   that day's cards are as before, now with a logo on each side ({len(mine)} cards)")
             if SHOTS: await pg.screenshot(path=os.path.join(SHOTS, f"today_pre_{theme}.png"))
             await ctx.close()

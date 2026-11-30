@@ -653,7 +653,7 @@ TODAY_JS = r"""<script>
     var more = (on ? live : next.filter(function(x){ return x.ko === g.ko; })).filter(function(x){ return x !== g; }), mineG = favGame(fav()) === g;
     var mid = on ? (sc ? '<b>' + sc[away] + '<i>–</i>' + sc[home] + '</b>' : '<b>Live</b>') + '<small>' + esc(s.nofeed || !s.det ? 'In progress' : s.det) + '</small>'
                  : '<b>' + esc(left(g.ko - now)) + '</b><small>' + esc(g.kick || '') + '</small>';
-    var h = '<a class="thl wxhost" href="' + (on ? '/live/#lv-' : '/boards/#g-') + esc(g.gid) + '" style="--wa:' + esc(COL[away] || 'transparent') + ';--wb:' + esc(COL[home] || 'transparent') + '" data-gid="' + esc(g.gid) + '" data-st="' + (on ? 'in' : 'pre') + '">' +
+    var h = '<a class="thl wxhost" href="' + (on ? '/live/#lv-' : '/boards/#at-g-') + esc(g.gid) + '" style="--wa:' + esc(COL[away] || 'transparent') + ';--wb:' + esc(COL[home] || 'transparent') + '" data-gid="' + esc(g.gid) + '" data-st="' + (on ? 'in' : 'pre') + '">' +
       (!on && g.wx ? '<i class="wxfx ' + esc(g.wx) + '" aria-hidden="true"></i>' : '') +
       '<span class="thk">' + (on ? '<em class="lv" style="font-style:normal">Live now' + (mineG ? ' \u00b7 your team' : '') + '</em>' : '<em style="font-style:normal">Next up' + (mineG ? ' \u00b7 your team' : '') + '</em>') + '<em style="font-style:normal">' + (on ? 'Follow live' : 'Matchup board') + ' →</em></span>' +
       '<span class="thm"><span class="tht">' + hm(away) + '<b>' + esc(away) + '</b></span><span class="thc">' + mid + '</span><span class="tht r"><b>' + esc(home) + '</b>' + hm(home) + '</span></span>' +
@@ -661,7 +661,7 @@ TODAY_JS = r"""<script>
     var f = fav(), fg = favGame(f), fc = favChip(f, g);
     if(fc){ h += '<div class="thx thxf"><span>Your team</span>' + fc + '</div>'; more = more.filter(function(x){ return x !== fg; }); }
     if(more.length) h += '<div class="thx"><span>' + (on ? 'Also live' : 'Same kickoff') + '</span>' + more.map(function(x){ var xa = x.away || x.a, xh = x.home || x.b;
-      return '<a href="' + (on ? '/live/#lv-' : '/boards/#g-') + esc(x.gid) + '">' + hm(xa) + esc(xa) + ' @ ' + esc(xh) + hm(xh) + '</a>'; }).join('') + '</div>';
+      return '<a href="' + (on ? '/live/#lv-' : '/boards/#at-g-') + esc(x.gid) + '">' + hm(xa) + esc(xa) + ' @ ' + esc(xh) + hm(xh) + '</a>'; }).join('') + '</div>';
     if(el.getAttribute('data-h') !== h){ el.setAttribute('data-h', h); el.innerHTML = h; } el.hidden = false; }
   /* ---- favorite team (the seventh of the eight ideas, owner 11/27 8:31 PM "I love all 8"; 11/28 1:29 AM "make sure all 8 ... are
      finished"). One team a device, kept in this browser (bs_fav) and never sent anywhere; the alerts' "Favorite team" box on My
@@ -684,7 +684,7 @@ TODAY_JS = r"""<script>
     if(g === g0) return '';   /* its game is the one the opener already shows */
     var s = stateOf(g), sc = scoreOf(g, s), a = g.away || g.a, hh = g.home || g.b;
     var tail = s.st === 'in' ? (sc ? sc[a] + '\u2013' + sc[hh] + ' live' : 'Live') : s.st === 'post' ? (sc ? 'Final ' + sc[a] + '\u2013' + sc[hh] : 'Final') : (g.kick || '');
-    return '<a class="thmine" href="' + (s.st === 'in' ? '/live/#lv-' : s.st === 'post' ? '/live/#box-' : '/boards/#g-') + esc(g.gid) + '">' + hm(a) + esc(a) + ' @ ' + esc(hh) + hm(hh) + (tail ? '<small>' + esc(tail) + '</small>' : '') + '</a>'; }
+    return '<a class="thmine" href="' + (s.st === 'in' ? '/live/#lv-' : s.st === 'post' ? '/live/#box-' : '/boards/#at-g-') + esc(g.gid) + '">' + hm(a) + esc(a) + ' @ ' + esc(hh) + hm(hh) + (tail ? '<small>' + esc(tail) + '</small>' : '') + '</a>'; }
   document.addEventListener('change', function(e){ if(!e.target || e.target.id !== 'tdfavsel') return; var v = e.target.value;
     try { if(v) localStorage.setItem('bs_fav', v); else localStorage.removeItem('bs_fav'); } catch(x){}
     e.target.blur(); var el = document.getElementById('tdhero'); if(el) el.removeAttribute('data-h'); paint(); });

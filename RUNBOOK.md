@@ -5048,3 +5048,8 @@ build_mismatch.py (reprice step "mismatch board", soft) -> out/mismatch.html (pl
 ## Header Messages button (owner 11/30 11:55 AM)
 build_site.py puts <a class="srch msgb" id="bsmsgbtn" href="/messages/"> between search and menu, with <b class="mbd" id="bsmsgn"> as the unread count. account.py (ACCOUNT_JS) counts: on bs-account, every 60 s while visible and on return to the tab - signed in and Messages turned on (msg_age) -> msg_inbox, unread in chats not muted + each request (at least 1). window.bsMsgBadge(n) sets it; /messages/ calls it after each inbox load and when a chat is read. Fits at 360 px with the signed-in My BetSweep pill.
 - 11/30 2:20 PM (owner: "I like hype score"): the Hyped list's 0-99 number is called the hype score on the cards and the picture.
+
+## 11/30 2:47-2:55 PM
+- Today's game links (hero card, the strip, Your team) go to /boards/#at-g-<game>: template.html expandHash scrolls to that card without expanding it ("everything collapsed"); build_site.py's landOnHash ignores the at- form. #g-<game> links elsewhere still open the card.
+- Board player dropdown restyled (template.html block after .pdetail .leg; chip() in build_boards.py): stat tiles in an even 2-up grid, label + matchup pill on the top line, the projection large with "proj", FanDuel line / gap pill / price / round + on a bottom rule; flags as round pills; best leg in its own box.
+- Board card footers show the real wordmark (/wordmark.png on dark, /wordmark-ink.png on light) instead of the BS badge and typed name.
