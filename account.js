@@ -130,6 +130,19 @@ window.bsPushKeep = window.bsPushKeep || (function(){
   return {note: note, keep: keep, turnOn: turnOn, turnOff: turnOff, save: save, supported: ok};
 })();
   /* 11/23: any page keeps the device's alerts alive, and looks once more when the app comes back to the front. My BetSweep runs its own check. */
+  /* owner 11/30 11:55 AM: a Messages button in the header with a count of messages not yet read (all chats not muted, plus requests).
+     Asked on sign-in, every 60 seconds while the page is in view, and on return to the tab; /messages/ updates it as chats are read. */
+  (function(){ var T = null;
+    function badge(n){ var b = document.getElementById('bsmsgn'), a = document.getElementById('bsmsgbtn'); if(!b || !a) return; n = +n || 0;
+      b.hidden = !n; b.textContent = n > 99 ? '99+' : String(n); a.setAttribute('aria-label', n ? 'Messages, ' + n + ' unread' : 'Messages'); a.title = n ? n + ' unread' : 'Messages'; }
+    window.bsMsgBadge = badge;
+    function check(){ var A = window.bsAccount; if(!A || !A.client || !A.user || document.hidden){ if(A && !A.user) badge(0); return; }
+      A.client.from('msg_age').select('user_id').eq('user_id', A.user.id).then(function(r){ if(r.error || !r.data || !r.data.length) return badge(0);
+        A.client.rpc('msg_inbox').then(function(x){ if(x.error) return; badge((x.data || []).reduce(function(t, m){ return t + (m.state === 'request' ? Math.max(1, m.unread || 0) : (m.muted ? 0 : (m.unread || 0))); }, 0)); }); }); }
+    window.bsMsgCheck = check;
+    document.addEventListener('bs-account', function(){ check(); clearInterval(T); T = setInterval(check, 60000); });
+    document.addEventListener('visibilitychange', function(){ if(!document.hidden) check(); });
+  })();
   document.addEventListener('bs-account', function(e){ if(e.detail && e.detail.user && window.bsPushKeep && location.pathname.indexOf('/me/') !== 0) setTimeout(function(){ window.bsPushKeep.keep(false); }, 1500); });
   document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'visible' && window.bsAccount && window.bsAccount.user && window.bsPushKeep && location.pathname.indexOf('/me/') !== 0) window.bsPushKeep.keep(false); });
   // ---- which browser-storage keys follow the account (everything a person builds; not caches) ----
