@@ -5025,3 +5025,11 @@ Each bar in the usage chart is a button with that week's opponent under the week
 
 ## Betslip: player names open the player page (owner 11/29 10:57 PM)
 In all three slips (builder `#slipLegs`, boards template `#bslipLegs`, the sheet in slipdrawer.py) a player leg's name is `<a class="pnl" href="/player/<slug>/">`; game lines stay plain text. Slug rule = plydata.slugify (`plSlug` in the builder, `pnSlug` in template and drawer). Style `a.pnl` in template.html: inherits color, faint underline.
+
+## Messages (owner 11/29 11:42 PM) and sweeper101, the AI picks account
+- /messages/ (messages.py): DMs, invite-only group chats (25, owner/admins, invite links), the Lounge (BetSweep's open room, 10 s slowmode). Text and betslips only. A shared slip is a card with Tail it (loads the legs into the reader's slip). Message requests for people you don't follow (links plain until accepted, 3 messages max), a first-DM safety note, block, report (3 hide), who-can-DM-me, mute, replies, reactions. 21+ gate (msg_age) on top of the sign-in attestation.
+- Database: sql/messages_v1.sql - every write is a security-definer function; RLS only reads. One placeholder: __OWNER_EMAIL__ (feed_private owner_email = moderator). Realtime: msg_messages and msg_reactions added to supabase_realtime; the page also polls (5 s room without realtime, 15 s with, 20 s inbox).
+- sweeper101: sql/bot_v1.sql (run after the owner makes the account and names it sweeper101): is_bot flag (AI badge on Social and Messages), feed_posts.take (a line under the title), feed_bot_post / msg_bot_send gated by the cron secret, duplicate-safe. bot_post.py + bot/queue.json (written ahead, times UTC; make_row() builds a Social row from builder_data.json). Workflow bot-post.yml (site repo) every half hour at :07/:37 with FEED_GRADE_SECRET.
+- Social shows the AI badge and the take through a separate read, so the feed keeps working before bot_v1.sql runs.
+- Test: tests/msg_ui.py (port 8932) - offline, the Supabase client faked in the page.
+- Policy wording for Messages and the AI account is a DRAFT for the owner (owner_send/policy-draft-messages.md); the Privacy Policy and Terms are his documents - not changed until he approves.

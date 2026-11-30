@@ -160,10 +160,10 @@ NAV_GROUPS = [("/", "Today", None),
               (None, "Slip tools", [("/build/", "Parlay Builder", "Every prop, priced"), ("/sweep/", "Sweep my slip", "A verdict from a screenshot"), ("/shop/", "Line shop", "Same leg, better price"), ("/boost/", "Boost finder", "The best slip for a boost"), ("/teasers/", "Teaser finder", "6, 6.5 and 7 points, priced"), ("/me/#import", "Import FanDuel slips", "From screenshots, 12 at a time")]),
               (None, "Players", [("/player/", "All players", "Lines, hit rates, game logs"), ("/teams/", "Teams", "Stats, results, box scores"), ("/stocks/", "Stock Market", "Who is rising, in graphs"), ("/usage/", "Usage trends", "Rising and falling roles"), ("/benefits/", "Who benefits", "When a starter is out")]),
               (None, "Fantasy", [("/team/", "My team", "Start / sit, Sleeper import"), ("/team/compare/", "Who should I start?", "Compare players for your flex"), ("/trade/", "Trade calculator", "Rest-of-season values"), ("/targets/", "Trade desk", "Buy low, sell high"), ("/dfs/", "DFS", "Lineup builder")]),
-              (None, "Play", [("/social/", "Social", "Slips people posted this week"), ("/beat/", "Beat the model", "Your five vs its five"), ("/survivor/", "Survivor planner", "Your pick, and who to save")]),
+              (None, "Play", [("/social/", "Social", "Slips people posted this week"), ("/messages/", "Messages", "DMs, group chats, the Lounge"), ("/beat/", "Beat the model", "Your five vs its five"), ("/survivor/", "Survivor planner", "Your pick, and who to save")]),
               (None, "Results", [("/receipts/", "Receipts", "Every week, graded"), ("/season/", "Season", "The running record"), ("/badbeats/", "Missed by one", "The week's bad beats"), ("/how/", "How BetSweep picks", "The method and the record"), ("/guide/", "How to read BetSweep", "Colors, ranks, edge"), ("/all/", "Every page", "The whole site on one screen")])]
 NAV_SUM = {"Games": "Boards, previews, news, live", "Picks": "Model's Best, trends, TD scorers, hunches", "Slip tools": "Builder, Sweep my slip, line shop, boosts", "Players": "Every player and team, stocks, usage",
-           "Fantasy": "My team, start or sit, trades, DFS", "Play": "Social, Beat the model, Survivor", "Results": "Receipts, the season, how it works"}
+           "Fantasy": "My team, start or sit, trades, DFS", "Play": "Social, Messages, Beat the model, Survivor", "Results": "Receipts, the season, how it works"}
 assert all(t in NAV_SUM for _p, t, k in NAV_GROUPS if k) and all(len(k) <= 6 for _p, t, k in NAV_GROUPS if k), "a menu folder has no summary line, or runs past six pages"
 
 # ---- where to next (owner 11/10 9:33 PM: "make sure all of the pages are more fluid and make more sense moving from one to the next").
@@ -189,6 +189,7 @@ NEXT = {
  "/me/": [("/live/", "Live", "Your legs against the box score"), ("/build/", "Parlay Builder", "Build the next one"), ("/beat/", "Beat the model", "Your five against its five")],
  "/beat/": [("/survivor/", "Survivor planner", "Your pick, and who to save"), ("/social/", "Social", "Slips people posted this week"), ("/best/", "Model's Best", "What the model would take")],
  "/survivor/": [("/boards/", "Matchup Boards", "One board per game"), ("/beat/", "Beat the model", "Your five against its five"), ("/teasers/", "Teaser finder", "Spreads moved your way")],
+ "/messages/": [("/social/", "Social", "Slips people posted this week"), ("/build/", "Parlay Builder", "Build a slip to share"), ("/live/", "Live", "Sweat it with the box score")],
  "/social/": [("/build/", "Parlay Builder", "Build a slip to post"), ("/beat/", "Beat the model", "Your five against its five"), ("/live/", "Live", "Track what you tailed")],
  "/player/": [("/usage/", "Usage trends", "Rising and falling roles"), ("/benefits/", "Who benefits", "When a starter is out"), ("/teams/", "Teams", "Stats, results, box scores")],
  "/teams/": [("/player/", "Players", "Lines, hit rates, game logs"), ("/boards/", "Matchup Boards", "One board per game"), ("/usage/", "Usage trends", "Rising and falling roles")],
@@ -946,6 +947,9 @@ except Exception: WEEK_NOW = 0
 _sl, _sb = ACCT._base_css()
 os.makedirs(os.path.join(SITE, "social"), exist_ok=True)
 open(os.path.join(SITE, "social", "index.html"), "w").write(wrap(SOCIAL.page(WEEK_NOW, SOCIAL.house_html(globals().get("OUT", "out"), WEEK_NOW)).replace("__BASE__", _sl).replace("__BASECSS__", _sb), "BetSweep Social", "Betslips posted by BetSweep users - tail them on FanDuel and upvote the best. Slips leave the feed once a leg loses or the games end.", "/social/", "/og.png"))
+import messages as MESSAGES   # /messages/ - DMs, group chats, the Lounge (owner 11/29 11:42 PM)
+os.makedirs(os.path.join(SITE, "messages"), exist_ok=True)
+open(os.path.join(SITE, "messages", "index.html"), "w").write(wrap(MESSAGES.page(WEEK_NOW).replace("__BASE__", _sl).replace("__BASECSS__", _sb), "Messages · BetSweep", "Talk bets with people on BetSweep: DMs, group chats and the Lounge. Share a slip and your friends tail it in one tap. 21+.", "/messages/", "/og.png"))
 open(os.path.join(SITE, "me", "index.html"), "w").write(wrap(ACCT.me_page(), "My BetSweep", "Your saved betslips, fantasy teams, trade scenarios and Sleeper league - synced to your account when you sign in.", "/me/", "/og.png"))
 if os.path.exists(os.path.join(OUT, "trade.html")):
     made.append(place(os.path.join(OUT, "trade.html"), os.path.join(OUT, "img-none"), os.path.join(SITE, "trade"), "/trade/"))

@@ -371,6 +371,8 @@ PAGE_CSS = """.soc .house{margin:0 0 14px} .soc .house .lab{display:block;font-f
 .soc{max-width:760px;margin:0 auto;padding:6px 0 40px}
 .soc h1{font-family:var(--display);font-size:32px;margin:16px 0 2px;letter-spacing:.02em}
 .soc .lede{color:var(--mute);font-size:13.5px;line-height:1.5;margin:0 0 12px}
+.soc .ai{display:inline-block;margin-left:6px;padding:0 6px;border-radius:5px;background:linear-gradient(135deg,#5b8def,#9b59d0);color:#fff;font-family:var(--display);font-weight:800;font-size:11px;letter-spacing:.06em;line-height:17px;vertical-align:2px}
+.soc .post .take{margin:2px 14px 8px;font-size:14.5px;line-height:1.45;color:var(--ink)}
 .soc .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
 .soc .bar a,.soc .bar button{font:inherit;font-weight:700;font-size:13px;padding:9px 13px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;cursor:pointer}
 .soc .bar a.pri{background:#d7332a;border-color:#d7332a;color:#fff}
@@ -963,6 +965,21 @@ __READ__
   fileRead(W).then(function(){ if(A && (POSTS.length || HOUSE.length)) grade(); });   // the week's finished games, known before ESPN answers
   setTimeout(poll, 1200);   // house slips grade even before the feed answers
   document.addEventListener('bs-account', function(){ if(A){ meBtn(); load(); } });
+})();</script>
+<script>(function(){
+  /* 11/30: the AI picks account (sweeper101) wears an AI badge, and a post's "take" (a line under the title, sql/bot_v1.sql) shows on its card.
+     Both are read on their own so the feed still works before that SQL is run. */
+  var feed = document.getElementById('feed'), BOT = null, TAKE = {}, asked = {};
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); }
+  function client(cb, n){ n = n || 0; if(window.bsAccount && window.bsAccount.client) return cb(window.bsAccount.client); if(n < 60) setTimeout(function(){ client(cb, n + 1); }, 200); }
+  function deco(){ if(!feed) return; [].forEach.call(feed.querySelectorAll('article.post[data-id]'), function(a){ var id = a.getAttribute('data-id'), h = a.querySelector('.who b');
+      var u = h && h.getAttribute('data-u'); if(BOT && h && (BOT[u] || BOT['@' + h.textContent.replace(/^@/, '').toLowerCase()]) && !a.querySelector('.ai')) h.insertAdjacentHTML('afterend', '<span class="ai" title="BetSweep’s AI picks account, not a person">AI</span>');
+      if(TAKE[id] && !a.querySelector('.take')){ var ph = a.querySelector('.ph'); if(ph) ph.insertAdjacentHTML('afterend', '<p class="take">' + esc(TAKE[id]) + '</p>'); } }); }
+  function more(){ if(!feed) return; var ids = [].map.call(feed.querySelectorAll('article.post[data-id]'), function(a){ return a.getAttribute('data-id'); }).filter(function(id){ return !asked[id]; });
+    if(!ids.length) return deco(); ids.forEach(function(id){ asked[id] = 1; });
+    client(function(C){ C.from('feed_posts').select('id,take').in('id', ids).not('take', 'is', null).then(function(r){ if(!r.error) (r.data || []).forEach(function(x){ TAKE[x.id] = x.take; }); deco(); }); }); }
+  client(function(C){ C.from('feed_profiles').select('user_id,handle').eq('is_bot', true).then(function(r){ BOT = {}; if(!r.error) (r.data || []).forEach(function(x){ BOT[x.user_id] = 1; BOT['@' + String(x.handle).toLowerCase()] = 1; }); deco(); }); });
+  var T = null; if(feed && window.MutationObserver) new MutationObserver(function(){ clearTimeout(T); T = setTimeout(more, 120); }).observe(feed, {childList: true, subtree: true});
 })();</script>"""
 
 def fdmap():
@@ -1237,7 +1254,7 @@ __BASE__
 <div class="soc">
  <h1>Social</h1>
  <p class="lede">Slips people are riding this week. Tail one in a tap, upvote the good ones.</p>
- <div class="bar"><a class="pri" href="/build/">+ Post a slip</a><button type="button" id="shotbtn" aria-controls="shot" aria-expanded="false">From a screenshot</button><button type="button" id="savbtn" data-w="{int(week)}" aria-controls="sav" aria-expanded="false" hidden>From saved slips</button><button type="button" id="mebtn" hidden>My slips</button><span class="seg"><button type="button" data-s="top">Top</button> <button type="button" data-s="new">New</button> <button type="button" data-s="following">Following</button> <button type="button" data-s="cashed">Cashed</button> <button type="button" data-s="sharp">Sharps</button></span></div>
+ <div class="bar"><a class="pri" href="/build/">+ Post a slip</a><a class="msgl" href="/messages/">Messages</a><button type="button" id="shotbtn" aria-controls="shot" aria-expanded="false">From a screenshot</button><button type="button" id="savbtn" data-w="{int(week)}" aria-controls="sav" aria-expanded="false" hidden>From saved slips</button><button type="button" id="mebtn" hidden>My slips</button><span class="seg"><button type="button" data-s="top">Top</button> <button type="button" data-s="new">New</button> <button type="button" data-s="following">Following</button> <button type="button" data-s="cashed">Cashed</button> <button type="button" data-s="sharp">Sharps</button></span></div>
  <section class="shot" id="shot" hidden aria-label="Post a slip from a screenshot">
   <h2>Post from a screenshot</h2>
   <p>Screenshot your FanDuel betslip, then choose the picture or paste it. Your phone reads it; the picture never leaves this device.</p>
