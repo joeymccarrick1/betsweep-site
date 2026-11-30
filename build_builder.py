@@ -127,6 +127,14 @@ for a, b, pl in blocks:
     gid = f"{a}-{b}"; GID[a] = GID[b] = gid
     GAMES.append({"gid": gid, "a": a, "b": b, "pa": s[2], "pb": s[3], "tot": s[4], "probs": [s[5], s[6], s[7], s[8]], "most": s[9], "fa": FORMULA.get(a), "fb": FORMULA.get(b), "ia": FINJ.get(a), "ib": FINJ.get(b),
                   "na": NAMES.get(a, a), "nb": NAMES.get(b, b), "ca": list(TEAMCOL.get(a, ("#444", "#999"))), "cb": list(TEAMCOL.get(b, ("#444", "#999")))})
+# owner 11/29 6:23 PM: "Can we have the rain animation on the parlay builder too" - the same header weather the boards, Today and Live wear
+# (wxfx.py: rain, snow or wind only when the kickoff forecast plainly says so; none under a roof that can close)
+try:
+    import wxfx as _WXFX
+    for _g in GAMES:
+        _k = _WXFX.kind((FE.WX.get(frozenset([_g["a"], _g["b"]])) if FE else None) or {})
+        if _k: _g["wx"] = _k
+except Exception as _e: print("note: no header weather on the builder:", _e)
 kick = {}
 try:
     with open(os.path.join(IN, "games.csv"), newline="") as f:
@@ -2023,7 +2031,7 @@ BUILDER_JS = r"""
       var nAll = legs.filter(function(l){ return l.g === gid; }).length;
       var fav = g.pa >= g.pb ? g.a : g.b, mar = Math.abs(g.pa - g.pb);
       var hx = sides(g);
-      var head = '<button type="button" class="ghd wash" style="--wa:' + hx.l.c[0] + ';--wb:' + hx.r.c[0] + '" data-g="' + gid + '" aria-expanded="' + open + '"' + (off ? ' disabled' : '') + '>' +
+      var head = '<button type="button" class="ghd wash" style="--wa:' + hx.l.c[0] + ';--wb:' + hx.r.c[0] + '" data-g="' + gid + '" aria-expanded="' + open + '"' + (off ? ' disabled' : '') + '>' + (g.wx && !finished(gid) ? '<i class="wxfx ' + esc(g.wx) + '" aria-hidden="true"></i>' : '') +
         '<span class="gteam">' + badge(hx.l.t, hx.l.c) + '<b>' + hx.l.t + '</b><small>' + esc(hx.l.n) + '</small></span>' +
         '<span class="gmid"><b>' + hx.l.p.toFixed(1) + '<i>–</i>' + hx.r.p.toFixed(1) + '</b><small>' + (finished(gid) ? (g.fin ? 'Final: ' + esc(g.fin) : 'Final') + ' · projected above' : off ? '<em class="livetag">Live</em> · projected above' : esc(g.kick) + ' · ' + esc(g.most)) + '</small></span>' +
         '<span class="gteam r">' + badge(hx.r.t, hx.r.c) + '<b>' + hx.r.t + '</b><small>' + esc(hx.r.n) + '</small></span>' +

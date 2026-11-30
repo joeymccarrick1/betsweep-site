@@ -5007,3 +5007,6 @@ curve around like that".
 - build_live.py: the top strip (`.lvrz`, part `rz`) is off; the card banner stays. Possession: ESPN's scoreboard leaves `situation.possession` out between plays, after scores and on kickoffs, so a game in play keeps the last team it named (`POSS[gid]`), else the team on the last play (live.py `lpt`); none at halftime.
 - build_builder.py phone rules: the snaps chip shows its last three games again ("Snaps ~97% (100·100·100)") in slightly smaller type, and the stat label drops its position ("PASS YDS" - the position is on the top line) so matchup and snaps share one line on a 390px phone; narrower phones wrap the snaps under it.
 - tests/live_rz.py: no strip; the football stays when the feed leaves possession out.
+
+## Builder game cards wear the header weather (owner 11/29 6:23 PM)
+- "Can we have the rain animation on the parlay builder too". build_builder.py gives each game `wx` (wxfx.kind on the flags engine's forecast, the same thresholds as the boards, Today and Live: rain, snow or wind only when plainly forecast, nothing under a roof that can close) and the card header (`.ghd.wash`) carries `<i class="wxfx r|s|w">` until the game is final. The animation's CSS is the shared site sheet's (wxfx.css()).
