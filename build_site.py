@@ -156,13 +156,13 @@ NAV_ITEMS = [("/", "Home"), ("/boards/", "Matchup Boards"), ("/build/", "Parlay 
 # list it describes and a folder without one fails the build. My BetSweep is the second line of a phone's menu (it was the last).
 NAV_GROUPS = [("/", "Today", None),
               (None, "Games", [("/boards/", "Matchup Boards", "One board per game"), ("/dossier/", "Game previews", "The read before the bet"), ("/news/", "News desk", "Who is out, limited or back"), ("/live/", "Live", "Your legs vs the box score")]),
-              (None, "Picks", [("/best/", "Model's Best", "The week's edges in one list"), ("/trends/", "Trend check", "Hot streaks against the price"), ("/firsttd/", "First TD", "Who scores first"), ("/pairs/", "Either-or TDs", "Two names, one leg"), ("/hunches/", "Hunches", "Matchups, streaks, weather")]),
+              (None, "Picks", [("/best/", "Model's Best", "The week's edges in one list"), ("/mismatches/", "Mismatch Board", "The overs that beat the price"), ("/trends/", "Trend check", "Hot streaks against the price"), ("/firsttd/", "First TD", "Who scores first"), ("/pairs/", "Either-or TDs", "Two names, one leg"), ("/hunches/", "Hunches", "Matchups, streaks, weather")]),
               (None, "Slip tools", [("/build/", "Parlay Builder", "Every prop, priced"), ("/sweep/", "Sweep my slip", "A verdict from a screenshot"), ("/shop/", "Line shop", "Same leg, better price"), ("/boost/", "Boost finder", "The best slip for a boost"), ("/teasers/", "Teaser finder", "6, 6.5 and 7 points, priced"), ("/me/#import", "Import FanDuel slips", "From screenshots, 12 at a time")]),
               (None, "Players", [("/player/", "All players", "Lines, hit rates, game logs"), ("/teams/", "Teams", "Stats, results, box scores"), ("/stocks/", "Stock Market", "Who is rising, in graphs"), ("/usage/", "Usage trends", "Rising and falling roles"), ("/benefits/", "Who benefits", "When a starter is out")]),
               (None, "Fantasy", [("/team/", "My team", "Start / sit, Sleeper import"), ("/team/compare/", "Who should I start?", "Compare players for your flex"), ("/trade/", "Trade calculator", "Rest-of-season values"), ("/targets/", "Trade desk", "Buy low, sell high"), ("/dfs/", "DFS", "Lineup builder")]),
               (None, "Play", [("/social/", "Social", "Slips people posted this week"), ("/messages/", "Messages", "DMs, group chats, the Lounge"), ("/beat/", "Beat the model", "Your five vs its five"), ("/survivor/", "Survivor planner", "Your pick, and who to save")]),
               (None, "Results", [("/receipts/", "Receipts", "Every week, graded"), ("/season/", "Season", "The running record"), ("/badbeats/", "Missed by one", "The week's bad beats"), ("/how/", "How BetSweep picks", "The method and the record"), ("/guide/", "How to read BetSweep", "Colors, ranks, edge"), ("/all/", "Every page", "The whole site on one screen")])]
-NAV_SUM = {"Games": "Boards, previews, news, live", "Picks": "Model's Best, trends, TD scorers, hunches", "Slip tools": "Builder, Sweep my slip, line shop, boosts", "Players": "Every player and team, stocks, usage",
+NAV_SUM = {"Games": "Boards, previews, news, live", "Picks": "Model's Best, mismatches, trends, TD scorers, hunches", "Slip tools": "Builder, Sweep my slip, line shop, boosts", "Players": "Every player and team, stocks, usage",
            "Fantasy": "My team, start or sit, trades, DFS", "Play": "Social, Messages, Beat the model, Survivor", "Results": "Receipts, the season, how it works"}
 assert all(t in NAV_SUM for _p, t, k in NAV_GROUPS if k) and all(len(k) <= 6 for _p, t, k in NAV_GROUPS if k), "a menu folder has no summary line, or runs past six pages"
 
@@ -171,7 +171,8 @@ assert all(t in NAV_SUM for _p, t, k in NAV_GROUPS if k) and all(len(k) <= 6 for
 # on THIS page most plausibly wants next (research -> build -> check -> track -> results). Longest matching prefix wins; a page with
 # no entry (the home page, the legal pages, /all/) gets no strip.
 NEXT = {
- "/boards/": [("/build/", "Parlay Builder", "Turn these boards into a slip"), ("/trends/", "Trend check", "Who is on a run, against the price"), ("/best/", "Model's Best", "The week's edges in one list")],   # 11/28: each board has its own Preview button now; the door goes to Trend check
+ "/boards/": [("/build/", "Parlay Builder", "Turn these boards into a slip"), ("/trends/", "Trend check", "Who is on a run, against the price"), ("/best/", "Model's Best", "The week's edges in one list")],
+ "/mismatches/": [("/build/", "Parlay Builder", "Turn these into a slip"), ("/trends/", "Trend check", "Who is on a run, against the price"), ("/boards/", "This week's boards", "Every game, every leg")],   # 11/28: each board has its own Preview button now; the door goes to Trend check
  "/dossier/": [("/boards/", "Matchup Boards", "Every player's lines for the game"), ("/build/", "Parlay Builder", "Build the slip"), ("/news/", "News desk", "What moved the numbers")],
  "/news/": [("/benefits/", "Who benefits", "Where the work goes when a starter sits"), ("/usage/", "Usage trends", "Rising and falling roles"), ("/boards/", "Matchup Boards", "See it in the lines")],
  "/best/": [("/build/?best=1", "Open them in the builder", "Every Model's Best leg, ready to add"), ("/boards/", "Matchup Boards", "The full read on each game"), ("/season/", "How it has graded", "Every week, in public")],
@@ -960,6 +961,9 @@ def place_plain(src_html, dest_dir, path):
     m = re.search(r'<meta name="description" content="([^"]*)">\n?', src); d = html.unescape(m.group(1)) if m else "BetSweep"
     if m: src = src.replace(m.group(0), "", 1)
     os.makedirs(dest_dir, exist_ok=True); open(os.path.join(dest_dir, "index.html"), "w").write(wrap(src, t, d, path, "/og.png")); return t
+# owner 11/30 9:11 AM: /mismatches/ - the Mismatch Board (build_mismatch.py)
+if os.path.exists(os.path.join(OUT, "mismatch.html")):
+    made.append(place_plain(os.path.join(OUT, "mismatch.html"), os.path.join(SITE, "mismatches"), "/mismatches/"))
 # owner 11/10: /badbeats/ - 'Missed by one' (badbeats.py, Tuesday after grading)
 if os.path.exists(os.path.join(OUT, "badbeats.html")):
     made.append(place_plain(os.path.join(OUT, "badbeats.html"), os.path.join(SITE, "badbeats"), "/badbeats/"))

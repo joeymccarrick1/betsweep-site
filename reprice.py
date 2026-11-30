@@ -63,6 +63,7 @@ BUILD = [
     ("line shop", "build_shop.py", "soft"),
     ("beat the model", "build_beat.py", "soft"),
     ("missed by one", "badbeats.py {Wprev}", "soft"),
+    ("mismatch board", "build_mismatch.py", "soft"),   # owner 11/30 9:11 AM: /mismatches/ - the overs that beat the price, the hyped matchups, the fades
     ("fantasy", "build_team.py", "soft"),
     ("dfs", "build_dfs.py", "soft"),
     ("my data", "build_mydata.py {clone}", "soft"),

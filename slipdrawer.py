@@ -38,7 +38,7 @@ import json, os, re
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 # pages that get the bar when they have none of their own (longest match is not needed: prefixes)
-BARS = ["/player/", "/dossier/", "/firsttd/", "/pairs/", "/hunches/", "/shop/", "/teams/", "/stocks/", "/usage/", "/benefits/", "/news/", "/slate/", "/boost/", "/teasers/"]
+BARS = ["/mismatches/", "/player/", "/dossier/", "/firsttd/", "/pairs/", "/hunches/", "/shop/", "/teams/", "/stocks/", "/usage/", "/benefits/", "/news/", "/slate/", "/boost/", "/teasers/"]
 
 
 def _lift(a, b, wrap):
