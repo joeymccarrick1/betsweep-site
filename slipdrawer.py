@@ -62,7 +62,7 @@ def sliplink_js():
 
 DRAWER_CSS = r"""
 /* owner 11/30 1:42 AM: names in the slip are links but look like the text around them (no purple), underlined; a tap may tint them */
-a.pnl,a.pnl:link,a.pnl:visited{color:inherit;text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 40%,transparent);text-decoration-thickness:1px;text-underline-offset:3px} a.pnl:active{color:var(--red)}
+.bsdr a.pnl,.bsdr a.pnl:link,.bsdr a.pnl:visited{color:inherit;text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 40%,transparent);text-decoration-thickness:1px;text-underline-offset:3px} .bsdr a.pnl:active{color:var(--red)}
 /* the betslip that opens anywhere (slipdrawer.py). Own class names (bsdr...) and its own type, so it looks the same on every page. */
 html.bsdropen{overflow:hidden}
 .bsdrov{position:fixed;inset:0;z-index:82;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}

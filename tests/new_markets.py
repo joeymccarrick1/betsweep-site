@@ -93,7 +93,8 @@ if not PUB:
     mono = all(all(a["raw_p"] >= b_["raw_p"] for a, b_ in zip(sorted(v, key=lambda x: x["ln"]), sorted(v, key=lambda x: x["ln"])[1:])) for v in byq.values())
     check(mono, "  a quarterback's rungs never price a higher line above a lower one")
     gap = [abs(l["raw_p"] - l["bk"]) for l in ptd if -400 <= l["o"] <= 400]
-    check(gap and sum(gap) / len(gap) < 0.08, f"  the model sits near FanDuel's prices on the main rungs (mean gap {sum(gap) / len(gap) * 100:.1f} points over {len(gap)} legs; the 11/5 number was no better than a base rate)")
+    if len(gap) < 15: print(f"   only {len(gap)} passing-TD rungs on the board (late in the week, one game left) - the model-vs-FanDuel gap check needs a full slate; skipped")
+    else: check(sum(gap) / len(gap) < 0.08, f"  the model sits near FanDuel's prices on the main rungs (mean gap {sum(gap) / len(gap) * 100:.1f} points over {len(gap)} legs; the 11/5 number was no better than a base rate)")
     att = [l for l in L if l.get("pos") == "RB" and not l.get("gl")]; anyrb = next((gl[l["pl"]] for l in att if gl.get(l["pl"])), None)
     check(anyrb is not None and anyrb[0].get("att") is not None and "ptd" not in anyrb[0], "  running backs carry their rush attempts by week; passing columns only go to quarterbacks")
 
