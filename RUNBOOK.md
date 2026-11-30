@@ -5022,3 +5022,6 @@ Once the reader scrolls past "Bet by market", the same buttons show in a strip f
 
 ## Player pages: snap chart opponents, tappable bars, teammates (owner 11/29 10:33-10:35 PM)
 Each bar in the usage chart is a button with that week's opponent under the week (`small.uo`, data `o`). A tap opens `#ugame` with that game's line (data `d`, per position); a second tap or the x closes it. The projection line's offset counts the extra label row (4px + 33px). Teammates are grouped QB/RB/WR/TE as cards: last-3 snap share bar, target share or carries, PPR per game. Test: stats_tab.py.
+
+## Betslip: player names open the player page (owner 11/29 10:57 PM)
+In all three slips (builder `#slipLegs`, boards template `#bslipLegs`, the sheet in slipdrawer.py) a player leg's name is `<a class="pnl" href="/player/<slug>/">`; game lines stay plain text. Slug rule = plydata.slugify (`plSlug` in the builder, `pnSlug` in template and drawer). Style `a.pnl` in template.html: inherits color, faint underline.

@@ -177,6 +177,7 @@ DRAWER_JS = r"""
     if(m === 'First TD') return {a: l.pl, b: 'first TD'}; if(m === 'Anytime TD') return {a: l.pl, b: 'anytime TD'}; if(m === '2+ TD' || m === '3+ TD') return {a: l.pl, b: m};
     if(l.u || /^Under /.test(m)) return {a: l.pl, b: 'under ' + l.ln + ' ' + m.replace(/^Under /, '').toLowerCase()};
     return {a: l.pl, b: l.n + '+ ' + m.toLowerCase().replace(/\btds\b/, 'TDs')}; }
+  function pnSlug(n){ return String(n).replace(/\./g, '').trim().replace(/\s+(jr|sr|ii|iii|iv|v)$/i, '').replace(/\s+/g, ' ').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); }   // owner 11/29 10:57 PM: names open the player page
   function plain(k){ var q = String(k).split('|'); return q[0] + (q[1] && !/^(Moneyline|Spread|Total)$/.test(q[1]) ? ' ' + (/TD$/.test(q[1]) ? q[1] : q[2] + '+ ' + q[1].toLowerCase()) : ''); }
   /* ---- the sheet ---- */
   var ov = null, from = null, mode = 'slip', ask = null;
@@ -228,7 +229,7 @@ DRAWER_JS = r"""
       var w = words(l), tm = l.gl ? (l.gl.side === l.tm ? l.tm : '') : l.tm, rk = riskNow(l), fd = dead ? '' : fader(l), gs = String(l.g).split('-'), opp = gs[0] === l.tm ? gs[1] : gs[0], e = (l.p - l.bk) * 100;
       var what = fd ? ' ' + esc(l.m.toLowerCase().replace(/\btds\b/, 'TDs')) : (w.b ? ' ' + esc(w.b) : '');
       return '<li class="l2' + (dead ? ' off' : '') + '" data-k="' + esc(k) + '">' + (tm ? '<i class="hm" data-hm="' + esc(tm) + '" role="img" aria-label="' + esc(tm) + '"></i>' : '<i class="hm"></i>')
-        + '<div class="t"><b>' + esc(w.a) + what + (rk.n ? '<span class="rk' + (rk.n > 1 ? ' hi' : '') + '">' + (rk.n > 1 ? 'High risk' : 'Some risk') + '</span>' : '') + '</b>'
+        + '<div class="t"><b>' + (l.gl || !l.pl ? esc(w.a) : '<a class="pnl" href="/player/' + pnSlug(l.pl) + '/">' + esc(w.a) + '</a>') + what + (rk.n ? '<span class="rk' + (rk.n > 1 ? ' hi' : '') + '">' + (rk.n > 1 ? 'High risk' : 'Some risk') + '</span>' : '') + '</b>'
         + (fd ? '<span class="ln2">' + fd + '</span>' : '')
         + '<small>' + (dead ? 'kicked off' : (l.gl ? esc((SD.gn || {})[l.g] || l.g) : esc(l.tm) + ' vs ' + esc(opp)) + ' · model ' + pct(l.p) + ' vs book ' + pct(l.bk) + ' · <i class="e ' + (e >= 0 ? 'up' : 'dn') + '">' + (e >= 0 ? '+' : '') + e.toFixed(1) + '</i>' + (rk.n && rk.why ? ' · <span class="wy' + (rk.n > 1 ? ' hi' : '') + '">' + esc(rk.why) + '</span>' : '')) + '</small></div>'
         + '<em class="o2">' + esc(am(l.o)) + '</em><button type="button" class="x" aria-label="Take ' + esc(w.a + (w.b ? ' ' + w.b : '')) + ' out">✕</button></li>'; }).join('') + '</ul>';

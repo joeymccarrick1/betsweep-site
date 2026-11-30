@@ -46,6 +46,8 @@ body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:14p
 .mast h1 small{font-family:var(--display);font-style:normal;font-weight:700;font-size:12px;line-height:1;letter-spacing:.16em;text-transform:uppercase;color:var(--redtxt,var(--red))}
 .mast h1 b{font-weight:800;color:var(--ink)}
 .mast p{margin:0;color:var(--mute);font-size:13px;line-height:1.45;flex-basis:100%;max-width:78ch}
+/* owner 11/29 10:57 PM: a player's name in any betslip opens his page */
+a.pnl{color:inherit;text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 35%,transparent);text-decoration-thickness:1px;text-underline-offset:3px} a.pnl:hover,a.pnl:focus-visible{text-decoration-color:currentColor}
 .nav{display:flex;flex-wrap:wrap;gap:6px;max-width:1360px;margin:0 auto;padding-block:0 12px}
 .nav a{display:inline-flex;align-items:center;min-height:36px;font-family:var(--display);font-weight:700;font-size:14px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink);text-decoration:none;background:var(--chalk);padding:0 12px;border-radius:8px;border:1.5px solid transparent}
 .nav a.tool{background:var(--red);color:#fff;border-color:var(--red)}
@@ -1031,6 +1033,7 @@ body.compact details.bdone>.bdgrid{grid-template-columns:repeat(auto-fill,minmax
   var BN = {dk: 'DraftKings', hr: 'Hard Rock'};
   function bookPick(l, b){ if(l.bks && l.bks[b]) return {s: l.bks[b].s, o: l.bks[b].o, sub: false}; if(l.ba && l.ba[b]) return {s: l.ba[b].s, o: l.ba[b].o, ln: l.ba[b].ln, sub: true}; return null; }
   function subName(l, x){ if(l.gl){ var sd = l.gl.side; return l.m === 'Total' ? (sd === 'OVER' ? 'Over ' : 'Under ') + x.ln : sd + ' ' + (x.ln > 0 ? '+' : '') + x.ln; } return l.pl + ' ' + x.ln + '+'; }
+  function pnSlug(n){ return String(n).replace(/\./g, '').trim().replace(/\s+(jr|sr|ii|iii|iv|v)$/i, '').replace(/\s+/g, ' ').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); }   // owner 11/29 10:57 PM: a player's name in the slip opens his page (same rule as plydata.slugify)
   function legName(l){ return l.pl + (l.gl || isTD(l) || l.m === 'First TD' ? '' : ' ' + Math.round(l.ln) + '+'); }
   function bookNote(ls){ var el = $('#bslipBkNote'); if(!el) return; var out = [];
     ['dk', 'hr'].forEach(function(b){ if(!ls.some(function(l){ return bookPick(l, b); })) return;
@@ -1107,7 +1110,7 @@ body.compact details.bdone>.bdgrid{grid-template-columns:repeat(auto-fill,minmax
     var ul = $('#bslipLegs');
     if(!ls.length){ ul.innerHTML = others ? sel.filter(function(k){ return !byKey[k]; }).map(unkRow).join('') + '<li class="empty">Priced in the builder; this page has no FanDuel price for these.</li>' : '<li class="empty">Tap Add to betslip on any leg.</li>'; $('#bslipPrice').innerHTML = ''; $('#bslipTake').hidden = true; $('#bslipFlags').innerHTML = ''; $('#bslipbar b').textContent = 'Your slip'; $('#btgt').hidden = true; send(ls); renderSaved(); return; }
     ul.innerHTML = ls.map(function(l){ var lad = !l.gl && !isTD(l) && l.m !== 'First TD' && ladderOf(l) && ladderOf(l).length > 1, tm2 = l.gl ? (l.side || '') : l.tm;
-      return '<li class="l2"><i class="hm"' + (tm2 ? ' data-hm="' + esc(tm2) + '" role="img" aria-label="' + esc(tm2) + '"' : '') + '></i><div class="t"><b>' + esc(l.pl) + ' ' + (l.gl ? '<small class="glsrc">' + esc(l.ms) + (l.src === 'fd' ? '' : ' · consensus') + '</small>' : l.m === 'First TD' ? 'first TD scorer' : isTD(l) ? 'anytime TD' : esc(l.ms.toLowerCase()) + (lad ? '' : ' ' + Math.round(l.ln) + '+')) + flagMark(l) + '</b>'
+      return '<li class="l2"><i class="hm"' + (tm2 ? ' data-hm="' + esc(tm2) + '" role="img" aria-label="' + esc(tm2) + '"' : '') + '></i><div class="t"><b>' + (l.gl ? esc(l.pl) : '<a class="pnl" href="/player/' + pnSlug(l.pl) + '/">' + esc(l.pl) + '</a>') + ' ' + (l.gl ? '<small class="glsrc">' + esc(l.ms) + (l.src === 'fd' ? '' : ' · consensus') + '</small>' : l.m === 'First TD' ? 'first TD scorer' : isTD(l) ? 'anytime TD' : esc(l.ms.toLowerCase()) + (lad ? '' : ' ' + Math.round(l.ln) + '+')) + flagMark(l) + '</b>'
         + (lad ? '<span class="ln2">' + fader(l) + '</span>' : '')
         + '<small>' + (started(l) ? '<em class="stx">Game started</em> · ' : '') + esc(l.tm) + ' vs ' + esc(l.opp) + ' · model ' + pc(l.p) + ' vs book ' + pc(l.bk) + ' · <i class="e ' + (l.e>=0?'up':'dn') + '">' + (l.e>=0?'+':'') + (l.e*100).toFixed(1) + '</i></small></div>'
         + '<em class="o2">' + (l.src === 'cons' ? 'Mkt ' : '') + am(l.o) + '</em><button class="x" type="button" data-k="' + esc(l.k) + '" aria-label="remove">✕</button>' + whyBlock(l) + '</li>'; }).join('')
