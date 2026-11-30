@@ -5047,3 +5047,4 @@ build_mismatch.py (reprice step "mismatch board", soft) -> out/mismatch.html (pl
 
 ## Header Messages button (owner 11/30 11:55 AM)
 build_site.py puts <a class="srch msgb" id="bsmsgbtn" href="/messages/"> between search and menu, with <b class="mbd" id="bsmsgn"> as the unread count. account.py (ACCOUNT_JS) counts: on bs-account, every 60 s while visible and on return to the tab - signed in and Messages turned on (msg_age) -> msg_inbox, unread in chats not muted + each request (at least 1). window.bsMsgBadge(n) sets it; /messages/ calls it after each inbox load and when a chat is read. Fits at 360 px with the signed-in My BetSweep pill.
+- 11/30 2:20 PM (owner: "I like hype score"): the Hyped list's 0-99 number is called the hype score on the cards and the picture.

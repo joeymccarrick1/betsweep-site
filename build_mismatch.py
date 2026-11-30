@@ -246,7 +246,7 @@ def card_hyped(x):
     meter = max(0, min(100, round(50 + pi * 150)))
     verdict = "Priced in" if pi >= 0.08 else ("Partly priced" if pi >= -0.05 else "Still a gap")
     return (f'<li class="hy">{hm(x["tm"])}<div class="who"><a href="/player/{E(slug(x["pl"]))}/">{E(x["pl"])}</a> <small>{E(x["pos"])} · vs {E(x["opp"])}</small>'
-            f'<span class="leg">{E(SHORT.get(x["mkt"], x["mkt"]))} {"%g" % x["ln"]}+ <span class="sc" title="Mismatch score, 0-99: how strong the matchup looks on paper">mismatch score {x["score"]}/99</span></span></div><div class="side">{odds_cell(x)}{add_btn(x)}</div>'
+            f'<span class="leg">{E(SHORT.get(x["mkt"], x["mkt"]))} {"%g" % x["ln"]}+ <span class="sc" title="Hype score, 0-99: how strong the matchup looks on paper - not a chance to win">hype score {x["score"]}/99</span></span></div><div class="side">{odds_cell(x)}{add_btn(x)}</div>'
             f'<div class="more"><span class="why">{" · ".join(why)}</span><span class="pi"><i style="left:calc({meter}% - 1px)"></i></span><span class="why"><b>{verdict}:</b> FanDuel set this line {abs(pi) * 100:.0f}% {"above" if pi >= 0 else "below"} his {x["avg"]:g} average</span></div></li>')
 
 
@@ -315,7 +315,7 @@ page = f"""<title>Mismatch Board · Week {W} · BetSweep</title>
 <button type="button" class="share" data-t="{E(share)}">Share the board (image)</button>
 {section("quiet", "Quiet overs", "Receiving-yards overs the model likes most, in matchups nobody is hyping.", quiet, lambda x: card_over(x, "quiet"), "quiet", "No quiet overs left on this week's board.")}
 {section("buy", "Buy low", "He missed this line in each of his last 3 games, but the model still likes the over. The market overreacts to a cold streak.", buy, lambda x: card_over(x, "buy"), "buy", "No buy-low overs left on this week's board.")}
-{section("hyped", "Hyped matchups", "What the mismatch charts are posting: a favorable WR/CB matchup or a bottom-6 defense for the stat. The mismatch score (0-99) rates how strong the matchup looks on paper - defense rank, the WR/CB chart and his hit rate - not his chance to cash. The bar shows how much of it FanDuel already charges.", hyped, card_hyped, None, "No hyped matchups left on this week's board.")}
+{section("hyped", "Hyped matchups", "What the mismatch charts are posting: a favorable WR/CB matchup or a bottom-6 defense for the stat. The hype score (0-99) rates how strong the matchup looks on paper - defense rank, the WR/CB chart and his hit rate - not his chance to cash. The bar shows how much of it FanDuel already charges.", hyped, card_hyped, None, "No hyped matchups left on this week's board.")}
 {section("fade", "Fade it", "Unders on the WR/CB matchups the chart calls favorable, where the model also leans under. The crowd is on the over.", fade, card_fade, "fade", "No fades left on this week's board.")}
 <p class="foot">Lines are the rung FanDuel prices nearest even for each player and stat. Records count every leg the same rules would have picked in each graded week, at FanDuel's price when we froze it; weeks before Week {LAUNCH} are a backtest (lighter bars). Rushing- and passing-yards overs are left out: they lost even when the model liked them. {len(games_left)} game{"s" if len(games_left) != 1 else ""} on the board.</p>
 </main>
@@ -360,7 +360,7 @@ page = f"""<title>Mismatch Board · Week {W} · BetSweep</title>
         x.textAlign = 'right'; x.fillStyle = s.rec.hit / s.rec.n * 100 >= s.rec.priced ? '#3fbf74' : '#e05a4f'; x.font = '800 40px "Barlow Condensed", Impact, sans-serif'; x.fillText(t1, W0 - pad - 4, y + 48);
         x.fillStyle = 'rgba(239,233,218,.6)'; x.font = '500 20px "IBM Plex Sans", Arial, sans-serif'; x.fillText(t2, W0 - pad - 4, y + 80); x.textAlign = 'left'; }}
       x.fillStyle = 'rgba(239,233,218,.45)'; x.font = '700 17px "IBM Plex Sans", Arial, sans-serif'; x.fillText('PLAYER', pad + 84, y + 118); x.fillText('LINE', 455, y + 118);
-      x.textAlign = 'center'; x.fillText('MODEL PROJ', 745, y + 118); if(s.id === 'hyped') x.fillText('MISMATCH', 868, y + 118); x.textAlign = 'right'; x.fillText('FD ODDS', W0 - pad - 4, y + 118); x.textAlign = 'left';
+      x.textAlign = 'center'; x.fillText('MODEL PROJ', 745, y + 118); if(s.id === 'hyped') x.fillText('HYPE SCORE', 868, y + 118); x.textAlign = 'right'; x.fillText('FD ODDS', W0 - pad - 4, y + 118); x.textAlign = 'left';
       var ry = y + 128;
       s.rows.forEach(function(r, i){{
         if(i){{ x.fillStyle = 'rgba(239,233,218,.08)'; x.fillRect(pad + 6, ry, W0 - 2 * pad - 12, 2); }}
@@ -376,7 +376,7 @@ page = f"""<title>Mismatch Board · Week {W} · BetSweep</title>
         ry += rowH; }});
       y += 128 + s.rows.length * rowH + 30; }});
     x.fillStyle = 'rgba(239,233,218,.75)'; x.font = '600 28px "Barlow Condensed", Arial Narrow, sans-serif'; x.fillText('betsweep.co/mismatches  \u00b7  21+  \u00b7  gamble responsibly', pad, H0 - 84);
-    x.fillStyle = 'rgba(239,233,218,.45)'; x.font = '500 18px "IBM Plex Sans", Arial, sans-serif'; x.fillText('MISMATCH = how strong the matchup looks on paper (defense rank, WR/CB chart, his hit rate), 0-99 - not a chance to win.', pad, H0 - 46); x.fillText('MODEL PROJ = BetSweep projection. Prices as of the build; records use the same rules every week.', pad, H0 - 18);
+    x.fillStyle = 'rgba(239,233,218,.45)'; x.font = '500 18px "IBM Plex Sans", Arial, sans-serif'; x.fillText('HYPE SCORE = how good the matchup looks on paper (defense rank, WR/CB chart, his hit rate), 0-99 - not a chance to win.', pad, H0 - 46); x.fillText('MODEL PROJ = BetSweep projection. Prices as of the build; records use the same rules every week.', pad, H0 - 18);
     return c; }}
   function gfx(txt){{
     var ov = document.createElement('div'); ov.className = 'mmov'; ov.innerHTML = '<div class="bx"><img alt="Mismatch Board graphic"><div class="row"><button type="button" class="p" data-a="share">Share image</button><button type="button" data-a="text">Share as text</button><button type="button" data-a="close">Close</button></div></div>'; document.body.appendChild(ov);
