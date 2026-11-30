@@ -81,6 +81,7 @@ body.compact details.bdone>.bdgrid{grid-template-columns:repeat(auto-fill,minmax
 
 
 .mkf{margin:4px 0 14px} .mkf .mkr{display:flex;gap:6px;overflow-x:auto;margin:8px 0;scrollbar-width:none} .mkf .mkr::-webkit-scrollbar{display:none} .mkf .mkr button,.mkf .mkx{flex:none;font:inherit;font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.05em;text-transform:uppercase;min-height:38px;padding:0 13px;border-radius:999px;border:1.5px solid var(--line);background:none;color:var(--ink);cursor:pointer} .mkf .mkr button.on{background:var(--ink);border-color:var(--ink);color:var(--bg)} .mkf .mktd button.on{background:var(--red);border-color:var(--red);color:#fff} .mkf .mkx{border-style:dashed;color:var(--mute);font-size:12px} .mkf .mkr[hidden],.mkf .mkx[hidden]{display:none}
+.mkdock{display:none;position:fixed;z-index:5;left:0;right:0;top:0;background:var(--bg);border-bottom:1px solid var(--line);padding:6px 14px 8px;box-shadow:0 8px 14px rgba(0,0,0,.18)} .top.mkdk .mkdock{display:block} .mkdock .mkr{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-right:44px;mask-image:linear-gradient(90deg,#000 88%,transparent)} .mkdock .mkr::-webkit-scrollbar{display:none} .mkdock .mktd{margin-top:6px} .mkdock .mkr[hidden],.mkdock .mkx[hidden]{display:none} .mkdock .mkr button{flex:none;font:inherit;font-family:var(--display);font-weight:700;font-size:12.5px;letter-spacing:.05em;text-transform:uppercase;min-height:34px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line);background:none;color:var(--ink);cursor:pointer} .mkdock .mkr button.on{background:var(--ink);border-color:var(--ink);color:var(--bg)} .mkdock .mktd button.on{background:var(--red);border-color:var(--red);color:#fff} .mkdock .mkx{position:absolute;right:10px;top:6px;width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:20px;line-height:1;cursor:pointer}
 .gcard.mkon .gsw .gswb[disabled]{opacity:.38;cursor:not-allowed}
 .pc .pcall.pcarr{width:40px;height:40px;min-height:0;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;font-size:15px;background:var(--card);border:1.5px solid color-mix(in srgb,var(--ink) 45%,transparent);color:var(--ink)} .pc .pcall.pcarr .car{font-style:normal;margin:0} .pc:not(.open) .pcb:empty{display:none}
 /* owner 11/29 4:23 PM: "put the leg matchup on the same line as the Snaps percentage" - one line under the name on a phone: matchup, then snaps
@@ -535,7 +536,7 @@ body.compact .card:not(.expanded) > .tick:not([hidden]){display:grid}
   <div class="mast">
     <img src="/logo.png" alt="BetSweep">
     <h1><small>Week 12</small><b>Parlay Builder</b></h1>
-    <p>Every FanDuel player prop on the Week 12 slate, priced against the model. Filter to what you like, tap legs into a slip, and see the model's fair odds for the whole parlay next to FanDuel's. Built Sun 11/29 8:25 PM CT.</p>
+    <p>Every FanDuel player prop on the Week 12 slate, priced against the model. Filter to what you like, tap legs into a slip, and see the model's fair odds for the whole parlay next to FanDuel's. Built Sun 11/29 11:36 PM CT.</p>
   </div>
   <nav class="nav" aria-label="jump to game"><a href="/boards/" class="tool">Matchup Boards</a> <a href="/trends/" class="trl">Trends</a> <a href="#g-CAR-TB">CAR·TB</a> <a href="#g-GB-LA" class="played">GB·LA</a> <a href="#g-CHI-DET" class="played">CHI·DET</a> <a href="#g-DAL-PHI" class="played">DAL·PHI</a> <a href="#g-BUF-KC" class="played">BUF·KC</a> <a href="#g-DEN-PIT" class="played">DEN·PIT</a> <a href="#g-ATL-MIN" class="played">ATL·MIN</a> <a href="#g-BAL-HOU" class="played">BAL·HOU</a> <a href="#g-CIN-NO" class="played">CIN·NO</a> <a href="#g-IND-NYG" class="played">IND·NYG</a> <a href="#g-JAX-TEN" class="played">JAX·TEN</a> <a href="#g-MIA-NYJ" class="played">MIA·NYJ</a> <a href="#g-LAC-NE" class="played">LAC·NE</a> <a href="#g-ARI-WAS" class="played">ARI·WAS</a> <a href="#g-SEA-SF" class="played">SEA·SF</a> <a href="#g-CLE-LV" class="played">CLE·LV</a></nav>
   
@@ -611,7 +612,7 @@ body.compact .card:not(.expanded) > .tick:not([hidden]){display:grid}
    <details class="more2"><summary><b>How the slip is priced</b></summary>
    <p class="note" id="bknote" style="padding-top:0"></p>
    <p class="note" style="padding-top:0">DraftKings and Hard Rock load the same legs on their betslip at their price (nearest line where they don't post ours - the note above lists any). Model, edges and grading stay against FanDuel.</p>
-   <p class="note">Model % is the model's history-adjusted hit rate for that line, blended 50/50 with FanDuel's price (see "What do the numbers mean?"); book % is what FanDuel's price implies; edge is the difference in points (positive = the price pays more than the risk deserves). "Fair" prices the whole combination: legs from different games are independent, legs from the same game are linked with the model's correlations (receptions ↔ receiving yards, QB ↔ his receivers, and so on). Odds move; this page was built Sun 11/29 8:25 PM CT. Information only, not a guarantee — 21+, please bet responsibly.</p>
+   <p class="note">Model % is the model's history-adjusted hit rate for that line, blended 50/50 with FanDuel's price (see "What do the numbers mean?"); book % is what FanDuel's price implies; edge is the difference in points (positive = the price pays more than the risk deserves). "Fair" prices the whole combination: legs from different games are independent, legs from the same game are linked with the model's correlations (receptions ↔ receiving yards, QB ↔ his receivers, and so on). Odds move; this page was built Sun 11/29 11:36 PM CT. Information only, not a guarantee — 21+, please bet responsibly.</p>
    </details>
   </section>
  </aside>
@@ -639,7 +640,7 @@ body.compact .card:not(.expanded) > .tick:not([hidden]){display:grid}
 .sdlg .asn{font-size:13px;color:var(--ink,#141a24)} .sdlg .asn b{font-weight:700} .sdlg .sdl{padding:8px 10px;border:1px solid var(--line,#d3cbb8);border-radius:9px;line-height:1.45} .sdlg .sdl[hidden]{display:none}
 .sdlg .msg{font-size:13px;margin-top:8px;min-height:1.2em}.sdlg .msg.err{color:#d7332a}
 </style>
-<script src="/build/data-fdb3ff1edea0.js"></script>
+<script src="/build/data-67c15779616d.js"></script>
 <script>window.__BSG = {"tr":{"CAR-TB":21},"pv":{"CHI-DET":1,"CIN-NO":1,"MIA-NYJ":1,"DAL-PHI":1,"ARI-WAS":1,"DEN-PIT":1,"ATL-MIN":1,"SEA-SF":1,"JAX-TEN":1,"GB-LA":1,"CLE-LV":1,"IND-NYG":1,"LAC-NE":1,"BUF-KC":1,"CAR-TB":1,"BAL-HOU":1}};</script>
 <script>
 window.BSLive = (function(){
@@ -1295,12 +1296,34 @@ window.BSBooks = { attach: function(btn, panel, getText){
       '<button type="button" class="mkx" hidden>Clear market · back to the cards</button>';
     var bq = document.getElementById('bq'); if(bq && bq.parentNode === grid.parentNode) bq.parentNode.insertBefore(box, bq.nextSibling); else grid.parentNode.insertBefore(box, grid);
     if(tds.indexOf(MKTD) < 0 && tds.length) MKTD = tds[0];
-    function paint(){ [].forEach.call(box.querySelectorAll('[data-mk]'), function(b){ var on = b.getAttribute('data-mk') === MKF; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
-      [].forEach.call(box.querySelectorAll('[data-td]'), function(b){ var on = b.getAttribute('data-td') === MKTD; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
-      box.querySelector('.mktd').hidden = MKF !== 'TD'; box.querySelector('.mkx').hidden = !MKF; document.body.classList.toggle('mkon', !!MKF); }
-    box.addEventListener('click', function(e){ var b = e.target.closest('button'); if(!b) return;
+    // owner 11/29 10:29 PM: once the reader scrolls past the market row, the same buttons ride along under the header. The dock hangs
+    // off the bottom of the sticky .top (absolute, so the page does not shift), shows the TD choices while TDs are on, and an x to clear.
+    var top = document.querySelector('.top'), dock = null;
+    if(top){ dock = document.createElement('div'); dock.className = 'mkdock'; dock.id = 'mkdock'; dock.setAttribute('role', 'group'); dock.setAttribute('aria-label', 'Bet by market');
+      dock.innerHTML = '<div class="mkr">' + box.querySelector('.mkr').innerHTML + '</div><div class="mkr mktd" hidden>' + box.querySelector('.mktd').innerHTML + '</div><button type="button" class="mkx" aria-label="Clear market" hidden>\u00d7</button>';
+      top.appendChild(dock);
+      // on phones .top is display:contents (the site bar and the chip row stick on their own), so the dock is fixed and placed under
+      // whichever of the two is the bottom of the header right now
+      var hdb = function(){ var r = top.getBoundingClientRect(); if(r.height) return r.bottom; var n = document.querySelector('nav.nav'); return n ? n.getBoundingClientRect().bottom : 0; };
+      var dk = function(){ var hb = hdb(), on = box.getBoundingClientRect().bottom < hb + 4;
+        if(on){ var cur = parseFloat(dock.style.top) || 0, at = dock.getClientRects().length ? dock.getBoundingClientRect().top : null;   // set, then correct by what lands (an ancestor can shift a fixed box)
+          dock.style.top = Math.round(at == null ? hb : cur + hb - at) + 'px'; }
+        if(on !== top.classList.contains('mkdk')){ top.classList.toggle('mkdk', on); dock.setAttribute('aria-hidden', !on); if(on){ var a2 = dock.getBoundingClientRect().top; if(Math.abs(a2 - hb) > 1) dock.style.top = Math.round((parseFloat(dock.style.top) || 0) + hb - a2) + 'px'; } } };
+      // the site bar slides as the page scrolls, so the dock follows the header's bottom for a moment after each scroll
+      var dkUntil = 0, dkRun = false, dkLoop = function(){ dk(); if(Date.now() < dkUntil) requestAnimationFrame(dkLoop); else dkRun = false; };
+      window.addEventListener('scroll', function(){ dkUntil = Date.now() + 450; if(!dkRun){ dkRun = true; requestAnimationFrame(dkLoop); } }, {passive: true}); window.addEventListener('resize', dk); dk(); window.bsMkDock = dk; }
+    function paint(){ [box, dock].forEach(function(r){ if(!r) return;
+      [].forEach.call(r.querySelectorAll('[data-mk]'), function(b){ var on = b.getAttribute('data-mk') === MKF; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+      [].forEach.call(r.querySelectorAll('[data-td]'), function(b){ var on = b.getAttribute('data-td') === MKTD; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+      r.querySelector('.mktd').hidden = MKF !== 'TD'; r.querySelector('.mkx').hidden = !MKF; });
+      document.body.classList.toggle('mkon', !!MKF); }
+    function pick(e){ var b = e.target.closest('button'); if(!b) return; var docked = dock && dock.contains(b);
       if(b.classList.contains('mkx')) MKF = null; else if(b.hasAttribute('data-td')) MKTD = b.getAttribute('data-td'); else { var k = b.getAttribute('data-mk'); MKF = MKF === k ? null : k; }
-      paint(); if(st.view !== 'games') setView('games'); else renderGames(); });
+      paint(); if(st.view !== 'games') setView('games'); else renderGames();
+      if(docked){ var y = box.getBoundingClientRect().top + window.pageYOffset - hdb() - 6;   // from the dock: back up to the market row (its TD choices and Clear) with the first game under it
+        if(y < window.pageYOffset) window.scrollTo(0, Math.max(0, y)); }
+      if(dock) setTimeout(window.bsMkDock, 0); }
+    box.addEventListener('click', pick); if(dock) dock.addEventListener('click', pick);
     window.bsMarketRow = function(k, td){ if(td) MKTD = td; MKF = k || null; paint(); if(st.view !== 'games') setView('games'); else renderGames(); };   // for the tests
   }
   // Which chips are dimmed follows the clock, and since 11/17 so does their order (it was set once, when the page was built: a page

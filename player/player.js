@@ -22,12 +22,23 @@
     if(S.pct) top = 100;
     var h = '';
     D.w.forEach(function(w, i){ var v = S.v[i], hh = v == null ? 0 : Math.max(2, Math.round(v / top * 100));
-      h += '<div title="Week ' + w + ': ' + (v == null ? 'did not play' : v + (S.pct ? '%' : '')) + '"><b class="bv">' + (v == null ? '' : (S.pct ? Math.round(v) + '%' : (Math.round(v * 10) / 10))) + '</b><em class="pl"><i style="height:' + hh + '%"></i></em><span>' + (v == null ? 'out' : 'W' + w) + '</span></div>'; });
-    if(S.p != null) h += '<p class="pjl" style="bottom:calc(4px + 17px + 80px * ' + Math.min(1, S.p / top) + ')"></p>';
+      var o = (D.o || [])[i], g = !!(D.d || [])[i];
+      h += '<button type="button" class="ubar" data-i="' + i + '" aria-pressed="' + (SEL === i) + '"' + (g ? '' : ' disabled') + ' title="Week ' + w + (o ? ' vs ' + o : '') + ': ' + (v == null ? (o ? 'no data' : 'did not play') : v + (S.pct ? '%' : '')) + '"><b class="bv">' + (v == null ? '' : (S.pct ? Math.round(v) + '%' : (Math.round(v * 10) / 10))) + '</b><em class="pl"><i style="height:' + hh + '%"></i></em><span>' + (o ? 'W' + w : 'out') + '</span><small class="uo">' + (o || '') + '</small></button>'; });
+    if(S.p != null) h += '<p class="pjl" style="bottom:calc(4px + 33px + 80px * ' + Math.min(1, S.p / top) + ')"></p>';
     bx.innerHTML = h; bx.setAttribute('aria-label', S.l + ' by week');
     if(cap) cap.innerHTML = '<b>' + S.l + '</b> by week' + (S.p != null ? ' \u00b7 dashed line: Week ' + D.W + ' projection, <b>' + S.p + '</b>' : '');
     [].forEach.call(document.querySelectorAll('.use button.ucell'), function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-s') === key ? 'true' : 'false'); }); }
-  document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('.use button.ucell'); if(b) draw(b.getAttribute('data-s')); });
+  var SEL = -1, gp = document.getElementById('ugame');
+  function game(i){ SEL = SEL === i ? -1 : i;   // owner 11/29: tap a bar for that game's full line; tap it again to close
+    [].forEach.call(bx.querySelectorAll('.ubar'), function(b){ b.setAttribute('aria-pressed', +b.getAttribute('data-i') === SEL ? 'true' : 'false'); });
+    if(!gp) return; var d = SEL < 0 ? null : (D.d || [])[SEL]; if(!d){ gp.hidden = true; gp.innerHTML = ''; return; }
+    var e = function(x){ return String(x).replace(/[&<>"]/g, ''); };
+    gp.innerHTML = '<p><b>Week ' + D.w[SEL] + '</b> vs <a href="/teams/' + e(D.o[SEL]).toLowerCase() + '/">' + e(D.o[SEL]) + '</a><button type="button" class="ugx" aria-label="Close">\u00d7</button></p><dl>' +
+      d.map(function(r){ return '<div><dt>' + e(r[0]) + '</dt><dd>' + e(r[1]) + '</dd></div>'; }).join('') + '</dl>';
+    gp.hidden = false; }
+  document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('.use button.ucell'); if(b){ draw(b.getAttribute('data-s')); return; }
+    var u = e.target.closest && e.target.closest('#ubars .ubar'); if(u){ game(+u.getAttribute('data-i')); return; }
+    if(e.target.closest && e.target.closest('#ugame .ugx')) game(SEL); });
   if(D.s.snap) draw('snap');
 })();
 (function(){
