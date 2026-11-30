@@ -5033,3 +5033,9 @@ In all three slips (builder `#slipLegs`, boards template `#bslipLegs`, the sheet
 - Social shows the AI badge and the take through a separate read, so the feed keeps working before bot_v1.sql runs.
 - Test: tests/msg_ui.py (port 8932) - offline, the Supabase client faked in the page.
 - Policy wording for Messages and the AI account is a DRAFT for the owner (owner_send/policy-draft-messages.md); the Privacy Policy and Terms are his documents - not changed until he approves.
+
+## 11/30 1:42-1:49 AM
+- Player names in slips (a.pnl) take the text color (no browser purple), underlined; red only while pressed. The rule is in template.html and slipdrawer DRAWER_CSS.
+- Builder "Player legs": the position folders are gone - each team lists every player's shut card, QB, RB, WR, TE, then the rest (cards(rows, true), ul.legs.pall). builder_fold.py checks the order and that no folder remains.
+- Privacy Policy (updated Nov 30) and Terms carry the owner-approved Messages / AI-account wording (build_legal.py: privacy items Messages and sweeper101, Terms 5b, one sentence in 5a).
+- Social: the Messages link sits in the lede line, not in the button bar (a link in .bar broke the profile editor's clicks in social_feed).

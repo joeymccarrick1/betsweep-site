@@ -977,8 +977,8 @@ __READ__
       if(TAKE[id] && !a.querySelector('.take')){ var ph = a.querySelector('.ph'); if(ph) ph.insertAdjacentHTML('afterend', '<p class="take">' + esc(TAKE[id]) + '</p>'); } }); }
   function more(){ if(!feed) return; var ids = [].map.call(feed.querySelectorAll('article.post[data-id]'), function(a){ return a.getAttribute('data-id'); }).filter(function(id){ return !asked[id]; });
     if(!ids.length) return deco(); ids.forEach(function(id){ asked[id] = 1; });
-    client(function(C){ C.from('feed_posts').select('id,take').in('id', ids).not('take', 'is', null).then(function(r){ if(!r.error) (r.data || []).forEach(function(x){ TAKE[x.id] = x.take; }); deco(); }); }); }
-  client(function(C){ C.from('feed_profiles').select('user_id,handle').eq('is_bot', true).then(function(r){ BOT = {}; if(!r.error) (r.data || []).forEach(function(x){ BOT[x.user_id] = 1; BOT['@' + String(x.handle).toLowerCase()] = 1; }); deco(); }); });
+    client(function(C){ try { C.from('feed_posts').select('id,take').in('id', ids).then(function(r){ if(r && !r.error) (r.data || []).forEach(function(x){ if(x.take) TAKE[x.id] = x.take; }); deco(); }, function(){}); } catch(e){} }); }
+  client(function(C){ try { C.from('feed_profiles').select('user_id,handle,is_bot').eq('is_bot', true).then(function(r){ BOT = {}; if(r && !r.error) (r.data || []).forEach(function(x){ if(x.is_bot === true){ BOT[x.user_id] = 1; BOT['@' + String(x.handle).toLowerCase()] = 1; } }); deco(); }, function(){}); } catch(e){} });
   var T = null; if(feed && window.MutationObserver) new MutationObserver(function(){ clearTimeout(T); T = setTimeout(more, 120); }).observe(feed, {childList: true, subtree: true});
 })();</script>"""
 
@@ -1253,8 +1253,8 @@ __BASE__
 <style>__BASECSS__{PAGE_CSS}{SHOT_CSS}{SAVED_CSS}{POST_CSS}</style>
 <div class="soc">
  <h1>Social</h1>
- <p class="lede">Slips people are riding this week. Tail one in a tap, upvote the good ones.</p>
- <div class="bar"><a class="pri" href="/build/">+ Post a slip</a><a class="msgl" href="/messages/">Messages</a><button type="button" id="shotbtn" aria-controls="shot" aria-expanded="false">From a screenshot</button><button type="button" id="savbtn" data-w="{int(week)}" aria-controls="sav" aria-expanded="false" hidden>From saved slips</button><button type="button" id="mebtn" hidden>My slips</button><span class="seg"><button type="button" data-s="top">Top</button> <button type="button" data-s="new">New</button> <button type="button" data-s="following">Following</button> <button type="button" data-s="cashed">Cashed</button> <button type="button" data-s="sharp">Sharps</button></span></div>
+ <p class="lede">Slips people are riding this week. Tail one in a tap, upvote the good ones. Talk them over in <a href="/messages/">Messages</a>.</p>
+ <div class="bar"><a class="pri" href="/build/">+ Post a slip</a><button type="button" id="shotbtn" aria-controls="shot" aria-expanded="false">From a screenshot</button><button type="button" id="savbtn" data-w="{int(week)}" aria-controls="sav" aria-expanded="false" hidden>From saved slips</button><button type="button" id="mebtn" hidden>My slips</button><span class="seg"><button type="button" data-s="top">Top</button> <button type="button" data-s="new">New</button> <button type="button" data-s="following">Following</button> <button type="button" data-s="cashed">Cashed</button> <button type="button" data-s="sharp">Sharps</button></span></div>
  <section class="shot" id="shot" hidden aria-label="Post a slip from a screenshot">
   <h2>Post from a screenshot</h2>
   <p>Screenshot your FanDuel betslip, then choose the picture or paste it. Your phone reads it; the picture never leaves this device.</p>

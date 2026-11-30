@@ -1217,7 +1217,7 @@ BUILDER_CSS = r"""
 .pgb b{flex:none;font-family:var(--display);font-weight:700;font-size:15px;letter-spacing:.03em} .pgb small{flex:1;min-width:0;font-size:12.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pgb em{flex:none;font-style:normal;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--red);color:#fff} .pgb .car{flex:none;font-style:normal;font-size:11px;color:var(--mute)}
 .pgrp.on > .pgb{background:color-mix(in srgb,var(--chalk) 60%,transparent)} .pgb:focus-visible{outline:2px solid var(--red);outline-offset:-2px}
-.gbody.cmp > .gteamlist{min-width:0} .gbody.cmp .pgrp .legs{padding:8px 8px 0}
+.gbody.cmp > .gteamlist{min-width:0} .gbody.cmp .pgrp .legs,.gbody.cmp .legs.pall{padding:8px 8px 0}
 .gbody.cmp .pc{margin:0 0 8px;border-radius:11px} .gbody.cmp .pc .pch{padding:9px 10px 5px;gap:8px} .gbody.cmp .pc .pcn > b{font-size:15.5px} .gbody.cmp .pc .pcn .pcg{margin-top:2px;gap:3px 8px;font-size:11.5px}
 @media (max-width:900px){ .pc .pcb{grid-template-columns:minmax(0,1fr)} }
 .gbody.cmp .pc .pch{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:8px;row-gap:5px} .gbody.cmp .pc .pch .pz{padding-top:0;width:auto;min-width:20px}
@@ -2049,10 +2049,9 @@ BUILDER_JS = r"""
         var lastN = function(n){ var q = String(n).replace(/\s+(Jr\.?|Sr\.?|II|III|IV|V)$/i, '').split(' '); return (q.length > 2 && /^(St\.?|Van|De|Del|La|Le|Mc)$/i.test(q[q.length - 2]) ? q[q.length - 2] + ' ' : '') + q[q.length - 1]; };
         var teams = [g.a, g.b]; body = '<div class="gbody cmp">' + teams.map(function(tm){
           var rows = gl.filter(function(l){ return l.tm === tm; }).sort(function(a,b){ return (posOrd[a.pos] != null ? posOrd[a.pos] : 9) - (posOrd[b.pos] != null ? posOrd[b.pos] : 9) || b.p - a.p; });
-          var html = ['QB', 'RB', 'WR', 'TE', 'X'].map(function(ps){ var rs = rows.filter(function(l){ return ps === 'X' ? posOrd[l.pos] == null : l.pos === ps; }); if(!rs.length) return '';
-            var k = gid + '|' + tm + '|' + ps, on = !!openPos[k], ins = legs.filter(function(l){ return sel[l.i] && l.g === gid && l.tm === tm && !isGL(l) && (ps === 'X' ? posOrd[l.pos] == null : l.pos === ps); }).length;
-            return '<div class="pgrp' + (on ? ' on' : '') + '"><button type="button" class="pgb" data-pg="' + esc(k) + '" aria-expanded="' + on + '"><b>' + PN[ps] + '</b><small>' + rs.map(function(l){ return esc(lastN(l.pl)); }).join(', ') + '</small>' +
-              (ins ? '<em>' + ins + ' in slip</em>' : '') + '<i class="car">' + (on ? '▴' : '▾') + '</i></button>' + (on ? '<ul class="legs">' + cards(rs, true) + '</ul>' : '') + '</div>'; }).join('');   // QB, then RB, WR, TE - one card per player
+          // owner 11/30 1:49 AM ("get rid of the position folders and just have all the players now that the cards look like this. Keep it in
+          // the same order"): every player's shut card in one list per team, QB, RB, WR, TE, then the rest - each card opens on its arrow
+          var html = rows.length ? '<ul class="legs pall">' + cards(rows, true) + '</ul>' : '';
           return '<div class="gteamlist"><h3>' + badge(tm, tm === g.a ? g.ca : g.cb) + ' <span class="wm" data-wm="' + tm + '">' + (tm === g.a ? esc(g.na) : esc(g.nb)) + '</span></h3>' + (html || '<ul class="legs"><li class="more">No FanDuel legs priced yet.</li></ul>') + '</div>';
         }).join('') + '</div>';
       }
