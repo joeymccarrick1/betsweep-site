@@ -184,7 +184,8 @@ JS = r"""<script>
     window.addEventListener('popstate', function(){ var h = location.hash.match(/^#r=([0-9a-f-]{36})$/); if(h) open(h[1], true); else close(true); });
   }
   function inbox(cb){ C.rpc('msg_inbox').then(function(r){ if(r.error){ $('#rows').innerHTML = '<li class="empty">' + esc(err(r.error)) + '</li>'; return; }
-    ROOMS = r.data || []; ROOMS.forEach(function(x){ (x.people || []).forEach(function(p){ PROF[p.id] = p; }); }); rows(); if(CUR) head(); if(cb) cb(); }); }
+    ROOMS = r.data || []; ROOMS.forEach(function(x){ (x.people || []).forEach(function(p){ PROF[p.id] = p; }); }); rows(); if(CUR) head(); badge(); if(cb) cb(); }); }
+  function badge(){ if(window.bsMsgBadge) window.bsMsgBadge(ROOMS.reduce(function(t, m){ return t + (m.room_id === CUR ? 0 : m.state === 'request' ? Math.max(1, m.unread || 0) : (m.muted ? 0 : (m.unread || 0))); }, 0)); }
   function roomOf(id){ return ROOMS.filter(function(x){ return x.room_id === id; })[0]; }
   function others(x){ return (x.people || []).filter(function(p){ return p.id !== ME.id; }); }
   function title(x){ if(x.kind === 'lounge') return {t: 'The Lounge', a: '<i class="av grp" aria-hidden="true">🏈</i>'};
@@ -208,7 +209,7 @@ JS = r"""<script>
     ta.addEventListener('keydown', function(e){ if(e.key === 'Enter' && !e.shiftKey && !('ontouchstart' in window)){ e.preventDefault(); send(); } });
     $('#send').addEventListener('click', send); $('#addslip').addEventListener('click', attach);
     $('#feed').addEventListener('click', feedClick);
-    head(); rows(); load(true); live(); C.rpc('msg_read', {p_room: id}).then(function(){ var y = roomOf(id); if(y){ y.unread = 0; rows(); } }); }
+    head(); rows(); load(true); live(); C.rpc('msg_read', {p_room: id}).then(function(){ var y = roomOf(id); if(y){ y.unread = 0; rows(); badge(); } }); }
   function close(fromPop){ CUR = null; stop2(); root.classList.remove('inroom'); if(!fromPop && location.hash) history.pushState(null, '', '/messages/'); rows();
     var r = $('#room'); if(r) r.innerHTML = '<div class="blank"><b>Pick a chat</b><span>Or start one: DM someone, make a group for your league, or say hi in the Lounge.</span></div>'; }
   function stop2(){ if(CH){ try { C.removeChannel(CH); } catch(e){} CH = null; } clearInterval(POLL); POLL = null; }
