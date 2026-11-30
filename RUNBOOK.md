@@ -5016,3 +5016,9 @@ curve around like that".
 - Social post form (owner 6:49 PM): a "FanDuel link" box. Only FanDuel's share link is taken (https://[xx.]sportsbook.fanduel.com/addToBetslip?...shareCode=<4-16 letters/digits>) and only the code is kept (on the first leg, as a saved slip's code is); anything else is refused in plain words. A saved slip that already has a code shows it in the box. tests/saved_post.py.
 - Send (owner 6:58 PM: "send betslips from social ... the short link for the bet ... IG X or text iMessage"): a round share button at the top right of every Social card opens the phone's share sheet (text, iMessage, Instagram, X...) with the slip's own page betsweep.co/b/?p=<id> and a line like "Tonight - @handle's slip (+301) on BetSweep"; without a share sheet the link is copied. tests/social_feed.py.
 - Boards on a phone (owner 7:06 PM: "the abbreviations are too far apart ... move the away abbreviation a little to the right"): the away name (or sticker) is centred in its column instead of hugging its logo.
+
+## Builder: docked market row (owner 11/29 10:29 PM)
+Once the reader scrolls past "Bet by market", the same buttons show in a strip fixed under the header (`#mkdock`, `.top.mkdk`). On phones `.top` is `display:contents`, so the strip is placed under `nav.nav`'s bottom and corrected by where it actually lands. A tap there sets the market and scrolls back to the full row (TD choices, Clear). Test: mkt_row.py.
+
+## Player pages: snap chart opponents, tappable bars, teammates (owner 11/29 10:33-10:35 PM)
+Each bar in the usage chart is a button with that week's opponent under the week (`small.uo`, data `o`). A tap opens `#ugame` with that game's line (data `d`, per position); a second tap or the x closes it. The projection line's offset counts the extra label row (4px + 33px). Teammates are grouped QB/RB/WR/TE as cards: last-3 snap share bar, target share or carries, PPR per game. Test: stats_tab.py.

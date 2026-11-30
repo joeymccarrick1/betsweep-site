@@ -53,7 +53,7 @@ async def main():
                       f"[{theme}] {slug}: the Stats tab opens with this week's projection boxes ({[x[1] + ' ' + x[2] for x in boxes if x[0] in pk]}), then usage; every box a 44px button; the chart starts on snap share")
                 for key in (pk[0], "car" if "car" in keys else "ppr"):
                     await pg.tap(f'.usew button.ucell[data-s="{key}"]'); await pg.wait_for_timeout(250)
-                    r = await pg.evaluate("""(k) => { var bx = document.getElementById('ubars'); var bars = Array.from(bx.querySelectorAll(':scope > div')).map(function(d){ var i = d.querySelector('i'); return [d.querySelector('b').textContent, i ? i.getBoundingClientRect().height : 0, d.querySelector('span').textContent]; });
+                    r = await pg.evaluate("""(k) => { var bx = document.getElementById('ubars'); var bars = Array.from(bx.querySelectorAll(':scope > .ubar')).map(function(d){ var i = d.querySelector('i'); return [d.querySelector('b').textContent, i ? i.getBoundingClientRect().height : 0, d.querySelector('span').textContent]; });
                         var l = bx.querySelector('.pjl'), pl = bx.querySelector('em.pl'); return {cap: document.getElementById('uchart').textContent, pressed: Array.from(document.querySelectorAll('.usew button.ucell[aria-pressed=true]')).map(function(b){ return b.getAttribute('data-s'); }),
                         bars: bars, line: l ? pl.getBoundingClientRect().bottom - l.getBoundingClientRect().top : null, plot: pl ? pl.getBoundingClientRect().height : 0}; }""", key)
                     S = D["s"][key]; vals = [v for v in S["v"] if v is not None]
@@ -63,6 +63,19 @@ async def main():
                     line_ok = (r["line"] is None) if not want_line else (r["line"] is not None and abs(r["line"] - r["plot"] * min(1, S["p"] / top)) <= 3)
                     check(r["pressed"] == [key] and len(r["bars"]) == len(D["w"]) and prop and line_ok and r["cap"].startswith(S["l"]) and not errs,
                           f"[{theme}]   a tap on {S['l']} charts it: {len(hs)} bars in proportion to {vals[:6]}..., {'a dashed line at the projection ' + str(S['p']) if want_line else 'no projection line'} (line {r['line'] and round(r['line'])}px of {round(r['plot'])}px; {errs[:1]})")
+                # owner 11/29: every bar names that week's opponent, and a tap on a bar opens that game's line (tap again to close)
+                g = await pg.evaluate("() => { var bs = Array.from(document.querySelectorAll('#ubars .ubar')); return {o: bs.map(function(b){ return (b.querySelector('small.uo') || {}).textContent || ''; }), first: bs.findIndex(function(b){ return !b.disabled; })}; }")
+                want = [o or "" for o in D.get("o", [])]
+                check(g["o"] == want and any(want), f"[{theme}] {slug}: each bar names the team he played ({[o for o in g['o'] if o][:5]}...)")
+                if g["first"] >= 0:
+                    await pg.tap(f'#ubars .ubar[data-i="{g["first"]}"]'); await pg.wait_for_timeout(200)
+                    a = await pg.evaluate("() => { var u = document.getElementById('ugame'); return {vis: !!(u && !u.hidden && u.getClientRects().length), t: u ? u.textContent : '', n: u ? u.querySelectorAll('dd').length : 0}; }")
+                    await pg.tap(f'#ubars .ubar[data-i="{g["first"]}"]'); await pg.wait_for_timeout(200)
+                    shut = await pg.evaluate("() => document.getElementById('ugame').hidden")
+                    w0, o0 = D["w"][g["first"]], D["o"][g["first"]]
+                    check(a["vis"] and f"Week {w0}" in a["t"] and o0 in a["t"] and a["n"] >= 4 and shut, f"[{theme}] {slug}: a tap on Week {w0} opens that game vs {o0} ({a['n']} stats), a second tap closes it")
+                m = await pg.evaluate("() => { var c = Array.from(document.querySelectorAll('.matew .mcards a')); return {n: c.length, grp: Array.from(document.querySelectorAll('.matew .mpos')).map(function(x){ return x.textContent; }), over: c.filter(function(a){ return a.scrollWidth > a.clientWidth + 1; }).length}; }")
+                check(m["n"] == 0 or (m["grp"] and m["over"] == 0), f"[{theme}] {slug}: teammates grouped by position ({m['grp']}), {m['n']} cards, none spilling over")
                 await pg.close()
             await c.close()
         await b.close()

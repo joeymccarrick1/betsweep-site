@@ -73,6 +73,16 @@ async def main():
                 await pg.tap(f'#mkf [data-mk="{cur}"]'); await pg.wait_for_timeout(600); s = await pg.evaluate(STATE)
                 hid = await pg.evaluate("!document.querySelector('#mkf .mktd').getClientRects().length && !document.querySelector('#mkf .mkx').getClientRects().length")
                 check(all(not any(c["dis"]) for c in s) and sum(c["pcs"] for c in s) == 0 and hid, f"builder, {theme}: a second tap clears the market, the cards close and their buttons work again")
+            # owner 11/29 10:29 PM: past the row, the same market buttons ride along under the header
+            d0 = await pg.evaluate("(function(){ var d = document.getElementById('mkdock'); return !!(d && d.getClientRects().length); })()")
+            await pg.evaluate("window.scrollTo(0, document.getElementById('mkf').getBoundingClientRect().bottom + scrollY + 400)"); await pg.wait_for_timeout(700)
+            d1 = await pg.evaluate("(function(){ var d = document.getElementById('mkdock'), n = document.querySelector('nav.nav'), t = document.querySelector('.top'); if(!d || !d.getClientRects().length) return null; var tb = t.getBoundingClientRect().height ? t.getBoundingClientRect().bottom : n.getBoundingClientRect().bottom, r = d.getBoundingClientRect(); return {gap: Math.round(r.top - tb), mk: [].slice.call(d.querySelectorAll('[data-mk]')).map(function(b){ return b.dataset.mk; }), hit: document.elementFromPoint(r.left + 40, r.top + r.height / 2) && d.contains(document.elementFromPoint(r.left + 40, r.top + r.height / 2))}; })()")
+            check(not d0 and d1 and abs(d1["gap"]) <= 2 and d1["mk"] == row["mk"] and d1["hit"], f"builder, {theme}: scrolled past the market row, its buttons sit right under the header ({d1 and d1['gap']}px gap, {d1 and len(d1['mk'])} markets) and hidden at the top")
+            if d1:
+                k = row["mk"][0]; await pg.tap(f'#mkdock [data-mk="{k}"]'); await pg.wait_for_timeout(700)
+                r = await pg.evaluate("(function(){ var b = document.querySelector('#mkf [data-mk].on'), r = document.querySelector('#mkf .mkr').getBoundingClientRect(); return {on: b && b.dataset.mk, seen: r.top >= 0 && r.bottom <= innerHeight, mkon: document.body.classList.contains('mkon')}; })()")
+                await pg.evaluate("window.bsMarketRow(null)"); await pg.wait_for_timeout(400)
+                check(r["on"] == k and r["mkon"] and r["seen"], f"builder, {theme}: a tap on {k} in the docked row turns it on and brings the full row (TD choices, Clear) back into view")
             check(not errs, f"builder, {theme}: no script errors ({errs[:2]})")
             await pg.goto(f"http://127.0.0.1:{PORT}/", wait_until="domcontentloaded"); await pg.wait_for_timeout(1500)
             sw = await pg.evaluate("(function(){ var a = [].slice.call(document.querySelectorAll('#sweep .promo.sweep')).filter(function(x){ return !x.hidden; })[0]; if(!a) return null; var s = a.querySelector('.slink'); return s && s.getClientRects().length ? s.querySelector('code').textContent : ''; })()")

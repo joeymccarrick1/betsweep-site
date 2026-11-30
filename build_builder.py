@@ -1114,6 +1114,7 @@ try:
 except Exception as _e: DATA["sug"] = []; print("note: best-legs strip unavailable:", _e)
 BUILDER_CSS = r"""
 .mkf{margin:4px 0 14px} .mkf .mkr{display:flex;gap:6px;overflow-x:auto;margin:8px 0;scrollbar-width:none} .mkf .mkr::-webkit-scrollbar{display:none} .mkf .mkr button,.mkf .mkx{flex:none;font:inherit;font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.05em;text-transform:uppercase;min-height:38px;padding:0 13px;border-radius:999px;border:1.5px solid var(--line);background:none;color:var(--ink);cursor:pointer} .mkf .mkr button.on{background:var(--ink);border-color:var(--ink);color:var(--bg)} .mkf .mktd button.on{background:var(--red);border-color:var(--red);color:#fff} .mkf .mkx{border-style:dashed;color:var(--mute);font-size:12px} .mkf .mkr[hidden],.mkf .mkx[hidden]{display:none}
+.mkdock{display:none;position:fixed;z-index:5;left:0;right:0;top:0;background:var(--bg);border-bottom:1px solid var(--line);padding:6px 14px 8px;box-shadow:0 8px 14px rgba(0,0,0,.18)} .top.mkdk .mkdock{display:block} .mkdock .mkr{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-right:44px;mask-image:linear-gradient(90deg,#000 88%,transparent)} .mkdock .mkr::-webkit-scrollbar{display:none} .mkdock .mktd{margin-top:6px} .mkdock .mkr[hidden],.mkdock .mkx[hidden]{display:none} .mkdock .mkr button{flex:none;font:inherit;font-family:var(--display);font-weight:700;font-size:12.5px;letter-spacing:.05em;text-transform:uppercase;min-height:34px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line);background:none;color:var(--ink);cursor:pointer} .mkdock .mkr button.on{background:var(--ink);border-color:var(--ink);color:var(--bg)} .mkdock .mktd button.on{background:var(--red);border-color:var(--red);color:#fff} .mkdock .mkx{position:absolute;right:10px;top:6px;width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:20px;line-height:1;cursor:pointer}
 .gcard.mkon .gsw .gswb[disabled]{opacity:.38;cursor:not-allowed}
 .pc .pcall.pcarr{width:40px;height:40px;min-height:0;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;font-size:15px;background:var(--card);border:1.5px solid color-mix(in srgb,var(--ink) 45%,transparent);color:var(--ink)} .pc .pcall.pcarr .car{font-style:normal;margin:0} .pc:not(.open) .pcb:empty{display:none}
 /* owner 11/29 4:23 PM: "put the leg matchup on the same line as the Snaps percentage" - one line under the name on a phone: matchup, then snaps
@@ -2111,12 +2112,34 @@ BUILDER_JS = r"""
       '<button type="button" class="mkx" hidden>Clear market · back to the cards</button>';
     var bq = document.getElementById('bq'); if(bq && bq.parentNode === grid.parentNode) bq.parentNode.insertBefore(box, bq.nextSibling); else grid.parentNode.insertBefore(box, grid);
     if(tds.indexOf(MKTD) < 0 && tds.length) MKTD = tds[0];
-    function paint(){ [].forEach.call(box.querySelectorAll('[data-mk]'), function(b){ var on = b.getAttribute('data-mk') === MKF; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
-      [].forEach.call(box.querySelectorAll('[data-td]'), function(b){ var on = b.getAttribute('data-td') === MKTD; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
-      box.querySelector('.mktd').hidden = MKF !== 'TD'; box.querySelector('.mkx').hidden = !MKF; document.body.classList.toggle('mkon', !!MKF); }
-    box.addEventListener('click', function(e){ var b = e.target.closest('button'); if(!b) return;
+    // owner 11/29 10:29 PM: once the reader scrolls past the market row, the same buttons ride along under the header. The dock hangs
+    // off the bottom of the sticky .top (absolute, so the page does not shift), shows the TD choices while TDs are on, and an x to clear.
+    var top = document.querySelector('.top'), dock = null;
+    if(top){ dock = document.createElement('div'); dock.className = 'mkdock'; dock.id = 'mkdock'; dock.setAttribute('role', 'group'); dock.setAttribute('aria-label', 'Bet by market');
+      dock.innerHTML = '<div class="mkr">' + box.querySelector('.mkr').innerHTML + '</div><div class="mkr mktd" hidden>' + box.querySelector('.mktd').innerHTML + '</div><button type="button" class="mkx" aria-label="Clear market" hidden>\u00d7</button>';
+      top.appendChild(dock);
+      // on phones .top is display:contents (the site bar and the chip row stick on their own), so the dock is fixed and placed under
+      // whichever of the two is the bottom of the header right now
+      var hdb = function(){ var r = top.getBoundingClientRect(); if(r.height) return r.bottom; var n = document.querySelector('nav.nav'); return n ? n.getBoundingClientRect().bottom : 0; };
+      var dk = function(){ var hb = hdb(), on = box.getBoundingClientRect().bottom < hb + 4;
+        if(on){ var cur = parseFloat(dock.style.top) || 0, at = dock.getClientRects().length ? dock.getBoundingClientRect().top : null;   // set, then correct by what lands (an ancestor can shift a fixed box)
+          dock.style.top = Math.round(at == null ? hb : cur + hb - at) + 'px'; }
+        if(on !== top.classList.contains('mkdk')){ top.classList.toggle('mkdk', on); dock.setAttribute('aria-hidden', !on); if(on){ var a2 = dock.getBoundingClientRect().top; if(Math.abs(a2 - hb) > 1) dock.style.top = Math.round((parseFloat(dock.style.top) || 0) + hb - a2) + 'px'; } } };
+      // the site bar slides as the page scrolls, so the dock follows the header's bottom for a moment after each scroll
+      var dkUntil = 0, dkRun = false, dkLoop = function(){ dk(); if(Date.now() < dkUntil) requestAnimationFrame(dkLoop); else dkRun = false; };
+      window.addEventListener('scroll', function(){ dkUntil = Date.now() + 450; if(!dkRun){ dkRun = true; requestAnimationFrame(dkLoop); } }, {passive: true}); window.addEventListener('resize', dk); dk(); window.bsMkDock = dk; }
+    function paint(){ [box, dock].forEach(function(r){ if(!r) return;
+      [].forEach.call(r.querySelectorAll('[data-mk]'), function(b){ var on = b.getAttribute('data-mk') === MKF; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+      [].forEach.call(r.querySelectorAll('[data-td]'), function(b){ var on = b.getAttribute('data-td') === MKTD; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+      r.querySelector('.mktd').hidden = MKF !== 'TD'; r.querySelector('.mkx').hidden = !MKF; });
+      document.body.classList.toggle('mkon', !!MKF); }
+    function pick(e){ var b = e.target.closest('button'); if(!b) return; var docked = dock && dock.contains(b);
       if(b.classList.contains('mkx')) MKF = null; else if(b.hasAttribute('data-td')) MKTD = b.getAttribute('data-td'); else { var k = b.getAttribute('data-mk'); MKF = MKF === k ? null : k; }
-      paint(); if(st.view !== 'games') setView('games'); else renderGames(); });
+      paint(); if(st.view !== 'games') setView('games'); else renderGames();
+      if(docked){ var y = box.getBoundingClientRect().top + window.pageYOffset - hdb() - 6;   // from the dock: back up to the market row (its TD choices and Clear) with the first game under it
+        if(y < window.pageYOffset) window.scrollTo(0, Math.max(0, y)); }
+      if(dock) setTimeout(window.bsMkDock, 0); }
+    box.addEventListener('click', pick); if(dock) dock.addEventListener('click', pick);
     window.bsMarketRow = function(k, td){ if(td) MKTD = td; MKF = k || null; paint(); if(st.view !== 'games') setView('games'); else renderGames(); };   // for the tests
   }
   // Which chips are dimmed follows the clock, and since 11/17 so does their order (it was set once, when the page was built: a page

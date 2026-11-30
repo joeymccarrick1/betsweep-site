@@ -259,11 +259,22 @@ PCSS = r""".l10 .l10w{display:grid;grid-template-columns:repeat(auto-fit,minmax(
 .pp .bars{position:relative;height:auto} .pp .bars b.bv{font-family:var(--display);font-size:11px;line-height:14px;height:14px;color:var(--ink);font-weight:700;margin-bottom:2px;white-space:nowrap}
 .pp .bars em.pl{display:flex;align-items:flex-end;justify-content:center;width:100%;height:80px;flex:none} .pp .bars em.pl i{flex:none}
 .pp .bars div > span{display:block;height:14px;line-height:14px;margin-top:3px}
+.pp .bars .ubar{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font:inherit;font-size:10.5px;color:var(--mute);background:none;border:0;padding:0 0 3px;border-radius:6px;cursor:pointer} .pp .bars .ubar:disabled{cursor:default}
+.pp .bars .ubar > span{display:block;height:14px;line-height:14px;margin-top:3px} .pp .bars .ubar small.uo{display:block;height:13px;line-height:13px;font-family:var(--display);font-weight:700;font-size:10px;letter-spacing:.03em;color:var(--ink);opacity:.8}
+.pp .bars .ubar[aria-pressed=true]{background:var(--chalk)} .pp .bars .ubar[aria-pressed=true] i{background:var(--ink)} .pp .bars .ubar:focus-visible{outline:2px solid var(--red);outline-offset:1px}
+.pp .ugame{margin:6px 14px 12px;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px} .pp .ugame[hidden]{display:none} .pp .ugame p{margin:0 0 8px;display:flex;align-items:center;gap:6px;font-size:14px} .pp .ugame p a{font-weight:700;color:var(--ink)}
+.pp .ugame .ugx{margin-left:auto;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line);background:none;color:var(--ink);font-size:18px;line-height:1;cursor:pointer}
+.pp .ugame dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px;margin:0} .pp .ugame dt{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em} .pp .ugame dd{margin:0;font-family:var(--display);font-weight:700;font-size:20px;color:var(--ink)}
 .pp .bars .pjl{position:absolute;left:14px;right:14px;margin:0;border-top:2px dashed var(--ink);pointer-events:none}
 .pp .note{margin:0;padding:8px 14px 10px;color:var(--mute);font-size:12px;line-height:1.45}
-.pp .mates{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px}
-.pp .mates a{font-size:12.5px;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:4px 10px;background:var(--chalk)}
-.pp .mates a small{color:var(--mute);margin-left:4px}
+.pp .mates{display:grid;gap:14px;padding:12px 14px 16px}
+.pp .mgrp h3{margin:0 0 7px;font-size:12px} .pp .mpos{display:inline-block;font-family:var(--display);font-weight:700;letter-spacing:.08em;font-size:12px;padding:2px 9px;border-radius:6px;background:var(--ink);color:var(--bg)}
+.pp .mcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px} @media (max-width:520px){ .pp .mcards{grid-template-columns:1fr 1fr} }
+.pp .mcards a{display:flex;flex-direction:column;gap:2px;text-decoration:none;color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:8px 10px 9px;background:var(--chalk);min-width:0}
+.pp .mcards a:hover,.pp .mcards a:focus-visible{border-color:var(--ink)}
+.pp .mcards b{font-family:var(--display);font-weight:700;font-size:16px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pp .mcards b{font-size:15px} .pp .mcards small{font-size:11px;line-height:1.4;color:var(--mute);display:flex;flex-wrap:wrap;column-gap:8px} .pp .mcards small span{white-space:nowrap} .pp .mcards small span:last-child{color:var(--ink);font-weight:600}
+.pp .mcards .msb{display:block;height:4px;border-radius:2px;background:var(--line);margin-top:4px;overflow:hidden} .pp .mcards .msb i{display:block;height:100%;background:var(--red);border-radius:2px}
 .pp .none{padding:12px 14px;color:var(--mute);font-size:13px;margin:0}
 .pp h2{flex-wrap:wrap}
 .pp details.pg{border-top:1px solid var(--line)} .pp details.pg:first-of-type{border-top:0}
@@ -340,12 +351,23 @@ PJS = r"""
     if(S.pct) top = 100;
     var h = '';
     D.w.forEach(function(w, i){ var v = S.v[i], hh = v == null ? 0 : Math.max(2, Math.round(v / top * 100));
-      h += '<div title="Week ' + w + ': ' + (v == null ? 'did not play' : v + (S.pct ? '%' : '')) + '"><b class="bv">' + (v == null ? '' : (S.pct ? Math.round(v) + '%' : (Math.round(v * 10) / 10))) + '</b><em class="pl"><i style="height:' + hh + '%"></i></em><span>' + (v == null ? 'out' : 'W' + w) + '</span></div>'; });
-    if(S.p != null) h += '<p class="pjl" style="bottom:calc(4px + 17px + 80px * ' + Math.min(1, S.p / top) + ')"></p>';
+      var o = (D.o || [])[i], g = !!(D.d || [])[i];
+      h += '<button type="button" class="ubar" data-i="' + i + '" aria-pressed="' + (SEL === i) + '"' + (g ? '' : ' disabled') + ' title="Week ' + w + (o ? ' vs ' + o : '') + ': ' + (v == null ? (o ? 'no data' : 'did not play') : v + (S.pct ? '%' : '')) + '"><b class="bv">' + (v == null ? '' : (S.pct ? Math.round(v) + '%' : (Math.round(v * 10) / 10))) + '</b><em class="pl"><i style="height:' + hh + '%"></i></em><span>' + (o ? 'W' + w : 'out') + '</span><small class="uo">' + (o || '') + '</small></button>'; });
+    if(S.p != null) h += '<p class="pjl" style="bottom:calc(4px + 33px + 80px * ' + Math.min(1, S.p / top) + ')"></p>';
     bx.innerHTML = h; bx.setAttribute('aria-label', S.l + ' by week');
     if(cap) cap.innerHTML = '<b>' + S.l + '</b> by week' + (S.p != null ? ' \u00b7 dashed line: Week ' + D.W + ' projection, <b>' + S.p + '</b>' : '');
     [].forEach.call(document.querySelectorAll('.use button.ucell'), function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-s') === key ? 'true' : 'false'); }); }
-  document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('.use button.ucell'); if(b) draw(b.getAttribute('data-s')); });
+  var SEL = -1, gp = document.getElementById('ugame');
+  function game(i){ SEL = SEL === i ? -1 : i;   // owner 11/29: tap a bar for that game's full line; tap it again to close
+    [].forEach.call(bx.querySelectorAll('.ubar'), function(b){ b.setAttribute('aria-pressed', +b.getAttribute('data-i') === SEL ? 'true' : 'false'); });
+    if(!gp) return; var d = SEL < 0 ? null : (D.d || [])[SEL]; if(!d){ gp.hidden = true; gp.innerHTML = ''; return; }
+    var e = function(x){ return String(x).replace(/[&<>"]/g, ''); };
+    gp.innerHTML = '<p><b>Week ' + D.w[SEL] + '</b> vs <a href="/teams/' + e(D.o[SEL]).toLowerCase() + '/">' + e(D.o[SEL]) + '</a><button type="button" class="ugx" aria-label="Close">\u00d7</button></p><dl>' +
+      d.map(function(r){ return '<div><dt>' + e(r[0]) + '</dt><dd>' + e(r[1]) + '</dd></div>'; }).join('') + '</dl>';
+    gp.hidden = false; }
+  document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('.use button.ucell'); if(b){ draw(b.getAttribute('data-s')); return; }
+    var u = e.target.closest && e.target.closest('#ubars .ubar'); if(u){ game(+u.getAttribute('data-i')); return; }
+    if(e.target.closest && e.target.closest('#ugame .ugx')) game(SEL); });
   if(D.s.snap) draw('snap');
 })();
 (function(){
@@ -614,16 +636,30 @@ def usage_block(k, p):
     if pos == "RB": cells += cell("cs", "Carry share", s["cs"], r["cs"] if r else None, P, True)
     cells += cell("ppr", "PPR pts / game", s["ppr"], r["ppr"] if r else None, N)
     # the chart starts on snap share, drawn here so it is there without scripts; a tap on any box redraws it (player.js)
+    # owner 11/29 10:33 PM: each bar names the team he played that week; 10:34 PM: a tap on a bar opens that game's line under the chart
+    opp = [have[w]["opp"] if w in have else None for w in weeks]
+    def gline(g):
+        if not g: return None
+        n = lambda k: None if g.get(k) is None else round(g[k], 1) if isinstance(g[k], float) and g[k] != int(g[k]) else int(g[k])
+        sn = None if g.get("snap") is None else f'{round(g["snap"] * 100)}%'
+        if pos == "QB": L = [("Snaps", sn), ("Att", n("att")), ("Pass yds", n("pass")), ("Pass TD", n("ptd")), ("INT", n("int")), ("Carries", n("car")), ("Rush yds", n("rush")), ("Rush TD", n("td")), ("PPR", None if g.get("ppr") is None else f'{g["ppr"]:.1f}')]
+        else:
+            L = [("Snaps", sn), ("Targets", n("tgt")), ("Catches", n("rec")), ("Rec yds", n("recy")), ("Carries", n("car")), ("Rush yds", n("rush")), ("TD", n("td")),
+                 ("Tgt share", None if g.get("ts") is None else f'{100 * g["ts"]:.0f}%'), ("PPR", None if g.get("ppr") is None else f'{g["ppr"]:.1f}')]
+            if pos in ("WR", "TE"): L = [x for x in L if not (x[0] in ("Carries", "Rush yds") and not x[1])]
+        return [[a, b] for a, b in L if b is not None]
+    det = [gline(have.get(w)) for w in weeks]
     bars = ""
-    for w in weeks:
+    for i, w in enumerate(weeks):
         g = have.get(w); v = (g or {}).get("snap")
         h = 0 if v is None else max(2, round(v * 100))
-        bars += f'<div title="Week {w}{(" vs " + g["opp"]) if g else ""}: {("%d%% of snaps" % round(v * 100)) if v is not None else ("did not play" if not g else "no snap data")}"><b class="bv">{("%d%%" % round(v * 100)) if v is not None else ""}</b><em class="pl"><i style="height:{h}%"></i></em><span>{("W" + str(w)) if g else "out"}</span></div>'
-    data = json.dumps({"w": weeks, "s": series, "W": W}, separators=(",", ":")).replace("</", "<\\/")
+        bars += (f'<button type="button" class="ubar" data-i="{i}" aria-pressed="false"{"" if g else " disabled"} title="Week {w}{(" vs " + g["opp"]) if g else ""}: {("%d%% of snaps" % round(v * 100)) if v is not None else ("did not play" if not g else "no snap data")}">'
+                 f'<b class="bv">{("%d%%" % round(v * 100)) if v is not None else ""}</b><em class="pl"><i style="height:{h}%"></i></em><span>{("W" + str(w)) if g else "out"}</span><small class="uo">{E(g["opp"]) if g else ""}</small></button>')
+    data = json.dumps({"w": weeks, "s": series, "W": W, "o": opp, "d": det}, separators=(",", ":")).replace("</", "<\\/")
     head_ = (f'<h3 class="ush">Week {W} projection <small>the model\'s number, season average beside it - tap one to chart it</small></h3><div class="use upj">{top}</div>' if top else "")
     return (f'<section class="usew"><h2>Stats <small>projection for Week {W}, then usage: season and last 3 team games (L3)</small></h2>' + head_ +
             '<h3 class="ush">Usage</h3><div class="use">' + cells + '</div>'
-            f'<p class="uchart" id="uchart"><b>Snap share</b> by week</p><div class="bars" id="ubars" aria-label="snap share by week">{bars}</div>'
+            f'<p class="uchart" id="uchart"><b>Snap share</b> by week</p><div class="bars" id="ubars" aria-label="snap share by week">{bars}</div><div class="ugame" id="ugame" hidden></div>'
             f'<script type="application/json" id="usedata">{data}</script></section>')
 
 def log_block(p):
@@ -644,13 +680,33 @@ def log_block(p):
             f'<p class="none glgraph"><a href="/stocks/#p={p["slug"]}">Graph these game by game on the Stock Market page</a></p></section>')
 
 def mates_block(k, p):
+    # owner 11/29 10:35 PM "make this look better": the pill cloud became the depth chart - grouped QB / RB / WR / TE, each teammate a
+    # card with his last-3 snap share as a bar and the number that tells his role (targets share for pass catchers, carries for backs)
     ms = [kk for kk in by_team.get(p["team"], []) if kk != k]
     if not ms: return ""
-    def score(kk):
-        u = S.usage(kk, [g["w"] for g in pages[kk]["games"]]) if pages[kk]["games"] else None
-        return -((u or {}).get("ppr") or 0)
-    ms.sort(key=score)
-    return '<section><h2>Teammates</h2><div class="mates">' + "".join(f'<a href="/player/{pages[kk]["slug"]}/">{E(pages[kk]["name"])}<small>{pages[kk]["pos"]}</small></a>' for kk in ms[:16]) + '</div></section>'
+    tw = [w for w in S.team_weeks.get(p["team"], []) if w < W]; l3 = tw[-3:]
+    U = {}
+    for kk in ms:
+        gw = [g["w"] for g in pages[kk]["games"]]
+        U[kk] = (S.usage(kk, gw) if gw else None) or {}, (S.usage(kk, l3) if l3 and gw else None) or {}
+    ms.sort(key=lambda kk: -(U[kk][0].get("ppr") or 0)); ms = ms[:16]
+    out = ""
+    for pos in ("QB", "RB", "WR", "TE", None):
+        grp = [kk for kk in ms if (pages[kk]["pos"] == pos if pos else pages[kk]["pos"] not in ("QB", "RB", "WR", "TE"))]
+        if not grp: continue
+        cards = ""
+        for kk in grp:
+            s_, r_ = U[kk]; q = pages[kk]
+            sn = r_.get("snap") if r_.get("snap") is not None else s_.get("snap")
+            bits = []
+            if sn is not None: bits.append(f"{100 * sn:.0f}% snaps")
+            if q["pos"] in ("WR", "TE") and (r_.get("ts") or s_.get("ts")): bits.append(f'{100 * (r_.get("ts") or s_.get("ts")):.0f}% tgts')
+            elif q["pos"] == "RB" and (r_.get("car") or s_.get("car")): bits.append(f'{(r_.get("car") or s_.get("car")):.1f} car')
+            if s_.get("ppr") is not None: bits.append(f'{s_["ppr"]:.1f} PPR')
+            bar = f'<i class="msb"><i style="width:{max(2, round(100 * sn))}%"></i></i>' if sn is not None else ""
+            cards += (f'<a href="/player/{q["slug"]}/"><b>{E(q["name"])}</b><small>{"".join(f"<span>{x}</span>" for x in bits) if bits else "no games yet"}</small>{bar}</a>')
+        out += f'<div class="mgrp"><h3><span class="mpos">{pos or "Other"}</span></h3><div class="mcards">{cards}</div></div>'
+    return '<section class="matew"><h2>Teammates <small>snap share over the last 3 games, then role and PPR per game</small></h2><div class="mates">' + out + '</div></section>'
 
 def page(k, p):
     g = S.game_of(p["team"]); c1, c2 = team_colors(p["team"])
