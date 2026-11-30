@@ -744,6 +744,18 @@
    "gap": 3.1,
    "p": 0.3674,
    "seen": "2026-11-30 11:35"
+  },
+  "Chuba Hubbard|Receiving Yards|25": {
+   "pl": "Chuba Hubbard",
+   "m": "Receiving Yards",
+   "ln": 25.0,
+   "g": "CAR-TB",
+   "fd": 162.0,
+   "dk": 139.0,
+   "hr": 135.0,
+   "gap": 3.7,
+   "p": 0.3878,
+   "seen": "2026-11-30 12:35"
   }
  }
 }
