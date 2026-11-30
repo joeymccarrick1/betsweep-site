@@ -1,43 +1,8 @@
 {
  "news": [],
  "week": 12,
- "built": "Mon 11/30 2:22 PM",
- "checked": "2026-11-30T21:12:15Z",
- "legs_checked": 110,
- "moves": [
-  {
-   "key": "Tetairoa McMillan|Receptions|6",
-   "pl": "Tetairoa McMillan",
-   "m": "Receptions",
-   "ln": 6.0,
-   "gid": "CAR-TB",
-   "ko": 1796087700000,
-   "built": 178,
-   "now": 140.0,
-   "pts": 5.7,
-   "p": 0.3433,
-   "value": false,
-   "dir": "SHORTENED",
-   "tier": "",
-   "pulled": "2026-11-30 14:35",
-   "detail": "Tetairoa McMillan rec 6+: FanDuel +178 at build -> +140 now (+5.7 implied pts toward the model)"
-  },
-  {
-   "key": "Jalen Coker|Receptions|5",
-   "pl": "Jalen Coker",
-   "m": "Receptions",
-   "ln": 5.0,
-   "gid": "CAR-TB",
-   "ko": 1796087700000,
-   "built": 194,
-   "now": 162.0,
-   "pts": 4.2,
-   "p": 0.2859,
-   "value": false,
-   "dir": "SHORTENED",
-   "tier": "",
-   "pulled": "2026-11-30 14:35",
-   "detail": "Jalen Coker rec 5+: FanDuel +194 at build -> +162 now (+4.2 implied pts toward the model)"
-  }
- ]
+ "built": "Mon 11/30 3:21 PM",
+ "checked": "2026-11-30T21:42:18Z",
+ "legs_checked": 120,
+ "moves": []
 }
