@@ -1,0 +1,36 @@
+# sweeper101, BetSweep's AI picks account (owner 11/29). Every half hour: sends whatever is due in gen-overrides bot/queue.json - Social slips
+# and Lounge lines written ahead of time - through the database's feed_bot_post() / msg_bot_send() (sql/bot_v1.sql).
+#   the secret .......... the same FEED_GRADE_SECRET the grader uses (the cron secret in the database). Without it every run is a dry run.
+#                         The value is never printed.
+#   safe to repeat ...... the database refuses a slip once a leg has kicked off and never posts the same title twice in a week.
+# It never touches the site's files or the Google Sheet. Turn it off: Actions > bot-post > "..." > Disable workflow.
+name: bot-post
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "post = send what is due; dry = list it only"
+        type: choice
+        default: post
+        options: [post, dry]
+permissions: {contents: read}
+concurrency: {group: bot-post, cancel-in-progress: false}
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: {repository: "${{ vars.ENGINE_REPO || github.repository }}", token: "${{ secrets.ENGINE_TOKEN || github.token }}", ref: gen-overrides, path: gen}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: Post what is due
+        shell: bash
+        env:
+          FEED_GRADE_SECRET: ${{ secrets.FEED_GRADE_SECRET }}
+          MODE: ${{ inputs.mode || 'post' }}
+        run: |
+          cd gen
+          if [ "$MODE" = "post" ]; then python3 bot_post.py --write; else python3 bot_post.py; fi
