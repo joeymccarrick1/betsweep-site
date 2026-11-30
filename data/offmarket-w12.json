@@ -720,6 +720,18 @@
    "gap": 3.8,
    "p": 0.3393,
    "seen": "2026-11-29 14:34"
+  },
+  "Cade Otton|Receiving Yards|40": {
+   "pl": "Cade Otton",
+   "m": "Receiving Yards",
+   "ln": 40.0,
+   "g": "CAR-TB",
+   "fd": 255.0,
+   "dk": 220.0,
+   "hr": 210.0,
+   "gap": 3.1,
+   "p": 0.2884,
+   "seen": "2026-11-30 6:34"
   }
  }
 }
