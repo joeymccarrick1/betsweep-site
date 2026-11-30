@@ -25,6 +25,11 @@ async def main():
         check(got == [g[1] for g in GOOD], f"FanDuel's share link gives its code, with spaces, a state address or other parameters around it ({got})")
         bad = await pg.evaluate("(a) => a.map(function(x){ return window.T.fdCode(x); })", BAD)
         check(all(x is None for x in bad), f"anything else is refused: a bare code, http, a look-alike host, a redirect, script, a short code, another FanDuel page ({[BAD[i][:40] for i, x in enumerate(bad) if x is not None]})")
+        # 11/29: the Social post form's own "FanDuel link" box reads links by the same rule
+        m3 = re.search(r"  function fdCode\(v\)\{ v = String.*\n", soc)
+        await pg.evaluate("(src) => { window.P = new Function(src + '; return fdCode;')(); }", m3.group(0) if m3 else "")
+        pg_ok = await pg.evaluate("(a) => a.map(function(x){ return window.P(x); })", [g[0] for g in GOOD]); pg_bad = await pg.evaluate("(a) => a.map(function(x){ return window.P(x); })", BAD[1:])
+        check(bool(m3) and pg_ok == [g[1] for g in GOOD] and all(x is None for x in pg_bad), f"the post form's FanDuel link box takes the same links and refuses the same things ({pg_ok}; {[BAD[1:][i][:30] for i, x in enumerate(pg_bad) if x is not None]})")
         check(await pg.evaluate("window.T.base") == "https://sportsbook.fanduel.com/addToBetslip?shareCode=", "the saved link is rebuilt on FanDuel's betslip address")
         r = await pg.evaluate("""() => { var f = Date.now() + 36e5, p = Date.now() - 36e5, S = window.T.shareUrl;
           return {ok: S([{sc: 'awW1ftu', ko: f}, {ko: f}]), started: S([{sc: 'awW1ftu', ko: f}, {ko: p}]), none: S([{ko: f}]), bad: S([{sc: 'aw"><b>', ko: f}]), url: S([{sc: 'https://evil.example', ko: f}]), second: S([{ko: f}, {sc: 'awW1ftu', ko: f}]), empty: S([])}; }""")
@@ -33,6 +38,6 @@ async def main():
         check(r["none"] is None and r["bad"] is None and r["url"] is None and r["second"] is None and r["empty"] is None, f"no code, a code with markup in it or a whole address in its place gives no share link ({r})")
         await b.close()
     check("surl = over || old ? null : shareUrl(ls), url = over || old ? null : (surl || fdUrl(ls))" in soc, "the Social card uses the share link first and the leg-by-leg link as the backup")
-    check("fd: shareUrl(ls) || fdUrl(ls)" in soc and "if(SRC && SRC.sc && legs.length) legs[0].sc = SRC.sc;" in soc and "sc: whole ? c.s.sc : null" in soc, "a saved slip carries its code to the post only when the whole slip is posted; Save slip on a card keeps the same link")
+    check("fd: shareUrl(ls) || fdUrl(ls)" in soc and "var sc = fc || (SRC && SRC.sc) || ''; if(sc && legs.length) legs[0].sc = sc;" in soc and "sc: whole ? c.s.sc : null" in soc, "a saved slip carries its code to the post only when the whole slip is posted; Save slip on a card keeps the same link")
     print(f"{ok[0]} passed, {ok[1]} failed"); sys.exit(1 if ok[1] else 0)
 asyncio.run(main())

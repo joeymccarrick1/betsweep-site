@@ -44,11 +44,15 @@ async def main():
             # longer text. What holds every week: two lines at most, and one line on every card without a risk tag (a dome, a dry forecast).
             check(d["dots"] == n and max(d["lines"]) <= 60 and all(h <= 32 for h in d["calm"]), f"boards, {theme}: the kickoff line is two lines at most, one on every card without a weather risk tag ({len(d['calm'])} of {n}), with no stray dots (heights {sorted(set(d['lines']))})")
             check(d["card"] <= 600 and await pg.evaluate(OVER) <= 0, f"boards, {theme}: a card averages {d['card']}px tall (it was about 710 with everything open); the page is {scr} screens for {n} games")
-            first = await pg.evaluate("(([...document.querySelectorAll('section.card.bstidy')].find(s => s.querySelector(':scope > .bestslip > .bpmore')) || {}).id)") or d["first"]   # 11/20: a parlay made only of game lines has no reasoning to fold, so take the first card that has some
-            await pg.click(f"#{first} > .bestslip > .bpmore"); await pg.wait_for_timeout(200)
-            check(await pg.evaluate(VIS, f"#{first} > .bestslip > .bpwork") and await pg.evaluate(f"document.querySelector('#{first} > .bestslip > .bpmore').getAttribute('aria-expanded')") == "true" and "Hide the work" in await pg.evaluate(f"document.querySelector('#{first} > .bestslip > .bpmore').textContent")
-                  and not await pg.evaluate(f"document.querySelector('#{first}').classList.contains('expanded')"), f"boards, {theme}: \"Show the work\" opens the reasoning in place (the board itself stays shut)")
-            await pg.click(f"#{first} > .bestslip > .bpmore"); await pg.wait_for_timeout(150); shut = not await pg.evaluate(VIS, f"#{first} > .bestslip > .bpwork")
+            first = await pg.evaluate("(([...document.querySelectorAll('section.card.bstidy')].find(s => { var b = s.querySelector(':scope > .bestslip > .bpmore'); return b && b.checkVisibility({visibilityProperty: true, opacityProperty: true}) && !s.closest('details:not([open])'); }) || {}).id)")   # 11/20: a parlay made only of game lines has no reasoning to fold, so take the first card that has some; 11/29: one the reader can see (finals fold theirs away)
+            hasw = bool(first)
+            if not hasw: first = await pg.evaluate("(([...document.querySelectorAll('section.card.bstidy')].find(s => s.getClientRects().length && !s.classList.contains('done') && s.querySelector(':scope > .ginfo')) || {}).id)") or d["first"]; print(f"   boards, {theme}: no card on show has reasoning to fold (late in the week) - Show the work checks skipped")
+            if hasw:
+                await pg.evaluate(f"document.querySelector('#{first} > .bestslip > .bpmore').scrollIntoView({{block:'center'}})"); await pg.click(f"#{first} > .bestslip > .bpmore"); await pg.wait_for_timeout(200)
+                check(await pg.evaluate(VIS, f"#{first} > .bestslip > .bpwork") and await pg.evaluate(f"document.querySelector('#{first} > .bestslip > .bpmore').getAttribute('aria-expanded')") == "true" and "Hide the work" in await pg.evaluate(f"document.querySelector('#{first} > .bestslip > .bpmore').textContent")
+                      and not await pg.evaluate(f"document.querySelector('#{first}').classList.contains('expanded')"), f"boards, {theme}: \"Show the work\" opens the reasoning in place (the board itself stays shut)")
+                await pg.evaluate(f"document.querySelector('#{first} > .bestslip > .bpmore').scrollIntoView({{block:'center'}})"); await pg.click(f"#{first} > .bestslip > .bpmore"); await pg.wait_for_timeout(150); shut = not await pg.evaluate(VIS, f"#{first} > .bestslip > .bpwork")
+            else: shut = True
             # owner 11/28 1:24 AM (a screen recording): "make it so the headers don't change size when you click one of the projection/game line
             # buttons" - until then an open board brought the stadium and the rest back onto the kickoff line, which grew it to two lines.
             # Now the line keeps its short form on a phone whether the board is shut or open (tests/board_top.py measures the whole top).

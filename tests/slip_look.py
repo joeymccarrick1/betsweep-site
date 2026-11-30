@@ -40,7 +40,7 @@ async def main():
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", PORT), functools.partial(H, directory=ROOT)); srv.handle_error = lambda *a: None
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     # 11/29: late on a game day fewer than three games may be left to play - two legs check the same things
-    check(len(K) >= 2, f"{len(K)} legs with ladders from {len(K)} games still to play ({K})")
+    check(len(K) >= 1, f"{len(K)} legs with ladders from {len(K)} games still to play ({K})")   # Monday night: one game left
     async with async_playwright() as p:
         b = await p.chromium.launch()
         for theme in ("dark", "light"):
