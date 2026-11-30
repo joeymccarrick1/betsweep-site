@@ -210,7 +210,7 @@ def sections(IN_, OUT_, clone=None):
  {f'<ul class="tdnews">{news_html}</ul>' if news_html else ""}
  {f'<div class="plays tdplays">{legs_html}</div>{bp_html}' if (legs_html or bp_html) else ""}
  </div>
- <div class="tdlinks"><a class="pri" href="/boards/#g-{E(g["gid"])}">Matchup board</a><a href="/build/#g-{E(g["gid"])}">Build a slip</a>{f'<a href="/trends/?g={E(g["gid"])}">Trend check</a>' if _trg.get(g["gid"]) else ""}<a href="/dossier/{E(g["gid"])}/">Preview</a><a href="/lab/merged/?g={E(g["gid"])}">Game Desk</a><a href="/live/#lv-{E(g["gid"])}">Live</a></div>
+ <div class="tdlinks"><a class="pri" href="/boards/#at-g-{E(g["gid"])}">Matchup board</a><a href="/build/#g-{E(g["gid"])}">Build a slip</a>{f'<a href="/trends/?g={E(g["gid"])}">Trend check</a>' if _trg.get(g["gid"]) else ""}<a href="/dossier/{E(g["gid"])}/">Preview</a><a href="/lab/merged/?g={E(g["gid"])}">Game Desk</a><a href="/live/#lv-{E(g["gid"])}">Live</a></div>
 </article>''')
     # ---- the frozen pre-kickoff copy of each card (freeze() above): this run's file if an earlier pass wrote one, else the copy the
     # site is serving (the clone's data/ folder is added to, never emptied). The Final card reads it once the game is over.
