@@ -51,6 +51,12 @@ def main():
                 check(k in on and pr == "true" and k not in off, f"[{w}] + Slip adds {k} to this week's slip and a second tap takes it out")
             if D["hyped"]:
                 check(pg.locator("section#hyped .pi i").count() == len(D["hyped"]), f"[{w}] each hyped leg has its priced-in bar")
+            # 11/30 11:39 AM: Share the board draws the whole board as one picture
+            pg.click(".mmw .share"); pg.wait_for_timeout(900)
+            g = pg.evaluate("(function(){ var im = document.querySelector('.mmov img'); if(!im) return null; var c = window.bsMismatchDraw && window.bsMismatchDraw(); return {src: (im.src || '').slice(0, 22), w: c && c.width, h: c && c.height, btn: !!document.querySelector('.mmov [data-a=share]')}; })()")
+            rowsN = sum(min(len(D[s_]), k_) for s_, k_ in (("quiet", 6), ("buy", 5), ("hyped", 10), ("fade", 4)))
+            check(g and g["src"].startswith("data:image/png") and g["w"] == 1080 and g["h"] >= 400 + 74 * rowsN and g["btn"], f"[{w}] Share the board opens a 1080-wide picture of the whole board with a Share image button ({g})")
+            pg.click(".mmov [data-a=close]"); pg.wait_for_timeout(200)
             over = pg.evaluate("document.documentElement.scrollWidth - innerWidth")
             check(over <= 0, f"[{w}] nothing wider than the screen ({over}px over)")
             check(not errs, f"[{w}] no script errors {errs[:2]}")

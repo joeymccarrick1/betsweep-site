@@ -261,6 +261,17 @@ def card_fade(x):
 try:
     import account as ACCT; _link, _base = ACCT._base_css()
 except Exception: _link, _base = "", ""
+def _g(x, kind):
+    return {"pl": x["pl"], "tm": x["tm"], "opp": x["opp"], "pos": x["pos"], "leg": (("Under " + SHORT.get(x["m"], x["m"]) + " " + ("%g" % x["ln"])) if kind == "fade" else (SHORT.get(x.get("mkt", x["m"]), x["m"]) + " " + ("%g" % x["ln"]) + "+")),
+            "o": am(x["o"]), "p": round(x["p"] * 100), "bk": round(x["bk"] * 100), "score": x.get("score"), "dr": x.get("dr"), "raised": x.get("raised"), "avg": x.get("avg")}
+def _r(sid):
+    r = SC.get(sid)
+    return {"hit": r["hit"], "n": r["n"], "priced": round(r["priced"] * 100), "units": r["units"], "bt": all(w["w"] < LAUNCH for w in r["weeks"])} if r and r["n"] else None
+GFX = {"week": W, "set": getattr(__import__("helmets"), "SET", "nfl"), "sections": [
+    {"id": "quiet", "t": "Quiet overs", "sub": "Rec-yds overs the model likes, in matchups nobody is hyping", "rows": [_g(x, "quiet") for x in quiet[:6]], "rec": _r("quiet")},
+    {"id": "buy", "t": "Buy low", "sub": "0 for his last 3 at this line - the model still likes the over", "rows": [_g(x, "buy") for x in buy[:5]], "rec": _r("buy")},
+    {"id": "hyped", "t": "Hyped matchups", "sub": "What the mismatch charts post - and how much FanDuel already charges", "rows": [_g(x, "hyped") for x in hyped[:10]], "rec": None},
+    {"id": "fade", "t": "Fade it", "sub": "Unders on the hyped WR/CB matchups, where the model leans under", "rows": [_g(x, "fade") for x in fade[:4]], "rec": _r("fade")}]}
 share = f"BetSweep Mismatch Board, Week {W}:\n" + "\n".join(f"{x['pl']} {SHORT.get(x['m'], x['m'])} {x['ln']:g}+ ({am(x['o'])})" for x in (buy + quiet)[:6]) + "\nbetsweep.co/mismatches/"
 CSS = """
 .mmw{max-width:820px;margin:14px auto 60px;padding:0 14px}
@@ -287,6 +298,7 @@ CSS = """
 .mm .acts{display:flex;gap:8px;flex-wrap:wrap;padding:10px 14px 14px;border-top:1px solid var(--line)} .mm .acts button,.mm .acts a{min-height:40px;padding:0 14px;border-radius:999px;border:0;background:var(--red);color:#fff;font-family:var(--display);font-weight:700;font-size:14px;letter-spacing:.04em;text-transform:uppercase;display:inline-flex;align-items:center;text-decoration:none;cursor:pointer}
 .mm .none{padding:10px 14px 16px;margin:0;color:var(--mute);font-size:14px;line-height:1.45}
 .mmw .share{font:inherit;font-weight:700;font-size:14px;min-height:42px;padding:0 16px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);cursor:pointer;margin:0 0 14px}
+.mmov{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:14px} .mmov .bx{max-width:560px;width:100%;max-height:100%;display:flex;flex-direction:column;gap:10px} .mmov img{width:100%;max-height:calc(100vh - 120px);object-fit:contain;border-radius:12px;background:#0f141c} .mmov .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center} .mmov button{font:inherit;font-weight:700;font-size:15px;min-height:44px;padding:0 16px;border-radius:999px;border:0;background:#efe9da;color:#0f141c;cursor:pointer} .mmov button.p{background:#d7332a;color:#fff}
 .mmw .foot{font-size:12.5px;color:var(--mute);line-height:1.5}
 @media (max-width:560px){ .mm .rows li{grid-template-columns:30px minmax(0,1fr) auto;gap:2px 8px} .mm .leg{font-size:17px} .mm .px b{font-size:18px} .mm .px small{white-space:normal;max-width:96px} }
 """
@@ -299,7 +311,7 @@ page = f"""<title>Mismatch Board · Week {W} · BetSweep</title>
 <h1>Mismatch Board</h1>
 <p class="lede">Most mismatch charts list the softest defenses. FanDuel prices those in, and in our graded weeks the hyped overs lost. This board leads with the overs that have beaten the price, then shows the hyped matchups, and fades the ones that are overdone. Every list has its own record.</p>
 <div class="jump"><a class="b" href="#quiet">Quiet overs</a><a href="#buy">Buy low</a><a href="#hyped">Hyped</a><a href="#fade">Fade it</a></div>
-<button type="button" class="share" data-t="{E(share)}">Share the board</button>
+<button type="button" class="share" data-t="{E(share)}">Share the board (image)</button>
 {section("quiet", "Quiet overs", "Receiving-yards overs the model likes most, in matchups nobody is hyping.", quiet, lambda x: card_over(x, "quiet"), "quiet", "No quiet overs left on this week's board.")}
 {section("buy", "Buy low", "He missed this line in each of his last 3 games, but the model still likes the over. The market overreacts to a cold streak.", buy, lambda x: card_over(x, "buy"), "buy", "No buy-low overs left on this week's board.")}
 {section("hyped", "Hyped matchups", "What the mismatch charts are posting: a favorable WR/CB matchup or a bottom-6 defense for the stat. The bar shows how much of it FanDuel already charges.", hyped, card_hyped, None, "No hyped matchups left on this week's board.")}
@@ -318,13 +330,66 @@ page = f"""<title>Mismatch Board · Week {W} · BetSweep</title>
     var a = e.target.closest && e.target.closest('.mm .all');
     if(a){{ var s2 = get(); JSON.parse(a.getAttribute('data-ks')).forEach(function(k){{ if(s2.indexOf(k) < 0) s2.push(k); }}); put(s2); if(window.bsDrawer) window.bsDrawer.open(); return; }}
     var sh = e.target.closest && e.target.closest('.mmw .share');
-    if(sh){{ var t = sh.getAttribute('data-t'); if(navigator.share) navigator.share({{text: t}}).catch(function(){{}}); else {{ try {{ navigator.clipboard.writeText(t); sh.textContent = 'Copied'; }} catch(x){{}} }} }}
+    if(sh){{ gfx(sh.getAttribute('data-t')); }}
   }});
   window.addEventListener('storage', function(e){{ if(!e.key || e.key === KEY) paint(); }});
+  /* owner 11/30 11:39 AM: "When I share the board can it share a graphic similar to Cody's that has everything there?" - the whole board
+     drawn on one 1080-wide picture (sections, logos, lines, prices, model vs FanDuel, the records), shared as an image file */
+  var G = __GFX__, TL = {{}}, LOGO = new Image(); LOGO.src = '/wordmark.png';
+  function tlogo(t){{ t = ({{LAR: 'LA', WSH: 'WAS'}})[t] || t; if(!TL[t]){{ TL[t] = new Image(); TL[t].src = '/s/' + G.set + '/' + String(t).toLowerCase() + '-l.webp'; }} return TL[t]; }}
+  function rr(x, X, Y, w, h, r){{ x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); }}
+  function ord(n){{ n = +n; var s = (n % 100 >= 11 && n % 100 <= 13) ? 'th' : ({{1: 'st', 2: 'nd', 3: 'rd'}})[n % 10] || 'th'; return n + s; }}
+  function draw(){{
+    var W0 = 1080, pad = 44, rowH = 74, secs = G.sections.filter(function(s){{ return s.rows.length; }});
+    var H0 = 250 + secs.reduce(function(a, s){{ return a + 118 + s.rows.length * rowH + 18; }}, 0) + 110;
+    var c = document.createElement('canvas'); c.width = W0; c.height = H0; var x = c.getContext('2d');
+    x.fillStyle = '#0f141c'; x.fillRect(0, 0, W0, H0);
+    x.fillStyle = '#d7332a'; x.fillRect(0, 0, W0, 10);
+    if(LOGO.complete && LOGO.naturalWidth){{ var lh = 62, lw = LOGO.naturalWidth * lh / LOGO.naturalHeight; x.drawImage(LOGO, pad, 40, lw, lh); }}
+    else {{ x.fillStyle = '#d7332a'; x.font = 'italic 900 60px "Barlow Condensed", Impact, sans-serif'; x.fillText('BetSweep', pad, 92); }}
+    x.fillStyle = '#efe9da'; x.font = 'italic 800 76px "Barlow Condensed", Impact, sans-serif'; x.fillText('MISMATCH BOARD', pad, 178);
+    x.fillStyle = 'rgba(239,233,218,.65)'; x.font = '600 30px "Barlow Condensed", Arial Narrow, sans-serif'; x.fillText('WEEK ' + G.week + '  \u00b7  THE OVERS THAT BEAT THE PRICE, THE HYPE, THE FADES', pad, 222);
+    var y = 262;
+    secs.forEach(function(s){{
+      x.fillStyle = '#18202b'; rr(x, pad - 14, y, W0 - 2 * pad + 28, 104 + s.rows.length * rowH, 18); x.fill();
+      x.fillStyle = s.id === 'hyped' ? '#e0a526' : (s.id === 'fade' ? '#7fb3ff' : '#3fbf74'); x.fillRect(pad - 14, y, 8, 104 + s.rows.length * rowH);
+      x.fillStyle = '#efe9da'; x.font = '800 44px "Barlow Condensed", Impact, sans-serif'; x.fillText(s.t.toUpperCase(), pad + 6, y + 50);
+      x.fillStyle = 'rgba(239,233,218,.6)'; x.font = '500 23px "IBM Plex Sans", Arial, sans-serif'; x.fillText(s.sub, pad + 6, y + 84);
+      if(s.rec){{ var t1 = Math.round(s.rec.hit / s.rec.n * 100) + '% HIT', t2 = 'vs ' + s.rec.priced + '% priced \u00b7 ' + (s.rec.units >= 0 ? '+' : '') + s.rec.units + 'u' + (s.rec.bt ? ' \u00b7 backtest' : '');
+        x.textAlign = 'right'; x.fillStyle = s.rec.hit / s.rec.n * 100 >= s.rec.priced ? '#3fbf74' : '#e05a4f'; x.font = '800 40px "Barlow Condensed", Impact, sans-serif'; x.fillText(t1, W0 - pad - 4, y + 48);
+        x.fillStyle = 'rgba(239,233,218,.6)'; x.font = '500 20px "IBM Plex Sans", Arial, sans-serif'; x.fillText(t2, W0 - pad - 4, y + 80); x.textAlign = 'left'; }}
+      var ry = y + 104;
+      s.rows.forEach(function(r, i){{
+        if(i){{ x.fillStyle = 'rgba(239,233,218,.08)'; x.fillRect(pad + 6, ry, W0 - 2 * pad - 12, 2); }}
+        var im = tlogo(r.tm); if(im.complete && im.naturalWidth){{ var h = 46, w = Math.min(64, im.naturalWidth * h / im.naturalHeight); x.drawImage(im, pad + 6, ry + 14, w, h); }}
+        x.fillStyle = '#efe9da'; x.font = '700 30px "IBM Plex Sans", Arial, sans-serif'; var nm = r.pl; while(x.measureText(nm).width > 330 && nm.length > 4) nm = nm.slice(0, -2) + '\u2026'; x.fillText(nm, pad + 84, ry + 36);
+        x.fillStyle = 'rgba(239,233,218,.55)'; x.font = '500 20px "IBM Plex Sans", Arial, sans-serif';
+        var sub = s.id === 'hyped' ? ((r.dr && r.dr[0] && r.dr[0] <= 8) ? r.opp + ' allows ' + ord(r.dr[0]) + '-most' : ('vs ' + r.opp)) + (r.raised != null ? (r.raised >= 0.08 ? ' \u00b7 priced in' : r.raised >= -0.05 ? ' \u00b7 partly priced' : ' \u00b7 still a gap') : '') : (r.pos + ' \u00b7 vs ' + r.opp + ' \u00b7 model ' + r.p + '% / FD ' + r.bk + '%');
+        x.fillText(sub, pad + 84, ry + 62);
+        x.fillStyle = '#efe9da'; x.font = '800 36px "Barlow Condensed", Impact, sans-serif'; x.fillText(r.leg.toUpperCase(), 480, ry + 48);
+        if(s.id === 'hyped' && r.score != null){{ x.fillStyle = r.score >= 75 ? '#1e8449' : '#2e9d5b'; rr(x, 770, ry + 18, 92, 40, 8); x.fill(); x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = '800 28px "Barlow Condensed", Impact, sans-serif'; x.fillText(r.score, 816, ry + 48); x.textAlign = 'left'; }}
+        x.textAlign = 'right'; x.fillStyle = '#efe9da'; x.font = '800 36px "Barlow Condensed", Impact, sans-serif'; x.fillText(r.o, W0 - pad - 4, ry + 48); x.textAlign = 'left';
+        ry += rowH; }});
+      y += 104 + s.rows.length * rowH + 30; }});
+    x.fillStyle = 'rgba(239,233,218,.75)'; x.font = '600 28px "Barlow Condensed", Arial Narrow, sans-serif'; x.fillText('betsweep.co/mismatches  \u00b7  21+  \u00b7  gamble responsibly', pad, H0 - 46);
+    x.fillStyle = 'rgba(239,233,218,.45)'; x.font = '500 18px "IBM Plex Sans", Arial, sans-serif'; x.fillText('Lines and FanDuel prices when the board was built. Records: same rules on every graded week.', pad, H0 - 18);
+    return c; }}
+  function gfx(txt){{
+    var ov = document.createElement('div'); ov.className = 'mmov'; ov.innerHTML = '<div class="bx"><img alt="Mismatch Board graphic"><div class="row"><button type="button" class="p" data-a="share">Share image</button><button type="button" data-a="text">Share as text</button><button type="button" data-a="close">Close</button></div></div>'; document.body.appendChild(ov);
+    function render(){{ var c = draw(); ov._c = c; ov.querySelector('img').src = c.toDataURL('image/png'); }}
+    var all = [LOGO].concat(G.sections.reduce(function(a, s){{ return a.concat(s.rows.map(function(r){{ return tlogo(r.tm); }})); }}, []));
+    render(); all.forEach(function(im){{ if(!im.complete) im.addEventListener('load', function(){{ if(ov.parentNode) render(); }}); }});
+    if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){{ if(ov.parentNode) render(); }});
+    ov.addEventListener('click', function(ev){{ var a = ev.target.getAttribute && ev.target.getAttribute('data-a'); if(ev.target === ov || a === 'close'){{ ov.remove(); return; }}
+      if(a === 'text'){{ if(navigator.share) navigator.share({{text: txt}}).catch(function(){{}}); else {{ try {{ navigator.clipboard.writeText(txt); ev.target.textContent = 'Copied'; }} catch(x){{}} }} return; }}
+      if(a === 'share') ov._c.toBlob(function(b){{ var fn = 'betsweep-mismatch-board-week-' + G.week + '.png', file = new File([b], fn, {{type: 'image/png'}});
+        if(navigator.canShare && navigator.canShare({{files: [file]}})) navigator.share({{files: [file], text: 'BetSweep Mismatch Board, Week ' + G.week + ' - betsweep.co/mismatches/'}}).catch(function(){{}});
+        else {{ var u = URL.createObjectURL(b), l = document.createElement('a'); l.href = u; l.download = fn; document.body.appendChild(l); l.click(); l.remove(); setTimeout(function(){{ URL.revokeObjectURL(u); }}, 4000); }} }}, 'image/png'); }}); }}
+  window.bsMismatchDraw = draw;
   paint();
 }})();
 </script>
 """
-open(os.path.join(OUT, "mismatch.html"), "w").write(page)
+open(os.path.join(OUT, "mismatch.html"), "w").write(page.replace("__GFX__", json.dumps(GFX).replace("</", "<\\/")))
 print(f"wrote out/mismatch.html: Week {W} - buy low {len(buy)}, quiet {len(quiet)}, hyped {len(hyped)}, fade {len(fade)}; record " +
       ", ".join(f"{s} {r['hit']}/{r['n']} vs {r['priced'] * 100:.0f}% priced" for s, r in SC.items()))
