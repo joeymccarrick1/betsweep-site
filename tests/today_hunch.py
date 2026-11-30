@@ -23,6 +23,7 @@ cards = H["hunches"]
 links = re.findall(r'<a class="tdhunch" href="/hunches/#h-([^"]+)"><i>Hunch</i><span>(.*?)</span><b class="v(\w+)">(.*?)</b>', html)
 good = {}
 for c in cards:
+    if c.get("gone"): continue   # 11/29: a played game's hunch stays on /hunches/ but leaves the day's card (build_today.py), so late on a Sunday there may be none
     if c.get("kind") == "own" or c.get("verdict") in ("Backed", "Mixed"): good.setdefault(c.get("g"), []).append(c)
 if not good:
     print("no Backed / Mixed hunch this build - nothing to show"); ok(not links, "no hunch line without a hunch"); sys.exit(1 if fails else 0)
