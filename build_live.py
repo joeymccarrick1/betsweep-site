@@ -463,7 +463,7 @@ JS = r"""
     if(p>1-0.02425){q=Math.sqrt(-2*Math.log(1-p));return -(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);}
     q=p-0.5;r=q*q;return (((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q/(((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1); }
   var TF = {};
-  var STATE = {}, BOX = {}, FIRST = {}, lastBox = {}, mode = 'likes', OPEN = {}, SUMM = {}, DRILL = null;
+  var POSS = {}, STATE = {}, BOX = {}, FIRST = {}, lastBox = {}, mode = 'likes', OPEN = {}, SUMM = {}, DRILL = null;
   // ---- 11/17: never settle a leg without real numbers ----
   // Found on a finished week: once the build held a final for every game that had kicked off, the score feed was never asked, so every leg
   // was graded against 0-0 and an empty box score - five winning legs read "0 hit · 5 dead" and were saved into My week / My season as losses.
@@ -943,7 +943,7 @@ JS = r"""
        so (live.py: rz, with the team that has the ball and the down & distance). A strip at the top names every game with a team inside
        the 20 (a tap goes to that game) and the game's own card carries a red banner over its header. */
     var RZG = liveG.filter(function(gid){ var s = STATE[gid]; return s && s.st === 'in' && s.rz; });
-    if(RZG.length) parts.push(['rz', '<div class="lvrz" role="status"><b>Red zone</b>' + RZG.map(function(gid){ var g = games[gid], s = STATE[gid], ps = s.poss || '';
+    if(false && RZG.length) parts.push(['rz', '<div class="lvrz" role="status"><b>Red zone</b>' + RZG.map(function(gid){ var g = games[gid], s = STATE[gid], ps = s.poss || '';
       return '<a href="#lv-' + gid + '">' + (ps ? badge(ps, ps === g.a ? g.ca : g.cb) : esc(g.a + '·' + g.b)) + (s.dd ? '<small>' + esc(s.dd) + '</small>' : '') + '</a>'; }).join('') + '</div>']);
     var FIN = [], UP = [];
     seq.forEach(function(gid){
@@ -966,7 +966,11 @@ JS = r"""
       if(isOpen && s.st === 'post' && open.length) NEEDSUM[gid] = 1;   // an open card of a final with legs it cannot grade: ask ESPN for that one box score
       var hx = sides(g, s);
       // owner 11/29 3:56 PM: "a marker on the live page of when a team has possession. Maybe a little football next to their logo." (ESPN's situation.possession, live.py `poss`)
-      var pball = function(t){ return s.st === 'in' && s.poss && s.poss === t ? '<i class="pball" role="img" aria-label="' + esc(t) + ' has the ball" title="' + esc(t) + ' has the ball"></i>' : ''; };
+      // 11/29 6:07 PM ("It should be all games that have a football next to the logo of the team that has possession"): ESPN's scoreboard
+      // leaves possession out between plays, after a score and on kickoffs - the last team it named for this game (POSS) stands until it names
+      // another; not at halftime, and the team that ran the last play when it never named one
+      var pw = s.st === 'in' ? (s.poss || POSS[gid] || s.lpt || '') : ''; if(s.st === 'in' && s.poss) POSS[gid] = s.poss; if(/half/i.test(s.det || '')) pw = '';
+      var pball = function(t){ return pw && pw === t ? '<i class="pball" role="img" aria-label="' + esc(t) + ' has the ball" title="' + esc(t) + ' has the ball"></i>' : ''; };
       var rzN = s.st === 'in' && s.rz ? rows.filter(function(x){ return x.r.status === 'open' && x.r.rz; }).length : 0;
       var rzb = s.st === 'in' && s.rz ? '<div class="rzban" role="status"><span class="rzf" aria-hidden="true"></span><b>' + (s.poss ? esc(s.poss) + ' in the red zone' : 'Red zone') + '</b>' + (s.dd ? '<small>' + esc(s.dd) + '</small>' : '') + (rzN ? '<em>' + rzN + (rzN === 1 ? ' TD leg' : ' TD legs') + ' live</em>' : '') + '</div>' : '';
       var head = rzb + '<button type="button" class="ghd2 wash" style="--wa:' + hx.l.c[0] + ';--wb:' + hx.r.c[0] + '" data-g="' + gid + '" aria-expanded="' + isOpen + '">' + (g.info && g.info.wxk && s.st !== 'post' ? '<i class="wxfx ' + g.info.wxk + '" aria-hidden="true"></i>' : '') + '<span class="t">' + badge(hx.l.t, hx.l.c) + pball(hx.l.t) + hx.l.t + '<small>' + esc(hx.l.n) + '</small></span><span class="mid"><b' + (s.st === 'pre' ? ' class="vs"' : '') + '>' + (s.st === 'pre' ? '<i>' + (hx.sw || hx.ah ? '@' : 'vs') + '</i>' : (hx.l.s != null ? hx.l.s : '–') + '<i>–</i>' + (hx.r.s != null ? hx.r.s : '–')) + '</b><small>' + (s.st === 'in' ? '<span class="lvtag">Live</span> · ' + esc(s.det || '') : s.st === 'post' ? 'Final' : esc(g.kick)) + '</small></span><span class="t r"><small>' + esc(hx.r.n) + '</small>' + hx.r.t + pball(hx.r.t) + badge(hx.r.t, hx.r.c) + '</span><span class="mdl">' + modelLine(g, s.st) + '</span>' +

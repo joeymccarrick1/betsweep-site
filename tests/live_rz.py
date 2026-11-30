@@ -27,11 +27,12 @@ G = GS[0]; HOME = G["info"]["home"]; AWAY = G["b"] if G["a"] == HOME else G["a"]
 CLOCK = "(function(){var T=+(localStorage.getItem('t_now')||0);if(!T)return;var R=Date.now;var S=R();Date.now=function(){return T+(R()-S)};})();"
 
 AWS = {"v": 17}   # the away score the faked feed gives (a test bumps it between two updates)
+NOPOSS = {"v": False}   # ESPN leaves possession out between plays: the football stays with the last team it named
 def scoreboard(rz):
     si = {"possession": "1", "isRedZone": True, "downDistanceText": f"2nd & 4 at {ESPN.get(HOME, HOME)} 12"} if rz else {"possession": "1", "isRedZone": False, "downDistanceText": f"2nd & 4 at {ESPN.get(AWAY, AWAY)} 40"}
     return {"events": [{"id": "401", "status": {"period": 2, "displayClock": "8:12", "type": {"state": "in", "completed": False, "shortDetail": "8:12 - 2nd"}},
                         "competitions": [{"competitors": [{"homeAway": "home", "team": {"abbreviation": ESPN.get(HOME, HOME), "id": "2"}, "score": "13"},
-                                                           {"homeAway": "away", "team": {"abbreviation": ESPN.get(AWAY, AWAY), "id": "1"}, "score": str(AWS["v"])}], "situation": si}]}]}
+                                                           {"homeAway": "away", "team": {"abbreviation": ESPN.get(AWAY, AWAY), "id": "1"}, "score": str(AWS["v"])}], "situation": ({} if NOPOSS["v"] else si)}]}]}
 
 READ = """(gid) => { var strip = document.querySelector('.lvrz'), card = document.getElementById('lv-' + gid), ban = card && card.querySelector(':scope > .rzban'), r = strip ? strip.getBoundingClientRect() : null;
   return {strip: strip ? {txt: strip.textContent.replace(/\\s+/g, ' ').trim(), href: (strip.querySelector('a') || {getAttribute: function(){ return null; }}).getAttribute('href'), team: (strip.querySelector('a [data-hm]') || {getAttribute: function(){ return null; }}).getAttribute('data-hm'),
@@ -59,13 +60,17 @@ async def main():
                 s = await pg.evaluate(READ, G["gid"])
                 if rz:
                     st, bn = s["strip"] or {}, s["ban"] or {}
-                    check(bool(st) and st["href"] == "#lv-" + G["gid"] and st["team"] == AWAY and "Red zone" in st["txt"] and "12" in st["txt"] and st["fits"] and s["over"] <= 0 and not errs,
-                          f"[{theme}] {AWAY} at the 12: a red strip at the top names {AWAY} with the down and distance and links to the game ({st.get('txt')!r}; {errs[:1]})")
+                    # 11/29 6:07 PM: "I don't think we need the red zone tracker that you put on there that shows all the games" - the strip is gone, the card banner stays
+                    check(not s["strip"] and s["over"] <= 0 and not errs, f"[{theme}] {AWAY} at the 12: no red-zone strip at the top of the page ({errs[:1]})")
                     pb = await pg.evaluate("(gid) => { var c = document.getElementById('lv-' + gid), b = c && c.querySelectorAll('.ghd2 .pball'); return b ? [b.length, b[0] ? b[0].getAttribute('aria-label') : '', b[0] ? Math.round(b[0].getBoundingClientRect().width) : 0] : null; }", G["gid"])
                     check(pb and pb[0] == 1 and pb[1] == f"{AWAY} has the ball" and pb[2] >= 14, f"[{theme}]   a little football marks {AWAY} as the team with the ball ({pb})")
                     check(bool(bn) and bn["first"] and f"{AWAY} in the red zone" in bn["txt"] and "2nd & 4" in bn["txt"] and s["inrz"] and 24 <= bn["h"] <= 60,
                           f"[{theme}]   the game's card carries a red banner over its header ({bn.get('txt')!r}, {bn.get('h')}px)")
                     if len(sys.argv) > 1: await pg.screenshot(path=os.path.join(sys.argv[1], f"live_rz_{theme}.png"))
+                    NOPOSS["v"] = True; await pg.evaluate("window.BSLive && BSLive.refresh && BSLive.refresh()"); await pg.wait_for_timeout(1500)
+                    pb2 = await pg.evaluate("(gid) => { var c = document.getElementById('lv-' + gid), b = c && c.querySelectorAll('.ghd2 .pball'); return b ? [b.length, b[0] ? b[0].getAttribute('aria-label') : ''] : null; }", G["gid"])
+                    check(pb2 == [1, f"{AWAY} has the ball"], f"[{theme}]   when the feed leaves possession out for a moment the football stays with {AWAY} ({pb2})")
+                    NOPOSS["v"] = False
                     # a touchdown: 17 -> 24 between two updates; then a field goal: 24 -> 27
                     AWS["v"] = 24; await pg.evaluate("window.BSLive && BSLive.refresh && BSLive.refresh()"); await pg.wait_for_timeout(1800)
                     t = await pg.evaluate("(gid) => { var c = document.querySelector('#lv-' + gid + ' > .tdcel'), t = document.getElementById('tdtoast'); return {cel: c ? c.textContent.replace(/\\s+/g, ' ').trim() : null, toast: t && t.classList.contains('on') ? t.textContent.replace(/\\s+/g, ' ').trim() : null, top: t ? Math.round(t.getBoundingClientRect().top) : null}; }", G["gid"])

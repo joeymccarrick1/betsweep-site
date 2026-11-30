@@ -5001,3 +5001,9 @@ curve around like that".
 - "how about we don't have the Touchdown open on every player card when we hit player legs. What if there's just an arrow on every player card and when you hit that arrow it opens all of the potential legs for that player".
 - build_builder.py: the position folders call `cards(rs, true)`; `card(..., fold)` then draws the header only (position, logo, name, flag, team-color banner, the matchup + snaps line) with a round arrow button (`.pcall.pcarr`) in place of "All props". The arrow opens every market for that player (the same OPENP state All props used) and turns to ▴. The search list and Bet by market are unchanged.
 - tests/builder_fold.py: a card in a folder has its arrow and no boxes; the slip-count check opens the arrow first.
+
+## 11/29 6:07 PM: no red-zone strip; a football on every live game; last three snap shares back on phones
+- Owner: "I don't think we need the red zone tracker ... that shows all the games in the red zone. But I like what you did on the score card. I'm only seeing one game that has a football ... It should be all games ... On the parlay builder ... I like seeing the last 3 snap shares too".
+- build_live.py: the top strip (`.lvrz`, part `rz`) is off; the card banner stays. Possession: ESPN's scoreboard leaves `situation.possession` out between plays, after scores and on kickoffs, so a game in play keeps the last team it named (`POSS[gid]`), else the team on the last play (live.py `lpt`); none at halftime.
+- build_builder.py phone rules: the snaps chip shows its last three games again ("Snaps ~97% (100·100·100)") in slightly smaller type, and the stat label drops its position ("PASS YDS" - the position is on the top line) so matchup and snaps share one line on a 390px phone; narrower phones wrap the snaps under it.
+- tests/live_rz.py: no strip; the football stays when the feed leaves possession out.
