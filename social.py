@@ -162,6 +162,7 @@ POST_HTML = """<div class="sdlg" id="sdlg" hidden><div class="box" role="dialog"
  <p class="asn">Posting as <b id="sdH">…</b> <small>(your BetSweep handle - assigned, the same on every post)</small></p>
  <label for="sdT">Title <small>(optional)</small></label><input id="sdT" maxlength="60" placeholder="e.g. Sunday ladder">
  <label for="sdO">FanDuel price you got <small>(optional, e.g. +650)</small></label><input id="sdO" inputmode="text" maxlength="9" placeholder="+650">
+ <label for="sdF">FanDuel link <small>(optional - paste the share link from FanDuel's betslip)</small></label><input id="sdF" type="url" inputmode="url" autocomplete="off" maxlength="300" placeholder="https://sportsbook.fanduel.com/addToBetslip?shareCode=…">
  <div class="msg" id="sdM"></div>
  <div class="row"><button type="button" id="sdX">Cancel</button><button type="button" class="go" id="sdGo">Post</button></div>
 </div></div>"""
@@ -175,9 +176,13 @@ POST_JS = r"""<script>(function(){
   function legsNow(){ return SRC ? SRC.legs : (window.bsSlipLegs ? window.bsSlipLegs() : []); }
   function koOf(g){ return SRC && SRC.ko ? SRC.ko(g) : (window.bsGameKo ? window.bsGameKo(g) : null); }
   function msg(t, err){ var m = $('sdM'); m.textContent = t || ''; m.className = 'msg' + (err ? ' err' : ''); }
-  if(btn) btn.addEventListener('click', function(){ SRC = null; openForm(); });
+  if(btn) btn.addEventListener('click', function(){ SRC = null; $('sdF').value = ''; openForm(); });
+  /* owner 11/29 6:49 PM: "when you post slips on Social page you can also import Fanduel link". Only FanDuel's own share link is taken
+     (https://[xx.]sportsbook.fanduel.com/addToBetslip?...shareCode=<4-16 letters/digits>), and only its code is kept - the card rebuilds the
+     link from it, as for a saved slip's code. Anything else in the box is refused with a plain message. */
+  function fdCode(v){ v = String(v || '').trim(); if(!v) return ''; var m = /^https:\/\/(?:[a-z]{2}\.)?sportsbook\.fanduel\.com\/addToBetslip\?(?:[^#\s]*&)?shareCode=([A-Za-z0-9]{4,16})(?:&[^#\s]*)?$/.exec(v); return m ? m[1] : null; }
   window.BSPostLegs = function(ls, opt){ opt = opt || {}; SRC = {legs: ls || [], ko: opt.ko, week: opt.week, done: opt.done, say: opt.say, sc: /^[A-Za-z0-9]{4,16}$/.test(opt.sc || '') ? opt.sc : null};
-    $('sdT').value = opt.title || ''; $('sdO').value = opt.odds ? ((+opt.odds > 0 ? '+' : '') + (+opt.odds)) : ''; openForm(); };
+    $('sdT').value = opt.title || ''; $('sdO').value = opt.odds ? ((+opt.odds > 0 ? '+' : '') + (+opt.odds)) : ''; $('sdF').value = SRC.sc ? 'https://sportsbook.fanduel.com/addToBetslip?shareCode=' + SRC.sc : ''; openForm(); };
   function legLine(l){ if(l.gl) return l.pl; if(/^(Anytime|First|Either|2\+|3\+) ?TD$/.test(l.m)) return l.pl + ' ' + l.m.toLowerCase(); if(/^Under /.test(l.m)) return l.pl + ' under ' + l.ln + ' ' + l.m.slice(6).toLowerCase(); return l.pl + ' ' + Math.round(l.ln || 1) + '+ ' + String(l.m).toLowerCase(); }
   function openForm(){
     var A = window.bsAccount; var ls = legsNow();
@@ -213,7 +218,8 @@ POST_JS = r"""<script>(function(){
     if(!kos.length){ msg('Could not read kickoff times for these legs.', true); return; }
     var legs = ls.map(function(l){ return {k: l.pl + '|' + l.m + '|' + Math.round(l.ln || 1), pl: l.pl, m: l.m, ms: l.ms, ln: l.ln, o: l.o, g: l.g, tm: l.tm, opp: l.opp,
       fd: l.fd && l.fd.m && l.fd.s ? {m: l.fd.m, s: l.fd.s} : null, gl: l.gl ? {k: l.gl.k, side: l.gl.side} : null, ko: koOf(l.g), ob: l.ob ? 1 : undefined}; });
-    if(SRC && SRC.sc && legs.length) legs[0].sc = SRC.sc;   // 11/25: the poster's own FanDuel share code rides on the first leg (no new column); the feed rebuilds the link from it
+    var fc = fdCode($('sdF').value); if(fc === null){ msg('That is not a FanDuel share link - copy it from FanDuel\'s betslip (Share), like https://sportsbook.fanduel.com/addToBetslip?shareCode=…', true); return; }
+    var sc = fc || (SRC && SRC.sc) || ''; if(sc && legs.length) legs[0].sc = sc;   // 11/25: the poster's own FanDuel share code rides on the first leg (no new column); the feed rebuilds the link from it
     if(odds == null && ls.some(function(l){ return !l.o; })){ msg('Type the FanDuel price for the whole slip - a leg BetSweep has no line for has no price of its own.', true); return; }
     var dec = ls.reduce(function(a, l){ return l.o ? a * (l.o > 0 ? 1 + l.o / 100 : 1 + 100 / -l.o) : a; }, 1);
     var row = {handle: h, title: t || null, week: ((SRC && SRC.week) || (window.__BS || {}).week || (window.__BSL || {}).week || +window.__BSW || null), legs: legs, fd_odds: odds != null ? odds : Math.round(dec >= 2 ? (dec - 1) * 100 : -100 / (dec - 1)),
@@ -436,6 +442,7 @@ PAGE_CSS = """.soc .house{margin:0 0 14px} .soc .house .lab{display:block;font-f
 .post .pf{display:grid;gap:8px;padding:10px 14px 3px}
 .post .pa{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
 .post .pa.two{grid-auto-flow:row;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}
+.post .ph button.snd{flex:none;align-self:center;display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;margin-left:6px;padding:0;border:1.5px solid var(--line);border-radius:50%;background:none;color:var(--ink);cursor:pointer} .post .ph button.snd:hover{border-color:var(--red)}
 .post .pa a,.post .pa button{display:flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box;min-width:0;min-height:42px;margin:0;padding:5px 8px;border:1.5px solid var(--line);border-radius:8px;background:none;color:var(--ink);font:inherit;font-family:var(--ctl,var(--display));font-weight:700;font-size:14.5px;letter-spacing:.05em;line-height:1.15;text-transform:uppercase;text-align:center;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .post .pa a.fd{background:#1493ff;border-color:#1493ff;color:#0b0f15}
 .post .pa a.fd small{display:block;margin-top:2px;font-family:var(--body);font-weight:600;font-size:11.5px;letter-spacing:0;line-height:1.25;text-transform:none}
@@ -684,13 +691,16 @@ PAGE_JS = r"""<script>(function(){
     var fdB = url ? '<a class="fd" href="' + url + '" target="_blank" rel="noopener">Tail on FanDuel' + (function(){ if(surl) return ''; var n = ls.filter(function(l){ return fdIds(l) && !(l.ko && Date.now() >= l.ko); }).length; return n < ls.length ? ' <small>(' + n + ' of ' + ls.length + ' legs - add the rest by hand)</small>' : ''; })() + '</a>' : '';
     var saveB = !started && !old ? '<button type="button" class="sv' + (slHas(p) ? ' on' : '') + '" data-save="' + p.id + '" aria-pressed="' + slHas(p) + '">' + (slHas(p) ? 'Saved ✓' : 'Save slip') + '</button>' : '';
     var loadB = !started && !old ? '<button type="button" data-load="' + p.id + '">Load into my slip</button>' : '';
+    // owner 11/29 6:58 PM: "Make it so I can send betslips from social. Basically just copying and sending the short link for the bet. This can
+    // be sent over IG X or text iMessage" - the phone's share sheet with the slip's own page (betsweep.co/b/?p=<id>), or the link copied
+    var sendB = '<button type="button" class="snd" data-send="' + p.id + '" title="Send this slip - text, iMessage, Instagram, X" aria-label="Send this slip"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
     var modB = old ? '' : (p.user_id === me ? '<button type="button" class="mini" data-del="' + p.id + '">Delete</button>' : (me && !over ? '<button type="button" class="mini" data-rep="' + p.id + '">Report</button>' : ''));
     var stS = over ? '' : '<span class="st' + (x.st === 'live' ? ' live' : '') + '">' + (x.st === 'live' ? 'Live · ' + x.hits + '/' + x.n + ' hit' : 'Kicks off ' + new Date(p.first_ko).toLocaleString([], {weekday: 'short', hour: 'numeric', minute: '2-digit'})) + '</span>';
     return '<article class="post' + (p.user_id === me ? ' mine' : '') + (over ? ' over ' + x.st : '') + '" id="p' + p.id + '" data-id="' + p.id + '">' +
       '<div class="ph">' + (old ? '' : '<button type="button" class="vote' + (MYV[p.id] ? ' on' : '') + '" data-v="' + p.id + '" aria-pressed="' + !!MYV[p.id] + '" aria-label="Upvote"><i>▲</i><b>' + p.score + '</b></button>') +
       av(p) +
       '<div class="who"><b' + (V3 ? ' class="h" data-u="' + esc(p.user_id) + '" role="link" tabindex="0"' : '') + '>@' + esc(p.handle) + '</b>' + hot(p.user_id) + (SHARP_BADGE[p.handle] ? '<span class="shp" title="Top closing-line value on Social this season">Sharp</span>' : '') + (p.title ? '<span class="t">' + esc(p.title) + '</span>' : '') + '<small>' + ls.length + ' leg' + (ls.length > 1 ? 's' : '') + ' · ' + ago(p.created_at) + '</small></div>' +
-      '<div class="od">' + esc(am(p.fd_odds)) + '</div></div>' +
+      '<div class="od">' + esc(am(p.fd_odds)) + '</div>' + sendB + '</div>' +
       '<ul>' + ls.map(function(l, i){ var g = gradeLeg(l, C); return '<li data-i="' + i + '"' + (g === 'hit' ? ' class="hit"' : g === 'dead' ? ' class="dead"' : '') + '><span class="lg">' + hmI(l.tm) + legText(l) + '</span><small>' + esc(am(l.o)) + '</small>' + (function(){ var q = legPct(l, C); return q ? '<i class="pg" title="' + q.v + ' so far" style="width:' + Math.round(q.p * 100) + '%"></i>' : ''; })() + '</li>'; }).join('') + '</ul>' +
       (V3 && !old ? '<div class="rx">' + RXK.map(function(k){ var n = (p.rx || {})[k[0]] || 0; return '<button type="button" data-rx="' + p.id + '|' + k[0] + '" class="' + (MYRX[p.id] === k[0] ? 'on' : '') + '" aria-pressed="' + (MYRX[p.id] === k[0]) + '" aria-label="' + k[2] + (n ? ', ' + n : '') + '"><i>' + k[1] + '</i>' + (n ? '<b>' + n + '</b>' : '') + '</button>'; }).join('') +
         (p.tails ? '<span class="tn">' + p.tails + ' tailing</span>' : '') + '</div>' : '') +
@@ -887,6 +897,13 @@ PAGE_JS = r"""<script>(function(){
       (FOL[fu] ? A.client.from('feed_follows').delete().eq('follower', A.user.id).eq('followee', fu) : A.client.from('feed_follows').insert({followee: fu})).then(function(r){ fo.disabled = false; if(r.error) return;
         if(FOL[fu]){ delete FOL[fu]; if(UPOSTS && UPOSTS.u === fu) UPOSTS.fans = Math.max(0, UPOSTS.fans - 1); } else { FOL[fu] = 1; if(UPOSTS && UPOSTS.u === fu) UPOSTS.fans++; } render(); }); return; }
     if(!e.target.closest('button, a, input') && (e.target.closest('.post .who') || e.target.closest('.post ul'))){ var art = e.target.closest('article.post'); if(art){ location.href = '/b/?p=' + art.dataset.id; return; } }
+    var sn = e.target.closest('[data-send]');
+    if(sn){ var sid = +sn.dataset.send, sp = POSTS.filter(function(x){ return x.id === sid; })[0] || (LAST && LAST.posts.filter(function(x){ return x.id === sid; })[0]) || {}, surl = 'https://betsweep.co/b/?p=' + sid;
+      var stxt = (sp.title ? sp.title + ' - ' : '') + '@' + (sp.handle || 'sweeper') + '\'s slip' + (sp.fd_odds ? ' (' + am(sp.fd_odds) + ')' : '') + ' on BetSweep';
+      var said = function(t){ var o = sn.textContent; sn.textContent = t; setTimeout(function(){ if(sn.isConnected) sn.textContent = o; }, 1600); };
+      if(navigator.share){ navigator.share({title: 'BetSweep slip', text: stxt, url: surl}).catch(function(){}); return; }
+      if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(surl).then(function(){ said('Link copied'); }, function(){ window.prompt('Copy this link', surl); }); return; }
+      window.prompt('Copy this link', surl); return; }
     var v = e.target.closest('[data-v]'), ld = e.target.closest('[data-load]'), del = e.target.closest('[data-del]'), rep = e.target.closest('[data-rep]');
     if(v){ if(!A.user){ needSignIn(); return; } var id = +v.dataset.v, p = POSTS.filter(function(x){ return x.id === id; })[0]; if(!p) return; v.disabled = true;
       var q = MYV[id] ? A.client.from('feed_votes').delete().eq('post_id', id).eq('user_id', A.user.id) : A.client.from('feed_votes').insert({post_id: id});

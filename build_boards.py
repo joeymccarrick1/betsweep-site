@@ -1565,7 +1565,7 @@ for a, b, pl_all in blocks:
     # Under half a point there is no winner to mark.
     _win = fav if margin >= 0.5 else None
     cards.append(f'''<section class="card{" scf" if _sco[0] == 3 else ""}" id="{gid}"{f' data-ko="{_ko}"' if _ko else ""}{f' data-final="{E(_fin)}"' if _fin else ""}>
- <header class="hd hmh wash{" ah" if _ah else ""}" style="--wa:{BRAND_COL(_hl)};--wb:{BRAND_COL(_hr)}">{WXFX.tag(WXFX.kind(WX.get(frozenset([a, b]))))}{PLAYS}
+ <header class="hd hmh wash{" ah" if _ah else ""}" style="--wa:{BRAND_COL(_hl)};--wb:{BRAND_COL(_hr)}">{WXFX.tag(WXFX.kind(WX.get(frozenset([a, b])), _ko))}{PLAYS}
   <div class="tm a{" win" if _hl == _win else ""}">{badge(_hl)}{win_name(_hl) if _hl == _win else f'<b title="{NAMES.get(_hl, _hl)}" data-t="{_hl}">{_hl}</b>'}</div>
   <div class="score"><span class="pt">{_sl:.1f}</span><span class="dash">–</span><span class="pt">{_sr:.1f}</span>
     <small class="tline"><span>total {s[4]:.1f}</span><i aria-hidden="true"></i><b>{fav} by {margin:.1f}</b></small></div>

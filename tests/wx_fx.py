@@ -17,8 +17,8 @@ def skip(what): print("SKIP " + what)
 
 # ---- the rule ----
 f = lambda **k: dict({"roof": "outdoors", "pch": 0, "ptype": "none", "wind": 5, "gust": 8, "field": ""}, **k)
-cases = [(f(pch=60), "r"), (f(pch=95, ptype="rain"), "r"), (f(pch=59, ptype="rain"), ""), (f(pch=8, field="rain now"), "r"), (f(pch=8, field="rain within 2 hours"), "r"), (f(pch=70, ptype="snow"), "s"),
-         (f(pch=40, ptype="snow", wind=20), ""), (f(pch=10, wind=15), "w"), (f(pch=10, wind=8, gust=30), "w"), (f(pch=35, wind=22), ""), (f(pch=10, wind=14, gust=29), ""), (f(pch=100, roof="dome"), ""),
+cases = [(f(pch=60), "r"), (f(pch=95, ptype="rain"), "r"), (f(pch=59, ptype="rain"), "c"), (f(pch=8, field="rain now"), "r"), (f(pch=8, field="rain within 2 hours"), "r"), (f(pch=70, ptype="snow"), "s"),
+         (f(pch=40, ptype="snow", wind=20), ""), (f(pch=10, wind=15), "w"), (f(pch=10, wind=8, gust=30), "w"), (f(pch=35, wind=22), "c"), (f(pch=5), ""), (f(pch=25), "c"), (f(pch=10, wind=14, gust=29), ""), (f(pch=100, roof="dome"), ""),
          (f(pch=100, roof="retractable"), ""), (None, ""), ({}, ""), ({"roof": "outdoors", "pc": "100", "pt": "rain", "w": "14", "gu": "35"}, "r"), ({"roof": "outdoors", "pc": "5", "pt": "none", "w": "18", "gu": "20"}, "w")]
 bad = [(c, WX.kind(c), want) for c, want in cases if WX.kind(c) != want]
 check(not bad, f"the rule: rain at 60%+ or when the last look says it is falling or moving in, snow at 60%+, wind (15+ mph or gusts 30+) only when neither, nothing indoors or under a roof that can close ({len(cases)} forecasts; first wrong: {bad[:1]})")
@@ -32,6 +32,9 @@ async def main():
         def log_message(self, *a): pass
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", PORT), functools.partial(H, directory=ROOT)); srv.handle_error = lambda *a: None; threading.Thread(target=srv.serve_forever, daemon=True).start()   # a page closed mid-download is not an error worth printing
     WORDS = {"r": ("Rain likely", "Raining at the stadium now", "Rain moving in"), "s": ("Snow likely",), "w": ("Windy",)}
+    # 11/29 (owner: "Sunny, snow, windy, cloudy ... the others can be subtle"): cloudy under "Rain possible" / "N% chance of ..."; sunny under
+    # "Dry forecast" / a small "N% chance" on a daytime kickoff. Neither is required where its words appear (snow possible, night games).
+    SOFT = {"c": re.compile(r"^(Rain possible|\d+% chance of)"), "u": re.compile(r"^(Dry forecast|\d+% chance of)")}
     async with async_playwright() as p:
         b = await p.chromium.launch()
         async def open_(path, theme, clock=None, reduce=False):
@@ -63,13 +66,13 @@ async def main():
         for theme in ("dark", "light"):
             pg, ctx, errs = await open_("/boards/", theme, early); bs = await pg.evaluate(BOARDS)
             wet = [x for x in bs if x["kind"]]; dry = [x for x in bs if not x["kind"]]
-            wrong = [(x["id"], x["kind"], x["words"][:40]) for x in wet if not any(x["words"].startswith(w) or ("forecast: " + w[0].lower() + w[1:]) in x["words"] for w in WORDS.get(x["kind"], ()))]
+            wrong = [(x["id"], x["kind"], x["words"][:40]) for x in wet if not (SOFT[x["kind"]].search(re.sub(r"^.*forecast: ", "", x["words"]) if "forecast: " in x["words"] else x["words"]) if x["kind"] in SOFT else any(x["words"].startswith(w) or ("forecast: " + w[0].lower() + w[1:]) in x["words"] for w in WORDS.get(x["kind"], ())))]
             loud = [(x["id"], x["words"][:40]) for x in dry if any(x["words"].startswith(w) for ws in WORDS.values() for w in ws) and not x["roof"]]   # a roof that can close: the words stay, the picture does not
             check(len(bs) >= 1 and not wrong and not loud and not any(x["roof"] for x in wet) and not errs, f"[{theme}] every board's layer matches its own weather line, a board whose line says rain likely, snow likely or windy is not left bare, and a stadium whose roof can close wears none ({len(wet)} of {len(bs)} boards wear one: {[(x['id'], x['kind']) for x in wet]}; wrong {wrong[:2]}; bare {loud[:2]}; {errs[:1]})")
             if wet:
                 check(all(x["z"] == "-1" and x["iso"] == "isolate" and x["pe"] == "none" and x["clear"] and 0 < x["op"] <= 0.35 and x["anim"].startswith("wx") for x in wet if x["shown"]) and any(x["shown"] for x in wet),
                       f"[{theme}]   it sits behind the header's words, takes no taps, stays faint and moves ({[(x['id'], x['anim'], x['op']) for x in wet][:3]})")
-                cv = await pg.evaluate(COVER); holes = [(c["host"], c["kind"], c["pe"], c["f"], c["W"], c["H"]) for c in cv if not c["ok"]]
+                cv = [c for c in await pg.evaluate(COVER) if c["kind"] in ("r", "s", "w")]; holes = [(c["host"], c["kind"], c["pe"], c["f"], c["W"], c["H"]) for c in cv if not c["ok"]]   # sunny / cloudy are not sheets: a corner glow and drifting clouds
                 check(len(cv) >= 10 and not holes and all(c["forever"] for c in cv), f"[{theme}]   the loop never runs out: at the start, the quarters and the end of each pass the moving sheet still covers the whole header, and it repeats without end ({len(cv)} moments on {len(set(c['host'] for c in cv))} headers, sheets {sorted(set(tuple(c['box']) for c in cv))[:3]}; uncovered: {holes[:3]})")
                 if SHOTS:
                     await pg.evaluate("(g) => { var h = document.getElementById(g).querySelector('header.hd'); window.scrollTo(0, h.getBoundingClientRect().top + window.scrollY - 130); }", wet[0]["id"]); await pg.wait_for_timeout(350); await pg.screenshot(path=os.path.join(SHOTS, f"wx_fx_board_{theme}.png"))

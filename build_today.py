@@ -224,7 +224,7 @@ def sections(IN_, OUT_, clone=None):
     FZ = freeze(prev, fresh, now_ms)
     json.dump({"week": W, "built": built.isoformat(timespec="minutes"), "games": FZ}, open(os.path.join(OUT_, fz_name), "w"), separators=(",", ":"))
     def wx_kind(g):
-        return WXFX.kind((FE.WX.get(frozenset([g["a"], g["b"]])) if FE else None) or {})
+        return WXFX.kind((FE.WX.get(frozenset([g["a"], g["b"]])) if FE else None) or {}, g.get("ko"))
     # ---- news that moved the model (whole week, newest first) -------------------------------------------------------------------------
     sev = {"bad": 0, "watch": 1, "good": 2, "info": 3}
     news = [n for n in NEWS.get("players", []) if n.get("k") in ("bad", "watch", "good") and n.get("bucket") != "TREND"]

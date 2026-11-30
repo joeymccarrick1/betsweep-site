@@ -62,7 +62,7 @@ BOARD = """() => window.BSImport.data().then(function(BS){ if(BS.__t) return tru
 ROWS = """() => Array.from(document.querySelectorAll('#slips li.sl')).map(function(li){ var b = li.querySelector('button.psb'), a = li.querySelector('a.pon'), n = li.querySelector('.psn');
   return {name: li.querySelector('b').textContent, post: b ? b.textContent : null, h: b ? Math.round(b.getBoundingClientRect().height) : 0, on: a ? a.textContent + ' ' + a.getAttribute('href') : null, note: n && !n.hidden ? n.textContent : '', ask: n && n.querySelector('button') ? n.querySelector('button').textContent : null, shown: li.offsetHeight > 0}; })"""
 DLG = "() => ({open: !document.getElementById('sdlg').hidden, title: document.getElementById('sdT').value, odds: document.getElementById('sdO').value, as: document.getElementById('sdH').textContent, msg: document.getElementById('sdM').textContent, legs: document.getElementById('sdL').hidden ? null : document.getElementById('sdL').textContent})"
-POSTED = "() => { var r = window.__posted; return r ? {n: (r.legs || []).length, keys: (r.legs || []).map(function(l){ return l.k; }), g: (r.legs || []).map(function(l){ return l.g; }), kos: (r.legs || []).every(function(l){ return typeof l.ko === 'number' && l.ko > Date.now(); }), odds: r.fd_odds, title: r.title, week: r.week, fko: typeof r.first_ko, lko: typeof r.last_ko} : null; }"
+POSTED = "() => { var r = window.__posted; return r ? {n: (r.legs || []).length, keys: (r.legs || []).map(function(l){ return l.k; }), g: (r.legs || []).map(function(l){ return l.g; }), kos: (r.legs || []).every(function(l){ return typeof l.ko === 'number' && l.ko > Date.now(); }), odds: r.fd_odds, sc: (r.legs && r.legs[0] && r.legs[0].sc) || null, title: r.title, week: r.week, fko: typeof r.first_ko, lko: typeof r.last_ko} : null; }"
 
 async def main():
     class H(http.server.SimpleHTTPRequestHandler):
@@ -103,7 +103,12 @@ async def main():
             check(d["legs"] == want_l, f"[{theme}] the form says which legs are about to go up ({d['legs']})")
             check(await pg.evaluate("window.__posted === undefined"), f"[{theme}] nothing is posted until Post is pressed")
             if SHOTS: await pg.wait_for_timeout(150); await pg.screenshot(path=f"{SHOTS}/saved-post-form-{theme}.png")
+            # owner 11/29 6:49 PM: "when you post slips on Social page you can also import Fanduel link" - only FanDuel's share link, only its code kept
+            await pg.fill("#sdF", "https://example.com/addToBetslip?shareCode=AbC123x"); await pg.click("#sdGo"); await pg.wait_for_timeout(300); d = await pg.evaluate(DLG)
+            check(await pg.evaluate("window.__posted === undefined") and "not a FanDuel share link" in d["msg"], f"[{theme}] a link that is not FanDuel's share link is refused with a plain message ({d['msg'][:80]!r})")
+            await pg.fill("#sdF", "https://sportsbook.fanduel.com/addToBetslip?shareCode=AbC123x")
             await pg.click("#sdGo"); await pg.wait_for_timeout(300); po = await pg.evaluate(POSTED)
+            check(po and po["sc"] == "AbC123x", f"[{theme}] a FanDuel share link pasted in the form goes up with the post as its code only ({po and po['sc']})")
             check(po and po["keys"] == [A, Bk] and po["g"] == [GL, GL] and po["kos"] and po["title"] == "Clean two" and po["week"] == W and po["fko"] == "string" and isinstance(po["odds"], int), f"[{theme}] Post sends exactly the slip's two legs, each with its game and kickoff, for this week ({po})")
             await pg.wait_for_timeout(1500)
             r1 = {r["name"]: r for r in await pg.evaluate(ROWS)}["Clean two"]; st = await pg.evaluate("() => ({path: location.pathname, dlg: document.getElementById('sdlg').hidden, posted: (JSON.parse(localStorage.getItem('bs_slips_w%d')).filter(function(s){ return s.id === 'b1'; })[0] || {}).posted})" % W)

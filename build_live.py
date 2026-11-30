@@ -86,7 +86,7 @@ for g in games:
                      "rest": [_ni(s_.get("home_rest")), _ni(s_.get("away_rest"))], "coach": [s_.get("home_coach") or "", s_.get("away_coach") or ""]})
     if w_:
         info["wx"] = {"roof": w_[5], "t": w_[8], "w": w_[9], "gu": w_[10], "pt": w_[11], "pc": w_[12], "risk": w_[14], "upd": w_[7]}
-        _wk = WXFX.kind(dict(info["wx"], field=(w_[13] if len(w_) > 13 else "")))
+        _wk = WXFX.kind(dict(info["wx"], field=(w_[13] if len(w_) > 13 else "")), g.get("ko"))
         if _wk: info["wxk"] = _wk
         if not info.get("st"): info["st"] = re.sub(r"\s*\(.*$", "", w_[4] or "")
     g["info"] = info

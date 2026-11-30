@@ -127,14 +127,6 @@ for a, b, pl in blocks:
     gid = f"{a}-{b}"; GID[a] = GID[b] = gid
     GAMES.append({"gid": gid, "a": a, "b": b, "pa": s[2], "pb": s[3], "tot": s[4], "probs": [s[5], s[6], s[7], s[8]], "most": s[9], "fa": FORMULA.get(a), "fb": FORMULA.get(b), "ia": FINJ.get(a), "ib": FINJ.get(b),
                   "na": NAMES.get(a, a), "nb": NAMES.get(b, b), "ca": list(TEAMCOL.get(a, ("#444", "#999"))), "cb": list(TEAMCOL.get(b, ("#444", "#999")))})
-# owner 11/29 6:23 PM: "Can we have the rain animation on the parlay builder too" - the same header weather the boards, Today and Live wear
-# (wxfx.py: rain, snow or wind only when the kickoff forecast plainly says so; none under a roof that can close)
-try:
-    import wxfx as _WXFX
-    for _g in GAMES:
-        _k = _WXFX.kind((FE.WX.get(frozenset([_g["a"], _g["b"]])) if FE else None) or {})
-        if _k: _g["wx"] = _k
-except Exception as _e: print("note: no header weather on the builder:", _e)
 kick = {}
 try:
     with open(os.path.join(IN, "games.csv"), newline="") as f:
@@ -156,6 +148,14 @@ for g in GAMES:
     if k: g["home"], g["away"] = k[4], k[5]
     if k and k[6]: g["nt"] = 1
 GAMES.sort(key=lambda g: g["sort"])
+# owner 11/29 6:23 PM: "Can we have the rain animation on the parlay builder too" - the same header weather the boards, Today and Live wear
+# (wxfx.py: rain, snow or wind only when the kickoff forecast plainly says so; none under a roof that can close)
+try:
+    import wxfx as _WXFX
+    for _g in GAMES:
+        _k = _WXFX.kind((FE.WX.get(frozenset([_g["a"], _g["b"]])) if FE else None) or {}, _g.get("ko"))
+        if _k: _g["wx"] = _k
+except Exception as _e: print("note: no header weather on the builder:", _e)
 
 # defense ranks (season + last 3) and the per-player game log, for the matchup pill and the "last games" panel
 RANKS, RANKS3 = {}, {}

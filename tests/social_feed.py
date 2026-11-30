@@ -1,7 +1,7 @@
 """Social feed states (11/16, alpha step 1): open / live / cashed, the Cashed tab, last week's winners, house-slip grading and
 the touchdown double-count. Since 11/23 a busted slip is drawn nowhere (owner: "Once a leg from a slip that someone posted on social
 loses please take the slip off the site") - tests/social_gone.py has that rule in full; here the old Lost-tab checks became "not there". Serves ./site, fakes the account client and ESPN.  python3 tests/social_feed.py [shots_dir]"""
-import asyncio, json, os, sys, threading, http.server, functools, time
+import asyncio, json, os, re, sys, threading, http.server, functools, time
 from playwright.async_api import async_playwright
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "site"); SHOTS = sys.argv[1] if len(sys.argv) > 1 else None
 now = int(time.time() * 1000); PAST = now - 20 * 3600e3; FUT = now + 5 * 3600e3
@@ -63,6 +63,11 @@ async def main():
             await pg.goto("http://127.0.0.1:8823/social/", wait_until="domcontentloaded"); await pg.wait_for_timeout(3200)
             ids = lambda: pg.evaluate("Array.from(document.querySelectorAll('#feed > article.post')).map(a => a.id)")
             check(await ids() == ["p1"], f"[{theme}] Top shows only the open slip ({await ids()})")
+            # owner 11/29 6:58 PM: "Make it so I can send betslips from social ... the short link for the bet ... IG X or text iMessage"
+            await pg.evaluate("() => { window.__shared = null; navigator.share = function(d){ window.__shared = d; return Promise.resolve(); }; }")
+            snd = await pg.evaluate("() => Array.from(document.querySelectorAll('article.post')).map(function(a){ var b = a.querySelector('.ph button.snd'); return b ? b.getAttribute('aria-label') : null; })")
+            await pg.click("article.post .ph button.snd"); await pg.wait_for_timeout(200); sh = await pg.evaluate("() => window.__shared")
+            check(snd and all(x == "Send this slip" for x in snd) and sh and re.match(r"^https://betsweep\.co/b/\?p=\d+$", sh.get("url") or "") and "on BetSweep" in (sh.get("text") or ""), f"[{theme}] every slip has a Send button that opens the phone's share sheet with the slip's own link ({sh})")
             check("1 open slip" in (await pg.inner_text("#feedinfo")) and "1 cashed" in (await pg.inner_text("#feedinfo")), f"[{theme}] the count line says 1 open, 1 cashed")
             check("cashed 1" in (await pg.inner_text('.seg button[data-s="cashed"]')).lower(), f"[{theme}] the Cashed tab carries its count")
             if SHOTS: await pg.screenshot(path=f"{SHOTS}/social-top-{theme}.png")
