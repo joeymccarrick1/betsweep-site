@@ -2,7 +2,59 @@
  "news": [],
  "week": 12,
  "built": "Mon 11/30 10:33 AM",
- "checked": "2026-11-30T16:42:15Z",
- "legs_checked": 120,
- "moves": []
+ "checked": "2026-11-30T17:12:26Z",
+ "legs_checked": 115,
+ "moves": [
+  {
+   "key": "Emeka Egbuka|Anytime TD|1",
+   "pl": "Emeka Egbuka",
+   "m": "Anytime TD",
+   "ln": 1.0,
+   "gid": "CAR-TB",
+   "ko": 1796087700000,
+   "built": 165,
+   "now": 195.0,
+   "pts": -3.8,
+   "p": 0.3579,
+   "value": false,
+   "dir": "DRIFTED",
+   "tier": "",
+   "pulled": "2026-11-30 10:35",
+   "detail": "Emeka Egbuka anytime TD: FanDuel +165 at build -> +195 now (-3.8 implied pts against us)"
+  },
+  {
+   "key": "Tez Johnson|Receptions|2",
+   "pl": "Tez Johnson",
+   "m": "Receptions",
+   "ln": 2.0,
+   "gid": "CAR-TB",
+   "ko": 1796087700000,
+   "built": 158,
+   "now": 182.0,
+   "pts": -3.3,
+   "p": 0.3975,
+   "value": true,
+   "dir": "DRIFTED",
+   "tier": "",
+   "pulled": "2026-11-30 10:35",
+   "detail": "Tez Johnson rec 2+: FanDuel +158 at build -> +182 now (-3.3 implied pts against us)"
+  },
+  {
+   "key": "Tez Johnson|Under Receptions|2",
+   "pl": "Tez Johnson",
+   "m": "Under Receptions",
+   "ln": 1.5,
+   "gid": "CAR-TB",
+   "ko": 1796087700000,
+   "built": -215,
+   "now": -250.0,
+   "pts": 3.2,
+   "p": 0.6378,
+   "value": false,
+   "dir": "SHORTENED",
+   "tier": "",
+   "pulled": "2026-11-30 10:35",
+   "detail": "Tez Johnson under rec 1.5: FanDuel -215 at build -> -250 now (+3.2 implied pts toward the model)"
+  }
+ ]
 }
