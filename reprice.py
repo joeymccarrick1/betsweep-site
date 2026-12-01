@@ -86,7 +86,7 @@ BUILD = [
     ("soccer leagues (preview)", "build_soccer.py {clone}", "soft"),   # owner 11/23 1:10 AM: Bundesliga, La Liga, Serie A, MLS - one page a league
     ("nba stocks (preview)", "build_nba_stocks.py {clone}", "soft"),
     ("nba boards (preview)", "build_nba.py {clone}", "soft"),   # owner 11/22: /nba/, from the board the feeds-sports job writes; no board, no page
-    ("sport pages (preview)", "build_sport_pages.py", "soft"),   # owner 12/1: every NFL page in each sport's version, from the boards the steps above left in out/
+    ("sport pages (preview)", "build_sport_pages.py {clone}", "soft"),   # owner 12/1: every NFL page in each sport's version, from the boards the steps above left in out/
     ("site", "build_site.py betsweep.co {clone}/posts", "hard"),
 ]
 

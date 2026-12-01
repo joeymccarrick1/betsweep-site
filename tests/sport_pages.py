@@ -78,8 +78,12 @@ def main():
         if not want <= set(lines): fail(f"/best/ with {k} picked: menu lacks {sorted(want - set(lines))[:4]}")
         ft = pg.evaluate("[...document.querySelectorAll('.apptabs a')].map(a=>[a.getAttribute('href'), !!a.querySelector('.ntag')])")
         hs = [h for h, _ in ft]
-        if SP.root(k) not in hs or SP.root(k) + "live/" not in hs: fail(f"footer with {k} picked: {hs}")
-        if not any(h == "/build/" and t for h, t in ft): fail("footer: the Builder lost its NFL tag")
+        if SP.root(k) not in hs or SP.root(k) + "live/" not in hs or "/" not in hs: fail(f"footer with {k} picked: {hs}")
+        # the Today page carries every sport (owner 12/1 9:39 AM)
+        pg.goto(base + "/"); pg.wait_for_timeout(500)
+        if pg.evaluate("!!document.getElementById('tdsp')") and pg.evaluate("document.getElementById('tdsp').hidden") and pg.evaluate("(window.__TDSP||[]).some(s=>s.g.some(g=>g.st!=='post'))"):
+            fail("Today: the every-sport section stayed hidden with games to come")
+        if SP.root(k) + "build/" not in hs: fail(f"footer with {k} picked: the Builder is not {k}'s own ({hs})")
         pg.evaluate("localStorage.setItem('bs_sport','nfl')"); pg.goto(base + "/best/"); pg.wait_for_timeout(300)
         if pg.evaluate("document.querySelector('#sitenav .tabs').getAttribute('data-sport')"): fail("/best/ with the NFL picked kept another sport's menu")
         if not pg.evaluate("!!document.querySelector('#sitenav .tabs a[href=\"/firsttd/\"]')"): fail("/best/ with the NFL picked: the NFL menu is not there")

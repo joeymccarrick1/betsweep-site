@@ -58,8 +58,15 @@ REG = [
     ("benefits/", "Players", "Who benefits", "When a starter is out", ("nba",)),
     ("receipts/", "Results", "Receipts", "Every game, graded", ("nba", "soccer")),
     ("how/", "Results", "How BetSweep picks", "The method and the proof", ALL),
+    ("hunches/", "Picks", "Hunches", "Three signals agree", ("nba", "soccer")),
+    ("season/", "Results", "Season", "The season, graded", ("nba", "soccer")),
+    ("badbeats/", "Results", "Missed by one", "One short", ("nba", "soccer")),
+    ("build/", "Slip tools", "Parlay Builder", "Build a slip, see its chance", ("nba", "soccer")),
+    ("fantasy/", "Fantasy", "Fantasy", "Who to start this round", ("nba", "soccer")),
+    ("beat/", "Play", "Beat the model", "Your five against its five", ("nba", "soccer")),
+    ("lms/", "Play", "Last Man Standing", "One team a round, never twice", ("soccer",)),
 ]
-ORDER = ("", "previews/", "news/", "live/", "best/", "mismatches/", "trends/", "first/", "pairs/", "players/", "teams/", "stocks/", "usage/", "benefits/", "receipts/", "how/")
+ORDER = ("", "previews/", "news/", "live/", "best/", "mismatches/", "trends/", "hunches/", "first/", "pairs/", "players/", "teams/", "stocks/", "usage/", "benefits/", "build/", "fantasy/", "beat/", "lms/", "receipts/", "season/", "badbeats/", "how/")
 REG.sort(key=lambda r: ORDER.index(r[0]))
 OWN = {"", "stocks/"}           # pages other builders write
 # folders every sport shares with the NFL: the social side is one place for everyone
@@ -1096,6 +1103,487 @@ def how(sport, B):
     return shell(sport, "how/", "How BetSweep picks", f"{t}: what goes into each number on the {NAME[sport]} pages, and how it is checked.", body)
 
 
+# ============================================================ batch 3 (owner 12/1 9:39 AM): Season, Missed by one, Hunches
+# Season and Missed by one read the graded history the feeds-sports job keeps (record.json, locks/<day>.json, graded-*.json on the
+# feeds-sports branch, reached through the site clone like build_nba.py's board): every game locked before it starts, graded after.
+FEED_DIR = {"nba": "nba", "cfb": "cfb", "epl": "epl", "bundesliga": "bun", "laliga": "lal", "seriea": "sea", "mls": "mls"}
+CLONE = None
+
+
+def feed_ls(sport, sub=""):
+    import subprocess
+    if not CLONE: return []
+    r = subprocess.run(["git", "-C", CLONE, "ls-tree", "--name-only", "origin/feeds-sports", f"{FEED_DIR[sport]}/{sub}"], capture_output=True, text=True)
+    return [x for x in r.stdout.split("\n") if x.strip()] if r.returncode == 0 else []
+
+
+def feed_json(path):
+    import subprocess
+    if not CLONE: return None
+    r = subprocess.run(["git", "-C", CLONE, "show", f"origin/feeds-sports:{path}"], capture_output=True)
+    try: return json.loads(r.stdout) if r.returncode == 0 else None
+    except Exception: return None
+
+
+def record_of(sport):
+    p = os.path.join(OUT, f"{sport}_record.json")
+    if os.path.exists(p):
+        try: return json.load(open(p))
+        except Exception: pass
+    return feed_json(f"{FEED_DIR[sport]}/record.json")
+
+
+def cal_table(rows, label):
+    """record.json's calibration: [n, hits, expected] per bucket of stated chance (under 20, 20-40, 40-60, 60-80, 80+)"""
+    names = ("Under 20%", "20–40%", "40–60%", "60–80%", "80% and up")
+    tr = ""
+    for nm, r in zip(names, rows or []):
+        n, hit, exp = (r + [0, 0, 0])[:3]
+        if not n: continue
+        said, got = exp / n, hit / n
+        tr += f'<tr><td>{nm}</td><td>{n:,}</td><td>{said * 100:.0f}%</td><td><b>{got * 100:.0f}%</b></td><td>{(got - said) * 100:+.0f}</td></tr>'
+    return (f'<h2 class="sph2">{E(label)} <small>said against happened</small></h2><div class="spcard"><table class="sptbl"><thead><tr><th>Model said</th><th>Lines</th><th>Said</th><th>Happened</th><th>Gap</th></tr></thead><tbody>{tr}</tbody></table></div>') if tr else ""
+
+
+def spark(vals, labels, fmt="{:+.1f}%", good_up=True):
+    """bars, one per night or round: how much closer than the plain average the model was (+ is better)"""
+    if not vals: return ""
+    top = max(abs(v) for v in vals) or 1; w = 100 / len(vals)
+    bars = "".join(f'<rect x="{i * w + w * .15:.2f}" y="{50 - max(v, 0) / top * 46:.2f}" width="{w * .7:.2f}" height="{abs(v) / top * 46:.2f}" rx="1" fill="{"var(--good)" if (v >= 0) == good_up else "var(--bad)"}"><title>{E(lb)}: {fmt.format(v)}</title></rect>'
+                   for i, (v, lb) in enumerate(zip(vals, labels)))
+    return (f'<div class="spcard" style="padding:12px"><svg viewBox="0 0 100 100" preserveAspectRatio="none" style="width:100%;height:150px" role="img" aria-label="by night: {E(", ".join(fmt.format(v) for v in vals))}">'
+            f'<line x1="0" x2="100" y1="50" y2="50" stroke="var(--line)" stroke-width=".4"/>{bars}</svg>'
+            f'<p class="none" style="font-size:12px;margin:6px 0 0">{E(labels[0])} to {E(labels[-1])}. Above the line: the model was closer than the plain average.</p></div>')
+
+
+def season(sport, B):
+    kind = KIND[sport]; R = record_of(sport)
+    if not R or not (R.get("nights") or R.get("rounds")):
+        body = '<p class="sppre">Grading starts with the first game locked on this board. Every game is locked before it starts and graded against the result; the season shows here after the first one.</p>'
+        return shell(sport, "season/", "Season", f"The {NAME[sport]} model's season: how close it has been, game by game, and whether its chances come true.", body)
+    T = R.get("total") or {}
+    if kind == "nba":
+        rows = [n for n in R.get("nights") or [] if n.get("stats")]
+        pts = [(n["stats"]["pts"]["base"] - n["stats"]["pts"]["model"]) / max(1, n["stats"]["pts"]["base"]) * 100 for n in rows]
+        labs = [fmt_ct(str(n.get("day")) + "T18:00:00+00:00", "%-m/%-d") for n in rows]
+        st = T.get("stats") or {}
+        cells = "".join(f'<div><b>{(st[s]["base"] - st[s]["model"]) / max(1, st[s]["base"]) * 100:+.1f}%</b><small>{lab}<br>closer than his average</small></div>' for s, _, lab in NSTAT if s in st)
+        body = (f'<p class="sppre"><b>{T.get("games", 0)} games, {T.get("players", 0):,} player lines</b> graded since {E(R.get("since") or "the start")}. '
+                'Each number is how much smaller the model\'s miss was than a player\'s season average, summed over every player. Positive means the model was closer.</p>'
+                f'<div class="spcard" style="padding:0"><div class="spbars" style="grid-template-columns:repeat(4,1fr);border-top:0">{cells}</div></div>'
+                f'<h2 class="sph2">Night by night <small>points, closer than his average</small></h2>{spark(pts, labs)}'
+                + "".join(cal_table((T.get("cal") or {}).get(s), f"{lab} lines") for s, _, lab in NSTAT))
+    else:
+        rows = R.get("rounds") or []
+        vals = [((r.get("res") or {}).get("base", 0) - (r.get("res") or {}).get("brier", 0)) / max(1e-9, (r.get("res") or {}).get("base", 1)) * 100 for r in rows if (r.get("res") or {}).get("n")]
+        labs = [str(r.get("gw") or r.get("round") or i + 1) for i, r in enumerate(rows) if (r.get("res") or {}).get("n")]
+        res = T.get("res") or {}; pl = T.get("pl") or {}; g = pl.get("goal") or {}
+        cells = (f'<div><b>{res.get("top", 0)}/{res.get("n", 0)}</b><small>results called<br>(the likeliest one)</small></div>'
+                 f'<div><b>{(res.get("base", 0) - res.get("brier", 0)) / max(1e-9, res.get("base", 1)) * 100:+.1f}%</b><small>result accuracy<br>vs the plain baseline</small></div>'
+                 f'<div><b>{g.get("hit", 0)} / {g.get("exp", 0):.0f}</b><small>scorers: scored /<br>the model expected</small></div>')
+        body = (f'<p class="sppre"><b>{T.get("matches", 0)} matches</b> graded. The result score is the Brier score (lower is better) against a baseline of each club\'s plain averages; '
+                'positive means the model\'s chances were sharper. Scorers: how many of the players it rated scored, against how many it expected.</p>'
+                f'<div class="spcard" style="padding:0"><div class="spbars" style="border-top:0">{cells}</div></div>'
+                f'<h2 class="sph2">Round by round <small>result accuracy vs the baseline</small></h2>{spark(vals, labs)}'
+                + cal_table(T.get("cal"), "Match results") + cal_table((pl.get("cal") or {}).get("goal"), "Anytime scorers") + cal_table((pl.get("cal") or {}).get("assist"), "Anytime assists"))
+    return shell(sport, "season/", "Season", f"The {NAME[sport]} model's season so far: how close it has been, game by game, and whether the chances it gave came true.", body)
+
+
+def badbeats(sport, B):
+    """Missed by one: lines the model gave 60%+ that came up one short (a point, a rebound, a three; a shot, a shot on target)"""
+    kind = KIND[sport]; fd = FEED_DIR[sport]; near = []
+    graded = sorted(feed_ls(sport, "")) if CLONE else []
+    gfiles = [f for f in graded if os.path.basename(f).startswith("graded-")][-4:]
+    locks = {}
+    for f in sorted(feed_ls(sport, "locks/"))[-8:]:
+        L = feed_json(f) or {}
+        for gid, g in (L.get("games") or L.get("matches") or {}).items():
+            for p in g.get("players") or []: locks[(str(gid), str(p.get("id")))] = p
+    for f in gfiles:
+        G = feed_json(f) or {}
+        for gid, g in (G.get("games") or G.get("matches") or {}).items():
+            gk = g.get("key", "")
+            for r in g.get("rows") or []:
+                L = locks.get((str(gid), str(r.get("id"))))
+                if not L: continue
+                if kind == "nba":
+                    for s, word, _ in NSTAT:
+                        act = (r.get(s) or [None, None, None])[-1]
+                        if act is None: continue
+                        for ln, ch in (L.get("ladder") or {}).get(s) or []:
+                            if ch >= 0.6 and act == ln - 1: near.append((ch, r["name"], r.get("team"), f"{ln}+ {word}", act, gk, G.get("day") or ""))
+                else:
+                    got = r.get("got") or {}
+                    for s, k, word in (("shots", "sh", "shots"), ("sot", "sot", "shots on target")):
+                        act = got.get(k)
+                        if act is None: continue
+                        for ln, ch in (L.get("ladder") or {}).get(s) or []:
+                            if ch >= 0.6 and act == ln - 1: near.append((ch, r["name"], r.get("team"), f"{ln}+ {word}", act, gk, f"round {G.get('gw', '')}"))
+    near.sort(key=lambda x: -x[0])
+    rows = "".join(f'<tr><td><b>{E(n)}</b><small>{E(t)} · {E(gk)} · {E(when)}</small></td><td>{E(line)}</td><td>{ch * 100:.0f}%</td><td><b>{act:g}</b></td></tr>' for ch, n, t, line, act, gk, when in near[:60])
+    unit = "a point, a rebound, an assist or a three" if kind == "nba" else "a shot or a shot on target"
+    body = (f'<p class="sppre">Lines the model gave <b>60% or more</b> that came up exactly one short: {unit}. From the last few graded {"nights" if kind == "nba" else "rounds"}, '
+            'every number locked before the game. A near miss is not a good bet that lost, or a bad one; it is the cost of a short line.</p>'
+            + (f'<div class="spcard"><table class="sptbl"><thead><tr><th>Player</th><th>Line</th><th>Model</th><th>Got</th></tr></thead><tbody>{rows}</tbody></table></div>' if rows
+               else '<p class="none">No graded line missed by one yet.</p>'))
+    return shell(sport, "badbeats/", "Missed by one", f"{NAME[sport]} near misses: lines the model liked at 60%+ that fell one short, from the last graded games.", body)
+
+
+def hunches(sport, B):
+    """three signals on one leg: the model likes it, he has been doing it lately, and the matchup does not fight it"""
+    kind = KIND[sport]; cards = []
+    if kind == "nba":
+        N, col, G = nba_ctx(B); T = B.get("teams") or {}
+        for l in nba_legs(B):
+            if not (0.6 <= l["ch"] <= 0.9) or len(l["vals"]) < 5: continue
+            hits = sum(1 for v in l["vals"] if v >= l["ln"])
+            r = (((T.get(l["p"]["team"]) or {}).get("opp_def") or {}).get(l["p"].get("grp")) or {}).get(l["s"], [None])[0]
+            if hits < 4 or (r and r >= 24): continue
+            score = l["ch"] + hits * 0.03 + (0.05 if r and r <= 10 else 0)
+            bars, _ = h5(l["vals"], l["ln"], l["lab"], f'{l["ln"]}+')
+            why = f'<p class="why"><b>All three agree:</b> model {pct(l["ch"])}, {hits} of his last 5, and {E(l["p"].get("opp"))} ranks #{r or "–"} of 30 against {GRPN.get(l["p"].get("grp"), "his position")} in {l["word"]}.</p>'
+            cards.append((score, l["p"]["id"], card(E(l["p"]["name"]), nba_sub(l["p"], G, col), f'{l["ln"]}+ {l["word"]}', l["ch"], bars, "Three signals", extra=why, attrs=f' data-g="{E(l["p"].get("game"))}"')))
+        chips = "".join(f'<button type="button" data-g="{E(g["id"])}">{E(g["away"])} @ {E(g["home"])}</button>' for g in B["games"])
+    else:
+        T, col, M = s_ctx(B); n = B.get("n_clubs") or 20
+        for l in s_legs(B):
+            if l["s"] not in ("shots", "sot") or not (0.6 <= l["ch"] <= 0.9) or len(l["vals"]) < 5: continue
+            hits = sum(1 for v in l["vals"] if v >= l["ln"])
+            o = T.get(l["p"].get("opp")) or {}; d = (o.get("def") or [None])[0]; d = n + 1 - d if d else None
+            if hits < 4 or (d and d > n * 0.7): continue
+            score = l["ch"] + hits * 0.03 + (0.05 if d and d <= n * 0.3 else 0)
+            bars, _ = h5(l["vals"], l["ln"], l["lab"], f'{l["ln"]}+')
+            why = f'<p class="why"><b>All three agree:</b> model {pct(l["ch"])}, {hits} of his last 5, and {E(l["p"].get("opp"))}\'s defence ranks #{d or "–"} of {n} (#1 allows the most).</p>'
+            cards.append((score, l["p"]["id"], card(E(s_name(l["p"])), s_sub(l["p"], T, col, M), l["word"], l["ch"], bars, "Three signals", extra=why, attrs=f' data-g="{E(l["p"].get("match"))}"')))
+        chips = "".join(f'<button type="button" data-g="{E(m["id"])}">{E(m["home"])} v {E(m["away"])}</button>' for m in s_matches(B))
+    seen, keep = set(), []
+    for sc, pid, c in sorted(cards, key=lambda x: -x[0]):
+        if pid in seen: continue
+        seen.add(pid); keep.append(c)
+    body = ('<p class="sppre">A hunch the numbers back: legs where three separate signals point the same way. The model gives it 60% or more, he has reached it in 4 or 5 of his last 5, '
+            'and tonight\'s opponent is not one of the hardest at stopping it. One per player. Still a chance, not an edge, until prices are saved.</p>'
+            f'<div class="spf" id="spg"><button type="button" data-g="" class="on">All games</button>{chips}</div><div class="plays" id="spl">{"".join(keep[:30])}</div><p class="none" id="spnone" hidden>Nothing lines up in that game.</p>')
+    return shell(sport, "hunches/", "Hunches", f"{NAME[sport]} legs where the model, the recent streak and the matchup all agree.", body, js=FILTER_JS)
+
+
+# ============================================================ batch 4 (owner 12/1 9:39 AM): Fantasy, Last Man Standing, Beat the model, Builder
+FPL_G = {"GK": 6, "DEF": 6, "MID": 5, "FWD": 4}; FPL_CS = {"GK": 4, "DEF": 4, "MID": 1, "FWD": 0}
+NBA_DK = {"pts": 1.0, "reb": 1.25, "ast": 1.5, "fg3": 0.5}
+
+
+def lam(p):
+    try: return -math.log(max(1e-9, 1 - float(p)))
+    except Exception: return 0.0
+
+
+def fantasy(sport, B):
+    kind = KIND[sport]
+    if kind == "nba":
+        N, col, G = nba_ctx(B)
+        xs = []
+        for p in B["players"]:
+            if p.get("status") in ("Out", "Doubtful"): continue
+            fp = sum(NBA_DK[s] * (p["proj"].get(s) or 0) for s in NBA_DK); av = sum(NBA_DK[s] * (p["avg"].get(s) or 0) for s in NBA_DK)
+            xs.append((fp, av, p))
+        xs.sort(key=lambda x: -x[0])
+        grp = {"G": "Guards", "F": "Forwards", "C": "Centers"}
+        secs = ""
+        for g, lab in grp.items():
+            rows = "".join(f'<tr><td><b>{E(p["name"])}</b><small>{badge(p["team"], col(p["team"]))} {E(p["team"])} · {E(p.get("pos") or "")} · {p.get("min", 0):.0f} min</small></td><td><b>{fp:.1f}</b></td><td>{av:.1f}</td><td>{fp - av:+.1f}</td></tr>'
+                           for fp, av, p in [x for x in xs if x[2].get("grp") == g][:15])
+            secs += f'<h2 class="sph2">{lab} <small>start the top of the list</small></h2><div class="spcard"><table class="sptbl"><thead><tr><th>Player</th><th>Tonight</th><th>Season</th><th>Change</th></tr></thead><tbody>{rows}</tbody></table></div>'
+        body = ('<p class="sppre">Fantasy points tonight, DraftKings-style scoring: a point per point, 1.25 a rebound, 1.5 an assist, 0.5 a three. Steals, blocks and turnovers are not in the model yet, '
+                'so big defenders run a little low. "Change" is tonight against his season: minutes and who is out move it most.</p>' + secs)
+        return shell(sport, "fantasy/", "Fantasy", f"NBA fantasy tonight: who to start, by position, on projected DraftKings-style points.", body)
+    T, col, M = s_ctx(B)
+    xg_against = {}
+    for m in B.get("matches") or []:
+        xg = m.get("xg") or {}; xg_against[m["home"]] = xg.get("away") or 0; xg_against[m["away"]] = xg.get("home") or 0
+    xs = []
+    for p in B["players"]:
+        st = (p.get("status") or {}).get("tag") if isinstance(p.get("status"), dict) else p.get("status")
+        if st in ("Out", "0%"): continue
+        pos = p.get("pos") or "MID"; mins = p.get("start_min") or 0
+        app = 2 if mins >= 60 else 1 if mins > 0 else 0
+        cs = math.exp(-(xg_against.get(p["team"]) or 0)) if mins >= 60 else 0
+        xp = app + lam(p.get("p_goal") or 0) * FPL_G.get(pos, 5) + lam(p.get("p_assist") or 0) * 3 + cs * FPL_CS.get(pos, 0)
+        xs.append((xp, cs, p))
+    xs.sort(key=lambda x: -x[0])
+    secs = ""
+    for pos, lab in (("GK", "Goalkeepers"), ("DEF", "Defenders"), ("MID", "Midfielders"), ("FWD", "Forwards")):
+        rows = "".join(f'<tr><td><b>{E(s_name(p))}</b><small>{badge(p["team"], col(p["team"]))} {E(p["team"])} {"vs" if p.get("home") else "@"} {E(p.get("opp") or "")} · {E(p.get("role") or pos)}</small></td>'
+                       f'<td><b>{xp:.1f}</b></td><td>{pct(p.get("p_goal"))}</td><td>{pct(p.get("p_assist"))}</td><td>{pct(cs) if FPL_CS.get(pos) else "–"}</td></tr>'
+                       for xp, cs, p in [x for x in xs if (x[2].get("pos") or "MID") == pos][:15])
+        secs += f'<h2 class="sph2">{lab}</h2><div class="spcard"><table class="sptbl"><thead><tr><th>Player</th><th>xPts</th><th>Goal</th><th>Assist</th><th>Clean sheet</th></tr></thead><tbody>{rows}</tbody></table></div>'
+    fpl = " (Fantasy Premier League scoring)" if sport == "epl" else " (Fantasy Premier League-style scoring)"
+    body = (f'<p class="sppre">Expected fantasy points this round{fpl}: 2 for playing 60 minutes, goals ({", ".join(f"{k} {v}" for k, v in FPL_G.items())}), 3 an assist, '
+            'and a clean sheet (4 for keepers and defenders, 1 for midfielders) from the chance the other side scores none. Bonus points, saves and cards are not in it. Captain the top of the list.</p>' + secs)
+    return shell(sport, "fantasy/", "Fantasy", f"{NAME[sport]} fantasy this round: expected points by position, from the model's goals, assists and clean sheets.", body)
+
+
+LMS_JS = r"""(function(){
+  var el = document.getElementById('lms'), K = 'bs_lms_' + (el ? el.getAttribute('data-k') : ''), used = [];
+  try { used = JSON.parse(localStorage.getItem(K) || '[]'); } catch(e){}
+  var box = document.getElementById('lms'); if(!box) return;
+  function save(){ try { localStorage.setItem(K, JSON.stringify(used)); } catch(e){} }
+  function draw(){ var rows = [].slice.call(box.querySelectorAll('tr[data-t]')), best = null;
+    rows.forEach(function(r){ var t = r.getAttribute('data-t'), u = used.indexOf(t) >= 0; r.classList.toggle('used', u); r.querySelector('button').textContent = u ? 'Used' : 'Mark used';
+      r.querySelector('button').setAttribute('aria-pressed', u ? 'true' : 'false'); if(!u && !best) best = r; r.classList.remove('pick'); });
+    if(best) best.classList.add('pick');
+    var b = document.getElementById('lmsbest'); if(b) b.innerHTML = best ? 'Your pick this round: <b>' + best.getAttribute('data-n') + '</b>, ' + best.getAttribute('data-p') + ' to win' : 'Every team on the board is marked used.'; }
+  box.addEventListener('click', function(e){ var b = e.target.closest('button'); if(!b) return; var t = b.closest('tr').getAttribute('data-t'), i = used.indexOf(t); if(i >= 0) used.splice(i, 1); else used.push(t); save(); draw(); });
+  draw();
+})();"""
+
+
+def lms(sport, B):
+    T, col, M = s_ctx(B); rows = []
+    pre = [m for m in s_matches(B) if m.get("state") == "pre"]
+    rnd = min((m.get("gw") for m in pre if m.get("gw") is not None), default=None)     # one round only: the board can hold a midweek and a weekend round
+    for m in pre:
+        if rnd is not None and m.get("gw") != rnd: continue
+        P = m.get("p") or {}
+        rows.append((P.get("home") or 0, m["home"], m["away"], "vs", m)); rows.append((P.get("away") or 0, m["away"], m["home"], "at", m))
+    rows.sort(key=lambda x: -x[0])
+    tr = "".join(f'<tr data-t="{E(t)}" data-n="{E((T.get(t) or {}).get("name") or t)}" data-p="{pct(p)}"><td><b>{badge(t, col(t))} {E((T.get(t) or {}).get("name") or t)}</b><small>{ha} {E(o)} · {E(m.get("koct") or "")}</small></td>'
+                 f'<td><b>{pct(p)}</b></td><td>{pct((m.get("p") or {}).get("draw"))}</td><td><button type="button" class="lmsb">Mark used</button></td></tr>' for p, t, o, ha, m in rows)
+    css = ".lmsb{font:inherit;font-size:12.5px;border:1.5px solid var(--line);border-radius:999px;background:none;color:var(--ink);padding:5px 10px;cursor:pointer;min-height:32px} #lms tr.used td{opacity:.45} #lms tr.pick td{background:color-mix(in srgb,var(--good) 12%,transparent)} #lms tr.pick td:first-child b::after{content:' · the pick';color:var(--good);font-size:12px}"
+    body = ('<p class="sppre"><b>Last Man Standing:</b> pick one team a round to win (a draw knocks you out too), and never the same team twice. Mark the teams you have used; '
+            'the best team left is your pick. Win chances are the model\'s, with the draw beside them because a draw is a loss here. Your marks stay on this phone.</p>'
+            f'<p class="sppre" id="lmsbest" style="color:var(--ink)"></p><div class="spcard" id="lms" data-k="{E(sport)}"><table class="sptbl"><thead><tr><th>Team</th><th>Win</th><th>Draw</th><th></th></tr></thead><tbody>{tr}</tbody></table></div>')
+    return shell(sport, "lms/", "Last Man Standing", f"{NAME[sport]} Last Man Standing: this round's win chances, the teams you have used, and the best pick left.", body, js=LMS_JS, css=css)
+
+
+BEAT_JS = r"""(function(){
+  var D = window.__BEAT, box = document.getElementById('beat'); if(!D || !box) return;
+  function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  var KEY = 'bs_beat_' + D.sport + '_' + D.day, mine = [];
+  try { mine = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch(e){}
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(mine)); } catch(e){} }
+  var base = 'https://site.api.espn.com/apis/site/v2/sports/' + D.lg + '/', box2 = {}, res = {};
+  function got(l){ var b = box2[l.g]; if(!b) return null; if(D.k === 'nba'){ var r = b[l.pid]; return r ? r[l.s] : null; } var n = String(l.name).toLowerCase(), r = b[n] || b[n.split(' ').pop()]; return r ? r[l.s] : null; }
+  function grade(){ var gids = {}; D.pool.concat(D.model).forEach(function(l){ gids[l.e] = 1; });
+    Object.keys(gids).forEach(function(e){ if(!e || box2[e]) return; fetch(base + 'summary?event=' + e).then(function(r){ return r.json(); }).then(function(j){
+      var st = (((j.header || {}).competitions || [])[0] || {}).status || {}; if(((st.type || {}).state) !== 'post') return; var m = {};
+      if(D.k === 'nba'){ ((j.boxscore || {}).players || []).forEach(function(t){ var s = (t.statistics || [])[0] || {}, L = s.labels || s.names || [];
+        (s.athletes || []).forEach(function(a){ var v = a.stats || []; if(!v.length) return; m[(a.athlete || {}).id] = {pts: +v[L.indexOf('PTS')] || 0, reb: +v[L.indexOf('REB')] || 0, ast: +v[L.indexOf('AST')] || 0, fg3: +String(v[L.indexOf('3PT')] || '0').split('-')[0] || 0}; }); }); }
+      else { (j.rosters || []).forEach(function(t){ (t.roster || []).forEach(function(a){ var o = {}; (a.stats || []).forEach(function(x){ o[x.name] = +x.value || 0; });
+        var rec = {goal: o.totalGoals || 0, shots: o.totalShots || 0, sot: o.shotsOnTarget || 0}, nm = String((a.athlete || {}).displayName || '').toLowerCase(); m[nm] = rec; m[nm.split(' ').pop()] = rec; }); }); }
+      box2[e] = m; draw(); }).catch(function(){}); }); }
+  function row(l, picked, can){ var g = got(l), h = g == null ? '' : (g >= l.ln ? '<b style="color:var(--good)">Hit · ' + g + '</b>' : '<b style="color:var(--bad)">Miss · ' + g + '</b>');
+    return '<li><b>' + E(l.name) + '</b><small>' + E(l.line) + ' · ' + E(l.gk) + '</small><span>' + (h || Math.round(l.p * 100) + '%') + (can ? ' <button type="button" class="bmb" data-i="' + E(l.id) + '">' + (picked ? 'Remove' : 'Pick') + '</button>' : '') + '</span></li>'; }
+  function score(L){ var n = 0, h = 0; L.forEach(function(l){ var g = got(l); if(g != null){ n++; if(g >= l.ln) h++; } }); return n ? h + ' of ' + n + ' graded' : 'not graded yet'; }
+  function draw(){ var by = {}; D.pool.forEach(function(l){ by[l.id] = l; }); var me = mine.map(function(i){ return by[i]; }).filter(Boolean);
+    var started = D.model.some(function(l){ var t = new Date(l.ko); return !isNaN(t) && t < new Date(); });
+    box.innerHTML = '<div class="cols" style="grid-template-columns:1fr 1fr"><div><h3>The model\'s five <small>' + score(D.model) + '</small></h3><ul>' + D.model.map(function(l){ return row(l, false, false); }).join('') + '</ul></div>'
+      + '<div><h3>Your five <small>' + (me.length ? score(me) : 'pick five below') + '</small></h3><ul>' + me.map(function(l){ return row(l, true, !started); }).join('') + '</ul></div></div>'
+      + '<div class="bx" style="padding:10px 14px"><h3>The pool <small>' + (started ? 'locked: the first game has started' : 'tap Pick, up to five') + '</small></h3><ul>' + D.pool.filter(function(l){ return mine.indexOf(l.id) < 0; }).slice(0, 60).map(function(l){ return row(l, false, !started && mine.length < 5); }).join('') + '</ul></div>'; }
+  box.addEventListener('click', function(e){ var b = e.target.closest('.bmb'); if(!b) return; var i = b.getAttribute('data-i'), k = mine.indexOf(i); if(k >= 0) mine.splice(k, 1); else if(mine.length < 5) mine.push(i); save(); draw(); });
+  draw(); grade();
+})();"""
+
+
+def beat(sport, B):
+    kind = KIND[sport]; pool = []
+    if kind == "nba":
+        N, col, G = nba_ctx(B); EV = {g["id"]: g for g in B["games"]}
+        for l in nba_legs(B):
+            if 0.5 <= l["ch"] <= 0.85:
+                g = EV.get(l["p"].get("game")) or {}
+                pool.append({"id": f'{l["p"]["id"]}|{l["s"]}|{l["ln"]}', "pid": l["p"]["id"], "name": l["p"]["name"], "s": l["s"], "ln": l["ln"], "line": f'{l["ln"]}+ {l["word"]}', "p": round(l["ch"], 3),
+                             "e": l["p"].get("game"), "gk": f'{g.get("away", "")} @ {g.get("home", "")}', "ko": g.get("tip")})
+        day = B.get("day") or ""
+    else:
+        T, col, M = s_ctx(B)
+        for l in s_legs(B):
+            if l["s"] == "assist": continue
+            if 0.45 <= l["ch"] <= 0.85 or (l["s"] == "goal" and l["ch"] >= 0.3):
+                m = M.get(l["p"].get("match")) or {}
+                pool.append({"id": f'{l["p"]["id"]}|{l["s"]}|{l["ln"]}', "pid": l["p"]["id"], "name": s_name(l["p"]), "s": l["s"], "ln": l["ln"], "line": l["word"], "p": round(l["ch"], 3),
+                             "e": m.get("espn") or "", "gk": f'{m.get("home", "")} v {m.get("away", "")}', "ko": m.get("ko")})
+        day = str(min([str(m.get("ko") or "") for m in s_matches(B)] or [""]))[:10]
+    pool.sort(key=lambda l: -l["p"])
+    seen, model = set(), []
+    for l in pool:      # the model's five: its highest chances, one per player and per game
+        if l["pid"] in seen or l["e"] in {x["e"] for x in model}: continue
+        seen.add(l["pid"]); model.append(l)
+        if len(model) == 5: break
+    started = any(str(l.get("ko") or "") and dt.datetime.fromisoformat(str(l["ko"]).replace("Z", "+00:00")) < dt.datetime.now(dt.timezone.utc) for l in model + pool[:1]) if model else False
+    data = json.dumps({"sport": sport, "k": kind, "lg": ESPN[sport], "day": day, "model": model, "pool": pool[:120], "started": False}, separators=(",", ":"))
+    css = ".bmb{font:inherit;font-size:12px;border:1.5px solid var(--line);border-radius:999px;background:none;color:var(--ink);padding:3px 9px;margin-left:6px;cursor:pointer;min-height:30px} #beat h3 small{font-family:var(--body);font-weight:500;text-transform:none;letter-spacing:0;font-size:12px;margin-left:6px}"
+    body = ('<p class="sppre"><b>Beat the model:</b> it picks its five likeliest legs, one per player and per game; you pick yours from the same pool. Both are graded from ESPN\'s box scores when the games end. '
+            'Your picks stay on this phone. No money, just bragging rights.</p>'
+            f'<section class="spgame" id="beat"></section><script>window.__BEAT = {data};</script>')
+    return shell(sport, "beat/", "Beat the model", f"{NAME[sport]} Beat the model: the model's five likeliest legs against yours, graded from the box scores.", body, js=BEAT_JS, css=css)
+
+
+BUILD_JS = r"""(function(){
+  var D = window.__BLD, host = document.getElementById('bld'); if(!D || !host) return;
+  function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  var KEY = 'bs_bslip_' + D.sport, slip = [], q = '', g = '';
+  try { slip = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch(e){}
+  var by = {}; D.legs.forEach(function(l){ by[l.id] = l; }); slip = slip.filter(function(i){ return by[i]; });
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(slip)); } catch(e){} }
+  function am(p){ if(p <= 0 || p >= 1) return '–'; return p >= 0.5 ? '-' + Math.round(p / (1 - p) * 100) : '+' + Math.round((1 - p) / p * 100); }
+  function imp(o){ o = +o; if(!o) return null; return o > 0 ? 100 / (o + 100) : -o / (-o + 100); }
+  function draw(){
+    var L = slip.map(function(i){ return by[i]; }), p = L.reduce(function(a, l){ return a * l.p; }, 1), games = {}, same = false;
+    L.forEach(function(l){ if(games[l.g]) same = true; games[l.g] = 1; });
+    var pr = document.getElementById('bldpr'), typed = pr ? pr.value : '';
+    var s = '<div class="bx"><h3>Your slip <small>' + L.length + ' leg' + (L.length === 1 ? '' : 's') + '</small></h3>' + (L.length ? '<ul>' + L.map(function(l){ return '<li><b>' + E(l.name) + '</b><small>' + E(l.line) + ' · ' + E(l.gk) + '</small><span>' + Math.round(l.p * 100) + '% <button type="button" class="bmb" data-x="' + E(l.id) + '">Remove</button></span></li>'; }).join('') + '</ul>'
+      + '<div class="spbars" style="border:1px solid var(--line);border-radius:10px;margin-top:10px"><div><b>' + (p * 100).toFixed(p < 0.1 ? 1 : 0) + '%</b><small>model chance<br>' + (same ? 'legs in one game: rough' : 'legs as separate') + '</small></div><div><b>' + am(p) + '</b><small>fair price<br>(no margin)</small></div>'
+      + '<div><input id="bldpr" inputmode="numeric" placeholder="+300" value="' + E(typed) + '" aria-label="The price your book shows" style="width:100%;font:inherit;font-size:16px;text-align:center;border:1.5px solid var(--line);border-radius:8px;padding:6px;background:var(--card);color:var(--ink)"><small id="bldedge">type your book\'s price</small></div></div>'
+      + '<p class="none" style="font-size:12px;margin-top:8px">' + (same ? 'Two or more legs share a game, so they are not independent: a book prices that itself, and the model\'s product here is only a guide. ' : '') + 'No FanDuel prices for ' + E(D.name) + ' yet: type the price your book shows to see the edge.</p>'
+        + '<p><button type="button" class="bmb" id="bldclr">Clear slip</button></p>' : '<p class="none">Tap + on any leg below to start a slip.</p>') + '</div>';
+    document.getElementById('bldslip').innerHTML = s;
+    var inp = document.getElementById('bldpr'); if(inp){ var f = function(){ var i = imp(inp.value), e = document.getElementById('bldedge'); if(!e) return; if(i == null){ e.textContent = "type your book's price"; return; }
+      var d = (p - i) * 100; e.innerHTML = (d >= 0 ? '<b style="color:var(--good)">Edge +' : '<b style="color:var(--bad)">Edge ') + d.toFixed(1) + '</b> · needs ' + (i * 100).toFixed(0) + '%'; }; inp.addEventListener('input', f); f(); }
+    var v = q.toLowerCase(), list = D.legs.filter(function(l){ return (!g || l.g === g) && (!v || (l.name + ' ' + l.line + ' ' + l.gk).toLowerCase().indexOf(v) >= 0); }).slice(0, 80);
+    host.innerHTML = list.map(function(l){ var on = slip.indexOf(l.id) >= 0; return '<li><b>' + E(l.name) + '</b><small>' + E(l.line) + ' · ' + E(l.gk) + (l.bk ? ' · DraftKings ' + E(l.odds) : '') + '</small><span>' + Math.round(l.p * 100) + '%'
+      + (l.bk ? '<em style="font-style:normal;color:' + (l.p > l.bk ? 'var(--good)' : 'var(--mute)') + ';font-size:12px;margin-left:5px">' + (l.p > l.bk ? '+' : '') + Math.round((l.p - l.bk) * 100) + '</em>' : '') + ' <button type="button" class="bmb" data-i="' + E(l.id) + '" aria-pressed="' + on + '">' + (on ? '✓' : '+') + '</button></span></li>'; }).join('') || '<li><small>No leg matches.</small></li>'; }
+  document.addEventListener('click', function(e){ var b = e.target.closest('[data-i],[data-x],#bldclr,#bldg button'); if(!b) return;
+    if(b.id === 'bldclr'){ slip = []; } else if(b.hasAttribute('data-x')){ slip.splice(slip.indexOf(b.getAttribute('data-x')), 1); } else if(b.hasAttribute('data-i')){ var i = b.getAttribute('data-i'), k = slip.indexOf(i); if(k >= 0) slip.splice(k, 1); else slip.push(i); }
+    else { g = b.getAttribute('data-g') || ''; [].forEach.call(document.querySelectorAll('#bldg button'), function(x){ x.classList.toggle('on', x === b); }); }
+    save(); draw(); });
+  document.getElementById('bldq').addEventListener('input', function(e){ q = e.target.value; draw(); });
+  draw();
+})();"""
+
+
+def builder(sport, B):
+    kind = KIND[sport]; legs = []
+    if kind == "nba":
+        N, col, G = nba_ctx(B); EV = {g["id"]: g for g in B["games"]}
+        for l in nba_legs(B):
+            if 0.15 <= l["ch"] <= 0.95:
+                g = EV.get(l["p"].get("game")) or {}
+                legs.append({"id": f'{l["p"]["id"]}|{l["s"]}|{l["ln"]}', "name": l["p"]["name"], "line": f'{l["ln"]}+ {l["word"]}', "p": round(l["ch"], 3), "g": l["p"].get("game"), "gk": f'{g.get("away", "")} @ {g.get("home", "")}'})
+        chips = "".join(f'<button type="button" data-g="{E(g["id"])}">{E(g["away"])} @ {E(g["home"])}</button>' for g in B["games"])
+    else:
+        T, col, M = s_ctx(B)
+        for m in s_matches(B):
+            if m.get("state") != "pre": continue
+            for lab, p, bk, o in line_markets(m):
+                legs.append({"id": f'{m["id"]}|{lab}', "name": lab, "line": "match result" if "win" in lab or lab == "Draw" else "total goals", "p": round(p, 3), "g": m["id"], "gk": f'{m["home"]} v {m["away"]}', "bk": round(bk, 3), "odds": ("+" if (o or 0) > 0 else "") + str(o)})
+            P = m.get("p") or {}
+            if P.get("btts") is not None: legs.append({"id": f'{m["id"]}|btts', "name": "Both teams to score", "line": "yes", "p": round(P["btts"], 3), "g": m["id"], "gk": f'{m["home"]} v {m["away"]}'})
+        for l in s_legs(B):
+            if 0.15 <= l["ch"] <= 0.95:
+                m = M.get(l["p"].get("match")) or {}
+                legs.append({"id": f'{l["p"]["id"]}|{l["s"]}|{l["ln"]}', "name": s_name(l["p"]), "line": l["word"], "p": round(l["ch"], 3), "g": l["p"].get("match"), "gk": f'{m.get("home", "")} v {m.get("away", "")}'})
+        chips = "".join(f'<button type="button" data-g="{E(m["id"])}">{E(m["home"])} v {E(m["away"])}</button>' for m in s_matches(B) if m.get("state") == "pre")
+    legs.sort(key=lambda l: -l["p"])
+    data = json.dumps({"sport": sport, "name": NAME[sport], "legs": legs[:900]}, separators=(",", ":"))
+    css = ".bmb{font:inherit;font-size:12.5px;border:1.5px solid var(--line);border-radius:999px;background:none;color:var(--ink);padding:3px 10px;margin-left:6px;cursor:pointer;min-height:32px} .bmb[aria-pressed=true]{background:var(--ink);color:var(--bg)} #bldslip{position:sticky;top:120px;z-index:2} @media (max-width:900px){ #bldslip{position:static;order:-1} } .bldg{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:14px;align-items:start} @media (max-width:900px){ .bldg{grid-template-columns:1fr} } #bldslip h3 small{font-family:var(--body);font-weight:500;text-transform:none;letter-spacing:0;margin-left:6px}"
+    body = ('<p class="sppre"><b>The first version of the ' + E(NAME[sport]) + ' Parlay Builder.</b> Every leg the model prices, with its chance; build a slip and see its chance and fair price. '
+            + ('Match lines carry DraftKings\' price and the model\'s edge against it. ' if kind == "soccer" else '') + 'Type the price your book shows to see the edge on the whole slip. FanDuel links come when FanDuel prices are saved for this sport.</p>'
+            f'<div class="spf" id="bldg"><button type="button" data-g="" class="on">All games</button>{chips}</div>'
+            '<div class="bldg"><div><div class="spsrch"><input type="search" id="bldq" placeholder="Find a player, team or market" aria-label="Find a leg"></div><section class="spgame"><div class="bx" style="padding:6px 14px 10px"><ul id="bld"></ul></div></section></div>'
+            f'<section class="spgame" id="bldslip"></section></div><script>window.__BLD = {data};</script>')
+    return shell(sport, "build/", "Parlay Builder", f"The {NAME[sport]} Parlay Builder: every leg the model prices, a slip with its chance and fair price, and the edge against the price you type.", body, js=BUILD_JS, css=css)
+
+
+# ============================================================ one Today for every sport (owner 12/1 9:39 AM: "Create a today page that encompasses every sport")
+# /today/ stays the NFL's page (build_today.py); this puts an "Every sport today" section on it: each sport's games on the reader's day
+# (America/Chicago, picked in the browser like the NFL cards), the model's read of each game and its strongest leg, with links to the
+# sport's preview and board. Written into out/today.html before build_site.py places it.
+def today_data():
+    out = []
+    for sport in KIND:
+        if not have().get(sport): continue
+        try: B = json.load(open(os.path.join(OUT, f"{sport}_board.json"), encoding="utf-8"))
+        except Exception: continue
+        kind = KIND[sport]; r = root(sport); G = []
+        if kind == "nba":
+            best = {}
+            for l in nba_legs(B):
+                if 0.6 <= l["ch"] <= 0.9:
+                    k = l["p"].get("game")
+                    if k not in best or (l["ln"] / FLOOR[l["s"]], l["ch"]) > (best[k]["ln"] / FLOOR[best[k]["s"]], best[k]["ch"]): best[k] = l
+            for g in B["games"]:
+                pa, ph = (g.get("proj") or {}).get(g["away"]), (g.get("proj") or {}).get(g["home"])
+                read = "" if pa is None or ph is None else (f'{g["home"] if ph >= pa else g["away"]} by {abs(ph - pa):.1f}, {pa + ph:.0f} total')
+                b = best.get(g["id"]); leg = f'{b["p"]["name"]} {b["ln"]}+ {b["word"]}' if b else ""
+                G.append({"ko": g.get("tip"), "t": g.get("tipct"), "a": g["away"], "h": g["home"], "read": read, "leg": leg, "pct": round(b["ch"] * 100) if b else None,
+                          "u": r + "previews/#" + g["key"], "st": g.get("state")})
+        elif kind == "soccer":
+            for m in B.get("matches") or []:
+                P = m.get("p") or {}
+                fav = max((("home", m["home"] + " win"), ("draw", "Draw"), ("away", m["away"] + " win")), key=lambda x: P.get(x[0]) or 0)
+                ps = sorted([p for p in B.get("players") or [] if p.get("match") == m["id"]], key=lambda p: -(p.get("p_goal") or 0))
+                G.append({"ko": m.get("ko"), "t": m.get("koct"), "a": m["away"], "h": m["home"], "read": f'{fav[1]} {pct(P.get(fav[0]))}, over 2.5 {pct(P.get("over25"))}',
+                          "leg": (s_name(ps[0]) + " to score") if ps else "", "pct": round(ps[0]["p_goal"] * 100) if ps and ps[0].get("p_goal") else None,
+                          "u": r + "previews/#" + m["key"], "st": m.get("state"), "home_first": True})
+        else:
+            for g in B["games"]:
+                L = g.get("line") or {}
+                G.append({"ko": g.get("ko"), "t": g.get("koct"), "a": g["away"], "h": g["home"], "read": " · ".join(x for x in (L.get("details") or "", f'O/U {L["total"]}' if L.get("total") else "") if x),
+                          "leg": "", "pct": None, "u": r + "previews/#" + g["key"], "st": g.get("state")})
+        if G: out.append({"k": sport, "n": SHORT.get(sport, sport), "full": NAME.get(sport, sport), "r": r, "g": G})
+    return out
+
+
+TODAY_CSS = r"""
+.tdsp .tdspt{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 10px} .tdsp .tdspt::-webkit-scrollbar{display:none}
+.tdsp .tdspt button{flex:none;font:inherit;font-family:var(--display);font-weight:700;font-size:13.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--ink);background:none;border:1.5px solid var(--line);border-radius:999px;padding:7px 13px;min-height:36px;cursor:pointer}
+.tdsp .tdspt button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)} .tdsp .tdspt button i{font-style:normal;opacity:.65;margin-left:5px}
+.tdsp .tdspl{display:grid;gap:8px} .tdsp .tdspg{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:inherit;text-decoration:none}
+.tdsp .tdspg .k{font-family:var(--display);font-weight:700;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);min-width:62px}
+.tdsp .tdspg .m{min-width:0} .tdsp .tdspg .m b{font-family:var(--display);font-weight:800;font-size:17px;letter-spacing:.01em} .tdsp .tdspg .m small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px;line-height:1.35}
+.tdsp .tdspg .p{text-align:right;font-family:var(--display);font-weight:800;font-size:20px;font-variant-numeric:tabular-nums} .tdsp .tdspg .p small{display:block;font-family:var(--body);font-weight:500;font-size:11px;color:var(--mute)}
+.tdsp .tdspg.live .k{color:var(--red)} .tdsp .tdspg.post{opacity:.6}
+.tdsp .tdspmore{display:block;margin-top:10px;font-size:13px;color:var(--ink)}
+"""
+
+TODAY_JS = r"""(function(){
+  var D = window.__TDSP, box = document.getElementById('tdsp'); if(!D || !box || !D.length) return;
+  function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function ct(d){ try { return new Date(d).toLocaleDateString('en-CA', {timeZone: 'America/Chicago'}); } catch(e){ return ''; } }
+  var now = new Date(), today = ct(now), pick = null;
+  try { pick = localStorage.getItem('bs_sport'); } catch(e){}
+  /* the reader's day; a sport with nothing today shows its next day with games */
+  var S = D.map(function(s){ var days = {}; s.g.forEach(function(g){ var d = ct(g.ko); if(d && d >= today) (days[d] = days[d] || []).push(g); });
+    var ks = Object.keys(days).sort(), d = ks[0]; return {s: s, day: d, g: d ? days[d].sort(function(a, b){ return String(a.ko).localeCompare(String(b.ko)); }) : []}; }).filter(function(x){ return x.g.length; });
+  if(!S.length){ box.hidden = true; return; }
+  S.sort(function(a, b){ return (a.day === today ? 0 : 1) - (b.day === today ? 0 : 1) || a.day.localeCompare(b.day); });
+  var on = S.some(function(x){ return x.s.k === pick; }) ? pick : S[0].s.k;
+  function draw(){ var x = S.filter(function(y){ return y.s.k === on; })[0];
+    box.querySelector('.tdspt').innerHTML = S.map(function(y){ return '<button type="button" data-k="' + y.s.k + '" class="' + (y.s.k === on ? 'on' : '') + '">' + E(y.s.n) + '<i>' + y.g.length + '</i></button>'; }).join('');
+    var when = x.day === today ? 'Today' : new Date(x.day + 'T12:00:00').toLocaleDateString('en-US', {weekday: 'long', month: 'numeric', day: 'numeric'});
+    box.querySelector('.tdspl').innerHTML = x.g.map(function(g){ var t = new Date(g.ko), tm = isNaN(t) ? (g.t || '') : t.toLocaleTimeString('en-US', {hour: 'numeric', minute: '2-digit', timeZone: 'America/Chicago'});
+      var title = g.home_first ? (E(g.h) + ' v ' + E(g.a)) : (E(g.a) + ' @ ' + E(g.h)), live = g.st === 'in', post = g.st === 'post';
+      return '<a class="tdspg' + (live ? ' live' : post ? ' post' : '') + '" href="' + E(g.u) + '"><span class="k">' + (live ? 'Live' : post ? 'Final' : E(tm)) + '</span><span class="m"><b>' + title + '</b><small>' + E(g.read)
+        + (g.leg ? ' · ' + E(g.leg) : '') + '</small></span><span class="p">' + (g.pct != null ? g.pct + '%<small>model</small>' : '') + '</span></a>'; }).join('');
+    box.querySelector('.tdsph small').textContent = x.s.full + ' · ' + when;
+    box.querySelector('.tdspmore').innerHTML = '<a href="' + E(x.s.r) + '">All ' + E(x.s.n) + ' boards</a> · <a href="' + E(x.s.r) + 'best/">Model\'s Best</a> · <a href="' + E(x.s.r) + 'live/">Live</a>'; }
+  box.addEventListener('click', function(e){ var b = e.target.closest('.tdspt button'); if(!b) return; on = b.getAttribute('data-k'); draw(); });
+  box.hidden = false; draw();
+})();"""
+
+
+def today_section():
+    D = today_data()
+    if not D: return ""
+    return (f'<style>{TODAY_CSS}</style><section class="sec tdsp" id="tdsp" hidden><h2 class="t tdsph">Every sport today <small class="tsub"></small></h2>'
+            f'<div class="tdspt" role="tablist" aria-label="Sport"></div><div class="tdspl"></div><p class="tdspmore"></p>'
+            f'<p class="none" style="margin-top:6px;font-size:12px">NBA and soccer: the model\'s strongest read per game (a chance, not an edge, until FanDuel prices are saved). College football: the book\'s line.</p></section>'
+            f'<script>window.__TDSP = {json.dumps(D, separators=(",", ":"))};</script><script>{TODAY_JS}</script>')
+
+
+def patch_today():
+    p = os.path.join(OUT, "today.html")
+    if not os.path.exists(p): return "no out/today.html"
+    h = open(p, encoding="utf-8").read()
+    h = re.sub(r"<!--sp:today-->.*?<!--/sp:today-->", "", h, flags=re.S)       # a second run replaces, never stacks
+    sec = today_section()
+    if not sec: return "no sport boards"
+    mk = '<section class="sec" id="tdyou"'
+    if mk not in h: return "the Today page has no place for it"
+    h = h.replace(mk, f"<!--sp:today-->{sec}<!--/sp:today-->\n" + mk, 1)
+    open(p, "w", encoding="utf-8").write(h)
+    return f"every sport today: {len(today_data())} sports"
+
+
 # ============================================================ writing them
 WRITERS = {
     "nba": {"previews/": nba_previews, "news/": nba_news, "best/": nba_best, "trends/": nba_trends, "players/": nba_players, "teams/": nba_teams,
@@ -1117,6 +1605,13 @@ def write_sport(sport):
         if slug == "live/": h = live_page(sport, B)
         elif slug == "receipts/": h = receipts(sport, B)
         elif slug == "how/": h = how(sport, B)
+        elif slug == "season/": h = season(sport, B)
+        elif slug == "badbeats/": h = badbeats(sport, B)
+        elif slug == "hunches/": h = hunches(sport, B)
+        elif slug == "fantasy/": h = fantasy(sport, B)
+        elif slug == "lms/": h = lms(sport, B)
+        elif slug == "beat/": h = beat(sport, B)
+        elif slug == "build/": h = builder(sport, B)
         elif fn is None: raise SystemExit(f"{sport}: the registry lists /{sport}/{slug} but nothing writes it")
         else: h = fn(B) if kind != "soccer" else fn(sport, B)
         open(os.path.join(d, slug.strip("/") + ".html"), "w", encoding="utf-8").write(h); made.append(slug)
@@ -1124,7 +1619,8 @@ def write_sport(sport):
 
 
 def main():
-    global TCSS, HOME_CSS
+    global TCSS, HOME_CSS, CLONE
+    if len(sys.argv) > 1 and os.path.isdir(sys.argv[1]): CLONE = sys.argv[1]
     import shutil
     TCSS = css_template()
     import home as HOME
@@ -1147,6 +1643,8 @@ def main():
             S = json.load(open(sp)); S["sig"] = str(S.get("sig")).split("|pages:")[0] + f"|pages:{ver}:" + ",".join(made); json.dump(S, open(sp, "w"))
         except Exception as e: print(f"{sport}: signature not updated - {e}")
         print(f"{sport} pages: " + ", ".join(f"/{sport}/{s}" for s in made))
+    try: print(patch_today())
+    except Exception as e: print(f"every sport today: not written - {type(e).__name__}: {e}")
 
 
 if __name__ == "__main__":
