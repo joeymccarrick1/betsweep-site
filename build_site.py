@@ -208,8 +208,14 @@ NEXT = {
  "/how/": [("/guide/", "How to read BetSweep", "Colors, ranks, edge"), ("/season/", "Season", "The running record"), ("/best/", "Model's Best", "Start with the picks")],
  "/guide/": [("/best/", "Model's Best", "Start with the picks"), ("/boards/", "Matchup Boards", "One board per game"), ("/how/", "How BetSweep picks", "The method and the record")],
  "/api/": [("/how/", "How BetSweep picks", "The method and the record"), ("/all/", "Every page", "The whole site on one screen")],
+ "/sports/": [("/nba/", "NBA", "Every NBA page"), ("/epl/", "Premier League", "Every soccer page"), ("/cfb/", "College Football", "Game lines")],
 }
 def next_strip(path):
+    _sk = _SPP.sport_of(path)
+    if _sk:   # a sport's own page: the next three pages of that sport's menu (12/1), never the NFL's
+        doors = _SPP.next_doors(_sk, path)
+        return ('<nav class="nx" aria-label="Where to next"><h2>Where to next</h2><div class="nxl">'
+                + "".join(f'<a href="{h}"><b>{html.escape(t)}</b><small>{html.escape(d)}</small></a>' for h, t, d in doors) + '</div></nav>\n') if doors else ""
     key = max((k for k in NEXT if path.startswith(k)), key=len, default=None)
     if not key or path == "/": return ""
     return ('<nav class="nx" aria-label="Where to next"><h2>Where to next</h2><div class="nxl">'

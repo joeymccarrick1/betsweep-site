@@ -102,6 +102,13 @@ def sums(sport):
     return {t: ", ".join(k[1] for k in kids) for _p, t, kids in groups(sport) if kids}
 
 
+def next_doors(sport, path):
+    """three doors at the foot of a sport's page: the pages after this one in its menu (wrapping round)"""
+    P = [(root(sport) + slug, title_of(t, sport), line) for slug, _f, t, line, _k in pages_for(sport)]
+    i = next((n for n, x in enumerate(P) if x[0] == path), -1)
+    return [P[(i + j) % len(P)] for j in range(1, 4)] if len(P) > 3 else []
+
+
 def sport_of(path):
     """the sport whose folder a path is in, or None (an NFL or shared page)"""
     for k in KIND:

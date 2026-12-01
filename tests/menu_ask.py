@@ -26,7 +26,8 @@ for d, dirs, fs in os.walk(SITE):
         if f.endswith(".html"): pages[os.path.relpath(os.path.join(d, f), SITE).replace(os.sep, "/")] = open(os.path.join(d, f), encoding="utf-8", errors="ignore").read()
 menus = {p: re.search(r'<nav class="sitenav".*?</nav>', t, re.S).group(0) for p, t in pages.items() if 'id="sitenav"' in t}
 ok(len(menus) > 400, "pages with the site menu", f"{len(menus)} of {len(pages)} html files")
-bad = [p for p, m in menus.items() if m.count('id="navask"') != 1 or pages[p].count('id="navask"') != 1]
+# a sport's own pages carry that sport's menu, and Ask BetSweep reads the NFL board only, so it is not in theirs (12/1)
+bad = [p for p, m in menus.items() if 'data-sport=' not in m and (m.count('id="navask"') != 1 or pages[p].count('id="navask"') != 1)]
 ok(not bad, "every one of them has Ask BetSweep in its menu, once", str(bad[:8]))
 bad = [p for p, m in menus.items() if 'class="thm' in m or ">Theme<" in m]
 ok(not bad, "no menu carries the Theme switch", str(bad[:8]))
