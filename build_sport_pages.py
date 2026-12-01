@@ -1752,42 +1752,89 @@ def beat(sport, B):
 
 
 BUILD_JS = r"""(function(){
-  /* owner 12/1 1:53 PM: "I also want the parlay builder to look like how we have it for nfl on all sports." The NFL builder's order:
-     the best legs to swipe, a market to bet across every game, then each game as a card that opens to its legs. The slip is the
-     sport's shared one (sport_slip.py): the same legs a + on the boards adds. */
+  /* owner 12/1 1:53 PM: "I also want the parlay builder to look like how we have it for nfl on all sports." 2:21 PM: "We should make
+     sliders where it makes sense on the parlay builder for other sports. Also organize things like we organize things on nfl."
+     The NFL builder's order: the best legs to swipe, a market across every game, then each game as a card - Game lines | Player legs -
+     with its players under their team, each opening to one box a market. A market with more than one line (shots, points) has a
+     slider across its lines. The slip is the sport's shared one (sport_slip.py): the same legs a + on the boards adds. */
   var D = window.__BLD, S = window.BSSlip; if(!D || !S) return;
   function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
   function imp(o){ o = parseFloat(String(o).replace('+', '')); if(!o) return null; return o > 0 ? 100 / (o + 100) : -o / (-o + 100); }
-  var G = {}, by = {}; D.games.forEach(function(g){ G[g.id] = g; });
-  D.legs.forEach(function(l){ var g = D.games[l.g] || {}; l.g = g.id; l.id = l.id.replace('~', g.id); l.gk = g.gk || ''; l.ko = g.ko || 0; by[l.id] = l; });   // a leg names its game by its place in the list; "~" in its id is that game's id
-  S.refresh(by);                                           // a leg added earlier takes today's chance and price
+  function am(o){ return (o > 0 ? '+' : '') + o; }
+  function pc(p){ return Math.round(p * 100) + '%'; }
   function live(g){ return !(g && g.ko && Date.now() > g.ko); }   // a game that has kicked off leaves the builder: its legs can no longer be bet as shown
-  var mk = '', q = '', open = {};
-  function btn(l, big){ var on = S.has(l.id); return '<button type="button" class="' + (big ? 'bbadd' : 'addmini') + (on ? ' in' : '') + '" data-add="' + E(l.id) + '" aria-pressed="' + on + '" aria-label="' + (on ? 'Remove ' : 'Add ') + E(l.n + ' ' + l.l) + '">' + (big ? (on ? '✓ In your parlay' : '+ Add to parlay') : (on ? '✓' : '+')) + '</button>'; }
-  function edge(l){ var b = l.o ? imp(l.o) : null; if(b == null) return ''; var e = Math.round((l.p - b) * 100); return '<em class="' + (e > 0 ? 'up' : 'dn') + '">' + (e > 0 ? '+' : '') + e + '</em>'; }
+  var G = D.games, by = {}, MK = {}; D.markets.forEach(function(m){ MK[m[0]] = m; });
+  function word(m, ln){ return MK[m][2].replace('{n}', ln); }
+  // one leg, as the slip keeps it: a player's market at one line (r = [line, chance, FanDuel price, market no., selection no.])
+  function pleg(p, m, r){ var g = G[p.g], l = {id: p.id + '|' + (D.idg ? g.id + '|' : '') + m + '|' + r[0], n: p.n, l: word(m, r[0]), p: r[1], g: g.id, gk: g.gk, ko: g.ko};
+    if(r[2] != null){ l.o = am(r[2]); l.bn = 'FanDuel'; } if(r[3] && r[4]) l.fd = [r[3], r[4]]; return l; }
+  function gleg(x){ var g = G[x.g], l = {id: x.id.replace('~', g.id), n: x.n, l: x.l, p: x.p, g: g.id, gk: g.gk, ko: g.ko}; if(x.o){ l.o = x.o; l.bn = x.bn; } if(x.fd) l.fd = x.fd; return l; }
+  D.lines.forEach(function(x){ var l = gleg(x); x.leg = l; by[l.id] = l; });
+  D.pl.forEach(function(p){ Object.keys(p.mk).forEach(function(m){ p.mk[m].forEach(function(r){ var l = pleg(p, m, r); by[l.id] = l; }); }); });
+  S.refresh(by);                                           // a leg added earlier takes today's chance and price
+  // where a slider starts: the line FanDuel prices nearest -110 when prices are saved, else the line the model has nearest 60%
+  function start(L){ var k = 0, best = 1e9; L.forEach(function(r, i){ var d = r[2] != null ? Math.abs(imp(r[2]) - 0.524) : Math.abs(r[1] - 0.6) + 0.5; if(d < best){ best = d; k = i; } }); return k; }
+  var mk = '', q = '', view = {}, openP = {}, pick = {};
+  function at(pi, m){ var key = pi + '|' + m; if(pick[key] == null) pick[key] = start(D.pl[pi].mk[m]); return pick[key]; }
+  function addBtn(l, cls, on, off){ var has = S.has(l.id); return '<button type="button" class="' + cls + (has ? ' in' : '') + '" data-add="' + E(l.id) + '" data-on="' + E(on) + '" data-off="' + E(off) + '" aria-pressed="' + has + '">' + (has ? on : off) + '</button>'; }
+  function nums(l){ var b = l.o ? imp(l.o) : null, e = b != null ? (l.p - b) * 100 : null;
+    return (l.o ? '<span class="pbk"><span><small>FD</small>' + E(l.o) + '</span></span>' : '') + '<span class="pbn"><b>' + pc(l.p) + '</b><small>model</small></span>'
+      + (b != null ? '<span class="pbn"><b>' + pc(b) + '</b><small>book</small></span><span class="pbn"><b class="e ' + (e >= 0 ? 'up' : 'dn') + '">' + (e >= 0 ? '+' : '') + e.toFixed(1) + '</b><small>edge</small></span>' : '<span class="pbn"><b>' + fair(l.p) + '</b><small>fair price</small></span>'); }
+  function fair(p){ if(!(p > 0) || p >= 1) return '–'; return p >= 0.5 ? '-' + Math.round(p / (1 - p) * 100) : '+' + Math.round((1 - p) / p * 100); }
+  function box(pi, m){ var p = D.pl[pi], L = p.mk[m], k = at(pi, m), l = pleg(p, m, L[k]);
+    return '<div class="pb" data-p="' + pi + '" data-m="' + E(m) + '"><div class="pbh"><span class="mkt">' + E(MK[m][1]) + '</span></div>'
+      + (L.length > 1 ? '<div class="pbl"><b class="pbline">' + E(l.l) + '</b><input type="range" class="rng" min="0" max="' + (L.length - 1) + '" value="' + k + '" step="1" aria-label="' + E(p.n + ' ' + MK[m][1]) + ' line"><small class="pbnote">' + L[0][0] + '+ to ' + L[L.length - 1][0] + '+</small></div>' : '')
+      + '<div class="pbp"><span class="pbv">' + nums(l) + '</span>' + addBtn(l, 'add', '✓ Added', '+ Add') + '</div></div>'; }
+  function pcard(pi, only){ var p = D.pl[pi], g = G[p.g], c = p.s ? g.cb : g.ca, isOpen = !!openP[pi] || !!only, ms = (only ? [only] : D.markets.map(function(m){ return m[0]; })).filter(function(m){ return p.mk[m]; });
+    var top = p.mk[D.lead] ? p.mk[D.lead][at(pi, D.lead)] : null;
+    return '<li class="bpc' + (isOpen ? ' open' : '') + '" data-pi="' + pi + '"><div class="pch" style="--tc:#' + E(c) + '"' + (only ? '' : ' role="button" tabindex="0" aria-expanded="' + isOpen + '"') + '><span class="pz">' + E(p.r || '') + '</span><b class="pcn">' + E(p.n) + (p.tg ? ' <i class="ptg">' + E(p.tg) + '</i>' : '') + '</b>'
+      + (top && !only ? '<small class="pcs">' + E(word(D.lead, top[0])) + ' ' + pc(top[1]) + '</small>' : '') + (only ? '' : '<i class="car" aria-hidden="true">' + (isOpen ? '▴' : '▾') + '</i>') + '</div>'
+      + (isOpen ? '<div class="pcb">' + ms.map(function(m){ return box(pi, m); }).join('') + '</div>' : '') + '</li>'; }
   function best(){
-    var seen = {}, L = D.legs.filter(function(l){ return l.b && (!mk || l.m === mk) && live(G[l.g]); }).filter(function(l){ if(seen[l.n]) return false; seen[l.n] = 1; return true; }).slice(0, 12);
-    document.getElementById('bbest').innerHTML = L.map(function(l){ var g = G[l.g] || {};
-      return '<article class="bbc"><div class="bbt"><b>' + E(l.n) + (l.r ? ' <small>' + E(l.r) + '</small>' : '') + '</b><i>' + Math.round(l.p * 100) + '%</i></div><p>' + E(l.l) + (l.o ? ' · ' + E(l.bn || '') + ' ' + E(l.o) : '') + '</p><p>' + E(g.gk || '') + ' · ' + E(g.when || '') + '</p>' + btn(l, true) + '</article>'; }).join('') || '<p class="none">No leg in that market right now.</p>'; }
-  function games(){
-    var v = q.toLowerCase();
-    document.getElementById('bgames').innerHTML = D.games.filter(live).map(function(g){
-      var L = D.legs.filter(function(l){ return l.g === g.id && (!mk || l.m === mk) && (!v || (l.n + ' ' + l.l).toLowerCase().indexOf(v) >= 0); });
-      if((mk || v) && !L.length) return '';
-      var isOpen = !!open[g.id] || !!v || (!!mk && D.games.length <= 12), top = L[0];
-      return '<section class="spgame bgc' + (isOpen ? ' open' : '') + '" data-g="' + E(g.id) + '"><header class="bgh" style="--wa:#' + E(g.ca) + ';--wb:#' + E(g.cb) + '" role="button" tabindex="0" aria-expanded="' + isOpen + '">'
-        + '<div class="sd"><span class="spb" style="--c:#' + E(g.ca) + ';--t:' + E(g.ta) + '">' + E(g.a) + '</span><b>' + E(g.a) + '</b></div><div class="mid">' + E(g.when) + '<small>' + L.length + ' leg' + (L.length === 1 ? '' : 's') + (top ? ' · top ' + E(top.n.split(' ').slice(-1)[0]) + ' ' + Math.round(top.p * 100) + '%' : '') + '</small></div>'
-        + '<div class="sd h"><b>' + E(g.b) + '</b><span class="spb" style="--c:#' + E(g.cb) + ';--t:' + E(g.tb) + '">' + E(g.b) + '</span></div></header>'
-        + (isOpen ? '<ul class="bgl">' + L.slice(0, 160).map(function(l){ return '<li><span class="t"><b>' + E(l.n) + '</b><small>' + E(l.l) + (l.o ? ' · ' + E(l.bn || '') + ' ' + E(l.o) : '') + '</small></span><span class="pc">' + Math.round(l.p * 100) + '%' + edge(l) + '</span>' + btn(l) + '</li>'; }).join('') + '</ul>' : '') + '</section>'; }).join('') || '<p class="none">No leg matches.</p>'; }
+    var L = D.best.filter(function(b){ return (!mk || b[1] === mk) && live(G[D.pl[b[0]].g]); }).slice(0, 12);
+    document.getElementById('bbest').innerHTML = L.map(function(b){ var p = D.pl[b[0]], g = G[p.g], l = pleg(p, b[1], p.mk[b[1]][b[2]]);
+      return '<article class="bbc"><div class="bbt"><b>' + E(l.n) + (p.r ? ' <small>' + E(p.r) + '</small>' : '') + '</b><i>' + pc(l.p) + '</i></div><p>' + E(l.l) + (l.o ? ' · FanDuel ' + E(l.o) : '') + '</p><p>' + E(g.gk) + ' · ' + E(g.when) + '</p>' + addBtn(l, 'bbadd', '✓ In your parlay', '+ Add to parlay') + '</article>'; }).join('')
+      || (D.lines.filter(function(x){ return x.b && live(G[x.g]) && (!mk || x.m === mk); }).slice(0, 12).map(function(x){ var g = G[x.g];
+        return '<article class="bbc"><div class="bbt"><b>' + E(x.n) + '</b><i>' + pc(x.p) + '</i></div><p>' + E(x.l) + (x.o ? ' · ' + E(x.bn || '') + ' ' + E(x.o) : '') + '</p><p>' + E(g.gk) + ' · ' + E(g.when) + '</p>' + addBtn(x.leg, 'bbadd', '✓ In your parlay', '+ Add to parlay') + '</article>'; }).join('') || '<p class="none">No leg in that market right now.</p>'); }
+  function gbody(gi){ var g = G[gi], v = view[gi] || (D.pl.length ? 'pl' : 'gl'), qq = q.toLowerCase(), isLine = !!mk && !MK[mk][2];
+    if(isLine) v = 'gl'; else if(mk || qq) v = 'pl';
+    var tabs = D.pl.length ? '<div class="gtabs"><button type="button" data-v="gl"' + (v === 'gl' ? ' class="on"' : '') + '>Game lines</button><button type="button" data-v="pl"' + (v === 'pl' ? ' class="on"' : '') + '>Player legs</button>'
+      + '<a href="/' + E(D.sport) + '/previews/#' + E(g.key) + '">Preview <i>›</i></a><a href="/' + E(D.sport) + '/#' + E(g.key) + '">Board <i>›</i></a></div>' : '';
+    if(v === 'gl'){ var X = D.lines.filter(function(x){ return x.g === gi && (!mk || x.m === mk); });
+      return tabs + '<ul class="bgl">' + (X.map(function(x){ var b = x.o ? imp(x.o) : null, e = b != null ? Math.round((x.p - b) * 100) : null;
+        return '<li><span class="t"><b>' + E(x.n) + '</b><small>' + E(x.l) + (x.o ? ' · ' + E(x.bn || '') + ' ' + E(x.o) : '') + '</small></span><span class="pcx">' + pc(x.p) + (e != null ? '<em class="' + (e > 0 ? 'up' : 'dn') + '">' + (e > 0 ? '+' : '') + e + '</em>' : '') + '</span>' + addBtn(x.leg, 'addmini', '✓', '+') + '</li>'; }).join('') || '<li><small>No game line here.</small></li>') + '</ul>'; }
+    var h = tabs;
+    [0, 1].forEach(function(side){ var P = []; D.pl.forEach(function(p, pi){ if(p.g === gi && p.s === side && (!mk || p.mk[mk]) && (!qq || (p.n + ' ' + (p.r || '')).toLowerCase().indexOf(qq) >= 0)) P.push(pi); });
+      if(!P.length) return; if(mk) P.sort(function(a, b){ return D.pl[b].mk[mk][at(b, mk)][1] - D.pl[a].mk[mk][at(a, mk)][1]; });
+      var ab = side ? g.b : g.a, shown = P.slice(0, mk || qq ? 40 : 60);
+      h += '<div class="tmh"><span class="spb" style="--c:#' + E(side ? g.cb : g.ca) + ';--t:' + E(side ? g.tb : g.ta) + '">' + E(ab) + '</span><b>' + E((side ? g.nb : g.na) || ab) + '</b><small>' + P.length + ' player' + (P.length === 1 ? '' : 's') + '</small></div><ul class="bpcl">' + shown.map(function(pi){ return pcard(pi, mk); }).join('') + '</ul>'; });
+    return h === tabs ? tabs + '<p class="none" style="padding:10px 14px">No player matches here.</p>' : h; }
+  var open = {};
+  function games(){ var qq = q.toLowerCase();
+    document.getElementById('bgames').innerHTML = G.map(function(g, gi){ if(!live(g)) return '';
+      var np = 0, hit = 0; D.pl.forEach(function(p){ if(p.g === gi){ np++; if((!mk || p.mk[mk]) && (!qq || (p.n + ' ' + (p.r || '')).toLowerCase().indexOf(qq) >= 0)) hit++; } });
+      var nl = D.lines.filter(function(x){ return x.g === gi && (!mk || x.m === mk); }).length, isLine = !!mk && !MK[mk][2];
+      if((qq && !hit) || (mk && !(isLine ? nl : hit))) return '';
+      var isOpen = !!open[gi] || !!qq;
+      return '<section class="spgame bgc' + (isOpen ? ' open' : '') + '" data-gi="' + gi + '"><header class="bgh" style="--wa:#' + E(g.ca) + ';--wb:#' + E(g.cb) + '" role="button" tabindex="0" aria-expanded="' + isOpen + '">'
+        + '<div class="sd"><span class="spb" style="--c:#' + E(g.ca) + ';--t:' + E(g.ta) + '">' + E(g.a) + '</span><b>' + E(g.a) + '</b></div><div class="mid">' + E(g.when) + '<small>' + (np ? np + ' players · ' : '') + D.lines.filter(function(x){ return x.g === gi; }).length + ' game lines</small></div>'
+        + '<div class="sd h"><b>' + E(g.b) + '</b><span class="spb" style="--c:#' + E(g.cb) + ';--t:' + E(g.tb) + '">' + E(g.b) + '</span></div></header>' + (isOpen ? '<div class="gbody">' + gbody(gi) + '</div>' : '') + '</section>'; }).join('') || '<p class="none">Nothing matches.</p>'; }
   function draw(){ best(); games(); }
+  function regame(gi){ var s = document.querySelector('.bgc[data-gi="' + gi + '"] .gbody'); if(s) s.innerHTML = gbody(gi); else games(); }
   document.addEventListener('click', function(e){ var t = e.target, b;
-    if((b = t.closest('[data-add]'))){ var l = by[b.getAttribute('data-add')]; if(l) S.toggle({id: l.id, n: l.n, l: l.l, p: l.p, g: l.g, gk: l.gk, ko: l.ko, o: l.o, bn: l.bn, fd: l.fd}); return; }
-    if((b = t.closest('#bmk button'))){ mk = mk === b.getAttribute('data-m') ? '' : b.getAttribute('data-m'); [].forEach.call(document.querySelectorAll('#bmk button'), function(x){ x.classList.toggle('on', x.getAttribute('data-m') === mk && !!mk); }); draw(); return; }
-    if((b = t.closest('.bgh'))){ var id = b.parentNode.getAttribute('data-g'); open[id] = !b.parentNode.classList.contains('open'); games(); return; } });
-  document.addEventListener('keydown', function(e){ var b = e.target.closest && e.target.closest('.bgh'); if(b && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); b.click(); } });
+    if((b = t.closest('[data-add]'))){ var l = by[b.getAttribute('data-add')]; if(l) S.toggle(l); return; }
+    if((b = t.closest('#bmk button'))){ mk = mk === b.getAttribute('data-m') ? '' : b.getAttribute('data-m'); [].forEach.call(document.querySelectorAll('#bmk button'), function(x){ x.classList.toggle('on', x.getAttribute('data-m') === mk && !!mk); }); if(mk && G.filter(live).length <= 12) G.forEach(function(g, i){ open[i] = true; }); draw(); return; }
+    if((b = t.closest('.gtabs button'))){ var gi = +b.closest('.bgc').getAttribute('data-gi'); view[gi] = b.getAttribute('data-v'); regame(gi); return; }
+    if((b = t.closest('.pch[role=button]'))){ var li = b.parentNode, pi = +li.getAttribute('data-pi'); openP[pi] = !openP[pi]; li.outerHTML = pcard(pi, ''); return; }
+    if((b = t.closest('.bgh'))){ var i = +b.parentNode.getAttribute('data-gi'); open[i] = !b.parentNode.classList.contains('open'); games(); if(open[i]){ var s = document.querySelector('.bgc[data-gi="' + i + '"]'); if(s && s.getBoundingClientRect().top < 0) s.scrollIntoView(); } return; } });
+  document.addEventListener('keydown', function(e){ var b = e.target.closest && e.target.closest('.bgh,.pch[role=button]'); if(b && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); b.click(); } });
+  // a slider moves its market to another line: the box's own words change in place, so the thumb is never torn from the finger
+  document.addEventListener('input', function(e){ var r = e.target; if(!r.classList || !r.classList.contains('rng')) return;
+    var bx = r.closest('.pb'), pi = +bx.getAttribute('data-p'), m = bx.getAttribute('data-m'), p = D.pl[pi]; pick[pi + '|' + m] = +r.value; var l = pleg(p, m, p.mk[m][+r.value]);
+    bx.querySelector('.pbline').textContent = l.l; bx.querySelector('.pbv').innerHTML = nums(l); var a = bx.querySelector('[data-add]'), has = S.has(l.id); a.setAttribute('data-add', l.id); a.classList.toggle('in', has); a.setAttribute('aria-pressed', String(has)); a.textContent = has ? a.getAttribute('data-on') : a.getAttribute('data-off'); });
   document.getElementById('bldq').addEventListener('input', function(e){ q = e.target.value; games(); });
-  S.on(function(){ [].forEach.call(document.querySelectorAll('[data-add]'), function(b){ var on = S.has(b.getAttribute('data-add')), big = b.classList.contains('bbadd'); b.classList.toggle('in', on); b.setAttribute('aria-pressed', String(on)); b.textContent = big ? (on ? '✓ In your parlay' : '+ Add to parlay') : (on ? '✓' : '+'); }); });
-  if(D.games.length === 1) open[D.games[0].id] = true;
+  S.on(function(){ [].forEach.call(document.querySelectorAll('[data-add]'), function(b){ var on = S.has(b.getAttribute('data-add')); b.classList.toggle('in', on); b.setAttribute('aria-pressed', String(on)); b.textContent = on ? b.getAttribute('data-on') : b.getAttribute('data-off'); }); });
+  if(G.filter(live).length === 1) G.forEach(function(g, i){ open[i] = true; });
   draw();
 })();"""
 
@@ -1804,99 +1851,137 @@ BUILD_CSS = r"""
 .spgame.bgc{margin-bottom:12px} .spgame.bgc > header.bgh{cursor:pointer;background:linear-gradient(90deg,color-mix(in srgb,var(--wa,transparent) 34%,transparent),transparent 44%,transparent 56%,color-mix(in srgb,var(--wb,transparent) 34%,transparent)),var(--chalk);border-bottom:0;padding:14px}
 .spgame.bgc.open > header.bgh{border-bottom:1px solid var(--line)} .spgame.bgc > header .sd{flex-direction:row;align-items:center;gap:8px} .spgame.bgc > header .sd b{font-size:22px}
 .spgame.bgc > header .mid{font-size:12.5px;line-height:1.3} .spgame.bgc > header .mid small{display:block;font-family:var(--body);font-weight:500;letter-spacing:0;text-transform:none;font-size:11.5px;margin-top:2px}
-.spgame.bgc > ul.bgl{list-style:none;margin:0;padding:2px 14px 8px} .bgl li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line);min-height:44px} .bgl li:last-child{border-bottom:0}
-.bgl .t{flex:1;min-width:0} .bgl .t b{display:block;font-weight:600;font-size:14.5px} .bgl .t small{display:block;color:var(--mute);font-size:12.5px} .bgl .pc{flex:none;font-family:var(--display);font-weight:700;font-size:17px;font-variant-numeric:tabular-nums}
-.bgl .pc em{font-style:normal;font-family:var(--body);font-size:12px;font-weight:700;margin-left:5px;color:var(--mute)} .bgl .pc em.up{color:var(--good)} .bgl .addmini{flex:none;width:34px;height:34px;margin:0}
+.gtabs{display:flex;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line);background:var(--chalk);overflow-x:auto;scrollbar-width:none} .gtabs::-webkit-scrollbar{display:none}
+.gtabs button,.gtabs a{flex:1 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:42px;padding:0 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.05em;text-transform:uppercase;text-decoration:none;cursor:pointer;white-space:nowrap}
+.gtabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)} .gtabs a i{font-style:normal;color:var(--red)}
+.tmh{display:flex;align-items:center;gap:8px;padding:10px 14px 8px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--ink) 4%,transparent)} .tmh b{font-family:var(--display);font-weight:800;font-style:italic;font-size:19px;letter-spacing:.01em;text-transform:uppercase} .tmh small{margin-left:auto;color:var(--mute);font-size:12px}
+.spgame.bgc ul.bpcl{list-style:none;margin:0;padding:10px 10px 4px} .spgame.bgc li.bpc{display:block;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--card);margin:0 0 9px;overflow:hidden}
+.pch{display:flex;align-items:center;gap:9px;padding:11px 12px;min-height:50px;box-sizing:border-box;background:linear-gradient(90deg,transparent 0%,color-mix(in srgb,var(--tc) 10%,transparent) 45%,color-mix(in srgb,var(--tc) 44%,transparent) 100%)} .pch[role=button]{cursor:pointer}
+.pch .pz{flex:none;min-width:30px;font-family:var(--display);font-weight:700;font-size:12px;letter-spacing:.06em;color:var(--red)} .pch .pcn{flex:1;min-width:0;font-weight:600;font-size:16px;line-height:1.2} .pch .ptg{font-style:normal;font-family:var(--display);font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;border:1px solid var(--line);border-radius:999px;padding:1px 6px;color:var(--mute);vertical-align:2px;background:var(--card)}
+.pch .pcs{flex:none;max-width:38%;text-align:right;line-height:1.25;color:var(--ink);font-size:12px;font-weight:600;opacity:.8} .pch .car{flex:none;font-style:normal;width:34px;height:34px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;background:var(--card);font-size:11px;color:var(--mute)}
+.pcb{padding:8px 9px 2px;border-top:1px solid var(--line)} .pb{border:1px solid var(--line);border-radius:11px;background:var(--chalk);padding:10px 11px 10px;margin:0 0 8px}
+.pb .pbh .mkt{font-family:var(--display);font-weight:700;font-size:15px;letter-spacing:.02em} .pb .pbl{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:2px 12px;margin:6px 0 2px}
+.pb .pbline{font-family:var(--display);font-weight:800;font-size:23px;line-height:1.1;white-space:nowrap} .pb .rng{width:100%;min-height:34px;margin:0;accent-color:var(--red)} .pb .pbnote{grid-column:1 / -1;font-family:var(--display);font-size:10.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.pb .pbp{display:flex;align-items:flex-end;gap:10px;margin-top:8px} .pb .pbv{flex:1;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:flex-end;min-width:0}
+.pb .pbk span,.pb .pbn{display:flex;flex-direction:column;font-variant-numeric:tabular-nums} .pb .pbk span,.pb .pbn b{font-size:17px;font-weight:600;line-height:1.15} .pb small{font-family:var(--display);font-size:10.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.pb .e.up{color:var(--good)} .pb .e.dn{color:var(--bad)} .pb .add{flex:none;min-height:42px;padding:0 15px;border:1.5px solid var(--red);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap} .pb .add.in{background:var(--red);color:#fff}
+.spgame.bgc ul.bgl{list-style:none;margin:0;padding:2px 14px 8px} .bgl li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line);min-height:44px} .bgl li:last-child{border-bottom:0}
+.bgl .t{flex:1;min-width:0} .bgl .t b{display:block;font-weight:600;font-size:14.5px} .bgl .t small{display:block;color:var(--mute);font-size:12.5px} .bgl .pcx{flex:none;font-family:var(--display);font-weight:700;font-size:17px;font-variant-numeric:tabular-nums}
+.bgl .pcx em{font-style:normal;font-family:var(--body);font-size:12px;font-weight:700;margin-left:5px;color:var(--mute)} .bgl .pcx em.up{color:var(--good)} .bgl .addmini{flex:none;width:34px;height:34px;margin:0}
 @media (min-width:900px){ .bbc{flex-basis:300px} #bgames{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;align-items:start} }
 """
 
 
 def builder(sport, B):
-    """The sport's Parlay Builder in the NFL builder's order (owner 12/1 1:53 PM): best legs to swipe, a market across every game, then
-    each game as a card that opens to its legs. Every leg carries what the shared slip keeps (sport_slip.py)."""
+    """The sport's Parlay Builder, organised as the NFL's is (owner 12/1 1:53 and 2:21 PM): best legs to swipe, a market across every
+    game, then each game as a card - Game lines | Player legs - with its players under their team and one box a market. A market with
+    several lines (shots, shots on target; points, rebounds, assists, threes) carries them all, for the page's slider.
+    The data: games; lines (game-line legs); pl (a player in one game: mk = {market: [[line, chance, FanDuel price, market no., selection no.]]});
+    markets = [key, name, the words of one line ("{n}+ shots") or "" for a game-line market]; best = [player, market, which line]."""
     import sport_slip as SS
     import build_nba as NB
-    kind = KIND[sport]; legs = []; games = []
+    kind = KIND[sport]; lines = []; games = []; pl = []; best = []
     ink = lambda c: "#101820" if NB.lum(c) > 0.45 else "#ffffff"
     hexc = lambda c: c if re.fullmatch(r"[0-9a-fA-F]{6}", str(c or "")) else "3a4656"
-    def game(gid, a, b, ca, cb, ko, sep):
+    gi = {}
+    def game(gid, key, a, b, ca, cb, ko, sep, na="", nb=""):
         t = None
         try: t = dt.datetime.fromisoformat(str(ko).replace("Z", "+00:00"))
         except Exception: pass
-        ca, cb = hexc(ca), hexc(cb)
-        games.append({"id": gid, "a": a, "b": b, "ca": ca, "cb": cb, "ta": ink(ca), "tb": ink(cb), "gk": f"{a} {sep} {b}", "when": fmt_ct(ko, "%a %-m/%-d %-I:%M %p") if ko else "", "ko": int(t.timestamp() * 1000) if t else 0})
+        ca, cb = hexc(ca), hexc(cb); gi[gid] = len(games)
+        games.append({"id": gid, "key": key, "a": a, "b": b, "na": na, "nb": nb, "ca": ca, "cb": cb, "ta": ink(ca), "tb": ink(cb), "gk": f"{a} {sep} {b}", "when": fmt_ct(ko, "%a %-m/%-d %-I:%M %p") if ko else "", "ko": int(t.timestamp() * 1000) if t else 0})
+    def line(gid, tail, n, l, p, m, o=None, bn=None, fd=None, b=0):
+        x = {"id": f"~|{tail}", "n": n, "l": l, "p": round(p, 3), "g": gi[gid], "m": m}
+        if o is not None: x["o"] = am(o); x["bn"] = bn or "FanDuel"
+        if fd: x["fd"] = fd
+        if b: x["b"] = 1
+        lines.append(x)
+    lead = None; idg = False
     if kind == "cfb":
         # game lines only (Tennessee: no bets on college athletes). The book leads the rating here, so a leg's chance is the book's own:
         # a spread or a total is a coin flip at its number, the moneyline is the book's win chance. A parlay calculator, not an edge finder.
         T = B.get("teams") or {}
         for g in B["games"]:
             if g.get("state") != "pre": continue
-            L, mk = g.get("line") or {}, g.get("mkt") or {}; n0 = len(legs)
+            L, mk = g.get("line") or {}, g.get("mkt") or {}
+            if L.get("spread") is None and L.get("total") is None and mk.get("p_home") is None: continue
+            game(g["id"], g.get("key") or "", g["away"], g["home"], (T.get(g["away"]) or {}).get("color"), (T.get(g["home"]) or {}).get("color"), g.get("ko"), "@", (T.get(g["away"]) or {}).get("short") or "", (T.get(g["home"]) or {}).get("short") or "")
+            if mk.get("p_home") is not None:
+                line(g["id"], "hm", f'{g["home"]} to win', "moneyline", mk["p_home"], "ml", b=mk["p_home"] >= 0.5)
+                line(g["id"], "am", f'{g["away"]} to win', "moneyline", 1 - mk["p_home"], "ml", b=mk["p_home"] < 0.5)
             if L.get("spread") is not None:
                 sp = float(L["spread"])
-                legs.append({"id": f'{g["id"]}|hs', "n": f'{g["home"]} {sp:+g}', "l": "spread", "p": 0.5, "g": g["id"], "m": "spread"})
-                legs.append({"id": f'{g["id"]}|as', "n": f'{g["away"]} {-sp:+g}', "l": "spread", "p": 0.5, "g": g["id"], "m": "spread"})
+                line(g["id"], "hs", f'{g["home"]} {sp:+g}', "spread", 0.5, "spread"); line(g["id"], "as", f'{g["away"]} {-sp:+g}', "spread", 0.5, "spread")
             if L.get("total") is not None:
-                legs.append({"id": f'{g["id"]}|o', "n": f'Over {L["total"]:g}', "l": "total points", "p": 0.5, "g": g["id"], "m": "total"})
-                legs.append({"id": f'{g["id"]}|u', "n": f'Under {L["total"]:g}', "l": "total points", "p": 0.5, "g": g["id"], "m": "total"})
-            if mk.get("p_home") is not None:
-                legs.append({"id": f'{g["id"]}|hm', "n": f'{g["home"]} to win', "l": "moneyline", "p": round(mk["p_home"], 3), "g": g["id"], "m": "ml", "b": 1 if mk["p_home"] >= 0.5 else 0})
-                legs.append({"id": f'{g["id"]}|am', "n": f'{g["away"]} to win', "l": "moneyline", "p": round(1 - mk["p_home"], 3), "g": g["id"], "m": "ml", "b": 1 if mk["p_home"] < 0.5 else 0})
-            if len(legs) > n0: game(g["id"], g["away"], g["home"], (T.get(g["away"]) or {}).get("color"), (T.get(g["home"]) or {}).get("color"), g.get("ko"), "@")
-        markets = (("ml", "Moneyline"), ("spread", "Spread"), ("total", "Total"))
+                line(g["id"], "o", f'Over {L["total"]:g}', "total points", 0.5, "total"); line(g["id"], "u", f'Under {L["total"]:g}', "total points", 0.5, "total")
+        markets = [["ml", "Moneyline", ""], ["spread", "Spread", ""], ["total", "Total", ""]]
         best_note = "favourites to win, at the book's own chance"
     elif kind == "nba":
-        N, col, G = nba_ctx(B)
+        N, col, G = nba_ctx(B); T = B.get("teams") or {}
         for g in B["games"]:
-            if g.get("state") == "pre": game(g["id"], g["away"], g["home"], col(g["away"]), col(g["home"]), g.get("tip") or g.get("ko") or g.get("date"), "@")
-        on = {g["id"] for g in games}
-        for l in nba_legs(B):
-            if l["p"].get("game") in on and l["ch"] >= 0.03:
-                legs.append({"id": f'{l["p"]["id"]}|{l["s"]}|{l["ln"]}', "n": l["p"]["name"], "l": f'{l["ln"]}+ {l["word"]}', "p": round(l["ch"], 3), "g": l["p"].get("game"), "m": l["s"], "r": l["p"].get("pos") or "",
-                             "b": 1 if 0.52 <= l["ch"] <= 0.72 else 0})
-        markets = tuple((s, lab) for s, _, lab in NSTAT)
+            if g.get("state") == "pre": game(g["id"], g.get("key") or "", g["away"], g["home"], col(g["away"]), col(g["home"]), g.get("tip"), "@", N.nick(T.get(g["away"]) or {}), N.nick(T.get(g["home"]) or {}))
+        markets = [[s, lab, "{n}+ " + word] for s, word, lab in NSTAT]; lead = "pts"
+        for p in sorted(B["players"], key=lambda p: -((p.get("proj") or {}).get("pts") or 0)):
+            if p.get("game") not in gi or ((p.get("status") or {}).get("tag") if isinstance(p.get("status"), dict) else p.get("status")) in ("Out", "Doubtful"): continue
+            g = games[gi[p["game"]]]; mk = {}
+            for s, _, _ in NSTAT:
+                R = [[ln, round(ch, 3)] for ln, ch in (p.get("ladder") or {}).get(s) or [] if 0.03 <= ch <= 0.985]
+                if R: mk[s] = R
+            if not mk: continue
+            st = (p.get("status") or {}).get("tag") if isinstance(p.get("status"), dict) else None
+            pl.append({"id": p["id"], "n": p["name"], "r": p.get("pos") or p.get("grp") or "", "g": gi[p["game"]], "s": 0 if p["team"] == g["a"] else 1, "mk": mk, **({"tg": st} if st else {})})
+            for s, R in mk.items():
+                c = [i for i, r in enumerate(R) if 0.52 <= r[1] <= 0.72 and r[0] >= FLOOR[s]]
+                if c: best.append((R[c[0]][1], len(pl) - 1, s, c[0]))
         best_note = "the model's 52 to 72% legs, most likely first"
     else:
-        T, col, M = s_ctx(B); FD = fd_prices(sport, B)
+        T, col, M = s_ctx(B); FD = fd_prices(sport, B); idg = True
         for m in s_matches(B):
             if m.get("state") != "pre": continue
-            game(m["id"], m["home"], m["away"], col(m["home"]), col(m["away"]), m.get("ko"), "v")
+            game(m["id"], m.get("key") or "", m["home"], m["away"], col(m["home"]), col(m["away"]), m.get("ko"), "v", (T.get(m["home"]) or {}).get("name") or "", (T.get(m["away"]) or {}).get("name") or "")
             fd = FD.get(m["id"]); P = m.get("p") or {}; seen = set()
             for lab, p, bk, o in (line_markets(m, dc=True, fd=fd) if fd else []):
                 if o is None: continue
-                seen.add(lab); fi = fd_line_ids(m, fd, lab)
-                legs.append({"id": f'{m["id"]}|{lab}', "n": lab, "l": "yes" if lab == "Both teams to score" else "double chance" if " or " in lab else "match result", "p": round(p, 3), "g": m["id"], "m": "res", "o": am(o), "bn": m["_book"], **({"fd": fi} if fi else {})})
+                seen.add(lab); line(m["id"], lab, lab, "yes" if lab == "Both teams to score" else "double chance" if " or " in lab else "match result", p, "res", o, m["_book"], fd_line_ids(m, fd, lab), b=-250 <= o <= 150)
             for lab, p in ((f'{m["home"]} to win', P.get("home")), ("Draw", P.get("draw")), (f'{m["away"]} to win', P.get("away")), ("Both teams to score", P.get("btts"))):
-                if p is not None and lab not in seen:
-                    legs.append({"id": f'{m["id"]}|{lab}', "n": lab, "l": "yes" if lab == "Both teams to score" else "match result", "p": round(p, 3), "g": m["id"], "m": "res"})
-        on = {g["id"] for g in games}; nxt = {(p["id"], p.get("match")) for p in next_match_players(B)}
+                if p is not None and lab not in seen: line(m["id"], lab, lab, "yes" if lab == "Both teams to score" else "match result", p, "res", b=0.45 <= p <= 0.72 and not fd)
+        markets = [["goal", "Anytime goal", "anytime goal"], ["assist", "Anytime assist", "anytime assist"], ["ga", "To score or assist", "to score or assist"], ["shots", "Shots", "{n}+ shots"], ["sot", "Shots on target", "{n}+ shots on target"], ["res", "Result", ""]]
+        lead = "goal"; nxt = {(p["id"], p.get("match")) for p in next_match_players(B)}
+        byp = {}
         for l in s_legs(B, every=True):
             p = l["p"]
-            if p.get("match") not in on or l["ch"] < 0.03: continue
-            o = fd_leg(sport, B, l); fi = fd_leg_ids(sport, B, l)
-            # best legs: with a FanDuel price, the ones priced like a main line (-200 to +150); without, the model's 50 to 72%
-            b = (-200 <= o <= 150) if o is not None else (0.5 <= l["ch"] <= 0.72 and not FD.get(p.get("match")))
-            legs.append({"id": f'{p["id"]}|{p.get("match")}|{l["s"]}|{l["ln"]}', "n": s_name(p), "l": l["word"][0].lower() + l["word"][1:], "p": round(l["ch"], 3), "g": p.get("match"), "m": l["s"], "r": p.get("role") or p.get("pos") or "",
-                         "b": 1 if b and (p["id"], p.get("match")) in nxt and l["s"] != "ga" else 0, **({"o": am(o), "bn": "FanDuel"} if o is not None else {}), **({"fd": fi} if fi else {})})
-        markets = (("goal", "Goals"), ("assist", "Assists"), ("ga", "Score or assist"), ("shots", "Shots"), ("sot", "On target"), ("res", "Result"))
+            if p.get("match") in gi and 0.03 <= l["ch"] <= 0.985: byp.setdefault((p["id"], p.get("match")), []).append(l)
+        for (pid, mid), L in sorted(byp.items(), key=lambda kv: -(kv[1][0]["p"].get("p_goal") or 0)):
+            p = L[0]["p"]; g = games[gi[mid]]; mk = {}
+            for l in L:
+                o = fd_leg(sport, B, l); fi = fd_leg_ids(sport, B, l)
+                mk.setdefault(l["s"], []).append([l["ln"], round(l["ch"], 3)] + ([o] + (list(fi) if fi else []) if o is not None else []))
+            st = (p.get("status") or {}).get("tag") if isinstance(p.get("status"), dict) else None
+            xi = {"start": "XI", "bench": "Bench"}.get(p.get("xi"))
+            pl.append({"id": pid, "n": s_name(p), "r": p.get("role") or p.get("pos") or "", "g": gi[mid], "s": 0 if p["team"] == g["a"] else 1, "mk": mk, **({"tg": st or xi} if (st or xi) else {})})
+            if (pid, mid) in nxt and p.get("xi") != "no":
+                for s, R in mk.items():
+                    if s == "ga": continue
+                    # best legs: with a FanDuel price, the ones priced like a main line (-200 to +150); without, the model's 50 to 72%
+                    c = [i for i, r in enumerate(R) if ((-200 <= r[2] <= 150) if len(r) > 2 else (0.5 <= r[1] <= 0.72 and not FD.get(mid)))]
+                    if c:
+                        k = max(c, key=lambda i: R[i][1]); best.append((R[k][1], len(pl) - 1, s, k))
         best_note = "priced like a main line at FanDuel where its price is saved, most likely first" if FD else "the model's 50 to 72% legs, most likely first"
-    legs.sort(key=lambda l: -l["p"])
-    # kept small for a phone: a leg names its game by its place in the list, and "~" in an id stands for that game's id
-    gi = {g["id"]: i for i, g in enumerate(games)}
-    for l in legs:
-        l["id"] = l["id"].replace(str(l["g"]), "~"); l["g"] = gi[l["g"]]
-        if not l.get("b"): l.pop("b", None)
-        if not l.get("r"): l.pop("r", None)
-    data = json.dumps({"sport": sport, "name": NAME[sport], "games": games, "legs": legs}, separators=(",", ":"), ensure_ascii=False)
+    best.sort(key=lambda b: -b[0]); seen = set(); bl = []
+    for _, pi, s, k in best:
+        if pi in seen: continue
+        seen.add(pi); bl.append([pi, s, k])
+        if len(bl) >= 40: break
+    data = json.dumps({"sport": sport, "name": NAME[sport], "games": games, "lines": lines, "pl": pl, "markets": markets, "best": bl, "lead": lead, "idg": idg}, separators=(",", ":"), ensure_ascii=False)
     intro = ('Game lines only (Tennessee does not allow bets on college athletes), each at the book\'s own chance: a spread or a total is a coin flip at its number. '
-             if kind == "cfb" else 'Every leg the model prices, with its chance' + (', and FanDuel\'s price and the gap to the model where it is saved (Premier League)' if kind == "soccer" else '') + '. ')
-    body = ('<p class="sppre"><b>' + E(NAME[sport]) + ' Parlay Builder.</b> ' + intro + 'Tap + to build a slip: it shows the chance of the whole thing, its fair price, and the edge against the price your book shows. The same slip follows you to the boards.</p>'
+             if kind == "cfb" else 'Every leg the model prices' + (', with FanDuel\'s price and the gap to the model where it is saved (Premier League)' if kind == "soccer" else '') + '. Open a game, pick a player, and slide a market to the line you want. ')
+    body = ('<p class="sppre"><b>' + E(NAME[sport]) + ' Parlay Builder.</b> ' + intro + 'The slip shows the chance of the whole thing, its fair price and the edge against your book\'s price, and follows you to the boards.</p>'
             f'<div class="bsec"><b>Best legs</b><small>{E(best_note)} · swipe</small></div><div id="bbest"></div>'
             '<div class="bsec"><b>Bet by market</b><small>one market in every game · tap again to clear</small></div>'
-            '<div id="bmk">' + "".join(f'<button type="button" data-m="{E(k)}">{E(lab)}</button>' for k, lab in markets) + '</div>'
-            '<div class="spsrch"><input type="search" id="bldq" placeholder="Find a player, team or line" aria-label="Find a leg"></div>'
+            '<div id="bmk">' + "".join(f'<button type="button" data-m="{E(k)}">{E(lab)}</button>' for k, lab, _ in markets) + '</div>'
+            '<div class="spsrch"><input type="search" id="bldq" placeholder="Find a player" aria-label="Find a player"></div>'
             f'<div id="bgames"></div><script>window.__BLD = {data};</script>' + SS.block(sport, always=True))
-    return shell(sport, "build/", "Parlay Builder", f"The {NAME[sport]} Parlay Builder: the best legs, every market and every game, and a slip with its chance, fair price and edge.", body, js=BUILD_JS, css=SS.css() + BUILD_CSS)
+    return shell(sport, "build/", "Parlay Builder", f"The {NAME[sport]} Parlay Builder: the best legs, every market and every game, sliders across each line, and a slip with its chance, fair price and edge.", body, js=BUILD_JS, css=SS.css() + BUILD_CSS)
 
 
 # ============================================================ one Today for every sport (owner 12/1 9:39 AM: "Create a today page that encompasses every sport")
