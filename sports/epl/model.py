@@ -33,6 +33,12 @@ PARAMS = {                        # picked on 2025-26 by `backtest.py --tune` (l
     # clubs COV/IPS/BUR 0.08163 -> 0.08130, regulars with 450+ minutes 0.08656 -> 0.08655.
     "c_goal": 1.0,
     "c_new": 0.85,
+    # owner 12/1 ("recency and trends are super important in soccer. Players tend to have streaks"): his last 8 appearances' per-90
+    # against his season rate, mixed with form_k minutes of the season rate, to the power form_w. Picked on 2025-26, kept because
+    # 2026-27 agreed (exp/epl_upgrades.py): shots MAE 0.8780 -> 0.8746, scorer log loss 0.29393 -> 0.29377. Small, real, in both years.
+    # Tested the same day and NOT kept (no gain on 2026-27): defence by position group, head-to-head this season, short rest
+    # (league dates only), similar-defence weighting, and defence by exact role on this season's elevens (exp/epl_roles.py).
+    "form_n": 8, "form_k_goal": 450.0, "form_w_goal": 0.25, "form_k_shots": 180.0, "form_w_shots": 0.5,
     "w_env": 1.0,                 # how much of the opponent/home factor reaches the player number
     "start_min_k": 1.0,           # starts of prior mixed into 'minutes when he starts'
 }
@@ -183,9 +189,19 @@ def player_projections(pm, wf_goals, wf_shots, params=None):
     es = np.power(p["env_shots"].fillna(1.0), P["w_env"])
     frac = p["start_min"] / 90.0
     cal = P.get("c_goal", 1.0) * np.where(known, 1.0, P.get("c_new", 1.0))
-    p["proj_xg"] = frac * (0.7 * p["r90_xg"] + 0.3 * p["r90_goals"]) * eg * cal
+    fg = fs = 1.0
+    if P.get("form_n"):
+        o = p.sort_values(["player_code", "date"], kind="stable") if "date" in p.columns else p
+        mixs = 0.7 * o["xg"].fillna(0) + 0.3 * o["goals"].fillna(0)
+        def last(v): return v.groupby(o["player_code"], sort=False).transform(lambda x: x.shift(1).rolling(int(P["form_n"]), min_periods=1).sum()).fillna(0.0).reindex(p.index)
+        mn, mx, sx = last(o["min"].fillna(0)), last(mixs), last(o["shots"].fillna(0))
+        rm = 0.7 * p["r90_xg"] + 0.3 * p["r90_goals"]
+        fg = np.power(((90.0 * (mx + P["form_k_goal"] * rm / 90.0) / (mn + P["form_k_goal"])) / rm.where(rm > 0)).fillna(1.0).clip(0.3, 3.0), P["form_w_goal"])
+        fs = np.power(((90.0 * (sx + P["form_k_shots"] * p["r90_shots"] / 90.0) / (mn + P["form_k_shots"])) / p["r90_shots"].where(p["r90_shots"] > 0)).fillna(1.0).clip(0.3, 3.0), P["form_w_shots"])
+    p["form_goal"], p["form_shots"] = fg, fs
+    p["proj_xg"] = frac * (0.7 * p["r90_xg"] + 0.3 * p["r90_goals"]) * eg * cal * fg
     p["p_goal"] = 1.0 - np.exp(-p["proj_xg"])
-    p["proj_shots"] = frac * p["r90_shots"] * es
+    p["proj_shots"] = frac * p["r90_shots"] * es * fs
     p["proj_sot"] = frac * p["r90_sot"] * es
     p["proj_xa"] = frac * (0.7 * p["r90_xa"] + 0.3 * p["r90_assists"]) * eg
     p["p_assist"] = 1.0 - np.exp(-p["proj_xa"])

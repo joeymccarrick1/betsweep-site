@@ -191,6 +191,11 @@ def ordinal(n):
     return f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
 
 
+def fair_am(p):
+    if not p or p <= 0 or p >= 1: return "–"
+    return f"-{round(p / (1 - p) * 100)}" if p >= 0.5 else f"+{round((1 - p) / p * 100)}"
+
+
 def implied(o):
     try: o = float(o)
     except Exception: return None
@@ -493,11 +498,49 @@ def s_sub(p, T, col, M):
     return f'{E(p.get("role") or p.get("pos") or "")} · {badge(p["team"], col(p["team"]))} {E(p["team"])} {"vs" if p.get("home") else "@"} {E(p.get("opp") or "")} · {E((m.get("koct") or ""))}'
 
 
+_RD = {}
+def role_def(sport, B):
+    """Owner 12/1: "I'll want last five of defense against that position too. So I want to see what other cdms did against that team
+    before I bet on torp ... rm or rw not midfielder or striker". {club: {role: [[name, his club, m/d, min, goals, assists, shots, on target], ...]}}
+    - the last five starters in each exact role against each club, newest first, from this season's ESPN elevens on the feed
+    (sports/soccer/roles.py reads the role). For the page: tested 12/1 as a model input (exp/epl_roles.py) and it did not hold up on
+    the season's second half, so no number is moved by it."""
+    if sport in _RD: return _RD[sport]
+    out = {}
+    try:
+        from sports.soccer import roles as RL
+        S = feed_json(f"{FEED_DIR[sport]}/season.json") or {}
+        esp = {str(t.get("id")): t.get("abbr") for t in S.get("teams") or []}
+        mine = {str(t.get("espn")): ab for ab, t in (B.get("teams") or {}).items() if t.get("espn")}       # ESPN's code -> the board's
+        ab = lambda tid: mine.get(esp.get(str(tid)), esp.get(str(tid)))
+        for mt in sorted((S.get("matches") or {}).values(), key=lambda x: str(x.get("d")), reverse=True):
+            for tid, opp in ((mt["h"], mt["a"]), (mt["a"], mt["h"])):
+                xi = [r for r in mt.get("p") or [] if r[0] == tid and r[4] == 1]; eleven = [r[3] for r in xi]
+                for r in xi:
+                    ro = RL.role(r[3], eleven)
+                    if not ro or ro == "GK": continue
+                    L = out.setdefault(ab(opp), {}).setdefault(ro, [])
+                    if len(L) < 5: L.append([r[2], ab(tid), fmt_ct(mt["d"], "%-m/%-d"), r[5], r[6], r[7], int(r[8]), int(r[9])])
+    except Exception as e:
+        print(f"{sport}: role-by-role defence not in reach - {type(e).__name__}: {e}")
+    _RD[sport] = out
+    return out
+
+
+def role_line(sport, B, p):
+    """one sentence for a leg card: what the last five starters in his role did against this opponent"""
+    L = (role_def(sport, B).get(p.get("opp")) or {}).get(p.get("role")) or []
+    if len(L) < 3: return ""
+    n = len(L); sh = sum(x[6] for x in L); so = sum(x[7] for x in L); g = sum(x[4] for x in L); a = sum(x[5] for x in L)
+    return (f'<p class="why"><b>Last {n} {E(p["role"])}s to start against {E(p["opp"])}:</b> {sh} shots ({sh / n:.1f} a game), {so} on target, {g} goal{"" if g == 1 else "s"}, {a} assist{"" if a == 1 else "s"}'
+            f' <span style="white-space:nowrap">({E(", ".join(x[0].split(" ")[-1] for x in L[:3]))}{"…" if n > 3 else ""})</span>.</p>')
+
+
 def s_matches(B):
     return [m for m in B.get("matches") or [] if m.get("state") != "post"] or (B.get("matches") or [])
 
 
-def line_markets(m):
+def line_markets(m, dc=False):
     """[(label, model chance, the price's no-vig chance, American odds)] for the match lines ESPN carries (DraftKings')"""
     L = m.get("line") or {}; P = m.get("p") or {}; out = []
     three = [implied(L.get(k)) for k in ("home_ml", "draw_ml", "away_ml")]
@@ -505,6 +548,14 @@ def line_markets(m):
         s = sum(three)
         for k, lab, odd in (("home", f'{m["home"]} to win', "home_ml"), ("draw", "Draw", "draw_ml"), ("away", f'{m["away"]} to win', "away_ml")):
             if P.get(k) is not None: out.append((lab, P[k], three[("home", "draw", "away").index(k)] / s, L.get(odd)))
+        # owner 12/1 ("Double chance ... when it's a good bet over just MLs or Tie"): two results in one leg. ESPN carries no double-chance
+        # price, so the book's side is DraftKings' own three-way price with the margin out, added up - a real double-chance price sits a
+        # little under it. odds = None marks it as worked out, not posted.
+        if dc:
+            nv = [x / s for x in three]
+            for a_, b_, lab in ((0, 1, f'{m["home"]} or draw'), (2, 1, f'{m["away"]} or draw')):
+                ka, kb = ("home", "draw", "away")[a_], ("home", "draw", "away")[b_]
+                if P.get(ka) is not None and P.get(kb) is not None: out.append((lab, P[ka] + P[kb], nv[a_] + nv[b_], None))
     ou = [implied(L.get("over")), implied(L.get("under"))]
     if all(ou) and L.get("total") == 2.5 and P.get("over25") is not None:
         s = sum(ou); out.append(("Over 2.5 goals", P["over25"], ou[0] / s, L.get("over"))); out.append(("Under 2.5 goals", 1 - P["over25"], ou[1] / s, L.get("under")))
@@ -528,6 +579,13 @@ def s_previews(sport, B):
         if (th.get("att") or [None])[0] and (ta.get("def") or [None])[0] and (ta.get("att") or [None])[0] and (th.get("def") or [None])[0]:
             lead += (f' Matchups, as on the boards (#1 attack scores the most, #1 defence allows the most): <b>{E(h)} attack #{th["att"][0]} vs {E(a)} defence #{n + 1 - ta["def"][0]}</b>, '
                      f'<b>{E(a)} attack #{ta["att"][0]} vs {E(h)} defence #{n + 1 - th["def"][0]}</b>.')
+        LM = {x[0]: x for x in line_markets(m, dc=True)}
+        for side in (h, a):
+            w, d2 = LM.get(f"{side} to win"), LM.get(f"{side} or draw")
+            if w and d2 and (w[1] - w[2] >= 0.02 or d2[1] - d2[2] >= 0.02):
+                ew, ed = w[1] - w[2], d2[1] - d2[2]
+                lead += (f' <b>{E(side)}: {"double chance" if ed > ew else "the win"} is the better bet.</b> Win: model {pct(w[1])} against {pct(w[2])} priced ({ew * 100:+.0f}). '
+                         f'Win or draw: {pct(d2[1])} against {pct(d2[2])} ({ed * 100:+.0f}; fair {fair_am(d2[2])}, a posted double-chance price runs a little shorter).')
         edges = [x for x in line_markets(m) if x[1] - x[2] >= 0.04]
         if edges:
             e = max(edges, key=lambda x: x[1] - x[2])
@@ -585,7 +643,7 @@ def s_news(sport, B):
     return shell(sport, "news/", "News desk", f"Who is out or doubtful for the {NAME[sport]} clubs on the board: {n} players listed.", body, chips)
 
 
-S_STATS = (("goal", "To score", None), ("assist", "To assist", None), ("shots", "Shots", 5), ("sot", "Shots on target", 6))
+S_STATS = (("goal", "To score", None), ("assist", "To assist", None), ("ga", "To score or assist", None), ("shots", "Shots", 5), ("sot", "Shots on target", 6))
 SIDX = {"goal": 3, "assist": 4, "shots": 5, "sot": 6}   # recent rows: [date, opp, min, goals, assists, shots, sot, started]
 
 
@@ -607,6 +665,12 @@ def s_legs(B):
         if st in ("Out", "0%"): continue
         rec = p.get("recent") or []; lab = [f"{r[0]} {r[1]}" for r in rec]
         for s, word, _ in S_STATS:
+            if s == "ga":
+                # owner 12/1 ("To score or assist is a big bet on Fanduel too"): 1 - (no goal)(no assist). Checked on every start of
+                # two seasons (exp/epl_upgrades.py): said 18.2%, happened 17.1% in 2026-27; 18.3% / 19.1% in 2025-26.
+                if p.get("p_goal") is not None and p.get("p_assist") is not None:
+                    out.append({"p": p, "s": s, "word": "To score or assist", "ln": 1, "ch": 1 - (1 - p["p_goal"]) * (1 - p["p_assist"]), "vals": [r[3] + r[4] for r in rec if len(r) > 4], "lab": lab})
+                continue
             vals = [r[SIDX[s]] for r in rec if len(r) > SIDX[s]]
             if s == "goal":
                 if p.get("p_goal") is not None: out.append({"p": p, "s": s, "word": "Anytime goal", "ln": 1, "ch": p["p_goal"], "vals": vals, "lab": lab})
@@ -624,11 +688,11 @@ def s_best(sport, B):
     lines = []
     for m in s_matches(B):
         if m.get("state") != "pre": continue
-        for lab, p, bk, o in line_markets(m):
+        for lab, p, bk, o in line_markets(m, dc=True):
             if p - bk >= 0.03: lines.append((p - bk, m, lab, p, bk, o))
     lines.sort(key=lambda x: -x[0])
     lc = "".join(card(E(lab), f'{badge(m["home"], col(m["home"]))} {E(m["home"])} vs {E(m["away"])} {badge(m["away"], col(m["away"]))} · {E(m.get("koct") or "")}',
-                      f'{lab} · DraftKings {"+" if (o or 0) > 0 else ""}{E(o)}', p, bk=bk, extra=f'<p class="why">The model\'s expected goals: {E(m["home"])} {(m.get("xg") or {}).get("home", 0):.2f}, {E(m["away"])} {(m.get("xg") or {}).get("away", 0):.2f}.</p>',
+                      (f'{lab} · DraftKings {"+" if (o or 0) > 0 else ""}{E(o)}' if o is not None else f'{lab} · double chance, fair {fair_am(bk)} from DraftKings\' three-way price'), p, bk=bk, extra=f'<p class="why">The model\'s expected goals: {E(m["home"])} {(m.get("xg") or {}).get("home", 0):.2f}, {E(m["away"])} {(m.get("xg") or {}).get("away", 0):.2f}.</p>',
                       attrs=f' data-g="{E(m["id"])}"') for _, m, lab, p, bk, o in lines[:12])
     # players: the likeliest scorers and the steadiest shot lines, one per player
     legs = s_legs(B)
@@ -639,18 +703,20 @@ def s_best(sport, B):
             k = l["p"]["id"]
             if k not in sh or (l["s"] == "sot", l["ln"], l["ch"]) > (sh[k]["s"] == "sot", sh[k]["ln"], sh[k]["ch"]): sh[k] = l
     sh = sorted(sh.values(), key=lambda l: -l["ch"])[:12]
+    ga = sorted([l for l in legs if l["s"] == "ga" and (l["p"].get("xi") is not False)], key=lambda l: -l["ch"])[:12]
     def pc(l):
-        p = l["p"]; bars, _ = h5(l["vals"], l["ln"], l["lab"], "a goal" if l["s"] == "goal" else f'{l["ln"]}+') or ("", 0)
+        p = l["p"]; bars, _ = h5(l["vals"], l["ln"], l["lab"], {"goal": "a goal", "ga": "a goal or assist"}.get(l["s"], f'{l["ln"]}+')) or ("", 0)
         per = p.get("per90") or {}
         why = (f'<p class="why"><b>{per.get("xg", 0):.2f} xG per 90</b>, {per.get("shots", 0):.1f} shots per 90; '
                f'{(p.get("tot") or {}).get("goals", 0)} goals in {p.get("apps", "–")} games. Expected to play about {p.get("start_min", 0)} minutes if he starts.</p>')
-        return card(E(s_name(p)), s_sub(p, T, col, M), l["word"], l["ch"], bars, extra=why, attrs=f' data-g="{E(p.get("match"))}"')
+        return card(E(s_name(p)), s_sub(p, T, col, M), l["word"], l["ch"], bars, extra=why + role_line(sport, B, p), attrs=f' data-g="{E(p.get("match"))}"')
     gchips = "".join(f'<button type="button" data-g="{E(m["id"])}">{E(m["home"])} v {E(m["away"])}</button>' for m in s_matches(B) if m.get("state") == "pre")
     body = ('<p class="sppre"><b>Match lines</b> are set against the price ESPN carries (DraftKings\', with the bookmaker\'s margin taken out), so the gap there is a real one. '
             '<b>No FanDuel prices for player bets yet:</b> the scorer and shot cards are the model\'s strongest reads, not edges. Check line-ups before a player bet.</p>'
             f'<div class="spf" id="spg"><button type="button" data-g="" class="on">All matches</button>{gchips}</div><div id="spl">'
             + (f'<h2 class="sph2">Match lines <small>model against the price</small></h2><div class="plays">{lc}</div>' if lc else '<h2 class="sph2">Match lines</h2><p class="none">No match line where the model beats the posted price by 3 points or more.</p>')
             + f'<h2 class="sph2">Likeliest scorers <small>anytime goal</small></h2><div class="plays">{"".join(pc(l) for l in sc)}</div>'
+            + f'<h2 class="sph2">To score or assist <small>a goal or an assist</small></h2><div class="plays">{"".join(pc(l) for l in ga)}</div>'
             + f'<h2 class="sph2">Shot lines <small>one per player</small></h2><div class="plays">{"".join(pc(l) for l in sh)}</div></div><p class="none" id="spnone" hidden>Nothing for that match.</p>')
     return shell(sport, "best/", "Model's Best", f"The {NAME[sport]} model's best reads: match lines against the posted price, the likeliest scorers and the steadiest shot lines.", body, js=FILTER_JS)
 
@@ -661,21 +727,21 @@ def s_trends(sport, B):
     for l in s_legs(B):
         if len(l["vals"]) < 5 or l["s"] == "assist": continue
         hits = sum(1 for v in l["vals"] if v >= l["ln"])
-        need = 3 if l["s"] == "goal" else 4
+        need = 3 if l["s"] in ("goal", "ga") else 4
         if hits < need: continue
         k = (l["p"]["id"], l["s"])
         if k not in rows or l["ln"] > rows[k]["ln"]: rows[k] = dict(l, hits=hits)
     xs = sorted(rows.values(), key=lambda l: (l["s"] != "goal", -l["hits"], -l["ch"]))
     cards = []
     for l in xs:
-        p = l["p"]; bars, _ = h5(l["vals"], l["ln"], l["lab"], "a goal" if l["s"] == "goal" else f'{l["ln"]}+')
+        p = l["p"]; bars, _ = h5(l["vals"], l["ln"], l["lab"], {"goal": "a goal", "ga": "a goal or assist"}.get(l["s"], f'{l["ln"]}+'))
         tag = "Model agrees" if l["ch"] >= 0.6 else "Model doubts" if l["ch"] < 0.4 else "Coin flip"
-        if l["s"] == "goal": tag = "On a run"
+        if l["s"] in ("goal", "ga"): tag = "On a run"
         cards.append(card(E(s_name(p)), s_sub(p, T, col, M), l["word"], l["ch"], bars, tag,
-                          extra=f'<p class="why">{l["hits"]} of his last 5. The model, with this opponent and his minutes, says <b>{pct(l["ch"])}</b>.</p>',
+                          extra=f'<p class="why">{l["hits"]} of his last 5. The model, with this opponent and his minutes, says <b>{pct(l["ch"])}</b>.</p>' + role_line(sport, B, p),
                           attrs=f' data-g="{E(p.get("match"))}" data-s="{l["s"]}"'))
     gchips = "".join(f'<button type="button" data-g="{E(m["id"])}">{E(m["home"])} v {E(m["away"])}</button>' for m in s_matches(B))
-    schips = '<button type="button" data-s="goal">Scorers</button><button type="button" data-s="shots">Shots</button><button type="button" data-s="sot">On target</button>'
+    schips = '<button type="button" data-s="goal">Scorers</button><button type="button" data-s="ga">Score or assist</button><button type="button" data-s="shots">Shots</button><button type="button" data-s="sot">On target</button>'
     body = ('<p class="sppre">A streak here: he scored in 3 or more of his last 5, or reached a shot line in at least 4 of his last 5. One card per player and stat, the highest line still on the run, '
             'with the model\'s own chance for this match beside it. "Players tend to have streaks": this is where to see them, and where the model disagrees.</p>'
             f'<div class="spf" id="sps"><button type="button" data-s="" class="on">All</button>{schips}</div>'
@@ -694,7 +760,9 @@ def s_players(sport, B):
             '<div class="spcard"><table class="sptbl" id="sptbl"><thead><tr><th>Player</th><th>Goal</th><th>Assist</th><th>Shots</th><th>On tgt</th></tr></thead>'
             f'<tbody>{rows}</tbody></table></div><p class="none" id="spnone" hidden>No player by that name on the board.</p>'
             '<p class="spstamp">Tap a player for his last five, his season and his chance at every shot line. Positions are exact roles (RW, CDM, ST) from the clubs\' recent line-ups.</p>')
-    return shell(sport, "players/", "All players", f"Every {NAME[sport]} player on the board: chance to score and assist, shots, shots on target, his last five and his season.",
+    rd = role_def(sport, B)
+    if rd: body += f'<script>window.__RD = {json.dumps(rd, separators=(",", ":"), ensure_ascii=False)};</script>'
+    return shell(sport, "players/", "All players", f"Every {NAME[sport]} player on the board: chance to score and assist, shots, shots on target, his last five, his season, and what the last five starters in his position did against this opponent.",
                  body, js=PLAYERS_JS.replace("__KIND__", "soccer"))
 
 
@@ -838,6 +906,9 @@ PLAYERS_JS = r"""(function(){
       h += '<div><h4>This match</h4><div class="lad" style="margin-bottom:6px"><span><b>Goal</b> ' + pc(p.p_goal) + '</span><span><b>2+ goals</b> ' + pc(p.p_goal2) + '</span><span><b>Assist</b> ' + pc(p.p_assist) + '</span></div>'
         + ['shots', 'sot'].map(function(s){ return '<div class="lad" style="margin-bottom:6px">' + (L[s] || []).map(function(x){ return '<span><b>' + x[0] + '+</b> ' + (s === 'sot' ? 'on target' : 'shots') + ' ' + pc(x[1]) + '</span>'; }).join('') + '</div>'; }).join('')
         + (p.status ? '<p style="font-size:12.5px;margin:4px 0 0"><b>' + E(p.status.tag || p.status) + '</b> ' + E(p.status.why || '') + '</p>' : '') + '</div>';
+      var R = ((window.__RD || {})[p.opp] || {})[p.role];
+      if(R && R.length) h += '<div><h4>Last ' + R.length + ' ' + E(p.role) + 's to start against ' + E(p.opp) + '</h4><table><tr><th>Player</th><th>Min</th><th>G</th><th>A</th><th>Sh</th><th>SoT</th></tr>'
+        + R.map(function(r){ return '<tr><td>' + E(r[0]) + ' <small>' + E(r[1]) + ' ' + E(r[2]) + '</small></td><td>' + r[3] + '</td><td>' + r[4] + '</td><td>' + r[5] + '</td><td>' + r[6] + '</td><td>' + r[7] + '</td></tr>'; }).join('') + '</table></div>';
     }
     return h + '</div>'; }
   tb.addEventListener('click', function(e){ var r = e.target.closest('tr.pr'); if(!r) return; var n = r.nextElementSibling;
@@ -1112,6 +1183,9 @@ HOW = {
                [("Attack and defence", "Each club's attack and defence, solved together so a hard schedule is not mistaken for a bad team, on a blend of expected goals and goals. Home and away count."),
                 ("Every scoreline", "Each side's expected goals give the chance of every score, and from those: home, draw, away, totals and both teams to score."),
                 ("Players", "Minutes when he starts, times his goals, assists and shots per 90 (pulled toward a prior when he has few minutes), times what this opponent allows. In the Premier League a player new to the league is cut 15%: the backtest showed he was rated too high."),
+                ("Form", "His last eight appearances nudge his numbers up or down against his season rate. Tested on two seasons and kept because both agreed; the gain is small."),
+                ("Tested and left out", "Defence by position group and by exact role, head-to-head earlier in the season, short rest and similar-defence weighting were each tested on 12/1 and did not make the numbers closer, so none of them moves a number. What the last five starters in a player's exact role did against his opponent is shown on his card for you to judge."),
+                ("Score or assist, double chance", "Score-or-assist is one minus the chance of neither; double chance is two of the three results added. Both were checked against two seasons of results before they went on the page."),
                 ("Line-ups", "Confirmed line-ups land about an hour before kickoff and change player numbers more than anything else."),
                 ("Proof", "Every match is locked before kickoff and graded: the Receipts page. Match lines are set against the posted price where ESPN carries one.")]),
     "cfb": ("How the college football page works",
@@ -1278,7 +1352,7 @@ def hunches(sport, B):
             if hits < 4 or (d and d > n * 0.7): continue
             score = l["ch"] + hits * 0.03 + (0.05 if d and d <= n * 0.3 else 0)
             bars, _ = h5(l["vals"], l["ln"], l["lab"], f'{l["ln"]}+')
-            why = f'<p class="why"><b>All three agree:</b> model {pct(l["ch"])}, {hits} of his last 5, and {E(l["p"].get("opp"))}\'s defence ranks #{d or "–"} of {n} (#1 allows the most).</p>'
+            why = f'<p class="why"><b>All three agree:</b> model {pct(l["ch"])}, {hits} of his last 5, and {E(l["p"].get("opp"))}\'s defence ranks #{d or "–"} of {n} (#1 allows the most).</p>' + role_line(sport, B, l["p"])
             cards.append((score, l["p"]["id"], card(E(s_name(l["p"])), s_sub(l["p"], T, col, M), l["word"], l["ch"], bars, "Three signals", extra=why, attrs=f' data-g="{E(l["p"].get("match"))}"')))
         chips = "".join(f'<button type="button" data-g="{E(m["id"])}">{E(m["home"])} v {E(m["away"])}</button>' for m in s_matches(B))
     seen, keep = set(), []
@@ -1426,7 +1500,7 @@ def beat(sport, B):
     else:
         T, col, M = s_ctx(B)
         for l in s_legs(B):
-            if l["s"] == "assist": continue
+            if l["s"] in ("assist", "ga"): continue      # graded from ESPN's box in the browser: goals and shots only
             if 0.45 <= l["ch"] <= 0.85 or (l["s"] == "goal" and l["ch"] >= 0.3):
                 m = M.get(l["p"].get("match")) or {}
                 pool.append({"id": f'{l["p"]["id"]}|{l["s"]}|{l["ln"]}', "pid": l["p"]["id"], "name": s_name(l["p"]), "s": l["s"], "ln": l["ln"], "line": l["word"], "p": round(l["ch"], 3),
