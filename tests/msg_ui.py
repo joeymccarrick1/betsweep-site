@@ -56,7 +56,9 @@ FAKE = r"""
     return Promise.resolve({data: d, error: e}); };
   var client = {from: function(t){ return new Q(t); }, rpc: rpc, channel: function(){ return {on: function(){ return this; }, subscribe: function(){ return this; }}; }, removeChannel: function(){}};
   window.bsAccount = {client: client, user: signed ? ME : null, signIn: function(){ window.__signin = 1; }};
-  try { localStorage.setItem('bs_slipk_w' + (window.__BSW || 12), JSON.stringify(['Chuba Hubbard|Rushing Yards|70', 'Jalen Coker|Receptions|3'])); } catch(e){}
+  /* the week is not known yet when this runs (the page sets it later), so the slip is stored for every week: the test passed only while
+     the build's week was 12 (12/1) */
+  try { for(var wk = 1; wk <= 22; wk++) localStorage.setItem('bs_slipk_w' + wk, JSON.stringify(['Chuba Hubbard|Rushing Yards|70', 'Jalen Coker|Receptions|3'])); } catch(e){}
   // the board this week, as /import.js would read it: both legs in one game three hours out
   window.BSImport = {data: function(){ var w = (window.__MSGCFG || {}).week || window.__BSW || 12; return Promise.resolve({week: w, games: [{gid: 'CAR-TB', ko: now + 3 * 3600e3}],
     legs: [{pl: 'Chuba Hubbard', m: 'Rushing Yards', ms: 'Rushing Yards', ln: 70, o: 104, g: 'CAR-TB', tm: 'CAR', opp: 'TB', fd: {m: '42.1', s: '7'}}, {pl: 'Jalen Coker', m: 'Receptions', ms: 'Receptions', ln: 3, o: -340, g: 'CAR-TB', tm: 'CAR', opp: 'TB'}]}); }};
