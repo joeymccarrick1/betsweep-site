@@ -695,7 +695,7 @@ def promo_card(p, kicker="Promoted", hero=False):
         else: mp = f'<span class="mp">model {l["p"]*100:.0f}%</span>' if l.get("p") is not None else ""
         _gx = f' data-glx="{E(json.dumps(l["glx"]))}"' if l.get("glx") else ""
         # data-at (11/18): the game the way the schedule has it ("IND @ HOU") - the Promo Studio draws it; a game id is alphabetical, not away-at-home
-        legs += f'<li data-g="{E(l.get("gid") or "")}" data-at="{at_gid(l.get("gid")) if l.get("gid") else ""}" data-who="{E(who)}" data-mk="{E(l.get("market") or "")}"{_gx}><b>{"".join(HM.hm(t) for t in str(l.get("tm") or "").split("/"))}{E(who)}</b><span class="o">{E(odds_str(l["o"])) if l.get("o") is not None else ""}</span><small>{E(sub)}</small>{mp}</li>'
+        legs += f'<li data-sk="{E(l.get("key") or "")}" data-ko="{int(l.get("ko") or 0)}" data-g="{E(l.get("gid") or "")}" data-at="{at_gid(l.get("gid")) if l.get("gid") else ""}" data-who="{E(who)}" data-mk="{E(l.get("market") or "")}"{_gx}><b>{"".join(HM.hm(t) for t in str(l.get("tm") or "").split("/"))}{E(who)}</b><span class="o">{E(odds_str(l["o"])) if l.get("o") is not None else ""}</span><small>{E(sub)}</small>{mp}</li>'
     res = (p.get("result") or "").upper()
     st = '<span class="st win">Cashed</span>' if res in ("W", "WIN", "HIT") else ('<span class="st loss">Missed</span>' if res in ("L", "LOSS", "MISS") else _pst(p))
     # audit 10/26: a +11825 lotto showing "Model 0.1% to hit · fair +181169" read like the site arguing against its own post -
@@ -788,7 +788,7 @@ def promos_block(OUT, sweep_exists=False):
         cards = [_fold(c, p) for c, p in zip(cards, ps)]
     tail_js = PROMO_TAIL_JS + PROMO_FOLD_JS
     head = ('<h2 class="t">Side action <small class="tsub">long shots and extras · small stakes</small></h2>' if side else '<h2 class="t">Promoted bets</h2>')
-    return f'<section class="sec" id="promo">{head}<div class="promos">{"".join(cards)}</div>{tail_js}{PROMO_LIVE_JS}<div class="pnote"><style>{PNOTE_CSS}</style><p>{"Long shots and extras, graded Tuesday and counted apart from the Daily Sweep." if side else "The slips we post on X and Instagram, graded Tuesday like everything else."} Sportsbook links may earn BetSweep a commission; it never changes a pick or a grade.</p><details><summary>How tailing and sharing work</summary><p>Tail loads the whole slip on FanDuel in one tap. Share on X pre-fills the legs in plain text with @Playbook tagged, so the Playbook bot replies with a tail link for whichever sportsbook the reader uses.</p></details></div></section>'
+    return f'<section class="sec" id="promo">{head}<div class="promos">{"".join(cards)}</div>{tail_js}{PROMO_LIVE_JS}{__import__("sweat").block()}<div class="pnote"><style>{PNOTE_CSS}</style><p>{"Long shots and extras, graded Tuesday and counted apart from the Daily Sweep." if side else "The slips we post on X and Instagram, graded Tuesday like everything else."} Sportsbook links may earn BetSweep a commission; it never changes a pick or a grade.</p><details><summary>How tailing and sharing work</summary><p>Tail loads the whole slip on FanDuel in one tap. Share on X pre-fills the legs in plain text with @Playbook tagged, so the Playbook bot replies with a tail link for whichever sportsbook the reader uses.</p></details></div></section>'
 
 # 11/16 late: the caption on a card. A caption is written for X / Instagram - title, an angle line, every leg on its own line, then
 # "Why: ..." (or "Needs: ..."). On the card the title and the legs are already printed, and the line breaks were lost, so it read as one
@@ -928,7 +928,7 @@ def sweep_block(IN, OUT, games):
              f'<div class="swcards">{"".join(cards)}</div>'
              f'<div class="swtease" id="swtease"><p>{E(first)}</p><p class="swnext"></p><p class="swlast" hidden></p></div>'
              f'<p class="none swfoot">Graded Tuesday at the posted FanDuel price, one unit each. {E(SW.record_text(R))}. <a href="/how/">How we pick</a> · <a href="/receipts/">Receipts</a></p>'
-             f'{PROMO_TAIL_JS}{PROMO_LIVE_JS}{SWEEP_JS}</section>')
+             f'{PROMO_TAIL_JS}{PROMO_LIVE_JS}{__import__("sweat").block()}{SWEEP_JS}</section>')
     return html_, bool(sw) or R["total"] > 0
 
 

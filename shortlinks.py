@@ -164,7 +164,8 @@ def leg_rows(legs):
             ml = ("anytime TD" if m == "Anytime TD" else "first TD" if m == "First TD" else m if re.match(r"^\d\+ TD$", m) else f"{re.sub('^Under ', '', (l.get('ms') or m)).lower()} {('under ' + str(ln)) if l.get('u') else (str(int(ln)) + '+' if ln is not None else '')}".strip()) if not l.get("gl") else (l.get("ms") or m)
         sub = " · ".join(x for x in [ml, l.get("kick", ""), (f"vs {l['opp']}" if l.get("opp") and "/" not in str(l.get("tm", "")) else "")] if x)
         mp = f'<span class="mp">model {float(l["p"])*100:.0f}%</span>' if l.get("p") is not None else ""
-        out += f'<li><b>{E(who)}</b><span class="o">{E(odds_str(l.get("o")))}</span><small>{E(sub)}</small>{mp}</li>'
+        sk = f' data-sk="{E(l["key"])}" data-g="{E(l["gid"])}" data-ko="{int(l.get("ko") or 0)}"' if l.get("key") and l.get("gid") else ""   # owner 11/30: live FanDuel-style tracking (sweat.py)
+        out += f'<li{sk}><b>{E(who)}</b><span class="o">{E(odds_str(l.get("o")))}</span><small>{E(sub)}</small>{mp}</li>'
     return out
 
 def _model_line(p, fair):
@@ -229,7 +230,7 @@ def promo_page(pr):
 {cap}
 <div class="lk">Short link <code>{E(url.replace("https://", ""))}</code><button type="button" data-copy="{E(url)}">Copy</button></div>
 <p class="fn">Graded on the <a href="/receipts/" style="color:var(--ink)">receipts</a> Tuesday like everything else. 21+ · information, not advice · 1-800-GAMBLER.</p>
-</div>{LAND_JS}{SAVE_JS}{SHARE_JS}'''
+</div>{LAND_JS}{SAVE_JS}{SHARE_JS}{__import__("sweat").block()}'''
 
 # Stage 2 format test (owner 11/17, Brand Roadmap): the X share carries the @Playbook line so a tail works on any sportsbook. Measured in the sheet tab 'STAGE2 - Format Tests'.
 SHARE_JS = r"""<style>.bl .shm{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:2px 0 4px}.bl .shm[hidden]{display:none}.bl .go .shm a,.bl .go .shm button{font-size:14px;padding:11px 8px}.bl .shm .shn{grid-column:1/-1;margin:2px 0 0;font-size:12.5px;line-height:1.4;color:var(--mute);text-align:center}</style><script>(function(){   // owner 11/9: share a short slip anywhere (Messages, WhatsApp, X, Facebook, email, copy), not just X
