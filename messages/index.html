@@ -110,6 +110,7 @@ a{color:var(--ink)}
 .msg .slip ol{margin:0;padding:6px 12px 6px 30px;font-size:13.5px;line-height:1.5} .msg .slip footer{display:flex;gap:6px;padding:8px 10px;border-top:1px solid var(--line)}
 .msg .slip footer button,.msg .slip footer a{flex:1;min-height:36px;border-radius:999px;border:0;background:var(--red);color:#fff;font-family:var(--display);font-weight:700;font-size:13.5px;letter-spacing:.04em;text-transform:uppercase;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 .msg .slip footer a{background:var(--chalk);color:var(--ink)}
+.msg .slip footer.soc button[data-up]{flex:0 0 auto;padding:0 14px;background:none;border:1.5px solid var(--line);color:var(--ink)} .msg .slip footer.soc button[data-up][aria-pressed="true"]{border-color:var(--red);color:var(--red)}
 .msg .req{margin:10px 12px 0;padding:12px;border-radius:12px;border:1.5px solid var(--warn);background:color-mix(in srgb,var(--warn) 10%,transparent);font-size:14px;line-height:1.45}
 .msg .req .b{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
 .msg .safe{margin:8px 12px 0;padding:9px 12px;border-radius:10px;background:var(--chalk);font-size:13px;line-height:1.4;color:var(--ink)}
@@ -259,14 +260,49 @@ a{color:var(--ink)}
   function load(first){ var id = CUR, q = C.from('msg_messages').select(COLS).eq('room_id', id).order('id', {ascending: false}).limit(80);
     q.then(function(r){ if(id !== CUR) return; if(r.error){ $('#feed').innerHTML = '<div class="blank"><span>' + esc(err(r.error)) + '</span></div>'; return; }
       var got = (r.data || []).reverse(), had = MSGS.length ? MSGS[MSGS.length - 1].id : 0, changed = got.length !== MSGS.length || got.some(function(m, i){ var o = MSGS[i]; return !o || o.id !== m.id || o.status !== m.status; });
-      MSGS = got; if(!changed && !first) return; people(got, function(){ reacts(function(){ paint(first || (got.length && got[got.length - 1].id !== had)); }); }); }); }
+      MSGS = got; if(!changed && !first) return posts(function(d){ if(d) paint(); }); people(got, function(){ reacts(function(){ posts(function(){ paint(first || (got.length && got[got.length - 1].id !== had)); }); }); }); }); }
   function people(list, cb){ var need = []; list.forEach(function(m){ if(m.user_id && !PROF[m.user_id] && need.indexOf(m.user_id) < 0) need.push(m.user_id); });
     if(!need.length) return cb(); C.from('feed_profiles').select('user_id,handle,emoji,color,is_bot').in('user_id', need).then(function(r){ (r.data || []).forEach(function(p){ PROF[p.user_id] = {id: p.user_id, h: p.handle, e: p.emoji, c: p.color, bot: p.is_bot}; }); cb(); }); }
   function reacts(cb){ var ids = MSGS.map(function(m){ return m.id; }); if(!ids.length){ RX = {}; return cb(); }
     C.from('msg_reactions').select('message_id,user_id,emoji').in('message_id', ids).then(function(r){ RX = {}; (r.data || []).forEach(function(x){ (RX[x.message_id] = RX[x.message_id] || []).push(x); }); cb(); }); }
   function slipCard(s, mine){ if(!s || !Array.isArray(s.k)) return ''; var n = s.k.length;
     return '<div class="slip"><header><b>🎟️ ' + n + '-leg slip</b>' + (s.p ? '<span>' + esc(s.p) + '</span>' : '') + '</header><ol>' + s.k.slice(0, 25).map(function(k){ return '<li>' + esc(plain(k)) + '</li>'; }).join('') + '</ol>' +
-      '<footer><button type="button" data-tail>' + (mine ? 'Load it again' : 'Tail it') + '</button><a href="/build/" data-open>Open in Builder</a></footer></div>'; }
+      (s.post ? '<footer class="soc"><button type="button" data-up aria-pressed="' + !!MYV[s.post] + '" aria-label="Upvote on Social">▲ ' + ((SOC[s.post] || {}).score || 0) + '</button><button type="button" data-tail>' + (mine ? 'Load it again' : 'Tail it') + ((SOC[s.post] || {}).tails ? ' · ' + SOC[s.post].tails : '') + '</button><a href="/social/#p' + (+s.post) + '">On Social</a></footer></div>'
+        : '<footer><button type="button" data-tail>' + (mine ? 'Load it again' : 'Tail it') + '</button><a href="/build/" data-open>Open in Builder</a></footer></div>'); }
+  // owner 11/30 7:06 PM: "Slips posted in The Lounge should automatically get put into the Social page. You should be able to upvote and interact
+  // straight from The Lounge and it carry over to Social page." A Lounge slip is posted to Social as the same feed post (feed_posts, built the
+  // way the Builder's Post to Social builds it); the message carries its id (slip.post), and the card's upvote and tail write the post's own
+  // feed_votes / feed_tails rows, so the counts are one set on both pages.
+  var SOC = {}, MYV = {}, MYT = {}, IMP = null;
+  function posts(cb){ var ids = []; MSGS.forEach(function(m){ var q = m.slip && +m.slip.post; if(q && ids.indexOf(q) < 0) ids.push(q); }); if(!ids.length) return cb(false);
+    var before = JSON.stringify([SOC, MYV, MYT]);
+    Promise.all([C.from('feed_posts').select('id,score,tails').in('id', ids), C.from('feed_votes').select('post_id').eq('user_id', ME.id).in('post_id', ids), C.from('feed_tails').select('post_id').eq('user_id', ME.id).in('post_id', ids)])
+      .then(function(r){ SOC = {}; MYV = {}; MYT = {}; ((r[0] && r[0].data) || []).forEach(function(x){ SOC[x.id] = {score: x.score || 0, tails: x.tails || 0}; });
+        ((r[1] && r[1].data) || []).forEach(function(x){ MYV[x.post_id] = 1; }); ((r[2] && r[2].data) || []).forEach(function(x){ MYT[x.post_id] = 1; });
+        cb(JSON.stringify([SOC, MYV, MYT]) !== before); }, function(){ cb(false); }); }
+  function importer(){ if(window.BSImport) return Promise.resolve(window.BSImport); if(IMP) return IMP;
+    IMP = new Promise(function(ok, no){ var t = document.createElement('script'); t.src = '/import.js'; t.onload = function(){ if(window.BSImport) ok(window.BSImport); else { IMP = null; no(new Error('no reader')); } }; t.onerror = function(){ IMP = null; no(new Error('no reader')); }; document.head.appendChild(t); });
+    return IMP; }
+  function amOf(p){ var n = parseInt(String(p || '').replace(/[^0-9+-]/g, ''), 10); return isNaN(n) || Math.abs(n) < 100 ? null : n; }
+  // -> {id} when the slip went up on Social, {why} when it could not (the message still goes to the Lounge)
+  function toSocial(s, body){ return importer().then(function(I){ return I.data(); }).then(function(BS){
+      if(+BS.week !== +s.w) return {why: 'it is from another week'};
+      var G = {}, by = {}, now = Date.now(), used = {}, legs = [], miss = '';
+      (BS.games || []).forEach(function(g){ if(g && g.gid) G[g.gid] = g; });
+      (BS.legs || []).forEach(function(l){ if(!l || !l.g) return; var k = l.pl + '|' + l.m + '|' + Math.round(l.ln || 1); (by[k] = by[k] || []).push(l); });
+      s.k.forEach(function(k){ if(miss) return; var c = (by[k] || []).filter(function(l){ return !used[k + '@' + l.g]; });
+        if(!c.length){ miss = /\|Either TD\|/.test(k) ? 'either-player touchdowns are not posted to Social' : 'a leg is not on this week’s board'; return; }
+        var l = c[0], ko = G[l.g] && +G[l.g].ko; if(ko && now >= ko){ miss = 'a leg’s game has already kicked off'; return; } used[k + '@' + l.g] = 1;
+        legs.push({k: k, pl: l.pl, m: l.m, ms: l.ms, ln: l.ln, o: l.o, g: l.g, tm: l.tm, opp: l.opp, fd: l.fd && l.fd.m && l.fd.s ? {m: l.fd.m, s: l.fd.s} : null, gl: l.gl ? {k: l.gl.k, side: l.gl.side} : null, ko: ko || null}); });
+      if(miss) return {why: miss}; var kos = legs.map(function(l){ return l.ko; }).filter(Boolean); if(!kos.length) return {why: 'kickoff times could not be read'};
+      var dec = legs.reduce(function(a, l){ return l.o ? a * (l.o > 0 ? 1 + l.o / 100 : 1 + 100 / -l.o) : a; }, 1), odds = amOf(s.p);
+      if(odds == null) odds = dec > 1 ? Math.round(dec >= 2 ? (dec - 1) * 100 : -100 / (dec - 1)) : null;
+      var t = body && body.length <= 60 ? body : null;
+      function ins(title){ return C.from('feed_posts').insert({handle: 'sweeper', title: title, week: +s.w, legs: legs, fd_odds: odds, first_ko: new Date(Math.min.apply(null, kos)).toISOString(), last_ko: new Date(Math.max.apply(null, kos)).toISOString()}).select('id'); }
+      return ins(t).then(function(r){ return r.error && t ? ins(null) : r; }).then(function(r){
+        if(r.error) return {why: /Posting limit/.test(r.error.message || '') ? 'you have hit the 10-a-day Social limit' : 'Social said no (' + (r.error.message || 'error') + ')'};
+        var id = r.data && r.data[0] && r.data[0].id; return id ? {id: id} : {why: 'Social did not answer'}; }); })
+    .catch(function(){ return {why: 'the board data did not load'}; }); }
   function paint(stick){ var f = $('#feed'); if(!f) return; var x = roomOf(CUR) || {}, ok = x.state === 'active', near = f.scrollHeight - f.scrollTop - f.clientHeight < 120, last = null, lastDay = '', byId = {};
     MSGS.forEach(function(m){ byId[m.id] = m; });
     if(!MSGS.length){ f.innerHTML = '<div class="blank"><b>' + (x.kind === 'lounge' ? 'The Lounge is quiet' : 'Say something') + '</b><span>' + (x.kind === 'lounge' ? 'Start the talk: drop a slip with + Slip and let the room tail it.' : 'Drop a slip with + Slip and they can tail it in one tap.') + '</span></div>'; return; }
@@ -283,6 +319,12 @@ a{color:var(--ink)}
     if(stick || near) f.scrollTop = f.scrollHeight; }
   function feedClick(e){ var t = e.target, m = t.closest('.m'), id = m && +m.getAttribute('data-id'), msg = MSGS.filter(function(x){ return x.id === id; })[0];
     if(t.closest('[data-rx]')) return C.rpc('msg_react', {p_msg: id, p_emoji: t.closest('[data-rx]').getAttribute('data-rx')}).then(function(){ reacts(function(){ paint(); }); });
+    var up = t.closest('[data-up]'), sp = msg && msg.slip && +msg.slip.post;
+    if(up && sp){ var on = !!MYV[sp], c0 = SOC[sp] = SOC[sp] || {score: 0, tails: 0}; up.disabled = true;
+      (on ? C.from('feed_votes').delete().eq('post_id', sp).eq('user_id', ME.id) : C.from('feed_votes').insert({post_id: sp})).then(function(r){
+        if(r.error){ up.disabled = false; return toast(/kicked|closed/i.test(r.error.message || '') ? 'Voting has closed on this slip' : err(r.error)); }
+        if(on) delete MYV[sp]; else MYV[sp] = 1; c0.score = Math.max(0, (c0.score || 0) + (on ? -1 : 1)); paint(); posts(function(d){ if(d) paint(); }); }); return; }
+    if(t.closest('[data-tail]') && sp && !MYT[sp] && msg.user_id !== ME.id){ MYT[sp] = 1; C.from('feed_tails').insert({post_id: sp}).then(function(){ posts(function(d){ if(d) paint(); }); }); }
     if(t.closest('[data-tail]') && msg && msg.slip){ var w = msg.slip.w || W; try { localStorage.setItem('bs_slipk_w' + w, JSON.stringify(msg.slip.k)); } catch(x){} if(window.bsDrawer && window.bsDrawer.open) window.bsDrawer.open(); else toast('In your slip'); return; }
     if(t.closest('[data-open]') && msg && msg.slip){ try { localStorage.setItem('bs_slipk_w' + (msg.slip.w || W), JSON.stringify(msg.slip.k)); } catch(x){} return; }
     var op = t.closest('[data-op]'); if(!op){ if(m && 'ontouchstart' in window && !t.closest('a,button')){ [].forEach.call(document.querySelectorAll('.m.sel'), function(z){ if(z !== m) z.classList.remove('sel'); }); m.classList.toggle('sel'); } return; }
@@ -307,9 +349,13 @@ a{color:var(--ink)}
     ATT = {k: ks.slice(0, 25), w: W, p: slipPrice(ks)}; var a = $('#att'); a.hidden = false; a.innerHTML = slipCard(ATT, true).replace(/<footer>[\s\S]*<\/footer>/, '<footer><a href="#" data-unatt>Remove</a></footer>');
     a.querySelector('[data-unatt]').onclick = function(e){ e.preventDefault(); ATT = null; a.hidden = true; a.innerHTML = ''; }; $('#hint').textContent = ''; }
   function send(){ var ta = $('#txt'), b = ta.value.trim(); if(!b && !ATT) return; var btn = $('#send'); btn.disabled = true; $('#hint').textContent = '';
-    C.rpc('msg_send', {p_room: CUR, p_body: b || null, p_slip: ATT, p_reply: REPLY ? REPLY.id : null}).then(function(r){ btn.disabled = false;
-      if(r.error){ $('#hint').textContent = err(r.error); return; }
-      ta.value = ''; ta.style.height = ''; ATT = null; REPLY = null; $('#att').hidden = true; $('#att').innerHTML = ''; $('#rpto').hidden = true; load(true); var y = roomOf(CUR); if(y){ y.last_at = new Date().toISOString(); y.last_body = b || '🎟️ shared a slip'; y.last_handle = (PROF[ME.id] || {}).h; rows(); } }); }
+    var lg = (roomOf(CUR) || {}).kind === 'lounge' && ATT, room = CUR;
+    (lg ? toSocial(ATT, b) : Promise.resolve(null)).then(function(so){
+    var slip = ATT && so && so.id ? Object.assign({}, ATT, {post: so.id}) : ATT;
+    C.rpc('msg_send', {p_room: room, p_body: b || null, p_slip: slip, p_reply: REPLY ? REPLY.id : null}).then(function(r){ btn.disabled = false;
+      if(r.error){ if(so && so.id) C.from('feed_posts').delete().eq('id', so.id).eq('user_id', ME.id).then(function(){}, function(){}); $('#hint').textContent = err(r.error); return; }
+      if(so && so.why) toast('Sent to the Lounge. Not on Social: ' + so.why + '.'); else if(so && so.id) toast('Sent - and posted to Social');
+      ta.value = ''; ta.style.height = ''; ATT = null; REPLY = null; $('#att').hidden = true; $('#att').innerHTML = ''; $('#rpto').hidden = true; load(true); var y = roomOf(CUR); if(y){ y.last_at = new Date().toISOString(); y.last_body = b || '🎟️ shared a slip'; y.last_handle = (PROF[ME.id] || {}).h; rows(); } }); }); }
   function live(){ stop2(); var id = CUR;
     try { CH = C.channel('room-' + id).on('postgres_changes', {event: '*', schema: 'public', table: 'msg_messages', filter: 'room_id=eq.' + id}, function(){ if(CUR === id){ load(); C.rpc('msg_read', {p_room: id}); } })
       .on('postgres_changes', {event: '*', schema: 'public', table: 'msg_reactions'}, function(){ if(CUR === id) reacts(function(){ paint(); }); }).subscribe(); } catch(e){ CH = null; }
@@ -377,6 +423,6 @@ a{color:var(--ink)}
 })();
 </script><nav class="nx" aria-label="Where to next"><h2>Where to next</h2><div class="nxl"><a href="/social/"><b>Social</b><small>Slips people posted this week</small></a><a href="/build/"><b>Parlay Builder</b><small>Build a slip to share</small></a><a href="/live/"><b>Live</b><small>Sweat it with the box score</small></a></div></nav>
 <p style="max-width:1360px;margin:10px auto 40px;padding:0 16px;color:var(--mute);font-size:12px;line-height:1.5">Information and analysis only, not betting advice; no outcome is guaranteed. 21+ (18+ where permitted). Problem gambling help: 1-800-GAMBLER. BetSweep is not affiliated with FanDuel or the NFL. Follow <a href="https://x.com/bet_sweep" style="color:var(--ink)">@bet_sweep on X</a> and <a href="https://www.instagram.com/bet_sweep" style="color:var(--ink)">Instagram</a>. Questions, corrections or a leg that graded wrong: <a href="mailto:support@betsweep.co" style="color:var(--ink)">support@betsweep.co</a>. BetSweep may earn a commission when you bet through links on this site; it never changes a pick or a grade (<a href="/responsible-gambling/" style="color:var(--ink)">disclosures</a>). © 2026 BetSweep LLC. BetSweep™ is a trademark of BetSweep LLC (U.S. Serial No. 50169404). · <a href="/guide/" style="color:var(--ink)">How to read BetSweep</a> · <a href="/terms/" style="color:var(--ink)">Terms</a> · <a href="/privacy/" style="color:var(--ink)">Privacy</a> · <a href="/responsible-gambling/" style="color:var(--ink)">Responsible gambling</a>.</p><nav class="apptabs" aria-label="app tabs"><a href="/" class=""><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span>Today</span></a><a href="/boards/" class=""><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg><span>Boards</span></a><a href="/build/" class=""><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/><circle cx="12" cy="12" r="9"/></svg><span>Builder</span></a><a href="/live/" class=""><svg viewBox="0 0 24 24"><path d="M4 12h3l2-6 4 12 2-6h5"/></svg><span>Live</span></a><a href="/social/" class=""><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg><span>Social</span></a></nav>
-<script src="/s/app-1cb154e4b6.js" defer></script>
+<script src="/s/app-827f4bb231.js" defer></script>
 </body>
 </html>
