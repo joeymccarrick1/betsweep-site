@@ -683,11 +683,13 @@ body.compact details.bdone>.bdgrid{grid-template-columns:repeat(auto-fill,minmax
   // and graded on My BetSweep. Kickoffs come from the legs on this page; a leg that is not on it is placed by its player's team
   // (/data/pteam.json, read once when there is a saved slip to place). One line under the list says how many moved and where to.
   var PTM = null, PTMP = null;
-  function teamKos(){ var t = {}; [].forEach.call(document.querySelectorAll('.card[data-ko]'), function(c){ var p = String(c.id).split('-'), ko = +c.dataset.ko; if(p.length === 2 && ko){ t[p[0]] = ko; t[p[1]] = ko; t[c.id] = ko; t[p[1] + '-' + p[0]] = ko; } }); return t; }
+  function teamKos(){ var t = {}; [].forEach.call(document.querySelectorAll('.card[data-ko]'), function(c){ var p = String(c.id).split('-'), ko = +c.dataset.ko; if(p.length === 2 && ko){ t[p[0]] = ko; t[p[1]] = ko; t[c.id] = ko; t[p[1] + '-' + p[0]] = ko;
+      /* 12/1: a moneyline leg is named by nickname ("Texans ML"), which the code-only match missed, so a saved slip holding one stayed in the list after kickoff */
+      [].forEach.call(c.querySelectorAll('.hd b[data-t][title]'), function(b){ t['~' + b.getAttribute('title')] = ko; }); } }); return t; }
   function slipKo(x){ var t = teamKos(), min = null; (x.keys || []).forEach(function(k){ var l = byKey[k], ko = l && l.ko ? +l.ko : null;
       if(ko == null){ var q = String(k).split('|'), who = q[0] || '', gm = x.g && x.g[k] && x.g[k][0];
         if(gm && t[gm]) ko = t[gm];
-        else if(/^(Total|Spread|Moneyline)$/.test(q[1] || '')){ var tm = (who.match(/^([A-Z]{2,3}) /) || [])[1]; if(tm && t[tm]) ko = t[tm]; }
+        else if(/^(Total|Spread|Moneyline)$/.test(q[1] || '')){ var tm = (who.match(/^([A-Z]{2,3}) /) || [])[1]; if(tm && t[tm]) ko = t[tm]; else { var nk = who.replace(/\s+(ML|[+-]?\d+(\.\d+)?)$/, ''); if(t['~' + nk]) ko = t['~' + nk]; } }
         else if(PTM) who.split(/\s+or\s+/).forEach(function(nm){ var tk = t[PTM[nm.trim()]]; if(tk && (ko == null || tk < ko)) ko = tk; }); }
       if(ko != null && (min == null || ko < min)) min = ko; }); return min; }
   function slipShut(x){ if(x.res) return true; var ko = slipKo(x); return ko != null && Date.now() >= ko; }

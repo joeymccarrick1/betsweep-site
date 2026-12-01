@@ -197,7 +197,11 @@ li.pl.eplsub .ppr .v{opacity:.72}
          (the link's own #match), not the first card that happens to hold him - the two matches carry different numbers. */
       var pid = b.getAttribute('data-open'), hr = b.getAttribute('href') || '', hc = hr.charAt(0) === '#' && hr.length > 1 ? document.getElementById(hr.slice(1)) : null;
       var li = (hc && hc.querySelector('.pl[data-pid="' + pid + '"]')) || document.querySelector('.pl[data-pid="' + pid + '"]');
-      if(li){ e.preventDefault(); var c = li.closest('.card'); c.setAttribute('data-view', 'proj'); c.classList.add('expanded'); row(li.querySelector('.prow'), true); li.scrollIntoView({block: 'center'}); }
+      if(li){ e.preventDefault(); var c = li.closest('.card'); c.setAttribute('data-view', 'proj'); c.classList.add('expanded'); row(li.querySelector('.prow'), true);
+        /* 12/1: block:'center' put the top of a tall opened row above the screen (under the header). His name goes just below whatever is pinned to the top. */
+        var pin = 0; [].forEach.call(document.querySelectorAll('#sitenav, .top .nav'), function(x){ var cs = getComputedStyle(x), r = x.getBoundingClientRect(); if((cs.position === 'sticky' || cs.position === 'fixed') && r.top < 4) pin = Math.max(pin, r.bottom); });
+        var put = function(){ window.scrollTo(0, Math.max(0, li.getBoundingClientRect().top + window.pageYOffset - pin - 12)); };
+        put(); setTimeout(put, 120); setTimeout(put, 320); }   /* twice more: on a phone the cards above settle (collapse, images) after the first move */
       return;
     }
     if(t.closest('a,button')) return;
