@@ -51,7 +51,16 @@ REG = [
     ("players/", "Players", "All players", "Projections, chances, last five", ("nba", "soccer")),
     ("teams/", "Players", "Teams", "Form, ranks, who is out", ALL),
     ("stocks/", "Players", "Stock Market", "Who is rising, in graphs", ("nba",)),
+    ("mismatches/", "Picks", "Mismatch Board", "Soft and tough matchups", ("nba", "soccer")),
+    ("first/", "Picks", {"nba": "First basket", "soccer": "First goalscorer"}, "Who scores first", ("nba", "soccer")),
+    ("pairs/", "Picks", "Either-or scorers", "Two names, one leg", ("soccer",)),
+    ("usage/", "Players", "Usage trends", "Rising and falling roles", ("nba", "soccer")),
+    ("benefits/", "Players", "Who benefits", "When a starter is out", ("nba",)),
+    ("receipts/", "Results", "Receipts", "Every game, graded", ("nba", "soccer")),
+    ("how/", "Results", "How BetSweep picks", "The method and the proof", ALL),
 ]
+ORDER = ("", "previews/", "news/", "live/", "best/", "mismatches/", "trends/", "first/", "pairs/", "players/", "teams/", "stocks/", "usage/", "benefits/", "receipts/", "how/")
+REG.sort(key=lambda r: ORDER.index(r[0]))
 OWN = {"", "stocks/"}           # pages other builders write
 # folders every sport shares with the NFL: the social side is one place for everyone
 SHARED = [("Play", [("/messages/", "Chats & feed", "DMs, group chats, the Lounge"), ("/social/", "Social", "Slips people posted")])]
@@ -59,6 +68,9 @@ FOLDERS = ("Games", "Picks", "Slip tools", "Players", "Fantasy", "Play", "Result
 
 
 def root(sport): return sport_nav.LEAGUE[sport]["path"] if sport in sport_nav.LEAGUE else f"/{sport}/"
+
+
+def title_of(t, sport): return t.get(KIND[sport], "") if isinstance(t, dict) else t
 
 
 def pages_for(sport):
@@ -71,7 +83,7 @@ def groups(sport):
     p = root(sport); out = [(p, "Today", None)]
     by = {}
     for slug, folder, title, line, _k in pages_for(sport):
-        by.setdefault(folder, []).append((p + slug, title, line))
+        by.setdefault(folder, []).append((p + slug, title_of(title, sport), line))
     for folder, kids in SHARED: by.setdefault(folder, []).extend(kids)
     for f in FOLDERS:
         if by.get(f): out.append((None, f, by[f]))
@@ -197,7 +209,7 @@ def card(name, sub, line, p, bars="", badge_txt="", bk=None, extra="", attrs="")
 
 SP_CSS = r"""
 /* sport pages (build_sport_pages.py) */
-.spb{display:inline-grid;place-items:center;min-width:34px;height:22px;padding:0 5px;box-sizing:border-box;border-radius:6px;background:var(--c);color:var(--t);font:800 11.5px/1 var(--display);letter-spacing:.04em;font-style:normal;vertical-align:-5px}
+.spb{display:inline-grid;place-items:center;min-width:34px;height:22px;padding:0 5px;box-sizing:border-box;border-radius:6px;background:var(--c);color:var(--t);font:800 11.5px/1 var(--display);letter-spacing:.04em;font-style:normal;vertical-align:middle;margin-top:-2px}
 .sppre{max-width:1360px;margin:0 auto 14px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--chalk);font-size:13px;line-height:1.5;color:var(--mute)} .sppre b{color:var(--ink)}
 .spwrap{max-width:1360px;margin:0 auto}
 .spf{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:0 0 10px;margin:0 0 6px} .spf::-webkit-scrollbar{display:none}
@@ -210,7 +222,7 @@ SP_CSS = r"""
 .play.spl[hidden]{display:none} .spmore{display:flex;align-items:center;justify-content:center;width:100%;min-height:46px;margin-top:12px;font:inherit;font-family:var(--display);font-weight:700;font-size:14px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink);background:transparent;border:1.5px solid var(--line);border-radius:10px;cursor:pointer} .spmore[hidden]{display:none}
 .spgame{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:0 0 16px;scroll-margin-top:150px}
 .spgame > header{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;padding:14px 14px 10px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,color-mix(in srgb,var(--ink) 4%,transparent),transparent)}
-.spgame > header .sd{display:flex;flex-direction:column;gap:4px;min-width:0} .spgame > header .sd.h{align-items:flex-end;text-align:right}
+.spgame > header .sd{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0} .spgame > header .sd.h{align-items:flex-end;text-align:right}
 .spgame > header .sd b{font-family:var(--display);font-weight:800;font-size:22px;line-height:1.05;letter-spacing:.01em} .spgame > header .sd small{color:var(--mute);font-size:12px}
 .spgame > header .mid{text-align:center;font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.05em;text-transform:uppercase;color:var(--mute)} .spgame > header .mid b{display:block;font-size:26px;color:var(--ink);letter-spacing:0;font-variant-numeric:tabular-nums}
 .spgame .meta{display:flex;flex-wrap:wrap;gap:6px 14px;padding:8px 14px;font-size:12.5px;color:var(--mute);border-bottom:1px solid var(--line)} .spgame .meta b{color:var(--ink);font-weight:600}
@@ -240,6 +252,7 @@ SP_CSS = r"""
 .splive .spgame{margin:0} .splive .st{font-family:var(--display);font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:999px;border:1px solid var(--line)} .splive .st.in{background:var(--red);border-color:var(--red);color:#fff}
 .splive .bx{padding:8px 14px 12px} .splive .bx li span em{font-style:normal;color:var(--mute);font-size:12px;margin-left:6px}
 .splive .bx li.hit span{color:var(--good)}
+.spmu{display:inline-flex;align-items:center;gap:5px;margin-top:2px;flex-wrap:wrap} .spmu i{font-style:normal;font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.02em;color:#fff;border-radius:6px;padding:3px 8px;text-shadow:0 1px 1px rgba(0,0,0,.35)} .spmu b{font-family:var(--display);font-size:12px;color:var(--mute);text-transform:uppercase}
 .spteams{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:12px}
 .spteams .spgame{margin:0} .spteams .spgame > header{grid-template-columns:minmax(0,1fr) auto}
 .spform{display:inline-flex;gap:3px} .spform i{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:5px;font:800 11px/1 var(--display);font-style:normal;color:#fff;background:var(--mute)} .spform i.W{background:#2f8f5b} .spform i.L{background:#b8433a} .spform i.D{background:#7a8594}
@@ -248,10 +261,9 @@ SP_CSS = r"""
 
 def shell(sport, slug, title, desc, body, chips="", js="", css=""):
     lg = SHORT.get(sport, sport.upper())
-    sw = sport_nav.switch(sport, have()) + (sport_nav.leagues(sport, have()) if sport in sport_nav.LEAGUE else "")
     return (f'<title>BetSweep · {E(lg)} {E(title)}</title>\n<style>{TCSS}</style>\n<style>{HOME_CSS}{SP_CSS}{css}</style>\n'
             f'<div class="top">\n  <div class="mast">\n    <h1><small>{E(NAME.get(sport, lg))}</small><b>{E(title)}</b></h1>\n    <p>{E(desc)}</p>\n  </div>\n  <nav class="nav" aria-label="jump to">{chips}</nav>\n</div>\n'
-            f'<div class="spwrap"><div class="nbbar">{sw}</div>\n{body}\n</div>\n' + (f'<script>{js}</script>\n' if js else ""))
+            f'<div class="spwrap">\n{body}\n</div>\n' + (f'<script>{js}</script>\n' if js else ""))
 
 
 _HAVE = None
@@ -265,6 +277,12 @@ def have():
 NSTAT = (("pts", "points", "Points"), ("reb", "rebounds", "Rebounds"), ("ast", "assists", "Assists"), ("fg3", "threes", "Threes"))
 NIDX = {"pts": 3, "reb": 4, "ast": 5, "fg3": 6}      # in a player's recent rows: [date, opp, min, pts, reb, ast, fg3]
 FLOOR = {"pts": 15, "reb": 6, "ast": 4, "fg3": 2}      # the smallest line worth calling a leg (books start their main lines about here)
+
+
+def rest_txt(rest):
+    """the board's rest is days since the last game (build_nba's reading): 1 is the second night of a back-to-back"""
+    if rest is None: return ""
+    return "Second night of a back-to-back" if rest == 1 else f"{rest - 1} day{'s' if rest - 1 != 1 else ''} of rest"
 
 
 def nba_ctx(B):
@@ -305,7 +323,7 @@ def nba_previews(B):
             rest = t.get("rest")
             return (f'<div><h3>{badge(ab, col(ab))} {E(ab)} · who carries it</h3><ul>{rows}</ul>'
                     + (f'<h3 style="margin-top:10px">Injury report</h3><ul>{outs}</ul>' if outs else "")
-                    + (f'<p class="none" style="margin-top:8px;font-size:12.5px">{"Second night of a back-to-back." if rest == 0 else f"{rest} days of rest." if rest is not None else ""}</p>' if rest is not None else "") + '</div>')
+                    + (f'<p class="none" style="margin-top:8px;font-size:12.5px">{rest_txt(rest)}.</p>' if rest_txt(rest) else "") + '</div>')
         state = g.get("state"); sc = g.get("score") or {}
         mid = (f'{E(sc.get(a, ""))}–{E(sc.get(h, ""))}<small style="display:block">{E(g.get("detail") or "")}</small>' if state in ("in", "post") else
                f'<b>{"–" if pa is None else f"{pa:.0f}"}–{"–" if ph is None else f"{ph:.0f}"}</b>model')
@@ -431,7 +449,7 @@ def nba_teams(B):
             outs = ", ".join(f'{E(o["name"])} ({E(o.get("tag") or "")})' for o in t.get("out") or [])
             cards.append(f'<section class="spgame" id="t-{E(ab)}"><header><div class="sd">{badge(ab, col(ab))}<b>{E(t.get("name") or ab)}</b><small>{"vs" if t.get("home") else "at"} {E(t.get("opp") or "")} · {E(g.get("tipct") or "")}</small></div>'
                          f'<div class="mid"><b>{"–" if pr is None else f"{pr:.0f}"}</b>proj pts</div></header>'
-                         f'<div class="meta"><span>{t.get("games", "–")} games</span><span>{"Back-to-back" if t.get("rest") == 0 else (str(t.get("rest")) + " days rest") if t.get("rest") is not None else ""}</span></div>'
+                         f'<div class="meta"><span>{t.get("games", "–")} games</span><span>{rest_txt(t.get("rest"))}</span></div>'
                          f'<div class="bx" style="padding:6px 14px 4px"><h3 style="margin:6px 0">Rotation · pts · reb · ast</h3><ul>{rows}</ul></div>'
                          + (f'<p class="read" style="font-size:13px;border-top:1px solid var(--line)"><b>Out or listed:</b> {outs}</p>' if outs else "") + '</section>')
     return shell("nba", "teams/", "Teams", f"Every NBA team playing {B.get('day_label') or 'tonight'}: projected points, rest, the rotation and who is out.",
@@ -485,8 +503,10 @@ def s_previews(sport, B):
         lead = (f'The model makes it <b>{E(h)} {xg.get("home", 0):.1f} – {xg.get("away", 0):.1f} {E(a)}</b> in expected goals'
                 + (f', with <b>{E(fav[1])}</b> the likelier winner ({pct(P.get(fav[0]))}).' if fav[1] else f'; a draw is the single likeliest result ({pct(P.get("draw"))}).')
                 + f' Over 2.5 goals: {pct(P.get("over25"))}. Both teams score: {pct(P.get("btts"))}.')
-        if (th.get("att") or [None])[0] and (ta.get("def") or [None])[0]:
-            lead += f' {E(h)}\'s attack ranks {ordinal(th["att"][0])} against {E(a)}\'s {ordinal(ta["def"][0])}-ranked defence; {E(a)}\'s attack {ordinal((ta.get("att") or [0])[0])} against {E(h)}\'s {ordinal((th.get("def") or [0])[0])}.'
+        n = B.get("n_clubs") or 20
+        if (th.get("att") or [None])[0] and (ta.get("def") or [None])[0] and (ta.get("att") or [None])[0] and (th.get("def") or [None])[0]:
+            lead += (f' Matchups, as on the boards (#1 attack scores the most, #1 defence allows the most): <b>{E(h)} attack #{th["att"][0]} vs {E(a)} defence #{n + 1 - ta["def"][0]}</b>, '
+                     f'<b>{E(a)} attack #{ta["att"][0]} vs {E(h)} defence #{n + 1 - th["def"][0]}</b>.')
         edges = [x for x in line_markets(m) if x[1] - x[2] >= 0.04]
         if edges:
             e = max(edges, key=lambda x: x[1] - x[2])
@@ -510,7 +530,7 @@ def s_previews(sport, B):
         secs.append(f'<section class="spgame" id="{E(m["key"])}"><header><div class="sd">{badge(h, col(h))}<b>{E(th.get("name") or h)}</b><small>Home</small></div>'
                     f'<div class="mid">{mid}</div><div class="sd h">{badge(a, col(a))}<b>{E(ta.get("name") or a)}</b><small>Away</small></div></header>'
                     f'<div class="meta"><span><b>{E(m.get("koct") or "")}</b></span><span>{E(m.get("venue") or "")}</span>'
-                    + (f'<span>Gameweek {E(m["gw"])}</span>' if m.get("gw") else "") + (f'<span>Likeliest scores: <b>{", ".join(E(x[0]) for x in sc)}</b></span>' if sc else "")
+                    + (f'<span>Gameweek {E(m["gw"])}</span>' if isinstance(m.get("gw"), int) and m["gw"] < 100 else "") + (f'<span>Likeliest scores: <b>{", ".join(E(x[0]) for x in sc)}</b></span>' if sc else "")
                     + ('<span><b>Line-ups in</b></span>' if m.get("lineups") else "") + f'</div>{bars}<p class="read">{lead}</p><div class="cols">{side(h, th, True)}{side(a, ta, False)}</div>'
                     f'<p class="read" style="border-top:1px solid var(--line);font-size:13px"><a href="{root(sport)}#{E(m["key"])}">Open the full board</a> · <a href="{root(sport)}trends/?g={E(m["id"])}">Trends for this match</a></p></section>')
     chips = " ".join(f'<a href="#{E(m["key"])}">{E(m["home"])}·{E(m["away"])}</a>' for m in s_matches(B))
@@ -662,11 +682,11 @@ def s_teams(sport, B):
         outs = ", ".join(E(x["name"]) for x in (t.get("out") or []))
         cards.append(f'<section class="spgame" id="t-{E(ab)}"><header><div class="sd">{badge(ab, col(ab))}<b>{E(t.get("name") or ab)}</b><small>{E(t.get("record") or "")} · W-D-L</small></div>'
                      f'<div class="mid">{f"<span class=spform>{form}</span>" if form else ""}</div></header>'
-                     f'<div class="spbars">{rk("att", "Attack", "xG/game")}{rk("def", "Defence", "xGA/game")}{rk("shots_for", "Shots for", "a game")}</div>'
+                     f'<div class="spbars">{rk("att", "Attack", "xG/game")}{rk("def", "Defence (1st best)", "xGA/game")}{rk("shots_for", "Shots for", "a game")}</div>'
                      f'<div class="meta">' + (f'<span>Next: <b>{E(ha)} {E(opp)}</b>, {E(m.get("koct") or "")}</span>' if m else "") + (f'<span>Last: {E(t["last"])}</span>' if t.get("last") else "") + '</div>'
                      + (f'<p class="read" style="font-size:13px"><b>Out:</b> {outs}</p>' if outs else "") + '</section>')
     return shell(sport, "teams/", "Teams", f"All {n} {NAME[sport]} clubs: attack and defence ranks (1st is the best), shots, form, the next match and who is out.",
-                 '<p class="sppre">Ranks run 1 (best) to ' + str(n) + '. Attack ranks by the goals a club creates; defence by what it allows (1st allows the least), both adjusted for the schedule.</p>'
+                 '<p class="sppre">Ranks run 1 (best) to ' + str(n) + ', adjusted for the schedule: attack by the goals a club creates, defence by what it allows (1st allows the least). On the boards and the Mismatch Board a defence is ranked the other way, #1 allows the most, like the NFL\'s.</p>'
                  f'<div class="spteams">{"".join(cards)}</div>')
 
 
@@ -738,6 +758,7 @@ def live_page(sport, B):
         P = {}
         what = "the score against the spread and the total"
     data = json.dumps({"k": kind, "lg": ESPN[sport], "g": G, "p": P}, separators=(",", ":"))
+    G.sort(key=lambda g: str(g.get("ko") or ""))
     shell_rows = "".join(f'<section class="spgame" data-id="{E(g["id"])}"><header><div class="sd"><b>{E(g["a"])}</b><small>Away</small></div><div class="mid"><b>–</b>{E(g.get("t") or "")}</div>'
                          f'<div class="sd h"><b>{E(g["h"])}</b><small>Home</small></div></header></section>' for g in G)
     body = (f'<p class="sppre">Live from ESPN\'s scoreboard, set against the model: {what}. It refreshes every 30 seconds while a game is on.</p>'
@@ -834,10 +855,253 @@ LIVE_JS = r"""(function(){
 })();"""
 
 
+# ============================================================ batch 2 (owner 12/1): mismatches, first scorer, either-or, usage, who benefits, receipts, how
+import math
+GRPN = {"G": "guards", "F": "forwards", "C": "centers"}
+
+
+def rung_near(p, s, target=0.55):
+    """the rung of a player's ladder whose chance is nearest a coin-and-a-bit (the line a book would hang)"""
+    lad = (p.get("ladder") or {}).get(s) or []
+    return min(lad, key=lambda x: abs(x[1] - target)) if lad else None
+
+
+def nba_mismatch(B):
+    N, col, G = nba_ctx(B); T = B.get("teams") or {}
+    soft, tough = [], []
+    for p in B["players"]:
+        if p.get("status") in ("Out", "Doubtful") or (p.get("min") or 0) < 20: continue
+        od = (T.get(p["team"]) or {}).get("opp_def") or {}
+        for s, word, lab in NSTAT:
+            r = ((od.get(p.get("grp")) or {}).get(s) or [None])[0]
+            ln = rung_near(p, s)
+            if not r or not ln or (p["proj"].get(s) or 0) < FLOOR[s] * 0.6: continue
+            x = (r, p, s, word, ln)
+            if r <= 4: soft.append(x)
+            elif r >= 27: tough.append(x)
+    def cards(xs, good):
+        out = []
+        for r, p, s, word, ln in xs:
+            bars, _ = h5([q[NIDX[s]] for q in p.get("recent") or []], ln[0], [f"{q[0]} {q[1]}" for q in p.get("recent") or []], f"{ln[0]}+")
+            why = (f'<p class="why"><b>{E(p.get("opp"))} ranks #{r} of 30</b> in {word} allowed to {GRPN.get(p.get("grp"), "his position")} '
+                   f'({"the most" if good else "the fewest"} is #{"1" if good else "30"}). Projection {p["proj"][s]:.1f}; season {p["avg"][s]:.1f}.</p>')
+            out.append(card(E(p["name"]), nba_sub(p, G, col), f'{ln[0]}+ {word}', ln[1], bars, f"#{r} vs {p.get('grp')}", extra=why, attrs=f' data-g="{E(p.get("game"))}" data-s="{s}"'))
+        return "".join(out)
+    soft.sort(key=lambda x: (x[0], -x[4][1])); tough.sort(key=lambda x: (-x[0], x[4][1]))
+    gchips = "".join(f'<button type="button" data-g="{E(g["id"])}">{E(g["away"])} @ {E(g["home"])}</button>' for g in B["games"])
+    body = ('<p class="sppre">The NFL\'s Mismatch Board, for the NBA: players facing a defense that allows the most (or the fewest) to their position in a stat, ranked 1 to 30 this season. '
+            '<b>Read it with care:</b> in the NBA the model\'s tests found minutes and who is out matter far more than the matchup, so the chance on each card already counts the matchup at its real, small size.</p>'
+            f'<div class="spf" id="spg"><button type="button" data-g="" class="on">All games</button>{gchips}</div><div id="spl">'
+            f'<h2 class="sph2">Soft spots <small>defense ranks 1–4 against his position</small></h2><div class="plays">{cards(soft[:24], True)}</div>'
+            f'<h2 class="sph2">Tough spots <small>ranks 27–30: the fades</small></h2><div class="plays">{cards(tough[:18], False)}</div></div><p class="none" id="spnone" hidden>Nothing for that game.</p>')
+    return shell("nba", "mismatches/", "Mismatch Board", f"NBA matchups for {B.get('day_label') or 'tonight'}: who faces a defense that is soft or tough against his position, with the model's chance at the line.", body, js=FILTER_JS)
+
+
+def rcol(r, n):
+    """the boards' rank colour (build_nba.rank_color): #1 green, the last red"""
+    import build_nba as N
+    return N.rank_color(1 + (r - 1) * 29 / max(1, n - 1))
+
+
+def s_mismatch(sport, B):
+    T, col, M = s_ctx(B); n = B.get("n_clubs") or len(T) or 20
+    sides = []
+    for m in s_matches(B):
+        for ab, opp, home in ((m["home"], m["away"], True), (m["away"], m["home"], False)):
+            t, o = T.get(ab) or {}, T.get(opp) or {}
+            a, d = (t.get("att") or [None])[0], (o.get("def") or [None])[0]
+            if a and d: d = n + 1 - d; sides.append((a + d, m, ab, opp, a, d, home))     # d: the boards' reading, #1 allows the most
+    sides.sort(key=lambda x: x[0])
+    by = {}
+    for p in B["players"]: by.setdefault((p["match"], p["team"]), []).append(p)
+    def blk(x):
+        gap, m, ab, opp, a, d, home = x; xg = (m.get("xg") or {}).get("home" if home else "away")
+        ps = sorted(by.get((m["id"], ab), []), key=lambda p: -(p.get("p_goal") or 0))[:3]
+        rows = "".join(f'<li><b>{E(s_name(p))}</b><small>{E(p.get("role") or p.get("pos") or "")}</small><span>{pct(p.get("p_goal"))}<small> goal · {f1(p.get("shots"))} shots</small></span></li>' for p in ps)
+        return (f'<section class="spgame" data-g="{E(m["id"])}"><header style="grid-template-columns:1fr auto"><div class="sd"><b>{badge(ab, col(ab))} {E(ab)} <small style="display:inline">{"vs" if home else "at"}</small> {E(opp)} {badge(opp, col(opp))}</b>'
+                f'<span class="spmu"><i style="background:{rcol(a, n)}">{E(ab)} attack #{a}</i><b>vs</b><i style="background:{rcol(d, n)}">{E(opp)} defence #{d}</i></span>'
+                f'<small>{E(m.get("koct") or "")} · {"home" if home else "away"} · ranks of {n}</small></div><div class="mid"><b>{"" if xg is None else f"{xg:.2f}"}</b>xG</div></header>'
+                f'<div class="bx" style="padding:6px 14px 10px"><h3 style="margin:4px 0">Who takes the shots</h3><ul>{rows}</ul></div></section>')
+    good = [x for x in sides if x[0] <= n * 0.8][:10]; bad = [x for x in sides if x[0] >= n * 1.4][::-1][:8]
+    body = ('<p class="sppre">Attack against defence, read like the NFL\'s offense-against-defense pills and the boards: <b>#1 attack scores the most, #1 defence allows the most</b>, so two small numbers are the mismatch. With the model\'s expected goals for that side and the players most likely to profit. Exact-role matchups (how this defence did against wingers, strikers or holding midfielders) come next.</p>'
+            f'<div id="spl"><h2 class="sph2">The mismatches <small>a strong attack into a leaky defence</small></h2>{"".join(blk(x) for x in good) or "<p class=none>No big gaps this round.</p>"}'
+            f'<h2 class="sph2">Uphill <small>a weak attack into a strong defence</small></h2>{"".join(blk(x) for x in bad) or "<p class=none>None this round.</p>"}</div>')
+    return shell(sport, "mismatches/", "Mismatch Board", f"{NAME[sport]} attack against defence for every match on the board: where the goals should come, and who takes the shots.", body)
+
+
+def s_first(sport, B):
+    T, col, M = s_ctx(B)
+    by = {}
+    for p in B["players"]: by.setdefault(p["match"], []).append(p)
+    rows = []
+    for m in s_matches(B):
+        if m.get("state") != "pre": continue
+        xg = m.get("xg") or {}; L = (xg.get("home") or 0) + (xg.get("away") or 0)
+        if L <= 0: continue
+        for p in by.get(m["id"], []):
+            q = p.get("p_goal") or 0
+            if q <= 0 or q >= 0.99: continue
+            lam = -math.log(1 - q); rows.append((lam / L * (1 - math.exp(-L)), p, m, math.exp(-L)))
+    rows.sort(key=lambda x: -x[0])
+    cards = "".join(card(E(s_name(p)), s_sub(p, T, col, M), "First goalscorer", f, extra=f'<p class="why">{pct(p.get("p_goal"))} to score at any time; the match has a {pct(none)} chance of no goal at all.</p>',
+                         attrs=f' data-g="{E(m["id"])}"') for f, p, m, none in rows[:60])
+    gchips = "".join(f'<button type="button" data-g="{E(m["id"])}">{E(m["home"])} v {E(m["away"])}</button>' for m in s_matches(B) if m.get("state") == "pre")
+    body = ('<p class="sppre">The chance a player scores the <b>first</b> goal of the match: his share of the goals the model expects from everyone on the pitch, times the chance there is a goal at all. '
+            'A starter who is subbed off early or a late line-up change moves it a lot: check line-ups first.</p>'
+            f'<div class="spf" id="spg"><button type="button" data-g="" class="on">All matches</button>{gchips}</div><div class="plays" id="spl">{cards}</div>'
+            '<button type="button" class="spmore" id="spmore" hidden>Show all</button><p class="none" id="spnone" hidden>Nothing for that match.</p>')
+    return shell(sport, "first/", "First goalscorer", f"Who scores first in each {NAME[sport]} match on the board, by the model.", body, js=FILTER_JS)
+
+
+def s_pairs(sport, B):
+    T, col, M = s_ctx(B)
+    by = {}
+    for p in B["players"]: by.setdefault((p["match"], p["team"]), []).append(p)
+    cards = []
+    for m in s_matches(B):
+        if m.get("state") != "pre": continue
+        for ab in (m["home"], m["away"]):
+            ps = sorted(by.get((m["id"], ab), []), key=lambda p: -(p.get("p_goal") or 0))[:2]
+            if len(ps) < 2: continue
+            a, b = ps; pr = 1 - (1 - a["p_goal"]) * (1 - b["p_goal"])
+            cards.append(card(f'{E(s_name(a))} <small style="font-weight:500">or</small> {E(s_name(b))}', f'{badge(ab, col(ab))} {E(ab)} {"vs" if ab == m["home"] else "@"} {E(m["away"] if ab == m["home"] else m["home"])} · {E(m.get("koct") or "")}',
+                              "Either to score", pr, extra=f'<p class="why">{E(s_name(a))} {pct(a["p_goal"])}, {E(s_name(b))} {pct(b["p_goal"])} on their own. {E(ab)} expected goals: {(m.get("xg") or {}).get("home" if ab == m["home"] else "away", 0):.2f}.</p>',
+                              attrs=f' data-g="{E(m["id"])}"'))
+    gchips = "".join(f'<button type="button" data-g="{E(m["id"])}">{E(m["home"])} v {E(m["away"])}</button>' for m in s_matches(B) if m.get("state") == "pre")
+    body = ('<p class="sppre">Two names, one leg: the two likeliest scorers on each side, and the chance at least one of them scores. Counted as if their chances were separate; '
+            'on a day the team scores, both are likelier, so the true number is a little lower.</p>'
+            f'<div class="spf" id="spg"><button type="button" data-g="" class="on">All matches</button>{gchips}</div><div class="plays" id="spl">{"".join(cards)}</div><p class="none" id="spnone" hidden>Nothing for that match.</p>')
+    return shell(sport, "pairs/", "Either-or scorers", f"For each {NAME[sport]} side on the board, the two likeliest scorers and the chance one of them scores.", body, js=FILTER_JS)
+
+
+def nba_first(B):
+    N, col, G = nba_ctx(B)
+    by = {}
+    for p in B["players"]:
+        if p.get("status") not in ("Out", "Doubtful"): by.setdefault(p["team"], []).append(p)
+    rows = []
+    for g in B["games"]:
+        for ab in (g["away"], g["home"]):
+            st = sorted(by.get(ab, []), key=lambda p: -(p.get("min") or 0))[:5]
+            tot = sum(p["proj"].get("pts") or 0 for p in st) or 1
+            for p in st: rows.append((0.5 * (p["proj"].get("pts") or 0) / tot, p, g))
+    rows.sort(key=lambda x: -x[0])
+    cards = "".join(card(E(p["name"]), nba_sub(p, G, col), "First basket", f, extra=f'<p class="why">{p["proj"]["pts"]:.1f} projected points, the {"top" if f == max(x[0] for x in rows if x[2] is g) else "a"} share among his team\'s likely starters.</p>',
+                         attrs=f' data-g="{E(g["id"])}"') for f, p, g in rows[:40])
+    gchips = "".join(f'<button type="button" data-g="{E(g["id"])}">{E(g["away"])} @ {E(g["home"])}</button>' for g in B["games"])
+    body = ('<p class="sppre"><b>A rough number, said plainly:</b> the tip-off winner is a coin flip to the model, and each team\'s first basket is split among its five likeliest starters by their share of the points they are projected to score. '
+            'It does not know who takes the opening shot. Use it to rank names, not as a price.</p>'
+            f'<div class="spf" id="spg"><button type="button" data-g="" class="on">All games</button>{gchips}</div><div class="plays" id="spl">{cards}</div>'
+            '<button type="button" class="spmore" id="spmore" hidden>Show all</button><p class="none" id="spnone" hidden>Nothing for that game.</p>')
+    return shell("nba", "first/", "First basket", f"Who scores the first basket in each NBA game on {B.get('day_label') or 'tonight'}: a rough ranking from the likely starters' projected points.", body, js=FILTER_JS)
+
+
+def nba_usage(B):
+    N, col, G = nba_ctx(B); xs = []
+    for p in B["players"]:
+        rec = p.get("recent") or []
+        if len(rec) < 3 or not p.get("base_min"): continue
+        r5 = sum(r[2] for r in rec) / len(rec); xs.append((r5 - p["base_min"], r5, p))
+    up = sorted([x for x in xs if x[0] >= 3], key=lambda x: -x[0])[:24]; dn = sorted([x for x in xs if x[0] <= -3], key=lambda x: x[0])[:18]
+    def rows(L):
+        return "".join(f'<tr><td><b>{E(p["name"])}</b><small>{badge(p["team"], col(p["team"]))} {E(p["team"])} · {E(p.get("pos") or "")}</small></td><td>{p["base_min"]:.1f}</td><td>{r5:.1f}</td><td><b>{d:+.1f}</b></td><td>{p.get("min", 0):.1f}</td></tr>' for d, r5, p in L)
+    head = '<thead><tr><th>Player</th><th>Season min</th><th>Last 5</th><th>Change</th><th>Tonight</th></tr></thead>'
+    body = ('<p class="sppre">Minutes are the NBA model\'s biggest input: the test results rewarded them over everything else. Here is whose role is growing or shrinking: '
+            'his last five games against his season, and the minutes the model gives him tonight with who is out.</p>'
+            f'<h2 class="sph2">Rising <small>3+ more minutes lately</small></h2><div class="spcard"><table class="sptbl">{head}<tbody>{rows(up)}</tbody></table></div>'
+            f'<h2 class="sph2">Falling <small>3+ fewer</small></h2><div class="spcard"><table class="sptbl">{head}<tbody>{rows(dn)}</tbody></table></div>')
+    return shell("nba", "usage/", "Usage trends", "NBA minutes trends: whose role is growing or shrinking over the last five games, against his season and tonight's projection.", body)
+
+
+def nba_benefits(B):
+    N, col, G = nba_ctx(B); T = B.get("teams") or {}; secs = []
+    for g in B["games"]:
+        for ab in (g["away"], g["home"]):
+            t = T.get(ab) or {}; outs = [o for o in t.get("out") or [] if o.get("tag") in ("Out", "Doubtful")]
+            if not outs: continue
+            gain = sorted([p for p in B["players"] if p["team"] == ab and (p.get("min") or 0) - (p.get("base_min") or 0) >= 1.5], key=lambda p: -((p.get("min") or 0) - (p.get("base_min") or 0)))
+            if not gain: continue
+            rows = "".join(f'<li><b>{E(p["name"])}</b><small>{E(p.get("pos") or "")} · {p["base_min"]:.0f} → {p["min"]:.0f} min</small><span>+{p["min"] - p["base_min"]:.1f}<small> min · {p["proj"]["pts"]:.1f} pts</small></span></li>' for p in gain[:6])
+            secs.append(f'<section class="spgame"><header style="grid-template-columns:1fr auto"><div class="sd">{badge(ab, col(ab))}<b>{E(t.get("name") or ab)}</b><small>without {", ".join(E(o["name"]) for o in outs)}</small></div>'
+                        f'<div class="mid"><b>{len(gain)}</b>gain</div></header><div class="bx" style="padding:6px 14px 10px"><ul>{rows}</ul></div></section>')
+    body = ('<p class="sppre">When a player sits, his minutes go to the ones who are left: each team has 240 to hand out. These are the players the model gives more minutes tonight than in his usual games, '
+            'because of who is out. Their lines often still price the old role.</p>' + ("\n".join(secs) or '<p class="none">No team on tonight\'s slate is missing a rotation player.</p>'))
+    return shell("nba", "benefits/", "Who benefits", "NBA players who gain minutes tonight because a teammate is out, from the model's 240-minute budget.", body)
+
+
+def s_usage(sport, B):
+    T, col, M = s_ctx(B); xs = []
+    for p in B["players"]:
+        rec = p.get("recent") or []
+        if len(rec) < 3 or not p.get("apps"): continue
+        rs = sum(1 for r in rec if len(r) > 7 and r[7]) / len(rec); ss = (p.get("starts") or 0) / max(1, p.get("apps") or 1)
+        xs.append((rs - ss, rs, ss, p))
+    up = sorted([x for x in xs if x[0] >= 0.3], key=lambda x: (-x[0], -(x[3].get("p_goal") or 0)))[:24]; dn = sorted([x for x in xs if x[0] <= -0.3], key=lambda x: x[0])[:18]
+    def rows(L):
+        return "".join(f'<tr><td><b>{E(s_name(p))}</b><small>{badge(p["team"], col(p["team"]))} {E(p["team"])} · {E(p.get("role") or p.get("pos") or "")}</small></td><td>{p.get("starts", 0)}/{p.get("apps", 0)}</td>'
+                       f'<td>{round(rs * len(p.get("recent") or []))}/{len(p.get("recent") or [])}</td><td>{sum(r[2] for r in p.get("recent") or []) // max(1, len(p.get("recent") or []))}</td><td>{pct(p.get("p_goal"))}</td></tr>' for d, rs, ss, p in L)
+    head = '<thead><tr><th>Player</th><th>Starts</th><th>Last 5</th><th>Min/gm</th><th>Goal</th></tr></thead>'
+    body = ('<p class="sppre">Starting is everything for a player bet: a starter plays 70–90 minutes, a substitute 15–25. Whose place in the XI is growing or slipping: starts in his last five against his season.</p>'
+            f'<h2 class="sph2">Into the XI <small>starting more lately</small></h2><div class="spcard"><table class="sptbl">{head}<tbody>{rows(up)}</tbody></table></div>'
+            f'<h2 class="sph2">Out of the XI <small>starting less</small></h2><div class="spcard"><table class="sptbl">{head}<tbody>{rows(dn)}</tbody></table></div>')
+    return shell(sport, "usage/", "Usage trends", f"{NAME[sport]} roles on the move: who is starting more or less over the last five, against his season.", body)
+
+
+def receipts(sport, B):
+    kind = KIND[sport]; Rp = os.path.join(OUT, f"{sport}_record.json")
+    R = json.load(open(Rp)) if os.path.exists(Rp) else None
+    if kind == "nba":
+        import build_nba as N; blk = N.record_block(R) if R else ""
+        css = re.search(r"/\* the grading record.*?(?=\n\S|\Z)", N.NB_CSS, re.S)
+        css = N.NB_CSS
+        rows = "".join(f'<tr><td>{E(fmt_ct(str(n.get("day")) + "T18:00:00+00:00", "%a %-m/%-d") or n.get("day") or "")}</td><td>{n.get("games", 0)}</td><td>{n.get("players", 0)}</td>'
+                       + "".join(f'<td>{(n["stats"][s]["base"] - n["stats"][s]["model"]) / max(1, n["stats"][s]["base"]) * 100:+.1f}%</td>' for s in ("pts", "reb", "ast", "fg3")) + '</tr>'
+                       for n in ((R or {}).get("nights") or [])[::-1] if n.get("stats"))
+        tbl = (f'<h2 class="sph2">Night by night <small>how much closer than his season average (+ is better)</small></h2><div class="spcard"><table class="sptbl"><thead><tr><th>Night</th><th>Games</th><th>Players</th><th>Pts</th><th>Reb</th><th>Ast</th><th>3s</th></tr></thead><tbody>{rows}</tbody></table></div>' if rows else "")
+    else:
+        import build_epl as K; blk = K.record_block(R) if R else ""
+        css = K.EPL_CSS if hasattr(K, "EPL_CSS") else ""
+        rows = "".join(f'<tr><td>{E(r.get("gw") or r.get("round") or r.get("day") or i + 1)}</td><td>{(r.get("res") or {}).get("n", 0)}</td><td>{(r.get("res") or {}).get("top", 0)}/{(r.get("res") or {}).get("n", 0)}</td>'
+                       f'<td>{(r.get("o25") or {}).get("hit", 0)}/{(r.get("o25") or {}).get("n", 0)}</td><td>{((r.get("pl") or {}).get("goal") or {}).get("hit", 0)} / {((r.get("pl") or {}).get("goal") or {}).get("exp", 0):.1f}</td></tr>'
+                       for i, r in list(enumerate((R or {}).get("rounds") or []))[::-1])
+        tbl = (f'<h2 class="sph2">Round by round</h2><div class="spcard"><table class="sptbl"><thead><tr><th>Round</th><th>Matches</th><th>Result right</th><th>Over 2.5 hit</th><th>Goals: scored / expected</th></tr></thead><tbody>{rows}</tbody></table></div>' if rows else "")
+    body = (blk + tbl) if R else '<p class="sppre">The grading record is not in reach for this build. Every game is locked before it starts and graded against the box score; the record shows here once it is.</p>'
+    return shell(sport, "receipts/", "Receipts", f"How the {NAME[sport]} model has graded since it went up: every game locked before kickoff and checked against the result.", body, css=css)
+
+
+HOW = {
+    "nba": ("How the NBA model works",
+            [("Minutes first", "Each player's minutes come from his season and his last five games, then are fitted to the 240 minutes his team has to hand out among the players who are active. When a starter is out, his minutes go to the ones who are left. In the tests this was the biggest single gain."),
+             ("Per-minute rates", "Points, rebounds, assists and threes per minute, from earlier games only, times tonight's minutes."),
+             ("The matchup, at its real size", "What tonight's opponent allows to guards, forwards and centers, against the league. It moves the numbers a little: in the tests it was worth far less than minutes."),
+             ("Chance of every line", "Each projection becomes a chance of reaching 15, 20, 25 points and so on, fitted on past misses."),
+             ("Proof", "Every game is locked at tip and graded against the box score: the Receipts page. On 2026-27 games through mid-November it was about 7% closer than a player's season average on points, rebounds and assists.")]),
+    "soccer": ("How the soccer model works",
+               [("Attack and defence", "Each club's attack and defence, solved together so a hard schedule is not mistaken for a bad team, on a blend of expected goals and goals. Home and away count."),
+                ("Every scoreline", "Each side's expected goals give the chance of every score, and from those: home, draw, away, totals and both teams to score."),
+                ("Players", "Minutes when he starts, times his goals, assists and shots per 90 (pulled toward a prior when he has few minutes), times what this opponent allows. In the Premier League a player new to the league is cut 15%: the backtest showed he was rated too high."),
+                ("Line-ups", "Confirmed line-ups land about an hour before kickoff and change player numbers more than anything else."),
+                ("Proof", "Every match is locked before kickoff and graded: the Receipts page. Match lines are set against the posted price where ESPN carries one.")]),
+    "cfb": ("How the college football page works",
+            [("The book leads", "In a test on 751 games this season the sportsbook's spread missed by 11.9 points on average and BetSweep's rating by 13.3; taking the rating's side went 352–389. So the book's spread and total are the starting point, as with the NFL's game scripts."),
+             ("The rating beside it", "A schedule-adjusted offense and defense rating, with lower-division teams pooled. A gap between it and the book is a question to ask (a quarterback out, weather, opt-outs), not a bet by itself."),
+             ("Game lines only", "Tennessee does not allow bets on individual college athletes, so there are no player pages.")]),
+}
+
+
+def how(sport, B):
+    t, parts = HOW[KIND[sport]]
+    body = "".join(f'<section class="spgame"><p class="read"><b>{E(h)}.</b> {E(x)}</p></section>' for h, x in parts)
+    body += '<p class="spstamp">For entertainment; not betting advice. <a href="/how/">How the NFL model works</a></p>'
+    return shell(sport, "how/", "How BetSweep picks", f"{t}: what goes into each number on the {NAME[sport]} pages, and how it is checked.", body)
+
+
 # ============================================================ writing them
 WRITERS = {
-    "nba": {"previews/": nba_previews, "news/": nba_news, "best/": nba_best, "trends/": nba_trends, "players/": nba_players, "teams/": nba_teams},
-    "soccer": {"previews/": s_previews, "news/": s_news, "best/": s_best, "trends/": s_trends, "players/": s_players, "teams/": s_teams},
+    "nba": {"previews/": nba_previews, "news/": nba_news, "best/": nba_best, "trends/": nba_trends, "players/": nba_players, "teams/": nba_teams,
+            "mismatches/": nba_mismatch, "first/": nba_first, "usage/": nba_usage, "benefits/": nba_benefits},
+    "soccer": {"previews/": s_previews, "news/": s_news, "best/": s_best, "trends/": s_trends, "players/": s_players, "teams/": s_teams,
+               "mismatches/": s_mismatch, "first/": s_first, "pairs/": s_pairs, "usage/": s_usage},
     "cfb": {"previews/": c_previews, "teams/": c_teams},
 }
 TCSS = HOME_CSS = ""
@@ -851,6 +1115,8 @@ def write_sport(sport):
         if slug in OWN or kind not in kinds: continue
         fn = WRITERS[kind].get(slug)
         if slug == "live/": h = live_page(sport, B)
+        elif slug == "receipts/": h = receipts(sport, B)
+        elif slug == "how/": h = how(sport, B)
         elif fn is None: raise SystemExit(f"{sport}: the registry lists /{sport}/{slug} but nothing writes it")
         else: h = fn(B) if kind != "soccer" else fn(sport, B)
         open(os.path.join(d, slug.strip("/") + ".html"), "w", encoding="utf-8").write(h); made.append(slug)
@@ -878,7 +1144,7 @@ def main():
         # the sport's signature carries this module's version, so a change to these pages counts as a change to the sport's folder (reprice.preview_changed)
         sp = os.path.join(OUT, f"{sport}_sig.json")
         try:
-            S = json.load(open(sp)); S["sig"] = str(S.get("sig")) + f"|pages:{ver}:" + ",".join(made); json.dump(S, open(sp, "w"))
+            S = json.load(open(sp)); S["sig"] = str(S.get("sig")).split("|pages:")[0] + f"|pages:{ver}:" + ",".join(made); json.dump(S, open(sp, "w"))
         except Exception as e: print(f"{sport}: signature not updated - {e}")
         print(f"{sport} pages: " + ", ".join(f"/{sport}/{s}" for s in made))
 
