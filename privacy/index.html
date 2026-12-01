@@ -174,6 +174,16 @@ body.compact details.bdone>.bdgrid{grid-template-columns:repeat(auto-fill,minmax
  </details>
 </aside>
 <script>window.__BSL = /*SLIPDATA*/null; window.__BSW = '';</script>
+<script>
+/* owner 12/1 1:58 PM: "If you tap on an abbreviation or logo it should take you to the team page". On a game card's header the logo and
+   the abbreviation go to /teams/<team>/; the rest of the header still opens the card. Runs first (capture) so the card does not toggle. */
+document.addEventListener('click', function(e){
+  var el = e.target.closest && e.target.closest('.card:not(.summary) > .hd .tm .badge, .card:not(.summary) > .hd .tm > b'); if(!el) return;
+  var tm = el.closest('.tm'), x = tm.querySelector('[data-t]') || tm.querySelector('[data-hm]'), t = x ? (x.getAttribute('data-t') || x.getAttribute('data-hm')) : (tm.querySelector('.badge') || tm).textContent.trim();
+  if(!/^[A-Za-z]{2,4}$/.test(t || '')) return;
+  e.preventDefault(); e.stopPropagation(); location.href = '/teams/' + t.toLowerCase() + '/';
+}, true);
+</script>
 <script>/*LIVEJS*/</script>
 <script>/*BOOKSJS*/</script>
 <script>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="The NBA Parlay Builder: every leg the model prices, a slip with its chance and fair price, and the edge against the price you type.">
+<meta name="description" content="The NBA Parlay Builder: the best legs, every market and every game, and a slip with its chance, fair price and edge.">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -13,10 +13,10 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="BetSweep">
 <link rel="canonical" href="https://betsweep.co/nba/build/">
 <meta property="og:type" content="website"><meta property="og:site_name" content="BetSweep">
-<meta property="og:title" content="BetSweep · NBA Parlay Builder"><meta property="og:description" content="The NBA Parlay Builder: every leg the model prices, a slip with its chance and fair price, and the edge against the price you type.">
+<meta property="og:title" content="BetSweep · NBA Parlay Builder"><meta property="og:description" content="The NBA Parlay Builder: the best legs, every market and every game, and a slip with its chance, fair price and edge.">
 <meta property="og:url" content="https://betsweep.co/nba/build/"><meta property="og:image" content="https://betsweep.co/og.png">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="BetSweep · NBA Parlay Builder">
-<meta name="twitter:description" content="The NBA Parlay Builder: every leg the model prices, a slip with its chance and fair price, and the edge against the price you type."><meta name="twitter:image" content="https://betsweep.co/og.png">
+<meta name="twitter:description" content="The NBA Parlay Builder: the best legs, every market and every game, and a slip with its chance, fair price and edge."><meta name="twitter:image" content="https://betsweep.co/og.png">
 <script>window.__BS_ACCOUNT={url:"https://fuwiqijgkgbzvnfnsans.supabase.co",key:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ1d2lxaWpna2dienZuZm5zYW5zIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1NDMxNzMsImV4cCI6MjEwODExOTE3M30.cHHSmNne8GWkMvVO5n3DRIyrmC2D0hmpI8DNbOxs7eU",google:false};</script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script defer src="/account.js"></script><script defer src="/risk.js"></script>
 <link rel="preload" href="/s/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/s/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin><title>BetSweep · NBA Parlay Builder</title>
@@ -86,50 +86,284 @@ body.compact details.bdone>.bdgrid{grid-template-columns:repeat(auto-fill,minmax
 <script>(function(){var n=document.getElementById("sitenav");if(window.matchMedia("(max-width:1240px)").matches){var c=n.querySelector(".dd.on");if(c)c.classList.add("open");}n.querySelectorAll(".ddb").forEach(function(b){b.addEventListener("click",function(e){e.stopPropagation();var dd=b.parentNode,o=!dd.classList.contains("open");n.querySelectorAll(".dd.open").forEach(function(x){x.classList.remove("open");x.querySelector(".ddb").setAttribute("aria-expanded","false");});if(o){dd.classList.add("open");b.setAttribute("aria-expanded","true");}});});document.addEventListener("click",function(e){if(e.target.closest&&(e.target.closest("#sitenav .tabs")||e.target.closest("#sitenav .menu")))return;n.querySelectorAll(".dd.open").forEach(function(x){x.classList.remove("open");});});document.addEventListener("keydown",function(e){if(e.key==="Escape")n.querySelectorAll(".dd.open").forEach(function(x){x.classList.remove("open");});});})();</script>
 <script>(function(){var n=document.getElementById("sitenav"),d=document.documentElement.style;d.setProperty("--bs-inset","0px");d.setProperty("--bs-top","0px");var r=n.getBoundingClientRect(),l=Math.round(r.left),t=Math.round(r.top+(window.scrollY||0));if(l>0)d.setProperty("--bs-inset",l+"px");if(t>0&&t<40)d.setProperty("--bs-top",t+"px");var a=n.querySelector(".tabs a.on"),tb=n.querySelector(".tabs");if(a&&tb&&tb.scrollWidth>tb.clientWidth)tb.scrollLeft=a.offsetLeft-tb.offsetLeft-40;})();</script>
 
-<style>.bmb{font:inherit;font-size:12.5px;border:1.5px solid var(--line);border-radius:999px;background:none;color:var(--ink);padding:3px 10px;margin-left:6px;cursor:pointer;min-height:32px} .bmb[aria-pressed=true]{background:var(--ink);color:var(--bg)} #bldslip{position:sticky;top:120px;z-index:2} @media (max-width:900px){ #bldslip{position:static;order:-1} } .bldg{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:14px;align-items:start} @media (max-width:900px){ .bldg{grid-template-columns:1fr} } #bldslip h3 small{font-family:var(--body);font-weight:500;text-transform:none;letter-spacing:0;margin-left:6px}</style>
+<style>.addmini{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin-left:5px;border-radius:5px;border:1.5px solid var(--red);background:none;color:var(--ink);font-weight:700;font-size:16px;line-height:1;cursor:pointer;vertical-align:middle;padding:0;font-family:inherit;position:relative} .addmini::after{content:"";position:absolute;inset:-6px} .addmini:active{background:var(--red);color:#fff}
+@media (pointer:coarse){.addmini{position:relative;width:28px;height:28px}.addmini::after{content:"";position:absolute;inset:-7px}}
+.addmini:hover{background:color-mix(in srgb,var(--red) 10%,transparent)} .addmini.in{background:var(--red);border-color:var(--red);color:#fff}
+.bslip{position:fixed;right:16px;bottom:var(--bs-tabs,0px);z-index:60;width:380px;max-width:calc(100vw - 32px);max-height:75vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-bottom:0;border-top:2px solid var(--red);border-radius:14px 14px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.4);transform:translateY(calc(100% - 52px));transition:transform .2s;font-size:13px;color:var(--ink)}
+.bslip.open{transform:none}
+.bslip[hidden]{display:none}
+.bslip .slipbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 14px;height:52px;cursor:pointer;font-size:13px;border-bottom:1px solid var(--line)}
+.bslip .slipbar b{font-family:var(--display);font-size:16px;font-weight:700} .bslip .slipbar .n{background:var(--red);color:#fff;border-radius:99px;padding:1px 8px;font-weight:700;font-size:12px}
+.bslip .slipbar.pulse{animation:bspulse .6s ease-out} @keyframes bspulse{0%{box-shadow:inset 0 0 0 2px #1493ff}100%{box-shadow:none}}
+.bslip h2{font-family:var(--display);font-weight:700;letter-spacing:.01em;text-transform:none;font-size:18px;margin:0;padding:12px 14px;border-bottom:1px solid var(--line);color:var(--ink);display:flex;align-items:center;gap:10px}
+.bslip h2 .n{margin-left:auto;background:var(--red);color:#fff;border-radius:99px;padding:1px 8px;font-size:12px}
+.bslip ul{list-style:none;margin:0;padding:0}
+.bslip li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:8px 14px;border-bottom:1px solid var(--line);font-size:13px}
+.bslip li b{display:block;font-weight:600} .bslip li span{color:var(--mute);font-size:11.5px}
+.bslip li .e{font-weight:700;font-variant-numeric:tabular-nums;font-size:13px} .bslip li .hrs{grid-column:1/-1;font-size:12px;color:var(--mute);padding:4px 8px;border-left:3px solid #c9a227;background:rgba(201,162,39,.08)} .bslip li .hrs.on{border-left-color:#1a1a1a} .bslip li .hrs b{display:inline;font-weight:700;color:var(--ink)} .bslip li .hrs button{font:inherit;font-size:11.5px;font-weight:700;margin-left:6px;padding:3px 8px;border:1px solid #c9a227;border-radius:3px;background:#1a1a1a;color:#e8c55a;cursor:pointer} .bslip li small.swl{font-weight:700;color:#8a6d12;margin-left:4px;font-size:11px} .bslip li .hrs.dk{border-left-color:#53d337;background:rgba(83,211,55,.10)} .bslip li .hrs.dk button{background:#53d337;border-color:#53d337;color:#0b1a07} .bslip li .hrs.hr{border-left-color:#5b2d8e;background:rgba(91,45,142,.08)} .bslip li .hrs.hr button{background:#5b2d8e;border-color:#5b2d8e;color:#fff} .bslip li small.swl.dk{color:#2f8f1c} .bslip li small.swl.hr{color:#5b2d8e} .bslip .up{color:var(--good)} .bslip .dn{color:var(--bad)}
+.bslip li .x{background:none;border:0;color:var(--mute);font-size:18px;cursor:pointer;padding:0 4px}
+.bslip li.empty{display:block;padding:18px 14px;color:var(--mute);font-size:13.5px;line-height:1.5} .bslip li.empty b{display:inline;font-weight:700;color:var(--ink)}
+.bslip li .wf{display:inline-block;color:var(--warn);cursor:pointer;font-weight:800;width:18px;height:18px;line-height:16px;text-align:center;border:1.5px solid var(--warn);border-radius:50%;font-size:12px;margin-left:4px;vertical-align:middle} .bslip li .wf.ok{color:var(--good);border-color:var(--good)} .bslip li .wf.nt{color:var(--mute);border-color:var(--mute);font-style:italic;font-family:Georgia,serif}
+.bslip .why{grid-column:1/-1;margin:4px 0 0;padding:8px 10px 8px 12px;background:color-mix(in srgb,var(--warn) 12%,transparent);border-left:3px solid var(--warn);border-radius:0 4px 4px 0;font-size:12.5px;line-height:1.45;color:var(--ink)} .bslip .why[hidden]{display:none}
+.bslip .why > b{display:block;font-family:var(--display);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:11px;color:var(--warn);margin-bottom:3px} .bslip .why > b small{font-family:var(--body);font-weight:600;text-transform:none;letter-spacing:0;color:var(--mute);margin-left:6px}
+.bslip .why ul{list-style:none;margin:0;padding:0;display:grid;gap:3px} .bslip .why li{display:block;grid-template-columns:none;padding:3px 0 3px 12px;position:relative;border:0;font-size:12.5px;line-height:1.45;color:var(--ink)} .bslip .why li::before{content:"";position:absolute;left:0;top:9px;width:6px;height:6px;border-radius:50%;background:var(--mute)}
+.bslip .why li.bad::before{background:var(--bad)} .bslip .why li.good::before{background:var(--good)} .bslip .why li.watch::before{background:var(--warn)} .bslip .why li b{display:inline;font-weight:700;margin:0 4px 0 0} .bslip .why li.bad b{color:var(--bad)} .bslip .why li.good b{color:var(--good)} .bslip .why li.watch b{color:var(--warn)}
+.bslip .lad{display:inline-flex;align-items:center;gap:2px;vertical-align:middle} .bslip .lad button{font:inherit;width:20px;height:20px;line-height:18px;padding:0;border:1px solid var(--line);border-radius:3px;background:var(--chalk);color:var(--ink);cursor:pointer;font-size:12px} .bslip .lad button:disabled{opacity:.3;cursor:default} .bslip .lad button:hover:not(:disabled){border-color:var(--red)}
+.bslip .lad b{display:inline;min-width:40px;text-align:center;font-family:var(--display);font-weight:600;font-size:13px} .bslip .lad .dots{display:inline-flex;gap:2px;margin-left:4px} .bslip .lad .dots i{width:4px;height:4px;border-radius:50%;background:var(--line)} .bslip .lad .dots i.on{background:var(--red)}
+.bslip .tgt{padding:10px 14px 12px;border-bottom:1px solid var(--line)} .bslip .tgt[hidden]{display:none} .bslip .tgt .row{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:12px;color:var(--mute)} .bslip .tgt .row b{font-family:var(--display);font-size:18px;color:var(--ink)}
+.bslip .tgt input[type=range]{width:100%;margin:8px 0 2px;accent-color:var(--red)} .bslip .tgt .ends{display:flex;justify-content:space-between;font-size:11px;color:var(--mute)} .bslip .tgt .hint{font-size:11.5px;color:var(--mute);margin:6px 0 0}
+.bslip .price .books3{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;flex-direction:row} .bslip .price .books3 small{flex-basis:100%} .bslip .price .books3 span{font-size:13px;color:var(--ink)} .bslip .price .books3 span b{font-size:15px;display:inline} .bslip .price .books3 span.best b{color:var(--good)} .bslip .price .books3 i{font-style:normal;font-size:11px;color:var(--mute);flex-basis:100%}
+.bslip .saved .lgt{display:inline-flex;align-items:center;gap:4px;margin-top:3px;font:inherit;font-size:12px;font-weight:600;color:var(--mute);background:none;border:1px solid var(--line);border-radius:12px;padding:2px 9px;cursor:pointer;white-space:nowrap} .bslip .saved .lgt i{font-style:normal;transition:transform .15s} .bslip .saved .lgt.on{color:var(--ink);border-color:var(--red)} .bslip .saved .lgt.on i{transform:rotate(180deg)} .bslip .saved tr.lgrow td{padding:0 6px 10px;border-bottom:1px solid var(--line)} .bslip .saved tr.lgrow[hidden]{display:none} .bslip .saved .sllegs{list-style:none;margin:0;padding:8px 10px;background:var(--chalk);border-radius:6px;display:grid;gap:5px} .bslip .saved .sllegs li{padding:2px 0 !important;border:0 !important;grid-template-columns:none;display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline;font-size:13px;line-height:1.35} .bslip .saved .sllegs li b{font-weight:600;display:inline} .bslip .saved .sllegs li span{color:var(--mute)} .bslip .saved tr:has(+ tr.lgrow:not([hidden])) td{border-bottom:0}
+.bslip .saved{padding:10px 14px;border-top:1px solid var(--line);overflow-x:auto} .bslip .saved td.nm{min-width:150px} .bslip .saved h3{margin:0 0 6px;font-family:var(--display);font-size:15px;letter-spacing:.04em;text-transform:uppercase} .bslip .saved h3 small{font-family:var(--body);font-weight:500;letter-spacing:0;text-transform:none;color:var(--mute);font-size:12px;margin-left:6px}
+.bslip .saved .none{font-size:12.5px;color:var(--mute);margin:0} .bslip .saved .none.moved{margin-top:8px;line-height:1.5} .bslip .saved .none.moved a{color:var(--ink)} .bslip .saved table{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums} .bslip .saved th{text-align:left;font-family:var(--display);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);padding:4px 6px;border-bottom:1px solid var(--line)}
+.bslip .saved td{padding:6px 6px;border-bottom:1px solid var(--line);vertical-align:top} .bslip .saved td.r,.bslip .saved th.r{text-align:right;white-space:nowrap} .bslip .saved td.nm b{display:block} .bslip .saved td.nm small{color:var(--mute);display:block;line-height:1.35} .bslip .saved tr.cur td{background:color-mix(in srgb,var(--red) 8%,transparent)}
+.bslip .saved .ops{white-space:nowrap} .bslip .saved .ops button,.bslip .saved .ops a{font:inherit;font-size:11.5px;font-weight:600;padding:3px 7px;border-radius:3px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer;text-decoration:none;margin-left:3px} .bslip .saved .ops a.fd{background:#1493ff;border-color:#1493ff;color:#fff} .bslip .saved .ops a.fd.dk{background:#53d337;border-color:#53d337;color:#0b1a07} .bslip .saved .ops a.fd.hr{background:#5b2d8e;border-color:#5b2d8e;color:#fff} .bslip .saved .ops button.del{color:var(--mute)}
+.bslip .saved .e.up{color:var(--good)} .bslip .saved .e.dn{color:var(--bad)} .bslip .saved .namebox{display:flex;gap:6px;margin:6px 0} .bslip .saved .namebox input{flex:1;font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--ink)} .bslip .saved .namebox button{font:inherit;font-size:12px;padding:4px 8px;border:1px solid var(--line);border-radius:3px;background:none;color:var(--ink);cursor:pointer} .bslip .saved .namebox button.pri{border-color:var(--red)}
+.bslip .saved{overflow:hidden} .bslip .saved h3 small{display:block;margin:2px 0 0}
+.bslip .saved table,.bslip .saved tbody{display:block;width:100%} .bslip .saved thead{display:none}
+.bslip .saved tbody tr:not(.lgrow){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:6px;padding:9px 2px 8px;border-bottom:1px solid var(--line)}
+.bslip .saved tbody tr:not(.lgrow) td{border:0 !important;padding:0;min-width:0}
+.bslip .saved tbody td.nm{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-bottom:6px;min-width:0} .bslip .saved tbody td.nm b{display:inline} .bslip .saved tbody td.nm small{flex-basis:100%} .bslip .saved tbody td.nm .lgt{margin-top:0}
+.bslip .saved tbody td.r{text-align:left;font-size:14px;font-weight:600}
+.bslip .saved tbody td.r::before{display:block;font-family:var(--display);font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-bottom:1px}
+.bslip .saved tbody td.r:nth-child(2)::before{content:"FanDuel"} .bslip .saved tbody td.r:nth-child(3)::before{content:"Model"} .bslip .saved tbody td.r:nth-child(4)::before{content:"Edge"} .bslip .saved tbody td.r:nth-child(5)::before{content:"$10 pays"}
+.bslip .saved tbody td.ops{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;white-space:normal}
+.bslip .saved tbody .ops button,.bslip .saved tbody .ops a{margin-left:0;padding:6px 12px;font-size:12.5px} .bslip .saved tbody .ops button.del{margin-left:auto}
+.bslip .saved tbody tr.lgrow{display:block} .bslip .saved tbody tr.lgrow td{display:block;padding:0 0 10px}
+.bslip .saved tbody tr.cur{background:color-mix(in srgb,var(--red) 8%,transparent)} .bslip .saved tbody tr.cur td{background:none}
+.bslip .price{padding:12px 14px;display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;font-size:12.5px;border-bottom:1px solid var(--line)}
+.bslip .price:empty{display:none}
+.bslip .price div{display:flex;flex-direction:column} .bslip .price small{color:var(--mute);font-size:11px;letter-spacing:.04em;text-transform:uppercase}
+.bslip .price b{font-family:var(--display);font-size:22px;font-weight:700;line-height:1.1} .bslip .price span{color:var(--mute);font-size:11px} .bslip .price .wide{grid-column:1/-1}
+.bslip .take{margin:0;padding:10px 14px;background:var(--chalk);font-size:13px;border-bottom:1px solid var(--line)} .bslip .take b{color:var(--good)} .bslip .take[hidden]{display:none}
+.bslip .flagsx{padding:8px 14px;font-size:12px;color:var(--warn);border-bottom:1px solid var(--line)} .bslip .flagsx:empty{display:none}
+.bslip .acts{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px}
+.bslip .acts button,.bslip .acts a.sec{font:inherit;font-size:12px;font-weight:600;color:var(--ink);background:none;border:1px solid var(--line);border-radius:3px;padding:6px 10px;cursor:pointer;text-decoration:none}
+.bslip .acts button.pri{border-color:var(--red)} .bslip .acts button:hover,.bslip .acts a.sec:hover{border-color:var(--red)}
+.bslip .acts a.fd{font:inherit;font-size:12px;font-weight:700;color:#fff;background:#1493ff;border:1px solid #1493ff;border-radius:3px;padding:6px 10px;text-decoration:none;white-space:nowrap} .bslip .acts a.fd[aria-disabled="true"]{opacity:.45;pointer-events:none} .bslip .acts a.fd.dk{background:#53d337;border-color:#53d337;color:#0b1a07} .bslip .acts a.fd.hr{background:#5b2d8e;border-color:#5b2d8e;color:#fff}
+.bslip .note{margin:0;padding:10px 14px;font-size:11.5px;color:var(--mute);line-height:1.45} .bslip .note:empty{display:none}
+.bslip .acts.books3{padding-bottom:4px} .bslip .acts.books3 a.fd{text-align:center;font-size:13px;padding:9px 12px;border-radius:8px}
+.bslip .acts.share{padding-top:4px;align-items:stretch}
+.bslip .acts .social{flex:1;display:inline-flex;align-items:center;gap:10px;text-align:left;font:inherit;padding:8px 12px;border-radius:10px;border:1.5px solid var(--red);background:linear-gradient(135deg,color-mix(in srgb,var(--red) 14%,var(--card)),var(--card));color:var(--ink);cursor:pointer}
+.bslip .acts .social img{width:34px;height:34px;border-radius:50%;flex:none} .bslip .acts .social b{display:block;font-family:var(--display);font-weight:700;font-size:15px;letter-spacing:.02em;line-height:1.1} .bslip .acts .social small{display:block;color:var(--mute);font-size:11px;margin-top:2px}
+.bslip .acts .social:hover{background:linear-gradient(135deg,color-mix(in srgb,var(--red) 24%,var(--card)),var(--card))}
+.bslip .acts.share #shortl{border-radius:10px;padding:8px 12px;align-self:center}
+.bslip .acts.links{padding-top:0;gap:14px} .bslip .acts.links button,.bslip .acts.links a.sec{border:0;padding:2px 0;background:none;color:var(--mute);font-size:12px;font-weight:600;text-decoration:underline;text-underline-offset:2px;border-radius:0}
+.bslip .acts.links button:hover,.bslip .acts.links a.sec:hover{color:var(--ink)}
+@media (max-width:900px){ .bslip{left:0;right:0;width:auto;max-width:none;border-radius:0;border-left:0;border-right:0} }
+body.hasslip{padding-bottom:64px}
+.bslip li em.stx{font-style:normal;font-weight:700;color:var(--bad)}
+.pl .pdetail .sc .fd .addmini{margin-left:auto;width:30px;height:30px;border-radius:50%;font-size:17px}
+.pleg .addmini{margin:0;min-width:26px;min-height:26px}
+.sc .fd{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap} .sc .fd .fdo{color:var(--mute);font-size:10px} .sc .fd .addmini{margin-left:2px}
+:is(.slipwrap .panel.slip,aside.bslip){background:var(--bg);border-color:var(--line)} aside.bslip > .slipbar{background:var(--bg)}
+:is(.slipwrap .panel.slip,aside.bslip) > h2{border-bottom:0;display:flex;align-items:center;gap:10px;padding:12px 14px 10px;font-family:var(--brand,"Barlow",sans-serif);font-style:italic;font-weight:800;font-size:22px;letter-spacing:-.01em;text-transform:none;color:var(--ink)}
+:is(.slipwrap .panel.slip,aside.bslip) > .price:not(:empty){display:grid;grid-template-columns:1fr 1fr;gap:0;margin:12px 14px 10px;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
+:is(.slipwrap .panel.slip,aside.bslip) > .price > div{padding:9px 12px 8px;min-width:0;display:block} :is(.slipwrap .panel.slip,aside.bslip) > .price > div + div{border-left:1px solid var(--line)}
+:is(.slipwrap .panel.slip,aside.bslip) > .price small{display:block;color:var(--mute);font-size:11.5px;font-weight:600;letter-spacing:.02em;text-transform:none}
+:is(.slipwrap .panel.slip,aside.bslip) > .price b{display:block;font-family:var(--display);font-weight:800;font-size:30px;line-height:1.05;font-variant-numeric:tabular-nums;color:var(--ink)}
+:is(.slipwrap .panel.slip,aside.bslip) > .price span{display:block;color:var(--mute);font-size:12px;line-height:1.3} :is(.slipwrap .panel.slip,aside.bslip) .price i.e{font-style:normal;font-weight:700}
+:is(.slipwrap .panel.slip,aside.bslip) i.e.up{color:var(--good)} :is(.slipwrap .panel.slip,aside.bslip) i.e.dn{color:var(--bad)}
+:is(.slipwrap .panel.slip,aside.bslip) > .tgt{margin:0 14px 10px;padding:8px 12px 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+:is(:is(.slipwrap .panel.slip,aside.bslip),aside.bslip) > ul.legs2{margin:0 14px 10px;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
+:is(:is(.slipwrap .panel.slip,aside.bslip),aside.bslip) > ul.legs2 > li.l2{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:9px 6px 9px 12px;border-bottom:1px solid var(--line);min-height:56px;box-sizing:border-box;font-size:15px}
+:is(:is(.slipwrap .panel.slip,aside.bslip),aside.bslip) > ul.legs2 > li.l2:last-child{border-bottom:0}
+:is(:is(.slipwrap .panel.slip,aside.bslip),aside.bslip) > ul.legs2 > li.l2 > i.hm{flex:none;height:22px;width:26px;margin:0}
+:is(:is(.slipwrap .panel.slip,aside.bslip),aside.bslip) > ul.legs2 > li.l2 > .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+:is(:is(.slipwrap .panel.slip,aside.bslip),aside.bslip) > ul.legs2 > li.l2 > .t > b{display:block;font-weight:600;font-size:15px;line-height:1.25;color:var(--ink)}
+:is(:is(.slipwrap .panel.slip,aside.bslip),aside.bslip) > ul.legs2 > li.l2 > .t > small{display:block;color:var(--mute);font-size:12.5px;line-height:1.3}
+:is(:is(.slipwrap .panel.slip,aside.bslip),aside.bslip) > ul.legs2 > li.l2 > .t > .ln2{display:flex;align-items:center;gap:6px;margin:2px 0}
+:is(:is(.slipwrap .panel.slip,aside.bslip),aside.bslip) > ul.legs2 > li.l2 > em.o2{flex:none;font-style:normal;font-family:var(--display);font-weight:700;font-size:18px;font-variant-numeric:tabular-nums;color:var(--ink)}
+:is(:is(.slipwrap .panel.slip,aside.bslip),aside.bslip) > ul.legs2 > li.l2 > button.x{flex:none;width:44px;height:44px;border:0;border-radius:10px;background:transparent;color:var(--mute);font-size:18px;line-height:1;padding:0;cursor:pointer}
+:is(:is(.slipwrap .panel.slip,aside.bslip),aside.bslip) > ul.legs2 > li.l2 > .why,:is(:is(.slipwrap .panel.slip,aside.bslip),aside.bslip) > ul.legs2 > li.l2 > .hrs{flex-basis:100%}
+:is(:is(.slipwrap .panel.slip,aside.bslip),aside.bslip) > ul.legs2 > li.empty{border:0}
+:is(.slipwrap .panel.slip,aside.bslip) > .acts.books3{display:flex;flex-wrap:nowrap;gap:8px;margin:0;padding:0 14px 8px;background:transparent;box-shadow:none}
+:is(.slipwrap .panel.slip,aside.bslip) > .acts.books3 a.fd{flex:1 1 0;min-width:0;display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 6px;border-radius:10px;border:0;font-family:var(--display);font-weight:700;font-size:14px;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;text-align:center;text-decoration:none}
+:is(:is(.slipwrap .panel.slip,aside.bslip),aside.bslip) > .acts.books3 a.fd:not(.dk):not(.hr){flex-grow:2;background:#1493ff;color:#0b0f15} :is(.slipwrap .panel.slip,aside.bslip) > .acts.books3 a.dk{background:#53d337;color:#0b1a07} :is(.slipwrap .panel.slip,aside.bslip) > .acts.books3 a.hr{background:#5b2d90;color:#fff}
+:is(.slipwrap .panel.slip,aside.bslip) > .acts.books3 a[aria-disabled="true"]{opacity:.45}
+:is(.slipwrap .panel.slip,aside.bslip) > .note{padding:0 14px 6px;margin:0;font-size:12px;color:var(--mute)} :is(.slipwrap .panel.slip,aside.bslip) > .note:empty{display:none}
+:is(.slipwrap .panel.slip,aside.bslip) > .acts.tools2{display:flex;flex-wrap:wrap;gap:8px;padding:4px 14px 12px}
+:is(.slipwrap .panel.slip,aside.bslip) > .acts.tools2 > button,:is(.slipwrap .panel.slip,aside.bslip) > .acts.tools2 > a{text-decoration:none;flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 12px;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font-family:var(--display);font-weight:700;font-size:13.5px;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;cursor:pointer}
+:is(:is(.slipwrap .panel.slip,aside.bslip),aside.bslip) > .acts.tools2 > .save2{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+:is(:is(.slipwrap .panel.slip,aside.bslip),aside.bslip) > .acts.tools2 > #postsl{border-color:var(--red)}
+:is(.slipwrap .panel.slip,aside.bslip) > .sweepv{margin:0 14px 10px}
+:is(.slipwrap .panel.slip,aside.bslip) > details.more2{margin:0 14px 8px;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
+:is(.slipwrap .panel.slip,aside.bslip) > details.more2 > summary{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding:11px 36px 11px 12px;position:relative;cursor:pointer;list-style:none;min-height:44px;box-sizing:border-box}
+:is(.slipwrap .panel.slip,aside.bslip) > details.more2 > summary::-webkit-details-marker{display:none}
+:is(.slipwrap .panel.slip,aside.bslip) > details.more2 > summary::after{content:"";position:absolute;right:14px;top:17px;width:7px;height:7px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg)}
+:is(.slipwrap .panel.slip,aside.bslip) > details.more2[open] > summary::after{transform:rotate(-135deg);top:20px}
+:is(.slipwrap .panel.slip,aside.bslip) > details.more2 > summary b{font-family:var(--display);font-weight:700;font-size:14px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink)} :is(.slipwrap .panel.slip,aside.bslip) > details.more2 > summary small{color:var(--mute);font-size:12px}
+:is(.slipwrap .panel.slip,aside.bslip) > details.more2 > summary > .car{display:none}
+:is(.slipwrap .panel.slip,aside.bslip) > details.more2 > .price{border-top:1px solid var(--line);border-bottom:0}
+:is(.slipwrap .panel.slip,aside.bslip) > details.more2 > .saved{border-top:1px solid var(--line)} :is(.slipwrap .panel.slip,aside.bslip) > details.more2 > .saved > h3{display:none}
+:is(.slipwrap .panel.slip,aside.bslip) > details.more2 > .note{padding:8px 12px;margin:0;font-size:12px;color:var(--mute);border-top:1px solid var(--line)} :is(.slipwrap .panel.slip,aside.bslip) > details.more2 > .note:empty{display:none}
+:is(.slipwrap .panel.slip,aside.bslip) > *{box-sizing:border-box;align-self:stretch;justify-self:stretch;flex:1 1 100%;min-width:0} :is(.slipwrap .panel.slip,aside.bslip) > .tgt,:is(.slipwrap .panel.slip,aside.bslip) > details.more2{display:block;width:auto} :is(.slipwrap .panel.slip,aside.bslip) > h2 > .n{display:none} :is(.slipwrap .panel.slip,aside.bslip) > .tgt .ends span:nth-child(2){display:none} @media (max-width:900px){ .slipwrap.open .panel.slip > .acts.books3{flex-wrap:wrap} .slipwrap.open .panel.slip > .acts.books3 #savepin{display:flex !important;align-items:center;justify-content:center;flex:1 1 100%;min-height:44px;border-radius:10px;background:var(--ink);border:0;color:var(--bg);font-family:var(--display);font-weight:700;font-size:14px;letter-spacing:.06em;text-transform:uppercase} .slipwrap .panel.slip > .acts.tools2 > #savesl{display:none} }   /* owner 11/14: Save on screen beside FanDuel on a phone (tests/builder_save_pop.py): the pinned one, not a second one in the tools row */
+
+aside.bslip .sstyp{display:flex;align-items:center;gap:10px;margin:0 14px 10px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:13px;color:var(--mute)}
+aside.bslip .sstyp input{flex:none;width:96px;font:inherit;font-size:16px;text-align:center;border:1.5px solid var(--line);border-radius:8px;padding:6px;background:var(--bg);color:var(--ink)}
+aside.bslip .sstyp b{font-weight:700;color:var(--ink)} aside.bslip .sstyp .up{color:var(--good)} aside.bslip .sstyp .dn{color:var(--bad)}
+aside.bslip > ul.legs2 > li.l2 > .t > small i{font-style:normal;font-weight:700} aside.bslip > ul.legs2 > li.l2 > .t > small i.up{color:var(--good)} aside.bslip > ul.legs2 > li.l2 > .t > small i.dn{color:var(--bad)}
+.nblad em .addmini{margin-left:2px;width:24px;height:24px;font-size:15px} .nblad em:has(.addmini){padding-right:3px;align-items:center}
+.sl .sc .addmini.sca{position:absolute;right:8px;bottom:8px;margin:0} .sl .sc:has(.sca){position:relative} .sl .sc:has(.sca) .fd{padding-right:34px}
+.eplmk span:has(.addmini){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center} .eplmk span:has(.addmini) small{grid-column:1 / -1} .eplmk span .addmini{margin:0}
+.addmini.in{font-size:14px}
+.eplmk.eplres{grid-template-columns:repeat(3,minmax(0,1fr));padding-top:2px} .eplmk.cfadd{grid-template-columns:repeat(2,minmax(0,1fr))} .eplmk.cfadd b{font-size:15px;overflow-wrap:anywhere}
+.card > .hd .tm .badge,.card:not(.summary) > .hd .tm > b{cursor:pointer}
+
+.bsec{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:18px 0 8px} .bsec b{font-family:var(--display);font-weight:700;font-size:21px;letter-spacing:.01em} .bsec small{color:var(--mute);font-size:13px}
+#bbest{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 10px;margin:0 -2px;scrollbar-width:none} #bbest::-webkit-scrollbar{display:none}
+.bbc{flex:0 0 84%;max-width:330px;scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 13px 13px;display:flex;flex-direction:column;gap:3px}
+.bbc .bbt{display:flex;align-items:baseline;justify-content:space-between;gap:10px} .bbc .bbt b{font-size:16.5px;font-weight:600;min-width:0} .bbc .bbt b small{font-family:var(--display);font-weight:700;font-size:12px;color:var(--mute);letter-spacing:.04em}
+.bbc .bbt i{font-style:normal;font-family:var(--display);font-weight:700;font-size:22px;font-variant-numeric:tabular-nums} .bbc p{margin:0;color:var(--mute);font-size:13.5px;line-height:1.4}
+.bbadd{margin-top:9px;min-height:44px;border:0;border-radius:10px;background:var(--ink);color:var(--bg);font-family:var(--display);font-weight:700;font-size:14px;letter-spacing:.06em;text-transform:uppercase;cursor:pointer} .bbadd.in{background:var(--red);color:#fff}
+#bmk{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:0 0 10px} #bmk::-webkit-scrollbar{display:none}
+#bmk button{flex:none;font:inherit;font-family:var(--display);font-weight:700;font-size:13.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink);background:none;border:1.5px solid var(--line);border-radius:999px;padding:8px 14px;min-height:38px;cursor:pointer} #bmk button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.spgame.bgc{margin-bottom:12px} .spgame.bgc > header.bgh{cursor:pointer;background:linear-gradient(90deg,color-mix(in srgb,var(--wa,transparent) 34%,transparent),transparent 44%,transparent 56%,color-mix(in srgb,var(--wb,transparent) 34%,transparent)),var(--chalk);border-bottom:0;padding:14px}
+.spgame.bgc.open > header.bgh{border-bottom:1px solid var(--line)} .spgame.bgc > header .sd{flex-direction:row;align-items:center;gap:8px} .spgame.bgc > header .sd b{font-size:22px}
+.spgame.bgc > header .mid{font-size:12.5px;line-height:1.3} .spgame.bgc > header .mid small{display:block;font-family:var(--body);font-weight:500;letter-spacing:0;text-transform:none;font-size:11.5px;margin-top:2px}
+.spgame.bgc > ul.bgl{list-style:none;margin:0;padding:2px 14px 8px} .bgl li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line);min-height:44px} .bgl li:last-child{border-bottom:0}
+.bgl .t{flex:1;min-width:0} .bgl .t b{display:block;font-weight:600;font-size:14.5px} .bgl .t small{display:block;color:var(--mute);font-size:12.5px} .bgl .pc{flex:none;font-family:var(--display);font-weight:700;font-size:17px;font-variant-numeric:tabular-nums}
+.bgl .pc em{font-style:normal;font-family:var(--body);font-size:12px;font-weight:700;margin-left:5px;color:var(--mute)} .bgl .pc em.up{color:var(--good)} .bgl .addmini{flex:none;width:34px;height:34px;margin:0}
+@media (min-width:900px){ .bbc{flex-basis:300px} #bgames{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;align-items:start} }
+</style>
 <div class="top">
   <div class="mast">
     <h1><small>NBA</small><b>Parlay Builder</b></h1>
-    <p>The NBA Parlay Builder: every leg the model prices, a slip with its chance and fair price, and the edge against the price you type.</p>
+    <p>The NBA Parlay Builder: the best legs, every market and every game, and a slip with its chance, fair price and edge.</p>
   </div>
   <nav class="nav" aria-label="jump to"></nav>
 </div>
 <div class="spwrap">
-<p class="sppre"><b>The first version of the NBA Parlay Builder.</b> Every leg the model prices, with its chance; build a slip and see its chance and fair price. Type the price your book shows to see the edge on the whole slip.</p><div class="spf" id="bldg"><button type="button" data-g="" class="on">All games</button><button type="button" data-g="401910074">MIN @ POR</button><button type="button" data-g="401910075">UTAH @ GS</button><button type="button" data-g="401910073">LAC @ PHX</button><button type="button" data-g="401910072">TOR @ HOU</button><button type="button" data-g="401910071">NY @ CHI</button><button type="button" data-g="401910070">ATL @ MIA</button><button type="button" data-g="401910068">IND @ CLE</button><button type="button" data-g="401910069">MEM @ PHI</button></div><div class="bldg"><div><div class="spsrch"><input type="search" id="bldq" placeholder="Find a player, team or market" aria-label="Find a leg"></div><section class="spgame"><div class="bx" style="padding:6px 14px 10px"><ul id="bld"></ul></div></section></div><section class="spgame" id="bldslip"></section></div><script src="/nba/build/data-861b0344f236.js"></script>
+<p class="sppre"><b>NBA Parlay Builder.</b> Every leg the model prices, with its chance. Tap + to build a slip: it shows the chance of the whole thing, its fair price, and the edge against the price your book shows. The same slip follows you to the boards.</p><div class="bsec"><b>Best legs</b><small>the model&#x27;s 52 to 72% legs, most likely first · swipe</small></div><div id="bbest"></div><div class="bsec"><b>Bet by market</b><small>one market in every game · tap again to clear</small></div><div id="bmk"><button type="button" data-m="pts">Points</button><button type="button" data-m="reb">Rebounds</button><button type="button" data-m="ast">Assists</button><button type="button" data-m="fg3">Threes</button></div><div class="spsrch"><input type="search" id="bldq" placeholder="Find a player, team or line" aria-label="Find a leg"></div><div id="bgames"></div><script src="/nba/build/data-275ca0b2764c.js"></script><style>
+aside.bslip .sstyp{display:flex;align-items:center;gap:10px;margin:0 14px 10px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:13px;color:var(--mute)}
+aside.bslip .sstyp input{flex:none;width:96px;font:inherit;font-size:16px;text-align:center;border:1.5px solid var(--line);border-radius:8px;padding:6px;background:var(--bg);color:var(--ink)}
+aside.bslip .sstyp b{font-weight:700;color:var(--ink)} aside.bslip .sstyp .up{color:var(--good)} aside.bslip .sstyp .dn{color:var(--bad)}
+aside.bslip > ul.legs2 > li.l2 > .t > small i{font-style:normal;font-weight:700} aside.bslip > ul.legs2 > li.l2 > .t > small i.up{color:var(--good)} aside.bslip > ul.legs2 > li.l2 > .t > small i.dn{color:var(--bad)}
+.nblad em .addmini{margin-left:2px;width:24px;height:24px;font-size:15px} .nblad em:has(.addmini){padding-right:3px;align-items:center}
+.sl .sc .addmini.sca{position:absolute;right:8px;bottom:8px;margin:0} .sl .sc:has(.sca){position:relative} .sl .sc:has(.sca) .fd{padding-right:34px}
+.eplmk span:has(.addmini){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center} .eplmk span:has(.addmini) small{grid-column:1 / -1} .eplmk span .addmini{margin:0}
+.addmini.in{font-size:14px}
+.eplmk.eplres{grid-template-columns:repeat(3,minmax(0,1fr));padding-top:2px} .eplmk.cfadd{grid-template-columns:repeat(2,minmax(0,1fr))} .eplmk.cfadd b{font-size:15px;overflow-wrap:anywhere}
+.card > .hd .tm .badge,.card:not(.summary) > .hd .tm > b{cursor:pointer}
+</style>
+<aside class="bslip" id="bslip" data-sport="nba" data-always hidden>
+ <div class="slipbar" id="bslipbar" role="button" tabindex="0" aria-expanded="false"><b>Your slip</b><span class="n">0</span></div>
+ <h2>Your slip <span class="n"></span></h2>
+ <div class="price" id="bslipPrice"></div>
+ <label class="sstyp" id="sstyp" hidden><span>Your book's price for the whole slip</span><input id="sstypv" inputmode="text" placeholder="+300" aria-label="The price your book shows for the whole slip"><span id="sstypo"></span></label>
+ <ul id="bslipLegs" class="legs2"></ul>
+ <div class="acts books3"><a class="fd" id="bslipSend" href="#" target="_blank" rel="noopener" aria-disabled="true">Bet on FanDuel</a></div>
+ <p class="note" id="bslipNote"></p>
+ <div class="acts tools2"><button type="button" class="pri" id="bslipCopy">Copy</button><a class="sec" id="bslipBuild" href="/nba/build/">Open in Parlay Builder</a><button type="button" id="bslipClear">Clear</button></div>
+</aside>
+<script>(function(){
+  var W = document.getElementById('bslip'); if(!W) return;
+  var SPORT = W.getAttribute('data-sport'), KEY = 'bs_sslip_' + SPORT, ALWAYS = W.hasAttribute('data-always'), slip = [], subs = [];
+  function $(s){ return document.querySelector(s); }
+  function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function load(){ try { var a = JSON.parse(localStorage.getItem(KEY) || '[]'); slip = Array.isArray(a) ? a.filter(function(l){ return l && l.id && l.p > 0 && l.p <= 1 && !(l.ko && Date.now() > l.ko); }) : []; } catch(e){ slip = []; } }
+  function save(){ try { if(slip.length) localStorage.setItem(KEY, JSON.stringify(slip)); else localStorage.removeItem(KEY); } catch(e){} }
+  function has(id){ return slip.some(function(l){ return l.id === id; }); }
+  function fair(p){ if(!(p > 0) || p >= 1) return '–'; return p >= 0.5 ? '-' + Math.round(p / (1 - p) * 100) : '+' + Math.round((1 - p) / p * 100); }
+  function dec(o){ o = parseFloat(String(o).replace('+', '')); if(!o || Math.abs(o) < 100) return null; return o > 0 ? 1 + o / 100 : 1 + 100 / -o; }
+  function dam(d){ return d >= 2 ? '+' + Math.round((d - 1) * 100) : '-' + Math.round(100 / (d - 1)); }
+  function pct(p){ return (p * 100).toFixed(p < 0.1 ? 1 : 0) + '%'; }
+  function FDID(x){ return /^[0-9]+(\.[0-9]+)?$/.test(String(x)); }
+  // a + on a board: the leg is on the button, its player and game are read from the row and the card it sits in
+  function fromBtn(b){
+    if(b.hasAttribute('data-leg')){ try { return JSON.parse(b.getAttribute('data-leg')); } catch(e){ return null; } }
+    var li = b.closest('li.pl'), card = b.closest('section.card'), nm = b.getAttribute('data-n');
+    if(!nm && li){ var n = li.querySelector('.nm'); nm = n ? (n.childNodes[0] && n.childNodes[0].nodeType === 3 ? n.childNodes[0].nodeValue : n.textContent).trim() : ''; }
+    var id = b.getAttribute('data-i'); if(id.charAt(0) === '~') id = (li ? li.getAttribute('data-pid') : '') + '|' + (card ? card.getAttribute('data-gid') : '') + '|' + id.slice(1);   // a player's leg: his id and the game's are on the row and the card
+    var l = {id: id, n: nm || '', l: b.getAttribute('data-l') || '', p: parseFloat(b.getAttribute('data-p')), g: card ? (card.getAttribute('data-gid') || card.id) : '', gk: card ? (card.getAttribute('data-gk') || '') : '', ko: card ? +card.getAttribute('data-ko') || 0 : 0};
+    var o = b.getAttribute('data-o'), f = (b.getAttribute('data-f') || '').split('|');
+    if(o){ l.o = o; l.bn = b.getAttribute('data-b') || 'FanDuel'; }
+    if(f.length === 2 && FDID(f[0]) && /^[0-9]+$/.test(f[1])) l.fd = f;
+    return l.id && l.p > 0 ? l : null; }
+  function mark(){ [].forEach.call(document.querySelectorAll('.addbs[data-i],.addbs[data-leg]'), function(b){ var id = b.getAttribute('data-i'); if(!id){ try { id = JSON.parse(b.getAttribute('data-leg')).id; } catch(e){} }
+      else if(id.charAt(0) === '~'){ var li = b.closest('li.pl'), cd = b.closest('section.card'); id = (li ? li.getAttribute('data-pid') : '') + '|' + (cd ? cd.getAttribute('data-gid') : '') + '|' + id.slice(1); }
+      var on = has(id); b.classList.toggle('in', on); b.textContent = on ? '✓' : '+'; b.setAttribute('aria-pressed', String(on)); }); }
+  function toggle(l){ if(!l || !l.id) return; var k = -1; slip.forEach(function(x, i){ if(x.id === l.id) k = i; }); if(k >= 0) slip.splice(k, 1); else slip.push(l); save(); render(); var bar = $('#bslipbar'); bar.classList.remove('pulse'); void bar.offsetWidth; bar.classList.add('pulse'); }
+  function render(){
+    var n = slip.length; W.hidden = !n && !ALWAYS; document.body.classList.toggle('hasslip', !W.hidden);
+    [].forEach.call(W.querySelectorAll('.n'), function(x){ x.textContent = n; });
+    mark(); subs.forEach(function(f){ try { f(slip); } catch(e){} });
+    var ul = $('#bslipLegs'), send = $('#bslipSend'), note = $('#bslipNote'), typ = $('#sstyp');
+    if(!n){ ul.innerHTML = '<li class="empty">Tap + on any leg to start a slip.</li>'; $('#bslipPrice').innerHTML = ''; $('#bslipbar b').textContent = 'Your slip'; send.setAttribute('aria-disabled', 'true'); send.setAttribute('href', '#'); note.textContent = ''; typ.hidden = true; return; }
+    var p = 1, games = {}, same = false, d = 1, priced = true;
+    slip.forEach(function(l){ p *= l.p; if(games[l.g]) same = true; games[l.g] = 1; var x = l.o ? dec(l.o) : null; if(x) d *= x; else priced = false; });
+    var book = priced && !same ? d : null, edge = book ? (p - 1 / book) * 100 : null;
+    $('#bslipbar b').textContent = n + ' leg' + (n > 1 ? 's' : '') + (book ? ' · ' + dam(book) : '') + ' · fair ' + fair(p);
+    $('#bslipPrice').innerHTML = '<div><small>' + (book ? 'Posted prices' : 'Book price') + '</small><b>' + (book ? dam(book) : '–') + '</b><span>' + (book ? (n > 1 ? 'the legs\' prices multiplied' : 'this leg') : same && priced ? 'same game: only the book prices it' : 'not every leg has a saved price') + '</span></div>'
+      + '<div><small>Model</small><b>' + pct(p) + '</b><span>to hit · fair ' + fair(p) + (edge != null ? ' · edge <i class="e ' + (edge >= 0 ? 'up' : 'dn') + '">' + (edge >= 0 ? '+' : '') + edge.toFixed(1) + '</i>' : '') + '</span></div>';
+    ul.innerHTML = slip.map(function(l){ var bk = l.o ? dec(l.o) : null, e = bk ? (l.p - 1 / bk) * 100 : null;
+      return '<li class="l2"><span class="t"><b>' + E(l.n) + (l.l ? ' <span style="font-weight:500;color:var(--mute)">' + E(l.l) + '</span>' : '') + '</b><small>' + E(l.gk) + ' · model ' + pct(l.p) + (bk ? ' vs ' + E(l.bn || 'book') + ' ' + pct(1 / bk) + ' · <i class="' + (e >= 0 ? 'up' : 'dn') + '">' + (e >= 0 ? '+' : '') + e.toFixed(1) + '</i>' : '') + '</small></span>'
+        + '<em class="o2"' + (l.o ? '' : ' style="font-size:13px;color:var(--mute);font-weight:600" title="No book price saved: the fair price of the model\'s chance"') + '>' + (l.o ? E(l.o) : 'fair ' + fair(l.p)) + '</em><button type="button" class="x" data-x="' + E(l.id) + '" aria-label="Remove ' + E(l.n) + ' ' + E(l.l) + '">✕</button></li>'; }).join('');
+    var ok = slip.filter(function(l){ return l.fd && FDID(l.fd[0]) && /^[0-9]+$/.test(l.fd[1]); });
+    if(ok.length){ send.setAttribute('href', 'https://sportsbook.fanduel.com/addToBetslip?' + ok.map(function(l, i){ return 'marketId[' + i + ']=' + encodeURIComponent(l.fd[0]) + '&selectionId[' + i + ']=' + encodeURIComponent(l.fd[1]); }).join('&')); send.setAttribute('aria-disabled', 'false'); }
+    else { send.setAttribute('href', '#'); send.setAttribute('aria-disabled', 'true'); }
+    note.textContent = (ok.length ? 'Opens FanDuel with ' + ok.length + ' of ' + n + ' leg' + (n > 1 ? 's' : '') + ' on your betslip at FanDuel\'s current price. Read every leg there before you place it. ' : 'FanDuel links are not saved for these legs yet: add them on FanDuel by hand. ')
+      + (ok.length && ok.length < n ? 'Add by hand: ' + slip.filter(function(l){ return ok.indexOf(l) < 0; }).map(function(l){ return l.n + ' ' + l.l; }).join('; ') + '. ' : '')
+      + (same ? 'Two or more legs share a game, so they move together: the model\'s chance here multiplies them as if separate and is a rough guide.' : '');
+    typ.hidden = false; typed(p); }
+  function typed(p){ var v = $('#sstypv').value, o = $('#sstypo'), d = dec(v); if(!d){ o.textContent = ''; return; } var e = (p - 1 / d) * 100; o.innerHTML = '<b class="' + (e >= 0 ? 'up' : 'dn') + '">Edge ' + (e >= 0 ? '+' : '') + e.toFixed(1) + '</b> · needs ' + (100 / d).toFixed(0) + '%'; }
+  document.addEventListener('click', function(ev){
+    var b = ev.target.closest && ev.target.closest('.addbs'); if(b && (b.hasAttribute('data-i') || b.hasAttribute('data-leg'))){ ev.preventDefault(); ev.stopPropagation(); toggle(fromBtn(b)); return; }
+    var x = ev.target.closest && ev.target.closest('#bslip .x[data-x]'); if(x){ var id = x.getAttribute('data-x'); slip = slip.filter(function(l){ return l.id !== id; }); save(); render(); return; }
+    if(ev.target.closest && ev.target.closest('#bslipSend[aria-disabled="true"]')){ ev.preventDefault(); return; }
+  }, true);
+  function openBar(){ W.classList.toggle('open'); $('#bslipbar').setAttribute('aria-expanded', String(W.classList.contains('open'))); }
+  $('#bslipbar').addEventListener('click', openBar);
+  $('#bslipbar').addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openBar(); } });
+  $('#bslipClear').addEventListener('click', function(){ slip = []; save(); render(); W.classList.remove('open'); });
+  $('#bslipCopy').addEventListener('click', function(){ var t = slip.map(function(l){ return l.n + ' ' + l.l + (l.o ? ' ' + l.o : '') + ' (' + l.gk + ')'; }).join('\n'), b = this;
+    var done = function(){ b.textContent = 'Copied'; setTimeout(function(){ b.textContent = 'Copy'; }, 1500); };
+    if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, function(){}); });
+  $('#sstypv').addEventListener('input', function(){ typed(slip.reduce(function(a, l){ return a * l.p; }, 1)); });
+  window.addEventListener('storage', function(e){ if(e.key === KEY){ load(); render(); } });
+  window.addEventListener('pageshow', function(){ load(); render(); });
+  window.BSSlip = {has: has, toggle: toggle, legs: function(){ return slip.slice(); }, on: function(f){ subs.push(f); }, refresh: function(L){ var ch = false; slip = slip.map(function(l){ var x = L[l.id]; if(x){ ch = true; return x; } return l; }); if(ch){ save(); render(); } }, mark: mark};
+  load(); render();
+})();</script>
+
 </div>
 <script>(function(){
-  var D = window.__BLD, host = document.getElementById('bld'); if(!D || !host) return;
+  /* owner 12/1 1:53 PM: "I also want the parlay builder to look like how we have it for nfl on all sports." The NFL builder's order:
+     the best legs to swipe, a market to bet across every game, then each game as a card that opens to its legs. The slip is the
+     sport's shared one (sport_slip.py): the same legs a + on the boards adds. */
+  var D = window.__BLD, S = window.BSSlip; if(!D || !S) return;
   function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
-  var KEY = 'bs_bslip_' + D.sport, slip = [], q = '', g = '';
-  try { slip = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch(e){}
-  var by = {}; D.legs.forEach(function(l){ by[l.id] = l; }); slip = slip.filter(function(i){ return by[i]; });
-  function save(){ try { localStorage.setItem(KEY, JSON.stringify(slip)); } catch(e){} }
-  function am(p){ if(p <= 0 || p >= 1) return '–'; return p >= 0.5 ? '-' + Math.round(p / (1 - p) * 100) : '+' + Math.round((1 - p) / p * 100); }
-  function imp(o){ o = +o; if(!o) return null; return o > 0 ? 100 / (o + 100) : -o / (-o + 100); }
-  function draw(){
-    var L = slip.map(function(i){ return by[i]; }), p = L.reduce(function(a, l){ return a * l.p; }, 1), games = {}, same = false;
-    L.forEach(function(l){ if(games[l.g]) same = true; games[l.g] = 1; });
-    var pr = document.getElementById('bldpr'), typed = pr ? pr.value : '';
-    var s = '<div class="bx"><h3>Your slip <small>' + L.length + ' leg' + (L.length === 1 ? '' : 's') + '</small></h3>' + (L.length ? '<ul>' + L.map(function(l){ return '<li><b>' + E(l.name) + '</b><small>' + E(l.line) + ' · ' + E(l.gk) + '</small><span>' + Math.round(l.p * 100) + '% <button type="button" class="bmb" data-x="' + E(l.id) + '">Remove</button></span></li>'; }).join('') + '</ul>'
-      + '<div class="spbars" style="border:1px solid var(--line);border-radius:10px;margin-top:10px"><div><b>' + (p * 100).toFixed(p < 0.1 ? 1 : 0) + '%</b><small>' + (D.cl || 'model chance') + '<br>' + (same ? 'legs in one game: rough' : 'legs as separate') + '</small></div><div><b>' + am(p) + '</b><small>fair price<br>(no margin)</small></div>'
-      + '<div><input id="bldpr" inputmode="numeric" placeholder="+300" value="' + E(typed) + '" aria-label="The price your book shows" style="width:100%;font:inherit;font-size:16px;text-align:center;border:1.5px solid var(--line);border-radius:8px;padding:6px;background:var(--card);color:var(--ink)"><small id="bldedge">type your book\'s price</small></div></div>'
-      + '<p class="none" style="font-size:12px;margin-top:8px">' + (same ? 'Two or more legs share a game, so they are not independent: a book prices that itself, and the model\'s product here is only a guide. ' : '') + (L.length && L.every(function(l){ return l.bk; }) ? 'Every leg here has a posted price; a parlay of legs from different games pays about their product. ' : '') + 'Type the price your book shows for the whole slip to see the edge.</p>'
-        + (function(){ var ok = L.filter(function(l){ return l.fd; }); if(!ok.length) return '';
-            var u = 'https://sportsbook.fanduel.com/addToBetslip?' + ok.map(function(l, i){ return 'marketId[' + i + ']=' + encodeURIComponent(l.fd[0]) + '&selectionId[' + i + ']=' + encodeURIComponent(l.fd[1]); }).join('&');
-            return '<p style="margin:10px 0 0"><a class="fdgo" style="margin:0;width:100%;min-height:44px;box-sizing:border-box" href="' + E(u) + '" target="_blank" rel="noopener">Add ' + (ok.length === L.length ? (L.length === 1 ? 'this leg' : 'all ' + L.length + ' legs') : ok.length + ' of ' + L.length + ' legs') + ' to FanDuel</a></p>'
-              + '<p class="none" style="font-size:12px;margin-top:6px">' + (ok.length < L.length ? 'FanDuel\'s link is not saved for: ' + L.filter(function(l){ return !l.fd; }).map(function(l){ return E(l.name) + ' ' + E(l.line).toLowerCase(); }).join('; ') + '. Add those by hand. ' : '') + 'Read every leg and the price on FanDuel before you place it.</p>'; })()
-        + '<p><button type="button" class="bmb" id="bldclr">Clear slip</button></p>' : '<p class="none">Tap + on any leg below to start a slip.</p>') + '</div>';
-    document.getElementById('bldslip').innerHTML = s;
-    var inp = document.getElementById('bldpr'); if(inp){ var f = function(){ var i = imp(inp.value), e = document.getElementById('bldedge'); if(!e) return; if(i == null){ e.textContent = "type your book's price"; return; }
-      var d = (p - i) * 100; e.innerHTML = (d >= 0 ? '<b style="color:var(--good)">Edge +' : '<b style="color:var(--bad)">Edge ') + d.toFixed(1) + '</b> · needs ' + (i * 100).toFixed(0) + '%'; }; inp.addEventListener('input', f); f(); }
-    var v = q.toLowerCase(), list = D.legs.filter(function(l){ return (!g || l.g === g) && (!v || (l.name + ' ' + l.line + ' ' + l.gk).toLowerCase().indexOf(v) >= 0); }).slice(0, 80);
-    host.innerHTML = list.map(function(l){ var on = slip.indexOf(l.id) >= 0; return '<li><b>' + E(l.name) + '</b><small>' + E(l.line) + ' · ' + E(l.gk) + (l.bk ? ' · ' + E(l.bkn || 'DraftKings') + ' ' + E(l.odds) : '') + '</small><span>' + Math.round(l.p * 100) + '%'
-      + (l.bk ? '<em style="font-style:normal;color:' + (l.p > l.bk ? 'var(--good)' : 'var(--mute)') + ';font-size:12px;margin-left:5px">' + (l.p > l.bk ? '+' : '') + Math.round((l.p - l.bk) * 100) + '</em>' : '') + ' <button type="button" class="bmb" data-i="' + E(l.id) + '" aria-pressed="' + on + '">' + (on ? '✓' : '+') + '</button></span></li>'; }).join('') || '<li><small>No leg matches.</small></li>'; }
-  document.addEventListener('click', function(e){ var b = e.target.closest('[data-i],[data-x],#bldclr,#bldg button'); if(!b) return;
-    if(b.id === 'bldclr'){ slip = []; } else if(b.hasAttribute('data-x')){ slip.splice(slip.indexOf(b.getAttribute('data-x')), 1); } else if(b.hasAttribute('data-i')){ var i = b.getAttribute('data-i'), k = slip.indexOf(i); if(k >= 0) slip.splice(k, 1); else slip.push(i); }
-    else { g = b.getAttribute('data-g') || ''; [].forEach.call(document.querySelectorAll('#bldg button'), function(x){ x.classList.toggle('on', x === b); }); }
-    save(); draw(); });
-  document.getElementById('bldq').addEventListener('input', function(e){ q = e.target.value; draw(); });
+  function imp(o){ o = parseFloat(String(o).replace('+', '')); if(!o) return null; return o > 0 ? 100 / (o + 100) : -o / (-o + 100); }
+  var G = {}, by = {}; D.games.forEach(function(g){ G[g.id] = g; });
+  D.legs.forEach(function(l){ var g = D.games[l.g] || {}; l.g = g.id; l.id = l.id.replace('~', g.id); l.gk = g.gk || ''; l.ko = g.ko || 0; by[l.id] = l; });   // a leg names its game by its place in the list; "~" in its id is that game's id
+  S.refresh(by);                                           // a leg added earlier takes today's chance and price
+  function live(g){ return !(g && g.ko && Date.now() > g.ko); }   // a game that has kicked off leaves the builder: its legs can no longer be bet as shown
+  var mk = '', q = '', open = {};
+  function btn(l, big){ var on = S.has(l.id); return '<button type="button" class="' + (big ? 'bbadd' : 'addmini') + (on ? ' in' : '') + '" data-add="' + E(l.id) + '" aria-pressed="' + on + '" aria-label="' + (on ? 'Remove ' : 'Add ') + E(l.n + ' ' + l.l) + '">' + (big ? (on ? '✓ In your parlay' : '+ Add to parlay') : (on ? '✓' : '+')) + '</button>'; }
+  function edge(l){ var b = l.o ? imp(l.o) : null; if(b == null) return ''; var e = Math.round((l.p - b) * 100); return '<em class="' + (e > 0 ? 'up' : 'dn') + '">' + (e > 0 ? '+' : '') + e + '</em>'; }
+  function best(){
+    var seen = {}, L = D.legs.filter(function(l){ return l.b && (!mk || l.m === mk) && live(G[l.g]); }).filter(function(l){ if(seen[l.n]) return false; seen[l.n] = 1; return true; }).slice(0, 12);
+    document.getElementById('bbest').innerHTML = L.map(function(l){ var g = G[l.g] || {};
+      return '<article class="bbc"><div class="bbt"><b>' + E(l.n) + (l.r ? ' <small>' + E(l.r) + '</small>' : '') + '</b><i>' + Math.round(l.p * 100) + '%</i></div><p>' + E(l.l) + (l.o ? ' · ' + E(l.bn || '') + ' ' + E(l.o) : '') + '</p><p>' + E(g.gk || '') + ' · ' + E(g.when || '') + '</p>' + btn(l, true) + '</article>'; }).join('') || '<p class="none">No leg in that market right now.</p>'; }
+  function games(){
+    var v = q.toLowerCase();
+    document.getElementById('bgames').innerHTML = D.games.filter(live).map(function(g){
+      var L = D.legs.filter(function(l){ return l.g === g.id && (!mk || l.m === mk) && (!v || (l.n + ' ' + l.l).toLowerCase().indexOf(v) >= 0); });
+      if((mk || v) && !L.length) return '';
+      var isOpen = !!open[g.id] || !!v || (!!mk && D.games.length <= 12), top = L[0];
+      return '<section class="spgame bgc' + (isOpen ? ' open' : '') + '" data-g="' + E(g.id) + '"><header class="bgh" style="--wa:#' + E(g.ca) + ';--wb:#' + E(g.cb) + '" role="button" tabindex="0" aria-expanded="' + isOpen + '">'
+        + '<div class="sd"><span class="spb" style="--c:#' + E(g.ca) + ';--t:' + E(g.ta) + '">' + E(g.a) + '</span><b>' + E(g.a) + '</b></div><div class="mid">' + E(g.when) + '<small>' + L.length + ' leg' + (L.length === 1 ? '' : 's') + (top ? ' · top ' + E(top.n.split(' ').slice(-1)[0]) + ' ' + Math.round(top.p * 100) + '%' : '') + '</small></div>'
+        + '<div class="sd h"><b>' + E(g.b) + '</b><span class="spb" style="--c:#' + E(g.cb) + ';--t:' + E(g.tb) + '">' + E(g.b) + '</span></div></header>'
+        + (isOpen ? '<ul class="bgl">' + L.slice(0, 160).map(function(l){ return '<li><span class="t"><b>' + E(l.n) + '</b><small>' + E(l.l) + (l.o ? ' · ' + E(l.bn || '') + ' ' + E(l.o) : '') + '</small></span><span class="pc">' + Math.round(l.p * 100) + '%' + edge(l) + '</span>' + btn(l) + '</li>'; }).join('') + '</ul>' : '') + '</section>'; }).join('') || '<p class="none">No leg matches.</p>'; }
+  function draw(){ best(); games(); }
+  document.addEventListener('click', function(e){ var t = e.target, b;
+    if((b = t.closest('[data-add]'))){ var l = by[b.getAttribute('data-add')]; if(l) S.toggle({id: l.id, n: l.n, l: l.l, p: l.p, g: l.g, gk: l.gk, ko: l.ko, o: l.o, bn: l.bn, fd: l.fd}); return; }
+    if((b = t.closest('#bmk button'))){ mk = mk === b.getAttribute('data-m') ? '' : b.getAttribute('data-m'); [].forEach.call(document.querySelectorAll('#bmk button'), function(x){ x.classList.toggle('on', x.getAttribute('data-m') === mk && !!mk); }); draw(); return; }
+    if((b = t.closest('.bgh'))){ var id = b.parentNode.getAttribute('data-g'); open[id] = !b.parentNode.classList.contains('open'); games(); return; } });
+  document.addEventListener('keydown', function(e){ var b = e.target.closest && e.target.closest('.bgh'); if(b && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); b.click(); } });
+  document.getElementById('bldq').addEventListener('input', function(e){ q = e.target.value; games(); });
+  S.on(function(){ [].forEach.call(document.querySelectorAll('[data-add]'), function(b){ var on = S.has(b.getAttribute('data-add')), big = b.classList.contains('bbadd'); b.classList.toggle('in', on); b.setAttribute('aria-pressed', String(on)); b.textContent = big ? (on ? '✓ In your parlay' : '+ Add to parlay') : (on ? '✓' : '+'); }); });
+  if(D.games.length === 1) open[D.games[0].id] = true;
   draw();
 })();</script>
 <nav class="nx" aria-label="Where to next"><h2>Where to next</h2><div class="nxl"><a href="/nba/fantasy/"><b>Fantasy</b><small>Who to start this round</small></a><a href="/nba/beat/"><b>Beat the model</b><small>Your five against its five</small></a><a href="/nba/receipts/"><b>Receipts</b><small>Every game, graded</small></a></div></nav>
