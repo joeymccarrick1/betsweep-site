@@ -1,0 +1,38 @@
+# FanDuel's prices for the other sports' coming games, saved before they start (owner 12/1: "Yes, save them daily"; he added the
+# ODDS_API_KEY secret the same day). Premier League first: about 80 credits a round-day, capped at 1,200 a month by the script, which
+# also stops whenever the account is under the 1,500 credits kept for the NFL pulls (sports/snapshot_prices.py in the generators).
+#
+# Its own workflow on purpose: it is the only sports job that reads a secret, and feeds-sports must stay secret-free.
+# The files go to the `sport-prices` branch (added to, never rewritten). Turn it off: Actions > sport-prices > "..." > Disable workflow.
+name: sport-prices
+on:
+  # GitHub's own schedule skips most runs in this repo, so this starts when sheet-mirror (started on time by the database timer, :05 and
+  # :35) finishes. Most runs only read the free events list and spend nothing: a match is priced once the day before and once near kickoff.
+  workflow_run: {workflows: [sheet-mirror], types: [completed]}
+  workflow_dispatch: {}
+permissions: {contents: write}
+concurrency: {group: sport-prices, cancel-in-progress: false}
+jobs:
+  prices:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with: {repository: "${{ vars.ENGINE_REPO || github.repository }}", token: "${{ secrets.ENGINE_TOKEN || github.token }}", ref: gen-overrides, path: gen}
+      - name: the prices saved so far
+        run: |
+          git init -q out && cd out && git config user.name BetSweep && git config user.email support@betsweep.co
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          if git fetch -q --depth 1 origin sport-prices 2>/dev/null; then git checkout -q -b sport-prices FETCH_HEAD; else git checkout -q --orphan sport-prices; fi
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: Premier League
+        env: {ODDS_API_KEY: "${{ secrets.ODDS_API_KEY }}"}
+        run: cd gen && python3 -m sports.snapshot_prices epl --out ../out
+      - name: save
+        run: |
+          cd out
+          git add -A
+          if git diff --cached --quiet; then echo "nothing new to save"; exit 0; fi
+          git commit -qm "Prices $(date -u +%FT%TZ)"
+          git push -q origin sport-prices
