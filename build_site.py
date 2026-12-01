@@ -503,7 +503,8 @@ def _write_shared():
         _sdw = int(json.load(open(os.path.join(OUT, "slip_legs.json"))).get("week") or 0)
         if _sdw: site_css += _SDR.DRAWER_CSS + _SDR.slip2_css(); app_js += "\n" + _SDR.js(_sdw)
     except Exception as _e: print("note: the betslip sheet is not in this build:", _e)
-    import peek as _PEEK; site_css += _PEEK.PEEK_CSS; app_js += "\n" + _PEEK.PEEK_JS   # 11/28: a game's Trends and Preview open over the board (the fourth of the six)
+    import peek as _PEEK; site_css += _PEEK.PEEK_CSS; app_js += "\n" + _PEEK.PEEK_JS
+    import sports_switch as _SPS; site_css += _SPS.SWITCH_CSS; app_js += "\n" + _SPS.js()     # owner 12/1: the sport switch   # 11/28: a game's Trends and Preview open over the board (the fourth of the six)
     try:   # owner 11/10: anonymous page counts ride in the shared script, only when account.PAGE_COUNTS is on (see account.py)
         import account as _ACCT_HIT; app_js += _ACCT_HIT.hit_js() + _ACCT_HIT.analytics_js()
     except Exception: pass
@@ -517,7 +518,9 @@ APP_TABS = [("/", "Today", '<svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><p
             ("/boards/", "Boards", '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg>'),
             ("/build/", "Builder", '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/><circle cx="12" cy="12" r="9"/></svg>'),
             ("/live/", "Live", '<svg viewBox="0 0 24 24"><path d="M4 12h3l2-6 4 12 2-6h5"/></svg>'),
-            ("/mismatches/", "Mismatch", '<svg viewBox="0 0 24 24"><path d="M4 8h13l-3.5-3.5"/><path d="M20 16H7l3.5 3.5"/></svg>')]
+            ("/sports/", "NFL", __import__("sports_switch").ICON["nfl"])]
+# owner 12/1 1:04 AM ("start working on making the button that changes the whole site to each sport"): the fifth tab is the sport
+# switch (sports_switch.py); the Mismatch Board stays in the menu under Picks.
 # owner 11/30 8:48 PM: Social and Messages are one place now (Feed | Chats tabs, reached from the header's chat button), which frees
 # this slot; it is the Mismatch Board for now. The goal for it: a sports switcher (NBA etc. with everything the NFL side has) once
 # those boards are as complete as the NFL's.
@@ -527,7 +530,7 @@ APP_TABS = [("/", "Today", '<svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><p
 def apptabs(path):
     # five bottom tabs; Fantasy lights up for every page in the Fantasy group
     def on(p): return path == p or (p != "/" and path.startswith(p)) or (p == "/" and path.startswith(("/today/", "/short/"))) or (p == "/boards/" and path.startswith(("/player/", "/dossier/", "/news/", "/best/")))
-    return '<nav class="apptabs" aria-label="app tabs">' + "".join(f'<a href="{p}" class="{"on" if on(p) else ""}">{svg}<span>{t}</span></a>' for p, t, svg in APP_TABS) + '</nav>\n'
+    return '<nav class="apptabs" aria-label="app tabs">' + "".join(f'<a href="{p}" class="{"spt " if p == "/sports/" else ""}{"on" if on(p) else ""}">{svg}<span>{t}</span></a>' for p, t, svg in APP_TABS) + '</nav>\n'
 APP_JS = r"""<script>
 (function(){
   // ---- 11/4 UX audit: three site-wide behaviours ----
@@ -967,6 +970,9 @@ def place_plain(src_html, dest_dir, path):
     m = re.search(r'<meta name="description" content="([^"]*)">\n?', src); d = html.unescape(m.group(1)) if m else "BetSweep"
     if m: src = src.replace(m.group(0), "", 1)
     os.makedirs(dest_dir, exist_ok=True); open(os.path.join(dest_dir, "index.html"), "w").write(wrap(src, t, d, path, "/og.png")); return t
+# owner 12/1: /sports/ - the sport list, for a browser without script (sports_switch.py)
+open(os.path.join(OUT, "sports.html"), "w").write(__import__("sports_switch").page({k: True for k in __import__("sport_nav").PAGES}))
+made.append(place_plain(os.path.join(OUT, "sports.html"), os.path.join(SITE, "sports"), "/sports/"))
 # owner 11/30 9:11 AM: /mismatches/ - the Mismatch Board (build_mismatch.py)
 if os.path.exists(os.path.join(OUT, "mismatch.html")):
     made.append(place_plain(os.path.join(OUT, "mismatch.html"), os.path.join(SITE, "mismatches"), "/mismatches/"))

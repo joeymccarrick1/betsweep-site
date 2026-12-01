@@ -326,7 +326,7 @@ async def main():
             tm = w0["h"]; pid = w0["cols"][tm]["players"][0][0]; X = next(x for x in P if x["id"] == pid and x["match"] == B["matches"][0]["id"]); O = B["teams"][X["opp"]]; n = B.get("n_clubs") or 20
             await pg.click(f'#{k0} li.pl[data-pid="{pid}"] .prow'); await pg.wait_for_timeout(250)
             d = await pg.evaluate(r"""(function(a){ var li = document.querySelector('#' + a[0] + ' li.pl[data-pid="' + a[1] + '"]'), dd = li.querySelector('.pdetail'), tx = function(e){ return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; };
-              return {hidden: dd.hidden, chips: [...dd.querySelectorAll('.sl .sc')].map(function(c){ return [c.getAttribute('data-k'), tx(c.querySelector('small')), tx(c.querySelector('b')), tx(c.querySelector('.mu i')), tx(c.querySelector('.fd'))]; }),
+              return {hidden: dd.hidden, chips: [...dd.querySelectorAll('.sl .sc')].map(function(c){ return [c.getAttribute('data-k'), tx(c.querySelector('small')), tx(c.querySelector(':scope > b')).replace(/\s*(chance|proj)$/, ''), tx(c.querySelector('.mu i')), tx(c.querySelector('.fd'))]; }),
                 lad: [...dd.querySelectorAll('.nblad li')].map(function(l){ return [tx(l.querySelector('span')), [...l.querySelectorAll('em')].map(function(e){ return tx(e).replace(' ', ''); })]; }), rec: [...dd.querySelectorAll('.nbl5 tbody tr')].map(function(r){ return [...r.children].map(tx); }),
                 flags: [...dd.querySelectorAll('.flags .fg')].map(tx), over: document.documentElement.scrollWidth - innerWidth, wide: dd.scrollWidth - dd.clientWidth}; })""", [k0, pid])
             ag, ash = n + 1 - O["def"][0], n + 1 - O["shots_against"][0]; f2 = lambda v: "–" if v is None else f"{v:.2f}"; tot = X["tot"]

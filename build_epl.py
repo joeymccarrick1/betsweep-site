@@ -107,10 +107,12 @@ def player_li(p, top, ranks, B):
     tip_s = f"{p['team']} attack #{t['shots_for'][0]} of {n} in shots | {p['opp']} defence #{ash} of {n} in shots allowed (1 = takes / allows the most)"
     tot = p["tot"]; per = p.get("per90") or {}
     f2 = lambda x: "–" if x is None else f"{x:.2f}"
-    chips = (f'<span class="sc" data-k="goal" style="--c:{cg}" title="{E(tip_g)}"><small>To score</small><b>{pct(p["p_goal"])}</b>{mu_g}<span class="fd">{tot["goals"]} goal{"s" if tot["goals"] != 1 else ""} in {p["mins"]} min <small class="fdo">2+: {pct(p["p_goal2"])}</small></span></span>'
-             f'<span class="sc" data-k="assist" style="--c:{cg}" title="{E(tip_g)}"><small>An assist</small><b>{pct(p["p_assist"])}</b>{mu_g}<span class="fd">{tot["assists"]} this season</span></span>'
-             f'<span class="sc" data-k="shots" style="--c:{cs}" title="{E(tip_s)}"><small>Shots</small><b>{p["shots"]:.1f}</b>{mu_s}<span class="fd">{f2(per.get("shots"))} per 90 <small class="fdo">{tot["shots"]} taken</small></span></span>'
-             f'<span class="sc" data-k="sot" style="--c:{cs}" title="{E(tip_s)}"><small>On target</small><b>{p["sot"]:.1f}</b>{mu_s}<span class="fd">{f2(per.get("sot"))} per 90 <small class="fdo">{tot["sot"]} this season</small></span></span>')
+    # 11/30 (owner: "do all the aesthetic updates we made to our nfl pages"): the NFL tile - label and matchup pill share the top line,
+    # the number stands alone with what it is, the season line sits at the bottom
+    chips = (f'<span class="sc" data-k="goal" style="--c:{cg}" title="{E(tip_g)}"><span class="sch"><small>To score</small>{mu_g}</span><b>{pct(p["p_goal"])}<i class="pjl">chance</i></b><span class="fd">{tot["goals"]} goal{"s" if tot["goals"] != 1 else ""} in {p["mins"]} min <small class="fdo">2+: {pct(p["p_goal2"])}</small></span></span>'
+             f'<span class="sc" data-k="assist" style="--c:{cg}" title="{E(tip_g)}"><span class="sch"><small>An assist</small>{mu_g}</span><b>{pct(p["p_assist"])}<i class="pjl">chance</i></b><span class="fd">{tot["assists"]} this season</span></span>'
+             f'<span class="sc" data-k="shots" style="--c:{cs}" title="{E(tip_s)}"><span class="sch"><small>Shots</small>{mu_s}</span><b>{p["shots"]:.1f}<i class="pjl">proj</i></b><span class="fd">{f2(per.get("shots"))} per 90 <small class="fdo">{tot["shots"]} taken</small></span></span>'
+             f'<span class="sc" data-k="sot" style="--c:{cs}" title="{E(tip_s)}"><span class="sch"><small>On target</small>{mu_s}</span><b>{p["sot"]:.1f}<i class="pjl">proj</i></b><span class="fd">{f2(per.get("sot"))} per 90 <small class="fdo">{tot["sot"]} this season</small></span></span>')
     lad = ""
     for k, cap in (("shots", "Shots"), ("sot", "Shots on target")):
         rungs = [r for r in (p["ladder"].get(k) or []) if r[1] >= 0.03]
@@ -183,11 +185,11 @@ def match_card(m, B, ranks):
     top = max([x["p_goal"] for x in B["players"] if x["match"] == m["id"] and regular(x)] or [x["p_goal"] for x in B["players"] if x["match"] == m["id"]] or [0])
     nout = sum(len(B["teams"][x].get("out") or []) + len(B["teams"][x].get("doubt") or []) for x in (h, a))
     xi = ' <i class="eplxi">line-ups in</i>' if m.get("lineups") else ""
-    return (f'<section class="card" id="{E(m["key"])}" data-ko="{ko}"> <header class="hd"> <div class="tm a">{N.badge(h, th)}<b>{E(h)}</b><span>{E(HEADNAME.get(th["name"], th["name"]))}</span></div> '
-            f'<div class="score">{score}{N.SWOOSH}</div> <div class="tm b">{N.badge(a, ta)}<b>{E(a)}</b><span>{E(HEADNAME.get(ta["name"], ta["name"]))}</span></div> </header> {band}{ginfo}{mkts}{px}'
+    return (f'<section class="card" id="{E(m["key"])}" data-ko="{ko}"> <header class="hd"> <div class="tm a">{N.badge(h, th)}<b>{E(h)}</b><span class="ha">Home</span></div> '
+            f'<div class="score">{score}{N.SWOOSH}</div> <div class="tm b">{N.badge(a, ta)}<b>{E(a)}</b><span class="ha">Away</span></div> </header> {band}{ginfo}{mkts}{px}'
             f'<div class="vbtns"><button type="button" class="vbtn" data-view="proj">Projections{xi}</button><button type="button" class="vbtn" data-view="out">Who\'s out <small>{nout}</small></button></div>'
             f'<div class="cols">{team_col(h, m, B, top, ranks)}{team_col(a, m, B, top, ranks)}</div>'
-            f'<footer class="nbfoot"><span>The score is each side\'s expected goals; home side first. Bar: chance to score if he starts, scaled to this match\'s likeliest scorer · tap a player for assists, shots and his last five</span></footer> </section>')
+            f'<footer class="nbfoot ft"><span class="brand"><img class="wmc" src="/wordmark.png" alt="BetSweep" width="104" height="22"><img class="wmi" src="/wordmark-ink.png" alt="BetSweep" width="104" height="22"></span><span>The score is each side\'s expected goals; home side first. Bar: chance to score if he starts, scaled to this match\'s likeliest scorer · tap a player for assists, shots and his last five</span></footer> </section>')
 
 
 def american(v): return ("+" if v > 0 else "−") + str(abs(int(round(v))))
@@ -341,6 +343,8 @@ PITCH = ('<svg xmlns="http://www.w3.org/2000/svg" width="360" height="130" viewB
 PITCH_CSS = N.plays_css(PITCH)
 
 EPL_CSS = """
+.pl .pdetail .sc .sch{flex-wrap:wrap;row-gap:3px} .pl .pdetail .sc .sch .mu{max-width:100%}
+.card .hd .tm .ha{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
 .dsum .dm.eplmu{background:none;color:var(--ink);padding:0;align-items:center;gap:5px} .dm.eplmu .mu{display:inline-flex;border-radius:3px;overflow:hidden;font-family:var(--display);font-weight:700;font-size:10.5px;white-space:nowrap;border:1px solid var(--line)} .dm.eplmu .mu i{font-style:normal;color:#fff;padding:1px 5px} .dm.eplmu .mu b{font-weight:600;font-size:9px;padding:1px 3px;background:var(--chalk);color:var(--mute)}
 .dsum .dgrid:has(.eplmu){grid-template-columns:1fr}
 .eplmk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:8px 12px 4px}
