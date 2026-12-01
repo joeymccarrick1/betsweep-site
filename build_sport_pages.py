@@ -245,6 +245,7 @@ SP_CSS = r"""
 .sph2 small{font-family:var(--body);font-weight:500;font-size:12.5px;letter-spacing:0;text-transform:none;color:var(--mute)} .sph2::after{content:"";flex:1;height:1px;background:var(--line);align-self:center}
 .play.spl .ptop .trk{margin-left:auto;flex:none;align-self:flex-start;font-family:var(--display);font-weight:700;font-size:11px;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--line);border-radius:999px;padding:2px 8px;color:var(--mute);white-space:nowrap}
 .play.spl details.ctx{margin:2px 0 0} .play.spl details.ctx summary{cursor:pointer;font-size:12.5px;font-weight:600;color:var(--ink);padding:6px 0;min-height:32px} .play.spl details.ctx .why{margin:0 0 5px} .play.spl details.ctx .ctxn{font-size:11.5px}
+.play.spl .fdrow{margin:4px 0 0;display:flex} .play.spl .fdrow .fdgo{margin-left:0;min-height:36px}
 .play.spl .why{margin:0;color:var(--mute);font-size:12.5px;line-height:1.45} .play.spl .why b{color:var(--ink);font-weight:600}
 .play.spl[hidden]{display:none} .spmore{display:flex;align-items:center;justify-content:center;width:100%;min-height:46px;margin-top:12px;font:inherit;font-family:var(--display);font-weight:700;font-size:14px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink);background:transparent;border:1.5px solid var(--line);border-radius:10px;cursor:pointer} .spmore[hidden]{display:none}
 .spgame{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:0 0 16px;scroll-margin-top:150px}
@@ -635,6 +636,7 @@ def s_matches(B):
 
 
 _FD = {}
+FDID = re.compile(r"^[0-9]+(\.[0-9]+)?$")
 ALIAS = {"manchester city": "man city", "manchester united": "man utd", "nottingham forest": "nott'm forest", "tottenham hotspur": "spurs", "wolverhampton wanderers": "wolves"}
 def fd_prices(sport, B):
     """FanDuel's saved prices for this board's matches (the sport-prices job, owner 12/1 - he added the key that day):
@@ -659,23 +661,32 @@ def fd_prices(sport, B):
             if m.get("state") != "pre": continue
             ev = [x for x in idx.values() if club(x.get("home")) == m["home"] and club(x.get("away")) == m["away"] and str(x.get("ko"))[:10] == str(m.get("ko"))[:10] and x.get("files")]
             if not ev: continue
-            r = show(f"{sport}/{ev[0]['files'][-1]}"); d = {"at": r.get("at"), "pl": {}}
+            r = show(f"{sport}/{ev[0]['files'][-1]}"); d = {"at": r.get("at"), "pl": {}, "ids": {}}
+            # FanDuel's market and selection numbers, saved beside each price from 12/1 (snapshot_prices.ids): a bet link per leg
+            def keep(k, o):
+                if FDID.match(str(o.get("mid") or "")) and str(o.get("sid") or "").isdigit(): d["ids"][k] = [str(o["mid"]), str(o["sid"])]
             for mk in r.get("markets") or []:
                 k, O = mk.get("key"), mk.get("o") or []
-                if k == "h2h": d["h2h"] = {("home" if club(o["n"]) == m["home"] else "away" if club(o["n"]) == m["away"] else "draw"): o["p"] for o in O}
+                if k == "h2h":
+                    d["h2h"] = {("home" if club(o["n"]) == m["home"] else "away" if club(o["n"]) == m["away"] else "draw"): o["p"] for o in O}
+                    for o in O: keep("h2h:" + ("home" if club(o["n"]) == m["home"] else "away" if club(o["n"]) == m["away"] else "draw"), o)
                 elif k == "double_chance":
                     d["dc"] = {}
                     for o in O:
                         a_, _, b_ = str(o["n"]).partition(" or ")
-                        if b_.strip().lower() == "draw": d["dc"]["home" if club(a_) == m["home"] else "away"] = o["p"]
-                elif k == "btts": d["btts"] = next((o["p"] for o in O if o.get("n") == "Yes"), None)
+                        if b_.strip().lower() == "draw": d["dc"]["home" if club(a_) == m["home"] else "away"] = o["p"]; keep("dc:" + ("home" if club(a_) == m["home"] else "away"), o)
+                elif k == "btts":
+                    d["btts"] = next((o["p"] for o in O if o.get("n") == "Yes"), None)
+                    for o in O:
+                        if o.get("n") == "Yes": keep("btts", o)
                 else:
                     st = {"player_goal_scorer_anytime": "goal", "player_assists": "assist", "player_shots": "shots", "player_shots_on_target": "sot"}.get(k)
                     for o in O:
                         if not st or not o.get("d") or o.get("n") not in ("Yes", "Over"): continue
                         e = d["pl"].setdefault(RL.fold(o["d"]), {})
-                        if st in ("goal", "assist"): e[st] = o["p"]
-                        else: e.setdefault(st, {})[int(round(float(o.get("pt") or 0) + 0.5))] = o["p"]
+                        if st in ("goal", "assist"): e[st] = o["p"]; keep(f'{RL.fold(o["d"])}|{st}', o)
+                        else:
+                            n_ = int(round(float(o.get("pt") or 0) + 0.5)); e.setdefault(st, {})[n_] = o["p"]; keep(f'{RL.fold(o["d"])}|{st}|{n_}', o)
             out[m["id"]] = d
     except Exception as e:
         if sport == "epl": print(f"{sport}: FanDuel prices not in reach - {type(e).__name__}: {e}")
@@ -692,6 +703,30 @@ def fd_leg(sport, B, l):
         if not e: return None
         return e.get(l["s"]) if l["s"] in ("goal", "assist") else (e.get(l["s"]) or {}).get(l["ln"]) if l["s"] in ("shots", "sot") else None
     except Exception: return None
+
+
+def fd_leg_ids(sport, B, l):
+    """[market, selection] for a soccer player leg, or None"""
+    try:
+        from sports.soccer import roles as RL
+        I = (fd_prices(sport, B).get(l["p"].get("match")) or {}).get("ids") or {}
+        tail = l["s"] if l["s"] in ("goal", "assist") else f'{l["s"]}|{l["ln"]}'
+        return I.get(f'{RL.fold(s_name(l["p"]))}|{tail}') or I.get(f'{RL.fold(l["p"].get("name") or "")}|{tail}')
+    except Exception: return None
+
+
+def fd_line_ids(m, fd, lab):
+    """[market, selection] for a match-line label of line_markets, or None"""
+    I = (fd or {}).get("ids") or {}
+    k = {f'{m["home"]} to win': "h2h:home", "Draw": "h2h:draw", f'{m["away"]} to win': "h2h:away", f'{m["home"]} or draw': "dc:home", f'{m["away"]} or draw': "dc:away", "Both teams to score": "btts"}.get(lab)
+    return I.get(k) if k else None
+
+
+def fd_btn(ids, what):
+    """the NFL pages' FanDuel button (template.html .fdgo) for one leg; nothing when the numbers are not saved"""
+    if not ids: return ""
+    return (f'<p class="fdrow"><a class="fdgo" href="https://sportsbook.fanduel.com/addToBetslip?marketId[0]={E(ids[0])}&selectionId[0]={E(ids[1])}" target="_blank" rel="noopener" '
+            f'title="Opens FanDuel with {E(what)} on your betslip; check the price before you place it">Add to FanDuel</a></p>')
 
 
 def am(o): return ("+" if (o or 0) > 0 else "") + str(o)
@@ -864,14 +899,14 @@ def s_best(sport, B):
     for m in s_matches(B):
         if m.get("state") != "pre": continue
         for lab, p, bk, o in line_markets(m, dc=True, fd=fd_prices(sport, B).get(m["id"])):
-            if p - bk >= 0.03: lines.append((p - bk, m, lab, p, bk, o, m["_book"]))
+            if p - bk >= 0.03: lines.append((p - bk, m, lab, p, bk, o, m["_book"], fd_line_ids(m, fd_prices(sport, B).get(m["id"]), lab)))
     lines.sort(key=lambda x: -x[0])
     # a gap of more than 10 points with the book on a match line is far more often the model missing something (form, a line-up, a
     # promoted side still being learned) than the book being wrong: those go under their own heading, never at the top (12/1)
     wide = [x for x in lines if x[0] > 0.10]; lines = [x for x in lines if x[0] <= 0.10]
     mk = lambda L: "".join(card(E(lab), f'{badge(m["home"], col(m["home"]))} {E(m["home"])} vs {E(m["away"])} {badge(m["away"], col(m["away"]))} · {E(m.get("koct") or "")}',
-                      (f'{lab} · {bkn} {am(o)}' if o is not None else f'{lab} · double chance, fair {fair_am(bk)} from DraftKings\' three-way price'), p, bk=bk, extra=f'<p class="why">The model\'s expected goals: {E(m["home"])} {(m.get("xg") or {}).get("home", 0):.2f}, {E(m["away"])} {(m.get("xg") or {}).get("away", 0):.2f}.</p>',
-                      attrs=f' data-g="{E(m["id"])}"') for _, m, lab, p, bk, o, bkn in L)
+                      (f'{lab} · {bkn} {am(o)}' if o is not None else f'{lab} · double chance, fair {fair_am(bk)} from DraftKings\' three-way price'), p, bk=bk, extra=f'<p class="why">The model\'s expected goals: {E(m["home"])} {(m.get("xg") or {}).get("home", 0):.2f}, {E(m["away"])} {(m.get("xg") or {}).get("away", 0):.2f}.</p>' + fd_btn(fi, lab),
+                      attrs=f' data-g="{E(m["id"])}"') for _, m, lab, p, bk, o, bkn, fi in L)
     lc = mk(lines[:12]); wc = mk(wide[:8])
     # players: the likeliest scorers and the steadiest shot lines, one per player
     legs = s_legs(B)
@@ -889,7 +924,7 @@ def s_best(sport, B):
         why = (f'<p class="why"><b>{per.get("xg", 0):.2f} xG per 90</b>, {per.get("shots", 0):.1f} shots per 90; '
                f'{(p.get("tot") or {}).get("goals", 0)} goals in {p.get("apps", "–")} games. Expected to play about {p.get("start_min", 0)} minutes if he starts.</p>')
         o = fd_leg(sport, B, l)
-        return card(E(s_name(p)), s_sub(p, T, col, M), l["word"] + (f' · FanDuel {am(o)}' if o is not None else ""), l["ch"], bars, bk=implied(o) if o is not None else None, extra=why + role_line(sport, B, p), attrs=f' data-g="{E(p.get("match"))}"')
+        return card(E(s_name(p)), s_sub(p, T, col, M), l["word"] + (f' · FanDuel {am(o)}' if o is not None else ""), l["ch"], bars, bk=implied(o) if o is not None else None, extra=why + role_line(sport, B, p) + fd_btn(fd_leg_ids(sport, B, l), f'{s_name(p)} {l["word"].lower()}'), attrs=f' data-g="{E(p.get("match"))}"')
     gchips = "".join(f'<button type="button" data-g="{E(m["id"])}">{E(m["home"])} v {E(m["away"])}</button>' for m in s_matches(B) if m.get("state") == "pre")
     has_fd = bool(fd_prices(sport, B))
     note = ('<p class="sppre"><b>FanDuel\'s prices are now saved for these matches</b> (started 12/1), so each card shows the price and the gap to the model. '
@@ -923,7 +958,7 @@ def s_trends(sport, B):
         if l["s"] in ("goal", "ga"): tag = "On a run"
         o = fd_leg(sport, B, l)
         cards.append(card(E(s_name(p)), s_sub(p, T, col, M), l["word"] + (f' · FanDuel {am(o)}' if o is not None else ""), l["ch"], bars, tag, bk=implied(o) if o is not None else None,
-                          extra=f'<p class="why">{l["hits"]} of his last 5. The model, with this opponent and his minutes, says <b>{pct(l["ch"])}</b>.</p>' + role_line(sport, B, p),
+                          extra=f'<p class="why">{l["hits"]} of his last 5. The model, with this opponent and his minutes, says <b>{pct(l["ch"])}</b>.</p>' + role_line(sport, B, p) + fd_btn(fd_leg_ids(sport, B, l), f'{s_name(p)} {l["word"].lower()}'),
                           attrs=f' data-g="{E(p.get("match"))}" data-s="{l["s"]}"'))
     gchips = "".join(f'<button type="button" data-g="{E(m["id"])}">{E(m["home"])} v {E(m["away"])}</button>' for m in s_matches(B))
     schips = '<button type="button" data-s="goal">Scorers</button><button type="button" data-s="ga">Score or assist</button><button type="button" data-s="shots">Shots</button><button type="button" data-s="sot">On target</button>'
@@ -1732,6 +1767,10 @@ BUILD_JS = r"""(function(){
       + '<div class="spbars" style="border:1px solid var(--line);border-radius:10px;margin-top:10px"><div><b>' + (p * 100).toFixed(p < 0.1 ? 1 : 0) + '%</b><small>' + (D.cl || 'model chance') + '<br>' + (same ? 'legs in one game: rough' : 'legs as separate') + '</small></div><div><b>' + am(p) + '</b><small>fair price<br>(no margin)</small></div>'
       + '<div><input id="bldpr" inputmode="numeric" placeholder="+300" value="' + E(typed) + '" aria-label="The price your book shows" style="width:100%;font:inherit;font-size:16px;text-align:center;border:1.5px solid var(--line);border-radius:8px;padding:6px;background:var(--card);color:var(--ink)"><small id="bldedge">type your book\'s price</small></div></div>'
       + '<p class="none" style="font-size:12px;margin-top:8px">' + (same ? 'Two or more legs share a game, so they are not independent: a book prices that itself, and the model\'s product here is only a guide. ' : '') + (L.length && L.every(function(l){ return l.bk; }) ? 'Every leg here has a posted price; a parlay of legs from different games pays about their product. ' : '') + 'Type the price your book shows for the whole slip to see the edge.</p>'
+        + (function(){ var ok = L.filter(function(l){ return l.fd; }); if(!ok.length) return '';
+            var u = 'https://sportsbook.fanduel.com/addToBetslip?' + ok.map(function(l, i){ return 'marketId[' + i + ']=' + encodeURIComponent(l.fd[0]) + '&selectionId[' + i + ']=' + encodeURIComponent(l.fd[1]); }).join('&');
+            return '<p style="margin:10px 0 0"><a class="fdgo" style="margin:0;width:100%;min-height:44px;box-sizing:border-box" href="' + E(u) + '" target="_blank" rel="noopener">Add ' + (ok.length === L.length ? (L.length === 1 ? 'this leg' : 'all ' + L.length + ' legs') : ok.length + ' of ' + L.length + ' legs') + ' to FanDuel</a></p>'
+              + '<p class="none" style="font-size:12px;margin-top:6px">' + (ok.length < L.length ? 'FanDuel\'s link is not saved for: ' + L.filter(function(l){ return !l.fd; }).map(function(l){ return E(l.name) + ' ' + E(l.line).toLowerCase(); }).join('; ') + '. Add those by hand. ' : '') + 'Read every leg and the price on FanDuel before you place it.</p>'; })()
         + '<p><button type="button" class="bmb" id="bldclr">Clear slip</button></p>' : '<p class="none">Tap + on any leg below to start a slip.</p>') + '</div>';
     document.getElementById('bldslip').innerHTML = s;
     var inp = document.getElementById('bldpr'); if(inp){ var f = function(){ var i = imp(inp.value), e = document.getElementById('bldedge'); if(!e) return; if(i == null){ e.textContent = "type your book's price"; return; }
@@ -1780,7 +1819,7 @@ def builder(sport, B):
             if m.get("state") != "pre": continue
             for lab, p, bk, o in line_markets(m, dc=True, fd=fd_prices(sport, B).get(m["id"])):
                 if o is None: continue
-                legs.append({"id": f'{m["id"]}|{lab}', "name": lab, "line": "match result" if "win" in lab or lab == "Draw" else "total goals", "p": round(p, 3), "g": m["id"], "gk": f'{m["home"]} v {m["away"]}', "bk": round(bk, 3), "odds": am(o), "bkn": m["_book"]})
+                legs.append({"id": f'{m["id"]}|{lab}', "name": lab, "line": "match result" if "win" in lab or lab == "Draw" else "total goals", "p": round(p, 3), "g": m["id"], "gk": f'{m["home"]} v {m["away"]}', "bk": round(bk, 3), "odds": am(o), "bkn": m["_book"], **({"fd": fi} if (fi := fd_line_ids(m, fd_prices(sport, B).get(m["id"]), lab)) else {})})
             P = m.get("p") or {}
             if P.get("btts") is not None and not any(x["id"] == f'{m["id"]}|Both teams to score' for x in legs): legs.append({"id": f'{m["id"]}|btts', "name": "Both teams to score", "line": "yes", "p": round(P["btts"], 3), "g": m["id"], "gk": f'{m["home"]} v {m["away"]}'})
         for l in s_legs(B):
@@ -1788,7 +1827,7 @@ def builder(sport, B):
                 m = M.get(l["p"].get("match")) or {}
                 o = fd_leg(sport, B, l)
                 legs.append(dict({"id": f'{l["p"]["id"]}|{l["s"]}|{l["ln"]}', "name": s_name(l["p"]), "line": l["word"], "p": round(l["ch"], 3), "g": l["p"].get("match"), "gk": f'{m.get("home", "")} v {m.get("away", "")}'},
-                                 **({"bk": round(implied(o), 3), "odds": am(o), "bkn": "FanDuel"} if o is not None else {})))
+                                 **({"bk": round(implied(o), 3), "odds": am(o), "bkn": "FanDuel"} if o is not None else {}), **({"fd": fi} if (fi := fd_leg_ids(sport, B, l)) else {})))
         chips = "".join(f'<button type="button" data-g="{E(m["id"])}">{E(m["home"])} v {E(m["away"])}</button>' for m in s_matches(B) if m.get("state") == "pre")
     if kind != "cfb": legs.sort(key=lambda l: -l["p"])
     data = json.dumps({"sport": sport, "name": NAME[sport], "legs": legs[:900], "cl": "the book's chance" if kind == "cfb" else None}, separators=(",", ":"))

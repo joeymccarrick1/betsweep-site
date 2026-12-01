@@ -20,7 +20,7 @@ header, and (b) stops for the day whenever the account has fewer than --reserve 
 The key is read from the environment and goes only into the request. Nothing that could hold it is ever printed: errors are reported
 by kind and status code, never by URL.
 """
-import argparse, datetime as dt, json, os, sys, urllib.error, urllib.parse, urllib.request
+import argparse, re, datetime as dt, json, os, sys, urllib.error, urllib.parse, urllib.request
 
 BASE = "https://api.the-odds-api.com/v4"
 SPORT_KEYS = {"epl": "soccer_epl", "nba": "basketball_nba", "cfb": "americanfootball_ncaaf"}
@@ -51,11 +51,22 @@ def due(ev, snaps, now, hours, late):
     return None if taken else "early"
 
 
+_IDS = re.compile(r"[?&]marketId(?:%5B0%5D|\[0\])?=([0-9.]{1,24})(?:&|$).*?selectionId(?:%5B0%5D|\[0\])?=([0-9]{1,24})(?:&|$)")
+def ids(link):
+    """FanDuel's market and selection numbers out of a betslip link (digits and dots only; anything else is dropped). The link itself
+    is not kept: the page builds its own from these two numbers (owner 12/1: FanDuel bet links on the sport pages)."""
+    m = _IDS.search(str(link or ""))
+    return (m.group(1), m.group(2)) if m else (None, None)
+
+
 def slim(markets):
     out = []
     for m in markets or []:
-        out.append({"key": m.get("key"), "at": m.get("last_update"), "sid": m.get("sid"),
-                    "o": [{k: v for k, v in (("n", o.get("name")), ("d", o.get("description")), ("p", o.get("price")), ("pt", o.get("point")), ("sid", o.get("sid"))) if v is not None} for o in m.get("outcomes") or []]})
+        O = []
+        for o in m.get("outcomes") or []:
+            mid, sel = ids(o.get("link"))
+            O.append({k: v for k, v in (("n", o.get("name")), ("d", o.get("description")), ("p", o.get("price")), ("pt", o.get("point")), ("sid", sel or o.get("sid")), ("mid", mid)) if v is not None})
+        out.append({"key": m.get("key"), "at": m.get("last_update"), "sid": m.get("sid"), "o": O})
     return out
 
 
@@ -65,6 +76,7 @@ def main():
     ap.add_argument("--hours", type=float, default=30.0); ap.add_argument("--late", type=float, default=3.0)
     ap.add_argument("--cap", type=int, default=1200); ap.add_argument("--reserve", type=int, default=1500)
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--again", type=int, default=0, help="also re-pull the next N events not yet started, owed or not (a hand-run, e.g. after a new field is saved); the caps still hold")
     a = ap.parse_args()
     key = os.environ.get("ODDS_API_KEY")
     if not key:
@@ -82,6 +94,10 @@ def main():
     except RuntimeError as e:
         print(f"{a.sport} prices: {e}; nothing priced this run"); return 0
     todo = [(e, d) for e in events for d in [due(e, (index.get(e["id"]) or {}).get("snaps"), now, a.hours, a.late)] if d]
+    if a.again > 0:
+        have = {e["id"] for e, _ in todo}
+        soon = sorted((e for e in events if e["id"] not in have and 0.1 < (when(e["commence_time"]) - now).total_seconds() / 3600.0 <= a.hours), key=lambda e: e["commence_time"])[:a.again]
+        todo += [(e, "late" if (when(e["commence_time"]) - now).total_seconds() / 3600.0 <= a.late else "early") for e in soon]
     print(f"{a.sport} prices: {len(events)} events listed, {len(todo)} owed a snapshot ({sum(1 for _, d in todo if d == 'late')} at the close); {spent} of {a.cap} credits spent in {month}")
     if a.dry_run or not todo: return 0
     wrote = 0; left = None
@@ -91,7 +107,7 @@ def main():
         if left is not None and left < a.reserve:
             print(f"stopped: the account has {left} credits left, under the {a.reserve} kept for the NFL pulls"); break
         try:
-            js, h = get(f"sports/{SPORT_KEYS[a.sport]}/events/{e['id']}/odds", {"apiKey": key, "bookmakers": "fanduel", "markets": ",".join(MARKETS[a.sport]), "oddsFormat": "american", "includeSids": "true"})
+            js, h = get(f"sports/{SPORT_KEYS[a.sport]}/events/{e['id']}/odds", {"apiKey": key, "bookmakers": "fanduel", "markets": ",".join(MARKETS[a.sport]), "oddsFormat": "american", "includeSids": "true", "includeLinks": "true"})
         except RuntimeError as err:
             print(f"  {e.get('home_team')} v {e.get('away_team')}: {err}"); continue
         try: cost = int(float(h.get("x-requests-last") or 0)); left = int(float(h.get("x-requests-remaining"))) if h.get("x-requests-remaining") is not None else left
