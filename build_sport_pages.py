@@ -868,9 +868,10 @@ def next_match_players(B):
     return list(best.values()) or B["players"]
 
 
-def s_legs(B):
+def s_legs(B, every=False):
+    """every: each of a player's matches on the board (the boards and the builder list both rounds), not only his next"""
     out = []
-    for p in next_match_players(B):
+    for p in (B["players"] if every else next_match_players(B)):
         st = (p.get("status") or {}).get("tag") if isinstance(p.get("status"), dict) else p.get("status")
         if st in ("Out", "0%"): continue
         rec = p.get("recent") or []; lab = [f"{r[0]} {r[1]}" for r in rec]
@@ -1751,95 +1752,151 @@ def beat(sport, B):
 
 
 BUILD_JS = r"""(function(){
-  var D = window.__BLD, host = document.getElementById('bld'); if(!D || !host) return;
+  /* owner 12/1 1:53 PM: "I also want the parlay builder to look like how we have it for nfl on all sports." The NFL builder's order:
+     the best legs to swipe, a market to bet across every game, then each game as a card that opens to its legs. The slip is the
+     sport's shared one (sport_slip.py): the same legs a + on the boards adds. */
+  var D = window.__BLD, S = window.BSSlip; if(!D || !S) return;
   function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
-  var KEY = 'bs_bslip_' + D.sport, slip = [], q = '', g = '';
-  try { slip = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch(e){}
-  var by = {}; D.legs.forEach(function(l){ by[l.id] = l; }); slip = slip.filter(function(i){ return by[i]; });
-  function save(){ try { localStorage.setItem(KEY, JSON.stringify(slip)); } catch(e){} }
-  function am(p){ if(p <= 0 || p >= 1) return '–'; return p >= 0.5 ? '-' + Math.round(p / (1 - p) * 100) : '+' + Math.round((1 - p) / p * 100); }
-  function imp(o){ o = +o; if(!o) return null; return o > 0 ? 100 / (o + 100) : -o / (-o + 100); }
-  function draw(){
-    var L = slip.map(function(i){ return by[i]; }), p = L.reduce(function(a, l){ return a * l.p; }, 1), games = {}, same = false;
-    L.forEach(function(l){ if(games[l.g]) same = true; games[l.g] = 1; });
-    var pr = document.getElementById('bldpr'), typed = pr ? pr.value : '';
-    var s = '<div class="bx"><h3>Your slip <small>' + L.length + ' leg' + (L.length === 1 ? '' : 's') + '</small></h3>' + (L.length ? '<ul>' + L.map(function(l){ return '<li><b>' + E(l.name) + '</b><small>' + E(l.line) + ' · ' + E(l.gk) + '</small><span>' + Math.round(l.p * 100) + '% <button type="button" class="bmb" data-x="' + E(l.id) + '">Remove</button></span></li>'; }).join('') + '</ul>'
-      + '<div class="spbars" style="border:1px solid var(--line);border-radius:10px;margin-top:10px"><div><b>' + (p * 100).toFixed(p < 0.1 ? 1 : 0) + '%</b><small>' + (D.cl || 'model chance') + '<br>' + (same ? 'legs in one game: rough' : 'legs as separate') + '</small></div><div><b>' + am(p) + '</b><small>fair price<br>(no margin)</small></div>'
-      + '<div><input id="bldpr" inputmode="numeric" placeholder="+300" value="' + E(typed) + '" aria-label="The price your book shows" style="width:100%;font:inherit;font-size:16px;text-align:center;border:1.5px solid var(--line);border-radius:8px;padding:6px;background:var(--card);color:var(--ink)"><small id="bldedge">type your book\'s price</small></div></div>'
-      + '<p class="none" style="font-size:12px;margin-top:8px">' + (same ? 'Two or more legs share a game, so they are not independent: a book prices that itself, and the model\'s product here is only a guide. ' : '') + (L.length && L.every(function(l){ return l.bk; }) ? 'Every leg here has a posted price; a parlay of legs from different games pays about their product. ' : '') + 'Type the price your book shows for the whole slip to see the edge.</p>'
-        + (function(){ var ok = L.filter(function(l){ return l.fd; }); if(!ok.length) return '';
-            var u = 'https://sportsbook.fanduel.com/addToBetslip?' + ok.map(function(l, i){ return 'marketId[' + i + ']=' + encodeURIComponent(l.fd[0]) + '&selectionId[' + i + ']=' + encodeURIComponent(l.fd[1]); }).join('&');
-            return '<p style="margin:10px 0 0"><a class="fdgo" style="margin:0;width:100%;min-height:44px;box-sizing:border-box" href="' + E(u) + '" target="_blank" rel="noopener">Add ' + (ok.length === L.length ? (L.length === 1 ? 'this leg' : 'all ' + L.length + ' legs') : ok.length + ' of ' + L.length + ' legs') + ' to FanDuel</a></p>'
-              + '<p class="none" style="font-size:12px;margin-top:6px">' + (ok.length < L.length ? 'FanDuel\'s link is not saved for: ' + L.filter(function(l){ return !l.fd; }).map(function(l){ return E(l.name) + ' ' + E(l.line).toLowerCase(); }).join('; ') + '. Add those by hand. ' : '') + 'Read every leg and the price on FanDuel before you place it.</p>'; })()
-        + '<p><button type="button" class="bmb" id="bldclr">Clear slip</button></p>' : '<p class="none">Tap + on any leg below to start a slip.</p>') + '</div>';
-    document.getElementById('bldslip').innerHTML = s;
-    var inp = document.getElementById('bldpr'); if(inp){ var f = function(){ var i = imp(inp.value), e = document.getElementById('bldedge'); if(!e) return; if(i == null){ e.textContent = "type your book's price"; return; }
-      var d = (p - i) * 100; e.innerHTML = (d >= 0 ? '<b style="color:var(--good)">Edge +' : '<b style="color:var(--bad)">Edge ') + d.toFixed(1) + '</b> · needs ' + (i * 100).toFixed(0) + '%'; }; inp.addEventListener('input', f); f(); }
-    var v = q.toLowerCase(), list = D.legs.filter(function(l){ return (!g || l.g === g) && (!v || (l.name + ' ' + l.line + ' ' + l.gk).toLowerCase().indexOf(v) >= 0); }).slice(0, 80);
-    host.innerHTML = list.map(function(l){ var on = slip.indexOf(l.id) >= 0; return '<li><b>' + E(l.name) + '</b><small>' + E(l.line) + ' · ' + E(l.gk) + (l.bk ? ' · ' + E(l.bkn || 'DraftKings') + ' ' + E(l.odds) : '') + '</small><span>' + Math.round(l.p * 100) + '%'
-      + (l.bk ? '<em style="font-style:normal;color:' + (l.p > l.bk ? 'var(--good)' : 'var(--mute)') + ';font-size:12px;margin-left:5px">' + (l.p > l.bk ? '+' : '') + Math.round((l.p - l.bk) * 100) + '</em>' : '') + ' <button type="button" class="bmb" data-i="' + E(l.id) + '" aria-pressed="' + on + '">' + (on ? '✓' : '+') + '</button></span></li>'; }).join('') || '<li><small>No leg matches.</small></li>'; }
-  document.addEventListener('click', function(e){ var b = e.target.closest('[data-i],[data-x],#bldclr,#bldg button'); if(!b) return;
-    if(b.id === 'bldclr'){ slip = []; } else if(b.hasAttribute('data-x')){ slip.splice(slip.indexOf(b.getAttribute('data-x')), 1); } else if(b.hasAttribute('data-i')){ var i = b.getAttribute('data-i'), k = slip.indexOf(i); if(k >= 0) slip.splice(k, 1); else slip.push(i); }
-    else { g = b.getAttribute('data-g') || ''; [].forEach.call(document.querySelectorAll('#bldg button'), function(x){ x.classList.toggle('on', x === b); }); }
-    save(); draw(); });
-  document.getElementById('bldq').addEventListener('input', function(e){ q = e.target.value; draw(); });
+  function imp(o){ o = parseFloat(String(o).replace('+', '')); if(!o) return null; return o > 0 ? 100 / (o + 100) : -o / (-o + 100); }
+  var G = {}, by = {}; D.games.forEach(function(g){ G[g.id] = g; });
+  D.legs.forEach(function(l){ var g = D.games[l.g] || {}; l.g = g.id; l.id = l.id.replace('~', g.id); l.gk = g.gk || ''; l.ko = g.ko || 0; by[l.id] = l; });   // a leg names its game by its place in the list; "~" in its id is that game's id
+  S.refresh(by);                                           // a leg added earlier takes today's chance and price
+  function live(g){ return !(g && g.ko && Date.now() > g.ko); }   // a game that has kicked off leaves the builder: its legs can no longer be bet as shown
+  var mk = '', q = '', open = {};
+  function btn(l, big){ var on = S.has(l.id); return '<button type="button" class="' + (big ? 'bbadd' : 'addmini') + (on ? ' in' : '') + '" data-add="' + E(l.id) + '" aria-pressed="' + on + '" aria-label="' + (on ? 'Remove ' : 'Add ') + E(l.n + ' ' + l.l) + '">' + (big ? (on ? '✓ In your parlay' : '+ Add to parlay') : (on ? '✓' : '+')) + '</button>'; }
+  function edge(l){ var b = l.o ? imp(l.o) : null; if(b == null) return ''; var e = Math.round((l.p - b) * 100); return '<em class="' + (e > 0 ? 'up' : 'dn') + '">' + (e > 0 ? '+' : '') + e + '</em>'; }
+  function best(){
+    var seen = {}, L = D.legs.filter(function(l){ return l.b && (!mk || l.m === mk) && live(G[l.g]); }).filter(function(l){ if(seen[l.n]) return false; seen[l.n] = 1; return true; }).slice(0, 12);
+    document.getElementById('bbest').innerHTML = L.map(function(l){ var g = G[l.g] || {};
+      return '<article class="bbc"><div class="bbt"><b>' + E(l.n) + (l.r ? ' <small>' + E(l.r) + '</small>' : '') + '</b><i>' + Math.round(l.p * 100) + '%</i></div><p>' + E(l.l) + (l.o ? ' · ' + E(l.bn || '') + ' ' + E(l.o) : '') + '</p><p>' + E(g.gk || '') + ' · ' + E(g.when || '') + '</p>' + btn(l, true) + '</article>'; }).join('') || '<p class="none">No leg in that market right now.</p>'; }
+  function games(){
+    var v = q.toLowerCase();
+    document.getElementById('bgames').innerHTML = D.games.filter(live).map(function(g){
+      var L = D.legs.filter(function(l){ return l.g === g.id && (!mk || l.m === mk) && (!v || (l.n + ' ' + l.l).toLowerCase().indexOf(v) >= 0); });
+      if((mk || v) && !L.length) return '';
+      var isOpen = !!open[g.id] || !!v || (!!mk && D.games.length <= 12), top = L[0];
+      return '<section class="spgame bgc' + (isOpen ? ' open' : '') + '" data-g="' + E(g.id) + '"><header class="bgh" style="--wa:#' + E(g.ca) + ';--wb:#' + E(g.cb) + '" role="button" tabindex="0" aria-expanded="' + isOpen + '">'
+        + '<div class="sd"><span class="spb" style="--c:#' + E(g.ca) + ';--t:' + E(g.ta) + '">' + E(g.a) + '</span><b>' + E(g.a) + '</b></div><div class="mid">' + E(g.when) + '<small>' + L.length + ' leg' + (L.length === 1 ? '' : 's') + (top ? ' · top ' + E(top.n.split(' ').slice(-1)[0]) + ' ' + Math.round(top.p * 100) + '%' : '') + '</small></div>'
+        + '<div class="sd h"><b>' + E(g.b) + '</b><span class="spb" style="--c:#' + E(g.cb) + ';--t:' + E(g.tb) + '">' + E(g.b) + '</span></div></header>'
+        + (isOpen ? '<ul class="bgl">' + L.slice(0, 160).map(function(l){ return '<li><span class="t"><b>' + E(l.n) + '</b><small>' + E(l.l) + (l.o ? ' · ' + E(l.bn || '') + ' ' + E(l.o) : '') + '</small></span><span class="pc">' + Math.round(l.p * 100) + '%' + edge(l) + '</span>' + btn(l) + '</li>'; }).join('') + '</ul>' : '') + '</section>'; }).join('') || '<p class="none">No leg matches.</p>'; }
+  function draw(){ best(); games(); }
+  document.addEventListener('click', function(e){ var t = e.target, b;
+    if((b = t.closest('[data-add]'))){ var l = by[b.getAttribute('data-add')]; if(l) S.toggle({id: l.id, n: l.n, l: l.l, p: l.p, g: l.g, gk: l.gk, ko: l.ko, o: l.o, bn: l.bn, fd: l.fd}); return; }
+    if((b = t.closest('#bmk button'))){ mk = mk === b.getAttribute('data-m') ? '' : b.getAttribute('data-m'); [].forEach.call(document.querySelectorAll('#bmk button'), function(x){ x.classList.toggle('on', x.getAttribute('data-m') === mk && !!mk); }); draw(); return; }
+    if((b = t.closest('.bgh'))){ var id = b.parentNode.getAttribute('data-g'); open[id] = !b.parentNode.classList.contains('open'); games(); return; } });
+  document.addEventListener('keydown', function(e){ var b = e.target.closest && e.target.closest('.bgh'); if(b && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); b.click(); } });
+  document.getElementById('bldq').addEventListener('input', function(e){ q = e.target.value; games(); });
+  S.on(function(){ [].forEach.call(document.querySelectorAll('[data-add]'), function(b){ var on = S.has(b.getAttribute('data-add')), big = b.classList.contains('bbadd'); b.classList.toggle('in', on); b.setAttribute('aria-pressed', String(on)); b.textContent = big ? (on ? '✓ In your parlay' : '+ Add to parlay') : (on ? '✓' : '+'); }); });
+  if(D.games.length === 1) open[D.games[0].id] = true;
   draw();
 })();"""
 
 
+BUILD_CSS = r"""
+.bsec{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:18px 0 8px} .bsec b{font-family:var(--display);font-weight:700;font-size:21px;letter-spacing:.01em} .bsec small{color:var(--mute);font-size:13px}
+#bbest{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 10px;margin:0 -2px;scrollbar-width:none} #bbest::-webkit-scrollbar{display:none}
+.bbc{flex:0 0 84%;max-width:330px;scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 13px 13px;display:flex;flex-direction:column;gap:3px}
+.bbc .bbt{display:flex;align-items:baseline;justify-content:space-between;gap:10px} .bbc .bbt b{font-size:16.5px;font-weight:600;min-width:0} .bbc .bbt b small{font-family:var(--display);font-weight:700;font-size:12px;color:var(--mute);letter-spacing:.04em}
+.bbc .bbt i{font-style:normal;font-family:var(--display);font-weight:700;font-size:22px;font-variant-numeric:tabular-nums} .bbc p{margin:0;color:var(--mute);font-size:13.5px;line-height:1.4}
+.bbadd{margin-top:9px;min-height:44px;border:0;border-radius:10px;background:var(--ink);color:var(--bg);font-family:var(--display);font-weight:700;font-size:14px;letter-spacing:.06em;text-transform:uppercase;cursor:pointer} .bbadd.in{background:var(--red);color:#fff}
+#bmk{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:0 0 10px} #bmk::-webkit-scrollbar{display:none}
+#bmk button{flex:none;font:inherit;font-family:var(--display);font-weight:700;font-size:13.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink);background:none;border:1.5px solid var(--line);border-radius:999px;padding:8px 14px;min-height:38px;cursor:pointer} #bmk button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.spgame.bgc{margin-bottom:12px} .spgame.bgc > header.bgh{cursor:pointer;background:linear-gradient(90deg,color-mix(in srgb,var(--wa,transparent) 34%,transparent),transparent 44%,transparent 56%,color-mix(in srgb,var(--wb,transparent) 34%,transparent)),var(--chalk);border-bottom:0;padding:14px}
+.spgame.bgc.open > header.bgh{border-bottom:1px solid var(--line)} .spgame.bgc > header .sd{flex-direction:row;align-items:center;gap:8px} .spgame.bgc > header .sd b{font-size:22px}
+.spgame.bgc > header .mid{font-size:12.5px;line-height:1.3} .spgame.bgc > header .mid small{display:block;font-family:var(--body);font-weight:500;letter-spacing:0;text-transform:none;font-size:11.5px;margin-top:2px}
+.spgame.bgc > ul.bgl{list-style:none;margin:0;padding:2px 14px 8px} .bgl li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line);min-height:44px} .bgl li:last-child{border-bottom:0}
+.bgl .t{flex:1;min-width:0} .bgl .t b{display:block;font-weight:600;font-size:14.5px} .bgl .t small{display:block;color:var(--mute);font-size:12.5px} .bgl .pc{flex:none;font-family:var(--display);font-weight:700;font-size:17px;font-variant-numeric:tabular-nums}
+.bgl .pc em{font-style:normal;font-family:var(--body);font-size:12px;font-weight:700;margin-left:5px;color:var(--mute)} .bgl .pc em.up{color:var(--good)} .bgl .addmini{flex:none;width:34px;height:34px;margin:0}
+@media (min-width:900px){ .bbc{flex-basis:300px} #bgames{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;align-items:start} }
+"""
+
+
 def builder(sport, B):
-    kind = KIND[sport]; legs = []
+    """The sport's Parlay Builder in the NFL builder's order (owner 12/1 1:53 PM): best legs to swipe, a market across every game, then
+    each game as a card that opens to its legs. Every leg carries what the shared slip keeps (sport_slip.py)."""
+    import sport_slip as SS
+    import build_nba as NB
+    kind = KIND[sport]; legs = []; games = []
+    ink = lambda c: "#101820" if NB.lum(c) > 0.45 else "#ffffff"
+    hexc = lambda c: c if re.fullmatch(r"[0-9a-fA-F]{6}", str(c or "")) else "3a4656"
+    def game(gid, a, b, ca, cb, ko, sep):
+        t = None
+        try: t = dt.datetime.fromisoformat(str(ko).replace("Z", "+00:00"))
+        except Exception: pass
+        ca, cb = hexc(ca), hexc(cb)
+        games.append({"id": gid, "a": a, "b": b, "ca": ca, "cb": cb, "ta": ink(ca), "tb": ink(cb), "gk": f"{a} {sep} {b}", "when": fmt_ct(ko, "%a %-m/%-d %-I:%M %p") if ko else "", "ko": int(t.timestamp() * 1000) if t else 0})
     if kind == "cfb":
         # game lines only (Tennessee: no bets on college athletes). The book leads the rating here, so a leg's chance is the book's own:
         # a spread or a total is a coin flip at its number, the moneyline is the book's win chance. A parlay calculator, not an edge finder.
+        T = B.get("teams") or {}
         for g in B["games"]:
             if g.get("state") != "pre": continue
-            L, mk = g.get("line") or {}, g.get("mkt") or {}; gk = f'{g["away"]} @ {g["home"]}'
+            L, mk = g.get("line") or {}, g.get("mkt") or {}; n0 = len(legs)
             if L.get("spread") is not None:
                 sp = float(L["spread"])
-                legs.append({"id": f'{g["id"]}|hs', "name": f'{g["home"]} {sp:+g}', "line": "spread", "p": 0.5, "g": g["id"], "gk": gk})
-                legs.append({"id": f'{g["id"]}|as', "name": f'{g["away"]} {-sp:+g}', "line": "spread", "p": 0.5, "g": g["id"], "gk": gk})
+                legs.append({"id": f'{g["id"]}|hs', "n": f'{g["home"]} {sp:+g}', "l": "spread", "p": 0.5, "g": g["id"], "m": "spread"})
+                legs.append({"id": f'{g["id"]}|as', "n": f'{g["away"]} {-sp:+g}', "l": "spread", "p": 0.5, "g": g["id"], "m": "spread"})
             if L.get("total") is not None:
-                legs.append({"id": f'{g["id"]}|o', "name": f'Over {L["total"]:g}', "line": "total points", "p": 0.5, "g": g["id"], "gk": gk})
-                legs.append({"id": f'{g["id"]}|u', "name": f'Under {L["total"]:g}', "line": "total points", "p": 0.5, "g": g["id"], "gk": gk})
+                legs.append({"id": f'{g["id"]}|o', "n": f'Over {L["total"]:g}', "l": "total points", "p": 0.5, "g": g["id"], "m": "total"})
+                legs.append({"id": f'{g["id"]}|u', "n": f'Under {L["total"]:g}', "l": "total points", "p": 0.5, "g": g["id"], "m": "total"})
             if mk.get("p_home") is not None:
-                legs.append({"id": f'{g["id"]}|hm', "name": f'{g["home"]} to win', "line": "moneyline", "p": round(mk["p_home"], 3), "g": g["id"], "gk": gk})
-                legs.append({"id": f'{g["id"]}|am', "name": f'{g["away"]} to win', "line": "moneyline", "p": round(1 - mk["p_home"], 3), "g": g["id"], "gk": gk})
-        chips = "".join(f'<button type="button" data-g="{E(g["id"])}">{E(g["away"])} @ {E(g["home"])}</button>' for g in B["games"] if g.get("state") == "pre")
+                legs.append({"id": f'{g["id"]}|hm', "n": f'{g["home"]} to win', "l": "moneyline", "p": round(mk["p_home"], 3), "g": g["id"], "m": "ml", "b": 1 if mk["p_home"] >= 0.5 else 0})
+                legs.append({"id": f'{g["id"]}|am', "n": f'{g["away"]} to win', "l": "moneyline", "p": round(1 - mk["p_home"], 3), "g": g["id"], "m": "ml", "b": 1 if mk["p_home"] < 0.5 else 0})
+            if len(legs) > n0: game(g["id"], g["away"], g["home"], (T.get(g["away"]) or {}).get("color"), (T.get(g["home"]) or {}).get("color"), g.get("ko"), "@")
+        markets = (("ml", "Moneyline"), ("spread", "Spread"), ("total", "Total"))
+        best_note = "favourites to win, at the book's own chance"
     elif kind == "nba":
-        N, col, G = nba_ctx(B); EV = {g["id"]: g for g in B["games"]}
+        N, col, G = nba_ctx(B)
+        for g in B["games"]:
+            if g.get("state") == "pre": game(g["id"], g["away"], g["home"], col(g["away"]), col(g["home"]), g.get("tip") or g.get("ko") or g.get("date"), "@")
+        on = {g["id"] for g in games}
         for l in nba_legs(B):
-            if 0.15 <= l["ch"] <= 0.95:
-                g = EV.get(l["p"].get("game")) or {}
-                legs.append({"id": f'{l["p"]["id"]}|{l["s"]}|{l["ln"]}', "name": l["p"]["name"], "line": f'{l["ln"]}+ {l["word"]}', "p": round(l["ch"], 3), "g": l["p"].get("game"), "gk": f'{g.get("away", "")} @ {g.get("home", "")}'})
-        chips = "".join(f'<button type="button" data-g="{E(g["id"])}">{E(g["away"])} @ {E(g["home"])}</button>' for g in B["games"])
+            if l["p"].get("game") in on and l["ch"] >= 0.03:
+                legs.append({"id": f'{l["p"]["id"]}|{l["s"]}|{l["ln"]}', "n": l["p"]["name"], "l": f'{l["ln"]}+ {l["word"]}', "p": round(l["ch"], 3), "g": l["p"].get("game"), "m": l["s"], "r": l["p"].get("pos") or "",
+                             "b": 1 if 0.52 <= l["ch"] <= 0.72 else 0})
+        markets = tuple((s, lab) for s, _, lab in NSTAT)
+        best_note = "the model's 52 to 72% legs, most likely first"
     else:
-        T, col, M = s_ctx(B)
+        T, col, M = s_ctx(B); FD = fd_prices(sport, B)
         for m in s_matches(B):
             if m.get("state") != "pre": continue
-            for lab, p, bk, o in line_markets(m, dc=True, fd=fd_prices(sport, B).get(m["id"])):
+            game(m["id"], m["home"], m["away"], col(m["home"]), col(m["away"]), m.get("ko"), "v")
+            fd = FD.get(m["id"]); P = m.get("p") or {}; seen = set()
+            for lab, p, bk, o in (line_markets(m, dc=True, fd=fd) if fd else []):
                 if o is None: continue
-                legs.append({"id": f'{m["id"]}|{lab}', "name": lab, "line": "match result" if "win" in lab or lab == "Draw" else "total goals", "p": round(p, 3), "g": m["id"], "gk": f'{m["home"]} v {m["away"]}', "bk": round(bk, 3), "odds": am(o), "bkn": m["_book"], **({"fd": fi} if (fi := fd_line_ids(m, fd_prices(sport, B).get(m["id"]), lab)) else {})})
-            P = m.get("p") or {}
-            if P.get("btts") is not None and not any(x["id"] == f'{m["id"]}|Both teams to score' for x in legs): legs.append({"id": f'{m["id"]}|btts', "name": "Both teams to score", "line": "yes", "p": round(P["btts"], 3), "g": m["id"], "gk": f'{m["home"]} v {m["away"]}'})
-        for l in s_legs(B):
-            if 0.15 <= l["ch"] <= 0.95:
-                m = M.get(l["p"].get("match")) or {}
-                o = fd_leg(sport, B, l)
-                legs.append(dict({"id": f'{l["p"]["id"]}|{l["s"]}|{l["ln"]}', "name": s_name(l["p"]), "line": l["word"], "p": round(l["ch"], 3), "g": l["p"].get("match"), "gk": f'{m.get("home", "")} v {m.get("away", "")}'},
-                                 **({"bk": round(implied(o), 3), "odds": am(o), "bkn": "FanDuel"} if o is not None else {}), **({"fd": fi} if (fi := fd_leg_ids(sport, B, l)) else {})))
-        chips = "".join(f'<button type="button" data-g="{E(m["id"])}">{E(m["home"])} v {E(m["away"])}</button>' for m in s_matches(B) if m.get("state") == "pre")
-    if kind != "cfb": legs.sort(key=lambda l: -l["p"])
-    data = json.dumps({"sport": sport, "name": NAME[sport], "legs": legs[:900], "cl": "the book's chance" if kind == "cfb" else None}, separators=(",", ":"))
-    css = ".bmb{font:inherit;font-size:12.5px;border:1.5px solid var(--line);border-radius:999px;background:none;color:var(--ink);padding:3px 10px;margin-left:6px;cursor:pointer;min-height:32px} .bmb[aria-pressed=true]{background:var(--ink);color:var(--bg)} #bldslip{position:sticky;top:120px;z-index:2} @media (max-width:900px){ #bldslip{position:static;order:-1} } .bldg{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:14px;align-items:start} @media (max-width:900px){ .bldg{grid-template-columns:1fr} } #bldslip h3 small{font-family:var(--body);font-weight:500;text-transform:none;letter-spacing:0;margin-left:6px}"
-    intro = ('Game lines only: every spread, total and moneyline on the board, at the book\'s own chance (a spread or total is a coin flip at its number). Build a slip and see its fair price; type the price your book shows to see what the parlay is costing you. '
-             if kind == "cfb" else 'Every leg the model prices, with its chance; build a slip and see its chance and fair price. ')
-    body = ('<p class="sppre"><b>The first version of the ' + E(NAME[sport]) + ' Parlay Builder.</b> ' + intro
-            + ('Legs carry FanDuel\'s price and the gap to the model where it is saved (Premier League, from 12/1). ' if kind == "soccer" else '') + 'Type the price your book shows to see the edge on the whole slip.</p>'
-            f'<div class="spf" id="bldg"><button type="button" data-g="" class="on">All games</button>{chips}</div>'
-            '<div class="bldg"><div><div class="spsrch"><input type="search" id="bldq" placeholder="Find a player, team or market" aria-label="Find a leg"></div><section class="spgame"><div class="bx" style="padding:6px 14px 10px"><ul id="bld"></ul></div></section></div>'
-            f'<section class="spgame" id="bldslip"></section></div><script>window.__BLD = {data};</script>')
-    return shell(sport, "build/", "Parlay Builder", f"The {NAME[sport]} Parlay Builder: every leg the model prices, a slip with its chance and fair price, and the edge against the price you type.", body, js=BUILD_JS, css=css)
+                seen.add(lab); fi = fd_line_ids(m, fd, lab)
+                legs.append({"id": f'{m["id"]}|{lab}', "n": lab, "l": "yes" if lab == "Both teams to score" else "double chance" if " or " in lab else "match result", "p": round(p, 3), "g": m["id"], "m": "res", "o": am(o), "bn": m["_book"], **({"fd": fi} if fi else {})})
+            for lab, p in ((f'{m["home"]} to win', P.get("home")), ("Draw", P.get("draw")), (f'{m["away"]} to win', P.get("away")), ("Both teams to score", P.get("btts"))):
+                if p is not None and lab not in seen:
+                    legs.append({"id": f'{m["id"]}|{lab}', "n": lab, "l": "yes" if lab == "Both teams to score" else "match result", "p": round(p, 3), "g": m["id"], "m": "res"})
+        on = {g["id"] for g in games}; nxt = {(p["id"], p.get("match")) for p in next_match_players(B)}
+        for l in s_legs(B, every=True):
+            p = l["p"]
+            if p.get("match") not in on or l["ch"] < 0.03: continue
+            o = fd_leg(sport, B, l); fi = fd_leg_ids(sport, B, l)
+            # best legs: with a FanDuel price, the ones priced like a main line (-200 to +150); without, the model's 50 to 72%
+            b = (-200 <= o <= 150) if o is not None else (0.5 <= l["ch"] <= 0.72 and not FD.get(p.get("match")))
+            legs.append({"id": f'{p["id"]}|{p.get("match")}|{l["s"]}|{l["ln"]}', "n": s_name(p), "l": l["word"][0].lower() + l["word"][1:], "p": round(l["ch"], 3), "g": p.get("match"), "m": l["s"], "r": p.get("role") or p.get("pos") or "",
+                         "b": 1 if b and (p["id"], p.get("match")) in nxt and l["s"] != "ga" else 0, **({"o": am(o), "bn": "FanDuel"} if o is not None else {}), **({"fd": fi} if fi else {})})
+        markets = (("goal", "Goals"), ("assist", "Assists"), ("ga", "Score or assist"), ("shots", "Shots"), ("sot", "On target"), ("res", "Result"))
+        best_note = "priced like a main line at FanDuel where its price is saved, most likely first" if FD else "the model's 50 to 72% legs, most likely first"
+    legs.sort(key=lambda l: -l["p"])
+    # kept small for a phone: a leg names its game by its place in the list, and "~" in an id stands for that game's id
+    gi = {g["id"]: i for i, g in enumerate(games)}
+    for l in legs:
+        l["id"] = l["id"].replace(str(l["g"]), "~"); l["g"] = gi[l["g"]]
+        if not l.get("b"): l.pop("b", None)
+        if not l.get("r"): l.pop("r", None)
+    data = json.dumps({"sport": sport, "name": NAME[sport], "games": games, "legs": legs}, separators=(",", ":"), ensure_ascii=False)
+    intro = ('Game lines only (Tennessee does not allow bets on college athletes), each at the book\'s own chance: a spread or a total is a coin flip at its number. '
+             if kind == "cfb" else 'Every leg the model prices, with its chance' + (', and FanDuel\'s price and the gap to the model where it is saved (Premier League)' if kind == "soccer" else '') + '. ')
+    body = ('<p class="sppre"><b>' + E(NAME[sport]) + ' Parlay Builder.</b> ' + intro + 'Tap + to build a slip: it shows the chance of the whole thing, its fair price, and the edge against the price your book shows. The same slip follows you to the boards.</p>'
+            f'<div class="bsec"><b>Best legs</b><small>{E(best_note)} · swipe</small></div><div id="bbest"></div>'
+            '<div class="bsec"><b>Bet by market</b><small>one market in every game · tap again to clear</small></div>'
+            '<div id="bmk">' + "".join(f'<button type="button" data-m="{E(k)}">{E(lab)}</button>' for k, lab in markets) + '</div>'
+            '<div class="spsrch"><input type="search" id="bldq" placeholder="Find a player, team or line" aria-label="Find a leg"></div>'
+            f'<div id="bgames"></div><script>window.__BLD = {data};</script>' + SS.block(sport, always=True))
+    return shell(sport, "build/", "Parlay Builder", f"The {NAME[sport]} Parlay Builder: the best legs, every market and every game, and a slip with its chance, fair price and edge.", body, js=BUILD_JS, css=SS.css() + BUILD_CSS)
 
 
 # ============================================================ one Today for every sport (owner 12/1 9:39 AM: "Create a today page that encompasses every sport")

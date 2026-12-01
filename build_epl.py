@@ -18,6 +18,7 @@ With no board in reach, one in another shape, one more than a day old, or one wh
 nothing and removes what an earlier run left.
 """
 import datetime as dt, html, json, os, re, sys
+import sport_slip as SS
 import build_nba as N
 import sport_nav
 
@@ -93,6 +94,45 @@ def mu_pill(tm, o, opp, r, n):
             f'<i style="background:{N.rank_color(r, n)}">{E(opp)} #{r}</i></span>')
 
 
+_SP = None; _SLUG = "epl"; CLONE_PATH = None
+def sp():
+    """build_sport_pages, for the saved FanDuel prices its pages use (None when it cannot be read: the buttons then carry no price)"""
+    global _SP
+    if _SP is None:
+        try:
+            import build_sport_pages as m
+            if CLONE_PATH and not m.CLONE: m.CLONE = CLONE_PATH
+            _SP = m
+        except Exception:
+            _SP = False
+    return _SP or None
+
+
+def fd_of(B, p, k, ln):
+    """(FanDuel's price, [market, selection]) for a player leg, or (None, None)"""
+    S = sp()
+    if not S: return None, None
+    try:
+        l = {"p": p, "s": k, "ln": ln}
+        return S.fd_leg(_SLUG, B, l), S.fd_leg_ids(_SLUG, B, l)
+    except Exception:
+        return None, None
+
+
+def line_add(B, m, lab, pr, line):
+    """a + for a match line: FanDuel's price and numbers when saved (the same leg id the league's builder uses)"""
+    if m.get("state") != "pre": return ""
+    o = fi = None; S = sp()
+    try:
+        if S:
+            fd = S.fd_prices(_SLUG, B).get(m["id"]) or {}
+            row = next((x for x in S.line_markets(dict(m), dc=False, fd=fd) if x[0] == lab), None) if fd else None
+            if row and fd.get("h2h"): o = row[3]; fi = S.fd_line_ids(m, fd, lab)
+    except Exception:
+        o = fi = None
+    return SS.btn(f'{m["id"]}|{lab}', line, pr, name=lab, odds=(("+" if o > 0 else "") + str(o)) if o is not None else None, fd=fi)
+
+
 def player_li(p, top, ranks, B):
     t = B["teams"][p["team"]]; o = B["teams"][p["opp"]]; n = B.get("n_clubs") or 20
     ag, ash = allow_rank(o["def"][0], n), allow_rank(o["shots_against"][0], n)
@@ -126,14 +166,22 @@ def player_li(p, top, ranks, B):
     if mu_a is None: mu_a, tip_a, cga, mu_so, tip_so, cso = mu_g, tip_g, cg, mu_s, tip_s, cs
     # 11/30 (owner: "do all the aesthetic updates we made to our nfl pages"): the NFL tile - label and matchup pill share the top line,
     # the number stands alone with what it is, the season line sits at the bottom
-    chips = (f'<span class="sc" data-k="goal" style="--c:{cg}" title="{E(tip_g)}"><span class="sch"><small>To score</small>{mu_g}</span><b>{pct(p["p_goal"])}<i class="pjl">chance</i></b><span class="fd">{tot["goals"]} goal{"s" if tot["goals"] != 1 else ""} in {p["mins"]} min <small class="fdo">2+: {pct(p["p_goal2"])}</small></span></span>'
-             f'<span class="sc" data-k="assist" style="--c:{cga}" title="{E(tip_a)}"><span class="sch"><small>An assist</small>{mu_a}</span><b>{pct(p["p_assist"])}<i class="pjl">chance</i></b><span class="fd">{tot["assists"]} this season</span></span>'
+    chips = (f'<span class="sc" data-k="goal" style="--c:{cg}" title="{E(tip_g)}"><span class="sch"><small>To score</small>{mu_g}</span><b>{pct(p["p_goal"])}<i class="pjl">chance</i></b>__ADDG__<span class="fd">{tot["goals"]} goal{"s" if tot["goals"] != 1 else ""} in {p["mins"]} min <small class="fdo">2+: {pct(p["p_goal2"])}</small></span></span>'
+             f'<span class="sc" data-k="assist" style="--c:{cga}" title="{E(tip_a)}"><span class="sch"><small>An assist</small>{mu_a}</span><b>{pct(p["p_assist"])}<i class="pjl">chance</i></b>__ADDA__<span class="fd">{tot["assists"]} this season</span></span>'
              f'<span class="sc" data-k="shots" style="--c:{cs}" title="{E(tip_s)}"><span class="sch"><small>Shots</small>{mu_s}</span><b>{p["shots"]:.1f}<i class="pjl">proj</i></b><span class="fd">{f2(per.get("shots"))} per 90 <small class="fdo">{tot["shots"]} taken</small></span></span>'
              f'<span class="sc" data-k="sot" style="--c:{cso}" title="{E(tip_so)}"><span class="sch"><small>On target</small>{mu_so}</span><b>{p["sot"]:.1f}<i class="pjl">proj</i></b><span class="fd">{f2(per.get("sot"))} per 90 <small class="fdo">{tot["sot"]} this season</small></span></span>')
+    # owner 12/1 1:53 PM: add buttons on every sport's boards, like the NFL's. The leg goes on the league's own slip (sport_slip.py),
+    # with FanDuel's price and link numbers where the price job has saved them (Premier League).
+    live = next((x.get("state") for x in B["matches"] if x["id"] == p["match"]), "pre") == "pre" and tag not in ("Out", "Suspended") and xi != "no"
+    def add(k, ln, pr, line, cls=""):
+        if not live: return ""
+        o, fi = fd_of(B, p, k, ln)
+        return SS.btn(f'~{k}|{ln}', line, pr, odds=(("+" if o > 0 else "") + str(o)) if o is not None else None, fd=fi, cls=cls, what=f'{p["name"]} {line}')
+    chips = chips.replace("__ADDG__", add("goal", 1, p["p_goal"], "anytime goal", "sca")).replace("__ADDA__", add("assist", 1, p["p_assist"], "anytime assist", "sca"))
     lad = ""
     for k, cap in (("shots", "Shots"), ("sot", "Shots on target")):
         rungs = [r for r in (p["ladder"].get(k) or []) if r[1] >= 0.03]
-        if rungs: lad += f'<li><span>{cap}</span>' + "".join(f'<em><b>{L}+</b>{pct(pr)}</em>' for L, pr in rungs) + '</li>'
+        if rungs: lad += f'<li><span>{cap}</span>' + "".join(f'<em><b>{L}+</b>{pct(pr)}{add(k, L, pr, f"{L}+ {cap.lower()}")}</em>' for L, pr in rungs) + '</li>'
     flags = []
     if tag: flags.append(("watch", f"{tag} to play" if tag.endswith("%") else tag, st.get("why") or "Listed by the Fantasy Premier League."))
     if xi == "bench": flags.append(("watch", "On the bench", "The confirmed line-up has him among the substitutes. These numbers are for a start."))
@@ -197,12 +245,15 @@ def match_card(m, B, ranks):
     ginfo = f'<div class="ginfo"><span class="gk">{E(m["koct"])} CT</span>' + (f'<i>·</i><span>{E(m["venue"])}</span>' if m.get("venue") else "") + mk + '</div>'
     px = price_strip(m, h, a)
     best = m["scores"][0]
-    mkts = (f'<div class="eplmk" aria-label="The model\'s chances for this match"><span><small>Over 2.5</small><b>{pct(p["over25"])}</b></span><span><small>Both score</small><b>{pct(p["btts"])}</b></span>'
+    mkts = (f'<div class="eplmk" aria-label="The model\'s chances for this match"><span><small>Over 2.5</small><b>{pct(p["over25"])}</b></span><span><small>Both score</small><b>{pct(p["btts"])}</b>{line_add(B, m, "Both teams to score", p["btts"], "yes")}</span>'
             f'<span><small>Likeliest</small><b>{E(best[0])} <i>{pct(best[1])}</i></b></span><span><small>Shots</small><b>{m["shots"]["home"]:.0f}–{m["shots"]["away"]:.0f}</b></span></div>')
+    if m.get("state") == "pre":
+        mkts += ('<div class="eplmk eplres" aria-label="Match result: add to your slip">'
+                 + "".join(f'<span><small>{E(lab)}</small><b>{pct(pr)}</b>{line_add(B, m, lab, pr, "match result")}</span>' for lab, pr in ((f"{h} to win", p["home"]), ("Draw", p["draw"]), (f"{a} to win", p["away"]))) + '</div>')
     top = max([x["p_goal"] for x in B["players"] if x["match"] == m["id"] and regular(x)] or [x["p_goal"] for x in B["players"] if x["match"] == m["id"]] or [0])
     nout = sum(len(B["teams"][x].get("out") or []) + len(B["teams"][x].get("doubt") or []) for x in (h, a))
     xi = ' <i class="eplxi">line-ups in</i>' if m.get("lineups") else ""
-    return (f'<section class="card" id="{E(m["key"])}" data-ko="{ko}"> <header class="hd"> <div class="tm a">{N.badge(h, th)}<b>{E(h)}</b><span class="ha">Home</span></div> '
+    return (f'<section class="card" id="{E(m["key"])}" data-ko="{ko}" data-gid="{E(m["id"])}" data-gk="{E(h)} v {E(a)}"> <header class="hd wash" style="{N.wash(th, ta, h, a)}"> <div class="tm a">{N.badge(h, th)}<b>{E(h)}</b><span class="ha">Home</span></div> '
             f'<div class="score">{score}{N.SWOOSH}</div> <div class="tm b">{N.badge(a, ta)}<b>{E(a)}</b><span class="ha">Away</span></div> </header> {band}{ginfo}{mkts}{px}'
             f'<div class="vbtns"><button type="button" class="vbtn" data-view="proj">Projections{xi}</button><button type="button" class="vbtn" data-view="out">Who\'s out <small>{nout}</small></button></div>'
             f'<div class="cols">{team_col(h, m, B, top, ranks)}{team_col(a, m, B, top, ranks)}</div>'
@@ -392,7 +443,8 @@ LG_JS = r"""<script>(function(){ var r = document.querySelector('.nblg'), a = r 
 
 
 def page(B, nba=False, R=None, have=None, cfg=None):
-    cfg = cfg or sport_nav.LEAGUE["epl"]; name = cfg["name"]; epl = cfg["key"] == "epl"
+    global _SLUG
+    cfg = cfg or sport_nav.LEAGUE["epl"]; name = cfg["name"]; epl = cfg["key"] == "epl"; _SLUG = cfg["key"]
     css = re.search(r"<style[^>]*>(.*?)</style>", open(os.path.join(HERE, "template.html"), encoding="utf-8").read(), re.S).group(1)
     # this round's rank at each position by chance to score, regular starters only (a substitute's "if he starts" number is not ranked)
     ranks = {}
@@ -410,7 +462,7 @@ def page(B, nba=False, R=None, have=None, cfg=None):
     except Exception:
         last_day = (last - dt.timedelta(hours=6)).date().isoformat()
     rec = record_block(R)
-    pre = (f'<div class="nbpre"><b>{E(name)} preview.</b> Model numbers only: no FanDuel prices yet, so no edges or betslip buttons. Where ESPN posts a sportsbook price it is shown beside the model for comparison. '
+    pre = (f'<div class="nbpre"><b>{E(name)} preview.</b> Model numbers only: tap + on a line to put it on your slip and see the chance of the whole thing' + (', with FanDuel\'s price where it is saved. ' if epl else '. ') + f'Where ESPN posts a sportsbook price it is shown beside the model for comparison. '
            'Player numbers assume he starts. ' + ('' if epl else 'This league has no expected-goals data, so a shot-based stand-in is used, and no injury list is read yet. ')
            + ('Nothing here is a pick: every match is locked at kickoff and graded against the result first.' if rec else 'Nothing here is a pick.') + '</div>')
     key = ('<details class="nbkey"><summary aria-label="How to read the board"><span class="nbk-l">How to read the board</span><span class="nbk-s" aria-hidden="true">?</span></summary><dl>'
@@ -450,7 +502,7 @@ def page(B, nba=False, R=None, have=None, cfg=None):
             f'<div class="top">\n  <div class="mast">\n    <h1><small>{E(name)} · {E(rl)}</small><b>Matchup Boards</b></h1>\n    <p>{E(desc)}</p>\n  </div>\n  <nav class="nav" aria-label="jump to match">{nav}</nav>\n</div>\n'
             f'<div class="nbbar">{sw}{key}</div>\n{pre}\n{rec}\n'
             f'<div class="nbold" id="nbold" hidden><b>Every match on this board has kicked off.</b> A newer board is not up yet, so the numbers below are from before those matches.</div>\n'
-            f'<div class="grid" data-day="{E(last_day)}">\n{summary_card(B, ranks)}\n{cards}\n</div>\n{stamp}\n{N.NB_JS}\n{LG_JS}\n')
+            f'<div class="grid" data-day="{E(last_day)}">\n{summary_card(B, ranks)}\n{cards}\n</div>\n{stamp}\n{N.NB_JS}\n{LG_JS}\n{SS.block(cfg["key"])}')
 
 
 def line_sig(line):
@@ -471,15 +523,18 @@ def signature(B, R=None):
 
 
 def main():
+    global CLONE_PATH
     a = sys.argv[1:]
     named = "--board" in a
     R = None
     if named:
+        if "--clone" in a: CLONE_PATH = a[a.index("--clone") + 1]
         B = N.load(path=a[a.index("--board") + 1]); have = sport_nav.local(a, OUT); nba = bool(have.get("nba"))   # --nba / --with nba,cfb: draw those links (local work)
         if "--record" in a:
             try: R = json.load(open(a[a.index("--record") + 1], encoding="utf-8"))
             except Exception: R = None
     else:
+        CLONE_PATH = a[0] if a else None
         have = sport_nav.available(a[0] if a else None)       # fetches the branch; each sport's own rule says whether its page will be there to link to
         B = N.feed_file(a[0] if a else None, "epl/board.json"); nba = bool(have.get("nba"))
         R = N.feed_file(a[0] if a else None, "epl/record.json")      # the grading record (sports/epl/grade.py); None until the job has written one

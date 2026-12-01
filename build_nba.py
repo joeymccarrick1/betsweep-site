@@ -24,6 +24,7 @@ The board file is written by sports/nba/publish.py in the feeds-sports job (that
 copied from it; this script computes only ranks for display (who is tonight's Nth guard by projected points), bar widths and colours.
 """
 import datetime as dt, html, json, os, re, subprocess, sys
+import sport_slip as SS
 
 import sport_nav
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, "out")
@@ -151,6 +152,18 @@ def record_block(R):
 
 def lum(h):
     h = h.lstrip("#"); r, g, b = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]; return 0.2126 * r + 0.7152 * g + 0.0722 * b
+WORD = {"pts": "points", "reb": "rebounds", "ast": "assists", "fg3": "threes"}
+
+
+def wash(tl, tr, al=None, ar=None):
+    """the NFL header's wash of each side's colour (helmets.py .hd.wash reads --wa and --wb; owner 12/1 1:53 PM: "I also want the other
+    sports to look like how we've made nfl look. With gradient colors")"""
+    def c(t, ab):
+        p = (t or {}).get("color") or COL.get(ab, ("",))[0]
+        return f"#{p}" if re.fullmatch(r"[0-9a-fA-F]{6}", str(p)) else "transparent"
+    return f"--wa:{c(tl, al)};--wb:{c(tr, ar)}"
+
+
 def badge(ab, t):
     p, s = (t.get("color") or COL.get(ab, ("444444", "999999"))[0]), (t.get("alt") or COL.get(ab, ("444444", "999999"))[1])
     if not re.fullmatch(r"[0-9a-fA-F]{6}", str(p)): p = "444444"
@@ -190,11 +203,13 @@ def player_li(p, team, top, ranks, B):
         avg = p["avg"].get(k); l10 = p["l10"].get(k)
         chips += (f'<span class="sc" style="--c:{c}" title="{E(tip)}"><small>{lab}</small><b>{f1(p["proj"].get(k))}</b>{mu}'
                   f'<span class="fd">avg {f1(avg)}' + (f' <small class="fdo">last 10: {f1(l10)}</small>' if l10 is not None else "") + '</span></span>')
+    addable = next((x.get("state") for x in B["games"] if x["id"] == p.get("game")), "pre") == "pre" and tag not in ("Out", "Doubtful")
     lad = ""
     for k, lab, cap in STATS:
         rungs = ladder_pick(p["ladder"].get(k) or [])
         if rungs:
-            lad += f'<li><span>{cap}</span>' + "".join(f'<em><b>{L}+</b>{pct(pr)}</em>' for L, pr in rungs) + '</li>'
+            # owner 12/1 1:53 PM: add buttons on every sport's boards, like the NFL's - the leg goes on the sport's own slip (sport_slip.py)
+            lad += f'<li><span>{cap}</span>' + "".join(f'<em><b>{L}+</b>{pct(pr)}{SS.btn(f"{p["id"]}|{k}|{L}", f"{L}+ {WORD[k]}", pr) if addable else ""}</em>' for L, pr in rungs) + '</li>'
     flags = []
     if tag: flags.append(("watch" if tag in ("Questionable", "Day-to-day") else "info", tag, st.get("why") or "Listed on the injury report."))
     for w in p.get("warn") or []:
@@ -265,7 +280,7 @@ def game_card(g, B, ranks):
         mk = f'<i>·</i><span class="{cls}" title="{E(who)} line as shown by ESPN - not FanDuel. The model: total {(pa or 0) + (ph or 0):.1f}.">{E(txt)} <small>{E(who)}</small></span>'
     ginfo = f'<div class="ginfo"><span class="gk">{E(g["tipct"])} CT</span>' + (f'<i>·</i><span>{E(g["venue"])}</span>' if g.get("venue") else "") + mk + '</div>'
     top = max([p["proj"].get("pts") or 0 for p in B["players"] if p["game"] == g["id"]] or [0])
-    return (f'<section class="card" id="{E(g["key"])}" data-ko="{ko}"> <header class="hd"> <div class="tm a">{badge(a, ta)}<b>{E(a)}</b><span>{E(nick(ta))}</span></div> '
+    return (f'<section class="card" id="{E(g["key"])}" data-ko="{ko}" data-gid="{E(g["id"])}" data-gk="{E(a)} @ {E(h)}"> <header class="hd wash" style="{wash(ta, th, a, h)}"> <div class="tm a">{badge(a, ta)}<b>{E(a)}</b><span>{E(nick(ta))}</span></div> '
             f'<div class="score">{score}{SWOOSH}</div> <div class="tm b">{badge(h, th)}<b>{E(h)}</b><span>{E(nick(th))}</span></div> </header> {band}{ginfo}'
             f'<div class="vbtns"><button type="button" class="vbtn" data-view="proj">Projections</button><button type="button" class="vbtn" data-view="out">Who\'s out <small>{len(ta.get("out") or []) + len(th.get("out") or [])}</small></button></div>'
             f'<div class="cols">{team_col(a, B, top, ranks)}{team_col(h, B, top, ranks)}</div>'
@@ -370,6 +385,14 @@ NB_JS = r"""<script>
     var h = location.hash && document.getElementById(location.hash.slice(1));
     if(h && h.classList.contains('card')){ if(!h.classList.contains('summary') && !h.classList.contains('expanded')){ h.setAttribute('data-view', 'proj'); h.classList.add('expanded'); } h.scrollIntoView({block: 'start'}); }
   }
+  /* owner 12/1 1:58 PM: "If you tap on an abbreviation or logo it should take you to the team page" - the sport's Teams page, at that
+     team; the rest of the header still opens the card. Only where the sport has a Teams page in the menu (the footer's sport tab says which sport). */
+  document.addEventListener('click', function(e){
+    var el = e.target.closest && e.target.closest('.card:not(.summary) > .hd .tm .badge, .card:not(.summary) > .hd .tm > b'); if(!el) return;
+    var ab = (el.closest('.tm').querySelector('.badge') || el).textContent.trim(), m = /^\/([a-z]+)\//.exec(location.pathname);
+    if(!m || !/^[A-Za-z0-9&.' -]{2,6}$/.test(ab)) return;
+    e.preventDefault(); e.stopPropagation(); location.href = '/' + m[1] + '/teams/#t-' + encodeURIComponent(ab);
+  }, true);
   document.addEventListener('click', function(e){
     var t = e.target, b;
     if(!t.closest) return;
@@ -423,7 +446,7 @@ def page(B, R=None, have=None):
             "who is out, and what each defense allows. A preview: model numbers only.")
     inj = ("the injury report as of " + fmt_ct(B.get("injuries_at"))) if B.get("injuries") else "no injury report was in reach, so each team is the players of its last game"
     # the last sentence says the grading is running only when its record is in reach (the feeds-sports job writes it)
-    pre = ('<div class="nbpre"><b>NBA preview.</b> Model numbers only: FanDuel prices are not connected yet, so there are no edges or betslip buttons. '
+    pre = ('<div class="nbpre"><b>NBA preview.</b> Model numbers only: FanDuel prices are not connected yet, so there are no edges. Tap + on a line to put it on your slip and see the chance of the whole thing. '
            + ('Nothing here is a pick: every game is locked at tip and graded against the box score first.' if R and isinstance(R.get("total"), dict)
               else 'Nothing here is a pick: the projections have to be graded against results first.') + '</div>')
     key = ('<details class="nbkey"><summary aria-label="How to read the board"><span class="nbk-l">How to read the board</span><span class="nbk-s" aria-hidden="true">?</span></summary><dl>'
@@ -448,7 +471,7 @@ def page(B, R=None, have=None):
             f'<div class="top">\n  <div class="mast">\n    <h1><small>NBA · {E(B["day_label"])}</small><b>Matchup Boards</b></h1>\n    <p>{E(desc)}</p>\n  </div>\n  <nav class="nav" aria-label="jump to game">{nav}</nav>\n</div>\n'
             f'<div class="nbbar nbtwo">{sw}{pages}{key}</div>\n{pre}\n{record_block(R)}\n'
             f'<div class="nbold" id="nbold" hidden><b>This board is for {E(B["day_label"])}.</b> A newer one is not up yet, so every number below is from that day.</div>\n'
-            f'<div class="grid" data-day="{E(B["day"])}">\n{summary_card(B, ranks)}\n{cards}\n</div>\n{stamp}\n{NB_JS}\n')
+            f'<div class="grid" data-day="{E(B["day"])}">\n{summary_card(B, ranks)}\n{cards}\n</div>\n{stamp}\n{NB_JS}\n{SS.block("nba")}')
 
 
 def fmt_ct(iso):

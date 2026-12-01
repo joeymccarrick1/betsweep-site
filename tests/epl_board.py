@@ -172,7 +172,7 @@ READ = r"""(function(){
     });
     var mk = c.querySelector('.ginfo .mkt'), by = mk && mk.querySelector('small');
     return {key: c.id, h: tx(c.querySelector('.tm.a b')), a: tx(c.querySelector('.tm.b b')), score: [...c.querySelectorAll('.score .pt')].map(tx).join('–'), small: tx(c.querySelector('.score small')), ko: tx(c.querySelector('.ginfo .gk')),
-      line: mk ? tx(mk).replace(by ? tx(by) : '', '').trim() : '', by: by ? tx(by) : '', mk: [...c.querySelectorAll('.eplmk b')].map(tx), cols: cols,
+      line: mk ? tx(mk).replace(by ? tx(by) : '', '').trim() : '', by: by ? tx(by) : '', mk: [...c.querySelectorAll('.eplmk:not(.eplres) b')].map(tx), cols: cols,
       nout: parseInt(tx(c.querySelector('.vbtn[data-view="out"] small')) || '0', 10)};
   });
 })()"""
@@ -222,7 +222,7 @@ async def main():
     linkers = [rel for rel in ("index.html", "boards/index.html", "build/index.html", "stocks/index.html", "social/index.html") if os.path.exists(os.path.join(ROOT, rel)) and re.search(r'href="/%s/?"' % KEY, open(os.path.join(ROOT, rel), encoding="utf-8", errors="ignore").read())]
     check(f"/{KEY}/" not in sm and not linkers, f"it is a preview: not in the sitemap, and no NFL page or menu links to it ({linkers})")
     body = re.sub(r"<style.*?</style>|<script.*?</script>", "", src, flags=re.S)
-    said = f"{NAME} preview" in src and "no FanDuel prices yet" in src and "Player numbers assume he starts" in src and "Nothing here is a pick" in src and "sportsbook.fanduel.com" not in body
+    said = f"{NAME} preview" in src and "Model numbers only" in src and "Player numbers assume he starts" in src and "Nothing here is a pick" in src   # 12/1: the league's slip (sport_slip.py) may send saved legs to FanDuel, so the address is on the page
     check(f"<title>BetSweep · {NAME} Matchup Boards</title>" in src and f"<small>{NAME} · {K.round_label(B)}</small>" in src and (EPL or "Premier League preview" not in src),
           f"the page is named for its league: {NAME} · {K.round_label(B)}")
     if EPL:
@@ -327,7 +327,7 @@ async def main():
             await pg.click(f'#{k0} li.pl[data-pid="{pid}"] .prow'); await pg.wait_for_timeout(250)
             d = await pg.evaluate(r"""(function(a){ var li = document.querySelector('#' + a[0] + ' li.pl[data-pid="' + a[1] + '"]'), dd = li.querySelector('.pdetail'), tx = function(e){ return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; };
               return {hidden: dd.hidden, chips: [...dd.querySelectorAll('.sl .sc')].map(function(c){ return [c.getAttribute('data-k'), tx(c.querySelector('small')), tx(c.querySelector(':scope > b')).replace(/\s*(chance|proj)$/, ''), tx(c.querySelector('.mu i')), tx(c.querySelector('.fd'))]; }),
-                lad: [...dd.querySelectorAll('.nblad li')].map(function(l){ return [tx(l.querySelector('span')), [...l.querySelectorAll('em')].map(function(e){ return tx(e).replace(' ', ''); })]; }), rec: [...dd.querySelectorAll('.nbl5 tbody tr')].map(function(r){ return [...r.children].map(tx); }),
+                lad: [...dd.querySelectorAll('.nblad li')].map(function(l){ return [tx(l.querySelector('span')), [...l.querySelectorAll('em')].map(function(e){ var k = e.cloneNode(true); [...k.querySelectorAll('button')].forEach(function(b){ b.remove(); }); return tx(k).replace(' ', ''); })]; }), rec: [...dd.querySelectorAll('.nbl5 tbody tr')].map(function(r){ return [...r.children].map(tx); }),
                 flags: [...dd.querySelectorAll('.flags .fg')].map(tx), over: document.documentElement.scrollWidth - innerWidth, wide: dd.scrollWidth - dd.clientWidth}; })""", [k0, pid])
             ag, ash = n + 1 - O["def"][0], n + 1 - O["shots_against"][0]; f2 = lambda v: "–" if v is None else f"{v:.2f}"; tot = X["tot"]
             T_ = B["teams"][X["team"]]

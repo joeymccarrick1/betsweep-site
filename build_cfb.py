@@ -16,6 +16,7 @@ tracked; nothing on the page is a pick, and it says so. A game with no line yet 
     python3 build_cfb.py --board FILE [--with nba,epl]        (local work: any age of board is drawn)
 """
 import datetime as dt
+import sport_slip as SS
 import html
 import json
 import os
@@ -210,7 +211,19 @@ def game_card(g, B):
         tiles = (f'<span><small>Spread</small><b>—</b></span><span><small>Total</small><b>—</b></span>'
                  f'<span><small>Our rating</small><b>{E(by_text(model["margin"], h, a))}</b></span><span><small>Our total</small><b>{model["total"]:.1f}</b></span>')
     mk = f'<div class="eplmk cfmk" aria-label="The posted line and our rating">{tiles}</div>'
-    return (f'<section class="card" id="{E(g["key"])}" data-ko="{ko}"> <header class="hd"> <div class="tm a">{N.badge(a, ta)}<b>{E(a)}</b><span>{E(rank_name(ta))}</span></div> '
+    # owner 12/1 1:53 PM: add buttons on every sport's boards. Game lines only here (Tennessee: no bets on college athletes), at the
+    # book's own chance - the same legs, with the same ids, as the CFB Parlay Builder (build_sport_pages.builder).
+    if g.get("state") == "pre":
+        L, M_ = g.get("line") or {}, g.get("mkt") or {}; adds = []
+        if L.get("spread") is not None:
+            sp_ = float(L["spread"])
+            adds += [(f'{h} {sp_:+g}', "spread", 0.5, "hs"), (f'{a} {-sp_:+g}', "spread", 0.5, "as")]
+        if L.get("total") is not None: adds += [(f'Over {L["total"]:g}', "total points", 0.5, "o"), (f'Under {L["total"]:g}', "total points", 0.5, "u")]
+        if M_.get("p_home") is not None: adds += [(f'{h} to win', "moneyline", round(M_["p_home"], 3), "hm"), (f'{a} to win', "moneyline", round(1 - M_["p_home"], 3), "am")]
+        if adds:
+            mk += ('<div class="eplmk eplres cfadd" aria-label="Game lines: add to your slip">'
+                   + "".join(f'<span><small>{E(ln)}</small><b>{E(nm)}</b>{SS.btn(f"{g["id"]}|{k}", ln, pr, name=nm)}</span>' for nm, ln, pr, k in adds) + '</div>')
+    return (f'<section class="card" id="{E(g["key"])}" data-ko="{ko}" data-gid="{E(g["id"])}" data-gk="{E(a)} @ {E(h)}"> <header class="hd wash" style="{N.wash(ta, th, a, h)}"> <div class="tm a">{N.badge(a, ta)}<b>{E(a)}</b><span>{E(rank_name(ta))}</span></div> '
             f'<div class="score">{score}{N.SWOOSH}</div> <div class="tm b">{N.badge(h, th)}<b>{E(h)}</b><span>{E(rank_name(th))}</span></div> </header> '
             f'<div class="cfname">{E(g["name"])}</div>{band}{ginfo}{mk}{gap_line(g)}'
             f'<div class="vbtns"><button type="button" class="vbtn" data-view="proj">How they got here</button></div>'
@@ -292,7 +305,7 @@ def page(B, have=None, R=None):
             f'<div class="top">\n  <div class="mast">\n    <h1><small>College Football · {E(rl)}</small><b>Matchup Boards</b></h1>\n    <p>{E(desc)}</p>\n  </div>\n  <nav class="nav" aria-label="jump to game">{nav}</nav>\n</div>\n'
             f'<div class="nbbar">{sw}{key}</div>\n{pre}\n{rec}\n'
             f'<div class="nbold" id="nbold" hidden><b>Every game on this board has kicked off.</b> A newer board is not up yet, so the numbers below are from before those games.</div>\n'
-            f'<div class="grid" data-day="{E(last_day)}">\n{summary_card(B)}\n{cards}\n</div>\n{stamp}\n{N.NB_JS}\n')
+            f'<div class="grid" data-day="{E(last_day)}">\n{summary_card(B)}\n{cards}\n</div>\n{stamp}\n{N.NB_JS}\n{SS.block("cfb")}')
 
 
 # the four-tile strip under a card's head: the soccer pages' own rule, so the two sports stay alike
