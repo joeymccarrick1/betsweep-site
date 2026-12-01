@@ -343,7 +343,7 @@ def build(folder, feeds=None, now=None, extras=None):
     # "every match alike": this model with two average sides - the home side's edge and nothing else. What the grading measures the model against.
     bh, ba = float(gg["L"] * gg["H"]), float(gg["L"] / gg["H"])
     base = {"xg": {"home": round(bh, 2), "away": round(ba, 2)}, "p": {k: round(float(v), 4) for k, v in D.soccer_markets(bh, ba, EM.PARAMS["rho"]).items()}}
-    return {"sport": "epl", "format": FORMAT, "built": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "season": season, "gameweeks": gws,
+    return {"sport": "epl", "format": FORMAT, "model": model_sig(), "built": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "season": season, "gameweeks": gws,
             "data_through": done["date"].max().strftime("%Y-%m-%d") if len(done) else None, "played": int(len(done)),
             "fpl_at": (fpl or {}).get("mirrored"), "espn_at": (sb or {}).get("mirrored"), "lineups_at": (lu or {}).get("mirrored"),
             "home_edge": round(float(gg["H"]), 3), "league_goals": round(float(gg["L"]), 3), "n_clubs": len(clubs), "base": base,
@@ -353,6 +353,13 @@ def build(folder, feeds=None, now=None, extras=None):
 KEEP_MINUTES = 100                 # a board younger than this is carried forward, unless a kickoff is near (the confirmed elevens)
 
 
+def model_sig():
+    """11/30: a fingerprint of the model's settings; a kept board drawn with other settings is rebuilt (the 11/30 calibration waited
+    on a 'fresh' board otherwise)."""
+    import hashlib
+    return hashlib.sha1(json.dumps(EM.PARAMS, sort_keys=True, default=str).encode()).hexdigest()[:10]
+
+
 def keep_last(prev_board, now):
     """(True, why) when the last run's board is good enough to carry forward: built less than KEEP_MINUTES ago and no match on it
     kicks off within KEEP_MINUTES or kicked off in the last half hour. The job runs four times an hour; the data set changes a few
@@ -360,6 +367,8 @@ def keep_last(prev_board, now):
     built = when((prev_board or {}).get("built"))
     if not prev_board or prev_board.get("format") != FORMAT or not built or not prev_board.get("matches"):
         return False, "no board from the last run"
+    if prev_board.get("model") != model_sig():
+        return False, "the model's settings changed since the last board"
     age = (now - built).total_seconds() / 60
     if age >= KEEP_MINUTES:
         return False, f"the last board is {age:.0f} minutes old"
