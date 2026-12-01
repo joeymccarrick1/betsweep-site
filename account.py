@@ -269,7 +269,9 @@ ACCOUNT_JS = r"""
      Asked on sign-in, every 60 seconds while the page is in view, and on return to the tab; /messages/ updates it as chats are read. */
   (function(){ var T = null;
     function badge(n){ var b = document.getElementById('bsmsgn'), a = document.getElementById('bsmsgbtn'); if(!b || !a) return; n = +n || 0;
-      b.hidden = !n; b.textContent = n > 99 ? '99+' : String(n); a.setAttribute('aria-label', n ? 'Messages, ' + n + ' unread' : 'Messages'); a.title = n ? n + ' unread' : 'Messages'; }
+      b.hidden = !n; b.textContent = n > 99 ? '99+' : String(n); a.setAttribute('aria-label', n ? 'Chats, ' + n + ' unread' : 'Social and chats'); a.title = n ? n + ' unread' : 'Social and chats';
+      a.setAttribute('href', n ? '/messages/' : '/social/');   /* 11/30: one Social place - unread chats open Chats, otherwise the Feed */
+      var t = document.getElementById('sctn'); if(t){ t.hidden = !n; t.textContent = n > 99 ? '99+' : String(n); } }
     window.bsMsgBadge = badge;
     function check(){ var A = window.bsAccount; if(!A || !A.client || !A.user || document.hidden){ if(A && !A.user) badge(0); return; }
       A.client.from('msg_age').select('user_id').eq('user_id', A.user.id).then(function(r){ if(r.error || !r.data || !r.data.length) return badge(0);

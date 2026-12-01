@@ -111,8 +111,9 @@ def page(week):
     return (f"""<title>Messages · BetSweep</title>
 <meta name="description" content="Talk bets with people on BetSweep: DMs, group chats and the Lounge. Share a slip and your friends can tail it in one tap. 21+.">
 __BASE__
-<style>__BASECSS__{CSS}</style>
+<style>__BASECSS__{CSS}{__import__("social").SCTABS_CSS}</style>
 <div class="msg" id="msg" data-week="{int(week)}">
+ {__import__("social").sctabs("chats")}
  <h1>Messages</h1>
  <p class="lede">DMs, group chats and the Lounge. Drop a slip in a chat and everyone can tail it in one tap.</p>
  <div id="mstage"><div class="card0"><p>Loading…</p></div></div>
