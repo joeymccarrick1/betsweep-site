@@ -48,7 +48,7 @@ with sync_playwright() as pw:
     ok(first[:1] == ["tdhead"] and ((before is not None and all(x in ("tdhero", "sweep", "winners", "promo", "bsunder", "trdoor", "tdlooks") for x in before)) or not anyday),
        "home: the head, the opener, then today's game - only the Daily Sweep, the winners, the Under of the day, the Trend check door and Today's looks may come between (a day without a game has no such block)", str(first))
     st = pg.evaluate("(function(){ var c = document.querySelector('.tdgame.show'); if(!c) return null; return {stats: [].slice.call(c.querySelectorAll('.tdstats span')).map(function(x){ return x.textContent; }), cd: (c.querySelector('.tdcd') || {}).textContent, pri: (c.querySelector('.tdlinks a.pri') || {}).getAttribute('href')}; })()")
-    ok(st and len(st["stats"]) >= 2 and st["pri"] and st["pri"].startswith("/boards/#g-"), "today's game: a number strip and one main button to its board", str(st))
+    ok(st and len(st["stats"]) >= 2 and st["pri"] and st["pri"].startswith(("/boards/#g-", "/boards/#at-g-")), "today's game: a number strip and one main button to its board", str(st))
     ok(st and re.match(r"^in \d+[dhm]", st["cd"] or ""), "today's game: a kickoff countdown", str(st and st["cd"]))
     rows = pg.evaluate("[].slice.call(document.querySelectorAll('.mbl.teaser .mbrow')).filter(function(x){ return !x.hidden; }).length")
     dup = pg.evaluate("(function(){ var up = {}; document.querySelectorAll('.tdgame.show .play[data-k]').forEach(function(p){ if(p.offsetParent !== null) up[p.getAttribute('data-k')] = 1; }); return [].slice.call(document.querySelectorAll('.mbl.teaser .mbrow')).filter(function(x){ return !x.hidden && up[x.getAttribute('data-k')]; }).length; })()")

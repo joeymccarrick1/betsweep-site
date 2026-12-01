@@ -109,6 +109,13 @@ def next_doors(sport, path):
     return [P[(i + j) % len(P)] for j in range(1, 4)] if len(P) > 3 else []
 
 
+def shared_css():
+    """the styles every sport page carries (the NFL's leg cards + SP_CSS): build_site.py writes them once to /s/sp-<hash>.css and
+    links it (12/1: they sat inline in all 150 pages, 40 KB each)"""
+    import home as HOME
+    return HOME.HOME_CSS + SP_CSS
+
+
 def sport_of(path):
     """the sport whose folder a path is in, or None (an NFL or shared page)"""
     for k in KIND:
@@ -275,7 +282,7 @@ SP_CSS = r"""
 
 def shell(sport, slug, title, desc, body, chips="", js="", css=""):
     lg = SHORT.get(sport, sport.upper())
-    return (f'<title>BetSweep · {E(lg)} {E(title)}</title>\n<style>{TCSS}</style>\n<style>{HOME_CSS}{SP_CSS}{css}</style>\n'
+    return (f'<title>BetSweep · {E(lg)} {E(title)}</title>\n<style>{TCSS}</style>\n<style>{HOME_CSS}{SP_CSS}</style>\n' + (f'<style>{css}</style>\n' if css else '') +
             f'<div class="top">\n  <div class="mast">\n    <h1><small>{E(NAME.get(sport, lg))}</small><b>{E(title)}</b></h1>\n    <p>{E(desc)}</p>\n  </div>\n  <nav class="nav" aria-label="jump to">{chips}</nav>\n</div>\n'
             f'<div class="spwrap">\n{body}\n</div>\n' + (f'<script>{js}</script>\n' if js else ""))
 
@@ -582,9 +589,20 @@ S_STATS = (("goal", "To score", None), ("assist", "To assist", None), ("shots", 
 SIDX = {"goal": 3, "assist": 4, "shots": 5, "sot": 6}   # recent rows: [date, opp, min, goals, assists, shots, sot, started]
 
 
+def next_match_players(B):
+    """a soccer board can hold a midweek and a weekend round, so a player can be on it twice: his next match only (12/1: Fantasy and
+    Model's Best listed the same man twice)"""
+    ko = {m["id"]: str(m.get("ko") or "") for m in B.get("matches") or [] if m.get("state") != "post"}
+    best = {}
+    for p in B["players"]:
+        if p.get("match") not in ko: continue
+        if p["id"] not in best or ko[p["match"]] < ko[best[p["id"]]["match"]]: best[p["id"]] = p
+    return list(best.values()) or B["players"]
+
+
 def s_legs(B):
     out = []
-    for p in B["players"]:
+    for p in next_match_players(B):
         st = (p.get("status") or {}).get("tag") if isinstance(p.get("status"), dict) else p.get("status")
         if st in ("Out", "0%"): continue
         rec = p.get("recent") or []; lab = [f"{r[0]} {r[1]}" for r in rec]
@@ -1089,7 +1107,7 @@ HOW = {
              ("Per-minute rates", "Points, rebounds, assists and threes per minute, from earlier games only, times tonight's minutes."),
              ("The matchup, at its real size", "What tonight's opponent allows to guards, forwards and centers, against the league. It moves the numbers a little: in the tests it was worth far less than minutes."),
              ("Chance of every line", "Each projection becomes a chance of reaching 15, 20, 25 points and so on, fitted on past misses."),
-             ("Proof", "Every game is locked at tip and graded against the box score: the Receipts page. On 2026-27 games through mid-November it was about 7% closer than a player's season average on points, rebounds and assists.")]),
+             ("Proof", "In the test on 2026-27 games through mid-November it was about 7% closer than a player's season average on points, rebounds and assists. Live is the real exam: every game is locked at tip and graded against the box score, and the running number is on the Season and Receipts pages, whatever it says.")]),
     "soccer": ("How the soccer model works",
                [("Attack and defence", "Each club's attack and defence, solved together so a hard schedule is not mistaken for a bad team, on a blend of expected goals and goals. Home and away count."),
                 ("Every scoreline", "Each side's expected goals give the chance of every score, and from those: home, draw, away, totals and both teams to score."),
@@ -1218,7 +1236,7 @@ def badbeats(sport, B):
                         act = (r.get(s) or [None, None, None])[-1]
                         if act is None: continue
                         for ln, ch in (L.get("ladder") or {}).get(s) or []:
-                            if ch >= 0.6 and act == ln - 1: near.append((ch, r["name"], r.get("team"), f"{ln}+ {word}", act, gk, G.get("day") or ""))
+                            if ch >= 0.6 and act == ln - 1: near.append((ch, r["name"], r.get("team"), f"{ln}+ {word}", act, gk, fmt_ct(str(G.get("day")) + "T18:00:00+00:00", "%-m/%-d") or ""))
                 else:
                     got = r.get("got") or {}
                     for s, k, word in (("shots", "sh", "shots"), ("sot", "sot", "shots on target")):
@@ -1268,7 +1286,7 @@ def hunches(sport, B):
         if pid in seen: continue
         seen.add(pid); keep.append(c)
     body = ('<p class="sppre">A hunch the numbers back: legs where three separate signals point the same way. The model gives it 60% or more, he has reached it in 4 or 5 of his last 5, '
-            'and tonight\'s opponent is not one of the hardest at stopping it. One per player. Still a chance, not an edge, until prices are saved.</p>'
+            'and the opponent is not one of the hardest at stopping it. One per player. Still a chance, not an edge, until prices are saved.</p>'
             f'<div class="spf" id="spg"><button type="button" data-g="" class="on">All games</button>{chips}</div><div class="plays" id="spl">{"".join(keep[:30])}</div><p class="none" id="spnone" hidden>Nothing lines up in that game.</p>')
     return shell(sport, "hunches/", "Hunches", f"{NAME[sport]} legs where the model, the recent streak and the matchup all agree.", body, js=FILTER_JS)
 
@@ -1307,12 +1325,17 @@ def fantasy(sport, B):
     for m in B.get("matches") or []:
         xg = m.get("xg") or {}; xg_against[m["home"]] = xg.get("away") or 0; xg_against[m["away"]] = xg.get("home") or 0
     xs = []
-    for p in B["players"]:
+    xg_against = {}
+    nxt = next_match_players(B); MM = {m["id"]: m for m in B.get("matches") or []}
+    for p in nxt:
+        m = MM.get(p.get("match")) or {}; xg = m.get("xg") or {}
+        xg_against[(p["team"], p.get("match"))] = (xg.get("away") if p.get("home") else xg.get("home")) or 0
+    for p in nxt:
         st = (p.get("status") or {}).get("tag") if isinstance(p.get("status"), dict) else p.get("status")
         if st in ("Out", "0%"): continue
         pos = p.get("pos") or "MID"; mins = p.get("start_min") or 0
         app = 2 if mins >= 60 else 1 if mins > 0 else 0
-        cs = math.exp(-(xg_against.get(p["team"]) or 0)) if mins >= 60 else 0
+        cs = math.exp(-(xg_against.get((p["team"], p.get("match"))) or 0)) if mins >= 60 else 0
         xp = app + lam(p.get("p_goal") or 0) * FPL_G.get(pos, 5) + lam(p.get("p_assist") or 0) * 3 + cs * FPL_CS.get(pos, 0)
         xs.append((xp, cs, p))
     xs.sort(key=lambda x: -x[0])
@@ -1382,7 +1405,7 @@ BEAT_JS = r"""(function(){
   function score(L){ var n = 0, h = 0; L.forEach(function(l){ var g = got(l); if(g != null){ n++; if(g >= l.ln) h++; } }); return n ? h + ' of ' + n + ' graded' : 'not graded yet'; }
   function draw(){ var by = {}; D.pool.forEach(function(l){ by[l.id] = l; }); var me = mine.map(function(i){ return by[i]; }).filter(Boolean);
     var started = D.model.some(function(l){ var t = new Date(l.ko); return !isNaN(t) && t < new Date(); });
-    box.innerHTML = '<div class="cols" style="grid-template-columns:1fr 1fr"><div><h3>The model\'s five <small>' + score(D.model) + '</small></h3><ul>' + D.model.map(function(l){ return row(l, false, false); }).join('') + '</ul></div>'
+    box.innerHTML = '<div class="cols"><div><h3>The model\'s five <small>' + score(D.model) + '</small></h3><ul>' + D.model.map(function(l){ return row(l, false, false); }).join('') + '</ul></div>'
       + '<div><h3>Your five <small>' + (me.length ? score(me) : 'pick five below') + '</small></h3><ul>' + me.map(function(l){ return row(l, true, !started); }).join('') + '</ul></div></div>'
       + '<div class="bx" style="padding:10px 14px"><h3>The pool <small>' + (started ? 'locked: the first game has started' : 'tap Pick, up to five') + '</small></h3><ul>' + D.pool.filter(function(l){ return mine.indexOf(l.id) < 0; }).slice(0, 60).map(function(l){ return row(l, false, !started && mine.length < 5); }).join('') + '</ul></div>'; }
   box.addEventListener('click', function(e){ var b = e.target.closest('.bmb'); if(!b) return; var i = b.getAttribute('data-i'), k = mine.indexOf(i); if(k >= 0) mine.splice(k, 1); else if(mine.length < 5) mine.push(i); save(); draw(); });

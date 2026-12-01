@@ -514,7 +514,7 @@ def _write_shared():
     try:   # owner 11/10: anonymous page counts ride in the shared script, only when account.PAGE_COUNTS is on (see account.py)
         import account as _ACCT_HIT; app_js += _ACCT_HIT.hit_js() + _ACCT_HIT.analytics_js()
     except Exception: pass
-    for name, txt, ext in (("site", site_css, "css"), ("app", app_js, "js")) + ((("tpl", _TPL_CSS, "css"),) if _TPL_CSS else ()):
+    for name, txt, ext in (("site", site_css, "css"), ("app", app_js, "js"), ("sp", _SPP.shared_css(), "css")) + ((("tpl", _TPL_CSS, "css"),) if _TPL_CSS else ()):
         fn = f"{name}-{_h(txt)}.{ext}"; open(os.path.join(SITE, "s", fn), "w", encoding="utf-8").write(txt); SHARED[name] = "/s/" + fn
     return SHARED
 _H2C_STUB = ('<script>window.html2canvas=window.html2canvas||function(el,o){return (window.__bsh2c||(window.__bsh2c=new Promise(function(res,rej){var s=document.createElement("script");'
@@ -901,6 +901,8 @@ def wrap(body, title, desc, path, og_img):
     headpart = re.sub(r'\s*<link rel="preconnect" href="https://fonts\.[^>]*>', "", headpart)
     if _TPL_CSS and _TPL_CSS in headpart and "tpl" in SHARED:
         headpart = headpart.replace(_TPL_CSS, "", 1); headpart = headpart.replace("<style>", f'<link rel="stylesheet" href="{SHARED["tpl"]}">\n<style>', 1)
+    _spc = "<style>" + _SPP.shared_css() + "</style>"
+    if "sp" in SHARED and _spc in rest: rest = rest.replace(_spc, "", 1); headpart += f'<link rel="stylesheet" href="{SHARED["sp"]}">\n'   # 12/1: one cached file for every sport page
     rest = rest.replace('<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>', _H2C_STUB)
     pre = ('<link rel="preload" href="/s/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>'
            '<link rel="preload" href="/s/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>') if FONT_CSS else ""
