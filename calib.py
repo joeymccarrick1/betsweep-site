@@ -28,7 +28,16 @@ def shrink(p, book, w=W_MODEL):
 # Passing yards also improved overall but not in Week 8 - held back until Week 9 is graded (re-run research/recal.py on Tuesday).
 # Receiving yards / receptions / TDs: today's 50/50 blend stays (recalibration did not beat it).
 import math as _m
-RECAL = {"Rushing Yards": (0.1, 0.85, -0.4), "Longest Reception": (0.1, 0.9, -0.25)}
+# 12/1 (owner's platform brief, section 5: "Perform a deep mathematical audit of every probability"): all 11,539 graded frozen legs,
+# Weeks 6-12, re-scored as the site shows them. Shown said 48.8%, legs hit 48.7%; log loss 0.6553 against FanDuel's 0.6601, ahead in 6
+# of 7 weeks. One part had gone stale - rushing yards. The week's best c has climbed every week since it was fitted (-0.45, -0.35, -0.40,
+# -0.30, -0.25, -0.10, +0.10): rushing overs have hit more as the season has gone on (44% in Week 6, 57% in Week 12), and at c = -0.4 the
+# shown number lost to FanDuel alone in Week 11 AND Week 12 (0.6919 v 0.6824, 0.6713 v 0.6446) - the second straight week the rule asks
+# for. In Weeks 11-12 it showed 45.9% for legs that hit 55.9%. Rushing c -0.4 -> -0.25: the value fitted on the other six weeks for each
+# held-out week (-0.20 to -0.30). Better in each of Weeks 9-12, pooled 0.6767 -> 0.6739, shown 50.1% against 50.2% hit; it gives back
+# under 0.005 in Weeks 6-8. A step, not the whole way to the last two weeks. Longest reception was checked the same way and stays: it
+# lost to FanDuel in Weeks 10 and 12 but beat it in Week 11, so not two weeks running. Re-run research/recal.py on Tuesdays; /tmp-free copy of this audit: research/audit_shown.py.
+RECAL = {"Rushing Yards": (0.1, 0.85, -0.25), "Longest Reception": (0.1, 0.9, -0.25)}
 def _lg(p): p = min(max(p, 1e-4), 1 - 1e-4); return _m.log(p / (1 - p))
 # owner 11/6 ("make the change now"): per-market model weight from research/blend_weight.py (graded frozen legs Weeks 6-8, leave-one-week-out
 # log loss): FanDuel alone beat the 50/50 blend pooled. Passing yards: weight 0 won every held-out week (0.1 kept so the model still moves it a
