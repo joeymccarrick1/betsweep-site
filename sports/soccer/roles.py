@@ -128,3 +128,76 @@ def find(names, club):
             c = [k for k in club if n in k.split(" ")]
             if len(c) == 1: return c[0]
     return None
+
+
+# ---- a club's players in one position against what the opponent allows to that position (owner 12/1 1:22 PM, on a board card whose
+# pills read "ARS #3 vs BRE #13" for the whole club: "I want this to be Arsenal LWs vs Brentford def against LWs for each of the
+# potential stats. And then it should be different for Havertz. Arsenal ST vs Brentford def against ST. We can group similar positions
+# if there isn't data. So LM and LW can be grouped. CM and CAM/CDM can be grouped. But only if there's not good data.")
+# The exact role is used when both clubs have enough starts in it; otherwise the next wider set that does.
+WIDER = {"ST": [("ST", ("ST",)), ("FWD", ("ST", "LW", "RW"))],
+         "LW": [("LW", ("LW",)), ("LW/LM", ("LW", "LM")), ("WIDE", ("LW", "LM", "RW", "RM"))],
+         "LM": [("LM", ("LM",)), ("LW/LM", ("LW", "LM")), ("WIDE", ("LW", "LM", "RW", "RM"))],
+         "RW": [("RW", ("RW",)), ("RW/RM", ("RW", "RM")), ("WIDE", ("LW", "LM", "RW", "RM"))],
+         "RM": [("RM", ("RM",)), ("RW/RM", ("RW", "RM")), ("WIDE", ("LW", "LM", "RW", "RM"))],
+         "CAM": [("CAM", ("CAM",)), ("C-MID", ("CM", "CAM", "CDM"))],
+         "CM": [("CM", ("CM",)), ("C-MID", ("CM", "CAM", "CDM"))],
+         "CDM": [("CDM", ("CDM",)), ("C-MID", ("CM", "CAM", "CDM"))],
+         "LB": [("LB", ("LB",)), ("LB/LWB", ("LB", "LWB")), ("FB", ("LB", "LWB", "RB", "RWB"))],
+         "LWB": [("LWB", ("LWB",)), ("LB/LWB", ("LB", "LWB")), ("FB", ("LB", "LWB", "RB", "RWB"))],
+         "RB": [("RB", ("RB",)), ("RB/RWB", ("RB", "RWB")), ("FB", ("LB", "LWB", "RB", "RWB"))],
+         "RWB": [("RWB", ("RWB",)), ("RB/RWB", ("RB", "RWB")), ("FB", ("LB", "LWB", "RB", "RWB"))],
+         "CB": [("CB", ("CB",))]}
+MU_STATS = ("goal", "assist", "shots", "sot")
+MU_MIN = 5                                                 # starts in the set, for the club and against the opponent, before it is used
+
+
+class RoleRanks:
+    """Built once from a season file's matches. matchup(role, club id, opponent id) ->
+    {"b": label of the set used, "exact": bool, "n": [club's starts in it, starts against the opponent in it],
+     "goal" | "assist" | "shots" | "sot": [club's rank, of how many, opponent's rank, of how many, club's per 90, opponent allows per 90]}
+    or None. Ranks are among the clubs with MU_MIN starts in the set: 1 = the club's players in it produce the most / the opponent
+    allows the most (the board's scale). Starters only, per 90 minutes they played. For the page alone: no number depends on it."""
+    def __init__(self, matches):
+        self.f, self.a = collections.defaultdict(dict), collections.defaultdict(dict)       # [club][role] = [starts, min, g, a, sh, sot]
+        for m in (matches or {}).values():
+            if m.get("hs") is None or not m.get("h") or not m.get("a"): continue
+            for tid, opp in ((str(m["h"]), str(m["a"])), (str(m["a"]), str(m["h"]))):
+                xi = [r for r in m.get("p") or [] if str(r[0]) == tid and r[4]]; eleven = [r[3] for r in xi]
+                for r in xi:
+                    ro = role(r[3], eleven)
+                    if not ro or ro == "GK" or len(r) < 10: continue
+                    for T, k in ((self.f, tid), (self.a, opp)):
+                        z = T[k].setdefault(ro, [0, 0, 0, 0, 0, 0])
+                        z[0] += 1; z[1] += int(r[5] or 0); z[2] += int(r[6] or 0); z[3] += int(r[7] or 0); z[4] += int(r[8] or 0); z[5] += int(r[9] or 0)
+        self._rk = {}
+
+    def _sum(self, T, club, roles):
+        z = [0, 0, 0, 0, 0, 0]
+        for ro in roles:
+            for i, v in enumerate(T.get(club, {}).get(ro) or ()): z[i] += v
+        return z
+
+    def _ranks(self, side, roles):
+        """{club: {stat: [rank, n, per 90]}} for one side ('f' or 'a') and one set of roles"""
+        key = (side, roles)
+        if key in self._rk: return self._rk[key]
+        T = self.f if side == "f" else self.a
+        tot = {c: z for c in T for z in [self._sum(T, c, roles)] if z[0] >= MU_MIN and z[1] > 0}
+        out = {c: {} for c in tot}
+        for i, st in enumerate(MU_STATS):
+            # ties (plenty of clubs' left backs have no goal) are split by shots on target, then shots
+            order = sorted(tot, key=lambda c: (-tot[c][2 + i] / tot[c][1], -tot[c][5] / tot[c][1], -tot[c][4] / tot[c][1], c))
+            for n, c in enumerate(order): out[c][st] = [n + 1, len(order), round(tot[c][2 + i] * 90.0 / tot[c][1], 2)]
+        self._rk[key] = out
+        return out
+
+    def matchup(self, ro, club, opp):
+        club, opp = str(club), str(opp)
+        for label, roles in WIDER.get(ro or "", ()):
+            F, A = self._ranks("f", roles), self._ranks("a", roles)
+            if club in F and opp in A and len(F) >= 8 and len(A) >= 8:
+                d = {"b": label, "exact": label == ro, "n": [self._sum(self.f, club, roles)[0], self._sum(self.a, opp, roles)[0]]}
+                for st in MU_STATS: d[st] = F[club][st][:2] + A[opp][st][:2] + [F[club][st][2], A[opp][st][2]]
+                return d
+        return None

@@ -333,6 +333,9 @@ async def main():
             T_ = B["teams"][X["team"]]
             wchips = [["goal", "To score", pct(X["p_goal"]), f"{X['team']} #{T_['att'][0]}", f"{tot['goals']} goal{'s' if tot['goals'] != 1 else ''} in {X['mins']} min 2+: {pct(X['p_goal2'])}"], ["assist", "An assist", pct(X["p_assist"]), f"{X['team']} #{T_['att'][0]}", f"{tot['assists']} this season"],
                       ["shots", "Shots", f"{X['shots']:.1f}", f"{X['team']} #{T_['shots_for'][0]}", f"{f2(X['per90'].get('shots'))} per 90 {tot['shots']} taken"], ["sot", "On target", f"{X['sot']:.1f}", f"{X['team']} #{T_['shots_for'][0]}", f"{f2(X['per90'].get('sot'))} per 90 {tot['sot']} this season"]]
+            MU = X.get("mu") or {}          # 12/1: his position's ranks, per stat, when the board carries them (RL.RoleRanks)
+            if MU.get("b"):
+                for row in wchips: row[3] = f"{X['team']} {MU['b']} #{MU[row[0]][0]}"
             check(not d["hidden"] and d["chips"] == wchips and d["over"] <= 0 and d["wide"] <= 1, T(f"{X['name']} opened: his chance to score and of an assist, his shots and shots on target, each with what {X['opp']} allow and his season beside it") + ("" if d["chips"] == wchips else f" (page {d['chips']}, board {wchips})"))
             wl = [[cap, [f"{L}+{pct(pr)}" for L, pr in X["ladder"][k] if pr >= 0.03]] for k, cap in (("shots", "Shots"), ("sot", "Shots on target")) if any(pr >= 0.03 for L, pr in X["ladder"][k])]
             check(d["lad"] == wl and d["rec"] == [[str(c) for c in g[:7]] for g in reversed(X["recent"])], T(f"the chance of each number of shots is the board's ({'; '.join(a + ' ' + ' '.join(b) for a, b in wl[:1])}), and his last {len(X['recent'])} appearances are listed newest first"))

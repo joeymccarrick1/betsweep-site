@@ -276,6 +276,14 @@ def build(lg, feeds, now=None):
                             "per90": {k: round(v, 3) for k, v in r90.items()},
                             "tot": {"goals": int(tot[0]), "assists": int(tot[1]), "shots": int(tot[2]), "sot": int(tot[3]), "xg": round(px, 2)}, "status": None, "xi": xi, "recent": recent})
     players.sort(key=lambda p: (p["match"], p["team"], -p["p_goal"], p["name"]))
+    # ---- his position against what the opponent allows to that position, per stat (owner 12/1; RL.RoleRanks). For the page alone.
+    try:
+        RK = RL.RoleRanks(dict(fin)); tid_of = {t.get("abbr"): tid for tid, t in tinfo.items()}
+        for p in players:
+            mu = RK.matchup(p.get("role"), tid_of.get(p["team"]), tid_of.get(p["opp"])) if tid_of.get(p["team"]) and tid_of.get(p["opp"]) else None
+            if mu: p["mu"] = mu
+    except Exception as e:
+        checks.append(f"position-against-position ranks were not worked out ({type(e).__name__}): the cards show the clubs' overall ranks")
 
     teams = {}
     for code, T_ in on.items():

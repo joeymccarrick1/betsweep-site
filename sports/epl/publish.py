@@ -338,6 +338,16 @@ def build(folder, feeds=None, now=None, extras=None):
                             "att": [r_att[code], round(att[code], 2)], "def": [r_def[code], round(dfn[code], 2)], "shots_for": [r_sf[code], round(sf[code], 1)], "shots_against": [r_sa[code], round(sa[code], 1)],
                             "out": out, "doubt": doubt,
                             "last": (f"{lastg.iloc[0]['date'].month}/{lastg.iloc[0]['date'].day} {'v' if lastg.iloc[0]['home'] == 1 else 'at'} {short(lastg.iloc[0]['opp'])}, {int(lastg.iloc[0]['goals'])}-{int(lastg.iloc[0]['goals_against'])}" if len(lastg) else None)}
+    # ---- his position against what the opponent allows to that position, per stat (owner 12/1; RL.RoleRanks). For the page alone.
+    try:
+        if es and isinstance(es.get("matches"), dict):
+            RK = RL.RoleRanks(es["matches"]); tid_of = {v: k for k, v in club_abbr.items()}
+            for p in players:
+                a_, b_ = tid_of.get((teams.get(p["team"]) or {}).get("espn")), tid_of.get((teams.get(p["opp"]) or {}).get("espn"))
+                mu = RK.matchup(p.get("role"), a_, b_) if a_ and b_ else None
+                if mu: p["mu"] = mu
+    except Exception as e:
+        checks.append(f"position-against-position ranks were not worked out ({type(e).__name__}): the cards show the clubs' overall ranks")
     done = cur[cur["finished"]]
     gws = sorted({x["gw"] for x in matches if x["gw"] is not None})
     # "every match alike": this model with two average sides - the home side's edge and nothing else. What the grading measures the model against.

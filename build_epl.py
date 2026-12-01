@@ -107,12 +107,29 @@ def player_li(p, top, ranks, B):
     tip_s = f"{p['team']} attack #{t['shots_for'][0]} of {n} in shots | {p['opp']} defence #{ash} of {n} in shots allowed (1 = takes / allows the most)"
     tot = p["tot"]; per = p.get("per90") or {}
     f2 = lambda x: "–" if x is None else f"{x:.2f}"
+    # owner 12/1 1:22 PM: "I want this to be Arsenal LWs vs Brentford def against LWs for each of the potential stats. And then it
+    # should be different for Havertz. Arsenal ST vs Brentford def against ST." The board carries it as p["mu"] (RL.RoleRanks): the
+    # exact position when both clubs have the starts for it, else the nearest set that does (LW with LM, CM with CAM and CDM). Each
+    # tile gets its own stat's ranks; a player with no position on file (a substitute) keeps the clubs' overall ranks.
+    mu = p.get("mu") or {}
+    mu_a = mu_as = mu_so = None; cga = cso = None; mnote = ""
+    if mu.get("b") and all(len(mu.get(k) or []) >= 6 for k in ("goal", "assist", "shots", "sot")):
+        b = mu["b"]; word = {"goal": "goals", "assist": "assists", "shots": "shots", "sot": "shots on target"}
+        def pill(k):
+            fr, fn, ar, an, fv, av = mu[k]
+            return (f'<span class="mu"><i style="background:{N.rank_color(fr, fn)}">{E(p["team"])} {E(b)} #{fr}</i><b>vs</b><i style="background:{N.rank_color(ar, an)}">{E(p["opp"])} #{ar}</i></span>',
+                    f"{p['team']}'s {b} starters: #{fr} of {fn} in {word[k]} per 90 ({fv:.2f}) | {p['opp']} allows opposing {b} starters #{ar} of {an} ({av:.2f} per 90). 1 = most. {mu['n'][0]} and {mu['n'][1]} starts this season.",
+                    N.rank_color(ar, an))
+        (mu_g, tip_g, cg), (mu_a, tip_a, cga), (mu_s, tip_s, cs), (mu_so, tip_so, cso) = pill("goal"), pill("assist"), pill("shots"), pill("sot")
+        mnote = (f'<p class="munote">Pills: {E(p["team"])}\'s {E(b)} starters against what {E(p["opp"])} allows to that position, for each stat (1 = most; {mu["n"][0]} and {mu["n"][1]} starts).'
+                 + ("" if mu.get("exact") else f' Positions grouped: too few starts at {E(p.get("role") or "")} alone.') + '</p>')
+    if mu_a is None: mu_a, tip_a, cga, mu_so, tip_so, cso = mu_g, tip_g, cg, mu_s, tip_s, cs
     # 11/30 (owner: "do all the aesthetic updates we made to our nfl pages"): the NFL tile - label and matchup pill share the top line,
     # the number stands alone with what it is, the season line sits at the bottom
     chips = (f'<span class="sc" data-k="goal" style="--c:{cg}" title="{E(tip_g)}"><span class="sch"><small>To score</small>{mu_g}</span><b>{pct(p["p_goal"])}<i class="pjl">chance</i></b><span class="fd">{tot["goals"]} goal{"s" if tot["goals"] != 1 else ""} in {p["mins"]} min <small class="fdo">2+: {pct(p["p_goal2"])}</small></span></span>'
-             f'<span class="sc" data-k="assist" style="--c:{cg}" title="{E(tip_g)}"><span class="sch"><small>An assist</small>{mu_g}</span><b>{pct(p["p_assist"])}<i class="pjl">chance</i></b><span class="fd">{tot["assists"]} this season</span></span>'
+             f'<span class="sc" data-k="assist" style="--c:{cga}" title="{E(tip_a)}"><span class="sch"><small>An assist</small>{mu_a}</span><b>{pct(p["p_assist"])}<i class="pjl">chance</i></b><span class="fd">{tot["assists"]} this season</span></span>'
              f'<span class="sc" data-k="shots" style="--c:{cs}" title="{E(tip_s)}"><span class="sch"><small>Shots</small>{mu_s}</span><b>{p["shots"]:.1f}<i class="pjl">proj</i></b><span class="fd">{f2(per.get("shots"))} per 90 <small class="fdo">{tot["shots"]} taken</small></span></span>'
-             f'<span class="sc" data-k="sot" style="--c:{cs}" title="{E(tip_s)}"><span class="sch"><small>On target</small>{mu_s}</span><b>{p["sot"]:.1f}<i class="pjl">proj</i></b><span class="fd">{f2(per.get("sot"))} per 90 <small class="fdo">{tot["sot"]} this season</small></span></span>')
+             f'<span class="sc" data-k="sot" style="--c:{cso}" title="{E(tip_so)}"><span class="sch"><small>On target</small>{mu_so}</span><b>{p["sot"]:.1f}<i class="pjl">proj</i></b><span class="fd">{f2(per.get("sot"))} per 90 <small class="fdo">{tot["sot"]} this season</small></span></span>')
     lad = ""
     for k, cap in (("shots", "Shots"), ("sot", "Shots on target")):
         rungs = [r for r in (p["ladder"].get(k) or []) if r[1] >= 0.03]
@@ -137,7 +154,7 @@ def player_li(p, top, ranks, B):
     return (f'<li class="pl pos-{p["pos"]}{"" if regular(p) else " eplsub"}" data-pid="{E(p["id"])}"> <button type="button" class="prow" aria-expanded="false"><span class="pos" title="{E(spot_name(spot(p)))}">{E(spot(p))}</span>'
             f'<span class="who"><span class="nm">{E(p["name"])}{tags}</span><span class="role sn" title="Starts in his club\'s last five matches; minutes when he starts: about {p["start_min"]}">{E(role)}</span></span> '
             f'<span class="ppr"><span class="v"><small>Scores</small>{pct(p["p_goal"])}<small>if he starts</small></span><i style="--w:{w:.1f}%"></i><span class="rk">{("#" + str(rk) + " " + spot(p)) if rk else ""}</span></span><i class="car" aria-hidden="true">▾</i></button> '
-            f'<div class="pdetail" hidden><div class="sl">{chips}</div>' + (f'<ul class="nblad" aria-label="Chance of each line, model only, if he starts">{lad}</ul>' if lad else "") + fl + rec + '</div></li>')
+            f'<div class="pdetail" hidden><div class="sl">{chips}</div>' + mnote + (f'<ul class="nblad" aria-label="Chance of each line, model only, if he starts">{lad}</ul>' if lad else "") + fl + rec + '</div></li>')
 
 
 def team_col(ab, m, B, top, ranks):
@@ -343,6 +360,7 @@ PITCH = ('<svg xmlns="http://www.w3.org/2000/svg" width="360" height="130" viewB
 PITCH_CSS = N.plays_css(PITCH)
 
 EPL_CSS = """
+.pl .pdetail .munote{margin:8px 2px 0;font-size:11.5px;line-height:1.4;color:var(--mute)}
 .pl .pdetail .sc .sch{flex-wrap:wrap;row-gap:3px} .pl .pdetail .sc .sch .mu{max-width:100%}
 .card .hd .tm .ha{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
 .dsum .dm.eplmu{background:none;color:var(--ink);padding:0;align-items:center;gap:5px} .dm.eplmu .mu{display:inline-flex;border-radius:3px;overflow:hidden;font-family:var(--display);font-weight:700;font-size:10.5px;white-space:nowrap;border:1px solid var(--line)} .dm.eplmu .mu i{font-style:normal;color:#fff;padding:1px 5px} .dm.eplmu .mu b{font-weight:600;font-size:9px;padding:1px 3px;background:var(--chalk);color:var(--mute)}
