@@ -76,7 +76,7 @@ SWITCH_JS = r"""
     [].forEach.call(tabs.querySelectorAll('a'), function(a){ var h = a.getAttribute('href');
       if(h === '/boards/'){ a.setAttribute('href', me.p); a.classList.toggle('on', location.pathname === me.p); }   /* 12/1: Today ('/') stays: it carries every sport now */
       else if(h === '/live/'){ a.setAttribute('href', me.p + 'live/'); a.classList.toggle('on', location.pathname.indexOf(me.p + 'live/') === 0); }   /* 12/1: every sport has its own Live */
-      else if(h === '/build/' && me.p !== '/cfb/'){ a.setAttribute('href', me.p + 'build/'); a.classList.toggle('on', location.pathname.indexOf(me.p + 'build/') === 0); }   /* 12/1: each sport's own Parlay Builder (CFB: game lines only, none yet) */
+      else if(h === '/build/'){ a.setAttribute('href', me.p + 'build/'); a.classList.toggle('on', location.pathname.indexOf(me.p + 'build/') === 0); }   /* 12/1: each sport's own Parlay Builder (CFB: game lines only, none yet) */
       else if(h === '/build/'){ if(!a.querySelector('.ntag')){ var t = document.createElement('i'); t.className = 'ntag'; t.textContent = 'NFL'; a.appendChild(t); } } });
   }
   var sh = null;

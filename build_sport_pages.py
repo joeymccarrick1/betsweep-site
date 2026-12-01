@@ -50,7 +50,7 @@ REG = [
     ("trends/", "Picks", "Trend check", "Hot streaks against the line", ("nba", "soccer")),
     ("players/", "Players", "All players", "Projections, chances, last five", ("nba", "soccer")),
     ("teams/", "Players", "Teams", "Form, ranks, who is out", ALL),
-    ("stocks/", "Players", "Stock Market", "Who is rising, in graphs", ("nba",)),
+    ("stocks/", "Players", "Stock Market", "Who is rising and falling", ("nba", "soccer")),
     ("mismatches/", "Picks", "Mismatch Board", "Soft and tough matchups", ("nba", "soccer")),
     ("first/", "Picks", {"nba": "First basket", "soccer": "First goalscorer"}, "Who scores first", ("nba", "soccer")),
     ("pairs/", "Picks", "Either-or scorers", "Two names, one leg", ("soccer",)),
@@ -61,7 +61,7 @@ REG = [
     ("hunches/", "Picks", "Hunches", "Three signals agree", ("nba", "soccer")),
     ("season/", "Results", "Season", "The season, graded", ("nba", "soccer")),
     ("badbeats/", "Results", "Missed by one", "One short", ("nba", "soccer")),
-    ("build/", "Slip tools", "Parlay Builder", "Build a slip, see its chance", ("nba", "soccer")),
+    ("build/", "Slip tools", "Parlay Builder", "Build a slip, see its chance", ALL),
     ("fantasy/", "Fantasy", "Fantasy", "Who to start this round", ("nba", "soccer")),
     ("beat/", "Play", "Beat the model", "Your five against its five", ("nba", "soccer")),
     ("lms/", "Play", "Last Man Standing", "One team a round, never twice", ("soccer",)),
@@ -1535,7 +1535,7 @@ BUILD_JS = r"""(function(){
     L.forEach(function(l){ if(games[l.g]) same = true; games[l.g] = 1; });
     var pr = document.getElementById('bldpr'), typed = pr ? pr.value : '';
     var s = '<div class="bx"><h3>Your slip <small>' + L.length + ' leg' + (L.length === 1 ? '' : 's') + '</small></h3>' + (L.length ? '<ul>' + L.map(function(l){ return '<li><b>' + E(l.name) + '</b><small>' + E(l.line) + ' · ' + E(l.gk) + '</small><span>' + Math.round(l.p * 100) + '% <button type="button" class="bmb" data-x="' + E(l.id) + '">Remove</button></span></li>'; }).join('') + '</ul>'
-      + '<div class="spbars" style="border:1px solid var(--line);border-radius:10px;margin-top:10px"><div><b>' + (p * 100).toFixed(p < 0.1 ? 1 : 0) + '%</b><small>model chance<br>' + (same ? 'legs in one game: rough' : 'legs as separate') + '</small></div><div><b>' + am(p) + '</b><small>fair price<br>(no margin)</small></div>'
+      + '<div class="spbars" style="border:1px solid var(--line);border-radius:10px;margin-top:10px"><div><b>' + (p * 100).toFixed(p < 0.1 ? 1 : 0) + '%</b><small>' + (D.cl || 'model chance') + '<br>' + (same ? 'legs in one game: rough' : 'legs as separate') + '</small></div><div><b>' + am(p) + '</b><small>fair price<br>(no margin)</small></div>'
       + '<div><input id="bldpr" inputmode="numeric" placeholder="+300" value="' + E(typed) + '" aria-label="The price your book shows" style="width:100%;font:inherit;font-size:16px;text-align:center;border:1.5px solid var(--line);border-radius:8px;padding:6px;background:var(--card);color:var(--ink)"><small id="bldedge">type your book\'s price</small></div></div>'
       + '<p class="none" style="font-size:12px;margin-top:8px">' + (same ? 'Two or more legs share a game, so they are not independent: a book prices that itself, and the model\'s product here is only a guide. ' : '') + 'No FanDuel prices for ' + E(D.name) + ' yet: type the price your book shows to see the edge.</p>'
         + '<p><button type="button" class="bmb" id="bldclr">Clear slip</button></p>' : '<p class="none">Tap + on any leg below to start a slip.</p>') + '</div>';
@@ -1556,7 +1556,24 @@ BUILD_JS = r"""(function(){
 
 def builder(sport, B):
     kind = KIND[sport]; legs = []
-    if kind == "nba":
+    if kind == "cfb":
+        # game lines only (Tennessee: no bets on college athletes). The book leads the rating here, so a leg's chance is the book's own:
+        # a spread or a total is a coin flip at its number, the moneyline is the book's win chance. A parlay calculator, not an edge finder.
+        for g in B["games"]:
+            if g.get("state") != "pre": continue
+            L, mk = g.get("line") or {}, g.get("mkt") or {}; gk = f'{g["away"]} @ {g["home"]}'
+            if L.get("spread") is not None:
+                sp = float(L["spread"])
+                legs.append({"id": f'{g["id"]}|hs', "name": f'{g["home"]} {sp:+g}', "line": "spread", "p": 0.5, "g": g["id"], "gk": gk})
+                legs.append({"id": f'{g["id"]}|as', "name": f'{g["away"]} {-sp:+g}', "line": "spread", "p": 0.5, "g": g["id"], "gk": gk})
+            if L.get("total") is not None:
+                legs.append({"id": f'{g["id"]}|o', "name": f'Over {L["total"]:g}', "line": "total points", "p": 0.5, "g": g["id"], "gk": gk})
+                legs.append({"id": f'{g["id"]}|u', "name": f'Under {L["total"]:g}', "line": "total points", "p": 0.5, "g": g["id"], "gk": gk})
+            if mk.get("p_home") is not None:
+                legs.append({"id": f'{g["id"]}|hm', "name": f'{g["home"]} to win', "line": "moneyline", "p": round(mk["p_home"], 3), "g": g["id"], "gk": gk})
+                legs.append({"id": f'{g["id"]}|am', "name": f'{g["away"]} to win', "line": "moneyline", "p": round(1 - mk["p_home"], 3), "g": g["id"], "gk": gk})
+        chips = "".join(f'<button type="button" data-g="{E(g["id"])}">{E(g["away"])} @ {E(g["home"])}</button>' for g in B["games"] if g.get("state") == "pre")
+    elif kind == "nba":
         N, col, G = nba_ctx(B); EV = {g["id"]: g for g in B["games"]}
         for l in nba_legs(B):
             if 0.15 <= l["ch"] <= 0.95:
@@ -1576,10 +1593,12 @@ def builder(sport, B):
                 m = M.get(l["p"].get("match")) or {}
                 legs.append({"id": f'{l["p"]["id"]}|{l["s"]}|{l["ln"]}', "name": s_name(l["p"]), "line": l["word"], "p": round(l["ch"], 3), "g": l["p"].get("match"), "gk": f'{m.get("home", "")} v {m.get("away", "")}'})
         chips = "".join(f'<button type="button" data-g="{E(m["id"])}">{E(m["home"])} v {E(m["away"])}</button>' for m in s_matches(B) if m.get("state") == "pre")
-    legs.sort(key=lambda l: -l["p"])
-    data = json.dumps({"sport": sport, "name": NAME[sport], "legs": legs[:900]}, separators=(",", ":"))
+    if kind != "cfb": legs.sort(key=lambda l: -l["p"])
+    data = json.dumps({"sport": sport, "name": NAME[sport], "legs": legs[:900], "cl": "the book's chance" if kind == "cfb" else None}, separators=(",", ":"))
     css = ".bmb{font:inherit;font-size:12.5px;border:1.5px solid var(--line);border-radius:999px;background:none;color:var(--ink);padding:3px 10px;margin-left:6px;cursor:pointer;min-height:32px} .bmb[aria-pressed=true]{background:var(--ink);color:var(--bg)} #bldslip{position:sticky;top:120px;z-index:2} @media (max-width:900px){ #bldslip{position:static;order:-1} } .bldg{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:14px;align-items:start} @media (max-width:900px){ .bldg{grid-template-columns:1fr} } #bldslip h3 small{font-family:var(--body);font-weight:500;text-transform:none;letter-spacing:0;margin-left:6px}"
-    body = ('<p class="sppre"><b>The first version of the ' + E(NAME[sport]) + ' Parlay Builder.</b> Every leg the model prices, with its chance; build a slip and see its chance and fair price. '
+    intro = ('Game lines only: every spread, total and moneyline on the board, at the book\'s own chance (a spread or total is a coin flip at its number). Build a slip and see its fair price; type the price your book shows to see what the parlay is costing you. '
+             if kind == "cfb" else 'Every leg the model prices, with its chance; build a slip and see its chance and fair price. ')
+    body = ('<p class="sppre"><b>The first version of the ' + E(NAME[sport]) + ' Parlay Builder.</b> ' + intro
             + ('Match lines carry DraftKings\' price and the model\'s edge against it. ' if kind == "soccer" else '') + 'Type the price your book shows to see the edge on the whole slip. FanDuel links come when FanDuel prices are saved for this sport.</p>'
             f'<div class="spf" id="bldg"><button type="button" data-g="" class="on">All games</button>{chips}</div>'
             '<div class="bldg"><div><div class="spsrch"><input type="search" id="bldq" placeholder="Find a player, team or market" aria-label="Find a leg"></div><section class="spgame"><div class="bx" style="padding:6px 14px 10px"><ul id="bld"></ul></div></section></div>'
@@ -1689,6 +1708,30 @@ def patch_today():
 
 
 # ============================================================ writing them
+def s_stocks(sport, B):
+    """the soccer Stock Market (owner 12/1): whose shooting is up or down - his last five games' shots per 90 against his season's -
+    with his goals and assists in the run and what the model gives him next. The last eight games already nudge the model (form)."""
+    T, col, M = s_ctx(B); xs = []
+    for p in next_match_players(B):
+        rec = p.get("recent") or []; mn = sum(r[2] for r in rec); per = p.get("per90") or {}
+        if len(rec) < 3 or mn < 180 or not per.get("shots"): continue
+        sh5 = 90.0 * sum(r[5] for r in rec) / mn; gi = sum(r[3] + r[4] for r in rec)
+        xs.append((sh5 - per["shots"], sh5, gi, p))
+    def rows(L):
+        return "".join(f'<tr><td><b>{E(s_name(p))}</b><small>{badge(p["team"], col(p["team"]))} {E(p["team"])} · {E(p.get("role") or p.get("pos") or "")} · next {"vs" if p.get("home") else "@"} {E(p.get("opp") or "")}</small></td>'
+                       f'<td>{(p.get("per90") or {}).get("shots", 0):.1f}</td><td><b>{sh5:.1f}</b></td><td><b style="color:var(--{"good" if d > 0 else "bad"})">{d:+.1f}</b></td><td>{gi}</td><td>{pct(p.get("p_goal"))}</td></tr>'
+                       for d, sh5, gi, p in L)
+    head = '<thead><tr><th>Player</th><th>Season</th><th>Last 5</th><th>+/-</th><th>G+A</th><th>Goal</th></tr></thead>'
+    up = sorted([x for x in xs if x[0] >= 0.6], key=lambda x: -x[0])[:25]; dn = sorted([x for x in xs if x[0] <= -0.6], key=lambda x: x[0])[:20]
+    hot = sorted([x for x in xs if x[2] >= 3], key=lambda x: (-x[2], -x[0]))[:15]
+    body = ('<p class="sppre">Whose stock is moving: shots per 90 minutes this season against his last five games, his goals and assists in that run (G+A), and his chance to score next. '
+            'Form already moves the model a little (his last eight games nudge his numbers), so "Goal next" has the run in it.</p>'
+            f'<h2 class="sph2">Rising <small>shooting more lately</small></h2><div class="spcard"><table class="sptbl">{head}<tbody>{rows(up)}</tbody></table></div>'
+            f'<h2 class="sph2">On a run <small>3+ goals and assists in his last five</small></h2><div class="spcard"><table class="sptbl">{head}<tbody>{rows(hot)}</tbody></table></div>'
+            f'<h2 class="sph2">Falling <small>shooting less</small></h2><div class="spcard"><table class="sptbl">{head}<tbody>{rows(dn)}</tbody></table></div>')
+    return shell(sport, "stocks/", "Stock Market", f"{NAME[sport]} stock market: whose shooting is rising or falling over the last five games, who is on a scoring run, and his chance next.", body)
+
+
 WRITERS = {
     "nba": {"previews/": nba_previews, "news/": nba_news, "best/": nba_best, "trends/": nba_trends, "players/": nba_players, "teams/": nba_teams,
             "mismatches/": nba_mismatch, "first/": nba_first, "usage/": nba_usage, "benefits/": nba_benefits},
@@ -1704,7 +1747,7 @@ def write_sport(sport):
     kind = KIND[sport]; d = os.path.join(OUT, "sp", sport); os.makedirs(d, exist_ok=True)
     made = []
     for slug, _f, title, _l, kinds in REG:
-        if slug in OWN or kind not in kinds: continue
+        if kind not in kinds or slug == "" or (slug == "stocks/" and kind == "nba"): continue      # those are other builders' pages
         fn = WRITERS[kind].get(slug)
         if slug == "live/": h = live_page(sport, B)
         elif slug == "receipts/": h = receipts(sport, B)
@@ -1712,6 +1755,7 @@ def write_sport(sport):
         elif slug == "season/": h = season(sport, B)
         elif slug == "badbeats/": h = badbeats(sport, B)
         elif slug == "hunches/": h = hunches(sport, B)
+        elif slug == "stocks/": h = s_stocks(sport, B)
         elif slug == "fantasy/": h = fantasy(sport, B)
         elif slug == "lms/": h = lms(sport, B)
         elif slug == "beat/": h = beat(sport, B)
