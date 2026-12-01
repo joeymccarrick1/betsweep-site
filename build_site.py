@@ -507,7 +507,9 @@ def _write_shared():
     try:
         import slipdrawer as _SDR
         _sdw = int(json.load(open(os.path.join(OUT, "slip_legs.json"))).get("week") or 0)
-        if _sdw: site_css += _SDR.DRAWER_CSS + _SDR.slip2_css(); app_js += "\n" + _SDR.js(_sdw)
+        if _sdw:
+            import sport_slip as _SSX
+            site_css += _SDR.DRAWER_CSS + _SDR.slip2_css(); app_js += "\n" + _SSX.XJS + "\n" + _SDR.js(_sdw)   # 12/1: the other sports' legs in the sheet (BSX), then the sheet
     except Exception as _e: print("note: the betslip sheet is not in this build:", _e)
     import peek as _PEEK; site_css += _PEEK.PEEK_CSS; app_js += "\n" + _PEEK.PEEK_JS
     import sports_switch as _SPS; site_css += _SPS.SWITCH_CSS; app_js += "\n" + _SPS.js(); app_js += "\n" + _SPP.menu_js(nav_tabs)     # owner 12/1: the sport switch   # 11/28: a game's Trends and Preview open over the board (the fourth of the six)
@@ -856,6 +858,8 @@ _PEEK_HEAD = _PEEK0.HEAD_JS   # a page shown inside the site's own sheet (peek.p
 def wrap(body, title, desc, path, og_img):
     body = re.sub(r"https://claude\.ai/artifact/([A-Za-z0-9]+)", lambda m: ART.get(m.group(1), m.group(0)), body)
     body = game_links(body)
+    if "/*XSLIPJS*/" in body:   # 12/1: the other sports' legs inside the NFL's slips (sport_slip.py)
+        import sport_slip as _SS; body = body.replace("/*XSLIPJS*/", _SS.XJS)
     # owner 10/30: the page slip (template.html) has the Parlay Builder's Post to BetSweep Social + Short link buttons; their dialog and
     # scripts come from social.py / shortlinks.py (one copy of the code). The builder already carries its own (id="sdlg") - never twice.
     if 'id="postsl"' in body and 'id="sdlg"' not in body:

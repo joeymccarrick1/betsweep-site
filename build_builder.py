@@ -2312,7 +2312,21 @@ BUILDER_JS = r"""
   function pgMarks(){ document.querySelectorAll('#games .pgb[data-pg]').forEach(function(b){ var q = b.dataset.pg.split('|'), ps = q[2], em = b.querySelector('em');
     var n = legs.filter(function(l){ return sel[l.i] && l.g === q[0] && l.tm === q[1] && !isGL(l) && (ps === 'X' ? ['QB', 'RB', 'WR', 'TE'].indexOf(l.pos) < 0 : l.pos === ps); }).length;
     if(n){ if(!em){ em = document.createElement('em'); b.insertBefore(em, b.querySelector('.car')); } em.textContent = n + ' in slip'; } else if(em) em.remove(); }); }
-  function renderSlip(){
+  /* owner 12/1 2:34 PM: one betslip across every sport - see template.html's render(). The NFL legs are priced as before
+     (renderSlipNFL); the other sports' legs (sport_slip.py XJS: window.BSX) are listed under them, multiplied into the headline price
+     and chance, and put on the FanDuel link. Nothing here can stop the NFL slip from drawing. */
+  var XR = null;
+  function renderSlip(){ XR = null; renderSlipNFL();
+    try { var X = window.BSX; if(!X) return;
+      var ls = XR ? XR.ls : [], nN = Object.keys(sel).length, nx = X.count();
+      var L = ls.map(function(l){ var k = legKey(l), o = {id: 'nfl|' + k, k: k, sp: 'nfl', n: l.pl, l: isGL(l) ? String(l.ms || '').toLowerCase() : legText(l).slice(l.pl.length + 1), p: l.p, o: am(l.o), bn: 'FanDuel', g: 'nfl|' + l.g, gk: isGL(l) ? String(l.g || '') : l.tm + ' vs ' + l.opp, ko: (games[l.g] || {}).ko || 0};
+        if(l.fd && l.fd.m && l.fd.s) o.fd = [String(l.fd.m), String(l.fd.s)]; return o; });
+      X.mirror(D.week, nN, L, XR ? XR.dec : null, XR ? XR.fair : null, XR ? XR.same : false);
+      $$('.slipbar .n').forEach(function(n){ n.textContent = nN + nx; });
+      X.paint({ul: $('#slipLegs'), price: $('#price'), bar: $('.slipbar b'), send: $('#sendfd'), note: $('#fdnote'), others: [$('#senddk'), $('#sendhr')], rerender: renderSlip,
+        nfl: {count: nN, priced: L.length === nN, legs: L, dec: XR ? XR.dec : null, fair: XR ? XR.fair : null, same: XR ? XR.same : false}});
+    } catch(e){} }
+  function renderSlipNFL(){
     pgMarks();
     try { document.dispatchEvent(new CustomEvent('bs-slip')); } catch(e){}   // the menu's Ask BetSweep repaints its "In your slip" buttons (ask.py)
     var scb = $('#scen'); if(!scb){ var tk = $('#take'); if(tk){ scb = document.createElement('div'); scb.id = 'scen'; scb.className = 'scen'; tk.parentNode.insertBefore(scb, tk.nextSibling); } }
@@ -2390,6 +2404,7 @@ BUILDER_JS = r"""
     $('#flags').innerHTML = flags.map(function(f){ return '⚠ ' + esc(f); }).join('<br>');
     try { sweepBlock(ls, fair, bookDec, flags); } catch(e){ var _sv = $('#sweepv'); if(_sv) _sv.hidden = true; }
     $('.slipbar b').textContent = ls.length + ' leg' + (ls.length>1?'s':'') + ' · FD ' + (sp.same && !sp.quoted ? '≈' : '') + decToAm(bookDec) + ' · fair ' + toAm(fair);
+    XR = {ls: ls, dec: bookDec, fair: fair, same: sp.same && !sp.quoted};
     fdButton(ls); dkButton(ls); hrButton(ls); bookNote(ls); syncTarget(ls, sp.mult, sp.same);
     save(); if (typeof renderSaved === 'function') renderSaved();
   }
@@ -2757,7 +2772,7 @@ BUILDER_JS = r"""
     var w = ev.target.closest('.wf'); if(w){ toggleWhy(w); return; }
     var f = ev.target.closest('.lad button'); if(f){ fade(f.closest('.lad').dataset.k, +f.dataset.d, true); return; }
     var b = ev.target.closest('.x'); if(b) toggle(+b.dataset.i); });
-  $('#clear').addEventListener('click', function(){ sel = {}; renderList(); renderSlip(); });
+  $('#clear').addEventListener('click', function(){ sel = {}; try { if(window.BSX) window.BSX.clear(); } catch(e){} renderList(); renderSlip(); });
   // ---- saved slips: the same bs_slips_w<W> list the Live page tracks and /me/ grades; here they are the comparison table ----
   var SLKEY = 'bs_slips_w' + D.week;
   function savedSlips(){ try{ var a = JSON.parse(localStorage.getItem(SLKEY)||'[]'); return Array.isArray(a) ? a.filter(function(s){ return s && s.id && Array.isArray(s.keys); }) : []; }catch(e){ return []; } }
@@ -2973,6 +2988,7 @@ body = f'''<div class="bld">
 <script>window.__BSG = /*bs:gmap*/null;</script>
 <script>{LIVE.LIVE_JS}</script>
 <script>{BOOKS.BOOKS_JS}</script>
+<script>/*XSLIPJS*/</script>
 <script>{BUILDER_JS.replace('__HM_TEAMS__', ' '.join(__import__('helmets').TEAMS)).replace('__PLUS_TXT__', _PLUS_TXT).replace('__EVEN_TXT__', _TIER_TXT['even']).replace('__TD_TXT__', _TIER_TXT['td']).replace('__SAFE_TXT__', _TIER_TXT['safe']).replace('__FAV_TXT__', _FS['fav'])}</script>'''
 
 _NOW_MS = __import__("time").time() * 1000   # 11/16: games still to be played lead the chip row; a played game's chip is dimmed (template: nav a.played)

@@ -1419,7 +1419,8 @@ HOME_SLIP_JS = r"""<script>
       if(px){ a.innerHTML = '<b></b><i aria-hidden="true">' + (all ? '\u2713' : '+') + '</i>'; a.firstChild.textContent = px; a.setAttribute('role', 'button'); a.setAttribute('aria-pressed', all ? 'true' : 'false'); a.setAttribute('aria-label', (all ? 'In your slip at ' : 'Add to slip at ') + px); }
       else a.textContent = all ? (ks.length > 1 ? '\u2713 All in slip' : '\u2713 In slip') : (ks.length > 1 ? '+ Add all to slip' : '+ Slip');
       a.title = all ? 'In your betslip - tap to remove' : 'Add to your betslip (stays on this page)'; });
-    bar.classList.toggle('on', s.length > 0); label(s); }
+    bar.classList.toggle('on', s.length + xn() > 0); label(s); }
+  function xn(){ try { return window.BSX ? window.BSX.count() : 0; } catch(e){ return 0; } }   /* 12/1: legs from the other sports ride in the same slip (sport_slip.py) */
   /* 11/28 (owner: "Yes all of them" - the slip's chance on the betslip bar): the bar prices the slip as legs are tapped - FanDuel's price
      and the model's chance that every leg hits. The numbers are the Parlay Builder's own. Since the betslip sheet (slipdrawer.py, the
      same day) they come from the site's one slip object, window.bsSlip.quote(): the builder's code, lifted at build, on the builder's
@@ -1430,6 +1431,7 @@ HOME_SLIP_JS = r"""<script>
   tw.className = 'hst'; bar.insertBefore(tw, tb); tw.appendChild(tb); tw.appendChild(t2); t2.hidden = true;
   function label(s){ var S = window.bsSlip && +window.bsSlip.week === W ? window.bsSlip : null, q = s.length && S ? S.quote(s) : null, n = q && q.price ? q : null, c = s.length + (s.length === 1 ? ' leg' : ' legs');
     tb.textContent = n ? c + ' \u00b7 ' + n.price : c + ' in your slip'; t2.textContent = n ? n.chance + ' to hit' : ''; t2.hidden = !n;
+    var x = xn(); if(x){ var all = s.length + x; tb.textContent = all + (all === 1 ? ' leg' : ' legs') + ' in your slip'; t2.textContent = s.length ? s.length + ' NFL \u00b7 ' + x + ' other sports' : 'other sports'; t2.hidden = false; }
     if(s.length && S && !q) S.load().then(function(d){ if(d && S.quote(get())) label(get()); }); }
   document.addEventListener('click', function(ev){ var a = ev.target.closest && ev.target.closest('a.more[href^="/build/?add="]'); if(!a) return;
     if(ev.metaKey || ev.ctrlKey || ev.shiftKey) return;   // a modified click still opens the builder

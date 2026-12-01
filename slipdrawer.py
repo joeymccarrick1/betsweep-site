@@ -219,6 +219,8 @@ DRAWER_JS = r"""
     all.push(rec); var v = JSON.stringify(all); try { localStorage.setItem(SKEY, v); } catch(e){} told(SKEY, v); return rec; }
   function paint(){ if(!ov || mode !== 'slip') return; var keys = get(), q = quote(keys), box = $('.bsdrin', ov), n = keys.length;
     $('.bsdrn', ov).textContent = n ? n + (n === 1 ? ' leg' : ' legs') : '';
+    if(!n && window.BSX && window.BSX.count()){ box.innerHTML = '<div class="bsdr2"><div class="price"></div><ul class="legs2"></ul><div class="acts books3"><a class="fd" target="_blank" rel="noopener" href="#" aria-disabled="true">Bet on FanDuel</a></div><p class="note"></p><div class="acts tools2"><button type="button" class="bsdrall">Clear</button></div></div>';
+      try { window.BSX.paint({ul: $('.legs2', box), price: $('.price', box), bar: $('.bsdrn', ov), send: $('.books3 a.fd', box), note: $('p.note', box), rerender: paint, nfl: {count: 0, legs: []}}); } catch(e){} return; }
     if(!n){ box.innerHTML = '<p class="bsdre">Nothing in your slip yet. Tap the price on any leg to add it - on a leg card, in a player’s sheet, on a board.</p><div class="bsdrf"><a href="/best/">Model’s Best</a><a href="/build/">Parlay Builder</a></div>'; return; }
     var h = '<div class="bsdr2">';
     if(q && q.price){ var bp = q.dec ? 1 / q.dec : 0, ed = (q.p - bp) * 100;
@@ -243,7 +245,14 @@ DRAWER_JS = r"""
     h += '<div class="acts tools2"><button type="button" class="save2 bsdrsave"' + (can ? '' : ' disabled') + '>Save</button><a href="/build/#do=sweep" title="A plain verdict on this slip, in the Parlay Builder">Sweep this slip</a><a class="bsdrpost" href="/build/#do=post" title="Post this slip to BetSweep Social, from the Parlay Builder">Post to Social</a>'
        + '<button type="button" class="bsdrcopy"' + (q && q.legs.length ? '' : ' disabled') + '>Copy</button><a href="/build/#do=short" title="A short betsweep.co link for this slip, made in the Parlay Builder">Short link</a><button type="button" class="bsdrall">Clear</button></div>';
     h += '<div class="bsdrf"><a href="/build/">Open in the Parlay Builder</a></div></div>';
-    box.innerHTML = h; }
+    box.innerHTML = h;
+    /* owner 12/1 2:34 PM: one betslip across every sport - the other sports' legs under the NFL ones, in the price, on the FanDuel link (sport_slip.py XJS) */
+    try { var X = window.BSX; if(X && X.count() && $('.bsdr2 .legs2', box)){
+      if(!$('.bsdr2 .price', box)) $('.bsdr2', box).insertAdjacentHTML('afterbegin', '<div class="price"></div>');
+      var NL = q ? q.legs.map(function(l){ var r = (BK && BK[l.k]) || [], o = {id: 'nfl|' + l.k, p: l.p, ko: 0}; if(r[0] && r[1]) o.fd = [String(r[0]), String(r[1])]; return o; }) : [];
+      X.paint({ul: $('.bsdr2 .legs2', box), price: $('.bsdr2 .price', box), bar: $('.bsdrn', ov), send: $('.bsdr2 .books3 a.fd:not(.dk):not(.hr)', box), note: $('.bsdr2 p.note', box), others: [$('.bsdr2 .books3 a.dk', box), $('.bsdr2 .books3 a.hr', box)], rerender: paint,
+        nfl: {count: n, priced: !!(q && q.price), legs: NL, dec: q ? q.dec : null, fair: q ? q.p : null, same: q ? q.same : false}}); } } catch(e){}
+  }
   function open(opener){ mode = 'slip'; mount('Your slip', '', opener); paint(); load().then(function(){ paint(); books().then(paint); }); }
   window.bsDrawer = {open: open, close: close};
   /* ---- "Did you place it?" ---- */
@@ -284,7 +293,7 @@ DRAWER_JS = r"""
       var cp = t.closest('.bsdrcopy'); if(cp){ var qq = quote(get()); if(!qq || !qq.legs.length) return; var txt = slipText(qq), dn = function(ok){ cp.textContent = ok ? 'Copied' : 'Copy failed'; setTimeout(function(){ if(cp.isConnected) cp.textContent = 'Copy'; }, 1800); };
         if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function(){ dn(true); }, function(){ dn(false); }); else dn(false); return; }
       if(t.closest('.bsdrclr')){ var q = quote(get()); if(q) put(get().filter(function(x){ return !q.bad.some(function(b){ return b.k === x; }); })); paint(); return; }
-      if(t.closest('.bsdrall')){ put([]); try { localStorage.removeItem(GKEY); } catch(e){} paint(); return; }
+      if(t.closest('.bsdrall')){ try { if(window.BSX) window.BSX.clear(); } catch(e){} put([]); try { localStorage.removeItem(GKEY); } catch(e){} paint(); return; }
       var sg = t.closest('.bsdrsg'); if(sg){ var neg = sg.getAttribute('data-s') !== '-'; sg.setAttribute('data-s', neg ? '-' : '+'); sg.textContent = neg ? '−' : '+'; sg.setAttribute('aria-label', neg ? 'Minus price - tap for plus' : 'Plus price - tap for minus'); return; }
       if(t.closest('.bsdryes')){ place(); return; }
       var bk = t.closest('.bsdr2 .books3 a[href]'); if(bk && bk.getAttribute('aria-disabled') !== 'true'){ leave(bk.getAttribute('data-book')); return; }   /* the link itself opens the book in a new tab */
@@ -310,14 +319,16 @@ DRAWER_JS = r"""
   document.addEventListener('visibilitychange', back); window.addEventListener('pageshow', back); window.addEventListener('focus', back);
   /* ---- the bar, on a page that has no slip of its own ---- */
   var mini = null, wantsBar = !document.getElementById('hsbar') && !document.getElementById('bslipbar') && !document.querySelector('.slipwrap') && BARS.some(function(p){ return location.pathname.indexOf(p) === 0; });
-  function bar(){ if(!wantsBar) return; var s = get();
-    if(!mini){ if(!s.length) return; mini = document.createElement('div'); mini.className = 'bsdbar'; mini.id = 'bsdbar'; mini.innerHTML = '<span class="t"><b></b><small hidden></small></span><button type="button">Open betslip</button>'; document.body.appendChild(mini); }
+  function bar(){ if(!wantsBar) return; var s = get(), xn = 0; try { xn = window.BSX ? window.BSX.count() : 0; } catch(e){}
+    if(!mini){ if(!s.length && !xn) return; mini = document.createElement('div'); mini.className = 'bsdbar'; mini.id = 'bsdbar'; mini.innerHTML = '<span class="t"><b></b><small hidden></small></span><button type="button">Open betslip</button>'; document.body.appendChild(mini); }
     var q = s.length ? quote(s) : null, c = s.length + (s.length === 1 ? ' leg' : ' legs');
-    mini.classList.toggle('on', s.length > 0); $('b', mini).textContent = q && q.price ? c + ' · ' + q.price : c + ' in your slip'; var sm = $('small', mini); sm.textContent = q && q.price ? q.chance + ' to hit' : ''; sm.hidden = !(q && q.price);
+    mini.classList.toggle('on', s.length + xn > 0); $('b', mini).textContent = q && q.price ? c + ' · ' + q.price : c + ' in your slip'; var sm = $('small', mini); sm.textContent = q && q.price ? q.chance + ' to hit' : ''; sm.hidden = !(q && q.price);
+    if(xn){ var all = s.length + xn; $('b', mini).textContent = all + (all === 1 ? ' leg' : ' legs') + ' in your slip'; sm.textContent = s.length ? s.length + ' NFL · ' + xn + ' other sports' : 'other sports'; sm.hidden = false; }   /* 12/1: one slip across every sport */
     if(s.length && !SD) load().then(function(){ if(SD) bar(); }); }
   bar();
   /* a home page's bar was painted before this script arrived: give it the numbers now. (Only where there is such a bar: the builder and
      the boards price their own slips from their own data, and the legs file is not fetched for them - tests/slip_bar.py counts.) */
+  try { if(window.BSX && window.BSX.count() && window.bsSlipPaint) window.bsSlipPaint(); } catch(e){}
   if(get().length && document.getElementById('hsbar')) load().then(function(){ if(SD && window.bsSlipPaint) try { window.bsSlipPaint(); } catch(e){} });
   back();
 })();

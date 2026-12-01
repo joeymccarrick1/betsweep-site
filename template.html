@@ -889,6 +889,7 @@ document.addEventListener('click', function(e){
   });
 })();
 </script>
+<script>/*XSLIPJS*/</script>
 <script>
 (function(){
   // ---- page betslip: the parlay builder's slip, on the boards. Legs are stored by key (player|market|line) so the two pages share one slip. ----
@@ -1133,7 +1134,21 @@ document.addEventListener('click', function(e){
     return '<div class="wide stake"><small>Suggested stake · quarter Kelly · 1u = 1% of bankroll</small><b style="color:' + (f > 0 ? 'var(--good)' : 'var(--mute)') + '">' + txt + '</b>' +
       '<span>Bankroll $<input type="number" inputmode="decimal" min="0" step="50" id="bkroll" value="' + (bkr || '') + '" placeholder="optional" style="width:90px"></span></div>'; }
   document.addEventListener('change', function(ev){ if(ev.target && ev.target.id === 'bkroll'){ try { localStorage.setItem('bs_bankroll', String(Math.max(0, +ev.target.value || 0))); } catch(e){} render(); } });
-  function render(){
+  /* owner 12/1 2:34 PM: one betslip across every sport. The NFL legs are priced as before (renderNFL); then the other sports' legs
+     (sport_slip.py XJS: window.BSX) are listed under them, multiplied into the headline price and chance, and put on the FanDuel link.
+     XR is what renderNFL worked out for the NFL legs it could price on this page. Nothing here can stop the NFL slip from drawing. */
+  var XR = null;
+  function render(){ XR = null; renderNFL();
+    try { var X = window.BSX; if(!X) return;
+      var nx = X.count(), n = sel.length + nx, wrap = $('#bslip'); wrap.hidden = !n; document.body.classList.toggle('hasslip', !!n);
+      document.querySelectorAll('#bslip .n').forEach(function(e){ e.textContent = n; });
+      var L = XR ? XR.ls.map(function(l){ var o = {id: 'nfl|' + l.k, k: l.k, sp: 'nfl', n: l.pl, l: l.gl ? String(l.ms || '').toLowerCase() : legText(l).slice(l.pl.length + 1), p: l.p, o: am(l.o), bn: 'FanDuel', g: 'nfl|' + l.g, gk: l.gl ? (l.g || '') : l.tm + ' vs ' + l.opp, ko: l.ko || 0};
+        if(l.fd && l.fd.m && l.fd.s) o.fd = [String(l.fd.m), String(l.fd.s)]; return o; }) : [];
+      X.mirror(D.week, sel.length, L, XR ? XR.dec : null, XR ? XR.fair : null, XR ? XR.same : false);
+      X.paint({ul: $('#bslipLegs'), price: $('#bslipPrice'), bar: $('#bslipbar b'), send: $('#bslipSend'), note: $('#bslipNote'), others: [$('#bslipDK'), $('#bslipHR')], rerender: render,
+        nfl: {count: sel.length, priced: !!XR && L.length === sel.length, legs: L, dec: XR ? XR.dec : null, fair: XR ? XR.fair : null, same: XR ? XR.same : false}});
+    } catch(e){} }
+  function renderNFL(){
     var ls = slipLegs(), others = sel.filter(function(k){ return !byKey[k]; }).length;
     var wrap = $('#bslip'); wrap.hidden = !sel.length; document.body.classList.toggle('hasslip', !!sel.length);
     document.querySelectorAll('#bslip .n').forEach(function(n){ n.textContent = sel.length; });
@@ -1170,6 +1185,7 @@ document.addEventListener('click', function(e){
     ls.forEach(function(l){ if(l.m === 'First TD' && ls.some(function(x){ return x.m === 'Anytime TD' && x.pl === l.pl; })) flags.push(l.pl + ' first TD already implies his anytime TD - FanDuel will not pay for both'); });
     $('#bslipFlags').innerHTML = flags.map(function(f){ return '⚠ ' + esc(f); }).join('<br>');
     $('#bslipbar b').textContent = sel.length + ' leg' + (sel.length>1?'s':'') + (others ? ' · ' + ls.length + ' priced here' : '') + ' · FD ' + decToAm(bookDec) + ' · fair ' + toAm(fair);
+    XR = {ls: ls, dec: bookDec, fair: fair, same: SP.same};
     send(ls); renderSaved();
   }
   function send(ls){
@@ -1261,7 +1277,7 @@ document.addEventListener('click', function(e){
   window.addEventListener('storage', function(e){ if(e.key === SLKEY) renderSaved(); });
   setInterval(function(){ if(savedSlips().length && !document.querySelector('#bsaved .namebox')) renderSaved(); }, 60000);   // a slip leaves the list at its kickoff without a reload
   $('#bslipbar').addEventListener('click', function(){ var w = $('#bslip'); w.classList.toggle('open'); $('#bslipbar').setAttribute('aria-expanded', String(w.classList.contains('open'))); });
-  $('#bslipClear').addEventListener('click', function(){ sel = []; save(); render(); });
+  $('#bslipClear').addEventListener('click', function(){ sel = []; save(); try { if(window.BSX) window.BSX.clear(); } catch(e){} render(); });
   function bslipText(){ var ls = slipLegs(); if(!ls.length) return ''; var SPt = slipDec(ls), bookDec = SPt.d, fair = joint(ls); return 'BetSweep slip · Week ' + D.week + '\n' + ls.map(function(l){ return '• ' + legText(l) + ' (' + am(l.o) + ') — model ' + pc(l.p) + ' vs book ' + pc(l.bk); }).join('\n') + '\nFanDuel ' + (SPt.same ? 'about ' : '') + decToAm(bookDec) + ' · model fair ' + toAm(fair) + ' (' + pc(fair) + ')\nbetsweep.co'; }
   if(window.BSBooks) BSBooks.attach($('#bslipBooks'), $('#bslipBooksPanel'), bslipText);
   $('#bslipCopy').addEventListener('click', function(){ var txt = bslipText();
