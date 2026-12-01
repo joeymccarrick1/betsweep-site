@@ -51,7 +51,7 @@ def due(now=None):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--write", action="store_true"); a = ap.parse_args()
-    items = due(); sec = os.environ.get("FEED_GRADE_SECRET", "")
+    items = due(); sec = (os.environ.get("FEED_GRADE_SECRET") or "").strip()   # 11/30: the GitHub value carries a stray line break (social_grade strips it too)
     print(f"{len(items)} item(s) due")
     if a.write and not sec: print("no secret set - dry run"); a.write = False
     if not a.write:
