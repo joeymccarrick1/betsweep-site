@@ -28,12 +28,21 @@ FAKE = r"""
            {id: 3, room_id: '22222222-2222-2222-2222-222222222222', user_id: 'u-eve', body: 'check https://evil.example/pay', slip: null, reply_to: null, status: 'ok', created_at: iso(2)}];
   var RX = [], seq = 10; window.__calls = [];
   function Q(t){ this.t = t; this.f = []; }
+  var FP = [], FV = [], FT = [];   // feed_posts / feed_votes / feed_tails (11/30: a Lounge slip is also a Social post)
+  Q.prototype.insert = function(row){ var t = this.t; window.__calls.push(['insert:' + t, row]);
+    if(t === 'feed_posts'){ var r0 = Object.assign({id: 501, score: 0, tails: 0}, row); FP.push(r0); this.ins = [{id: 501}]; }
+    if(t === 'feed_votes'){ FV.push({post_id: row.post_id, user_id: 'u-me'}); FP.forEach(function(x){ if(x.id === row.post_id) x.score++; }); }
+    if(t === 'feed_tails'){ FT.push({post_id: row.post_id, user_id: 'u-me'}); FP.forEach(function(x){ if(x.id === row.post_id) x.tails++; }); }
+    return this; };
+  Q.prototype.delete = function(){ this.del = 1; return this; };
   Q.prototype.select = function(){ return this; }; Q.prototype.order = function(){ return this; }; Q.prototype.limit = function(){ return this; }; Q.prototype.not = function(){ return this; };
   Q.prototype.eq = function(k, v){ this.f.push(function(r){ return r[k] === v; }); return this; };
   Q.prototype.in = function(k, v){ this.f.push(function(r){ return v.indexOf(r[k]) >= 0; }); return this; };
   Q.prototype.ilike = function(k, v){ this.f.push(function(r){ return String(r[k]).toLowerCase() === String(v).toLowerCase(); }); return this; };
-  Q.prototype.then = function(res){ var rows = this.t === 'msg_age' ? (aged ? [{user_id: 'u-me'}] : []) : this.t === 'msg_messages' ? M.slice().sort(function(a, b){ return b.id - a.id; }) : this.t === 'feed_profiles' ? Object.keys(P).map(function(k){ return P[k]; }) :
-      this.t === 'msg_reactions' ? RX : this.t === 'msg_prefs' ? [] : this.t === 'msg_blocks' ? [] : [];
+  Q.prototype.then = function(res){ if(this.ins) return Promise.resolve({data: this.ins, error: null}).then(res);
+    if(this.del){ var g0 = this.f; if(this.t === 'feed_votes'){ FV = FV.filter(function(r){ var hit = g0.every(function(g){ return g(r); }); if(hit) FP.forEach(function(x){ if(x.id === r.post_id) x.score--; }); return !hit; }); } window.__calls.push(['delete:' + this.t]); return Promise.resolve({data: null, error: null}).then(res); }
+    var rows = this.t === 'msg_age' ? (aged ? [{user_id: 'u-me'}] : []) : this.t === 'msg_messages' ? M.slice().sort(function(a, b){ return b.id - a.id; }) : this.t === 'feed_profiles' ? Object.keys(P).map(function(k){ return P[k]; }) :
+      this.t === 'msg_reactions' ? RX : this.t === 'msg_prefs' ? [] : this.t === 'msg_blocks' ? [] : this.t === 'feed_posts' ? FP : this.t === 'feed_votes' ? FV : this.t === 'feed_tails' ? FT : [];
     var f = this.f; return Promise.resolve({data: rows.filter(function(r){ return f.every(function(g){ return g(r); }); }), error: null}).then(res); };
   var rpc = function(n, a){ window.__calls.push([n, a]); var d = null, e = null;
     if(n === 'msg_age_confirm') aged = true;
@@ -48,6 +57,9 @@ FAKE = r"""
   var client = {from: function(t){ return new Q(t); }, rpc: rpc, channel: function(){ return {on: function(){ return this; }, subscribe: function(){ return this; }}; }, removeChannel: function(){}};
   window.bsAccount = {client: client, user: signed ? ME : null, signIn: function(){ window.__signin = 1; }};
   try { localStorage.setItem('bs_slipk_w' + (window.__BSW || 12), JSON.stringify(['Chuba Hubbard|Rushing Yards|70', 'Jalen Coker|Receptions|3'])); } catch(e){}
+  // the board this week, as /import.js would read it: both legs in one game three hours out
+  window.BSImport = {data: function(){ var w = (window.__MSGCFG || {}).week || window.__BSW || 12; return Promise.resolve({week: w, games: [{gid: 'CAR-TB', ko: now + 3 * 3600e3}],
+    legs: [{pl: 'Chuba Hubbard', m: 'Rushing Yards', ms: 'Rushing Yards', ln: 70, o: 104, g: 'CAR-TB', tm: 'CAR', opp: 'TB', fd: {m: '42.1', s: '7'}}, {pl: 'Jalen Coker', m: 'Receptions', ms: 'Receptions', ln: 3, o: -340, g: 'CAR-TB', tm: 'CAR', opp: 'TB'}]}); }};
   Object.defineProperty(window, 'bsAccount', {value: window.bsAccount, writable: false, configurable: false});
 })();
 """
@@ -92,6 +104,20 @@ def main():
         drawer = pg.evaluate("!!document.querySelector('.bsdrov') && getComputedStyle(document.querySelector('.bsdrov')).display !== 'none'")
         check(keys and keys[0] == 2 and drawer, f"Tail it loads the slip's legs into the reader's betslip and opens it ({keys}, sheet open {drawer})")
         pg.evaluate("window.bsDrawer && window.bsDrawer.close()"); pg.wait_for_timeout(300)
+        # owner 11/30 7:06 PM: a slip dropped in the Lounge goes up on Social too, and its upvotes / tails are the Social post's
+        pg.evaluate("localStorage.setItem('bs_slipk_w' + ((window.__MSGCFG || {}).week || window.__BSW || 12), JSON.stringify(['Chuba Hubbard|Rushing Yards|70', 'Jalen Coker|Receptions|3']))")
+        pg.click('[data-room="r-lounge"]'); pg.wait_for_timeout(600); pg.click("#addslip"); pg.wait_for_timeout(200); pg.fill("#txt", "Panthers run it"); pg.click("#send"); pg.wait_for_timeout(900)
+        cl = pg.evaluate("window.__calls"); ins = [x[1] for x in cl if x[0] == "insert:feed_posts"]; ms = [x[1] for x in cl if x[0] == "msg_send"][-1]
+        sc = pg.locator("#feed .m .slip").last; up = sc.locator("[data-up]")
+        check(ins and len(ins[0]["legs"]) == 2 and ins[0]["fd_odds"] and ins[0]["title"] == "Panthers run it" and ms["p_slip"].get("post") == 501 and up.count() == 1 and "0" in up.inner_text()
+              and sc.locator('a[href="/social/#p501"]').count() == 1, f"a Lounge slip is posted to Social first (2 legs, its price, the message as title) and the card links to that post with an upvote ({ins[:1] and ins[0].get('fd_odds')}, {ms['p_slip']})")
+        up.click(); pg.wait_for_timeout(500); up = pg.locator("#feed .m .slip").last.locator("[data-up]")
+        v1 = [x for x in pg.evaluate("window.__calls") if x[0] == "insert:feed_votes"]
+        check(v1 and v1[-1][1]["post_id"] == 501 and "1" in up.inner_text() and up.get_attribute("aria-pressed") == "true", f"▲ in the Lounge is a Social upvote on the same post ({up.inner_text()!r})")
+        up.click(); pg.wait_for_timeout(500); up = pg.locator("#feed .m .slip").last.locator("[data-up]")
+        check("delete:feed_votes" in [x[0] for x in pg.evaluate("window.__calls")] and "0" in up.inner_text() and up.get_attribute("aria-pressed") == "false", "tapping it again takes the upvote back")
+        pg.evaluate("window.bsDrawer && window.bsDrawer.close()"); pg.wait_for_timeout(300)
+        pg.click("#room .bk") if pg.locator("#room .bk").is_visible() else None
         pg.click('[data-tab="req"]'); pg.click('[data-room="22222222-2222-2222-2222-222222222222"]'); pg.wait_for_timeout(500)
         banner = pg.inner_text("#rbanner"); links = pg.locator("#feed a").count(); cmp = pg.locator("#room .cmp").is_hidden()
         check("wants to message you" in banner and links == 0 and cmp, f"a request: banner with Accept / Delete / Block, its link is plain text ({links} links), no composer until accepted")
