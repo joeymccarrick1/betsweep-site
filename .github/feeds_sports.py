@@ -120,7 +120,8 @@ def event(e):
             if v is not None: odds[k] = v
     return {"id": str(e.get("id")), "date": e.get("date"), "name": e.get("name"), "short": e.get("shortName"), "week": (e.get("week") or {}).get("number"), "stype": (e.get("season") or {}).get("type"),
             "note": [n.get("headline") for n in (c.get("notes") or []) if n.get("headline")], "state": ty.get("state"), "done": bool(ty.get("completed")),
-            "detail": ty.get("shortDetail") or ty.get("detail"), "period": st.get("period"), "clock": st.get("displayClock"), "venue": (c.get("venue") or {}).get("fullName"),
+            "detail": ty.get("shortDetail") or ty.get("detail"), "period": st.get("period"), "clock": st.get("displayClock"), "venue": (c.get("venue") or {}).get("fullName"), "city": ((c.get("venue") or {}).get("address") or {}).get("city"), "country": ((c.get("venue") or {}).get("address") or {}).get("country"),   # 12/1: where the stadium is, for the soccer boards' weather (sports/weather.py)
+           
             "neutral": c.get("neutralSite"), "tv": [b for x in (c.get("broadcasts") or []) for b in (x.get("names") or [])], "teams": [team(x) for x in (c.get("competitors") or [])], "odds": odds}
 
 
