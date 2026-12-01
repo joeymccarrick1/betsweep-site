@@ -85,6 +85,12 @@ def usable(B, now=None, any_age=False, sport="epl"):
 def pct(p): return f"{round(p * 100)}%"
 def regular(p): return p.get("xi") == "start" or (p.get("xi") is None and p["starts5"] >= REGULAR)
 def allow_rank(r, n): return n + 1 - r          # the board ranks the best defence 1; the card's scale is "1 allows the most"
+# owner 11/30 10:51 PM: "It's supposed to be offense vs defense like our nfl model. Coventry's offensive ranking vs Ipswich's defensive
+# ranking." Every matchup pill reads like the NFL boards' (build_boards.chip): this club's attack rank (1 = scores / shoots the most)
+# vs the opponent's defence rank (1 = allows the most), each in its own rank colour.
+def mu_pill(tm, o, opp, r, n):
+    return (f'<span class="mu"><i style="background:{N.rank_color(o, n)}">{E(tm)} #{o}</i><b>vs</b>'
+            f'<i style="background:{N.rank_color(r, n)}">{E(opp)} #{r}</i></span>')
 
 
 def player_li(p, top, ranks, B):
@@ -95,10 +101,10 @@ def player_li(p, top, ranks, B):
     tag = st.get("tag")
     xi = p.get("xi")
     role = {"start": "in the eleven", "bench": "on the bench", "no": "not in the squad"}.get(xi) or f"started {p['starts5']} of last 5"
-    mu_g = f'<span class="mu"><i style="background:{cg}">{E(p["opp"])} #{ag}</i><b>in</b><i class="nbg">goals allowed</i></span>'
-    mu_s = f'<span class="mu"><i style="background:{cs}">{E(p["opp"])} #{ash}</i><b>in</b><i class="nbg">shots allowed</i></span>'
-    tip_g = f"{p['opp']} rank #{ag} of {n} in goals allowed, adjusted for opponents (1 = allow the most)"
-    tip_s = f"{p['opp']} rank #{ash} of {n} in shots allowed, adjusted for opponents (1 = allow the most)"
+    mu_g = mu_pill(p["team"], t["att"][0], p["opp"], ag, n)
+    mu_s = mu_pill(p["team"], t["shots_for"][0], p["opp"], ash, n)
+    tip_g = f"{p['team']} attack #{t['att'][0]} of {n} in goals scored | {p['opp']} defence #{ag} of {n} in goals allowed (1 = scores / allows the most, adjusted for opponents)"
+    tip_s = f"{p['team']} attack #{t['shots_for'][0]} of {n} in shots | {p['opp']} defence #{ash} of {n} in shots allowed (1 = takes / allows the most)"
     tot = p["tot"]; per = p.get("per90") or {}
     f2 = lambda x: "–" if x is None else f"{x:.2f}"
     chips = (f'<span class="sc" data-k="goal" style="--c:{cg}" title="{E(tip_g)}"><small>To score</small><b>{pct(p["p_goal"])}</b>{mu_g}<span class="fd">{tot["goals"]} goal{"s" if tot["goals"] != 1 else ""} in {p["mins"]} min <small class="fdo">2+: {pct(p["p_goal2"])}</small></span></span>'
@@ -135,9 +141,9 @@ def player_li(p, top, ranks, B):
 def team_col(ab, m, B, top, ranks):
     t = B["teams"][ab]; opp = m["away"] if m["home"] == ab else m["home"]; o = B["teams"][opp]; n = B.get("n_clubs") or 20
     ag, ash = allow_rank(o["def"][0], n), allow_rank(o["shots_against"][0], n)
-    dm = (f'<span class="dm" style="--c:{N.rank_color(ag, n)}" title="{E(opp)} rank #{ag} of {n} in goals allowed, adjusted for opponents (1 = allow the most)"><span class="dl">Goals</span><b>#{ag}</b></span>'
-          f'<span class="dm" style="--c:{N.rank_color(ash, n)}" title="{E(opp)} rank #{ash} of {n} in shots allowed, adjusted for opponents (1 = allow the most)"><span class="dl">Shots</span><b>#{ash}</b></span>')
-    dsum = f'<li class="dsum">{N.badge(ab, t)}<span>vs {E(opp)} D</span><span class="dgrid">{dm}</span></li>'
+    dm = (f'<span class="dm eplmu" title="{E(ab)} attack #{t["att"][0]} of {n} in goals scored | {E(opp)} defence #{ag} of {n} in goals allowed (1 = scores / allows the most, adjusted for opponents)"><span class="dl">Goals</span>{mu_pill(ab, t["att"][0], opp, ag, n)}</span>'
+          f'<span class="dm eplmu" title="{E(ab)} #{t["shots_for"][0]} of {n} in shots | {E(opp)} #{ash} of {n} in shots allowed (1 = takes / allows the most)"><span class="dl">Shots</span>{mu_pill(ab, t["shots_for"][0], opp, ash, n)}</span>')
+    dsum = f'<li class="dsum">{N.badge(ab, t)}<span>{E(ab)} attack vs {E(opp)} defence</span><span class="dgrid">{dm}</span></li>'
     bits = [x for x in ((t.get("record") or ""), (f"form {t['form']}" if t.get("form") else ""), (f"attack #{t['att'][0]}, defence #{t['def'][0]} of {n}")) if x]
     note = f'<li class="nbrest">{E(" · ".join(bits))}</li>'
     inj = (('<li class="inj"><span>Out</span>' + "".join(f'<em>{E(x["name"])} <small>{E((x.get("why") or x["tag"]).split(" - ")[0])}</small></em>' for x in t["out"]) + '</li>') if t.get("out")
@@ -335,6 +341,8 @@ PITCH = ('<svg xmlns="http://www.w3.org/2000/svg" width="360" height="130" viewB
 PITCH_CSS = N.plays_css(PITCH)
 
 EPL_CSS = """
+.dsum .dm.eplmu{background:none;color:var(--ink);padding:0;align-items:center;gap:5px} .dm.eplmu .mu{display:inline-flex;border-radius:3px;overflow:hidden;font-family:var(--display);font-weight:700;font-size:10.5px;white-space:nowrap;border:1px solid var(--line)} .dm.eplmu .mu i{font-style:normal;color:#fff;padding:1px 5px} .dm.eplmu .mu b{font-weight:600;font-size:9px;padding:1px 3px;background:var(--chalk);color:var(--mute)}
+.dsum .dgrid:has(.eplmu){grid-template-columns:1fr}
 .eplmk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:8px 12px 4px}
 .eplmk span{min-width:0;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;padding:5px 8px;background:color-mix(in srgb,var(--ink) 4%,transparent)}
 .eplmk small{font-size:11.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .eplmk b{font-family:var(--display);font-weight:700;font-size:18px;line-height:1.15;color:var(--ink);white-space:nowrap}
@@ -391,7 +399,7 @@ def page(B, nba=False, R=None, have=None, cfg=None):
                + ('A player with no start this season keeps the fantasy list\'s group: DEF, MID or FWD.' if epl else '<b>SUB</b>: he has only come off the bench this season, so there is no position to go on.') + '</dd>')
               if any(p.get("role") for p in B["players"]) else "")
            + '<dt>Started N of last 5</dt><dd>The model does not pick line-ups. Players who started three or more of the club\'s last five matches are listed first; the rest sit under a line. When the confirmed elevens are in, about an hour before kickoff, each player is marked in the eleven or on the bench.</dd>'
-           '<dt>Chips</dt><dd>Tap a player. Each chip is a projection; its color is how much the opponent allows - goals for scoring and assists, shots for shots - #1 (green) allows the most and #' + str(B.get("n_clubs") or 20) + ' (red) the least.</dd>'
+           '<dt>Chips</dt><dd>Tap a player. Each chip is a projection with its matchup, read like the NFL boards: his club\'s attack rank vs the opponent\'s defence rank - goals for scoring and assists, shots for shots. #1 (green) scores or allows the most, #' + str(B.get("n_clubs") or 20) + ' (red) the least, so green against green is the best spot. The chip\'s colour is the defence.</dd>'
            + ('<dt>Out and doubts</dt><dd>From the official Fantasy Premier League list. A player listed out or suspended has no numbers; a doubt keeps his, with his chance of playing.</dd>' if not B.get("no_availability")
               else '<dt>Who\'s out</dt><dd>No injury list is read for this league yet, so nobody is marked out. Check the team news before trusting a player\'s number; the confirmed elevens still mark who starts.</dd>')
            + '</dl></details>')

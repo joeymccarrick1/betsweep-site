@@ -469,9 +469,12 @@ PAGE_CSS = """.soc .house{margin:0 0 14px} .soc .house .lab{display:block;font-f
 # owner 11/30 8:48 PM ("Okay let's do your idea for social"): Social and Messages are one place - Feed (this page) and Chats (/messages/)
 # under one tab strip; the header's chat button opens it (Chats when there are unread messages). The footer slot went to the Mismatch Board.
 def sctabs(on):
-    return (f'<nav class="sctabs" aria-label="Social"><a href="/social/"{' class="on" aria-current="page"' if on == "feed" else ''}>Feed</a>'
-            f'<a href="/messages/"{' class="on" aria-current="page"' if on == "chats" else ''}>Chats<b id="sctn" hidden></b></a></nav>')
-SCTABS_CSS = """.sctabs{display:flex;gap:6px;margin:0 0 12px;padding:4px;border-radius:12px;background:color-mix(in srgb,var(--ink) 7%,transparent);max-width:360px}
+    # 10:54 PM: "make it so you look at chats first before going to feed" - Chats is the first tab and where the header button goes
+    return (f'<nav class="sctabs" aria-label="Social"><a href="/messages/"{' class="on" aria-current="page"' if on == "chats" else ''}>Chats<b id="sctn" hidden></b></a>'
+            f'<a href="/social/"{' class="on" aria-current="page"' if on == "feed" else ''}>Feed</a></nav>')
+# 11/30 10:53 PM ("It's misaligned chat and feed. It like jumps when you go between the screens"): the strip sits outside each page's own
+# container (Social's and Messages' have different widths and padding), centred the same way on both, so it does not move between them.
+SCTABS_CSS = """.sctabs{display:flex;gap:6px;box-sizing:border-box;width:calc(100% - 28px);max-width:420px;margin:12px auto 10px;padding:4px;border-radius:12px;background:color-mix(in srgb,var(--ink) 7%,transparent)}
 .sctabs a{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;border-radius:9px;font-family:var(--display);font-weight:800;font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);text-decoration:none}
 .sctabs a.on{background:var(--card,var(--bg));color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.18)}
 .sctabs b{min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--red);color:#fff;font:700 11px/18px var(--body,inherit);letter-spacing:0} .sctabs b[hidden]{display:none}
@@ -1261,8 +1264,8 @@ def page(week, house=""):
 <meta name="description" content="Betslips posted by BetSweep users - tail them on FanDuel, upvote the best ones, and see which ones cashed. Graded live from the box score.">
 __BASE__
 <style>__BASECSS__{PAGE_CSS}{SHOT_CSS}{SAVED_CSS}{POST_CSS}{SCTABS_CSS}</style>
+{sctabs("feed")}
 <div class="soc">
- {sctabs("feed")}
  <h1>Social</h1>
  <p class="lede">Slips people are riding this week. Tail one in a tap, upvote the good ones. Talk them over in <a href="/messages/">Chats</a>.</p>
  <div class="bar"><a class="pri" href="/build/">+ Post a slip</a><button type="button" id="shotbtn" aria-controls="shot" aria-expanded="false">From a screenshot</button><button type="button" id="savbtn" data-w="{int(week)}" aria-controls="sav" aria-expanded="false" hidden>From saved slips</button><button type="button" id="mebtn" hidden>My slips</button><span class="seg"><button type="button" data-s="top">Top</button> <button type="button" data-s="new">New</button> <button type="button" data-s="following">Following</button> <button type="button" data-s="cashed">Cashed</button> <button type="button" data-s="sharp">Sharps</button></span></div>

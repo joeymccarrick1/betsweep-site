@@ -147,7 +147,7 @@ def expect(B):
             t, o = B["teams"][ab], B["teams"][opp]
             ps = sorted([x for x in B["players"] if x["team"] == ab and x["match"] == m["id"]], key=lambda x: (not K.regular(x), -x["p_goal"], x["name"]))
             role = lambda x: {"start": "in the eleven", "bench": "on the bench", "no": "not in the squad"}.get(x.get("xi")) or f"started {x['starts5']} of last 5"
-            cols[ab] = {"def": [f"Goals#{n + 1 - o['def'][0]}", f"Shots#{n + 1 - o['shots_against'][0]}"], "out": [x["name"] for x in t.get("out") or []], "doubt": [x["name"] for x in t.get("doubt") or []],
+            cols[ab] = {"def": [f"Goals{ab} #{t['att'][0]}vs{opp} #{n + 1 - o['def'][0]}", f"Shots{ab} #{t['shots_for'][0]}vs{opp} #{n + 1 - o['shots_against'][0]}"],   # 11/30: attack vs defence, like the NFL "out": [x["name"] for x in t.get("out") or []], "doubt": [x["name"] for x in t.get("doubt") or []],
                         "players": [[x["id"], x["name"], spot(x), role(x), pct(x["p_goal"]), (f"#{ranks[(x['id'], x['match'])]} {spot(x)}" if (x["id"], x["match"]) in ranks else ""), (x.get("status") or {}).get("tag") or "", not K.regular(x)] for x in ps],
                         "div": any(not K.regular(x) for x in ps)}
         best = m["scores"][0]
@@ -164,7 +164,7 @@ READ = r"""(function(){
   return [...document.querySelectorAll('.grid > .card[id]:not(.summary)')].map(function(c){
     var cols = {}; c.querySelectorAll('ul.col').forEach(function(u){
       var nm = function(e){ return tx(e).replace(tx(e.querySelector('small')), '').trim(); };
-      cols[u.getAttribute('data-team')] = {def: [...u.querySelectorAll('.dsum .dm')].map(function(d){ return tx(d.querySelector('.dl')) + tx(d.querySelector('b')); }),
+      cols[u.getAttribute('data-team')] = {def: [...u.querySelectorAll('.dsum .dm')].map(function(d){ return tx(d.querySelector('.dl')) + tx(d.querySelector('.mu')).replace(/\s+/g, ''); }).map(function(x){ return x.replace(/#/g, ' #').replace(/^(Goals|Shots) /, '$1').replace(/vs /, 'vs'); }),
         out: [...u.querySelectorAll('.inj:not(.epldoubt) em')].map(nm), doubt: [...u.querySelectorAll('.inj.epldoubt em')].map(nm), div: !!u.querySelector('.epldiv'),
         players: [...u.querySelectorAll('li.pl')].map(function(li){ var n = li.querySelector('.nm'), tags = [...n.querySelectorAll('.nbtag')], v = li.querySelector('.ppr .v'), name = tx(n); tags.forEach(function(t){ name = name.replace(tx(t), ''); });
           var st = tags.filter(function(t){ return t.classList.contains('t-q'); }).map(tx)[0] || '';
@@ -330,8 +330,9 @@ async def main():
                 lad: [...dd.querySelectorAll('.nblad li')].map(function(l){ return [tx(l.querySelector('span')), [...l.querySelectorAll('em')].map(function(e){ return tx(e).replace(' ', ''); })]; }), rec: [...dd.querySelectorAll('.nbl5 tbody tr')].map(function(r){ return [...r.children].map(tx); }),
                 flags: [...dd.querySelectorAll('.flags .fg')].map(tx), over: document.documentElement.scrollWidth - innerWidth, wide: dd.scrollWidth - dd.clientWidth}; })""", [k0, pid])
             ag, ash = n + 1 - O["def"][0], n + 1 - O["shots_against"][0]; f2 = lambda v: "–" if v is None else f"{v:.2f}"; tot = X["tot"]
-            wchips = [["goal", "To score", pct(X["p_goal"]), f"{X['opp']} #{ag}", f"{tot['goals']} goal{'s' if tot['goals'] != 1 else ''} in {X['mins']} min 2+: {pct(X['p_goal2'])}"], ["assist", "An assist", pct(X["p_assist"]), f"{X['opp']} #{ag}", f"{tot['assists']} this season"],
-                      ["shots", "Shots", f"{X['shots']:.1f}", f"{X['opp']} #{ash}", f"{f2(X['per90'].get('shots'))} per 90 {tot['shots']} taken"], ["sot", "On target", f"{X['sot']:.1f}", f"{X['opp']} #{ash}", f"{f2(X['per90'].get('sot'))} per 90 {tot['sot']} this season"]]
+            T_ = B["teams"][X["team"]]
+            wchips = [["goal", "To score", pct(X["p_goal"]), f"{X['team']} #{T_['att'][0]}", f"{tot['goals']} goal{'s' if tot['goals'] != 1 else ''} in {X['mins']} min 2+: {pct(X['p_goal2'])}"], ["assist", "An assist", pct(X["p_assist"]), f"{X['team']} #{T_['att'][0]}", f"{tot['assists']} this season"],
+                      ["shots", "Shots", f"{X['shots']:.1f}", f"{X['team']} #{T_['shots_for'][0]}", f"{f2(X['per90'].get('shots'))} per 90 {tot['shots']} taken"], ["sot", "On target", f"{X['sot']:.1f}", f"{X['team']} #{T_['shots_for'][0]}", f"{f2(X['per90'].get('sot'))} per 90 {tot['sot']} this season"]]
             check(not d["hidden"] and d["chips"] == wchips and d["over"] <= 0 and d["wide"] <= 1, T(f"{X['name']} opened: his chance to score and of an assist, his shots and shots on target, each with what {X['opp']} allow and his season beside it") + ("" if d["chips"] == wchips else f" (page {d['chips']}, board {wchips})"))
             wl = [[cap, [f"{L}+{pct(pr)}" for L, pr in X["ladder"][k] if pr >= 0.03]] for k, cap in (("shots", "Shots"), ("sot", "Shots on target")) if any(pr >= 0.03 for L, pr in X["ladder"][k])]
             check(d["lad"] == wl and d["rec"] == [[str(c) for c in g[:7]] for g in reversed(X["recent"])], T(f"the chance of each number of shots is the board's ({'; '.join(a + ' ' + ' '.join(b) for a, b in wl[:1])}), and his last {len(X['recent'])} appearances are listed newest first"))
