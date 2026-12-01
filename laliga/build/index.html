@@ -20,7 +20,7 @@
 <script>window.__BS_ACCOUNT={url:"https://fuwiqijgkgbzvnfnsans.supabase.co",key:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ1d2lxaWpna2dienZuZm5zYW5zIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1NDMxNzMsImV4cCI6MjEwODExOTE3M30.cHHSmNne8GWkMvVO5n3DRIyrmC2D0hmpI8DNbOxs7eU",google:false};</script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script defer src="/account.js"></script><script defer src="/risk.js"></script>
 <link rel="preload" href="/s/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/s/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin><title>BetSweep · La Liga Parlay Builder</title>
-<link rel="stylesheet" href="/s/tpl-bcf9f0e586.css">
+<link rel="stylesheet" href="/s/tpl-edf2cb23cc.css">
 <style>/*LIVECSS*/
 /*BOOKSCSS*/
 /* 11/4 page weight: off-screen game cards skip layout and paint (the boards page is ~1.5 MB of markup); render mode keeps everything live for screenshots */
@@ -201,6 +201,7 @@ body.hasslip{padding-bottom:64px}
 
 aside.bslip .sstyp{display:flex;align-items:center;gap:10px;margin:0 14px 10px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:13px;color:var(--mute)}
 aside.bslip .sstyp input{flex:none;width:96px;font:inherit;font-size:16px;text-align:center;border:1.5px solid var(--line);border-radius:8px;padding:6px;background:var(--bg);color:var(--ink)}
+aside.bslip i.sptag,.bslip i.sptag{font-style:normal;font-family:var(--display);font-weight:700;font-size:10px;letter-spacing:.06em;border:1px solid var(--line);border-radius:4px;padding:0 4px;color:var(--mute);margin-right:2px}
 aside.bslip .sstyp b{font-weight:700;color:var(--ink)} aside.bslip .sstyp .up{color:var(--good)} aside.bslip .sstyp .dn{color:var(--bad)}
 aside.bslip > ul.legs2 > li.l2 > .t > small i{font-style:normal;font-weight:700} aside.bslip > ul.legs2 > li.l2 > .t > small i.up{color:var(--good)} aside.bslip > ul.legs2 > li.l2 > .t > small i.dn{color:var(--bad)}
 .nblad em .addmini{margin-left:2px;width:24px;height:24px;font-size:15px} .nblad em:has(.addmini){padding-right:3px;align-items:center}
@@ -251,6 +252,7 @@ aside.bslip > ul.legs2 > li.l2 > .t > small i{font-style:normal;font-weight:700}
 <p class="sppre"><b>La Liga Parlay Builder.</b> Every leg the model prices, with FanDuel's price and the gap to the model where it is saved (Premier League). Open a game, pick a player, and slide a market to the line you want. The slip shows the chance of the whole thing, its fair price and the edge against your book's price, and follows you to the boards.</p><div class="bsec"><b>Best legs</b><small>the model&#x27;s 50 to 72% legs, most likely first · swipe</small></div><div id="bbest"></div><div class="bsec"><b>Bet by market</b><small>one market in every game · tap again to clear</small></div><div id="bmk"><button type="button" data-m="goal">Anytime goal</button><button type="button" data-m="assist">Anytime assist</button><button type="button" data-m="ga">To score or assist</button><button type="button" data-m="shots">Shots</button><button type="button" data-m="sot">Shots on target</button><button type="button" data-m="res">Result</button></div><div class="spsrch"><input type="search" id="bldq" placeholder="Find a player" aria-label="Find a player"></div><div id="bgames"></div><script src="/laliga/build/data-e8e7518ed658.js"></script><style>
 aside.bslip .sstyp{display:flex;align-items:center;gap:10px;margin:0 14px 10px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:13px;color:var(--mute)}
 aside.bslip .sstyp input{flex:none;width:96px;font:inherit;font-size:16px;text-align:center;border:1.5px solid var(--line);border-radius:8px;padding:6px;background:var(--bg);color:var(--ink)}
+aside.bslip i.sptag,.bslip i.sptag{font-style:normal;font-family:var(--display);font-weight:700;font-size:10px;letter-spacing:.06em;border:1px solid var(--line);border-radius:4px;padding:0 4px;color:var(--mute);margin-right:2px}
 aside.bslip .sstyp b{font-weight:700;color:var(--ink)} aside.bslip .sstyp .up{color:var(--good)} aside.bslip .sstyp .dn{color:var(--bad)}
 aside.bslip > ul.legs2 > li.l2 > .t > small i{font-style:normal;font-weight:700} aside.bslip > ul.legs2 > li.l2 > .t > small i.up{color:var(--good)} aside.bslip > ul.legs2 > li.l2 > .t > small i.dn{color:var(--bad)}
 .nblad em .addmini{margin-left:2px;width:24px;height:24px;font-size:15px} .nblad em:has(.addmini){padding-right:3px;align-items:center}
@@ -272,10 +274,36 @@ aside.bslip > ul.legs2 > li.l2 > .t > small i{font-style:normal;font-weight:700}
 </aside>
 <script>(function(){
   var W = document.getElementById('bslip'); if(!W) return;
-  var SPORT = W.getAttribute('data-sport'), KEY = 'bs_sslip_' + SPORT, ALWAYS = W.hasAttribute('data-always'), slip = [], subs = [];
+  /* owner 12/1 2:34 PM: "Our betslip needs to be able run across all pages on all sports. So I can add a leg from nfl, nba, and epl all
+     at the same time and send it to Fanduel". One list for every sport but the NFL (bs_xslip; a leg says its sport), and the NFL slip's
+     own legs as its pages last priced them (bs_xnfl, written by the NFL slip): this slip shows both, counts both, sends both. */
+  var SPORT = W.getAttribute('data-sport'), KEY = 'bs_xslip', NKEY = 'bs_xnfl', ALWAYS = W.hasAttribute('data-always'), slip = [], subs = [], NFL = null;
+  var TAG = {nfl: 'NFL', nba: 'NBA', cfb: 'CFB', epl: 'EPL', bundesliga: 'BUN', laliga: 'LIGA', seriea: 'SERIE A', mls: 'MLS'};
   function $(s){ return document.querySelector(s); }
   function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
-  function load(){ try { var a = JSON.parse(localStorage.getItem(KEY) || '[]'); slip = Array.isArray(a) ? a.filter(function(l){ return l && l.id && l.p > 0 && l.p <= 1 && !(l.ko && Date.now() > l.ko); }) : []; } catch(e){ slip = []; } }
+  function load(){ try { var a = JSON.parse(localStorage.getItem(KEY) || '[]'); slip = Array.isArray(a) ? a.filter(function(l){ return l && l.id && l.p > 0 && l.p <= 1 && !(l.ko && Date.now() > l.ko); }) : []; } catch(e){ slip = []; }
+    // a slip started before 12/1 2:34 PM sat in its own sport's list: brought into the one list, once
+    try { Object.keys(TAG).forEach(function(sp){ var k = 'bs_sslip_' + sp, o = JSON.parse(localStorage.getItem(k) || 'null'); if(!Array.isArray(o)) return; o.forEach(function(l){ if(l && l.id && !has(l.id) && !(l.ko && Date.now() > l.ko)){ l.sp = sp; slip.push(l); } }); localStorage.removeItem(k); save(); }); } catch(e){}
+    try { var m = JSON.parse(localStorage.getItem(NKEY) || 'null'); NFL = m && Array.isArray(m.legs) && m.legs.length ? m : null; if(NFL) NFL.legs = NFL.legs.filter(function(l){ return l && l.id && l.p > 0; }); } catch(e){ NFL = null; } }
+  function nflLegs(){ return NFL ? NFL.legs : []; }
+  // the NFL legs, priced now by the site's own slip maths (slipdrawer.py: window.bsSlip, the Parlay Builder's numbers) with FanDuel's
+  // link numbers from /b/slipbk.json; the copy an NFL page left (bs_xnfl) is what shows until that answers, or if it cannot
+  var nflBusy = false;
+  function nflWords(l){ var m = l.m || ''; if(l.gl) return ''; if(m === 'First TD') return 'first TD'; if(m === 'Anytime TD') return 'anytime TD'; if(/^\d\+ TD$/.test(m)) return m;
+    if(l.u || /^Under /.test(m)) return 'under ' + l.ln + ' ' + m.replace(/^Under /, '').toLowerCase(); return l.n + '+ ' + m.toLowerCase().replace(/\btds\b/, 'TDs'); }
+  function nflRefresh(){ var B = window.bsSlip; if(!B || !B.load || nflBusy) return; nflBusy = true;
+    B.load().then(function(){ var keys = B.get(); if(!keys.length){ nflBusy = false; if(NFL){ NFL = null; try { localStorage.removeItem(NKEY); } catch(e){} render(); } return; }
+      var q = B.quote(keys); if(!q){ nflBusy = false; return; }
+      return fetch('/b/slipbk.json').then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }).then(function(bk){ var K = (bk && bk.legs) || {};
+        var L = q.legs.map(function(l){ var r = K[l.k] || [], o = {id: 'nfl|' + l.k, k: l.k, sp: 'nfl', n: l.pl, l: nflWords(l), p: l.p, o: (l.o > 0 ? '+' : '') + Math.round(l.o), bn: 'FanDuel', g: 'nfl|' + l.g, gk: String(l.g).replace('-', ' @ '), ko: 0};
+          if(r[0] && r[1]) o.fd = [String(r[0]), String(r[1])]; return o; });
+        q.bad.forEach(function(b){ L.push({id: 'nfl|' + b.k, k: b.k, sp: 'nfl', n: String(b.k).split('|')[0], l: b.why === 'off' ? 'kicked off' : 'not on this week\'s board', p: 1, dead: 1, g: 'nfl|x' + b.k, gk: 'take it out', ko: 0}); });
+        NFL = {w: B.week, legs: L, dec: q.dec || null, fair: q.p || null, same: !!q.same, dead: q.bad.length}; nflBusy = false; render(); }); }).catch(function(){ nflBusy = false; }); }
+  // an NFL leg leaves from here too: out of the NFL slip's own list (its keys, by week) and out of the copy this page reads
+  function dropNfl(id){ if(!NFL) return; var l = NFL.legs.filter(function(x){ return x.id === id; })[0]; NFL.legs = NFL.legs.filter(function(x){ return x.id !== id; }); NFL.dec = null; NFL.fair = null; NFL.dead = NFL.legs.filter(function(x){ return x.dead; }).length;
+    try { var B = window.bsSlip; if(l && l.k && B && B.put){ B.put(B.get().filter(function(k){ return k !== l.k; })); if(!NFL.legs.length){ localStorage.removeItem(NKEY); NFL = null; } setTimeout(nflRefresh, 0); return; } } catch(e){}
+    try { if(l && l.k && NFL.w){ var kk = 'bs_slipk_w' + NFL.w, a = JSON.parse(localStorage.getItem(kk) || '[]'); if(Array.isArray(a)) localStorage.setItem(kk, JSON.stringify(a.filter(function(k){ return k !== l.k; }))); }
+      if(NFL.legs.length) localStorage.setItem(NKEY, JSON.stringify(NFL)); else { localStorage.removeItem(NKEY); NFL = null; } } catch(e){} }
   function save(){ try { if(slip.length) localStorage.setItem(KEY, JSON.stringify(slip)); else localStorage.removeItem(KEY); } catch(e){} }
   function has(id){ return slip.some(function(l){ return l.id === id; }); }
   function fair(p){ if(!(p > 0) || p >= 1) return '–'; return p >= 0.5 ? '-' + Math.round(p / (1 - p) * 100) : '+' + Math.round((1 - p) / p * 100); }
@@ -297,47 +325,51 @@ aside.bslip > ul.legs2 > li.l2 > .t > small i{font-style:normal;font-weight:700}
   function mark(){ [].forEach.call(document.querySelectorAll('.addbs[data-i],.addbs[data-leg]'), function(b){ var id = b.getAttribute('data-i'); if(!id){ try { id = JSON.parse(b.getAttribute('data-leg')).id; } catch(e){} }
       else if(id.charAt(0) === '~'){ var li = b.closest('li.pl'), cd = b.closest('section.card'); id = (li ? li.getAttribute('data-pid') : '') + '|' + (cd ? cd.getAttribute('data-gid') : '') + '|' + id.slice(1); }
       var on = has(id); b.classList.toggle('in', on); b.textContent = on ? '✓' : '+'; b.setAttribute('aria-pressed', String(on)); }); }
-  function toggle(l){ if(!l || !l.id) return; var k = -1; slip.forEach(function(x, i){ if(x.id === l.id) k = i; }); if(k >= 0) slip.splice(k, 1); else slip.push(l); save(); render(); var bar = $('#bslipbar'); bar.classList.remove('pulse'); void bar.offsetWidth; bar.classList.add('pulse'); }
+  function toggle(l){ if(!l || !l.id) return; if(!l.sp) l.sp = SPORT; var k = -1; slip.forEach(function(x, i){ if(x.id === l.id) k = i; }); if(k >= 0) slip.splice(k, 1); else slip.push(l); save(); render(); var bar = $('#bslipbar'); bar.classList.remove('pulse'); void bar.offsetWidth; bar.classList.add('pulse'); }
   function render(){
-    var n = slip.length; W.hidden = !n && !ALWAYS; document.body.classList.toggle('hasslip', !W.hidden);
+    var NL = nflLegs(), n = slip.length + NL.length; W.hidden = !n && !ALWAYS; document.body.classList.toggle('hasslip', !W.hidden);
     [].forEach.call(W.querySelectorAll('.n'), function(x){ x.textContent = n; });
     mark(); subs.forEach(function(f){ try { f(slip); } catch(e){} });
     var ul = $('#bslipLegs'), send = $('#bslipSend'), note = $('#bslipNote'), typ = $('#sstyp');
     if(!n){ ul.innerHTML = '<li class="empty">Tap + on any leg to start a slip.</li>'; $('#bslipPrice').innerHTML = ''; $('#bslipbar b').textContent = 'Your slip'; send.setAttribute('aria-disabled', 'true'); send.setAttribute('href', '#'); note.textContent = ''; typ.hidden = true; return; }
-    var p = 1, games = {}, same = false, d = 1, priced = true;
+    var p = 1, games = {}, same = false, d = 1, priced = true, about = false;
     slip.forEach(function(l){ p *= l.p; if(games[l.g]) same = true; games[l.g] = 1; var x = l.o ? dec(l.o) : null; if(x) d *= x; else priced = false; });
-    var book = priced && !same ? d : null, edge = book ? (p - 1 / book) * 100 : null;
-    $('#bslipbar b').textContent = n + ' leg' + (n > 1 ? 's' : '') + (book ? ' · ' + dam(book) : '') + ' · fair ' + fair(p);
-    $('#bslipPrice').innerHTML = '<div><small>' + (book ? 'Posted prices' : 'Book price') + '</small><b>' + (book ? dam(book) : '–') + '</b><span>' + (book ? (n > 1 ? 'the legs\' prices multiplied' : 'this leg') : same && priced ? 'same game: only the book prices it' : 'not every leg has a saved price') + '</span></div>'
-      + '<div><small>Model</small><b>' + pct(p) + '</b><span>to hit · fair ' + fair(p) + (edge != null ? ' · edge <i class="e ' + (edge >= 0 ? 'up' : 'dn') + '">' + (edge >= 0 ? '+' : '') + edge.toFixed(1) + '</i>' : '') + '</span></div>';
-    ul.innerHTML = slip.map(function(l){ var bk = l.o ? dec(l.o) : null, e = bk ? (l.p - 1 / bk) * 100 : null;
-      return '<li class="l2"><span class="t"><b>' + E(l.n) + (l.l ? ' <span style="font-weight:500;color:var(--mute)">' + E(l.l) + '</span>' : '') + '</b><small>' + E(l.gk) + ' · model ' + pct(l.p) + (bk ? ' vs ' + E(l.bn || 'book') + ' ' + pct(1 / bk) + ' · <i class="' + (e >= 0 ? 'up' : 'dn') + '">' + (e >= 0 ? '+' : '') + e.toFixed(1) + '</i>' : '') + '</small></span>'
-        + '<em class="o2"' + (l.o ? '' : ' style="font-size:13px;color:var(--mute);font-weight:600" title="No book price saved: the fair price of the model\'s chance"') + '>' + (l.o ? E(l.o) : 'fair ' + fair(l.p)) + '</em><button type="button" class="x" data-x="' + E(l.id) + '" aria-label="Remove ' + E(l.n) + ' ' + E(l.l) + '">✕</button></li>'; }).join('');
-    var ok = slip.filter(function(l){ return l.fd && FDID(l.fd[0]) && /^[0-9]+$/.test(l.fd[1]); });
+    // the NFL legs: the NFL slip's own numbers for them together when it left them (same-game legs joined its way), else one by one
+    if(NL.length && NFL.dead){ priced = false; p = NaN; }
+    else if(NL.length){ if(NFL.fair > 0 && NFL.dec > 1){ p *= NFL.fair; d *= NFL.dec; about = !!NFL.same; }
+      else { var ng = {}; NL.forEach(function(l){ p *= l.p; if(ng[l.g]) same = true; ng[l.g] = 1; var x = l.o ? dec(l.o) : null; if(x) d *= x; else priced = false; }); } }
+    var book = priced && !same ? d : null, edge = book ? (p - 1 / book) * 100 : null, ALL = NL.concat(slip);
+    $('#bslipbar b').textContent = n + ' leg' + (n > 1 ? 's' : '') + (book ? ' · ' + (about ? '≈' : '') + dam(book) : '') + (p >= 0 ? ' · fair ' + fair(p) : '');
+    $('#bslipPrice').innerHTML = '<div><small>' + (book ? 'Posted prices' : 'Book price') + '</small><b>' + (book ? (about ? '≈ ' : '') + dam(book) : '–') + '</b><span>' + (book ? (about ? 'NFL same-game legs estimated, the rest multiplied' : n > 1 ? 'the legs\' prices multiplied' : 'this leg') : same && priced ? 'same game: only the book prices it' : 'not every leg has a saved price') + '</span></div>'
+      + '<div><small>Model</small><b>' + (p >= 0 ? pct(p) : '–') + '</b><span>' + (p >= 0 ? 'to hit · fair ' + fair(p) : 'an NFL leg has kicked off or left the board: take it out') + (edge != null ? ' · edge <i class="e ' + (edge >= 0 ? 'up' : 'dn') + '">' + (edge >= 0 ? '+' : '') + edge.toFixed(1) + '</i>' : '') + '</span></div>';
+    ul.innerHTML = ALL.map(function(l){ var bk = l.o ? dec(l.o) : null, e = bk ? (l.p - 1 / bk) * 100 : null;
+      return '<li class="l2"><span class="t"><b>' + E(l.n) + (l.l ? ' <span style="font-weight:500;color:var(--mute)">' + E(l.l) + '</span>' : '') + '</b><small><i class="sptag">' + E(TAG[l.sp] || '') + '</i> ' + E(l.gk) + '' + (l.dead ? '' : ' · model ' + pct(l.p)) + (bk ? ' vs ' + E(l.bn || 'book') + ' ' + pct(1 / bk) + ' · <i class="' + (e >= 0 ? 'up' : 'dn') + '">' + (e >= 0 ? '+' : '') + e.toFixed(1) + '</i>' : '') + '</small></span>'
+        + '<em class="o2"' + (l.o ? '' : ' style="font-size:13px;color:var(--mute);font-weight:600" title="No book price saved: the fair price of the model\'s chance"') + '>' + (l.dead ? '–' : l.o ? E(l.o) : 'fair ' + fair(l.p)) + '</em><button type="button" class="x" data-x="' + E(l.id) + '" aria-label="Remove ' + E(l.n) + ' ' + E(l.l) + '">✕</button></li>'; }).join('');
+    var ok = ALL.filter(function(l){ return l.fd && FDID(l.fd[0]) && /^[0-9]+$/.test(l.fd[1]) && !(l.ko && Date.now() > l.ko); });
     if(ok.length){ send.setAttribute('href', 'https://sportsbook.fanduel.com/addToBetslip?' + ok.map(function(l, i){ return 'marketId[' + i + ']=' + encodeURIComponent(l.fd[0]) + '&selectionId[' + i + ']=' + encodeURIComponent(l.fd[1]); }).join('&')); send.setAttribute('aria-disabled', 'false'); }
     else { send.setAttribute('href', '#'); send.setAttribute('aria-disabled', 'true'); }
     note.textContent = (ok.length ? 'Opens FanDuel with ' + ok.length + ' of ' + n + ' leg' + (n > 1 ? 's' : '') + ' on your betslip at FanDuel\'s current price. Read every leg there before you place it. ' : 'FanDuel links are not saved for these legs yet: add them on FanDuel by hand. ')
-      + (ok.length && ok.length < n ? 'Add by hand: ' + slip.filter(function(l){ return ok.indexOf(l) < 0; }).map(function(l){ return l.n + ' ' + l.l; }).join('; ') + '. ' : '')
+      + (ok.length && ok.length < n ? 'Add by hand: ' + ALL.filter(function(l){ return ok.indexOf(l) < 0; }).map(function(l){ return l.n + ' ' + l.l; }).join('; ') + '. ' : '')
       + (same ? 'Two or more legs share a game, so they move together: the model\'s chance here multiplies them as if separate and is a rough guide.' : '');
-    typ.hidden = false; typed(p); }
+    typ.hidden = !(p >= 0); if(p >= 0) typed(p); }
   function typed(p){ var v = $('#sstypv').value, o = $('#sstypo'), d = dec(v); if(!d){ o.textContent = ''; return; } var e = (p - 1 / d) * 100; o.innerHTML = '<b class="' + (e >= 0 ? 'up' : 'dn') + '">Edge ' + (e >= 0 ? '+' : '') + e.toFixed(1) + '</b> · needs ' + (100 / d).toFixed(0) + '%'; }
   document.addEventListener('click', function(ev){
     var b = ev.target.closest && ev.target.closest('.addbs'); if(b && (b.hasAttribute('data-i') || b.hasAttribute('data-leg'))){ ev.preventDefault(); ev.stopPropagation(); toggle(fromBtn(b)); return; }
-    var x = ev.target.closest && ev.target.closest('#bslip .x[data-x]'); if(x){ var id = x.getAttribute('data-x'); slip = slip.filter(function(l){ return l.id !== id; }); save(); render(); return; }
+    var x = ev.target.closest && ev.target.closest('#bslip .x[data-x]'); if(x){ var id = x.getAttribute('data-x'); if(id.indexOf('nfl|') === 0) dropNfl(id); else { slip = slip.filter(function(l){ return l.id !== id; }); save(); } render(); return; }
     if(ev.target.closest && ev.target.closest('#bslipSend[aria-disabled="true"]')){ ev.preventDefault(); return; }
   }, true);
   function openBar(){ W.classList.toggle('open'); $('#bslipbar').setAttribute('aria-expanded', String(W.classList.contains('open'))); }
   $('#bslipbar').addEventListener('click', openBar);
   $('#bslipbar').addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openBar(); } });
-  $('#bslipClear').addEventListener('click', function(){ slip = []; save(); render(); W.classList.remove('open'); });
-  $('#bslipCopy').addEventListener('click', function(){ var t = slip.map(function(l){ return l.n + ' ' + l.l + (l.o ? ' ' + l.o : '') + ' (' + l.gk + ')'; }).join('\n'), b = this;
+  $('#bslipClear').addEventListener('click', function(){ slip = []; save(); nflLegs().slice().forEach(function(l){ dropNfl(l.id); }); render(); W.classList.remove('open'); });
+  $('#bslipCopy').addEventListener('click', function(){ var t = nflLegs().concat(slip).map(function(l){ return l.n + ' ' + l.l + (l.o ? ' ' + l.o : '') + ' (' + l.gk + ')'; }).join('\n'), b = this;
     var done = function(){ b.textContent = 'Copied'; setTimeout(function(){ b.textContent = 'Copy'; }, 1500); };
     if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, function(){}); });
-  $('#sstypv').addEventListener('input', function(){ typed(slip.reduce(function(a, l){ return a * l.p; }, 1)); });
-  window.addEventListener('storage', function(e){ if(e.key === KEY){ load(); render(); } });
-  window.addEventListener('pageshow', function(){ load(); render(); });
+  $('#sstypv').addEventListener('input', function(){ render(); });
+  window.addEventListener('storage', function(e){ if(e.key === KEY || e.key === NKEY){ load(); render(); } else if(/^bs_slipk_w/.test(e.key || '')) nflRefresh(); });
+  window.addEventListener('pageshow', function(){ load(); render(); nflRefresh(); });
   window.BSSlip = {has: has, toggle: toggle, legs: function(){ return slip.slice(); }, on: function(f){ subs.push(f); }, refresh: function(L){ var ch = false; slip = slip.map(function(l){ var x = L[l.id]; if(x){ ch = true; return x; } return l; }); if(ch){ save(); render(); } }, mark: mark};
-  load(); render();
+  load(); render(); nflRefresh();
 })();</script>
 
 </div>
@@ -429,6 +461,6 @@ aside.bslip > ul.legs2 > li.l2 > .t > small i{font-style:normal;font-weight:700}
 })();</script>
 <nav class="nx" aria-label="Where to next"><h2>Where to next</h2><div class="nxl"><a href="/laliga/fantasy/"><b>Fantasy</b><small>Who to start this round</small></a><a href="/laliga/beat/"><b>Beat the model</b><small>Your five against its five</small></a><a href="/laliga/lms/"><b>Last Man Standing</b><small>One team a round, never twice</small></a></div></nav>
 <p style="max-width:1360px;margin:10px auto 40px;padding:0 16px;color:var(--mute);font-size:12px;line-height:1.5">Information and analysis only, not betting advice; no outcome is guaranteed. 21+ (18+ where permitted). Problem gambling help: 1-800-GAMBLER. BetSweep is not affiliated with FanDuel or the NFL. Follow <a href="https://x.com/bet_sweep" style="color:var(--ink)">@bet_sweep on X</a> and <a href="https://www.instagram.com/bet_sweep" style="color:var(--ink)">Instagram</a>. Questions, corrections or a leg that graded wrong: <a href="mailto:support@betsweep.co" style="color:var(--ink)">support@betsweep.co</a>. BetSweep may earn a commission when you bet through links on this site; it never changes a pick or a grade (<a href="/responsible-gambling/" style="color:var(--ink)">disclosures</a>). © 2026 BetSweep LLC. BetSweep™ is a trademark of BetSweep LLC (U.S. Serial No. 50169404). · <a href="/guide/" style="color:var(--ink)">How to read BetSweep</a> · <a href="/terms/" style="color:var(--ink)">Terms</a> · <a href="/privacy/" style="color:var(--ink)">Privacy</a> · <a href="/responsible-gambling/" style="color:var(--ink)">Responsible gambling</a>.</p><nav class="apptabs" aria-label="app tabs"><a href="/" class=""><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span>Today</span></a><a href="/boards/" class=""><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg><span>Boards</span></a><a href="/build/" class=""><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/><circle cx="12" cy="12" r="9"/></svg><span>Builder</span></a><a href="/live/" class=""><svg viewBox="0 0 24 24"><path d="M4 12h3l2-6 4 12 2-6h5"/></svg><span>Live</span></a><a href="/sports/" class="spt "><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9" ry="5.5" transform="rotate(-35 12 12)"/><path d="M9.5 14.5l5-5M10 11.5l2.5 2.5M11.8 9.7l2.5 2.5"/></svg><span>NFL</span></a></nav>
-<script src="/s/app-f12dd80a14.js" defer></script>
+<script src="/s/app-e84dca54b7.js" defer></script>
 </body>
 </html>
