@@ -9,7 +9,9 @@ on:
   # GitHub's own schedule skips most runs in this repo, so this starts when sheet-mirror (started on time by the database timer, :05 and
   # :35) finishes. Most runs only read the free events list and spend nothing: a match is priced once the day before and once near kickoff.
   workflow_run: {workflows: [sheet-mirror], types: [completed]}
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      again: {description: "Hand-run only: also re-pull the next N matches (about 7 credits each). Leave 0.", default: "0"}
 permissions: {contents: write}
 concurrency: {group: sport-prices, cancel-in-progress: false}
 jobs:
@@ -27,8 +29,10 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
       - name: Premier League
-        env: {ODDS_API_KEY: "${{ secrets.ODDS_API_KEY }}"}
-        run: cd gen && python3 -m sports.snapshot_prices epl --out ../out
+        env: {ODDS_API_KEY: "${{ secrets.ODDS_API_KEY }}", AGAIN: "${{ inputs.again || '0' }}"}
+        run: |
+          case "$AGAIN" in ''|*[!0-9]*) AGAIN=0;; esac
+          cd gen && python3 -m sports.snapshot_prices epl --out ../out --again "$AGAIN"
       - name: save
         run: |
           cd out
