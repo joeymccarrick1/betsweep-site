@@ -59,6 +59,14 @@ def main():
         return 0
     sys.path.insert(0, HERE)
     import social_grade as SG
+    # 11/30 (sql/bot_queue_v1.sql): hand the whole queue to the database, whose own scheduler posts each item at its time every 5 minutes.
+    # GitHub's schedule ran this job twice on 11/30, so it can no longer be the clock. Until the owner has run that SQL, post directly.
+    try: allq = json.load(open(QUEUE)).get("items", [])
+    except FileNotFoundError: allq = []
+    r0 = SG.rest("rpc/bot_queue_add", body={"p_secret": sec, "p_items": allq})
+    if r0.get("ok"):
+        print(f"queue handed to the database: {r0.get('data')} item(s); it posts each one when due (every 5 minutes)"); return 0
+    print(f"database queue not set up yet ({r0.get('status')}): posting what is due directly")
     bad = 0
     for it in items:
         if it["kind"] == "post": r = SG.rest("rpc/feed_bot_post", body={"p_secret": sec, "p_row": it["row"]})
