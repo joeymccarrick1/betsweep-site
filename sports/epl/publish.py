@@ -406,6 +406,9 @@ def main():
     # than carry the old one for its hundred minutes.
     if keep and a.feeds and os.path.exists(os.path.join(a.feeds, "epl", "season.json")) and not any(p.get("role") for p in (pb or {}).get("players") or []):
         keep, why = False, "the last board has no specific positions and ESPN's season file is in reach"
+    # 12/1: the same for a kept board from before the position-against-position ranks
+    if keep and a.feeds and os.path.exists(os.path.join(a.feeds, "epl", "season.json")) and not any(p.get("mu") for p in (pb or {}).get("players") or []):
+        keep, why = False, "the last board has no position-against-position ranks and ESPN's season file is in reach"
     actuals = None
     if keep and not a.always:
         os.makedirs(gdir, exist_ok=True)
