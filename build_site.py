@@ -505,7 +505,7 @@ def _write_shared():
     except Exception as _e: print("note: the betslip sheet is not in this build:", _e)
     import peek as _PEEK; site_css += _PEEK.PEEK_CSS; app_js += "\n" + _PEEK.PEEK_JS   # 11/28: a game's Trends and Preview open over the board (the fourth of the six)
     try:   # owner 11/10: anonymous page counts ride in the shared script, only when account.PAGE_COUNTS is on (see account.py)
-        import account as _ACCT_HIT; app_js += _ACCT_HIT.hit_js()
+        import account as _ACCT_HIT; app_js += _ACCT_HIT.hit_js() + _ACCT_HIT.analytics_js()
     except Exception: pass
     for name, txt, ext in (("site", site_css, "css"), ("app", app_js, "js")) + ((("tpl", _TPL_CSS, "css"),) if _TPL_CSS else ()):
         fn = f"{name}-{_h(txt)}.{ext}"; open(os.path.join(SITE, "s", fn), "w", encoding="utf-8").write(txt); SHARED[name] = "/s/" + fn

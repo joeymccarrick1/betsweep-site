@@ -48,6 +48,44 @@ HIT_JS = r"""
   var p = location.pathname.toLowerCase().replace(/index\.html$/, ''); if(!/^\/[a-z0-9\/_-]*$/.test(p) || p.length > 80) return;
   fetch('__SB__/rest/v1/rpc/hit', {method: 'POST', keepalive: true, headers: {'Content-Type': 'application/json', apikey: '__KEY__', Authorization: 'Bearer __KEY__'}, body: JSON.stringify({p: p})}).catch(function(){}); }catch(e){} })();
 """
+# owner 11/30 7:10 PM ("Ok on the privacy"): PostHog (visits and taps) and Sentry (errors), with the policy wording he approved.
+# No PostHog SDK: events go straight to PostHog's capture endpoint, so nothing is captured that this script does not name - no
+# cookie (a random id in this browser's storage), no typed text, no message or post text, an account's id (never its email) only
+# when signed in. Sentry's loader reports page errors only (no replay, no tracing, no IP / default PII). Both are skipped when the
+# browser sends Do Not Track or Global Privacy Control, like the page counts. The PostHog project token and the Sentry DSN are
+# write-only public keys made for browsers.
+ANALYTICS = True
+ANALYTICS_SINCE = "November 30, 2026"
+POSTHOG_TOKEN = "phc_xU3dRCFYRPrj7oazEdJToPqFXVfprtqV2cBFZsQmh9i3"
+SENTRY_KEY = "c990af49cd4bf0cee9b57d945a12af03"
+ANALYTICS_JS = r"""
+/* analytics (owner 11/30): PostHog visits and taps, Sentry errors. See the Privacy Policy. */
+(function(){ try{ var n = navigator; if(n.globalPrivacyControl || n.doNotTrack === '1' || window.doNotTrack === '1') return; if(/bot|crawl|spider|headless|lighthouse/i.test(n.userAgent || '')) return;
+  if(!/(^|\.)betsweep\.co$/.test(location.hostname)) return;   // local copies and tests send nothing
+  function rid(){ return (Date.now().toString(36) + Math.random().toString(36).slice(2, 10)); }
+  var did; try { did = localStorage.getItem('bs_aid') || ''; if(!did){ did = rid(); localStorage.setItem('bs_aid', did); } } catch(e){ did = rid(); }
+  function sid(){ try { var t = Date.now(), v = JSON.parse(sessionStorage.getItem('bs_asid') || 'null'); if(!v || t - v.t > 30 * 60000) v = {id: rid(), t: t}; v.t = t; sessionStorage.setItem('bs_asid', JSON.stringify(v)); return v.id; } catch(e){ return did; } }
+  function uid(){ try { var A = window.bsAccount; return A && A.user && A.user.id || null; } catch(e){ return null; } }
+  var path = location.pathname.replace(/index\.html$/, ''), ref = document.referrer && document.referrer.indexOf(location.origin) !== 0 ? document.referrer.replace(/[?#].*$/, '') : '';
+  function send(ev, props){ try { var u = uid(), p = {distinct_id: u || did, $session_id: sid(), $current_url: location.origin + path + (location.hash && !/[@=]/.test(location.hash) ? location.hash : ''), $pathname: path, $host: location.host,
+      $referrer: ref || '$direct', $screen_width: screen.width, $screen_height: screen.height, $viewport_width: innerWidth, $lib: 'betsweep', $process_person_profile: !!u};
+    for(var k in props) p[k] = props[k]; if(u) p.$anon_distinct_id = did;
+    fetch('https://us.i.posthog.com/i/v0/e/', {method: 'POST', keepalive: true, headers: {'Content-Type': 'application/json'}, body: JSON.stringify({api_key: '__PH__', event: ev, properties: p, timestamp: new Date().toISOString()})}).catch(function(){}); } catch(e){} }
+  send('$pageview', {});
+  // a tap names the control, never what anyone typed or posted: the button's own label (cut short), its id / data- name, and a link's path on this site
+  document.addEventListener('click', function(e){ var el = e.target && e.target.closest && e.target.closest('a,button,[role="button"],summary,label'); if(!el || el.closest('.bd,.post .take,textarea,input')) return;
+    var d = [].filter.call(el.attributes || [], function(a){ return /^data-/.test(a.name); }).map(function(a){ return a.name.slice(5); }).slice(0, 4).join(','), h = el.getAttribute('href') || '';
+    var lab = (el.getAttribute('aria-label') || (el.matches('.msg *, .soc #feed *') ? '' : el.textContent) || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+    send('tap', {el: el.tagName.toLowerCase(), id: el.id || null, data: d || null, label: lab || null, href: /^\//.test(h) ? h.replace(/[?#].*$/, '') : (h ? (h.match(/^https?:\/\/([^\/]+)/) || [])[1] || null : null)}); }, true);
+  addEventListener('pagehide', function(){ send('$pageleave', {}); });
+  // Sentry: errors only
+  window.sentryOnLoad = function(){ try { Sentry.init({sendDefaultPii: false, tracesSampleRate: 0, replaysSessionSampleRate: 0, replaysOnErrorSampleRate: 0, environment: 'production',
+    beforeSend: function(ev){ try { var u = uid(); ev.user = u ? {id: u} : undefined; if(ev.request && ev.request.url) ev.request.url = ev.request.url.replace(/[?#].*$/, ''); } catch(x){} return ev; }}); } catch(e){} };
+  var sc = document.createElement('script'); sc.src = 'https://js.sentry-cdn.com/__SE__.min.js'; sc.crossOrigin = 'anonymous'; sc.async = true; document.head.appendChild(sc);
+}catch(e){} })();
+"""
+def analytics_js():
+    return ANALYTICS_JS.replace("__PH__", POSTHOG_TOKEN).replace("__SE__", SENTRY_KEY) if ANALYTICS else ""
 def hit_js():
     return HIT_JS.replace("__SB__", SUPABASE_URL).replace("__KEY__", SUPABASE_ANON) if PAGE_COUNTS else ""
 SUPABASE_JS = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"
