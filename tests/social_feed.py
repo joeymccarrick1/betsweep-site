@@ -172,8 +172,8 @@ async def main():
             # ---- owner 11/22: "press a color or emoji make the change in real time on the users profile picture"
             SAV = "(function(){ var a = document.querySelector('.prof .phd > .av') || document.querySelector('.prof > .av'); if(!a) return null; var r = a.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return {t: a.textContent, c: a.className, top: Math.round(r.top), bottom: Math.round(r.bottom), seen: !!t && (t === a || a.contains(t)), bar: !!document.querySelector('.prof .phd')}; })()"
             v0 = await pg.evaluate(SAV); pickc = "6" if "c6" not in v0["c"] else "3"
-            await pg.click(f'.pedit input[name=c][value="{pickc}"]', force=True); await pg.wait_for_timeout(150); v1 = await pg.evaluate(SAV)
-            await pg.click('.pedit .em input[value="🔥"]', force=True); await pg.wait_for_timeout(150); v2 = await pg.evaluate(SAV)
+            await pg.evaluate("document.querySelector('.pedit .sw').scrollIntoView({block: 'center'})"); await pg.click(f'.pedit input[name=c][value="{pickc}"]', force=True); await pg.wait_for_timeout(150); v1 = await pg.evaluate(SAV)
+            await pg.evaluate("document.querySelector('.pedit .em').scrollIntoView({block: 'center'})"); await pg.click('.pedit .em input[value="🔥"]', force=True); await pg.wait_for_timeout(150); v2 = await pg.evaluate(SAV)
             check(v0["bar"] and f"c{pickc}" in v1["c"] and v1["t"] == v0["t"] and v2["t"] == "🔥" and "em" in v2["c"].split() and f"c{pickc}" in v2["c"], f"[{theme}] on your own profile a tap on a colour, then an emoji, changes the picture at once ({v0['c']} {v0['t']} -> {v2['c']} {v2['t']})")
             await pg.evaluate("document.querySelector('.pedit label[title=\"Titans\"]').scrollIntoView({block: 'center'})"); await pg.wait_for_timeout(250)
             await pg.click('.pedit label[title="Titans"] input', force=True); await pg.wait_for_timeout(200); v3 = await pg.evaluate(SAV)
