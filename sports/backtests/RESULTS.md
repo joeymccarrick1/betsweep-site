@@ -73,3 +73,21 @@ Player layer, 2026 (not bettable in Tennessee):
 | Rushing yards | 1,737 | 33.54 | 33.16 | 1.1% |
 | Receiving yards | 3,023 | 27.74 | 27.70 | 0.1% |
 | Receptions | 3,294 | 1.69 | 1.69 | 0.2% |
+
+## Bundesliga, La Liga, Serie A, MLS (and the shared settings on Premier League data) - 12/1
+
+Each match was predicted from earlier matches of the same season only, after a 50-match warm-up. The numbers are in soccer.json; the script is research/soccer_walkforward.py.
+
+| League | Matches | Result log loss: model | Base rates | Likeliest result right | Goals miss: model | League average |
+|---|---|---|---|---|---|---|
+| Bundesliga | 47 | 1.0138 | 1.0857 | 27 (base 21) | 1.096 | 1.153 |
+| La Liga | 89 | 0.9780 | 1.0996 | 48 (base 34) | 0.952 | 1.081 |
+| Serie A | 80 | 0.9093 | 1.0327 | 48 (base 40) | 1.031 | 1.168 |
+| MLS | 478 | 1.0510 | 1.0761 | 226 (base 216) | 0.990 | 1.045 |
+| Premier League data | 70 | 1.0435 | 1.0822 | 34 (base 32) | 0.938 | 0.994 |
+
+What it does not show: over 2.5 goals and both-teams-to-score are no better than the league's base rate in Serie A and on Premier League data, and only slightly better in MLS. Win, draw and loss are where the model earns its place. The European samples are 47 to 89 matches, which is too few to tune on.
+
+Tried and left alone (pooled over the four leagues): shot blend 0 to 1, half-life 120 and 500 days, low-score correction 0 to -0.18, shot-on-target weight 2 and 4. None beat the board's settings by more than 0.0012 or in all four leagues.
+
+Adopted: MLS alone mixes 6 games of prior into each club's rating instead of 2 (1.0549 -> 1.0510, better in both halves of the season; sides called 60%+ went from said 67.0 / hit 58.0 to said 64.8 / hit 61.0). The three European leagues were best at 2.

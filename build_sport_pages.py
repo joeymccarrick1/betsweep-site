@@ -1408,7 +1408,7 @@ HOW = {
              ("Per-minute rates", "Points, rebounds, assists and threes per minute, from earlier games only, times tonight's minutes."),
              ("The matchup, at its real size", "What tonight's opponent allows to guards, forwards and centers, against the league. It moves the numbers a little: in the tests it was worth far less than minutes."),
              ("Chance of every line", "Each projection becomes a chance of reaching 15, 20, 25 points and so on, fitted on past misses."),
-             ("Proof", "In the test on 2026-27 games through mid-November it was about 7% closer than a player's season average on points, rebounds and assists. Live is the real exam: every game is locked at tip and graded against the box score, and the running number is on the Season and Receipts pages, whatever it says.")]),
+             ("Proof", "In tests it is 2 to 3% closer than a player's season average on points, rebounds and assists once the season is a month old, and about 11% closer in the opening weeks, when a season average rests on a handful of games. Those tests know who sat out that night; the live board does not know a late scratch, and its lead has been smaller. Live is the real exam: every game is locked at tip and graded against the box score, and the running number is on the Season and Receipts pages, whatever it says.")]),
     "soccer": ("How the soccer model works",
                [("Attack and defence", "Each club's attack and defence, solved together so a hard schedule is not mistaken for a bad team, on a blend of expected goals and goals. Home and away count."),
                 ("Every scoreline", "Each side's expected goals give the chance of every score, and from those: home, draw, away, totals and both teams to score."),

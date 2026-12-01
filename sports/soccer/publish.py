@@ -42,6 +42,17 @@ PARAMS = {
     "k_rate_min": 900.0,     # minutes of the position's average rate mixed into a player's rate (ten matches)
     "start_min_k": 1.0,      # starts of prior mixed into 'minutes when he starts'
 }
+# A league's own setting, kept only where a walk-forward test on that league's season beat the shared one in both halves.
+# MLS (478 matches, 12/1): 6 games of prior instead of 2 - result log loss 1.0549 -> 1.0510 (first half 1.0514 -> 1.0462, second
+# 1.0584 -> 1.0558), and sides it called 60%+ went from said 67.0 / hit 58.0 to said 64.8 / hit 61.0. The other three leagues were
+# best at 2, and so was the test's best guess for them at every other value tried.
+LEAGUE_PARAMS = {"mls": {"k_games": 6.0}}
+
+
+def params(lg):
+    return dict(PARAMS, **LEAGUE_PARAMS.get(lg, {}))
+
+
 POS = {"G": "GK"}            # ESPN's formation places -> the four the page shows; everything else by its letters below
 
 
@@ -104,7 +115,7 @@ def ranks(vals, low_is_first=False):
 
 def build(lg, feeds, now=None):
     now = now or dt.datetime.now(dt.timezone.utc)
-    P = PARAMS
+    P = params(lg)
     A = load(os.path.join(feeds, lg, "season.json")) or {}
     sb = load(os.path.join(feeds, lg, "scoreboard.json")) or {}
     lu = load(os.path.join(feeds, lg, "lineups.json")) or {}

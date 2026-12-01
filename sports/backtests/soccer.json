@@ -1,0 +1,284 @@
+{
+ "made": "2026-12-01",
+ "warm_up_matches": 50,
+ "note": "Each match predicted from earlier matches of the same season only. Lower is better.",
+ "leagues": {
+  "bun": {
+   "matches": 47,
+   "settings": {
+    "shot_blend": 0.5,
+    "sot_weight": 3.0,
+    "half_life": 240.0,
+    "k_games": 2.0,
+    "rho": -0.12,
+    "k_rate_min": 900.0,
+    "start_min_k": 1.0
+   },
+   "result_log_loss": {
+    "model": 1.0138,
+    "base_rates": 1.0857,
+    "all_teams_alike": 1.0798
+   },
+   "likeliest_result_right": {
+    "model": 27,
+    "base_rates": 21
+   },
+   "over_2_5_brier": {
+    "model": 0.2242,
+    "base_rates": 0.2319
+   },
+   "both_score_brier": {
+    "model": 0.2432,
+    "base_rates": 0.2448
+   },
+   "goals_mae": {
+    "model": 1.096,
+    "league_average": 1.153
+   },
+   "said_hit_by_fifth": [
+    {
+     "n": 34,
+     "said": 15.1,
+     "hit": 20.6
+    },
+    {
+     "n": 65,
+     "said": 27.2,
+     "hit": 26.2
+    },
+    {
+     "n": 26,
+     "said": 50.0,
+     "hit": 53.8
+    },
+    {
+     "n": 15,
+     "said": 68.5,
+     "hit": 60.0
+    },
+    {
+     "n": 1,
+     "said": 85.8,
+     "hit": 0.0
+    }
+   ]
+  },
+  "lal": {
+   "matches": 89,
+   "settings": {
+    "shot_blend": 0.5,
+    "sot_weight": 3.0,
+    "half_life": 240.0,
+    "k_games": 2.0,
+    "rho": -0.12,
+    "k_rate_min": 900.0,
+    "start_min_k": 1.0
+   },
+   "result_log_loss": {
+    "model": 0.978,
+    "base_rates": 1.0996,
+    "all_teams_alike": 1.0952
+   },
+   "likeliest_result_right": {
+    "model": 48,
+    "base_rates": 34
+   },
+   "over_2_5_brier": {
+    "model": 0.2302,
+    "base_rates": 0.2468
+   },
+   "both_score_brier": {
+    "model": 0.2292,
+    "base_rates": 0.2451
+   },
+   "goals_mae": {
+    "model": 0.952,
+    "league_average": 1.081
+   },
+   "said_hit_by_fifth": [
+    {
+     "n": 43,
+     "said": 15.2,
+     "hit": 16.3
+    },
+    {
+     "n": 149,
+     "said": 28.2,
+     "hit": 26.2
+    },
+    {
+     "n": 56,
+     "said": 49.0,
+     "hit": 50.0
+    },
+    {
+     "n": 17,
+     "said": 66.2,
+     "hit": 76.5
+    },
+    {
+     "n": 2,
+     "said": 85.3,
+     "hit": 100.0
+    }
+   ]
+  },
+  "sea": {
+   "matches": 80,
+   "settings": {
+    "shot_blend": 0.5,
+    "sot_weight": 3.0,
+    "half_life": 240.0,
+    "k_games": 2.0,
+    "rho": -0.12,
+    "k_rate_min": 900.0,
+    "start_min_k": 1.0
+   },
+   "result_log_loss": {
+    "model": 0.9093,
+    "base_rates": 1.0327,
+    "all_teams_alike": 1.0493
+   },
+   "likeliest_result_right": {
+    "model": 48,
+    "base_rates": 40
+   },
+   "over_2_5_brier": {
+    "model": 0.238,
+    "base_rates": 0.2378
+   },
+   "both_score_brier": {
+    "model": 0.2578,
+    "base_rates": 0.2544
+   },
+   "goals_mae": {
+    "model": 1.031,
+    "league_average": 1.168
+   },
+   "said_hit_by_fifth": [
+    {
+     "n": 32,
+     "said": 15.4,
+     "hit": 9.4
+    },
+    {
+     "n": 143,
+     "said": 28.2,
+     "hit": 25.2
+    },
+    {
+     "n": 49,
+     "said": 48.7,
+     "hit": 53.1
+    },
+    {
+     "n": 16,
+     "said": 67.9,
+     "hit": 93.8
+    }
+   ]
+  },
+  "mls": {
+   "matches": 478,
+   "settings": {
+    "shot_blend": 0.5,
+    "sot_weight": 3.0,
+    "half_life": 240.0,
+    "k_games": 6.0,
+    "rho": -0.12,
+    "k_rate_min": 900.0,
+    "start_min_k": 1.0
+   },
+   "result_log_loss": {
+    "model": 1.051,
+    "base_rates": 1.0761,
+    "all_teams_alike": 1.07
+   },
+   "likeliest_result_right": {
+    "model": 226,
+    "base_rates": 216
+   },
+   "over_2_5_brier": {
+    "model": 0.2289,
+    "base_rates": 0.2304
+   },
+   "both_score_brier": {
+    "model": 0.2285,
+    "base_rates": 0.2324
+   },
+   "goals_mae": {
+    "model": 0.99,
+    "league_average": 1.045
+   },
+   "said_hit_by_fifth": [
+    {
+     "n": 94,
+     "said": 16.9,
+     "hit": 19.1
+    },
+    {
+     "n": 922,
+     "said": 27.5,
+     "hit": 27.5
+    },
+    {
+     "n": 377,
+     "said": 48.3,
+     "hit": 48.0
+    },
+    {
+     "n": 41,
+     "said": 64.8,
+     "hit": 61.0
+    }
+   ]
+  },
+  "epl": {
+   "matches": 70,
+   "settings": "the Premier League's own model is graded in epl.json; this row uses the shared soccer settings on its data",
+   "result_log_loss": {
+    "model": 1.0435,
+    "base_rates": 1.0822,
+    "all_teams_alike": 1.0708
+   },
+   "likeliest_result_right": {
+    "model": 34,
+    "base_rates": 32
+   },
+   "over_2_5_brier": {
+    "model": 0.2587,
+    "base_rates": 0.2535
+   },
+   "both_score_brier": {
+    "model": 0.2651,
+    "base_rates": 0.2529
+   },
+   "goals_mae": {
+    "model": 0.938,
+    "league_average": 0.994
+   },
+   "said_hit_by_fifth": [
+    {
+     "n": 16,
+     "said": 15.6,
+     "hit": 18.8
+    },
+    {
+     "n": 147,
+     "said": 29.6,
+     "hit": 29.3
+    },
+    {
+     "n": 41,
+     "said": 48.6,
+     "hit": 51.2
+    },
+    {
+     "n": 6,
+     "said": 67.1,
+     "hit": 50.0
+    }
+   ]
+  }
+ }
+}
