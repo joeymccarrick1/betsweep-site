@@ -199,7 +199,11 @@ def empty():
             "res": {"n": 0, "brier": 0.0, "base": 0.0, "ll": 0.0, "bll": 0.0, "top": 0, "btop": 0},
             "o25": ev(), "btts": ev(), "goals": ct(), "cal": z(len(EDGES) + 1),
             # 11/24, against the posted price (market()), on the matches that had one at the lock: the price's miss score and the model's on those same matches
-            "mkt": {"n": 0, "price": 0.0, "model": 0.0, "pll": 0.0, "mll": 0.0, "ptop": 0, "mtop": 0, "on": 0, "oprice": 0.0, "omodel": 0.0},
+            "mkt": {"n": 0, "price": 0.0, "model": 0.0, "pll": 0.0, "mll": 0.0, "ptop": 0, "mtop": 0, "on": 0, "oprice": 0.0, "omodel": 0.0,
+                    # 12/1, a challenger kept in the shadows: half the model, half the price, on the same matches. It has its own counts
+                    # (xn, xon) because rows graded before it existed have none. Live to 12/1 (research/soccer_price_mix.py, 51 matches,
+                    # 31 with a 2.5 line): result 0.6159 model / 0.6152 price / 0.6131 mix; over 2.5 0.2610 / 0.2264 / 0.2418.
+                    "xn": 0, "mix": 0.0, "xon": 0, "omix": 0.0},
             "pl": {"n": 0, "sub": 0, "dnp": 0, "reg": 0, "reg_start": 0, "goal": ch(), "assist": ch(), "shots": ct(), "sot": ct(),
                    "min": {"n": 0, "abs": 0.0, "err": 0.0},
                    "cal": {"goal": z(len(GOAL_EDGES) + 1), "assist": z(len(GOAL_EDGES) + 1), "shots": z(len(EDGES) + 1), "sot": z(len(EDGES) + 1)}}}
@@ -264,6 +268,8 @@ def grade_match(lk, fs):
         M["ptop"] = int(max(THREE, key=lambda k: mk[k]) == out); M["mtop"] = int(max(THREE, key=lambda k: p[k]) == out)
         if not beyond and "over25" in mk and ok(p, ("over25",)):
             M["on"] = 1; M["oprice"] = (mk["over25"] - hap["over25"]) ** 2; M["omodel"] = (p["over25"] - hap["over25"]) ** 2
+            M["xon"] = 1; M["omix"] = ((p["over25"] + mk["over25"]) / 2 - hap["over25"]) ** 2
+        M["xn"] = 1; M["mix"] = sum(((p[k] + mk[k]) / 2 - hap[k]) ** 2 for k in THREE)
     for key, k in (("o25", "over25"), ("btts", "btts")):
         if not beyond and ok(p, (k,)) and ok(bp, (k,)):
             S[key] = {"n": 1, "brier": (p[k] - hap[k]) ** 2, "base": (bp[k] - hap[k]) ** 2, "hit": int(hap[k])}
@@ -462,7 +468,8 @@ def summary(rec):
            "pl": None}
     M = t["mkt"]
     out["mkt"] = ({"n": M["n"], "price": M["price"] / M["n"], "model": M["model"] / M["n"], "ptop": M["ptop"], "mtop": M["mtop"],
-                   "o25": ({"n": M["on"], "price": M["oprice"] / M["on"], "model": M["omodel"] / M["on"]} if M["on"] else None)} if M["n"] else None)
+                   "o25": ({"n": M["on"], "price": M["oprice"] / M["on"], "model": M["omodel"] / M["on"]} if M["on"] else None),
+                   "mix": ({"n": M["xn"], "res": M["mix"] / M["xn"], "o25_n": M.get("xon", 0), "o25": (M["omix"] / M["xon"] if M.get("xon") else None)} if M.get("xn") else None)} if M["n"] else None)
     P = t["pl"]
     if P["n"]:
         ch = lambda s: {"n": s["n"], "hit": s["hit"], "exp": s["exp"], "bn": s["bn"], "model": div(s["brier"], s["bn"]), "base": div(s["base"], s["bn"])}
