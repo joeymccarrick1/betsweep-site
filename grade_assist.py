@@ -18,6 +18,20 @@ HERE = os.path.dirname(os.path.abspath(__file__)); IN = os.path.join(HERE, "in")
 sys.path.insert(0, HERE); import slipgrade as SG
 COLS = ["Date", "Week", "Game(s)", "Slip", "Legs", "Price", "Type", "Built by", "Result", "Notes"]
 
+import re
+def tidy(legs):
+    """12/1: the log's own wording that the leg reader does not take - a price after the leg "(-200)", "Anytime TD 1+", "ATD", a note in
+    [brackets], "(either player)". Week 12 left 54 slips open for those alone. The reader itself (slipgrade.py) is unchanged."""
+    s = re.sub(r"\[[^\]]*\]", "", str(legs))
+    s = re.sub(r"\s*\((?:[+-]?\d+|either player[^)]*|not on our board[^)]*|added[^)]*)\)", "", s, flags=re.I)
+    s = re.sub(r"\bAnytime TD 1\+", "Anytime TD", s, flags=re.I)
+    s = re.sub(r"\bATD\b", "anytime TD", s)
+    # "Caleb Williams Passing Yards 250+" (the market before the number, as the boards name it) -> "Caleb Williams 250+ passing yards"
+    s = re.sub(r"\b(Passing|Receiving|Rushing|Rush \+ Rec) Yards (\d+(?:\.\d)?)\+", lambda m: f"{m.group(2)}+ {m.group(1).lower()} yards", s)
+    s = re.sub(r"\b(Receptions|Passing TDs) (\d+)\+", lambda m: f"{m.group(2)}+ {m.group(1).lower()}", s)
+    return s
+
+
 def load(path=None):
     try: v = json.load(open(path or os.path.join(IN, "assist.json")))["values"]
     except Exception as e: raise SystemExit(f"no in/assist.json ({e}) - read 'ASSIST - Slip Log'!A1:J500 into it first")
@@ -52,7 +66,7 @@ def main(argv):
     updates, pending, lines, n = [], [], [], {"WON": 0, "LOST": 0}; u = 0.0; agree = disagree = 0
     for i, r in todo:
         if wk(r) != week: continue
-        g = G.slip(r["Legs"], r["Game(s)"]); res = g["result"]
+        g = G.slip(tidy(r["Legs"]), r["Game(s)"]); res = g["result"]
         if check:
             had = str(r["Result"]).upper(); want = "WON" if "WON" in had and "LOST" not in had else "LOST" if "LOST" in had else None
             ok = res == want or res == "PENDING"
@@ -61,8 +75,10 @@ def main(argv):
             continue
         if res == "PENDING":
             pending.append(f"row {i} {r['Slip']}: {'; '.join(g['pending'])}"); lines.append(f"row {i} {r['Slip'][:38]}: open ({g['hit']}/{g['n']} so far) - {'; '.join(g['pending'])[:140]}"); continue
-        note = (str(r["Notes"]).strip() + " | " if str(r["Notes"]).strip() else "") + "Auto-graded: " + g["notes"]
-        updates.append({"range": f"'ASSIST - Slip Log'!I{i}:J{i}", "values": [[res, note[:900]]]})
+        # 12/1: the note the row already had is kept whole - only the grade's own part is capped. note[:900] cut the owner's and the
+        # assistant's notes on long rows (row 82 of Week 12 lost its last two sentences before the grade was even added).
+        note = (str(r["Notes"]).strip() + " | " if str(r["Notes"]).strip() else "") + ("Auto-graded: " + g["notes"])[:900]
+        updates.append({"range": f"'ASSIST - Slip Log'!I{i}:J{i}", "values": [[res, note]]})
         n[res] += 1; x = units(r["Price"], res == "WON"); u += x or 0
         lines.append(f"row {i} {r['Slip'][:38]}: {res} ({g['hit']}/{g['n']})" + (f" {x:+.2f}u at {r['Price']}" if x is not None else ""))
     for l in lines: print(l)
