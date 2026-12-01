@@ -71,11 +71,12 @@ SWITCH_JS = r"""
   var k = cur(), me = by[k], sp = tabs.querySelector('a.spt');
   if(k !== 'nfl') live(me).then(function(ok){ if(!ok){ setk('nfl'); location.reload(); } });   // its page went (out of season / stale board): back to the NFL
   if(sp){ sp.querySelector('span').textContent = me.s; var ic = ICON[me.g]; if(ic){ var old = sp.querySelector('svg'); if(old) old.outerHTML = ic; } sp.setAttribute('aria-label', 'Sport: ' + me.n + '. Change sport');
-    if(k !== 'nfl' && location.pathname.indexOf(me.p) === 0) sp.classList.add('on'); }
+    if(k !== 'nfl' && location.pathname === me.p) sp.classList.add('on'); }
   if(k !== 'nfl'){
     [].forEach.call(tabs.querySelectorAll('a'), function(a){ var h = a.getAttribute('href');
-      if(h === '/' || h === '/boards/'){ a.setAttribute('href', me.p); a.classList.toggle('on', h === '/boards/' && location.pathname.indexOf(me.p) === 0); }
-      else if(h === '/build/' || h === '/live/'){ if(!a.querySelector('.ntag')){ var t = document.createElement('i'); t.className = 'ntag'; t.textContent = 'NFL'; a.appendChild(t); } } });
+      if(h === '/' || h === '/boards/'){ a.setAttribute('href', me.p); a.classList.toggle('on', h === '/boards/' && location.pathname === me.p); }
+      else if(h === '/live/'){ a.setAttribute('href', me.p + 'live/'); a.classList.toggle('on', location.pathname.indexOf(me.p + 'live/') === 0); }   /* 12/1: every sport has its own Live */
+      else if(h === '/build/'){ if(!a.querySelector('.ntag')){ var t = document.createElement('i'); t.className = 'ntag'; t.textContent = 'NFL'; a.appendChild(t); } } });
   }
   var sh = null;
   function open(){

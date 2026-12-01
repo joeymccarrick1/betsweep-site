@@ -504,7 +504,7 @@ def _write_shared():
         if _sdw: site_css += _SDR.DRAWER_CSS + _SDR.slip2_css(); app_js += "\n" + _SDR.js(_sdw)
     except Exception as _e: print("note: the betslip sheet is not in this build:", _e)
     import peek as _PEEK; site_css += _PEEK.PEEK_CSS; app_js += "\n" + _PEEK.PEEK_JS
-    import sports_switch as _SPS; site_css += _SPS.SWITCH_CSS; app_js += "\n" + _SPS.js()     # owner 12/1: the sport switch   # 11/28: a game's Trends and Preview open over the board (the fourth of the six)
+    import sports_switch as _SPS; site_css += _SPS.SWITCH_CSS; app_js += "\n" + _SPS.js(); app_js += "\n" + _SPP.menu_js(nav_tabs)     # owner 12/1: the sport switch   # 11/28: a game's Trends and Preview open over the board (the fourth of the six)
     try:   # owner 11/10: anonymous page counts ride in the shared script, only when account.PAGE_COUNTS is on (see account.py)
         import account as _ACCT_HIT; app_js += _ACCT_HIT.hit_js() + _ACCT_HIT.analytics_js()
     except Exception: pass
@@ -784,10 +784,12 @@ def _ask_example():
     except Exception as _e:
         print("note: ask example not picked:", _e); return None, None
 ASK_FORM = ASK.form(*_ask_example())
-def sitenav(path):
+import build_sport_pages as _SPP
+def nav_tabs(groups, sums, path):
+    """the menu's folders and lines (the inside of .tabs, after the ask box) - for the NFL (NAV_GROUPS) or a sport (build_sport_pages.groups)"""
     def on(p): return path == p or (p != "/" and path.startswith(p))
     tabs = ""
-    for p, t, kids in NAV_GROUPS:
+    for p, t, kids in groups:
         if not kids:
             tabs += f'<a href="{p}" class="{"on" if on(p) else ""}">{t}</a>'
             # 11/28: My BetSweep, second line of a phone's menu. account.py takes the line away for a signed-in visitor (the header pill is
@@ -795,13 +797,20 @@ def sitenav(path):
             if p == "/": tabs += f'<a href="/me/" class="mme{" on" if path.startswith("/me/") else ""}">My BetSweep</a>'
             continue
         con = any(on(k[0]) for k in kids)
-        tabs += (f'<div class="dd{" on" if con else ""}"><button type="button" class="ddb" aria-expanded="false" aria-haspopup="true"><span class="ddl"><b>{t}</b><small class="dds">{html.escape(NAV_SUM[t])}</small></span> <i aria-hidden="true">▾</i></button>'
+        tabs += (f'<div class="dd{" on" if con else ""}"><button type="button" class="ddb" aria-expanded="false" aria-haspopup="true"><span class="ddl"><b>{t}</b><small class="dds">{html.escape(sums[t])}</small></span> <i aria-hidden="true">▾</i></button>'
                  f'<span class="ddh">{t}</span><div class="ddm">' + "".join(f'<a href="{kp}" class="{"on" if on(kp) else ""}">{kt}<small>{kd}</small></a>' for kp, kt, kd in kids) + '</div></div>')
+    return tabs
+def sitenav(path):
+    # owner 12/1 6:57 AM: "I'll want the whole menu to change too with the sport". A sport's own pages (/nba/..., /epl/...) carry that sport's
+    # menu; every other page carries the NFL's, and the shared script (build_sport_pages.MENU_JS) redraws it while another sport is picked.
+    _sk = _SPP.sport_of(path)
+    tabs = nav_tabs(_SPP.groups(_sk), _SPP.sums(_sk), path) if _sk else nav_tabs(NAV_GROUPS, NAV_SUM, path)
+    _ds = f' data-sport="{_sk}"' if _sk else ""
     return (f'<nav class="sitenav" id="sitenav"><div class="in"><a class="brand" href="/" aria-label="BetSweep home"><img class="cream" src="/wordmark.png" alt="BetSweep"><img class="ink" src="/wordmark-ink.png" alt="BetSweep"></a>'
             f'<button class="srch" type="button" id="bssrchbtn" aria-label="Find a player" title="Find a player"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>'
             f'<a class="srch msgb" id="bsmsgbtn" href="/messages/" aria-label="Chats and feed" title="Chats and feed"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><b class="mbd" id="bsmsgn" hidden></b></a>'   # owner 11/30 11:55 AM: Messages, with an unread count
             f'<button class="menu" type="button" aria-expanded="false" onclick="var n=document.getElementById(\'sitenav\');n.classList.toggle(\'open\');this.setAttribute(\'aria-expanded\',n.classList.contains(\'open\'))">Menu <span aria-hidden="true">☰</span></button>'
-            f'<div class="acct" id="bsacct"></div><div class="tabs">{ASK_FORM}{tabs}</div></div></nav>\n'
+            f'<div class="acct" id="bsacct"></div><div class="tabs"{_ds}>{"" if _sk else ASK_FORM}{tabs}</div></div></nav>\n'
             '<script>(function(){var n=document.getElementById("sitenav");if(window.matchMedia("(max-width:1240px)").matches){var c=n.querySelector(".dd.on");if(c)c.classList.add("open");}n.querySelectorAll(".ddb").forEach(function(b){b.addEventListener("click",function(e){e.stopPropagation();var dd=b.parentNode,o=!dd.classList.contains("open");n.querySelectorAll(".dd.open").forEach(function(x){x.classList.remove("open");x.querySelector(".ddb").setAttribute("aria-expanded","false");});if(o){dd.classList.add("open");b.setAttribute("aria-expanded","true");}});});document.addEventListener("click",function(e){if(e.target.closest&&(e.target.closest("#sitenav .tabs")||e.target.closest("#sitenav .menu")))return;n.querySelectorAll(".dd.open").forEach(function(x){x.classList.remove("open");});});document.addEventListener("keydown",function(e){if(e.key==="Escape")n.querySelectorAll(".dd.open").forEach(function(x){x.classList.remove("open");});});})();</script>\n'
             '<script>(function(){var n=document.getElementById("sitenav"),d=document.documentElement.style;d.setProperty("--bs-inset","0px");d.setProperty("--bs-top","0px");var r=n.getBoundingClientRect(),l=Math.round(r.left),t=Math.round(r.top+(window.scrollY||0));if(l>0)d.setProperty("--bs-inset",l+"px");if(t>0&&t<40)d.setProperty("--bs-top",t+"px");var a=n.querySelector(".tabs a.on"),tb=n.querySelector(".tabs");if(a&&tb&&tb.scrollWidth>tb.clientWidth)tb.scrollLeft=a.offsetLeft-tb.offsetLeft-40;})();</script>\n')
 
@@ -1143,6 +1152,14 @@ for _lk in ("bundesliga", "laliga", "seriea", "mls"):
             elif os.path.exists(os.path.join(_ld, _t)): os.remove(os.path.join(_ld, _t))
     elif os.path.isdir(_ld):
         shutil.rmtree(_ld)
+# owner 12/1 6:57 AM ("literally every single page we've made for nfl we now have a version for soccer, nba, and cfb"): each sport's own
+# pages (build_sport_pages.py) go under its folder, only beside a boards page of this build - the folder above is rebuilt whole each time.
+for _sk in _SPP.KIND:
+    _sd = os.path.join(OUT, "sp", _sk); _root = os.path.join(SITE, _sk)
+    if not (os.path.isdir(_sd) and os.path.exists(os.path.join(_root, "index.html"))): continue
+    for _f in sorted(os.listdir(_sd)):
+        if _f.endswith(".html"):
+            made.append(place(os.path.join(_sd, _f), os.path.join(OUT, "img-none"), os.path.join(_root, _f[:-5]), f"/{_sk}/{_f[:-5]}/"))
 if os.path.isdir(os.path.join(OUT, "data")):    # per-week box scores for /me/ slip grading (build_mydata.py)
     shutil.copytree(os.path.join(OUT, "data"), os.path.join(SITE, "data"), dirs_exist_ok=True)
 try:   # owner 11/27: player -> team for the small logos beside saved legs on My BetSweep (a saved leg is "player|market|line", no team)
