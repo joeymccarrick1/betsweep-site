@@ -147,7 +147,7 @@ def expect(B):
             t, o = B["teams"][ab], B["teams"][opp]
             ps = sorted([x for x in B["players"] if x["team"] == ab and x["match"] == m["id"]], key=lambda x: (not K.regular(x), -x["p_goal"], x["name"]))
             role = lambda x: {"start": "in the eleven", "bench": "on the bench", "no": "not in the squad"}.get(x.get("xi")) or f"started {x['starts5']} of last 5"
-            cols[ab] = {"def": [f"Goals{ab} #{t['att'][0]}vs{opp} #{n + 1 - o['def'][0]}", f"Shots{ab} #{t['shots_for'][0]}vs{opp} #{n + 1 - o['shots_against'][0]}"],   # 11/30: attack vs defence, like the NFL "out": [x["name"] for x in t.get("out") or []], "doubt": [x["name"] for x in t.get("doubt") or []],
+            cols[ab] = {"def": [f"Goals{ab} #{t['att'][0]}vs{opp} #{n + 1 - o['def'][0]}", f"Shots{ab} #{t['shots_for'][0]}vs{opp} #{n + 1 - o['shots_against'][0]}"], "out": [x["name"] for x in t.get("out") or []], "doubt": [x["name"] for x in t.get("doubt") or []],
                         "players": [[x["id"], x["name"], spot(x), role(x), pct(x["p_goal"]), (f"#{ranks[(x['id'], x['match'])]} {spot(x)}" if (x["id"], x["match"]) in ranks else ""), (x.get("status") or {}).get("tag") or "", not K.regular(x)] for x in ps],
                         "div": any(not K.regular(x) for x in ps)}
         best = m["scores"][0]
