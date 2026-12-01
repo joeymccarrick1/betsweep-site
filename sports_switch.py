@@ -41,6 +41,10 @@ def js_list(have):
 
 
 SWITCH_CSS = r"""
+/* owner 12/1 2:16 PM: "a little more emphasis on the sports selector button on our footer ... to make separation between the other
+   buttons" - a hairline before it, its icon in a ringed chip, and a small caret: it opens a picker, the other four go to a page */
+.apptabs a.spt{flex:1.15;margin-left:4px;border-left:1px solid #2f3848} .apptabs a.spt svg{box-sizing:content-box;width:20px;height:20px;padding:4px;margin:-3px 0 -2px;border-radius:50%;background:#222b39;box-shadow:0 0 0 1.5px #46526a}
+.apptabs a.spt.on svg,.apptabs a.spt.go svg{box-shadow:0 0 0 1.5px #d7332a} .apptabs a.spt{color:#e9e3d4} .apptabs a.spt span::after{content:"";display:inline-block;margin-left:4px;vertical-align:2px;border:3.5px solid transparent;border-top-color:currentColor;border-bottom:0}
 .apptabs a.spt,.apptabs a:has(.ntag){position:relative} .spsheet a,.spsheet .off{width:100%;box-sizing:border-box} .apptabs a.spt span{max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .apptabs a .ntag{position:absolute;top:4px;right:calc(50% - 22px);font:800 8.5px/1 var(--display);letter-spacing:.06em;padding:2px 4px;border-radius:4px;background:var(--line);color:var(--ink)}
 .spsheet{position:fixed;inset:0;z-index:90;display:flex;align-items:flex-end;justify-content:center;background:rgba(6,10,16,.55)} .spsheet[hidden]{display:none}
