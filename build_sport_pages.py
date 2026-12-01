@@ -244,6 +244,7 @@ SP_CSS = r"""
 .sph2{display:flex;align-items:baseline;gap:8px;margin:18px 0 10px;font-family:var(--display);font-weight:700;font-size:15px;letter-spacing:.06em;text-transform:uppercase}
 .sph2 small{font-family:var(--body);font-weight:500;font-size:12.5px;letter-spacing:0;text-transform:none;color:var(--mute)} .sph2::after{content:"";flex:1;height:1px;background:var(--line);align-self:center}
 .play.spl .ptop .trk{margin-left:auto;flex:none;align-self:flex-start;font-family:var(--display);font-weight:700;font-size:11px;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--line);border-radius:999px;padding:2px 8px;color:var(--mute);white-space:nowrap}
+.play.spl details.ctx{margin:2px 0 0} .play.spl details.ctx summary{cursor:pointer;font-size:12.5px;font-weight:600;color:var(--ink);padding:6px 0;min-height:32px} .play.spl details.ctx .why{margin:0 0 5px} .play.spl details.ctx .ctxn{font-size:11.5px}
 .play.spl .why{margin:0;color:var(--mute);font-size:12.5px;line-height:1.45} .play.spl .why b{color:var(--ink);font-weight:600}
 .play.spl[hidden]{display:none} .spmore{display:flex;align-items:center;justify-content:center;width:100%;min-height:46px;margin-top:12px;font:inherit;font-family:var(--display);font-weight:700;font-size:14px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink);background:transparent;border:1.5px solid var(--line);border-radius:10px;cursor:pointer} .spmore[hidden]{display:none}
 .spgame{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:0 0 16px;scroll-margin-top:150px}
@@ -530,10 +531,103 @@ def role_def(sport, B):
 def role_line(sport, B, p):
     """one sentence for a leg card: what the last five starters in his role did against this opponent"""
     L = (role_def(sport, B).get(p.get("opp")) or {}).get(p.get("role")) or []
-    if len(L) < 3: return ""
+    if len(L) < 3: return ctx_line(sport, B, p)
     n = len(L); sh = sum(x[6] for x in L); so = sum(x[7] for x in L); g = sum(x[4] for x in L); a = sum(x[5] for x in L)
     return (f'<p class="why"><b>Last {n} {E(p["role"])}s to start against {E(p["opp"])}:</b> {sh} shots ({sh / n:.1f} a game), {so} on target, {g} goal{"" if g == 1 else "s"}, {a} assist{"" if a == 1 else "s"}'
-            f' <span style="white-space:nowrap">({E(", ".join(x[0].split(" ")[-1] for x in L[:3]))}{"…" if n > 3 else ""})</span>.</p>')
+            f' <span style="white-space:nowrap">({E(", ".join(x[0].split(" ")[-1] for x in L[:3]))}{"…" if n > 3 else ""})</span>.</p>'
+            + ctx_line(sport, B, p))
+
+
+_CX = {}
+def ctx_def(sport, B):
+    """Owner 12/1 1:14 PM, on the five things tested that day and left out of the model (position-group defence, head-to-head, short
+    rest, similar defences, exact-role defence): "I want all of this to be seen somewhere". So each is worked out here from this
+    season's ESPN elevens and shown on a player's card and in his drawer for the reader to judge; no number is moved by any of them.
+    {"id|match": {"grp": [group, shots per starter over the opponent's last 5, league's, goals, n starters],
+                  "h2h": [[m/d, min, g, a, sh, sot], ...], "rest": [his club's days, opponent's days],
+                  "sim": [games, min, shots per 90, his season's per 90, [clubs]]}}  (the exact role is role_def's)"""
+    if sport in _CX: return _CX[sport]
+    out = {}
+    try:
+        from sports.soccer import roles as RL
+        import datetime as dt
+        S = feed_json(f"{FEED_DIR[sport]}/season.json") or {}
+        esp = {str(t.get("id")): t.get("abbr") for t in S.get("teams") or []}
+        mine = {str(t.get("espn")): ab for ab, t in (B.get("teams") or {}).items() if t.get("espn")}
+        ab = lambda tid: mine.get(esp.get(str(tid)), esp.get(str(tid)))
+        day = lambda d: dt.datetime.strptime(str(d)[:16].replace("Z", ""), "%Y-%m-%dT%H:%M")
+        ms = sorted((S.get("matches") or {}).values(), key=lambda x: str(x.get("d")), reverse=True)
+        allow, lg, played, mine_rows, sha = {}, {}, {}, {}, {}
+        for mt in ms:
+            for tid, opp in ((mt["h"], mt["a"]), (mt["a"], mt["h"])):
+                me, them = ab(tid), ab(opp)
+                played.setdefault(me, []).append(mt["d"])
+                st = (mt.get("st") or {}).get(str(tid)) or {}
+                if st.get("sh") is not None: sha.setdefault(them, []).append(float(st["sh"]))          # shots `them` allowed that day
+                xi = [r for r in mt.get("p") or [] if r[0] == tid and r[4] == 1]; eleven = [r[3] for r in xi]
+                per = {}
+                for r in xi:
+                    g = RL.GROUP.get(RL.role(r[3], eleven) or "")
+                    if not g or g == "GK": continue
+                    per.setdefault(g, [0, 0, 0]); per[g][0] += 1; per[g][1] += int(r[8]); per[g][2] += int(r[6])
+                    L = lg.setdefault(g, [0, 0]); L[0] += 1; L[1] += int(r[8])
+                for g, v in per.items():
+                    A = allow.setdefault(them, {}).setdefault(g, [])
+                    if len(A) < 5: A.append(v)
+                for r in mt.get("p") or []:
+                    if r[0] == tid and r[5]: mine_rows.setdefault(me, {}).setdefault(RL.fold(r[2]), []).append([them, mt["d"], r[5], r[6], r[7], int(r[8]), int(r[9])])
+        rate = {c: sum(v) / len(v) for c, v in sha.items() if v}
+        ko = {m["id"]: m.get("ko") for m in B.get("matches") or []}
+        def rest(club, k):
+            try: prev = [x for x in played.get(club) or [] if day(x) < day(k)]; return round((day(k) - day(prev[0])).total_seconds() / 86400) if prev else None
+            except Exception: return None
+        for p in B.get("players") or []:
+            opp, c = p.get("opp"), {}
+            g = p.get("pos") if p.get("pos") in ("DEF", "MID", "FWD") else RL.GROUP.get(p.get("role") or "")
+            A = (allow.get(opp) or {}).get(g) or []
+            if len(A) >= 3 and lg.get(g, [0])[0]:
+                n = sum(x[0] for x in A); c["grp"] = [g, round(sum(x[1] for x in A) / n, 2), round(lg[g][1] / lg[g][0], 2), sum(x[2] for x in A), n, len(A)]
+            club = mine_rows.get(p.get("team")) or {}
+            key = RL.find([p.get("full"), p.get("name")], club); rows = club.get(key) or [] if key else []
+            h = [[fmt_ct(r[1], "%-m/%-d")] + r[2:] for r in rows if r[0] == opp]
+            if h: c["h2h"] = h
+            k = ko.get(p.get("match"))
+            if k:
+                a, b = rest(p.get("team"), k), rest(opp, k)
+                if a is not None and b is not None: c["rest"] = [a, b]
+            if opp in rate:
+                near = sorted((x for x in rate if x != opp), key=lambda x: abs(rate[x] - rate[opp]))[:4]
+                sm = [r for r in rows if r[0] in near]; mn = sum(r[2] for r in sm)
+                if len(sm) >= 2 and mn >= 120:
+                    c["sim"] = [len(sm), mn, round(sum(r[5] for r in sm) * 90 / mn, 2), round(((p.get("per90") or {}).get("shots") or 0), 2), sum(r[3] for r in sm), sum(r[4] for r in sm), sorted({r[0] for r in sm})]
+            if c: out[f'{p["id"]}|{p.get("match")}'] = c
+    except Exception as e:
+        print(f"{sport}: matchup context not in reach - {type(e).__name__}: {e}")
+    _CX[sport] = out
+    return out
+
+
+GRPW = {"DEF": "defenders", "MID": "midfielders", "FWD": "forwards"}
+def ctx_line(sport, B, p):
+    """the card's fold-out: the four other checks, in a sentence each"""
+    c = ctx_def(sport, B).get(f'{p["id"]}|{p.get("match")}')
+    if not c: return ""
+    opp, bits = E(p.get("opp") or ""), []
+    if c.get("grp"):
+        g, r, l, gl, n, k = c["grp"]
+        bits.append(f'<b>{opp} against {GRPW[g]}:</b> {r:.1f} shots per starter over its last {k} games (league {l:.1f}), {gl} goal{"" if gl == 1 else "s"} from {n} starters.')
+    if c.get("sim"):
+        n, mn, r, sr, g, a, cl = c["sim"]
+        bits.append(f'<b>Against defences like {opp}\'s</b> ({E(", ".join(cl))}): {r:.1f} shots per 90 in {n} games, {g} goal{"" if g == 1 else "s"}, {a} assist{"" if a == 1 else "s"}; his season is {sr:.1f}.')
+    if c.get("h2h"):
+        bits.append(f'<b>Earlier against {opp}:</b> ' + "; ".join(f'{h[0]}: {h[1]} min, {h[4]} shot{"" if h[4] == 1 else "s"}, {h[2]} goal{"" if h[2] == 1 else "s"}, {h[3]} assist{"" if h[3] == 1 else "s"}' for h in c["h2h"]) + ".")
+    else:
+        bits.append(f'<b>Earlier against {opp}:</b> first league meeting this season.')
+    if c.get("rest"):
+        a, b = c["rest"]
+        bits.append(f'<b>Rest:</b> {E(p.get("team"))} {a} day{"" if a == 1 else "s"} since its last league match, {opp} {b}' + (" - short for his side." if a <= 4 < b else " - short for the opponent." if b <= 4 < a else "."))
+    return ('<details class="ctx"><summary>More on this matchup</summary>' + "".join(f'<p class="why">{x}</p>' for x in bits)
+            + '<p class="why ctxn">Shown for your read. Each was tested as a model input and did not make the numbers closer, so none of them moves his chance. League matches only.</p></details>')
 
 
 def s_matches(B):
@@ -853,6 +947,8 @@ def s_players(sport, B):
             '<p class="spstamp">Tap a player for his last five, his season and his chance at every shot line. Positions are exact roles (RW, CDM, ST) from the clubs\' recent line-ups.</p>')
     rd = role_def(sport, B)
     if rd: body += f'<script>window.__RD = {json.dumps(rd, separators=(",", ":"), ensure_ascii=False)};</script>'
+    cx = ctx_def(sport, B)
+    if cx: body += f'<script>window.__CX = {json.dumps(cx, separators=(",", ":"), ensure_ascii=False)};</script>'
     return shell(sport, "players/", "All players", f"Every {NAME[sport]} player on the board: chance to score and assist, shots, shots on target, his last five, his season, and what the last five starters in his position did against this opponent.",
                  body, js=PLAYERS_JS.replace("__KIND__", "soccer"))
 
@@ -1000,6 +1096,13 @@ PLAYERS_JS = r"""(function(){
       var R = ((window.__RD || {})[p.opp] || {})[p.role];
       if(R && R.length) h += '<div><h4>Last ' + R.length + ' ' + E(p.role) + 's to start against ' + E(p.opp) + '</h4><table><tr><th>Player</th><th>Min</th><th>G</th><th>A</th><th>Sh</th><th>SoT</th></tr>'
         + R.map(function(r){ return '<tr><td>' + E(r[0]) + ' <small>' + E(r[1]) + ' ' + E(r[2]) + '</small></td><td>' + r[3] + '</td><td>' + r[4] + '</td><td>' + r[5] + '</td><td>' + r[6] + '</td><td>' + r[7] + '</td></tr>'; }).join('') + '</table></div>';
+      var C = (window.__CX || {})[p.id + '|' + p.match];
+      if(C){ var GW = {DEF: 'defenders', MID: 'midfielders', FWD: 'forwards'}, t2 = '';
+        if(C.grp) t2 += '<tr><td>' + E(p.opp) + ' against ' + GW[C.grp[0]] + ', last ' + C.grp[5] + '</td><td>' + C.grp[1].toFixed(1) + ' shots a starter <small>(league ' + C.grp[2].toFixed(1) + ')</small></td></tr>';
+        if(C.sim) t2 += '<tr><td>Against defences like ' + E(p.opp) + '\'s <small>(' + E(C.sim[6].join(', ')) + ')</small></td><td>' + C.sim[2].toFixed(1) + ' shots per 90 <small>(season ' + C.sim[3].toFixed(1) + ')</small></td></tr>';
+        t2 += '<tr><td>Earlier against ' + E(p.opp) + '</td><td>' + (C.h2h ? C.h2h.map(function(x){ return x[0] + ': ' + x[4] + ' sh, ' + x[2] + ' g, ' + x[3] + ' a'; }).join('; ') : 'First meeting') + '</td></tr>';
+        if(C.rest) t2 += '<tr><td>Days since last league match</td><td>' + E(p.team) + ' ' + C.rest[0] + ', ' + E(p.opp) + ' ' + C.rest[1] + '</td></tr>';
+        h += '<div><h4>More on this matchup</h4><table>' + t2 + '</table><p style="font-size:12px;margin:6px 0 0">Shown for your read: each was tested and does not move his numbers.</p></div>'; }
     }
     return h + '</div>'; }
   tb.addEventListener('click', function(e){ var r = e.target.closest('tr.pr'); if(!r) return; var n = r.nextElementSibling;
@@ -1275,7 +1378,7 @@ HOW = {
                 ("Every scoreline", "Each side's expected goals give the chance of every score, and from those: home, draw, away, totals and both teams to score."),
                 ("Players", "Minutes when he starts, times his goals, assists and shots per 90 (pulled toward a prior when he has few minutes), times what this opponent allows. In the Premier League a player new to the league is cut 15%: the backtest showed he was rated too high."),
                 ("Form", "His last eight appearances nudge his numbers up or down against his season rate. Tested on two seasons and kept because both agreed; the gain is small."),
-                ("Tested and left out", "Defence by position group and by exact role, head-to-head earlier in the season, short rest and similar-defence weighting were each tested on 12/1 and did not make the numbers closer, so none of them moves a number. What the last five starters in a player's exact role did against his opponent is shown on his card for you to judge."),
+                ("Tested and left out", "Defence by position group and by exact role, head-to-head earlier in the season, short rest and similar-defence weighting were each tested on 12/1 and did not make the numbers closer, so none of them moves a number. All five are still shown: the exact-role last five on a player's card, and the other four under \"More on this matchup\" on his card and in his row on All players, for you to judge."),
                 ("Score or assist, double chance", "Score-or-assist is one minus the chance of neither; double chance is two of the three results added. Both were checked against two seasons of results before they went on the page."),
                 ("Line-ups", "Confirmed line-ups land about an hour before kickoff and change player numbers more than anything else."),
                 ("Proof", "Every match is locked before kickoff and graded: the Receipts page. Match lines are set against the posted price where ESPN carries one.")]),
