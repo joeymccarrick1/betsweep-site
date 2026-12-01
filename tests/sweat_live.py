@@ -13,13 +13,14 @@ def check(c, msg):
 
 def pick():
     """a built promo page with a CAR-TB player leg, its legs, and a time an hour after its kickoff"""
+    import re, collections
+    best = (0, None, [])
     for f in sorted(glob.glob(os.path.join(SITE, "b", "w*", "index.html"))):
-        h = open(f).read()
-        if 'data-sk="' in h and 'data-g="' in h:
-            import re
-            ks = re.findall(r'data-sk="([^"]+)" data-g="([^"]+)" data-ko="(\d+)"', h)
-            if ks: return "/" + os.path.relpath(os.path.dirname(f), SITE) + "/", ks
-    return None, []
+        ks = re.findall(r'data-sk="([^"]+)" data-g="([^"]+)" data-ko="(\d+)"', open(f).read())
+        if not ks: continue
+        g, n = collections.Counter(k[1] for k in ks).most_common(1)[0]   # the page with the most legs in one game
+        if n > best[0]: best = (n, "/" + os.path.relpath(os.path.dirname(f), SITE) + "/", [k for k in ks if k[1] == g])
+    return best[1], best[2]
 
 def fakes(gid, ko):
     a, b = gid.split("-")
@@ -56,8 +57,9 @@ def main():
             pg.goto(f"http://127.0.0.1:{PORT}{url}", wait_until="load"); pg.wait_for_timeout(2500)
             if url == "/" and pg.locator("li[data-sk]").count() == 0: print("skip home: no live promo card this week"); c.close(); continue
             hd = pg.locator(".swg").first.inner_text() if pg.locator(".swg").count() else ""
-            rows = pg.evaluate("""() => [].map.call(document.querySelectorAll('li[data-sk]'), li => ({k: li.dataset.sk, bb: (li.querySelector('.sw .bb') || {}).textContent || '', tk: (li.querySelector('.sw .tk') || {}).textContent || '',
+            rows = pg.evaluate("""() => [].map.call(document.querySelectorAll('li[data-sk]'), li => ({k: li.dataset.sk, g: li.dataset.g, bb: (li.querySelector('.sw .bb') || {}).textContent || '', tk: (li.querySelector('.sw .tk') || {}).textContent || '',
                 txt: (li.querySelector('.sw.txt') || {}).textContent || '', hit: li.classList.contains('swhit'), dead: li.classList.contains('swdead')}))""")
+            rows = [r for r in rows if r["g"] == gid]   # only the faked game is in play; other games stay pregame
             by = {r["k"]: r for r in rows}
             hub = [r for k, r in by.items() if k.startswith("Chuba Hubbard|Rushing Yards")]
             irv = [r for k, r in by.items() if k.startswith("Bucky Irving|Rushing Yards")]

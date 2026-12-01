@@ -17,17 +17,19 @@ SWEAT_CSS = r"""
 .swg i{font-style:normal;font-family:var(--display,'Barlow Condensed',sans-serif);font-weight:800;font-size:11px;letter-spacing:.1em;color:#fff;background:var(--red,#d7332a);border-radius:4px;padding:1px 6px}
 .swg.fin{background:color-mix(in srgb,var(--ink) 6%,transparent)} .swg.fin i{background:var(--mute,#888)}
 .swg b{font-family:var(--display,'Barlow Condensed',sans-serif);font-weight:800;font-size:17px;letter-spacing:.02em;font-variant-numeric:tabular-nums} .swg small{color:var(--mute);font-weight:500;margin-left:auto}
-li[data-sk] .sw{display:block;grid-column:1/-1;margin:8px 2px 2px;position:relative;height:26px}
-li[data-sk] .sw .tr{position:absolute;left:0;right:0;top:11px;height:5px;border-radius:3px;background:color-mix(in srgb,var(--ink) 16%,transparent)}
-li[data-sk] .sw .go{position:absolute;top:11px;height:5px;border-radius:3px;background:#2fbf6a;right:0}
-li[data-sk] .sw .fl{position:absolute;left:0;top:11px;height:5px;border-radius:3px;background:color-mix(in srgb,var(--ink) 45%,transparent)}
-li[data-sk] .sw .bb{position:absolute;top:2px;transform:translateX(-50%);min-width:26px;padding:1px 7px;border-radius:99px;border:2px solid color-mix(in srgb,var(--ink) 35%,transparent);background:var(--card,var(--bg,#fff));font:700 12.5px/17px var(--display,'Barlow Condensed',sans-serif);text-align:center;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
-li[data-sk] .sw .tk{position:absolute;top:19px;transform:translateX(-50%);font-size:10.5px;color:var(--mute);font-variant-numeric:tabular-nums}
-li[data-sk] .sw.txt{height:auto;font-size:12.5px;color:var(--mute);margin-top:6px}
-li[data-sk].swhit .sw .bb{border-color:#2fbf6a;color:#1d9a52} li[data-sk].swhit .sw .fl{background:#2fbf6a}
-li[data-sk].swdead .sw .bb{border-color:var(--bad,#d7332a);color:var(--bad,#d7332a)} li[data-sk].swdead .sw .fl{background:var(--bad,#d7332a)}
-li[data-sk] .swm{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;margin-right:6px;font-size:11px;font-weight:800;vertical-align:1px;border:2px solid color-mix(in srgb,var(--ink) 30%,transparent);color:transparent}
-li[data-sk].swhit .swm{border-color:#2fbf6a;color:#2fbf6a} li[data-sk].swdead .swm{border-color:var(--bad,#d7332a);color:var(--bad,#d7332a)}
+li[data-sk] .sw{display:block;grid-column:1/-1;margin:8px 2px 2px;position:relative;height:28px;float:none;width:auto}
+li[data-sk] .sw > i{position:absolute;display:block;margin:0;font-style:normal}
+li[data-sk] .sw > i.tr{left:0;right:0;top:11px;height:5px;border-radius:3px;background:color-mix(in srgb,var(--ink) 16%,transparent)}
+li[data-sk] .sw > i.go{top:11px;height:5px;border-radius:3px;background:#2fbf6a;right:0}
+li[data-sk] .sw > i.fl{left:0;top:11px;height:5px;border-radius:3px;background:color-mix(in srgb,var(--ink) 45%,transparent)}
+li[data-sk] .sw > i.bb{top:2px;transform:translateX(-50%);min-width:26px;padding:1px 7px;border-radius:99px;border:2px solid color-mix(in srgb,var(--ink) 35%,transparent);background:var(--card,var(--bg,#fff));font:700 12.5px/17px var(--display,'Barlow Condensed',sans-serif);text-align:center;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+li[data-sk] .sw > i.tk{top:19px;transform:translateX(-50%);font-size:10.5px;line-height:12px;color:var(--mute);font-variant-numeric:tabular-nums;padding-top:4px}
+li[data-sk] .sw.txt{position:static;height:auto;font-size:12.5px;color:var(--mute);margin-top:6px}
+li[data-sk].swhit .sw > i.bb{border-color:#2fbf6a;color:#1d9a52} li[data-sk].swhit .sw > i.fl{background:#2fbf6a}
+li[data-sk].swdead .sw > i.bb{border-color:var(--bad,#d7332a);color:var(--bad,#d7332a)} li[data-sk].swdead .sw > i.fl{background:var(--bad,#d7332a)}
+li[data-sk] .swm{display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;border-radius:50%;margin-right:6px;font-size:10.5px;font-weight:800;font-style:normal;vertical-align:1px;border:2px solid color-mix(in srgb,var(--ink) 30%,transparent);color:transparent;line-height:1}
+li[data-sk].swhit .swm{border-color:#2fbf6a;color:#2fbf6a;background:color-mix(in srgb,#2fbf6a 14%,transparent)} li[data-sk].swdead .swm{border-color:var(--bad,#d7332a);color:var(--bad,#d7332a)}
+li[data-sk].swdead > b{text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--bad,#d7332a) 60%,transparent)}
 """
 
 SWEAT_JS = r"""<script>(function(){ function start(){
@@ -84,21 +86,24 @@ SWEAT_JS = r"""<script>(function(){ function start(){
     if(s.text) return '<span class="sw txt">' + esc(s.text) + '</span>';
     if(s.v == null) return '';
     var top = Math.max(s.need * 1.25, s.v, 1), x = Math.min(100, s.v / top * 100), t = Math.min(100, s.need / top * 100);
-    return '<span class="sw"><span class="tr"></span>' + (s.under ? '<span class="go" style="left:0;right:' + (100 - t) + '%;background:#2fbf6a"></span>' : '<span class="go" style="left:' + t + '%"></span>') +
-      '<span class="fl" style="width:' + x + '%"></span><span class="bb" style="left:' + Math.max(6, Math.min(94, x)) + '%">' + esc(+(+s.v).toFixed(1)) + '</span><span class="tk" style="left:' + t + '%">' + esc((s.under ? 'u' : '') + s.need) + '</span></span>'; }
+    return '<span class="sw"><i class="tr"></i>' + (s.under ? '<i class="go" style="left:0;right:' + (100 - t) + '%"></i>' : '<i class="go" style="left:' + t + '%"></i>') +
+      '<i class="fl" style="width:' + x + '%"></i><i class="bb" style="left:' + Math.max(6, Math.min(94, x)) + '%">' + esc(+(+s.v).toFixed(1)) + '</i><i class="tk" style="left:' + t + '%">' + esc((s.under ? 'u' : '') + s.need) + '</i></span>'; }
   function head(gid){ var g = G[gid]; if(!g || g.st === 'pre') return ''; var p = gid.split('-');
     return '<div class="swg' + (g.st === 'post' ? ' fin' : '') + '" data-swg="' + esc(gid) + '"><i>' + (g.st === 'post' ? 'FINAL' : 'LIVE') + '</i><b>' + esc(p[0] + ' ' + (g.sa || 0) + ' - ' + (g.sb || 0) + ' ' + p[1]) + '</b><small>' + esc(g.st === 'post' ? 'Final' : (g.det || '')) + '</small></div>'; }
   function paint(){
     L.forEach(function(l){ var s = leg(l), li = l.li; li.classList.toggle('swhit', s.st === 'hit'); li.classList.toggle('swdead', s.st === 'dead');
-      var old = li.querySelector(':scope > .sw'); if(old) old.remove(); var mk = li.querySelector(':scope > .swm');
+      var old = li.querySelector(':scope > .sw'); if(old) old.remove(); var mk = li.querySelector('.swm'), nb = li.querySelector(':scope > b') || li;
       if(s.st === 'pre'){ if(mk) mk.remove(); return; }
-      if(!mk){ mk = document.createElement('span'); mk.className = 'swm'; li.insertBefore(mk, li.firstChild); } mk.textContent = s.st === 'hit' ? '✓' : s.st === 'dead' ? '✕' : '';
+      if(!mk){ mk = document.createElement('i'); mk.className = 'swm'; nb.insertBefore(mk, nb.firstChild); } mk.textContent = s.st === 'hit' ? '✓' : s.st === 'dead' ? '✕' : '';
       var h = bar(s); if(h) li.insertAdjacentHTML('beforeend', h); });
     // one status line per game, above the list it belongs to
     var lists = []; L.forEach(function(l){ var ul = l.li.parentNode; if(lists.indexOf(ul) < 0) lists.push(ul); });
     lists.forEach(function(ul){ [].slice.call(ul.parentNode.querySelectorAll(':scope > .swg')).forEach(function(x){ x.remove(); });
       var gs = []; L.forEach(function(l){ if(l.li.parentNode === ul && gs.indexOf(l.g) < 0) gs.push(l.g); });
       var html = gs.slice(0, 4).map(head).join(''); if(html) ul.insertAdjacentHTML('beforebegin', html); });
+    var pill = document.querySelector('.bl .hd .st'), sts = Object.keys(G).map(function(k){ return G[k].st; });
+    if(pill && sts.length && !/Cashed|Missed/.test(pill.textContent)){ var dead = L.some(function(l){ return l.li.classList.contains('swdead'); }), all = L.every(function(l){ return l.li.classList.contains('swhit'); });
+      pill.textContent = dead ? 'Busted' : all ? 'Cashed' : sts.indexOf('in') >= 0 ? 'Live' : sts.every(function(x){ return x === 'post'; }) ? 'Final' : pill.textContent; }
   }
   function read(){
     if(document.hidden || !soon()) return; last = Date.now();
