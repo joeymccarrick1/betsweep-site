@@ -21,6 +21,18 @@ PARAMS = {                        # picked on 2025-26 by `backtest.py --tune` (l
     "k_games": 2.0,               # games of prior mixed into every team rating
     "rho": -0.12,                 # low-score correction (0-0, 1-0, 0-1, 1-1); the edge of the range tried, re-test with more seasons
     "k_rate_min": 1200.0,         # minutes of last season's per-90 rate mixed into a player's rate
+    # 11/30 (owner: "Coventry and Ipswich still look to be using last years stats"): a player with under 450 Premier League minutes last
+    # season (promoted clubs, signings) had the league's position average as his prior, as if he played for an average club.
+    "w_own": 0.0,                 # that prior x (his club's attack rating at the time) ** w_own; 0 = the old way
+    "k_new_min": None,            # minutes that position prior counts for (None = k_rate_min)
+    # Backtest 11/30 (scorer Brier, starts, no keepers): reweighting that prior (w_own / k_new_min) moved the 2026-27 holdout by under 0.1%,
+    # so both stay off. What did show: the model said 11.6% and players scored 10.4% (2025-26), new-to-league players 10.6% vs 8.4%.
+    # A league-wide scale (x0.88, fit on 2025-26) helped that season but made the 2026-27 regulars too low (said 10.1%, scored 10.9%), so
+    # only the new-to-league part stays: their projected xG x c_new, fit on 2025-26 new-to-league starts (x0.85). 2026-27 holdout, never
+    # worse anywhere: all starts Brier 0.08510 -> 0.08497, new-to-league 0.07288 -> 0.07244 (said 10.6% -> 9.1%, scored 8.4%), promoted
+    # clubs COV/IPS/BUR 0.08163 -> 0.08130, regulars with 450+ minutes 0.08656 -> 0.08655.
+    "c_goal": 1.0,
+    "c_new": 0.85,
     "w_env": 1.0,                 # how much of the opponent/home factor reaches the player number
     "start_min_k": 1.0,           # starts of prior mixed into 'minutes when he starts'
 }
@@ -140,9 +152,18 @@ def player_projections(pm, wf_goals, wf_shots, params=None):
     for s in ["xg", "goals", "shots", "sot", "xa", "assists"]:
         posr["pos90_" + s] = 90.0 * pos[s] / pos["min"]
     p = p.merge(posr, on=["season", "position"], how="left")
+    known = p["prev_min"].fillna(0) >= 450
+    own = pd.Series(1.0, index=p.index)
+    if P.get("w_own"):
+        a = wf_goals[["match_id", "home_team", "o_home"]].rename(columns={"home_team": "team", "o_home": "own_o"})
+        b = wf_goals[["match_id", "away_team", "o_away"]].rename(columns={"away_team": "team", "o_away": "own_o"})
+        oo = p[["match_id", "team"]].merge(pd.concat([a, b], ignore_index=True), on=["match_id", "team"], how="left")["own_o"].fillna(1.0)
+        own = pd.Series(np.power(oo.values, P["w_own"]), index=p.index)
+    kn = P["k_new_min"] if P.get("k_new_min") is not None else P["k_rate_min"]
+    kk = pd.Series(np.where(known, P["k_rate_min"], kn), index=p.index)
     for s in ["xg", "goals", "shots", "sot", "xa", "assists"]:
-        prior = p["prev90_" + s].where(p["prev_min"].fillna(0) >= 450, p["pos90_" + s])
-        p["r90_" + s] = 90.0 * (B.prior_sum(p, ps, s) + P["k_rate_min"] * prior / 90.0) / (cmin + P["k_rate_min"])
+        prior = p["prev90_" + s].where(known, p["pos90_" + s] * own)
+        p["r90_" + s] = 90.0 * (B.prior_sum(p, ps, s) + kk * prior / 90.0) / (cmin + kk)
         p["avg_" + s] = B.prior_sum(p, ps, s) / p["n_app"].where(p["n_app"] > 0)                       # benchmark: per-appearance average
     # minutes when he starts
     st = p["started"].fillna(False).astype(bool)
@@ -161,7 +182,8 @@ def player_projections(pm, wf_goals, wf_shots, params=None):
     eg = np.power(p["env_goals"].fillna(1.0), P["w_env"])
     es = np.power(p["env_shots"].fillna(1.0), P["w_env"])
     frac = p["start_min"] / 90.0
-    p["proj_xg"] = frac * (0.7 * p["r90_xg"] + 0.3 * p["r90_goals"]) * eg
+    cal = P.get("c_goal", 1.0) * np.where(known, 1.0, P.get("c_new", 1.0))
+    p["proj_xg"] = frac * (0.7 * p["r90_xg"] + 0.3 * p["r90_goals"]) * eg * cal
     p["p_goal"] = 1.0 - np.exp(-p["proj_xg"])
     p["proj_shots"] = frac * p["r90_shots"] * es
     p["proj_sot"] = frac * p["r90_sot"] * es
