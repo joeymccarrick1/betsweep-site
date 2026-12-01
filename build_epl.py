@@ -19,6 +19,7 @@ nothing and removes what an earlier run left.
 """
 import datetime as dt, html, json, os, re, sys
 import sport_slip as SS
+import wxfx as WXFX
 import build_nba as N
 import sport_nav
 
@@ -242,7 +243,21 @@ def match_card(m, B, ranks):
         txt = " · ".join(x for x in ((line.get("details") or ""), (f"O/U {line['total']:g}" if isinstance(line.get("total"), (int, float)) else "")) if x)
         who = (line.get("by") or "the sportsbook ESPN shows").replace("Draft Kings", "DraftKings")
         mk = f'<i>·</i><span class="mkt" title="{E(who)} line as shown by ESPN - not FanDuel">{E(txt)} <small>{E(who)}</small></span>'
-    ginfo = f'<div class="ginfo"><span class="gk">{E(m["koct"])} CT</span>' + (f'<i>·</i><span>{E(m["venue"])}</span>' if m.get("venue") else "") + mk + '</div>'
+    # owner 12/1 2:22 PM: "Animations and weather for soccer would be useful. There are domes too so be aware of that." The match's
+    # forecast (sports/weather.py: Open-Meteo at the stadium's city, kickoff and the two hours after) in words beside the stadium, and
+    # the NFL's weather layer across the header under the NFL's own rules (wxfx.kind); a roofed stadium says so and wears none.
+    wx = m.get("wx") or {}; wk = ""; wtxt = ""
+    if m.get("state") == "pre" and wx:
+        rf = str(wx.get("roof") or "outdoors")
+        if rf != "outdoors": wtxt = "Roof can close" if rf == "retractable" else "Indoors"
+        elif wx.get("pch") is not None:
+            wk = WXFX.kind(wx)
+            if not wk and wx.get("day") and wx["pch"] < 20 and wx.get("wind", 0) < 15 and wx.get("gust", 0) < 30: wk = "u"
+            snow = str(wx.get("ptype") or "").startswith("snow"); t = f' · {wx["temp"]}°F' if wx.get("temp") is not None else ""
+            wtxt = (("Snow likely" if wk == "s" else "Rain likely" if wk == "r" else "Windy" if wk == "w" else ("Snow possible" if snow else "Rain possible") if wx["pch"] >= 30 else f'{wx["pch"]}% chance of {"snow" if snow else "rain"}' if wx["pch"] >= 20 else "Dry forecast") + t
+                    + (f' · wind {wx.get("wind", 0)}' + (f' (g {wx["gust"]})' if wx.get("gust", 0) >= 25 else "") if wk in ("w", "r", "s") or wx.get("wind", 0) >= 12 else ""))
+    wsp = f'<i>·</i><span class="eplwx" title="Forecast for kickoff and the two hours after: Open-Meteo, at the stadium\'s city">{E(wtxt)}</span>' if wtxt else ""
+    ginfo = f'<div class="ginfo"><span class="gk">{E(m["koct"])} CT</span>' + (f'<i>·</i><span>{E(m["venue"])}</span>' if m.get("venue") else "") + wsp + mk + '</div>'
     px = price_strip(m, h, a)
     best = m["scores"][0]
     mkts = (f'<div class="eplmk" aria-label="The model\'s chances for this match"><span><small>Over 2.5</small><b>{pct(p["over25"])}</b></span><span><small>Both score</small><b>{pct(p["btts"])}</b>{line_add(B, m, "Both teams to score", p["btts"], "yes")}</span>'
@@ -253,7 +268,7 @@ def match_card(m, B, ranks):
     top = max([x["p_goal"] for x in B["players"] if x["match"] == m["id"] and regular(x)] or [x["p_goal"] for x in B["players"] if x["match"] == m["id"]] or [0])
     nout = sum(len(B["teams"][x].get("out") or []) + len(B["teams"][x].get("doubt") or []) for x in (h, a))
     xi = ' <i class="eplxi">line-ups in</i>' if m.get("lineups") else ""
-    return (f'<section class="card" id="{E(m["key"])}" data-ko="{ko}" data-gid="{E(m["id"])}" data-gk="{E(h)} v {E(a)}"> <header class="hd wash" style="{N.wash(th, ta, h, a)}"> <div class="tm a">{N.badge(h, th)}<b>{E(h)}</b><span class="ha">Home</span></div> '
+    return (f'<section class="card" id="{E(m["key"])}" data-ko="{ko}" data-gid="{E(m["id"])}" data-gk="{E(h)} v {E(a)}"> <header class="hd wash" style="{N.wash(th, ta, h, a)}">{WXFX.tag(wk)} <div class="tm a">{N.badge(h, th)}<b>{E(h)}</b><span class="ha">Home</span></div> '
             f'<div class="score">{score}{N.SWOOSH}</div> <div class="tm b">{N.badge(a, ta)}<b>{E(a)}</b><span class="ha">Away</span></div> </header> {band}{ginfo}{mkts}{px}'
             f'<div class="vbtns"><button type="button" class="vbtn" data-view="proj">Projections{xi}</button><button type="button" class="vbtn" data-view="out">Who\'s out <small>{nout}</small></button></div>'
             f'<div class="cols">{team_col(h, m, B, top, ranks)}{team_col(a, m, B, top, ranks)}</div>'

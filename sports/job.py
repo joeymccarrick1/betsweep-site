@@ -18,7 +18,8 @@ import sys
 import traceback
 
 STEPS = (("nba", "sports.nba.publish", ()), ("epl", "sports.epl.publish", ("epl/board.json",)), ("cfb", "sports.cfb.publish", ("cfb/board.json",)),
-         ("soccer", "sports.soccer.publish", ("bun/board.json", "lal/board.json", "sea/board.json", "mls/board.json")))   # each league also keeps its own last board inside the step
+         ("soccer", "sports.soccer.publish", ("bun/board.json", "lal/board.json", "sea/board.json", "mls/board.json")),
+         ("weather", "sports.weather", ()))   # 12/1: last - it writes each soccer match's forecast into the boards the steps above left   # each league also keeps its own last board inside the step
 
 
 def arg(name, default=None):
