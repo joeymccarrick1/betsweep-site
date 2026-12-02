@@ -320,10 +320,13 @@ def match_card(m, B, ranks):
     # owner 12/2 12:41 PM: "can boards and builder look like this? You'll see stats by clicking on a player." A match still to start has
     # a Line-ups view (sport_pitch.py draws the pitch in it). The button shows once there is an eleven - the board's, or the one the page
     # reads from ESPN itself inside the last 95 minutes - and a card with line-ups opens to them.
+    # 12/2 evening: a match that has kicked off keeps the line-ups it kicked off with (the view used to vanish at the whistle); its card
+    # still opens to the projections, as before.
     pre = m.get("state") == "pre" and bool(m.get("espn"))
-    pv = f'<button type="button" class="vbtn" data-view="pitch"{"" if m.get("xi") else " hidden"}>Line-ups</button>' if pre else ""
-    pt = '<div class="ptv"></div>' if pre else ""
-    xa = (f' data-xi-id="{E(m["key"])}"' + (' data-defview="pitch"' if m.get("xi") else "")) if pre else ""
+    has = pre or (bool(m.get("espn")) and bool(m.get("xi")))
+    pv = f'<button type="button" class="vbtn" data-view="pitch"{"" if m.get("xi") else " hidden"}>Line-ups</button>' if has else ""
+    pt = '<div class="ptv"></div>' if has else ""
+    xa = (f' data-xi-id="{E(m["key"])}"' + (' data-defview="pitch"' if (pre and m.get("xi")) else "")) if has else ""
     return (f'<section class="card" id="{E(m["key"])}" data-ko="{ko}" data-gid="{E(m["id"])}" data-gk="{E(h)} v {E(a)}"{xa}> <header class="hd wash" style="{N.wash(th, ta, h, a)}">{WXFX.tag(wk)} <div class="tm a">{N.badge(h, th)}<b>{E(h)}</b><span class="ha">Home</span></div> '
             f'<div class="score">{score}{N.SWOOSH}</div> <div class="tm b">{N.badge(a, ta)}<b>{E(a)}</b><span class="ha">Away</span></div> </header> {band}{ginfo}{mkts}{px}'
             f'<div class="vbtns">{pv}<button type="button" class="vbtn" data-view="proj">Projections{xi}</button><button type="button" class="vbtn" data-view="out">Who\'s out <small>{nout}</small></button></div>'

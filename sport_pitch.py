@@ -116,10 +116,13 @@ def ga_pct(p):
 def data(B, league, espn_ids, now=None):
     """window.__XI for a board's page: {"league": ESPN's path ("soccer/eng.1"), "ids": the rows' ids are ESPN's own, "places": the
     formation table, "m": {card id: {"e": ESPN's event id, "ko": kickoff in ms, "c": [home colour, home ink, away colour, away ink],
-    "n": [home name, away name], "h": side or None, "a": side or None, "at": when the feed first had the elevens}}} - matches still to start only."""
+    "n": [home name, away name], "h": side or None, "a": side or None, "at": when the feed first had the elevens}}} - every match still
+    to start, and (12/2 evening) a match under way or finished that has its line-ups, marked "s": its state. The page never asks ESPN
+    about a match that has started: the next build brings who came on."""
     T = B.get("teams") or {}; out = {}
     for m in B.get("matches") or []:
-        if m.get("state") != "pre" or not m.get("espn"): continue
+        pre = m.get("state") == "pre"
+        if not m.get("espn") or not (pre or m.get("xi")): continue
         t = _when(m.get("ko"))
         if not t: continue
         hc, ac = kit(T.get(m["home"]) or {}), kit(T.get(m["away"]) or {}, other=None)
@@ -127,7 +130,7 @@ def data(B, league, espn_ids, now=None):
         cs = [hc, _ink(hc), ac, _ink(ac)]
         x = m.get("xi") or {}
         out[m["key"]] = {"e": str(m["espn"]), "ko": int(t.timestamp() * 1000), "c": cs, "n": [(T.get(m["home"]) or {}).get("name") or m["home"], (T.get(m["away"]) or {}).get("name") or m["away"]],
-                         "h": x.get("home"), "a": x.get("away"), **({"at": x["at"]} if x.get("at") else {})}
+                         "h": x.get("home"), "a": x.get("away"), **({"at": x["at"]} if x.get("at") else {}), **({} if pre else {"s": str(m.get("state") or "in")})}
     return {"league": league, "ids": bool(espn_ids), "places": RL.places(B.get("places")), "m": out}
 
 
@@ -169,6 +172,7 @@ XI_CSS = r"""
 .pp .pn{max-width:100%;padding:0 1px;font-size:11.5px;font-weight:600;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px rgba(0,0,0,.6)}
 .pp .pv{font-family:var(--display);font-weight:700;font-size:11.5px;line-height:1;letter-spacing:.02em;padding:2px 6px 2px;border-radius:999px;background:rgba(0,0,0,.32);font-variant-numeric:tabular-nums}
 .pp .pv.e{background:none;opacity:.7;font-weight:600} .pp.top .pv{background:#fff;color:#101820}
+.pp.off .pd{opacity:.5} .pp.off .pn{opacity:.8} .psub{font-style:normal;font-weight:700;margin-left:3px} .ptb .on{border-color:var(--ink)} .ptb .psub.on{margin-left:1px}
 .pp:focus-visible{outline:0} .pp:focus-visible .pd{box-shadow:0 0 0 2px #fff,0 0 0 5px var(--red,#e0342b)} .pp:active .pd{transform:scale(.94)}
 .half.h .pp{--p:var(--hp);--k:var(--hk)} .half.a .pp{--p:var(--ap);--k:var(--ak)}
 .pth{display:flex;align-items:center;gap:8px;padding:9px 14px;background:color-mix(in srgb,var(--ink) 6%,var(--card));border-top:1px solid var(--line);font-size:13px}
@@ -314,14 +318,15 @@ XI_JS = r"""<script>
     return '<div class="half ' + key + '">' + rows.map(function(r){ var rr = top ? r.slice().reverse() : r;      /* the side at the top plays down the screen: its right is the viewer's left */
       return '<div class="ptr">' + rr.map(function(i){
         var p = side.p[i], li = HOST.row(box, p[4]), nm = li && !X.ids && !HOST.full ? HOST.name(li) : shortName(p[0] || (li ? HOST.name(li) : '')), v = li ? HOST.value(li) : null, ro = L.roles[i];   /* a row named in full (ESPN's leagues, a builder) is shortened for the pitch */
-        return '<button type="button" class="pp' + (i === bi ? ' top' : '') + '" data-pk="' + key + '" data-pi="' + i + '" aria-label="' + E((p[0] || nm) + (p[1] ? ', number ' + p[1] : '') + (ROLEN[ro] ? ', ' + ROLEN[ro] : '')
-          + (v != null && ro !== 'GK' ? ', ' + v + '% ' + HOST.what : '') + '. Open his numbers') + '"><span class="pd">' + E(p[1] || '') + '</span><span class="pn">' + E(nm) + '</span>'
+        return '<button type="button" class="pp' + (i === bi ? ' top' : '') + (p[5] ? ' off' : '') + '" data-pk="' + key + '" data-pi="' + i + '" aria-label="' + E((p[0] || nm) + (p[1] ? ', number ' + p[1] : '') + (ROLEN[ro] ? ', ' + ROLEN[ro] : '') + (p[5] ? ', has gone off' : '')
+          + (v != null && ro !== 'GK' ? ', ' + v + '% ' + HOST.what : '') + '. Open his numbers') + '"><span class="pd">' + E(p[1] || '') + '</span><span class="pn">' + E(nm) + (p[5] ? '<i class="psub" aria-hidden="true">↓</i>' : '') + '</span>'
           + (ro === 'GK' ? '<span class="pv e">GK</span>' : v != null ? '<span class="pv">' + v + '%</span>' : '<span class="pv e">–</span>') + '</button>'; }).join('') + '</div>'; }).join('') + '</div>';
   }
   function bench(id, m, key){ var side = m[key], box = HOST.box(id); if(!side.b || !side.b.length) return '';
     return '<div class="ptb" data-pk="' + key + '"><small>' + E(m.n[key === 'h' ? 0 : 1]) + ' bench</small>' + side.b.map(function(p, i){ var li = HOST.row(box, p[2]), nm = li ? HOST.name(li) : shortName(p[0]);
       if(li && (X.ids || HOST.full)) nm = shortName(p[0] || nm);
-      return li ? '<button type="button" data-pb="' + i + '" aria-label="' + E((p[0] || nm) + ', on the bench. Open his numbers') + '"><b>' + E(p[1] || '') + '</b>' + E(nm) + '</button>' : '<span><b>' + E(p[1] || '') + '</b>' + E(nm) + '</span>'; }).join('') + '</div>'; }
+      var on = p[3] ? '<i class="psub on" aria-hidden="true">↑</i>' : '';
+      return li ? '<button type="button" data-pb="' + i + '"' + (p[3] ? ' class="on"' : '') + ' aria-label="' + E((p[0] || nm) + (p[3] ? ', came on' : ', on the bench') + '. Open his numbers') + '"><b>' + E(p[1] || '') + '</b>' + E(nm) + on + '</button>' : '<span' + (p[3] ? ' class="on"' : '') + '><b>' + E(p[1] || '') + '</b>' + E(nm) + on + '</span>'; }).join('') + '</div>'; }
   function strip(m, key){ var i = key === 'h' ? 0 : 1; return '<div class="pth" style="--p:#' + E(m.c[i * 2]) + '"><i class="dot"></i><b>' + E(m.n[i]) + '</b><span>' + E(m[key].f || '') + '</span></div>'; }
   function draw(id){
     var m = X.m[id], box = HOST.box(id); if(!m || !box) return;
@@ -332,7 +337,8 @@ XI_JS = r"""<script>
             : src.indexOf('fp') >= 0 ? 'Places are ESPN\'s formation numbers. A late change of shape shows here when ESPN redraws it.' : 'Places as ESPN draws them.';
     v.innerHTML = strip(m, 'h') + '<div class="pt" style="--hp:#' + E(m.c[0]) + ';--hk:#' + E(m.c[1]) + ';--ap:#' + E(m.c[2]) + ';--ak:#' + E(m.c[3]) + '">' + hh + '<div class="mid"></div>' + aa + '</div>' + strip(m, 'a')
       + bench(id, m, 'h') + bench(id, m, 'a')
-      + '<p class="ptn"><b>Line-ups in' + (m.at ? ' since ' + E(fmtTime(m.at)) : '') + (m.now ? ' (read from ESPN just now; this page\'s own numbers follow in a few minutes)' : '') + '.</b> The number under a name is his chance ' + E(HOST.what) + ' if he plays the match; the white one is his side\'s best. Tap a player for all his numbers. ' + how + '</p>';
+      + (m.s ? '<p class="ptn"><b>The elevens that kicked off.</b> ↓ has gone off, ↑ has come on, as of this page\'s last build. The number under a name is the chance ' + E(HOST.what) + ' he was given before kickoff; the white one was his side\'s best. Tap a player for all his numbers.</p>'
+         : '<p class="ptn"><b>Line-ups in' + (m.at ? ' since ' + E(fmtTime(m.at)) : '') + (m.now ? ' (read from ESPN just now; this page\'s own numbers follow in a few minutes)' : '') + '.</b> The number under a name is his chance ' + E(HOST.what) + ' if he plays the match; the white one is his side\'s best. Tap a player for all his numbers. ' + how + '</p>');
   }
   /* ---- the sheet: on a board the player's own row is carried into it and put back when it closes */
   var open = null;
@@ -402,7 +408,7 @@ XI_JS = r"""<script>
     if(document.hidden || !window.fetch) return;
     var now = Date.now();
     Object.keys(X.m).forEach(function(id){ var m = X.m[id], box = HOST.box(id); if(!m || !m.e || !box) return;
-      var mins = (m.ko - now) / 60000; if(mins > 95 || mins < -2 || settled(m)) return;
+      var mins = (m.ko - now) / 60000; if(m.s || mins > 95 || mins < -2 || settled(m)) return;
       var a = asked[id] || (asked[id] = {t: 0, busy: false}); if(a.busy) return;
       var have = !!(m.h && m.a), opened = HOST.isOpen ? HOST.isOpen(id) : box.classList.contains('expanded');
       var gap = have ? 300000 : opened ? 55000 : 170000;                 /* an eleven on the page is only looked at again for ESPN's own drawing of it */

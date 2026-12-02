@@ -347,8 +347,10 @@ async def main():
                       T(f"under it the leagues that have a page: {' | '.join(x[0] for x in st['lg'])} - {NAME} marked and in view, the row on one line inside the screen ({lr and round(lr['h'])}px; it scrolls sideways on its own when it is too wide)"))
             else:
                 check(st["lg"] == [] and lr is None, T(f"{NAME} is the only soccer league with a page in this build: no league row"))
-            # 12/2: a match still to start whose elevens are in has a third button in front, Line-ups (sport_pitch.py; tests/soccer_pitch.py reads the pitch)
-            wantb = (["Line-ups"] if want[0].get("xi") and want[0].get("state") == "pre" else []) + ["Projections", "Who's out"]
+            # 12/2: a match whose elevens are in has a third button in front, Line-ups (sport_pitch.py; tests/soccer_pitch.py reads the pitch) -
+            # and keeps it once it has kicked off (the same evening)
+            m0 = next((m for m in B["matches"] if m.get("key") == want[0].get("key")), {})
+            wantb = (["Line-ups"] if m0.get("xi") and m0.get("espn") else []) + ["Projections", "Who's out"]
             check(len(st["vb"]) == len(wantb) and all(v[0].startswith(w) for v, w in zip(st["vb"], wantb)) and min(v[1] for v in st["vb"]) >= 38 and st["mk"][0] and st["mk"][1] <= 78 and st["mk"][2] and st["names"],
                   T(f"each card shows its four match tiles in one row ({st['mk'][1]:.0f}px, nothing cut off), club names on one line, and its buttons: {', '.join(wantb)}"))
             k0 = want[0]["key"]; w0 = want[0]

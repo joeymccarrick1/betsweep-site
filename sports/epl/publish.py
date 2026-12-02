@@ -327,7 +327,7 @@ def build(folder, feeds=None, now=None, extras=None):
         # 12/2: the elevens themselves, for the pitch on the pages (RL.xi_rows); each starter with the board's id for him when he has numbers
         for mm in matches:
             L = lineups.get(str(mm["espn"])) if mm["espn"] else None
-            rows = RL.xi_rows(L, lambda t, p, mid=mm["id"]: xi_pid.get((mid, t.get("abbr"), plain(p.get("name"))))) if mm.get("state") == "pre" else None
+            rows = RL.xi_rows(L, lambda t, p, mid=mm["id"]: xi_pid.get((mid, t.get("abbr"), plain(p.get("name")))))       # kept once the match has kicked off too (12/2 evening)
             if rows: mm["xi"] = rows
     players.sort(key=lambda p: (p["match"], p["team"], -p["p_goal"], p["name"]))
 

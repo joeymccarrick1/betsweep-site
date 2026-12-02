@@ -117,6 +117,7 @@ async def league(b, key, phone=True, theme="light"):
     if not B or not os.path.exists(os.path.join(ROOT, key, "index.html")): return None
     ids = XI.espn_ids(B); M = {m["key"]: m for m in B["matches"]}; pre = [m for m in B["matches"] if m.get("state") == "pre" and m.get("espn")]
     with_xi = [m for m in pre if m.get("xi")]
+    started = [m for m in B["matches"] if m.get("state") != "pre" and m.get("espn") and m.get("xi")]      # under way or over, with the line-ups it kicked off with
     ctx = await b.new_context(viewport={"width": 390 if phone else 1280, "height": 844 if phone else 900}, device_scale_factor=2 if phone else 1, is_mobile=phone, has_touch=phone)
     await ctx.add_init_script(f"try{{localStorage.setItem('bs_theme','{theme}')}}catch(e){{}}")
     pg = await ctx.new_page(); errs = []; asked = []
@@ -126,8 +127,8 @@ async def league(b, key, phone=True, theme="light"):
     await pg.goto(f"http://127.0.0.1:{PORT}/{key}/", wait_until="domcontentloaded"); await pg.wait_for_timeout(900)
     tag = f"{key} {'phone' if phone else 'desktop'} {theme}"
     X = await pg.evaluate("() => window.__XI ? {league: window.__XI.league, ids: window.__XI.ids, m: Object.keys(window.__XI.m), places: Object.keys(window.__XI.places)} : null")
-    check(X is not None and X["league"] == XI.ESPN[key] and X["ids"] == ids and sorted(X["m"]) == sorted(m["key"] for m in pre) and set(RL.PLACES) <= set(X["places"]),
-          f"{tag}: the page carries the line-up data for its {len(pre)} matches still to start, ESPN's address for the league and the formation table")
+    check(X is not None and X["league"] == XI.ESPN[key] and X["ids"] == ids and sorted(X["m"]) == sorted(m["key"] for m in pre + started) and set(RL.PLACES) <= set(X["places"]),
+          f"{tag}: the page carries the line-up data for its {len(pre)} matches still to start" + (f" and the {len(started)} under way or over that have line-ups" if started else "") + ", ESPN's address for the league and the formation table")
     if phone and theme == "light" and key == "epl":
         # ---- the page's own copy of the rules against sports/soccer/roles.py
         elevens = [[p.get("pos") for p in t["xi"]] for _, _, t in TEAMS] + [["G", "RB", "LB", "CD-L", "CD-R", "LM", "RM", "CM-L", "CM-R", "CF-L", "CF-R"], ["G", "CD", "CD-L", "CD-R", "LM", "RM", "CM-L", "CM", "CM-R", "CF-L", "CF-R"],
@@ -159,8 +160,27 @@ async def league(b, key, phone=True, theme="light"):
     st = await pg.evaluate("""() => [].map.call(document.querySelectorAll('.card[id]:not(.summary)'), c => ({id: c.id, btn: !!c.querySelector('.vbtn[data-view="pitch"]') && !c.querySelector('.vbtn[data-view="pitch"]').hidden, ptv: !!c.querySelector('.ptv'), def: c.getAttribute('data-defview'), xid: c.getAttribute('data-xi-id')}))""")
     S = {x["id"]: x for x in st}
     check(all(S[m["key"]]["ptv"] and S[m["key"]]["xid"] == m["key"] and S[m["key"]]["btn"] == bool(m.get("xi")) and (S[m["key"]]["def"] == "pitch") == bool(m.get("xi")) for m in pre)
-          and all(not S[m["key"]]["ptv"] and not S[m["key"]]["btn"] for m in B["matches"] if m not in pre),
-          f"{tag}: a match still to start has a Line-ups view, shown only once it has an eleven ({len(with_xi)} of {len(pre)}); a match under way or over has none")
+          and all(S[m["key"]]["ptv"] and S[m["key"]]["xid"] == m["key"] and S[m["key"]]["btn"] and S[m["key"]]["def"] is None for m in started)
+          and all(not S[m["key"]]["ptv"] and not S[m["key"]]["btn"] for m in B["matches"] if m not in pre and m not in started),
+          f"{tag}: a match still to start has a Line-ups view, shown only once it has an eleven ({len(with_xi)} of {len(pre)}); a match under way or over keeps the view when it has its line-ups ({len(started)}) and opens to the projections as before; one without has none")
+    # ---- a match that has kicked off: the pitch is still there, with who has gone off and who has come on, and ESPN is not asked about it
+    for m in (sorted(started, key=lambda m: -sum(len(r) > 5 for sd in ("home", "away") for r in m["xi"][sd]["p"]))[:2] if phone and theme == "light" else started[:1]):
+        cid = m["key"]
+        await pg.evaluate("(id) => { document.getElementById(id).querySelector('.hd').click(); }", cid); await pg.wait_for_timeout(250)
+        v0 = await pg.evaluate(PITCH, cid)
+        await pg.evaluate("(id) => { document.getElementById(id).querySelector('.vbtn[data-view=\"pitch\"]').click(); }", cid); await pg.wait_for_timeout(250)
+        v = await pg.evaluate(PITCH, cid)
+        marks = await pg.evaluate("""(id) => { var c = document.getElementById(id); return {off: [].map.call(c.querySelectorAll('.pp.off'), b => b.getAttribute('data-pk') + b.getAttribute('data-pi')).sort(), on: [].map.call(c.querySelectorAll('.ptb'), s => s.querySelectorAll('.on:not(i)').length),
+            lab: [].map.call(c.querySelectorAll('.pp.off'), b => b.getAttribute('aria-label')), clip: [].some.call(c.querySelectorAll('.pp .pn'), n => n.scrollWidth > n.clientWidth + 1)} }""", cid)
+        want_off = sorted(k + str(i) for k, ha in (("h", "home"), ("a", "away")) for i, r in enumerate(m["xi"][ha]["p"]) if len(r) > 5)
+        want_on = [sum(1 for r in m["xi"][ha]["b"] if len(r) > 3) for ha in ("home", "away")]
+        check(v0["expanded"] and v0["view"] != "pitch" and v0["cols"] and v["view"] == "pitch" and v["shown"] and not v["cols"] and len([x for r in v["h"] for x in r]) == 11 and len([x for r in v["a"] for x in r]) == 11,
+              f"{tag} {cid} ({m.get('state')}): the card of a match that has kicked off opens to its projections, and Line-ups still draws both elevens")
+        check(marks["off"] == want_off and marks["on"] == want_on and all("has gone off" in x for x in marks["lab"]) and "The elevens that kicked off" in v["note"] and "Line-ups in" not in v["note"] and not marks["clip"] and v["sw"] <= v["iw"],
+              f"{tag} {cid}: the {len(want_off)} starter(s) who have gone off and the {sum(want_on)} substitute(s) who have come on are marked, and the note says these are the elevens that kicked off" + ("" if marks["off"] == want_off and marks["on"] == want_on else f" - page {marks['off']} {marks['on']}, board {want_off} {want_on}"))
+        if SHOTS and m.get("state") == "in" and phone and theme == "light": await (await pg.query_selector(f"#{cid}")).screenshot(path=os.path.join(SHOTS, f"pitch-started-{key}.png"))
+        await pg.evaluate("(id) => { document.getElementById(id).querySelector('.hd').click(); }", cid); await pg.wait_for_timeout(150)
+    check(not any(f"event={m['espn']}" in u for u in asked for m in started), f"{tag}: ESPN is not asked about a match that has started ({len(started)})") if started else None
     P = {(p["id"], p["match"]): p for p in B["players"]}; T = RL.places(B.get("places"))
     for m in with_xi[:4 if phone and theme == "light" else 1]:
         cid = m["key"]

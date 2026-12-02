@@ -290,10 +290,11 @@ def build(lg, feeds, now=None):
                             "per90": {k: round(v, 3) for k, v in r90.items()},
                             "tot": {"goals": int(tot[0]), "assists": int(tot[1]), "shots": int(tot[2]), "sot": int(tot[3]), "xg": round(px, 2)}, "status": None, "xi": xi, "recent": recent})
     players.sort(key=lambda p: (p["match"], p["team"], -p["p_goal"], p["name"]))
-    # 12/2: the elevens themselves, for the pitch on the pages (RL.xi_rows); a starter's board id is his ESPN id when he has numbers here
+    # 12/2: the elevens themselves, for the pitch on the pages (RL.xi_rows); a starter's board id is his ESPN id when he has numbers here.
+    # A match keeps them once it has kicked off, with who has gone off and come on: the pitch does not vanish at the whistle.
     have = {(p["match"], p["id"]) for p in players}
     for mm in matches:
-        rows = RL.xi_rows(lineups.get(mm["id"]), lambda t, p, mid=mm["id"]: str(p.get("id")) if (mid, str(p.get("id"))) in have else None) if mm.get("state") == "pre" else None
+        rows = RL.xi_rows(lineups.get(mm["id"]), lambda t, p, mid=mm["id"]: str(p.get("id")) if (mid, str(p.get("id"))) in have else None)
         if rows: mm["xi"] = rows
     # ---- his position against what the opponent allows to that position, per stat (owner 12/1; RL.RoleRanks). For the page alone.
     RK = None

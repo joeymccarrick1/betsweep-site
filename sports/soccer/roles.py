@@ -139,16 +139,21 @@ def xi_rows(L, pid_of):
         {"at": when the feed first had it, "home": side, "away": side}
         side = {"f": ESPN's formation, "p": [[name, shirt, ESPN's place, ESPN's formation place, the board's id for him or None] x the eleven],
                 "b": [[name, shirt, the board's id or None] x the bench]}
+    Once the match is under way a starter who has gone off carries a sixth item, 1, and a substitute who has come on a fourth, 1
+    (12/2 evening: the pitch stays on the card after kickoff - it used to vanish at the whistle).
     Where each starter stands is worked out on the page (sport_pitch.py), so the page's own check with ESPN draws the same way.
     pid_of(team row, player row) -> the board's id for him, or None. None when the line-up is not posted."""
     if not L or not L.get("posted"): return None
     out = {"at": L.get("posted_at")}
+    # who has gone off / come on is read only once the match is under way: before kickoff ESPN's two flags are not yes-or-no values and
+    # the feed stores both as true for every player (seen on every eleven of 12/2)
+    live = str(L.get("state") or "") in ("in", "post")
     for t in L.get("teams") or []:
         if t.get("ha") not in ("home", "away") or len(t.get("xi") or []) < 11: continue
         num = lambda p: str(p.get("no")) if p.get("no") not in (None, "") else None
         out[t["ha"]] = {"f": t.get("formation"),
-                        "p": [[p.get("name"), num(p), str(p.get("pos") or "").upper().strip() or None, str(p.get("fp")) if p.get("fp") else None, pid_of(t, p)] for p in t["xi"]],
-                        "b": [[p.get("name"), num(p), pid_of(t, p)] for p in t.get("bench") or []]}
+                        "p": [[p.get("name"), num(p), str(p.get("pos") or "").upper().strip() or None, str(p.get("fp")) if p.get("fp") else None, pid_of(t, p)] + ([1] if live and p.get("off") is True else []) for p in t["xi"]],
+                        "b": [[p.get("name"), num(p), pid_of(t, p)] + ([1] if live and p.get("on") is True else []) for p in t.get("bench") or []]}
     return out if ("home" in out and "away" in out) else None
 
 
