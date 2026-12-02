@@ -365,6 +365,30 @@ def copy_into_clone(clone):
     return done
 
 
+def fresh_base(clone, env=None):
+    """12/2: a run that waited behind another starts from the commit main had when it was ASKED for (actions/checkout takes the
+    event's commit), not from what main is when it runs. When the run before it published the same folders, the two collide at the
+    push and nothing goes out: run 46966040221 was asked for at 20:40:59Z behind a run that published at 20:42:54Z, built and passed
+    its checks, and then could not apply its commit over nba/ and seriea/. With soccer line-ups now asking for rebuilds beside the NBA
+    night's hourly ones, two runs in a row are ordinary. So, on the job's runner only, a clean checkout is brought to origin/main
+    before anything is read from it. -> a line for the log. Never raises; never touches a checkout that has changes in it, and never
+    one outside the job (a session's clone can hold work that is not committed)."""
+    env = os.environ if env is None else env
+    if env.get("GITHUB_ACTIONS") != "true": return "not on the job's runner: the clone is used as it is"
+    try:
+        run = lambda *a: subprocess.run(["git", "-C", clone, *a], capture_output=True, text=True, timeout=120)
+        if run("rev-parse", "--is-inside-work-tree").stdout.strip() != "true": return "the clone is not a checkout: used as it is"
+        if run("status", "--porcelain").stdout.strip(): return "the clone has changes in it: used as it is"
+        before = run("rev-parse", "HEAD").stdout.strip()
+        if run("fetch", "-q", "--depth", "1", "origin", "main").returncode != 0: return "main could not be fetched: the clone is used as it is"
+        after = run("rev-parse", "FETCH_HEAD").stdout.strip()
+        if not after or after == before: return "the clone is main as it stands"
+        if run("reset", "-q", "--hard", "FETCH_HEAD").returncode != 0: return "the clone could not be moved to main: used as it is"
+        return f"main moved while this run waited ({before[:9]} -> {after[:9]}): the clone was brought up to it"
+    except Exception as e:
+        return f"main not checked ({type(e).__name__}): the clone is used as it is"
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--mirror"); ap.add_argument("--clone", required=True); ap.add_argument("--publish", choices=("none", "all", "changed"), default="none")
@@ -374,6 +398,7 @@ def main():
     def finish(code, why):
         S["exit"] = code; S["result"] = why; log("REPRICE " + json.dumps(S, separators=(",", ":"))); sys.exit(code)
     os.makedirs(IN, exist_ok=True); os.makedirs(OUT, exist_ok=True)
+    S["base"] = fresh_base(clone); log("[base] " + S["base"])
     if not a.keep_in:
         if not a.mirror: raise SystemExit("--mirror <sheet-mirror clone>/in is required unless --keep-in")
         stamp = json.load(open(os.path.join(a.mirror, "MIRROR.json"))).get("pulled", "")
