@@ -5,6 +5,7 @@ Each sport's step is on its own: one failing is printed and does not stop the ne
 
   nba      sports.nba.publish      the board, the nightly grading, the Stock Market's numbers
   epl      sports.epl.publish      the Premier League board and its grading
+  epl v FanDuel  sports.epl.fd_grade  the model's player legs against FanDuel's saved prices, kept in epl/fd_record.json
   cfb      sports.cfb.publish      college football: the postseason game lines beside a plain rating
   soccer   sports.soccer.publish   the Bundesliga, La Liga, Serie A and MLS: a board and a grading record for each league
 
@@ -17,7 +18,7 @@ import shutil
 import sys
 import traceback
 
-STEPS = (("nba", "sports.nba.publish", ()), ("epl", "sports.epl.publish", ("epl/board.json",)), ("cfb", "sports.cfb.publish", ("cfb/board.json",)),
+STEPS = (("nba", "sports.nba.publish", ()), ("epl", "sports.epl.publish", ("epl/board.json",)), ("epl v FanDuel", "sports.epl.fd_grade", ("epl/fd_record.json",)), ("cfb", "sports.cfb.publish", ("cfb/board.json",)),
          ("soccer", "sports.soccer.publish", ("bun/board.json", "lal/board.json", "sea/board.json", "mls/board.json")),
          ("weather", "sports.weather", ()))   # 12/1: last - it writes each soccer match's forecast into the boards the steps above left   # each league also keeps its own last board inside the step
 

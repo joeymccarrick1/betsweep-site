@@ -375,6 +375,19 @@ def record_block(R):
         mtab = ('<table class="nbrc-t nbrc-m"><thead><tr><th>Against the posted price</th><th>Model</th><th>Price</th><th></th></tr></thead><tbody>' + mrows + '</tbody></table>')
         mnote = (f'{mkt["n"]} {plural(mkt["n"], "match", "matches")} had a posted price at the lock: the likeliest result was right {mkt["mtop"]} of {mkt["n"]} for the model and {mkt["ptop"]} for the price'
                  + (f'; {mkt["o25"]["n"]} had a 2.5 goal line.' if mkt.get("o25") else '.'))
+    fd = (R.get("fd") or {}).get("total") or {}; ftab = ""
+    if (fd.get("all") or {}).get("legs"):
+        FL = {"goal": "To score", "assist": "An assist", "shots": "Shots, X or more", "sot": "On target, X or more", "all": "Every leg"}
+        def frow(k):
+            x = fd[k]; m_, p_ = f3(x["model"]), f3(x["price"])
+            who = "same" if m_ == p_ else ("model" if x["model"] < x["price"] else "price")
+            return (f'<tr data-k="fd_{k}"><th>{FL[k]} <i>({x["legs"]})</i></th><td class="{"win" if who == "model" else ""}">{m_}</td><td class="{"win" if who == "price" else ""}">{p_}</td>'
+                    f'<td class="nbrc-w">{"model closer" if who == "model" else ("price closer" if who == "price" else "the same")}</td></tr>')
+        ftab = ('<table class="nbrc-t nbrc-m nbrc-fd"><thead><tr><th>Player legs against FanDuel</th><th>Model</th><th>FanDuel</th><th></th></tr></thead><tbody>'
+                + "".join(frow(k) for k in ("goal", "assist", "shots", "sot", "all") if fd.get(k)) + '</tbody></table>')
+        fa = fd["all"]; nm = len((R.get("fd") or {}).get("matches") or {})
+        mnote = (mnote + " " if mnote else "") + (f'FanDuel priced {fa["legs"]} player legs across {nm} {plural(nm, "match", "matches")} before kickoff. The model rated {fa["liked"]} of them above the price; '
+                 f'{fa["liked_hit"]} hit, and one unit on each would have {"won" if fa["liked_units"] >= 0 else "lost"} {abs(fa["liked_units"]):.1f} units. FanDuel\'s number still has its cut in it.')
     crow = "".join(f'<tr><th>{RBAND[i]}</th><td>{round(100 * c[1] / c[0])}%</td><td>{round(100 * c[2] / c[0])}%</td><td class="nbrc-w">{c[0]} {plural(c[0], "chance", "chances")}</td></tr>' for i, c in enumerate(T["cal"]) if c[0])
     ctab = ('<table class="nbrc-t nbrc-c"><thead><tr><th>Chance the board gave</th><th>Happened</th><th>Board said</th><th></th></tr></thead><tbody>' + crow + '</tbody></table>') if crow else ""
     notes, ptab, gtab = [], "", ""
@@ -408,7 +421,7 @@ def record_block(R):
            'A miss score is the squared gap between the chance given and what happened, so 0 is perfect. '
            + ('"The price" is the sportsbook price ESPN showed at the lock with the book\'s cut taken out - the bar the model has to beat before anything here is a pick. ' if mkt else '')
            + 'Players are graded only when they started.</p>')
-    return (f'<details class="nbrec" id="nbrec">{head}<div class="nbrc-b">{early}{table}{mtab}{ctab}{ptab}{gtab}' + (f'<p class="nbrc-notes">{" ".join(notes)}</p>' if notes else '')
+    return (f'<details class="nbrec" id="nbrec">{head}<div class="nbrc-b">{early}{table}{mtab}{ftab}{ctab}{ptab}{gtab}' + (f'<p class="nbrc-notes">{" ".join(notes)}</p>' if notes else '')
             + (f'<ul class="nbrc-nights">{rounds}</ul>' if rounds else '') + how + '</div></details>')
 
 
@@ -553,6 +566,9 @@ def main():
         have = sport_nav.available(a[0] if a else None)       # fetches the branch; each sport's own rule says whether its page will be there to link to
         B = N.feed_file(a[0] if a else None, "epl/board.json"); nba = bool(have.get("nba"))
         R = N.feed_file(a[0] if a else None, "epl/record.json")      # the grading record (sports/epl/grade.py); None until the job has written one
+        FDR = N.feed_file(a[0] if a else None, "epl/fd_record.json")  # the same players' legs against FanDuel's saved prices (sports/epl/fd_grade.py)
+        if isinstance(R, dict) and isinstance(FDR, dict) and isinstance(FDR.get("total"), dict):
+            R["fd"] = {"total": FDR["total"], "matches": {k: {"key": v.get("key")} for k, v in (FDR.get("matches") or {}).items()}, "updated": FDR.get("updated")}
     if not isinstance(R, dict) or R.get("sport") != "epl" or not isinstance(R.get("total"), dict):
         R = None
     unique_keys(B)
