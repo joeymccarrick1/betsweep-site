@@ -172,7 +172,9 @@ XI_CSS = r"""
 .pp .pn{max-width:100%;padding:0 1px;font-size:11.5px;font-weight:600;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px rgba(0,0,0,.6)}
 .pp .pv{font-family:var(--display);font-weight:700;font-size:11.5px;line-height:1;letter-spacing:.02em;padding:2px 6px 2px;border-radius:999px;background:rgba(0,0,0,.32);font-variant-numeric:tabular-nums}
 .pp .pv.e{background:none;opacity:.7;font-weight:600} .pp.top .pv{background:#fff;color:#101820}
-.pp.off .pd{opacity:.5} .pp.off .pn{opacity:.8} .psub{font-style:normal;font-weight:700;margin-left:3px} .ptb .on{border-color:var(--ink)} .ptb .psub.on{margin-left:1px}
+.pp{position:relative} .pp.off .pd{opacity:.55} .pp.off .pn{opacity:.85}
+.pp .psub{position:absolute;top:25px;left:50%;margin-left:7px;width:16px;height:16px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#101820;font-style:normal;font-weight:800;font-size:11px;line-height:1;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.ptb .on{border-color:var(--ink)} .ptb .psub{font-style:normal;font-weight:800;margin-left:1px}
 .pp:focus-visible{outline:0} .pp:focus-visible .pd{box-shadow:0 0 0 2px #fff,0 0 0 5px var(--red,#e0342b)} .pp:active .pd{transform:scale(.94)}
 .half.h .pp{--p:var(--hp);--k:var(--hk)} .half.a .pp{--p:var(--ap);--k:var(--ak)}
 .pth{display:flex;align-items:center;gap:8px;padding:9px 14px;background:color-mix(in srgb,var(--ink) 6%,var(--card));border-top:1px solid var(--line);font-size:13px}
@@ -319,7 +321,7 @@ XI_JS = r"""<script>
       return '<div class="ptr">' + rr.map(function(i){
         var p = side.p[i], li = HOST.row(box, p[4]), nm = li && !X.ids && !HOST.full ? HOST.name(li) : shortName(p[0] || (li ? HOST.name(li) : '')), v = li ? HOST.value(li) : null, ro = L.roles[i];   /* a row named in full (ESPN's leagues, a builder) is shortened for the pitch */
         return '<button type="button" class="pp' + (i === bi ? ' top' : '') + (p[5] ? ' off' : '') + '" data-pk="' + key + '" data-pi="' + i + '" aria-label="' + E((p[0] || nm) + (p[1] ? ', number ' + p[1] : '') + (ROLEN[ro] ? ', ' + ROLEN[ro] : '') + (p[5] ? ', has gone off' : '')
-          + (v != null && ro !== 'GK' ? ', ' + v + '% ' + HOST.what : '') + '. Open his numbers') + '"><span class="pd">' + E(p[1] || '') + '</span><span class="pn">' + E(nm) + (p[5] ? '<i class="psub" aria-hidden="true">↓</i>' : '') + '</span>'
+          + (v != null && ro !== 'GK' ? ', ' + v + '% ' + HOST.what : '') + '. Open his numbers') + '"><span class="pd">' + E(p[1] || '') + '</span>' + (p[5] ? '<i class="psub" aria-hidden="true">↓</i>' : '') + '<span class="pn">' + E(nm) + '</span>'
           + (ro === 'GK' ? '<span class="pv e">GK</span>' : v != null ? '<span class="pv">' + v + '%</span>' : '<span class="pv e">–</span>') + '</button>'; }).join('') + '</div>'; }).join('') + '</div>';
   }
   function bench(id, m, key){ var side = m[key], box = HOST.box(id); if(!side.b || !side.b.length) return '';
