@@ -183,6 +183,15 @@ def test_nba_position_grid_counts_each_side_by_position():
     assert thin["by"] == none["by"] == "grp" and none["order"] == ["G", "F", "C"] and thin["teams"] == none["teams"]
     assert none["teams"]["A"]["off"]["G"]["pts"] == [1, 20.0, 1] and none["teams"]["A"]["off"]["F"]["pts"][1] == 16.7     # by group he is counted: 50 once in three games
     assert NM.position_grid(d[d["season"] == 1999], 1999, slots)["teams"] == {}
+    # whose numbers a row rests on: with A's point guard out tonight, all of A's point-guard points are his; its center's are not touched;
+    # B's center scored 30 of B's 30 there; a player out who scored a tenth of a position's points is under the line and not named
+    ab = NM.position_absent(d, 2027, slots, {"A": {"a1"}, "B": {"b2"}, "C": set()})
+    assert ab == {"A": {"PG": [1.0, ["a1"]]}, "B": {"C": [1.0, ["b2"]]}}
+    two = pd.concat([d, pd.DataFrame([row(5, 8, "C", "A", "c9", "G", 3), row(5, 8, "A", "C", "a1", "G", 0)])], ignore_index=True)
+    s2 = dict(slots, c9="PG")
+    assert NM.position_absent(two, 2027, s2, {"C": {"c9"}}) == {} and NM.position_absent(two, 2027, s2, {"C": {"c9", "c1"}}) == {"C": {"PG": [1.0, ["c1", "c9"]]}}
+    assert NM.position_absent(two, 2027, s2, {"C": {"c9"}}, min_share=0.1) == {"C": {"PG": [0.11, ["c9"]]}}
+    assert NM.position_absent(d, 2027, None, {"A": {"a1"}}) == {} and NM.position_absent(d, 2027, slots, {}) == {} and NM.position_absent(d, 2027, slots, {"Z": {"a1"}}) == {}
 
 
 def test_soccer_club_rows_by_position_add_up():

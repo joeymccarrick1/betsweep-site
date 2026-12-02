@@ -134,6 +134,16 @@ def pair(B, team, opp, k, stat):
     return (o, d) if (o and d) else (None, None)
 
 
+def miss(B, team, k):
+    m = ((((B["teams"].get(team) or {}).get("pos") or {}).get("miss") or {}).get(k))
+    return m if (m and m.get("names")) else None
+
+
+def miss_words(team, m):
+    n = [str(x) for x in m["names"]]
+    return f"{n[0] if len(n) == 1 else ', '.join(n[:-1]) + ' and ' + n[-1]} ({round(100 * m['share'])}% of {team}'s points there) {'is' if len(n) == 1 else 'are'} out tonight"
+
+
 def expect(B):
     """what the page must show, from the board alone. 11/23 (owner: "all 5 standard positions SG, PG, PF, SF, C"): with ESPN's depth
     charts in the board a row carries one of the five and is ranked among tonight's players at it; a player on no chart shows ESPN's
@@ -150,6 +160,8 @@ def expect(B):
     M = B.get("mu") or {}; TT = B["teams"]
     mkey = lambda p: (p.get("pos") if M.get("by") == "pos" else p.get("grp"))
     rk = lambda x: f"{x[0]}/{'' if x[2] is None else x[2]}"
+    # ... and where players out tonight scored a fifth or more of a team's points at a position, the team's own rank there wears a dagger
+    # and the line under its table names them (the board's teams[x]["pos"]["miss"])
     for g in B["games"]:
         a, h = g["away"], g["home"]; pa, ph = g["proj"].get(a), g["proj"].get(h)
         fav, by = (a, pa - ph) if pa >= ph else (h, ph - pa)
@@ -158,10 +170,11 @@ def expect(B):
         for ab in (a, h):
             t = B["teams"][ab]; ps = sorted([p for p in B["players"] if p["team"] == ab], key=lambda p: -(p["proj"].get("pts") or 0))
             opp = t["opp"]; prs = [(x, *pair(B, ab, opp, x, "pts")) for x in (M.get("order") or [])]; prs = [x for x in prs if x[1]]
-            tl = ([f"{ab} scores | {opp} allows"] + [f"{x} {rk(o)} {rk(d)}" for x, o, d in prs]) if prs else [f"{x}#{(t['opp_def'].get(x) or {}).get('pts', [None])[0]}" for x in ("G", "F", "C") if (t.get("opp_def") or {}).get(x)]
+            ms = lambda x: miss(B, ab, x)
+            tl = ([f"{ab} scores | {opp} allows"] + [f"{x} {rk(o)}{'†' if ms(x) else ''} {rk(d)}" for x, o, d in prs] + (["† " + " · ".join(f"{x}: {miss_words(ab, ms(x))}" for x, _, _ in prs if ms(x))] if any(ms(x) for x, _, _ in prs) else [])) if prs else [f"{x}#{(t['opp_def'].get(x) or {}).get('pts', [None])[0]}" for x in ("G", "F", "C") if (t.get("opp_def") or {}).get(x)]
             def pill(p):
                 o, d = pair(B, ab, opp, mkey(p), "pts") if mkey(p) else (None, None)
-                return f"{ab} {mkey(p)} #{o[0]} vs {opp} #{d[0]}" if o else ""
+                return (f"{ab} {mkey(p)} #{o[0]}" + ("†" if miss(B, ab, mkey(p)) else "") + f" vs {opp} #{d[0]}") if o else ""
             cols[ab] = {"def": tl, "out": [o["name"] for o in t.get("out") or []], "back": list(t.get("back") or []),
                         "players": [[p["id"], p["name"], spot(p), f"~{round(p['min'])} min", f1(p["proj"].get("pts")), (f"#{ranks[p['id']]} {spot(p)}" if p["id"] in ranks else ""), (p.get("status") or {}).get("tag") or "", pill(p)] for p in ps]}
         games.append({"key": g["key"], "a": a, "h": h, "score": f"{pa:.1f}–{ph:.1f}", "small": f"total {pa + ph:.1f} · " + ("even" if round(by, 1) == 0 else f"{fav} by {by:.1f}"), "tip": g["tipct"] + " CT",
@@ -174,16 +187,16 @@ READ = r"""(function(){
   var tx = function(e){ return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; };
   return [...document.querySelectorAll('.grid > .card[id]:not(.summary)')].map(function(c){
     var cols = {}; c.querySelectorAll('ul.col').forEach(function(u){
-      var mg = u.querySelector('.dsum .nbmg'), cell = function(td){ return tx(td.querySelector('.rkc')) + '/' + tx(td.querySelector('small')); };
+      var mg = u.querySelector('.dsum .nbmg'), cell = function(td){ return tx(td.querySelector('.rkc')) + '/' + tx(td.querySelector('small')) + (td.querySelector('.rkc.nbx') ? '†' : ''); }, mn = u.querySelector('.dsum .nbmn');
       var line = mg ? (function(){ var hs = [...mg.querySelectorAll('thead th')].slice(1).map(tx), rs = [...mg.querySelectorAll('tbody tr')], lab = rs.map(function(r){ var th = r.querySelector('th'); return tx(th).replace(tx(th.querySelector('small')), '').trim(); });
-          return [lab.join(' | ')].concat(hs.map(function(h, i){ return h + ' ' + cell(rs[0].querySelectorAll('td')[i]) + ' ' + cell(rs[1].querySelectorAll('td')[i]); })); })()
+          return [lab.join(' | ')].concat(hs.map(function(h, i){ return h + ' ' + cell(rs[0].querySelectorAll('td')[i]) + ' ' + cell(rs[1].querySelectorAll('td')[i]); })).concat(mn ? [tx(mn)] : []); })()
         : [...u.querySelectorAll('.dsum .dm')].map(function(d){ return tx(d.querySelector('.dl')) + tx(d.querySelector('b')); });
       cols[u.getAttribute('data-team')] = {def: line,
         out: [...u.querySelectorAll('.inj:not(.nbback) em')].map(function(e){ return tx(e).replace(tx(e.querySelector('small')), '').trim(); }),
         back: [...u.querySelectorAll('.inj.nbback em')].map(function(e){ return tx(e).replace(tx(e.querySelector('small')), '').trim(); }),
         players: [...u.querySelectorAll('li.pl')].map(function(li){ var nm = li.querySelector('.nm'), tag = nm.querySelector('.nbtag'), v = li.querySelector('.ppr .v');
           return [li.getAttribute('data-pid'), tx(nm).replace(tag ? tx(tag) : '', '').trim(), tx(li.querySelector('.pos')), tx(li.querySelector('.role')), v.childNodes[1].textContent.trim(), tx(li.querySelector('.rk')), tag ? tx(tag) : '',
-            [...li.querySelectorAll('.prow .nbmu .mu i')].map(tx).join(' vs ')]; })};
+            [...li.querySelectorAll('.prow .nbmu .mu i')].map(function(i){ return tx(i) + (i.classList.contains('nbx') ? '†' : ''); }).join(' vs ')]; })};
     });
     var mk = c.querySelector('.ginfo .mkt'), by = mk && mk.querySelector('small'), st = c.querySelector('.nbstate');
     return {key: c.id, a: tx(c.querySelector('.tm.a b')), h: tx(c.querySelector('.tm.b b')), score: [...c.querySelectorAll('.score .pt')].map(tx).join('–'), small: tx(c.querySelector('.score small')), tip: tx(c.querySelector('.ginfo .gk')),
@@ -246,6 +259,13 @@ async def main():
         bad = [(k, st, side) for side in ("off", "def") for k in MU["order"] for st in ("pts", "reb", "ast", "fg3")
                for x in [sorted((v[1], -v[0]) for ab, sd, kk, s2, v in rows if sd == side and kk == k and s2 == st)] if any(a[0] < b[0] and a[1] > b[1] for a, b in zip(x, x[1:]))]
         check(not bad, "in every one of them the ranks run with the numbers: more a game is never ranked below less" + (f" (off: {bad[:3]})" if bad else ""))
+        outs_ = {ab: {o["name"] for o in B["teams"][ab].get("out") or []} for ab in tonight}
+        mrows = [(ab, k, m) for ab in tonight for k, m in (((B["teams"][ab].get("pos") or {}).get("miss")) or {}).items()]
+        check(all(k in MU["order"] and 0.2 <= m["share"] <= 1 and 1 <= len(m["names"]) <= 3 and set(m["names"]) <= outs_[ab] for ab, k, m in mrows),
+              f"where the board says a position's numbers rest on players out tonight ({len(mrows)} team-positions"
+              + (f", e.g. {mrows[0][0]} {mrows[0][1]}: {', '.join(mrows[0][2]['names'])}, {round(100 * mrows[0][2]['share'])}%" if mrows else "") + "), each is a fifth or more of the team's points there and every player named is on that team's out list")
+        check(("a <b>†</b> marks a rank where players out tonight scored a fifth or more of those points" in src) and (src.count('class="nbmn"') == sum(1 for ab in tonight if (B["teams"][ab].get("pos") or {}).get("miss"))),
+              f"the key says what the dagger means, and {src.count('class=' + chr(34) + 'nbmn' + chr(34))} team lines carry the sentence that names who is out - one for each team the board marks")
         check('<dt>Points by position</dt>' in src and "it can rest on a player who is out tonight" in src and "his team's rank in that stat at his position against the opponent's rank in what it allows that position" in src.replace("&#x27;", "'"),
               "the key explains the points-by-position line, the pair on each chip, and that a season rank can rest on a player who is out tonight")
     else:
@@ -391,16 +411,17 @@ async def main():
                   if(!t) return {open: d.open, rows: [], heads: []};
                   var w = d.querySelector('.mbtbl');
                   return {open: d.open, tpl: d.querySelectorAll('template').length, heads: [...t.querySelectorAll('thead th')].map(tx),
-                    rows: [...t.querySelectorAll('tbody tr')].map(function(r){ return r.classList.contains('pg') ? ['#', tx(r)] : [tx(r.querySelector('th'))].concat([...r.querySelectorAll('td')].map(function(td){ return tx(td.querySelector('.rkc')) + '/' + tx(td.querySelector('small')); })); }),
+                    rows: [...t.querySelectorAll('tbody tr')].map(function(r){ return r.classList.contains('pg') ? ['#', tx(r)] : [tx(r.querySelector('th'))].concat([...r.querySelectorAll('td')].map(function(td){ return tx(td.querySelector('.rkc')) + '/' + tx(td.querySelector('small')) + (td.querySelector('.rkc.nbx') ? '†' : ''); })); }),
                     over: document.documentElement.scrollWidth - innerWidth, wide: w.scrollWidth - w.clientWidth, small: Math.min.apply(null, [...t.querySelectorAll('.rkc')].map(function(e){ return parseFloat(getComputedStyle(e).fontSize); }))}; })""", k0)
-                rk = lambda x: f"{x[0]}/{'' if x[2] is None else x[2]}" if x else "/"
+                rk = lambda x, m=None: (f"{x[0]}/{'' if x[2] is None else x[2]}" + ("†" if m else "")) if x else "/"
                 wrows = []
                 for x in MU["order"]:
                     body = []
                     for st, word in (("pts", "points"), ("reb", "rebounds"), ("ast", "assists"), ("fg3", "threes")):
                         ao, hd = pair(B, w0["a"], w0["h"], x, st); ho, ad = pair(B, w0["h"], w0["a"], x, st)
-                        if ao or ho: body.append([word, rk(ao), rk(hd), rk(ho), rk(ad)])
-                    if body: wrows += [["#", ((N.PS.PLURAL if MU.get("by") == "pos" else N.GRPS).get(x, x)).capitalize()]] + body
+                        if ao or ho: body.append([word, rk(ao, miss(B, w0["a"], x)), rk(hd), rk(ho, miss(B, w0["h"], x)), rk(ad)])
+                    note = " · ".join(f"† {t_}: {miss_words(t_, miss(B, t_, x))}" for t_ in (w0["a"], w0["h"]) if miss(B, t_, x))
+                    if body: wrows += [["#", ((N.PS.PLURAL if MU.get("by") == "pos" else N.GRPS).get(x, x)).capitalize() + (" " + note if note else "")]] + body
                 check(f1_["open"] and f1_.get("tpl") == 0 and f1_["heads"] == ["", f"{w0['a']} off", f"{w0['h']} def", f"{w0['h']} off", f"{w0['a']} def"] and f1_["rows"] == wrows and len(wrows) >= 4 * len(MU["order"]),
                       T(f"opened, it is the board's: {len(MU['order'])} positions by 4 stats, {w0['a']}'s rank beside what {w0['h']} allows and {w0['h']}'s beside what {w0['a']} allows, each with its last-{MU['last']}-games rank under it "
                         f"(e.g. {wrows[0][1]} {wrows[1][0]}: {' '.join(wrows[1][1:])})") + ("" if f1_["rows"] == wrows else f" (page {f1_['rows'][:3]}, board {wrows[:3]})"))
@@ -418,14 +439,14 @@ async def main():
             tm = w0["a"]; pid = w0["cols"][tm]["players"][0][0]; P = next(p for p in B["players"] if p["id"] == pid); od = B["teams"][tm]["opp_def"].get(P["grp"], {})
             await pg.click(f'#{k0} li.pl[data-pid="{pid}"] .prow'); await pg.wait_for_timeout(250)
             d = await pg.evaluate(r"""(function(pid){ var li = document.querySelector('li.pl[data-pid="' + pid + '"]'), dd = li.querySelector('.pdetail'), tx = function(e){ return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; };
-              return {hidden: dd.hidden, exp: li.querySelector('.prow').getAttribute('aria-expanded'), chips: [...dd.querySelectorAll('.sl .sc')].map(function(c){ return [tx(c.querySelector('small')), tx(c.querySelector('b')), [...c.querySelectorAll('.mu i')].map(tx).join(' vs '), tx(c.querySelector('.fd')), c.getAttribute('title') || '']; }),
+              return {hidden: dd.hidden, exp: li.querySelector('.prow').getAttribute('aria-expanded'), chips: [...dd.querySelectorAll('.sl .sc')].map(function(c){ return [tx(c.querySelector('small')), tx(c.querySelector('b')), [...c.querySelectorAll('.mu i')].map(function(i){ return tx(i) + (i.classList.contains('nbx') ? '†' : ''); }).join(' vs '), tx(c.querySelector('.fd')), c.getAttribute('title') || '']; }),
                 lad: [...dd.querySelectorAll('.nblad li')].map(function(l){ return [tx(l.querySelector('span')), [...l.querySelectorAll('em')].map(function(e){ var k = e.cloneNode(true); [...k.querySelectorAll('button')].forEach(function(b){ b.remove(); }); return tx(k); })]; }), rec: [...dd.querySelectorAll('.nbl5 tbody tr')].map(function(r){ return [...r.children].map(tx); }),
                 flags: [...dd.querySelectorAll('.flags .fg')].map(tx), over: document.documentElement.scrollWidth - innerWidth, wide: dd.scrollWidth - dd.clientWidth}; })""", pid)
             labs = [("pts", "points", "Points"), ("reb", "rebounds", "Rebounds"), ("ast", "assists", "Assists"), ("fg3", "threes", "Threes")]
             opp0 = w0["h"] if tm == w0["a"] else w0["a"]; MU = B.get("mu") or {}; pk = (P.get("pos") if MU.get("by") == "pos" else P.get("grp"))
             def wmu(k):      # 12/2: his team's rank at his position against what the opponent allows it; on a board without the rows, the opponent's rank against his group
                 o, dd_ = pair(B, tm, opp0, pk, k) if pk else (None, None)
-                if o: return f"{tm} {pk} #{o[0]} vs {opp0} #{dd_[0]}", [f"#{o[0]} of {MU['n']} in ", f"({o[1]:g} a game", f"{opp0} allows", f"the #{dd_[0]} most ({dd_[1]:g} a game"]
+                if o: return f"{tm} {pk} #{o[0]}" + ("†" if miss(B, tm, pk) else "") + f" vs {opp0} #{dd_[0]}", [f"#{o[0]} of {MU['n']} in ", f"({o[1]:g} a game", f"{opp0} allows", f"the #{dd_[0]} most ({dd_[1]:g} a game"] + ([miss_words(tm, miss(B, tm, pk))] if miss(B, tm, pk) else [])
                 return (f"{opp0} #{od[k][0]} vs {N.GRPS[P['grp']]}" if od.get(k) else ""), ([f"{opp0} ranks #{od[k][0]} of 30"] if od.get(k) else [])
             wchips = [[lab, f1(P["proj"].get(k)), wmu(k)[0], f"avg {f1(P['avg'].get(k))}" + (f" last 10: {f1(P['l10'].get(k))}" if P["l10"].get(k) is not None else "")] for k, lab, _ in labs]
             okc = len(d["chips"]) == 4 and all(a[0] == w[0] and same(a[1], w[1]) and a[2] == w[2] and same(a[3], w[3]) for a, w in zip(d["chips"], wchips))

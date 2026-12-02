@@ -194,25 +194,42 @@ def mu_pair(B, team, opp, k, stat):
     a = ((((T.get(team) or {}).get("pos") or {}).get("off") or {}).get(k) or {}).get(stat)
     b = ((((T.get(opp) or {}).get("pos") or {}).get("def") or {}).get(k) or {}).get(stat)
     return (a, b) if (a and b) else (None, None)
+def mu_miss(B, team, k):
+    """{"share", "names"} when players out tonight scored a fifth or more of this team's season points at the position (the board's
+    teams[x]["pos"]["miss"], sports/nba/model.position_absent) - the rank beside it is then not tonight's team - else None"""
+    m = ((((B.get("teams") or {}).get(team) or {}).get("pos") or {}).get("miss") or {}).get(k)
+    return m if (m and m.get("names")) else None
+def _and(names):
+    names = [str(x) for x in names]
+    return names[0] if len(names) == 1 else (", ".join(names[:-1]) + " and " + names[-1])
+def miss_words(team, m):
+    """'Cade Cunningham and Ebuka Okorie (92% of DET's points there) are out tonight'"""
+    return f"{_and(m['names'])} ({round(100 * m['share'])}% of {team}'s points there) {'is' if len(m['names']) == 1 else 'are'} out tonight"
 def mu_tip(B, team, opp, k, word, a, b):
     n = mu_meta(B).get("n") or 30; L = mu_meta(B).get("last") or 10; pl = mu_plural(B, k)
     return (f"{team} {pl} #{a[0]} of {n} in {word} ({a[1]:g} a game" + (f"; last {L}: #{a[2]}" if a[2] else "") + ") | "
-            f"{opp} allows {pl} the #{b[0]} most ({b[1]:g} a game" + (f"; last {L}: #{b[2]}" if b[2] else "") + ")")
+            f"{opp} allows {pl} the #{b[0]} most ({b[1]:g} a game" + (f"; last {L}: #{b[2]}" if b[2] else "") + ")"
+            + (f" | † {miss_words(team, mu_miss(B, team, k))}" if mu_miss(B, team, k) else ""))
 def mu_pill(B, team, opp, k, a, b, cls="mu"):
     n = mu_meta(B).get("n") or 30
-    return (f'<span class="{cls}"><i style="background:{rank_color(a[0], n)}">{E(team)} {E(k)} #{a[0]}</i><b>vs</b><i style="background:{rank_color(b[0], n)}">{E(opp)} #{b[0]}</i></span>')
+    x = ' class="nbx"' if mu_miss(B, team, k) else ""       # a dagger after his team's rank: it rests on someone out tonight
+    return (f'<span class="{cls}"><i{x} style="background:{rank_color(a[0], n)}">{E(team)} {E(k)} #{a[0]}</i><b>vs</b><i style="background:{rank_color(b[0], n)}">{E(opp)} #{b[0]}</i></span>')
 def rk_cell(rank, n, small=None):
     """one cell of a rank table: the rank on its colour (1 green .. n red), a small number under it"""
     if rank is None: return "<td>—</td>"
     return f'<td><span class="rkc" style="background:{rank_color(rank, max(2, int(n or 2)))}">{rank}</span>' + ("" if small in (None, "") else f"<small>{E(small)}</small>") + "</td>"
 def _rkc(x, n=30): return rk_cell(x[0], n, x[2]) if x else rk_cell(None, n)
+def _rkx(cell, miss): return cell.replace('class="rkc"', 'class="rkc nbx"', 1) if miss else cell
 def mbs_fold(note, heads, groups, lazy=True, opened=False):
     """The NFL card's "Matchup by stat" fold (build_boards.mbs_block's markup, styled by the template's .mbsg) for any sport - owner
     12/2 10:28 AM: "Can we do matchup by stat for the other sports like we do with NFL". heads: the four column heads (this side's
     offense, the other defense, the other offense, this side's defense); groups: [(label or None, [(row label, [four rk_cell()s])])].
     lazy: the table waits in a <template> until the fold is first opened (NB_JS), by the 12/1 rule that a closed part of a card is
     not held by the phone; a table of two or three rows can go in as it is, and open (opened)."""
-    body = "".join((f'<tr class="pg"><th colspan="5">{E(lab)}</th></tr>' if lab else "") + "".join(f'<tr><th>{E(rl)}</th>{"".join(cells)}</tr>' for rl, cells in rows) for lab, rows in groups if rows)
+    def head(lab):      # a label, or (label, a note in small type)
+        if not lab: return ""
+        return f'<tr class="pg"><th colspan="5">{E(lab[0])} <small>{E(lab[1])}</small></th></tr>' if isinstance(lab, tuple) else f'<tr class="pg"><th colspan="5">{E(lab)}</th></tr>'
+    body = "".join(head(lab) + "".join(f'<tr><th>{E(rl)}</th>{"".join(cells)}</tr>' for rl, cells in rows) for lab, rows in groups if rows)
     if not body: return ""
     tbl = f'<div class="mbtbl"><table><thead><tr><th></th>{"".join(f"<th>{E(x)}</th>" for x in heads)}</tr></thead><tbody>{body}</tbody></table></div>'
     return f'<details class="mbsg"{" open" if opened else ""}><summary><span class="lt">Matchup by stat <small>{E(note)}</small></span></summary>' + (f"<template>{tbl}</template>" if lazy and not opened else tbl) + "</details>"
@@ -223,11 +240,13 @@ def mbs_block(B, a, h):
     if not order or not ((T.get(a) or {}).get("pos") and (T.get(h) or {}).get("pos")): return ""
     groups = []
     for k in order:
-        rows = []
+        rows = []; ma, mh = mu_miss(B, a, k), mu_miss(B, h, k)
         for st, word, lab in STATS:
             ao, hd = mu_pair(B, a, h, k, st); ho, ad = mu_pair(B, h, a, k, st)
-            if ao or ho: rows.append((word, [_rkc(ao, n), _rkc(hd, n), _rkc(ho, n), _rkc(ad, n)]))
-        groups.append(((PS.PLURAL if M.get("by") == "pos" else GRPS).get(k, k).capitalize(), rows))
+            if ao or ho: rows.append((word, [_rkx(_rkc(ao, n), ma), _rkc(hd, n), _rkx(_rkc(ho, n), mh), _rkc(ad, n)]))
+        lab = (PS.PLURAL if M.get("by") == "pos" else GRPS).get(k, k).capitalize()
+        note = " · ".join(f"† {t_}: {miss_words(t_, m_)}" for t_, m_ in ((a, ma), (h, mh)) if m_)
+        groups.append(((lab, note) if note else lab, rows))
     return mbs_fold(f'every position and stat · rank 1 = most produced / allowed · small = last {M.get("last") or 10} games', [f"{a} off", f"{h} def", f"{h} off", f"{a} def"], groups)
 def f1(x): return "–" if x is None else f"{x:.1f}"
 def pct(p): return f"{round(p * 100)}%"
@@ -292,16 +311,19 @@ def team_col(ab, B, top, ranks):
         # 12/2 (owner: "that teams position stats ranking vs opponent defensive ranking against that positions stats"): the team's line is
         # the matchup itself, position by position, in points - what this team's players at the position score (rank of 30) over what the
         # other side allows the position; the small number is the same rank over the last ten games, as the fold above and the NFL's "L3"
-        own = oth = ""; n = M.get("n") or 30; cols = []
+        own = oth = ""; n = M.get("n") or 30; cols = []; misses = []
         for g in M["order"]:
             x, y = mu_pair(B, ab, opp, g, "pts")
             if not x: continue
             cols.append(g); pl = mu_plural(B, g)      # each cell's own note: the number behind its rank (a phone shows none; the ranks say it)
-            own += _rkc(x, n).replace("<td>", f'<td title="{E(ab)} {E(pl)}: {x[1]:g} points a game">', 1); oth += _rkc(y, n).replace("<td>", f'<td title="{E(opp)} allows {E(pl)} {y[1]:g} a game">', 1)
+            mm = mu_miss(B, ab, g)
+            if mm: misses.append(f"{g}: {miss_words(ab, mm)}")
+            own += _rkx(_rkc(x, n), mm).replace("<td>", f'<td title="{E(ab)} {E(pl)}: {x[1]:g} points a game">', 1); oth += _rkc(y, n).replace("<td>", f'<td title="{E(opp)} allows {E(pl)} {y[1]:g} a game">', 1)
         if cols:
             L = M.get("last") or 10
             grid = (f'<table class="nbmg"><thead><tr><th></th>{"".join(f"<th title={chr(34)}{E(PS.NAMES.get(g) or GRP.get(g) or g)}{chr(34)}>{E(g)}</th>" for g in cols)}</tr></thead>'
-                    f'<tbody><tr><th>{E(ab)} scores<small>last {L}</small></th>{own}</tr><tr><th>{E(opp)} allows<small>last {L}</small></th>{oth}</tr></tbody></table>')
+                    f'<tbody><tr><th>{E(ab)} scores<small>last {L}</small></th>{own}</tr><tr><th>{E(opp)} allows<small>last {L}</small></th>{oth}</tr></tbody></table>'
+                    + (f'<p class="nbmn"><b>†</b> {E(" · ".join(misses))}</p>' if misses else ""))
     if not grid:
         for g in ("G", "F", "C"):
             r = (od.get(g) or {}).get("pts")
@@ -437,6 +459,9 @@ NB_CSS = """
 .nbmg thead th:first-child,.nbmg tbody th{width:92px} .nbmg tbody th{text-align:left;font-family:var(--display);font-weight:700;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);white-space:nowrap;padding:2px 6px 0 0;line-height:1.5}
 .nbmg tbody th small{display:block;font-family:var(--body);font-weight:500;font-size:9.5px;letter-spacing:0;text-transform:none;color:var(--mute);line-height:1.3}
 .nbmg tbody tr + tr th,.nbmg tbody tr + tr td{border-top:1px dashed var(--line);padding-top:3px}
+.rkc.nbx::after,.mu i.nbx::after{content:"†";font-weight:700;margin-left:1px} .mbsg tr.pg th{white-space:normal;line-height:1.35} .mbsg tr.pg th small{font-family:var(--body);font-weight:500;font-size:10.5px;letter-spacing:0;text-transform:none;color:var(--mute);margin-left:4px}
+.dsum .nbmn{flex:1 1 100%;margin:3px 0 0;font-family:var(--body);font-weight:500;font-size:11.5px;line-height:1.4;letter-spacing:0;text-transform:none;color:var(--mute)} .dsum .nbmn b{color:var(--ink)}
+.card.expanded[data-view="out"] .dsum .nbmn{display:none}
 .nbmg .rkc{display:block;margin:0 auto;max-width:44px;padding:1px 0;border-radius:3px;color:#fff;font-family:var(--display);font-weight:700;font-size:12px;line-height:1.35} .nbmg td small{display:block;color:var(--mute);font-size:9.5px;line-height:1.3}
 .card.expanded[data-view="out"] > .mbsg,.card.expanded[data-view="out"] .dsum .nbmg,.card.expanded[data-view="out"] .dsum .nbl small{display:none}
 .nblad{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:5px} .nblad li{display:flex;flex-wrap:wrap;align-items:center;gap:5px;font-size:12.5px}
@@ -558,7 +583,7 @@ def page(B, R=None, have=None):
            + '<dt>Minutes</dt><dd>The model starts from minutes. Each team has 240 to hand out, so when players are out their minutes go to the ones who are left. That is the biggest thing the test results rewarded.</dd>'
            + ((f'<dt>Points by position</dt><dd>At the top of each team: what its players at each position score a game, ranked 1 to {mu_meta(B).get("n") or 30}, over what the other side allows that position. '
                f'#1 (green) scores or allows the most. The small number is the same rank over the last {mu_meta(B).get("last") or 10} games. <b>Matchup by stat</b> has rebounds, assists and threes too. '
-               'A rank is the team\'s season at that position, so it can rest on a player who is out tonight.</dd>'
+               'A rank is the team\'s season at that position, so it can rest on a player who is out tonight: a <b>†</b> marks a rank where players out tonight scored a fifth or more of those points, and the line under the table names them.</dd>'
                '<dt>Stat chips</dt><dd>Tap a player. Each chip is a projection with the matchup beside it: his team\'s rank in that stat at his position against the opponent\'s rank in what it allows that position, '
                'both per game. Two greens is the best of it; the chip\'s edge wears the opponent\'s color.</dd>') if grid else
               '<dt>Stat chips</dt><dd>Tap a player. Each chip is a projection; its color is how much the opponent allows to his position in that stat, #1 (green) allows the most and #30 (red) the least.</dd>')

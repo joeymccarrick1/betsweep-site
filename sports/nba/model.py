@@ -207,6 +207,35 @@ def position_grid(d, season=None, slots=None, last=10, stats=("pts", "reb", "ast
     return {"by": by, "order": order, "last": int(last), "n": len(out), "teams": out}
 
 
+def position_absent(d, season, slots, out, stat="pts", min_share=0.2):
+    """A position's row is the team's season there, so it can rest on a player who is not playing tonight: "MIN SG #1" on a night its
+    leading scorer sits is not tonight's matchup. out: {team: athlete ids out tonight}. Returns {team: {pos: [share, [athlete ids,
+    the biggest first]]}} for each position where the players out tonight produced at least min_share of the team's season `stat` at
+    it (their games for this team only). slots as in position_grid; with no slots there is nothing to say."""
+    if not slots or not out:
+        return {}
+    pl = d[d["played"] & (d["season"] == int(season))]
+    if pl.empty:
+        return {}
+    x = pl.assign(mpos=pl["athlete_id"].map(slots))
+    x = x[x["mpos"].notna()]
+    tot = x.groupby(["team", "mpos", "athlete_id"], sort=False)[stat].sum()
+    res = {}
+    for team, ids in out.items():
+        ids = set(ids or ())
+        if not ids or team not in tot.index.get_level_values("team"):
+            continue
+        t = tot.xs(team, level="team")
+        for pos in t.index.get_level_values("mpos").unique():
+            row = t.xs(pos, level="mpos")
+            whole = float(row.sum())
+            gone = row[row.index.isin(list(ids))]
+            gone = gone[gone > 0].sort_values(ascending=False, kind="stable")
+            if whole > 0 and float(gone.sum()) / whole >= min_share:
+                res.setdefault(team, {})[pos] = [round(float(gone.sum()) / whole, 2), list(gone.index)]
+    return res
+
+
 def defense_grid(d, season=None):
     """Today's defense-vs-position grid (the NBA version of 'AUTO - Defense vs Position Ranks'): what each team has allowed per minute
     to guards / forwards / centers this season vs the league, and its rank (1 = allows the most)."""

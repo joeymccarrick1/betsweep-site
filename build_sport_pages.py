@@ -1349,13 +1349,14 @@ def nba_mismatch(B):
             x = (r, p, s, word, ln, k, pl, own, alw)
             if r <= 4: soft.append(x)
             elif r >= 27: tough.append(x)
+    import build_nba as N_
     def cards(xs, good):
         out = []
         for r, p, s, word, ln, k, pl, own, alw in xs:
             bars, _ = h5([q[NIDX[s]] for q in p.get("recent") or []], ln[0], [f"{q[0]} {q[1]}" for q in p.get("recent") or []], f"{ln[0]}+")
             why = (f'<p class="why"><b>{E(p.get("opp"))} ranks #{r} of 30</b> in {word} allowed to {E(pl)} '
                    f'({"the most" if good else "the fewest"} is #{"1" if good else "30"})'
-                   + (f'; {E(p["team"])}\'s own {E(pl)} rank #{own[0]} in {word}' if own else "")
+                   + (f'; {E(p["team"])}\'s own {E(pl)} rank #{own[0]} in {word}' + (f' - though {E(N_.miss_words(p["team"], N_.mu_miss(B, p["team"], k)))}' if N_.mu_miss(B, p["team"], k) else "") if own else "")
                    + f'. Projection {p["proj"][s]:.1f}; season {p["avg"][s]:.1f}.</p>')
             tag = f'{p["team"]} {k} #{own[0]} vs {p.get("opp")} #{r}' if own else f"#{r} vs {k}"
             out.append(card(E(p["name"]), nba_sub(p, G, col), f'{ln[0]}+ {word}', ln[1], bars, tag, extra=why, attrs=f' data-g="{E(p.get("game"))}" data-s="{s}"'))

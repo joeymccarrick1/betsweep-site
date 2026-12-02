@@ -150,6 +150,18 @@ def build(folder, feeds=None, day=None, now=None):
                 sl = PS.slot(depth, r["team"], str(int(r["athlete_id"])), r["grp"])
                 if sl: slots[r["athlete_id"]] = sl
         pgrid = NM.position_grid(d, season, slots or None)
+        # ... and where a row rests on someone who is out tonight (NM.position_absent): teams[x]["pos"]["miss"] = {pos: {"share": the part
+        # of the team's season points at the position scored by players out tonight, "names": them, the biggest first}} - a fifth or more
+        # only. The injury report names players; they are matched to the box scores' ids by name, within their team.
+        if pgrid["by"] == "pos" and slots:
+            who = {r["athlete_id"]: r["player"] for _, r in latest.iterrows()}
+            by_name = {}
+            for _, r in latest.iterrows():
+                by_name.setdefault(r["team"], {})[LB.norm_name(r["player"])] = r["athlete_id"]
+            gone = {ab: {by_name.get(ab, {}).get(LB.norm_name(o.get("name"))) for o in outs} - {None} for ab, outs in out_rows.items()}
+            for ab, m in NM.position_absent(d, season, slots, {k: v for k, v in gone.items() if v}).items():
+                if pgrid["teams"].get(ab):
+                    pgrid["teams"][ab]["miss"] = {pos: {"share": sh, "names": [str(who[i]) for i in ids][:3]} for pos, (sh, ids) in m.items()}
     except Exception as e:
         print(f"note: the position matchup grid was not made ({e}); the page keeps the opponent's defense by group", file=sys.stderr)
 
