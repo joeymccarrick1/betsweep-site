@@ -103,6 +103,30 @@ MERGE = {"b", "data", "receipts", "app", "season", "s"}
 def log(*a): print(*a, flush=True)
 
 
+# 12/2 (the brief's operations section: "one place to see whether the machine is healthy"): what this run did, as a small file the
+# /status/ page reads - when it ran, how old the sheet copy was, each step's result and seconds, what the checks said, how far the
+# football data reaches. Names, times and counts only: no log lines, no addresses, nothing from the environment. It is written into
+# the built site's data/ folder, so it goes live with the pages it describes and the page always describes the build being served.
+STEPS = []
+def write_status(S, W, new):
+    try:
+        st = {"v": 1, "started": S.get("started"), "finished": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "week": W, "built": (new or {}).get("built"),
+              "mirror": S.get("mirror"), "mirror_age_min": S.get("mirror_age_min"), "legs": S.get("legs"), "games": len((new or {}).get("games") or []),
+              "steps": STEPS, "failed": S.get("failed") or {}, "warnings": S.get("warnings", 0), "checks": "ok" if S.get("checks") == "ok" else "failed", "data": {}}
+        try:
+            sc = json.load(open(os.path.join(OUT, "scheme.json"))); th = [v for v in ((sc.get("charted") or {}).get("through") or {}).values() if v]
+            st["data"] = {"charting_through": min(th) if th else None, "plays_through": sc.get("pbp_through"), "snaps_through": sc.get("snaps_through"), "teams": sc.get("n")}
+        except Exception: pass
+        try:
+            g = subprocess.run(["git", "-C", HERE, "rev-parse", "--short", "HEAD"], capture_output=True, text=True, timeout=10)
+            if g.returncode == 0 and re.fullmatch(r"[0-9a-f]{6,12}", g.stdout.strip()): st["gen"] = g.stdout.strip()
+        except Exception: pass
+        os.makedirs(os.path.join(SITE, "data"), exist_ok=True); json.dump(st, open(os.path.join(SITE, "data", "build-status.json"), "w"), separators=(",", ":"))
+        log(f"[status] data/build-status.json: {len(STEPS)} steps, {sum(1 for x in STEPS if not x['ok'])} failed")
+    except Exception as e:
+        log("[status] not written: " + str(e)[:160])
+
+
 def vals(name):
     d = json.load(open(os.path.join(IN, name))); return d.get("values", d) if isinstance(d, dict) else d
 
@@ -407,7 +431,8 @@ def main():
             img = os.path.join(OUT, "img-build")
             if not os.path.exists(os.path.join(img, "preview.png")) and os.path.isdir(os.path.join(clone, "build", "img")):
                 shutil.copytree(os.path.join(clone, "build", "img"), img, dirs_exist_ok=True)
-        ok, tail, w = run(label, sub(cmd), level, env); warns += [f"{label}: {x}" for x in w]
+        _t0 = time.time(); ok, tail, w = run(label, sub(cmd), level, env); warns += [f"{label}: {x}" for x in w]
+        STEPS.append({"l": label.split(" (")[0], "lv": level, "ok": bool(ok), "s": round(time.time() - _t0, 1)})
         if not ok:
             failed[level].append(label)
             if level == "hard": S["failed"] = failed; finish(4, f"required step failed: {label}")
@@ -424,6 +449,7 @@ def main():
     main = sum(1 for k, v in pn.items() if not v[1] and (k not in pl or v[0] != pl[k][0])) + sum(1 for k, v in pl.items() if not v[1] and k not in pn)
     S["legs"] = len(pn); S["prices_moved"] = moved; S["legs_added"] = added; S["legs_gone"] = gone; S["main_moves"] = main
     log(f"against the live site: {moved} legs with a new price, {added} new legs, {gone} legs gone ({len(pn)} legs now); {main} of those are player props or main game lines")
+    write_status(S, W, new)
     if a.publish == "none": finish(0, "built and checked; nothing copied (--publish none)")
     if failed["flag"]: finish(6, "a flag step failed (" + ", ".join(failed["flag"]) + "); not copied, the live flags stay")
     S["previews_changed"] = [n for n in PREVIEWS if preview_changed(clone, n)]

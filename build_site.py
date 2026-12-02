@@ -857,6 +857,23 @@ def game_links(body):
 
 import peek as _PEEK0
 _PEEK_HEAD = _PEEK0.HEAD_JS   # a page shown inside the site's own sheet (peek.py) puts its furniture away before the first paint
+# 12/2 (page-speed baseline, tests/web_vitals.py): a page with two or more game cards is put in scorecards-only mode by its own script
+# ('compact' on <body>: template.html for the NFL boards, build_nba.NB_JS for the other sports). That script sits at the end of the
+# page, so on a slow phone the cards drew at full length as they arrived and then all collapsed at once - a layout shift of 0.66 on
+# the Matchup Boards and 0.24 on the Premier League boards against a "good" line of 0.10. The rule is the scripts' own (two or more
+# .card[id] that are not .summary), applied when the page is written: one line at the top of <body> sets the class before the first
+# card is read. With scripts off nothing runs and the cards stay open, as before.
+_COMPACT_FIRST = "<script>document.body.classList.add('compact')</script>\n"
+def _compact_first(rest):
+    if "classList.add('compact')" not in rest: return False      # the page does not carry either script: nothing would have set it
+    n = 0
+    for m in re.finditer(r"<(?:section|div|article)\b([^>]*)>", rest):
+        at = m.group(1); c = re.search(r'\bclass="([^"]*)"', at)
+        if c and re.search(r'\bid="[^"]+"', at) and "card" in c.group(1).split() and "summary" not in c.group(1).split():
+            n += 1
+            if n > 1: return True
+    return False
+
 def wrap(body, title, desc, path, og_img):
     body = re.sub(r"https://claude\.ai/artifact/([A-Za-z0-9]+)", lambda m: ART.get(m.group(1), m.group(0)), body)
     body = game_links(body)
@@ -914,7 +931,7 @@ def wrap(body, title, desc, path, og_img):
            '<link rel="preload" href="/s/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>') if FONT_CSS else ""
     shared_css = f'<link rel="stylesheet" href="{SHARED["site"]}">' if "site" in SHARED else NAV_CSS + BRAND_CSS
     shared_js = f'<script src="{SHARED["app"]}" defer></script>' if "app" in SHARED else APP_JS
-    return head + pre + headpart + shared_css + "</head>\n<body>\n" + sitenav(path) + (INSTALL_BAR if path == "/" else "") + rest + next_strip(path) + foot + apptabs(path) + (_H2C_STUB if ("html2canvas" in rest and _H2C_STUB not in rest) else "") + shared_js + "\n</body>\n</html>\n"
+    return head + pre + headpart + shared_css + "</head>\n<body>\n" + (_COMPACT_FIRST if _compact_first(rest) else "") + sitenav(path) + (INSTALL_BAR if path == "/" else "") + rest + next_strip(path) + foot + apptabs(path) + (_H2C_STUB if ("html2canvas" in rest and _H2C_STUB not in rest) else "") + shared_js + "\n</body>\n</html>\n"
 
 def title_desc(src):
     t = re.search(r"<title>(.*?)</title>", src).group(1)
@@ -1715,6 +1732,64 @@ __BASE__
 </main>
 '''
 os.makedirs(os.path.join(SITE, "api"), exist_ok=True); open(os.path.join(SITE, "api", "index.html"), "w").write(wrap(_api_body.replace("__BASE__", _sl).replace("__BASECSS__", _sb), "Using BetSweep's data · BetSweep", "What you may share from BetSweep, what needs permission, and where to ask.", "/api/", "/og.png")); print("wrote /api/")
+# ---- 12/2: /status/ - the machine's health on one screen (the brief's operations section: jobs, data age and failures in one place,
+# so the owner does not have to open GitHub, Sentry and the sheet to know whether the site is healthy). It reads two small files the
+# site already serves: data/build-status.json (reprice.py writes it with every build: when, how old the sheet copy was, each step's
+# result) and data/price-moves.json (the price check's heartbeat). Names, times and counts only. It is noindex, out of the sitemap
+# and not in the menu; anyone with the address can read it, so nothing that should be private is on it.
+_status_body = """<title>Status · BetSweep</title>
+<meta name="description" content="When BetSweep last rebuilt, how fresh its data is, and whether every step ran.">
+<meta name="robots" content="noindex">
+__BASE__
+<style>__BASECSS__.stp{max-width:760px;margin:16px auto 40px;padding:0 16px} .stp h1{font-family:var(--brand);font-style:italic;font-weight:800;font-size:32px;line-height:1.1;margin:0 0 6px} .stp .lede{color:var(--mute);font-size:14px;line-height:1.5;margin:0 0 16px}
+.stp section{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:0 0 14px;overflow:hidden} .stp h2{margin:0;padding:12px 14px;border-bottom:1px solid var(--line);font-family:var(--display);font-weight:700;font-size:18px}
+.stp ul{list-style:none;margin:0;padding:6px 14px 10px} .stp li{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px;line-height:1.4} .stp li:last-child{border-bottom:0}
+.stp li i{width:10px;height:10px;border-radius:50%;background:var(--mute);align-self:center} .stp li.ok i{background:var(--good)} .stp li.warn i{background:var(--warn)} .stp li.bad i{background:var(--bad)}
+.stp li b{font-weight:600} .stp li small{display:block;color:var(--mute);font-size:12.5px} .stp li span{color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stp details{border-top:1px solid var(--line)} .stp summary{cursor:pointer;min-height:44px;display:flex;align-items:center;padding:0 14px;font-weight:600;font-size:14px} .stp .note{color:var(--mute);font-size:12.5px;line-height:1.5;margin:0;padding:10px 14px 12px}
+.stp .links{display:flex;flex-wrap:wrap;gap:8px;padding:12px 14px} .stp .links a{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:10px;color:var(--ink);text-decoration:none;font-size:13.5px;font-weight:600}</style>
+<main class="stp">
+<h1>Status</h1>
+<p class="lede" id="stlede">Reading the last build.</p>
+<section><h2>Right now</h2><ul id="stnow"><li><i></i><div><b>Reading</b></div><span></span></li></ul></section>
+<section><h2>The last build</h2><ul id="stbuild"></ul><details><summary>Every step</summary><ul id="ststeps"></ul></details>
+<p class="note">A build goes live only after every page has been opened in a browser and none reported an error, a missing file or a broken picture. A step marked kept means that page is still the copy from the build before.</p></section>
+<section><h2>How far the data reaches</h2><ul id="stdata"></ul></section>
+<section><h2>Elsewhere</h2><div class="links"><a href="/season/">The graded record</a><a href="/receipts/">Receipts</a><a href="/how/">How BetSweep picks</a></div></section>
+</main>
+<script>(function(){
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function ago(ms){ var m = Math.round(ms / 60000); if(m < 1) return 'just now'; if(m < 90) return m + ' min ago'; var h = Math.round(m / 60); if(h < 36) return h + ' hours ago'; return Math.round(h / 24) + ' days ago'; }
+  function when(iso){ var d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString([], {weekday: 'short', hour: 'numeric', minute: '2-digit'}); }
+  function row(cls, title, sub, right){ return '<li class="' + cls + '"><i></i><div><b>' + esc(title) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</div><span>' + esc(right || '') + '</span></li>'; }
+  function lvl(ms, good, warn){ return ms <= good * 60000 ? 'ok' : ms <= warn * 60000 ? 'warn' : 'bad'; }
+  function get(u){ return fetch(u, {cache: 'no-store'}).then(function(r){ if(!r.ok) throw 0; return r.json(); }); }
+  var now = Date.now(), $ = function(i){ return document.getElementById(i); };
+  Promise.all([get('/data/build-status.json').catch(function(){ return null; }), get('/data/price-moves.json').catch(function(){ return null; })]).then(function(R){
+    var S = R[0], P = R[1], top = [], worst = 'ok', bump = function(c){ if(c === 'bad' || (c === 'warn' && worst === 'ok')) worst = c; return c; };
+    if(S && S.finished){ var a = now - Date.parse(S.finished), c = bump(lvl(a, 12 * 60, 36 * 60));
+      top.push(row(c, 'Site rebuilt ' + ago(a), 'Week ' + S.week + ' · ' + (S.legs || 0).toLocaleString() + ' legs priced · ' + (S.games || 0) + ' games', when(S.finished))); }
+    else top.push(row(bump('bad'), 'No build record on this copy', 'data/build-status.json did not load', ''));
+    if(P && P.checked){ var b = now - Date.parse(P.checked), c2 = bump(lvl(b, 90, 6 * 60));
+      top.push(row(c2, 'Prices checked ' + ago(b), (P.legs_checked || 0) + ' legs looked at · ' + ((P.moves || []).length) + ' moves on file', when(P.checked))); }
+    else top.push(row(bump('warn'), 'No price check on record', 'data/price-moves.json did not load', ''));
+    if(S){ var bad = (S.steps || []).filter(function(x){ return !x.ok; });
+      top.push(row(bump(bad.length ? (bad.some(function(x){ return x.lv !== 'soft'; }) ? 'bad' : 'warn') : 'ok'), bad.length ? bad.length + (bad.length === 1 ? ' step' : ' steps') + ' did not finish' : 'Every step finished', bad.length ? bad.map(function(x){ return x.l; }).join(', ') : (S.steps || []).length + ' steps', ''));
+      top.push(row(bump(S.checks === 'ok' ? 'ok' : 'bad'), S.checks === 'ok' ? 'The built site passed its checks' : 'The built site failed its checks', '', '')); }
+    $('stnow').innerHTML = top.join('');
+    $('stlede').textContent = worst === 'ok' ? 'Everything that should have run, ran.' : worst === 'warn' ? 'Running, with something to look at.' : 'Something needs attention.';
+    if(!S) return;
+    var took = S.started && S.finished ? Math.round((Date.parse(S.finished) - Date.parse(S.started)) / 1000) : null;
+    $('stbuild').innerHTML = row('ok', 'Built ' + (S.built || ''), 'Central time, as the pages show it', took != null ? took + ' s' : '') +
+      row(S.mirror_age_min == null ? '' : S.mirror_age_min <= 60 ? 'ok' : S.mirror_age_min <= 180 ? 'warn' : 'bad', 'Sheet copy was ' + (S.mirror_age_min == null ? 'of unknown age' : S.mirror_age_min + ' min old'), 'the model sheet is copied every half hour; a build reads the newest copy', S.mirror ? when(S.mirror) : '') +
+      row(S.warnings ? 'warn' : 'ok', (S.warnings || 0) + (S.warnings === 1 ? ' warning' : ' warnings') + ' in the build log', '', '') + (S.gen ? row('', 'Generator version ' + S.gen, '', '') : '');
+    $('ststeps').innerHTML = (S.steps || []).map(function(x){ return row(x.ok ? 'ok' : x.lv === 'soft' ? 'warn' : 'bad', x.l, x.ok ? '' : x.lv === 'soft' ? 'did not finish: that page is kept from the build before' : 'did not finish', x.s + ' s'); }).join('');
+    var D = S.data || {}, last = (S.week || 1) - 1, dr = function(v, what, sub){ return v == null ? '' : row(v >= last ? 'ok' : v >= last - 1 ? 'warn' : 'bad', what + ' through Week ' + v, sub, v >= last ? 'current' : 'behind'); };
+    $('stdata').innerHTML = (dr(D.plays_through, 'Play-by-play', 'every snap of every game played') + dr(D.charting_through, 'Weekly charting', 'blitz, box and play-calling, charted within about two days of a game') + dr(D.snaps_through, 'Snap counts', 'who was on the field')) || row('', 'No reach on record for this build', '', '');
+  });
+})();</script>
+"""
+os.makedirs(os.path.join(SITE, "status"), exist_ok=True); open(os.path.join(SITE, "status", "index.html"), "w").write(wrap(_status_body.replace("__BASE__", _sl).replace("__BASECSS__", _sb), "Status · BetSweep", "When BetSweep last rebuilt, how fresh its data is, and whether every step ran.", "/status/", "/og.png")); print("wrote site/status/index.html")
 # ---- audit 11/10: /how/ ("How BetSweep picks") was a hand-stitched page in the site repo carrying a frozen copy of an old shell (old header and
 # menu, the Builder tab lit, Google Fonts). Its text lives in how_body.html here now (a <style> block, then the body) and is wrapped like
 # every other plain page, so the header, menu and tabs follow the site. Edit the wording in how_body.html.
@@ -1744,7 +1819,7 @@ _PREVIEW = tuple(f"/{_k}/" for _k in ("nba", "epl", "cfb", "bundesliga", "laliga
 for _d, _, _fs in os.walk(SITE):
     if "index.html" not in _fs: continue
     _rel = os.path.relpath(_d, SITE).replace(os.sep, "/"); _path = "/" if _rel == "." else f"/{_rel}/"
-    if _path.startswith(("/me/", "/b/", "/fantasy/", "/p/", "/promo/", "/app/", "/data/", "/studio/", "/api/") + _PREVIEW): continue   # a sport is a preview until the owner turns it on (11/22): sport_nav.LIVE
+    if _path.startswith(("/me/", "/b/", "/fantasy/", "/p/", "/promo/", "/app/", "/data/", "/studio/", "/api/", "/status/") + _PREVIEW): continue   # a sport is a preview until the owner turns it on (11/22): sport_nav.LIVE
     try:
         if 'http-equiv="refresh"' in open(os.path.join(_d, "index.html"), encoding="utf-8", errors="ignore").read(600): continue   # audit 11/10: forwarding stubs (/today/, old player addresses) are not pages
     except Exception: pass

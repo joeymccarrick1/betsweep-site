@@ -3,7 +3,7 @@ Serves ./site and freezes the page clock one hour before the week's last kickoff
   python3 tests/builder_fold.py [shots_dir]"""
 import asyncio, json, os, sys, threading, http.server, functools
 from playwright.async_api import async_playwright
-ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "site"); SHOTS = sys.argv[1] if len(sys.argv) > 1 else None
+ROOT = os.environ.get("SITE") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "site"); SHOTS = sys.argv[1] if len(sys.argv) > 1 else None
 ok = [0, 0]
 def check(c, what): ok[0 if c else 1] += 1; print(("PASS " if c else "FAIL ") + what)
 FREEZE = "(function(){ var T = +(localStorage.getItem('t_now') || 0); if(T) Date.now = function(){ return T; }; })();"

@@ -157,6 +157,7 @@ def rollup(Wk, W):
             have.sort(key=lambda x: (-x[0], x[1])); rank[side][k] = {t: i + 1 for i, (_, t) in enumerate(have)}; lg[side][k] = round(sum(v for v, _ in have) / len(have), 4)
     m = Wk["meta"]; charted = {t: w for t, w in m["charted"].items() if w < W}
     return {"week": W, "teams": out, "rank": rank, "lg": lg, "n": len(out), "credit": CREDIT if m["ftn"] else "",
+            "pbp_through": max([w for (_t, w) in Wk["o"] if w < W] or [0]), "snaps_through": max([w for (_t, w) in Wk["snap"] if w < W] or [0]),
             "charted": {"plays": m["plays"], "matched": m["matched"], "through": {t: max([w for (tm, w) in Wk["o"] if tm == t and w < W and Wk["o"][(tm, w)].get("pc")] or [0]) for t in out}},
             "has": {"ftn": m["ftn"], "snaps": m["snaps"]}}
 

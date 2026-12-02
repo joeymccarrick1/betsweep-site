@@ -1,0 +1,319 @@
+{
+ "how": "390x844 Chrome, CPU 4x slower, slow 4G (1.6 Mbps / 750 kbps / 150 ms), local gzip server, outside requests blocked, median of 3",
+ "good": {
+  "lcp": 2500,
+  "cls": 0.1,
+  "tap": 200,
+  "tbt": 300
+ },
+ "pages": {
+  "Today": {
+   "path": "/",
+   "lcp": 1172,
+   "cls": 0.0462,
+   "tbt": 17,
+   "tap": 64,
+   "fcp": 1116,
+   "ttfb": 5,
+   "dcl": 2652,
+   "load": 2673,
+   "kb": 429,
+   "html": 82,
+   "req": 35,
+   "els": 2283,
+   "lcpEl": "p",
+   "shift": [
+    [
+     2662,
+     0.0462,
+     "section#trdoor.sec"
+    ],
+    [
+     2087,
+     0,
+     ""
+    ]
+   ],
+   "tapOn": ".fxtabs .tab:not(.on)",
+   "tapParts": [
+    22,
+    11
+   ]
+  },
+  "Matchup Boards": {
+   "path": "/boards/",
+   "lcp": 1276,
+   "cls": 0.1004,
+   "tbt": 203,
+   "tap": 64,
+   "fcp": 1104,
+   "ttfb": 5,
+   "dcl": 4943,
+   "load": 6713,
+   "kb": 1243,
+   "html": 235,
+   "req": 82,
+   "els": 27846,
+   "lcpEl": "header.hd.hmh",
+   "shift": [
+    [
+     4980,
+     0.1002,
+     "div.bestslip"
+    ],
+    [
+     2280,
+     0.0002,
+     "b"
+    ]
+   ],
+   "tapOn": "section.card .vbtns .vbtn",
+   "tapParts": [
+    21,
+    22
+   ]
+  },
+  "Parlay Builder": {
+   "path": "/build/",
+   "lcp": 4264,
+   "cls": 0.0107,
+   "tbt": 136,
+   "tap": 168,
+   "fcp": 1132,
+   "ttfb": 7,
+   "dcl": 4478,
+   "load": 7068,
+   "kb": 1223,
+   "html": 119,
+   "req": 76,
+   "els": 2854,
+   "lcpEl": "small",
+   "shift": [
+    [
+     4237,
+     0.0106,
+     "div.grid"
+    ],
+    [
+     4639,
+     0.0001,
+     "i"
+    ]
+   ],
+   "tapOn": "#games .ghd",
+   "tapParts": [
+    11,
+    2
+   ]
+  },
+  "Model's Best": {
+   "path": "/best/",
+   "lcp": 1220,
+   "cls": 0,
+   "tbt": 50,
+   "tap": 64,
+   "fcp": 1064,
+   "ttfb": 6,
+   "dcl": 1363,
+   "load": 2861,
+   "kb": 434,
+   "html": 33,
+   "req": 48,
+   "els": 1647,
+   "lcpEl": "div.subt.bsclamp",
+   "shift": [],
+   "tapOn": ".fxtabs .tab:not(.on)",
+   "tapParts": [
+    28,
+    28
+   ]
+  },
+  "Live": {
+   "path": "/live/",
+   "lcp": 2716,
+   "cls": 0,
+   "tbt": 171,
+   "tap": 48,
+   "fcp": 1432,
+   "ttfb": 5,
+   "dcl": 2762,
+   "load": 3863,
+   "kb": 622,
+   "html": 83,
+   "req": 52,
+   "els": 782,
+   "lcpEl": "span",
+   "shift": [],
+   "tapOn": "button:not([disabled])",
+   "tapParts": [
+    26,
+    6
+   ]
+  },
+  "Player page (largest)": {
+   "path": "/player/bijan-robinson/",
+   "lcp": 1176,
+   "cls": 0.0004,
+   "tbt": 39,
+   "tap": 48,
+   "fcp": 1064,
+   "ttfb": 6,
+   "dcl": 1296,
+   "load": 1684,
+   "kb": 254,
+   "html": 15,
+   "req": 21,
+   "els": 1433,
+   "lcpEl": "header.pwash",
+   "shift": [
+    [
+     1678,
+     0.0002,
+     ""
+    ],
+    [
+     1687,
+     0.0002,
+     "a.dkb"
+    ]
+   ],
+   "tapOn": ".fxtabs .tab:not(.on)",
+   "tapParts": [
+    20,
+    17
+   ]
+  },
+  "Game preview": {
+   "path": "/dossier/ARI-PHI/",
+   "lcp": 1096,
+   "cls": 0,
+   "tbt": 0,
+   "tap": 112,
+   "fcp": 1048,
+   "ttfb": 6,
+   "dcl": 1229,
+   "load": 1368,
+   "kb": 206,
+   "html": 11,
+   "req": 17,
+   "els": 973,
+   "lcpEl": "header",
+   "shift": [],
+   "tapOn": ".fxtabs .tab:not(.on)",
+   "tapParts": [
+    26,
+    72
+   ]
+  },
+  "Team page": {
+   "path": "/teams/ari/",
+   "lcp": 1108,
+   "cls": 0,
+   "tbt": 0,
+   "tap": 104,
+   "fcp": 1028,
+   "ttfb": 5,
+   "dcl": 1398,
+   "load": 1622,
+   "kb": 250,
+   "html": 14,
+   "req": 21,
+   "els": 1520,
+   "lcpEl": "header",
+   "shift": [],
+   "tapOn": ".fxtabs .tab:not(.on)",
+   "tapParts": [
+    21,
+    66
+   ]
+  },
+  "Premier League boards": {
+   "path": "/epl/",
+   "lcp": 1212,
+   "cls": 0.0024,
+   "tbt": 132,
+   "tap": 176,
+   "fcp": 1084,
+   "ttfb": 4,
+   "dcl": 3000,
+   "load": 3023,
+   "kb": 559,
+   "html": 255,
+   "req": 22,
+   "els": 12458,
+   "lcpEl": "div.nbpre",
+   "shift": [
+    [
+     1946,
+     0.002,
+     ""
+    ],
+    [
+     1909,
+     0.0004,
+     "span"
+    ]
+   ],
+   "tapOn": "section.card .vbtns .vbtn",
+   "tapParts": [
+    33,
+    53
+   ]
+  },
+  "NBA boards": {
+   "path": "/nba/",
+   "lcp": 1164,
+   "cls": 0.0012,
+   "tbt": 24,
+   "tap": 104,
+   "fcp": 1076,
+   "ttfb": 7,
+   "dcl": 1665,
+   "load": 1751,
+   "kb": 343,
+   "html": 62,
+   "req": 21,
+   "els": 3378,
+   "lcpEl": "header.hd.wash",
+   "shift": [
+    [
+     1760,
+     0.0008,
+     ""
+    ],
+    [
+     1735,
+     0.0004,
+     ""
+    ]
+   ],
+   "tapOn": "section.card .vbtns .vbtn",
+   "tapParts": [
+    19,
+    49
+   ]
+  },
+  "Sport picker": {
+   "path": "/sports/",
+   "lcp": 1068,
+   "cls": 0,
+   "tbt": 0,
+   "tap": 40,
+   "fcp": 1008,
+   "ttfb": 4,
+   "dcl": 1214,
+   "load": 1222,
+   "kb": 170,
+   "html": 5,
+   "req": 15,
+   "els": 275,
+   "lcpEl": "p.lede",
+   "shift": [],
+   "tapOn": "button:not([disabled])",
+   "tapParts": [
+    20,
+    8
+   ]
+  }
+ }
+}

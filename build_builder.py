@@ -1126,6 +1126,7 @@ BUILDER_CSS = r"""
   #games .pc:not(.mkc) .pch.tband > *,#games .pc:not(.mkc) .pch.tband .pcn > *,#legs .pc .pch.tband > *,#legs .pc .pch.tband .pcn > *{position:relative;z-index:1}
   #games .pc .pch > .pz,#legs .pc .pch > .pz{grid-row:1;grid-column:1} #games .pc .pch .pcn > b,#legs .pc .pch .pcn > b{grid-row:1;grid-column:2;display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap} #games .pc .pch .pcn > b .pname,#legs .pc .pch .pcn > b .pname{overflow:hidden;text-overflow:ellipsis;min-width:0} #games .pc .pch > .pcall,#legs .pc .pch > .pcall{grid-row:1;grid-column:3;font-size:11px;padding:4px 8px} #games .pc .pch,#legs .pc .pch{column-gap:6px} }
 .gcard .mkb .pc.mkc{position:relative;margin:0 0 6px} .gcard .mkb .pc.mkc .pch{padding:7px 10px 0;min-height:30px} .gcard .mkb .pc.mkc .pcb{padding:0 6px 6px} .gcard .mkb .pc.mkc .pb{position:relative;background:none;border:0;padding:2px 4px 0} .gcard .mkb .pc.mkc .pbh{position:absolute;top:5px;right:6px;margin:0} .gcard .mkb .pc.mkc .pb:not(.td) .pbl{padding-right:108px;min-height:34px} .gcard .mkb .pc.mkc .pbh .mkbtn,.gcard .mkb .pc.mkc .pb.td .pbh,.gcard .mkb .pc.mkc .pbnote,.gcard .mkb .pc.mkc .pbp > .pbn:nth-child(3),.gcard .mkb .pc.mkc .pbk > span:not(:first-child){display:none} .gcard .mkb .pc.mkc .pcn b{display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap} .gcard .mkb .pc.mkc .pname{overflow:hidden;text-overflow:ellipsis;min-width:0} .gcard .mkb .pc.mkc .pbp{flex-wrap:nowrap;gap:6px 12px} .gcard .mkb .pc.mkc .pbp .add{margin-left:auto} .gcard .mkb .pc.mkc .pbp > .pbn:nth-child(2) small > *,.gcard .mkb .pc.mkc .pbp > .pbn:nth-child(2) > small ~ *{display:none} .gcard .mkb .pc.mkc .pbh .seg button{padding:2px 7px;font-size:11px;min-height:0;line-height:1.5} .gcard .mkb .pc.mkc .pbl{grid-template-areas:"line rng"} .gcard .mkb .pc.mkc .pbline{font-size:18px} .gcard .mkb .pc.mkc .pbm{margin:3px 0} .gcard .mkb .pc.mkc .pb.td .pbm{margin-top:0} .gcard .mkb .mke{color:var(--mute);font-size:13.5px;margin:10px 14px}
+.bqhold{min-height:484px} @media (max-width:410px){.bqhold{min-height:514px}} @media (max-width:375px){.bqhold{min-height:543px}} @media (max-width:340px){.bqhold{min-height:559px}} @media (min-width:761px){.bqhold{min-height:467px}}
 .bq{margin:10px 0 14px} .bqh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:0 2px} .bqh b{font-family:var(--display);font-weight:700;font-size:18px} .bqh small{color:var(--mute);font-size:12.5px}
 .bqf{display:flex;gap:6px;overflow-x:auto;margin:8px 0;scrollbar-width:none} .bqf::-webkit-scrollbar{display:none} .bqf button{flex:none;font:inherit;font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.05em;text-transform:uppercase;min-height:38px;padding:0 13px;border-radius:999px;border:1.5px solid var(--line);background:none;color:var(--ink);cursor:pointer} .bqf button.on{background:var(--ink);border-color:var(--ink);color:var(--bg)} .bqf i{flex:none;width:1px;background:var(--line);margin:6px 3px}
 .bql{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 10px;-webkit-overflow-scrolling:touch}
@@ -2904,6 +2905,9 @@ BUILDER_JS = r"""
     setView('games'); renderSlip();
     if(gh && games[gh[1]]) setTimeout(function(){ var el = $('#g-' + gh[1]); if(el) el.scrollIntoView({block: 'start'}); }, 80);
   }
+  // 12/2 (page-speed baseline): the room kept for the two strips above the grid (.bqhold, written with the page) is given back now that
+  // they are in place - same task, so nothing is drawn in between and the grid does not move
+  (function(){ var h = document.getElementById('bqhold'); if(h && h.parentNode) h.parentNode.removeChild(h); })();
   if(ADDED){
     var msg = ADDED.ok.length ? 'Added to your slip: ' + ADDED.ok.map(function(l){ return l.pl + ' ' + (l.m === 'Anytime TD' ? 'anytime TD' : l.m === 'First TD' ? 'first TD' : lms(l) + ' ' + lnTxt(l)); }).join(', ') : '';
     if(ADDED.late.length) msg += (msg ? ' · ' : '') + 'Already kicked off, not added: ' + ADDED.late.map(function(l){ return l.pl; }).join(', ');
@@ -3004,7 +3008,12 @@ page = (open(os.path.join(HERE, "template.html")).read()
         .replace("{{NAV}}", '<a href="https://claude.ai/artifact/RTTqiN3sdMHGgojimQ9hZv" class="tool">Matchup Boards →</a> <!--bs:trl-->' + " ".join(f'<a href="#g-{g["gid"]}"{" class=\"played\"" if (g.get("ko") or 0) and g["ko"] < _NOW_MS else ""}>{g["a"]}·{g["b"]}</a>' for g in sorted(GAMES, key=lambda g: (1 if (g.get("ko") or 0) and g["ko"] < _NOW_MS else 0, g.get("ko") or 0)))).replace("{{CARDS}}", body)
         .replace("{{LOGO}}", LOGO).replace("{{BANNER}}", BANNER).replace("{{WEEK}}", str(WEEK)).replace("{{STAMP}}", stamp).replace("{{ARCHIVE}}", ""))
 page = re.sub(r'<div class="key">.*?</div>\n', '', page, count=1, flags=re.S)
-page = page.replace('<div class="grid">', '<div class="grid" style="display:block">', 1)
+# 12/2 (page-speed baseline, tests/web_vitals.py): the best-legs strip and the market row are drawn by the script above the grid once the
+# data file is in. Until then the grid sat where they would go, and on a slow phone it then dropped 514px in one move (layout shift
+# 0.19; "good" is under 0.10). The page now keeps that room from the first paint (.bqhold: the two strips' height at each width) and
+# the script gives it back as it draws them. The grid is a screen tall while it waits, so the footer is not in sight to be pushed.
+_HOLD = ('<div id="bqhold" class="bqhold" aria-hidden="true"></div><script>setTimeout(function(){var h=document.getElementById("bqhold");if(h)h.remove()},15000)</script>\n' if DATA.get("sug") else "")
+page = page.replace('<div class="grid">', _HOLD + '<div class="grid" style="display:block;min-height:100vh">', 1)
 page += SOCIAL.POST_JS + SHORTL.BTN_JS
 out = os.path.join(OUT, "builder.html"); open(out, "w").write(page)
 json.dump(DATA, open(os.path.join(OUT, "builder_data.json"), "w"), separators=(",", ":"))   # for build_live.py
