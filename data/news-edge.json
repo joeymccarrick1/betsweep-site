@@ -1,4 +1,13 @@
 {
  "week": 13,
- "events": {}
+ "events": {
+  "Xavier Legette|2026-12-02T20:10": {
+   "pl": "Xavier Legette",
+   "tm": "CAR",
+   "pos": "WR",
+   "st": "Injured Reserve",
+   "ts": "2026-12-02T20:10:12Z",
+   "legs": {}
+  }
+ }
 }
