@@ -151,6 +151,71 @@ def test_nba_projection_does_not_see_the_game_it_projects():
     assert tot.max() <= 260 and tot.median() > 200          # a team's projected minutes stay near the 240 it has to give
 
 
+def test_nba_position_grid_counts_each_side_by_position():
+    """owner 12/2: "that teams position stats ranking vs opponent defensive ranking against that positions stats" - a league small
+    enough to add up by hand: three teams, a point guard and a center each, four games, one night a center sits"""
+    from sports.nba import model as NM
+    def row(g, day, team, opp, who, grp, pts, played=True, mins=30.0):
+        return {"season": 2027, "date": pd.Timestamp("2026-11-01") + pd.Timedelta(days=day), "game_id": g, "athlete_id": who, "team": team, "opp": opp, "grp": grp, "played": played,
+                "min": mins if played else 0.0, "pts": float(pts), "reb": float(pts) / 2, "ast": 1.0, "fg3": 0.0}
+    d = pd.DataFrame([
+        row(1, 0, "A", "B", "a1", "G", 20), row(1, 0, "A", "B", "a2", "C", 10), row(1, 0, "B", "A", "b1", "G", 30), row(1, 0, "B", "A", "b2", "C", 4),
+        row(1, 0, "A", "B", "a9", "F", 50, mins=1.0),                                     # a player on no depth chart: one minute, fifty points
+        row(2, 2, "A", "C", "a1", "G", 10), row(2, 2, "A", "C", "a2", "C", 20), row(2, 2, "C", "A", "c1", "G", 8), row(2, 2, "C", "A", "c2", "C", 12),
+        row(3, 4, "B", "C", "b1", "G", 10), row(3, 4, "B", "C", "b2", "C", 6), row(3, 4, "C", "B", "c1", "G", 16), row(3, 4, "C", "B", "c2", "C", 2),
+        row(4, 6, "A", "B", "a1", "G", 30), row(4, 6, "A", "B", "a2", "C", 0, played=False), row(4, 6, "B", "A", "b1", "G", 6), row(4, 6, "B", "A", "b2", "C", 20)])
+    slots = {"a1": "PG", "a2": "C", "b1": "PG", "b2": "C", "c1": "PG", "c2": "C"}
+    g = NM.position_grid(d, 2027, slots, last=1, stats=("pts", "reb"))
+    assert g["by"] == "pos" and g["order"] == ["PG", "SG", "SF", "PF", "C"] and g["n"] == 3 and g["last"] == 1
+    T = g["teams"]
+    # what each team's own position scores a game: A's point guard 20, 10, 30; its center 10, 20 and a night he sat (a zero, not a skipped game)
+    assert T["A"]["off"]["PG"]["pts"] == [1, 20.0, 1] and T["B"]["off"]["PG"]["pts"] == [2, 15.3, 3] and T["C"]["off"]["PG"]["pts"] == [3, 12.0, 2]
+    assert T["A"]["off"]["C"]["pts"][:2] == [1, 10.0] and T["B"]["off"]["C"]["pts"][:2] == [1, 10.0] and T["C"]["off"]["C"]["pts"][:2] == [3, 7.0]
+    # what each team allows the position: B gave point guards 20, 16 and 30; A gave them 30, 8 and 6 - and in its last game, the fewest
+    assert T["B"]["def"]["PG"]["pts"] == [1, 22.0, 1] and T["A"]["def"]["PG"]["pts"] == [2, 14.7, 3] and T["C"]["def"]["PG"]["pts"] == [3, 10.0, 2]
+    assert T["C"]["def"]["C"]["pts"][:2] == [1, 13.0] and T["A"]["def"]["C"]["pts"][:2] == [2, 12.0] and T["B"]["def"]["C"]["pts"][:2] == [3, 4.0]
+    assert T["A"]["off"]["PG"]["reb"][1] == 10.0                                           # every stat asked for, the same way
+    # the player on no chart is in nobody's row: A's rows hold 60 and 30 points over three games, not his fifty
+    assert sum(v["pts"][1] for v in T["A"]["off"].values()) == 30.0 and sum(v["pts"][1] for v in T["B"]["def"].values()) == 26.0
+    # charts that miss too many of the minutes (here: A's point guard) are not used - the grid falls back to the box score's three groups
+    thin = NM.position_grid(d, 2027, {k: v for k, v in slots.items() if k != "a1"}, last=1, stats=("pts",))
+    none = NM.position_grid(d, 2027, None, last=1, stats=("pts",))
+    assert thin["by"] == none["by"] == "grp" and none["order"] == ["G", "F", "C"] and thin["teams"] == none["teams"]
+    assert none["teams"]["A"]["off"]["G"]["pts"] == [1, 20.0, 1] and none["teams"]["A"]["off"]["F"]["pts"][1] == 16.7     # by group he is counted: 50 once in three games
+    assert NM.position_grid(d[d["season"] == 1999], 1999, slots)["teams"] == {}
+
+
+def test_soccer_club_rows_by_position_add_up():
+    """owner 12/2 10:28 AM: "Can we do matchup by stat for the other sports like we do with NFL" - a club's row in each set of positions
+    (sports/soccer/roles.RoleRanks.grid), on a league that can be added up by hand: eight clubs, everyone plays everyone once, and
+    club i's one striker scores i goals in every match"""
+    from sports.soccer import roles as RL
+    def side(tid, goals):
+        return [[str(tid), f"s{tid}", f"Striker {tid}", "F", 1, 90, goals, 0, 2 * goals + 1, goals, 0, 0], [str(tid), f"c{tid}", f"Back {tid}", "CD", 1, 90, 0, 0, 0, 0, 0, 0],
+                [str(tid), f"b{tid}", f"Bench {tid}", None, 0, 20, 9, 9, 9, 9, 0, 0]]                 # a substitute's numbers are nobody's: starters only
+    matches, k = {}, 0
+    for i in range(8):
+        for j in range(i + 1, 8):
+            k += 1; matches[str(k)] = {"h": str(i), "a": str(j), "hs": i, "as": j, "p": side(i, i) + side(j, j)}
+    RK = RL.RoleRanks(matches)
+    top, low = RK.grid("7"), RK.grid("0")
+    # his own striker: 7 a match is the most of the eight, none is the least; against him the others' strikers add up to 0+1+..+6 = 21 in seven matches
+    assert top["off"]["ST"]["goal"] == [1, 7.0, None, 8] and low["off"]["ST"]["goal"] == [8, 0.0, None, 8]
+    assert top["def"]["ST"]["goal"] == [8, 3.0, None, 8] and low["def"]["ST"]["goal"] == [1, 4.0, None, 8]
+    assert top["off"]["ST"]["shots"] == [1, 15.0, None, 8] and top["off"]["ST"]["sot"][:2] == [1, 7.0] and set(top["off"]["ST"]) == set(RL.MU_STATS)
+    assert set(top["off"]) == {"ST", "CB"} and set(top["def"]) == {"ST", "CB"}                   # nobody starts wide or in midfield here: those sets have no row
+    assert top["off"]["CB"]["goal"][1] == 0.0 and top["off"]["CB"]["goal"][3] == 8
+    # the fold's row and a player's own pill are the same numbers
+    mu = RK.matchup("ST", "7", "0")
+    assert mu["b"] == "ST" and mu["goal"] == [1, 8, 1, 8, 7.0, 4.0]
+    assert RK.grid("99") is None
+    assert [x[0] for x in RL.GRID] == ["ST", "WIDE", "C-MID", "FB", "CB"] and sorted(r for _, rs, _ in RL.GRID for r in rs) == sorted(r for r in RL.ROLES if r != "GK")   # every outfield position, once
+    m = RL.grid_meta(); assert m["order"] == [x[0] for x in RL.GRID] and m["names"]["FB"] == "Full-backs and wing-backs" and RL.grid_meta(False)["order"] == []
+    # a set with fewer than eight clubs to rank among is left out for everyone: drop a club's matches and seven are left
+    few = RL.RoleRanks({k_: v for k_, v in matches.items() if "7" not in (v["h"], v["a"])})
+    assert few.grid("0") is None
+
+
 def _toy_league(seed=11, n=8):
     rng = np.random.default_rng(seed)
     rows, mid = [], 0

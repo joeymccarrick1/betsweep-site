@@ -53,6 +53,11 @@ next. Nothing has been compared with FanDuel's prices: none are stored for these
   matchup-first habit from the NFL should not be carried over as is.
 - **Missing:** the injury report (who is active is still typed in or assumed), FanDuel prices, rest / back-to-backs, blowout risk from the
   spread, the market total in place of our own team total.
+- **The matchup a visitor reads (12/2):** `model.position_grid` -> the board's `teams[x]["pos"]` and `mu`: what a team's own players at
+  each of the five positions (ESPN's depth charts) produce a game and what the team allows that position, each with its rank of 30 and
+  its rank over the last ten games. The cards pair the two - "MIN SG #1 vs LAC #4" - and list every position and stat in a fold. It is
+  for the reader. The projection still uses the guard / forward / center per-minute grid above, which is the one the tests scored; a
+  five-position adjustment has not been tested against it.
 
 ### Premier League - workable
 

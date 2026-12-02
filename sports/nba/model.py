@@ -155,6 +155,58 @@ def hit_chances(proj, stat, phi=None, lines=None):
     return pd.DataFrame({f"p_{L}": D.p_at_least(L, proj.values, "qp", phi=phi) for L in lines}, index=proj.index)
 
 
+def position_grid(d, season=None, slots=None, last=10, stats=("pts", "reb", "ast", "fg3")):
+    """The matchup the pages show (owner 12/2: "that team's position stats ranking vs opponent defensive ranking against that
+    position's stats"): for every team and position, what its own players at that position produce a game and what it allows a game
+    to the other side's players at that position - each as the number, its rank among the teams (1 = produces / allows the most),
+    and the rank over the team's last `last` games.
+
+    slots: {athlete_id: "PG" | "SG" | "SF" | "PF" | "C"} from the depth charts (sports/nba/positions.py). When they cover nearly all
+    of the season's minutes the grid is by those five positions (a player on no chart - 4 of 484 on 12/2, 0.1% of minutes - is left
+    out); with no charts, or thin ones, it is by ESPN's own three groups (G / F / C), which every box-score row carries.
+
+    Per game, not per minute: "how much do this team's centers score" is a question about the team's nights, and it is how defense
+    against a position is counted everywhere else. A position nobody played in a game counts as a zero for that game.
+    Returns {"by": "pos" | "grp", "order": [...], "last": last, "n": teams, "teams": {abbr: {"off": {pos: {stat: [rank, value, rank_last]}}, "def": {...}}}}."""
+    pl = d[d["played"]]
+    season = int(season or pl["season"].max())
+    x = pl[pl["season"] == season].copy()
+    if x.empty:
+        return {"by": "grp", "order": ["G", "F", "C"], "last": last, "n": 0, "teams": {}}
+    by, order = "grp", ["G", "F", "C"]
+    x["mpos"] = x["grp"]
+    if slots:
+        sl = x["athlete_id"].map(slots)
+        if x.loc[sl.notna(), "min"].sum() >= 0.95 * x["min"].sum():
+            by, order = "pos", ["PG", "SG", "SF", "PF", "C"]
+            x = x[sl.notna()].copy(); x["mpos"] = sl[sl.notna()]
+    stats = list(stats)
+    out = {}
+    def side(team_col):
+        """per-game totals for (team, position): the season, and each team's last `last` games"""
+        tg = x.groupby([team_col, "game_id", "date", "mpos"], sort=False)[stats].sum().reset_index()
+        games = x[[team_col, "game_id", "date"]].drop_duplicates().sort_values([team_col, "date", "game_id"], kind="stable")
+        games["n"] = games.groupby(team_col).cumcount(ascending=False)              # 0 = the team's latest game
+        full = games.merge(pd.DataFrame({"mpos": order}), how="cross").merge(tg, on=[team_col, "game_id", "date", "mpos"], how="left")
+        full[stats] = full[stats].fillna(0.0)
+        allm = full.groupby([team_col, "mpos"], sort=False)[stats].mean()
+        recm = full[full["n"] < last].groupby([team_col, "mpos"], sort=False)[stats].mean()
+        res = {}
+        for s in stats:
+            a = allm[s].unstack("mpos"); r = recm[s].unstack("mpos")
+            ra = a.rank(ascending=False, method="min"); rr = r.rank(ascending=False, method="min")
+            for team in a.index:
+                for pos in order:
+                    if pos not in a.columns or pd.isna(a.loc[team, pos]): continue
+                    res.setdefault(team, {}).setdefault(pos, {})[s] = [int(ra.loc[team, pos]), round(float(a.loc[team, pos]), 1),
+                                                                         (int(rr.loc[team, pos]) if team in rr.index and pos in rr.columns and not pd.isna(rr.loc[team, pos]) else None)]
+        return res
+    off, dfn = side("team"), side("opp")
+    for team in sorted(set(off) | set(dfn)):
+        out[team] = {"off": off.get(team, {}), "def": dfn.get(team, {})}
+    return {"by": by, "order": order, "last": int(last), "n": len(out), "teams": out}
+
+
 def defense_grid(d, season=None):
     """Today's defense-vs-position grid (the NBA version of 'AUTO - Defense vs Position Ranks'): what each team has allowed per minute
     to guards / forwards / centers this season vs the league, and its rank (1 = allows the most)."""

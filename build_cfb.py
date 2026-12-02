@@ -101,6 +101,28 @@ def gap_line(g):
     return f'<p class="cfgap">Our rating is {side} and {tot}. It is tracked, not a pick.</p>'
 
 
+def mbs_block(g, B):
+    """owner 12/2 10:28 AM: "Can we do matchup by stat for the other sports like we do with NFL". The NFL card's table for a college
+    game, with the stats this board has. It is built from final scores alone, so its stats are points: each offense beside the other
+    defense - by our rating (adjusted for who each has played) and by plain points a game, with the rank over each team's last games
+    under it. Every rank is on the boards' scale, 1 = scores / allows the most; the board itself ranks the best defense first, so a
+    defense's place is turned round here. Two rows, so the table is in the card and open, not waiting behind a tap. A team too new
+    to rate (or a board from before 12/2, for the second row) simply has no row."""
+    T = B["teams"]; h, a = g["home"], g["away"]; th, ta = T.get(h) or {}, T.get(a) or {}; n = B.get("n_teams") or 0; M = B.get("mu") or {}
+    if n < 2: return ""
+    rows = []
+    if all(t.get("off") and t.get("def") for t in (th, ta)):
+        o = lambda t: N.rk_cell(t["off"][0], n); d = lambda t: N.rk_cell(n + 1 - t["def"][0], n)
+        rows.append(("points, rated", [o(ta), d(th), o(th), d(ta)]))
+    if all((t.get("sc") or {}).get("pf") and (t.get("sc") or {}).get("pa") for t in (th, ta)):
+        c = lambda t, k: N.rk_cell(t["sc"][k][0], M.get("n") or n, t["sc"][k][2])
+        rows.append(("points a game", [c(ta, "pf"), c(th, "pa"), c(th, "pf"), c(ta, "pa")]))
+    if not rows: return ""
+    note = f"points · rank of {n}, 1 = most scored / allowed" + (f" · small = last {M.get('last')} games" if len(rows) > 1 and M.get("last") else "")
+    # the heads say "allows", not "def": the tiles under the table rank a defense the usual way round (#1 allows the least)
+    return N.mbs_fold(note, [f"{a} scores", f"{h} allows", f"{h} scores", f"{a} allows"], [(None, rows)], lazy=False, opened=True)
+
+
 def team_col(ab, g, B):
     t = B["teams"][ab]; n = B.get("n_teams") or 0
     home = g["home"] == ab
@@ -227,7 +249,7 @@ def game_card(g, B):
             f'<div class="score">{score}{N.SWOOSH}</div> <div class="tm b">{N.badge(h, th)}<b>{E(h)}</b><span>{E(rank_name(th))}</span></div> </header> '
             f'<div class="cfname">{E(g["name"])}</div>{band}{ginfo}{mk}{gap_line(g)}'
             f'<div class="vbtns"><button type="button" class="vbtn" data-view="proj">How they got here</button></div>'
-            f'<div class="cols">{team_col(a, g, B)}{team_col(h, g, B)}</div>'
+            f'{mbs_block(g, B)}<div class="cols">{team_col(a, g, B)}{team_col(h, g, B)}</div>'
             f'<footer class="nbfoot"><span>{"The score is what the posted spread and total imply each side scores" if mkt else "No line is posted yet, so the score is our own rating"}; '
             f'visiting side first. Offense and defense ranks are adjusted for the opponents each team has played.</span></footer> </section>')
 
@@ -289,7 +311,9 @@ def page(B, have=None, R=None):
            '<dt>Score</dt><dd>What the posted spread and total imply each side scores, visiting side first. A spread of −7 with a total of 55 is a 31–24 game. With no line posted yet, the score is our own rating and says so.</dd>'
            '<dt>Spread and total</dt><dd>The sportsbook line ESPN shows, with the book named. It is not FanDuel\'s.</dd>'
            '<dt>Our rating</dt><dd>An offense and a defense rating for every team, adjusted for who it has played, turned into a margin and a total. The sentence under the tiles says how far it sits from the line.</dd>'
-           '<dt>Offense and defense</dt><dd>Each team\'s rank among the teams rated, adjusted for schedule: #1 on offense scores the most, #1 on defense allows the least. Scores and Allows are plain points a game.</dd></dl></details>')
+           '<dt>Offense and defense</dt><dd>Each team\'s rank among the teams rated, adjusted for schedule: #1 on offense scores the most, #1 on defense allows the least. Scores and Allows are plain points a game.</dd>'
+           '<dt>Matchup by stat</dt><dd>Each offense beside the defense it faces, as on the NFL boards. This board is built from final scores, so the stats are points: <b>rated</b> is our rating, adjusted for schedule; '
+           '<b>a game</b> is plain points, with the rank over the last ' + str((B.get("mu") or {}).get("last") or 4) + ' games under it. Here #1 means scores the most or allows the most - a defense\'s place is the other way round from its tile - so two greens favor that offense.</dd></dl></details>')
     chk = "".join(f"<li>{E(c)}</li>" for c in B.get("checks") or [])
     ats = T.get("ats") or [0, 0]
     stamp = (f'<p class="nbstamp">Built {N.fmt_ct(B.get("built"))} from {B.get("played")} finals through {E(B.get("data_through") or "?")}. Scores: the public ESPN schedule file kept by sportsdataverse, and ESPN\'s scoreboard'

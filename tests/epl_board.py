@@ -196,6 +196,34 @@ async def main():
     check(all(p["match"] in mids and p["team"] in B["teams"] and p["opp"] in B["teams"] and 0 <= p["p_goal"] < 0.9 and p["p_goal2"] <= p["p_goal"] and 0 <= p["p_assist"] < 0.9 and p["shots"] >= p["sot"] >= 0 and 0 <= p["starts5"] <= p["apps5"] <= 5 and p["pos"] in K.POSN for p in P),
           "every player row has a match and a club on the board, a position, chances between 0 and 90%, shots no fewer than shots on target, and starts no more than appearances")
     from sports.soccer import roles as RL
+    # ---- 12/2 (owner 10:28 AM: "Can we do matchup by stat for the other sports like we do with NFL"): each club's row in every set of
+    # positions, as the board carries it and as the card's fold shows it
+    BMU = B.get("mu") or {}; ORD = BMU.get("order") or []; onb = sorted({x for m in B["matches"] for x in (m["home"], m["away"])})
+    prow = lambda ab, side, k, st: ((((B["teams"].get(ab) or {}).get("pos") or {}).get(side) or {}).get(k) or {}).get(st)
+    if ORD:
+        whole = len(B["teams"]) >= (B.get("n_clubs") or 0)       # MLS in its playoffs lists only the clubs still playing, ranked among all thirty
+        rows = [(ab, side, k, st, prow(ab, side, k, st)) for ab in B["teams"] for side in ("off", "def") for k in ORD for st in RL.MU_STATS if prow(ab, side, k, st)]
+        check(ORD == [x[0] for x in RL.GRID] and len(rows) >= 0.8 * len(B["teams"]) * 2 * len(ORD) * 4 and all(1 <= v[0] <= v[3] <= (B.get("n_clubs") or len(B["teams"])) and v[1] >= 0 and v[2] is None for *_, v in rows),
+              f"the board carries each club's row in every set of positions ({', '.join(BMU['names'][k] for k in ORD)}): what its starters there produce and what it allows the other side's, "
+              f"in goals, assists, shots and shots on target - a rank among the clubs with {BMU.get('min')} starts in the set, and the figure per 90 minutes ({len(rows)} rows for {len(B['teams'])} clubs)")
+        bad = [(k, st, side) for side in ("off", "def") for k in ORD for st in RL.MU_STATS
+               for x in [sorted((v[0], v[1]) for ab, sd, kk, s2, v in rows if sd == side and kk == k and s2 == st)]
+               if any(a[1] < b[1] or a[0] == b[0] for a, b in zip(x, x[1:])) or (whole and [a[0] for a in x] != list(range(1, len(x) + 1)))]
+        check(not bad, ("in each of them the ranks are 1 to the number of clubs ranked, and" if whole else f"this board lists {len(B['teams'])} of the league's {B.get('n_clubs')} clubs, so a set's ranks have gaps; in each of them no two clubs share a rank, and the ranks")
+              + " run with the figures: more per 90 is never ranked below less" + (f" (off: {bad[:3]})" if bad else ""))
+        # the same numbers by two roads: a player's own pill (RoleRanks.matchup) names the set it used; where that set is one of the fold's, they must agree
+        same_ = [(p["name"], st) for p in P if (p.get("mu") or {}).get("b") in ORD for st in RL.MU_STATS
+                 for o, d in [(prow(p["team"], "off", p["mu"]["b"], st), prow(p["opp"], "def", p["mu"]["b"], st))] if not (o and d and p["mu"][st][0] == o[0] and p["mu"][st][2] == d[0] and abs(p["mu"][st][4] - o[1]) < 0.006 and abs(p["mu"][st][5] - d[1]) < 0.006)]
+        nsame = sum(1 for p in P if (p.get("mu") or {}).get("b") in ORD)
+        check(not same_ and nsame > 0, f"a player's own matchup pill and his club's row say the same thing: for the {nsame} player rows whose pill is read over one of these sets, the club's rank, the opponent's rank and both figures match the fold's" + (f" (off: {same_[:3]})" if same_ else ""))
+        check("<dt>Matchup by stat</dt>" in src and "Starters only, this season" in src, "the key explains Matchup by stat: the sets of positions, the four stats, which way the ranks run, and that it counts starters only")
+    else:
+        check('<details class="mbsg"' not in src and "<dt>Matchup by stat</dt>" not in src, "this board has no rows by position for its clubs: no card has a Matchup by stat fold and the key does not describe one")
+    B0 = json.loads(json.dumps(B)); B0.pop("mu", None)
+    for t_ in B0["teams"].values(): t_.pop("pos", None)
+    c0 = K.match_card(B0["matches"][0], B0, ranks)
+    check("mbsg" not in c0 and 'class="cols"' in c0 and ("mbsg" in K.match_card(B["matches"][0], B, ranks)) == bool(ORD and all((B["teams"][x].get("pos") or {}).get("off") for x in (B["matches"][0]["home"], B["matches"][0]["away"]))),
+          "taken off the board, the rows leave a match card as it was before them - no fold, the two clubs' columns as they were")
     uniq = {p["id"]: p for p in P}; named = [p for p in uniq.values() if p.get("role") in RL.ROLES]; reg = [p for p in P if K.regular(p)]
     if any(p.get("role") for p in P):
         tally = {r: sum(1 for p in named if p["role"] == r) for r in RL.ROLES}
@@ -256,6 +284,11 @@ async def main():
         if RS.get("mkt"):     # 11/24: the model beside the posted price, on the matches that had one
             wantr.append(("mk_res", f"{RS['mkt']['model']:.2f}", f"{RS['mkt']['price']:.2f}"))
             if RS["mkt"].get("o25"): wantr.append(("mk_o25", f"{RS['mkt']['o25']['model']:.2f}", f"{RS['mkt']['o25']['price']:.2f}"))
+        # 12/2: the FanDuel rows (the player legs against FanDuel's saved prices, on the panel since 93d34eac) were never added to this
+        # list, so the check failed whenever they were on the page - the live one included. They are the shipped record's own numbers.
+        fdt = ((R.get("fd") or {}).get("total") or {})
+        if (fdt.get("all") or {}).get("legs"):
+            wantr += [("fd_" + k, f"{fdt[k]['model']:.3f}", f"{fdt[k]['price']:.3f}") for k in ("goal", "assist", "shots", "sot", "all") if fdt.get(k)]
         if RS.get("pl"):
             wantr += [("p_" + k, f"{RS['pl'][k]['model']:.{d}f}", f"{RS['pl'][k]['base']:.{d}f}") for k, d in (("goal", 3), ("assist", 3), ("shots", 2), ("sot", 2)) if RS["pl"].get(k) and RS["pl"][k].get("model") is not None and RS["pl"][k].get("base") is not None]
         check(cells == wantr and f"{RS['matches']} match{'es' if RS['matches'] != 1 else ''}" in blk and "every match is locked at kickoff and graded against the result first" in src,
@@ -322,6 +355,36 @@ async def main():
               return {exp: c.classList.contains('expanded'), view: c.getAttribute('data-view'), rows: r.length, rowh: f.querySelector('.prow').getBoundingClientRect().height, w: parseFloat(getComputedStyle(f.querySelector('.ppr i')).getPropertyValue('--w')), over: document.documentElement.scrollWidth - innerWidth}; })""", k0)
             nrows = sum(len(c["players"]) for c in w0["cols"].values())
             check(o["exp"] and o["view"] == "proj" and o["rows"] == nrows and o["rowh"] >= 44 and o["over"] <= 0, T(f"Projections opens the match: {nrows} player rows, each {o['rowh']:.0f}px tall to tap"))
+            # ---- 12/2: Matchup by stat on the card
+            hasg = bool(ORD) and all((B["teams"][x].get("pos") or {}).get("off") for x in (w0["h"], w0["a"]))
+            f0 = await pg.evaluate("""(function(k){ var c = document.getElementById(k), d = [...c.children].filter(function(x){ return x.matches('details.mbsg'); })[0]; if(!d) return null;
+              return {open: d.open, tables: d.querySelectorAll('table').length, tpl: d.querySelectorAll('template').length, sh: d.querySelector('summary').getBoundingClientRect().height, shown: d.getClientRects().length,
+                above: !!(d.compareDocumentPosition(c.querySelector('.cols')) & 4), n: document.querySelectorAll('.card > details.mbsg').length, text: d.querySelector('summary').textContent.replace(/\\s+/g, ' ').trim()}; })""", k0)
+            if not hasg:
+                check(f0 is None, T("this board has no rows by position for this match's clubs: its card has no Matchup by stat fold"))
+            else:
+                ng = sum(1 for m_ in B["matches"] if all((B["teams"][x].get("pos") or {}).get("off") for x in (m_["home"], m_["away"])))
+                check(bool(f0) and not f0["open"] and f0["tables"] == 0 and f0["tpl"] == 1 and f0["shown"] and f0["above"] and f0["sh"] >= (36 if phone else 30) and f0["n"] == ng and f0["text"].startswith("Matchup by stat") and "per 90 minutes" in f0["text"],
+                      T(f"each of the {ng} matches has a Matchup by stat fold above its two clubs, closed, {f0['sh'] if f0 else 0:.0f}px tall to tap; its table is not part of the page until it is opened"))
+                await pg.click(f'#{k0} > details.mbsg > summary'); await pg.wait_for_timeout(300)
+                f1_ = await pg.evaluate("""(function(k){ var c = document.getElementById(k), d = [...c.children].filter(function(x){ return x.matches('details.mbsg'); })[0], t = d.querySelector('table'), tx = function(e){ return e ? e.textContent.replace(/\\s+/g, ' ').trim() : ''; };
+                  if(!t) return {open: d.open, rows: [], heads: []};
+                  var w = d.querySelector('.mbtbl');
+                  return {open: d.open, tpl: d.querySelectorAll('template').length, heads: [...t.querySelectorAll('thead th')].map(tx),
+                    rows: [...t.querySelectorAll('tbody tr')].map(function(r){ return r.classList.contains('pg') ? ['#', tx(r)] : [tx(r.querySelector('th'))].concat([...r.querySelectorAll('td')].map(function(td){ return tx(td.querySelector('.rkc')) + '/' + tx(td.querySelector('small')); })); }),
+                    over: document.documentElement.scrollWidth - innerWidth, wide: w.scrollWidth - w.clientWidth, small: Math.min.apply(null, [...t.querySelectorAll('.rkc')].map(function(e){ return parseFloat(getComputedStyle(e).fontSize); }))}; })""", k0)
+                cell = lambda x: f"{x[0]}/{x[1]:.2f}" if x else "/"
+                wrows = []
+                for k in ORD:
+                    body = [[word, cell(prow(w0["h"], "off", k, st)), cell(prow(w0["a"], "def", k, st)), cell(prow(w0["a"], "off", k, st)), cell(prow(w0["h"], "def", k, st))]
+                            for st, word in (("goal", "goals"), ("assist", "assists"), ("shots", "shots"), ("sot", "on target")) if prow(w0["h"], "off", k, st) or prow(w0["a"], "off", k, st)]
+                    if body: wrows += [["#", BMU["names"][k]]] + body
+                check(f1_["open"] and f1_.get("tpl") == 0 and f1_["heads"] == ["", f"{w0['h']} att", f"{w0['a']} def", f"{w0['a']} att", f"{w0['h']} def"] and f1_["rows"] == wrows and len(wrows) >= 4,
+                      T(f"opened, it is the board's: {sum(1 for r in wrows if r[0] == '#')} sets of positions by 4 stats, {w0['h']}'s rank beside what {w0['a']} allows and {w0['a']}'s beside what {w0['h']} allows, each with its figure per 90 minutes "
+                        f"(e.g. {wrows[0][1]} {wrows[1][0]}: {' '.join(wrows[1][1:])})") + ("" if f1_["rows"] == wrows else f" (page {f1_['rows'][:3]}, board {wrows[:3]})"))
+                check(f1_.get("over", 1) <= 0 and f1_.get("wide", 9) <= 1 and f1_.get("small", 0) >= 10.5, T(f"the table fits the screen with nothing to scroll sideways, its ranks {f1_.get('small', 0):g}px"))
+                if SHOTS: await pg.screenshot(path=os.path.join(SHOTS, f"{KEY}_{theme}_{'phone' if phone else 'desk'}_fold.png"))
+                await pg.click(f'#{k0} > details.mbsg > summary'); await pg.wait_for_timeout(200)
             # ---- a player opened
             tm = w0["h"]; pid = w0["cols"][tm]["players"][0][0]; X = next(x for x in P if x["id"] == pid and x["match"] == B["matches"][0]["id"]); O = B["teams"][X["opp"]]; n = B.get("n_clubs") or 20
             await pg.click(f'#{k0} li.pl[data-pid="{pid}"] .prow'); await pg.wait_for_timeout(250)
@@ -355,6 +418,9 @@ async def main():
                       T(f"Who's out shows the {w0['nout']} players out or doubtful for the two clubs and no player rows; a club with nobody out says so"))
             else:
                 check(v["view"] == "out" and v["rows"] == 0 and v["outs"] == 0 and v["said"] == ["No injury list is read for this league yet."] * 2, T("Who's out shows no player rows and says, for each club, that no injury list is read for this league yet - not that nobody is out"))
+            if hasg:
+                fo = await pg.evaluate("(function(k){ var d = [...document.getElementById(k).children].filter(function(x){ return x.matches('details.mbsg'); })[0]; return d ? d.getClientRects().length : -1; })", k0)
+                check(fo == 0, T("Who's out is about who is out: the Matchup by stat fold is not in that view"))
             await pg.click(f'#{k0} .vbtn[data-view="out"]'); await pg.wait_for_timeout(250)
             # ---- the Slate card
             await pg.evaluate("window.scrollTo(0, 0)"); await pg.click(".card.summary .hd"); await pg.wait_for_timeout(250)

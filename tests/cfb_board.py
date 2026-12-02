@@ -81,6 +81,39 @@ def publisher():
               "a team's block: its last five newest first with the opponent's short name and the Central date, its streak, points a game, and its adjusted offense and defense ranks (the best offense is #1)")
         check(C.usable(B, dt.datetime(2026, 11, 23, 9, 0, tzinfo=dt.timezone.utc))[0] and "Conference championships" not in C.round_label(B) and C.round_label(B) == "Championships, bowls and the playoff",
               "the page's own rule accepts the board the builder writes, and names the round from what is on it")
+        # 12/2 (owner 10:28 AM: "Can we do matchup by stat for the other sports like we do with NFL"): points a game for and against, the
+        # season's and the last four's, ranked among the rated teams with 1 = scores / allows the most. Redone here from each team's own
+        # list of results and from the schedule rows.
+        four = ["ALP", "BET", "GAM", "DEL"]; TT = B["teams"]; code = {v[1]: k for k, v in teams.items()}
+        allr = rows + [{"home_id": 4, "away_id": 3, "home_score": 10, "away_score": 31, "game_date": "2026-11-22T20:00Z"}]
+        def mine(ab):      # (points for, points against) in date order
+            i = code[ab]; x = sorted((r["game_date"], (r["home_score"], r["away_score"]) if r["home_id"] == i else (r["away_score"], r["home_score"])) for r in allr if i in (r["home_id"], r["away_id"]))
+            return [v for _, v in x]
+        def place(vals, ab): return 1 + sum(1 for o in four if vals[o] > vals[ab])
+        okv = B.get("mu") == {"last": 4, "n": 4} and TT["TINY"].get("sc") is None and all(set(TT[ab].get("sc") or {}) == {"pf", "pa"} for ab in four)
+        for i, k, plain in ((0, "pf", "ppg"), (1, "pa", "papg")):
+            full = {ab: sum(v[i] for v in mine(ab)) / len(mine(ab)) for ab in four}; rec = {ab: sum(v[i] for v in mine(ab)[-4:]) / 4 for ab in four}
+            for ab in four:
+                x = (TT[ab].get("sc") or {}).get(k) or [None] * 4
+                okv = okv and x[0] == place(full, ab) and abs(x[1] - full[ab]) < 0.051 and x[1] == TT[ab][plain] and x[2] == place(rec, ab) and abs(x[3] - rec[ab]) < 0.051
+        check(okv and TT["ALP"]["sc"]["pf"][0] == 1 and TT["DEL"]["sc"]["pf"][0] == 4 and TT["DEL"]["sc"]["pa"][0] == 1,
+              "each rated team also carries its plain points a game, scored and allowed - the season's and its last four's - each ranked among the rated teams with #1 the most "
+              f"(the best offense scores the most: #1; the team that allows the most is #1 in allowed: {TT['DEL']['sc']['pa'] if TT['DEL'].get('sc') else None}); a team too new to rate has none")
+        import build_nba as NB_
+        a_card = C.mbs_block(G["Made-Up Championship"], B); cells = re.findall(r'<td><span class="rkc"[^>]*>(\d+)</span>(?:<small>(\d+)</small>)?</td>', a_card)
+        wantc = [(str(TT["BET"]["off"][0]), ""), (str(5 - TT["ALP"]["def"][0]), ""), (str(TT["ALP"]["off"][0]), ""), (str(5 - TT["BET"]["def"][0]), "")] + \
+                [(str(TT[t]["sc"][k][0]), str(TT[t]["sc"][k][2])) for t, k in (("BET", "pf"), ("ALP", "pa"), ("ALP", "pf"), ("BET", "pa"))]
+        check(cells == wantc and re.findall(r"<th>([^<]*)</th>", a_card)[:5] == ["", "BET scores", "ALP allows", "ALP scores", "BET allows"] and "<details class=\"mbsg\" open>" in a_card and "<template>" not in a_card
+              and "small = last 4 games" in a_card and C.mbs_block(G["Some Bowl"], B) == "",
+              "a game's Matchup by stat is those ranks, the visitors' offense first beside what the home side allows: by our rating (a defense's place turned round, so #1 allows the most) and by plain points a game "
+              f"with the last-four rank under it ({cells}); it is in the card and open; a game with a team too new to rate has no table")
+        B1 = json.loads(json.dumps(B))
+        for t_ in B1["teams"].values(): t_.pop("sc", None)
+        B1.pop("mu", None); one = C.mbs_block(B1["games"][0], B1)
+        B2 = json.loads(json.dumps(B1))
+        for t_ in B2["teams"].values(): t_["off"] = t_["def"] = None
+        check(one.partition("<tbody>")[2].count("<tr>") == 1 and "points, rated" in one and "points a game" not in one and "small =" not in one and C.mbs_block(B2["games"][0], B2) == "",
+              "a board from before these ranks still gets the rated row alone, and one with no ranks at all gets no table")
     finally:
         shutil.rmtree(d, ignore_errors=True)
 
@@ -278,6 +311,22 @@ async def main():
                 okc &= (t.get("record") or "") in x["head"] and (t["ppg"] is None or (ch.get("Scores") == f1(t["ppg"]) and ch.get("Allows") == f1(t["papg"]))) and (not t.get("off") or (ch.get("Offense") == f"#{t['off'][0]}" and ch.get("Defense") == f"#{t['def'][0]}"))
                 okc &= [r[:3] for r in x["rows"]] == [[r["res"], f'{r["pf"]}–{r["pa"]}', f'{r["ha"]} {r["opp"]}'] for r in t.get("last") or []] and x["inner"] <= x["right"] + 0.5
             check(tm["exp"] and okc, T_(f"'How they got here' opens the two teams, visitors first: record, points scored and allowed, adjusted offense and defense ranks and the last {len(B['teams'][g0['home']].get('last') or [])} results as the board has them, inside the card's edges"))
+            # 12/2: Matchup by stat on the card - each offense beside the other defense, from the board
+            mb = await pg.evaluate("""(function(k){ var c = document.getElementById(k), d = [...c.children].filter(function(x){ return x.matches('details.mbsg'); })[0], tx = function(e){ return e ? e.textContent.replace(/\\s+/g, ' ').trim() : ''; };
+              if(!d) return null; var t = d.querySelector('table'), w = d.querySelector('.mbtbl');
+              return {open: d.open, shown: t.getClientRects().length, heads: [...t.querySelectorAll('thead th')].map(tx), rows: [...t.querySelectorAll('tbody tr')].map(function(r){ return [tx(r.querySelector('th'))].concat([...r.querySelectorAll('td')].map(function(td){ return tx(td.querySelector('.rkc')) + '/' + tx(td.querySelector('small')); })); }),
+                above: !!(d.compareDocumentPosition(c.querySelector('.cols')) & 4), wide: w.scrollWidth - w.clientWidth, over: document.documentElement.scrollWidth - innerWidth, fs: Math.min.apply(null, [...t.querySelectorAll('.rkc')].map(function(e){ return parseFloat(getComputedStyle(e).fontSize); }))}; })""", k0)
+            ta_, th_ = B["teams"][g0["away"]], B["teams"][g0["home"]]; n_ = B.get("n_teams") or 0; wr = []
+            if all(t.get("off") and t.get("def") for t in (ta_, th_)): wr.append(["points, rated", f"{ta_['off'][0]}/", f"{n_ + 1 - th_['def'][0]}/", f"{th_['off'][0]}/", f"{n_ + 1 - ta_['def'][0]}/"])
+            if all(t.get("sc") for t in (ta_, th_)):
+                c_ = lambda t, k: f"{t['sc'][k][0]}/{'' if t['sc'][k][2] is None else t['sc'][k][2]}"
+                wr.append(["points a game", c_(ta_, "pf"), c_(th_, "pa"), c_(th_, "pf"), c_(ta_, "pa")])
+            if wr:
+                check(bool(mb) and mb["open"] and mb["shown"] and mb["above"] and mb["heads"] == ["", f"{g0['away']} scores", f"{g0['home']} allows", f"{g0['home']} scores", f"{g0['away']} allows"] and mb["rows"] == wr and mb["wide"] <= 1 and mb["over"] <= 0 and mb["fs"] >= 10.5,
+                      T_(f"above the two teams, Matchup by stat is open and is the board's: {g0['away']}'s offense beside what {g0['home']} allows and {g0['home']}'s beside what {g0['away']} allows ({'; '.join(r[0] + ' ' + ' '.join(r[1:]) for r in wr)}), nothing to scroll sideways")
+                      + ("" if mb and mb["rows"] == wr else f" (page {mb and mb['rows']}, board {wr})"))
+            else:
+                check(mb is None, T_("neither team of this game has ranks to set side by side: its card has no Matchup by stat"))
             await pg.evaluate("window.scrollTo(0, 0)"); await pg.click(".card.summary .hd"); await pg.wait_for_timeout(300)
             sl = await pg.evaluate("(function(){ var s = document.querySelector('.card.summary'); return {exp: s.classList.contains('expanded'), lists: [...s.querySelectorAll('.sumgrid ul')].map(function(u){ return u.children.length; }), over: document.documentElement.scrollWidth - innerWidth}; })()")
             check(sl["exp"] and sl["lists"] == [len(G)] + ([len(B["tbd"])] if B.get("tbd") else []) and sl["over"] <= 0 and not errs,

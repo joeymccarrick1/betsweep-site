@@ -129,6 +129,9 @@ def fit(g):
     return gr, idx, fbs
 
 
+LASTN = 4            # a team's "lately" for points a game: its last four finals (a third of a season)
+
+
 def ranks(vals, low_is_first=False):
     """{key: [rank, value]} - rank 1 = the highest value (or the lowest, for points allowed)"""
     order = sorted(vals, key=lambda k: vals[k], reverse=not low_is_first)
@@ -156,6 +159,24 @@ def build(folder, feeds, now=None):
     net = ranks({t: L * (gr["O"][idx[t]] - gr["D"][idx[t]]) for t in cur})
     cs = g[g["season"] == season]
     ab = abbreviations(folder, season, events)
+    # ---- 12/2 (owner: "Can we do matchup by stat for the other sports like we do with NFL"): what final scores alone can say about a
+    # matchup - points scored and allowed a game, over the season and over each team's last LASTN games, each ranked among the rated
+    # teams on the boards' scale (1 = scores / allows the most). Plain points: nothing is adjusted for opponents (the rating's own
+    # ranks, "off" and "def", are that). A team with fewer than LASTN finals has no recent rank.
+    pts = {}
+    cso = cs.sort_values(["date", "game_id"], kind="stable")
+    for hid, aid, hs, as_ in zip(cso["home_id"], cso["away_id"], cso["home_score"], cso["away_score"]):
+        if pd.isna(hs) or pd.isna(as_): continue
+        pts.setdefault(int(hid), []).append((float(hs), float(as_))); pts.setdefault(int(aid), []).append((float(as_), float(hs)))
+    def per_game(tid, i, last=None):
+        x = pts.get(tid) or []
+        if last: x = x[-last:] if len(x) >= last else []
+        return (sum(v[i] for v in x) / len(x)) if x else None
+    pgr = {}                                                 # {team id: {"pf": [rank, a game, rank lately, a game lately], "pa": [...]}}
+    for i, key in ((0, "pf"), (1, "pa")):
+        full = ranks({t: v for t in cur for v in [per_game(t, i)] if v is not None}); rec = ranks({t: v for t in cur for v in [per_game(t, i, LASTN)] if v is not None})
+        for t in full:
+            pgr.setdefault(t, {})[key] = [full[t][0], round(full[t][1], 1), (rec[t][0] if t in rec else None), (round(rec[t][1], 1) if t in rec else None)]
 
     def team_block(x):
         tid = int(x["id"])
@@ -177,7 +198,8 @@ def build(folder, feeds, now=None):
         return {"id": str(tid), "abbr": x.get("abbr"), "name": x.get("name"), "short": x.get("short") or x.get("abbr"), "color": x.get("color"), "alt": x.get("alt"),
                 "rank": x.get("rank"), "record": x.get("record"), "games": n, "fbs": tid in cur,
                 "ppg": round(sum(r["pf"] for r in rows) / n, 1) if n else None, "papg": round(sum(r["pa"] for r in rows) / n, 1) if n else None,
-                "off": off.get(tid), "def": dfn.get(tid), "net": net.get(tid), "streak": (rows[-1]["res"] + str(streak)) if rows else None, "last": rows[-5:][::-1]}
+                "off": off.get(tid), "def": dfn.get(tid), "net": net.get(tid), "sc": (pgr.get(tid) if tid in cur and len(pgr.get(tid) or {}) == 2 else None),
+                "streak": (rows[-1]["res"] + str(streak)) if rows else None, "last": rows[-5:][::-1]}
 
     games, tbd, teams = [], [], {}
     for e in sorted(events, key=lambda e: (str(e.get("date")), str(e.get("id")))):
@@ -222,7 +244,7 @@ def build(folder, feeds, now=None):
     last = cs["date"].max() if len(cs) else None
     return {"sport": "cfb", "format": FORMAT, "built": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "season": season, "data_through": str(last)[:10] if last is not None else None,
             "played": int(len(cs)), "from_mirror": added, "espn_at": (sb or {}).get("mirrored"), "home_edge": round(H, 3), "league_points": round(L, 2), "sd_margin": sd, "n_teams": len(cur),
-            "test": TEST, "checks": checks, "games": games, "tbd": tbd, "teams": teams}
+            "mu": {"last": LASTN, "n": len(cur)}, "test": TEST, "checks": checks, "games": games, "tbd": tbd, "teams": teams}
 
 
 def main():

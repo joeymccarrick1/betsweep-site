@@ -206,6 +206,26 @@ def player_li(p, top, ranks, B):
             f'<div class="pdetail" hidden><template><div class="sl">{chips}</div>' + mnote + (f'<ul class="nblad" aria-label="Chance of each line, model only, if he starts">{lad}</ul>' if lad else "") + fl + rec + '</template></div></li>')
 
 
+# owner 12/2 10:28 AM: "Can we do matchup by stat for the other sports like we do with NFL". The NFL card's fold, for a soccer match:
+# every group of positions (strikers, wide players, central midfielders, full-backs, center backs - sports/soccer/roles.GRID) in every
+# stat, the club's starters in them beside what the other side allows theirs. The board carries each club's rows (teams[x]["pos"],
+# board["mu"] names the groups); a board without them - an older one, or a league too young for five starts a group - has no fold.
+MBS_STATS = (("goal", "goals"), ("assist", "assists"), ("shots", "shots"), ("sot", "on target"))
+def mbs_block(m, B):
+    M = B.get("mu") or {}; order = M.get("order") or []; T = B["teams"]; h, a = m["home"], m["away"]
+    row = lambda ab, side, k, st: ((((T.get(ab) or {}).get("pos") or {}).get(side) or {}).get(k) or {}).get(st)
+    if not order or not all(((T.get(x) or {}).get("pos") or {}).get("off") for x in (h, a)): return ""
+    def cell(ab, side, k, st):
+        x = row(ab, side, k, st)
+        return N.rk_cell(x[0], x[3], f"{x[1]:.2f}") if x else N.rk_cell(None, 0)
+    groups = []
+    for k in order:
+        groups.append(((M.get("names") or {}).get(k, k), [(word, [cell(h, "off", k, st), cell(a, "def", k, st), cell(a, "off", k, st), cell(h, "def", k, st)])
+                                                           for st, word in MBS_STATS if row(h, "off", k, st) or row(a, "off", k, st)]))
+    return N.mbs_fold("starters by position · rank 1 = most produced / allowed · small = per 90 minutes",
+                      [f"{h} att", f"{a} def", f"{a} att", f"{h} def"], groups)
+
+
 def team_col(ab, m, B, top, ranks):
     t = B["teams"][ab]; opp = m["away"] if m["home"] == ab else m["home"]; o = B["teams"][opp]; n = B.get("n_clubs") or 20
     ag, ash = allow_rank(o["def"][0], n), allow_rank(o["shots_against"][0], n)
@@ -271,7 +291,7 @@ def match_card(m, B, ranks):
     return (f'<section class="card" id="{E(m["key"])}" data-ko="{ko}" data-gid="{E(m["id"])}" data-gk="{E(h)} v {E(a)}"> <header class="hd wash" style="{N.wash(th, ta, h, a)}">{WXFX.tag(wk)} <div class="tm a">{N.badge(h, th)}<b>{E(h)}</b><span class="ha">Home</span></div> '
             f'<div class="score">{score}{N.SWOOSH}</div> <div class="tm b">{N.badge(a, ta)}<b>{E(a)}</b><span class="ha">Away</span></div> </header> {band}{ginfo}{mkts}{px}'
             f'<div class="vbtns"><button type="button" class="vbtn" data-view="proj">Projections{xi}</button><button type="button" class="vbtn" data-view="out">Who\'s out <small>{nout}</small></button></div>'
-            f'<div class="cols">{team_col(h, m, B, top, ranks)}{team_col(a, m, B, top, ranks)}</div>'
+            f'{mbs_block(m, B)}<div class="cols">{team_col(h, m, B, top, ranks)}{team_col(a, m, B, top, ranks)}</div>'
             f'<footer class="nbfoot ft"><span class="brand"><img class="wmc" src="/wordmark.png" alt="BetSweep" width="104" height="22"><img class="wmi" src="/wordmark-ink.png" alt="BetSweep" width="104" height="22"></span><span>The score is each side\'s expected goals; home side first. Bar: chance to score if he starts, scaled to this match\'s likeliest scorer · tap a player for assists, shots and his last five</span></footer> </section>')
 
 
@@ -502,6 +522,9 @@ def page(B, nba=False, R=None, have=None, cfg=None):
               if any(p.get("role") for p in B["players"]) else "")
            + '<dt>Started N of last 5</dt><dd>The model does not pick line-ups. Players who started three or more of the club\'s last five matches are listed first; the rest sit under a line. When the confirmed elevens are in, about an hour before kickoff, each player is marked in the eleven or on the bench.</dd>'
            '<dt>Chips</dt><dd>Tap a player. Each chip is a projection with its matchup, read like the NFL boards: his club\'s attack rank vs the opponent\'s defence rank - goals for scoring and assists, shots for shots. #1 (green) scores or allows the most, #' + str(B.get("n_clubs") or 20) + ' (red) the least, so green against green is the best spot. The chip\'s colour is the defence.</dd>'
+           + ('<dt>Matchup by stat</dt><dd>The whole club at a glance, as on the NFL boards. For strikers, wide players, central midfielders, full-backs and center backs: where the club\'s starters rank in goals, assists, '
+              'shots and shots on target, beside where the other side ranks in what it allows those positions. #1 (green) produces or allows the most; the small number is the figure per 90 minutes. Starters only, this season.</dd>'
+              if (B.get("mu") or {}).get("order") else '')
            + ('<dt>Out and doubts</dt><dd>From the official Fantasy Premier League list. A player listed out or suspended has no numbers; a doubt keeps his, with his chance of playing.</dd>' if not B.get("no_availability")
               else '<dt>Who\'s out</dt><dd>No injury list is read for this league yet, so nobody is marked out. Check the team news before trusting a player\'s number; the confirmed elevens still mark who starts.</dd>')
            + '</dl></details>')

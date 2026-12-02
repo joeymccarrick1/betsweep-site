@@ -9,8 +9,11 @@ Checks, on the built site (SITE, default ./site):
   4. no page shows "undefined", "NaN" or "None" in its text, and none throws a script error at a phone's width
   5. the footer: Today/Boards/Live lead to the picked sport, Builder keeps its NFL tag
   6. the players page opens a player's numbers; the filters on a list page narrow it
+  7. the NBA Mismatch Board names the matchup the boards show (12/2): his team's rank at his position against what the opponent allows it
 """
+import html as HT
 import http.server
+import json
 import os
 import re
 import socketserver
@@ -46,6 +49,27 @@ def main():
                 t = re.sub(r"<script\b.*?</script>|<style\b.*?</style>|<[^>]+>", " ", open(p, encoding="utf-8").read(), flags=re.S)
                 for w in ("undefined", "NaN", "None"):
                     if re.search(r"\b" + w + r"\b", t): fail(f"{SP.root(k)}{slug} shows '{w}'")
+    # 7 (owner 12/2 10:29 AM: "NBA also needs to be fixed with matchups. Needs to be that teams position stats ranking vs opponent defensive
+    # ranking against that positions stats"): every card of the NBA Mismatch Board, against the board the page was drawn from
+    nb, mp = os.path.join(SITE, "nba", "board.json"), os.path.join(SITE, "nba", "mismatches", "index.html")
+    if "nba" in sports and os.path.exists(nb) and os.path.exists(mp):
+        B = json.load(open(nb)); M = B.get("mu") or {}; T = B.get("teams") or {}; who = {}
+        for q in B["players"]: who.setdefault(q["name"], []).append(q)
+        seen = bad = 0
+        for st, body in re.findall(r'<article class="play spl"[^>]*data-s="(\w+)"[^>]*>(.*?)</article>', open(mp, encoding="utf-8").read(), flags=re.S):
+            nm = HT.unescape(re.search(r'<div class="who"><b>(.*?)</b>', body, re.S).group(1)); tg = re.search(r'<span class="trk">(.*?)</span>', body, re.S)
+            tag = HT.unescape(tg.group(1)) if tg else ""; seen += 1; ok = False
+            for q in who.get(nm, []):
+                opp = (T.get(q["team"]) or {}).get("opp"); k = q.get("pos") if M.get("by") == "pos" else q.get("grp")
+                own = ((((T.get(q["team"]) or {}).get("pos") or {}).get("off") or {}).get(k) or {}).get(st); alw = ((((T.get(opp) or {}).get("pos") or {}).get("def") or {}).get(k) or {}).get(st)
+                if own and alw: ok = ok or (tag == f"{q['team']} {k} #{own[0]} vs {opp} #{alw[0]}" and (alw[0] <= 4 or alw[0] >= 27) and f"ranks #{alw[0]} of 30" in body and f"rank #{own[0]} in" in body)
+                else:
+                    r = ((((T.get(q["team"]) or {}).get("opp_def") or {}).get(q.get("grp")) or {}).get(st) or [None])[0]
+                    ok = ok or (tag == f"#{r} vs {q.get('grp')}" and f"ranks #{r} of 30" in body)
+            if not ok:
+                bad += 1
+                if bad <= 3: fail(f"/nba/mismatches/: {nm}'s card says {tag!r} for {st}, which is not the board's matchup at his position")
+        print(f"NBA Mismatch Board: {seen} cards, {seen - bad} state the board's matchup" + (" by position (his team's rank against what the opponent allows it)" if M.get("order") else " by group (a board without the position rows)"))
     socketserver.TCPServer.allow_reuse_address = True
     srv = socketserver.TCPServer(("127.0.0.1", PORT), H); threading.Thread(target=srv.serve_forever, daemon=True).start()
     from playwright.sync_api import sync_playwright

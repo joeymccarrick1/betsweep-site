@@ -137,6 +137,21 @@ def build(folder, feeds=None, day=None, now=None):
     dgrid = {}
     for _, r in grid.iterrows():
         dgrid.setdefault(r["defense"], {})[r["vs"][0]] = {s: [int(r[s + "_rank"]), _r(r[s + "_vs_league"], 3)] for s in ("pts", "reb", "ast", "fg3")}
+    # owner 12/2 10:29 AM ("NBA also needs to be fixed with matchups. Needs to be that teams position stats ranking vs opponent
+    # defensive ranking against that positions stats"): each team's own production at a position beside what the other side allows to
+    # that position, by the five positions the pages show when the depth charts are in reach (NM.position_grid). A team's entry is
+    # {"off": {pos: {stat: [rank, per game, rank over its last 10]}}, "def": {...}}; "mu" says how it was counted.
+    pgrid = {"by": "grp", "order": ["G", "F", "C"], "last": 10, "n": 0, "teams": {}}
+    try:
+        latest = cur[cur["played"]].sort_values("date", kind="stable").groupby("athlete_id").tail(1)
+        slots = {}
+        if (depth or {}).get("teams"):
+            for _, r in latest.iterrows():
+                sl = PS.slot(depth, r["team"], str(int(r["athlete_id"])), r["grp"])
+                if sl: slots[r["athlete_id"]] = sl
+        pgrid = NM.position_grid(d, season, slots or None)
+    except Exception as e:
+        print(f"note: the position matchup grid was not made ({e}); the page keeps the opponent's defense by group", file=sys.stderr)
 
     # last five games' lines for each player on the board (the page shows them under his numbers)
     recent = {}
@@ -165,7 +180,7 @@ def build(folder, feeds=None, day=None, now=None):
             t = cur[(cur["team_id"] == tid) & (cur["date"] < pd.Timestamp(day))]
             last = t["date"].max() if len(t) else None
             T[ab] = {"name": g["home_display_name"] if ab == home else g["away_display_name"], "opp": opp, "home": ab == home, "games": int(t["game_id"].nunique()),
-                     "rest": (None if last is None or pd.isna(last) else int((pd.Timestamp(day) - last).days)), "out": out_rows.get(ab, []), "back": sorted(back_by.get(ab, [])), "opp_def": dgrid.get(opp, {}),
+                     "rest": (None if last is None or pd.isna(last) else int((pd.Timestamp(day) - last).days)), "out": out_rows.get(ab, []), "back": sorted(back_by.get(ab, [])), "opp_def": dgrid.get(opp, {}), "pos": pgrid["teams"].get(ab),
                      "color": (look.get(ab) or {}).get("color"), "alt": (look.get(ab) or {}).get("alt"), "record": (look.get(ab) or {}).get("record"), "short": (look.get(ab) or {}).get("short")}
     if len(p):
         for _, r in p.sort_values(["team", "proj_min"], ascending=[True, False]).iterrows():
@@ -188,6 +203,7 @@ def build(folder, feeds=None, day=None, now=None):
     return {"sport": "nba", "format": FORMAT, "built": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "day": str(day), "day_label": pd.Timestamp(day).strftime("%a %-m/%d"), "season": "2026-27",
             "data_through": None if pd.isna(through) else through.strftime("%Y-%m-%d"), "injuries": bool(have_inj), "injuries_at": (inj or {}).get("mirrored"), "scoreboard_at": (sb or {}).get("mirrored"),
             "positions_at": ((depth or {}).get("mirrored") if (depth or {}).get("teams") else None),      # when ESPN's depth charts were read; None = the rows have no five-position
+            "mu": {"by": pgrid["by"], "order": pgrid["order"], "last": pgrid["last"], "n": pgrid["n"]},      # how the position matchups were counted (12/2); a team's own numbers are teams[x]["pos"]
             "back": sorted(set(back_names)), "stats": STAT_NAMES, "games": G, "teams": T, "players": P}
 
 

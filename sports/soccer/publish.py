@@ -288,6 +288,7 @@ def build(lg, feeds, now=None):
                             "tot": {"goals": int(tot[0]), "assists": int(tot[1]), "shots": int(tot[2]), "sot": int(tot[3]), "xg": round(px, 2)}, "status": None, "xi": xi, "recent": recent})
     players.sort(key=lambda p: (p["match"], p["team"], -p["p_goal"], p["name"]))
     # ---- his position against what the opponent allows to that position, per stat (owner 12/1; RL.RoleRanks). For the page alone.
+    RK = None
     try:
         RK = RL.RoleRanks(dict(fin)); tid_of = {t.get("abbr"): tid for tid, t in tinfo.items()}
         for p in players:
@@ -306,12 +307,21 @@ def build(lg, feeds, now=None):
         teams[T_["abbr"]] = {"name": T_["name"], "code": code, "espn": T_["abbr"], "color": T_["color"], "alt": T_["alt"], "record": T_["record"], "form": T_["form"],
                              "att": [r_att[code], round(att[code], 2)], "def": [r_def[code], round(dfn[code], 2)], "shots_for": [r_sf[code], round(sf[code], 1)], "shots_against": [r_sa[code], round(sa[code], 1)],
                              "out": [], "doubt": [], "last": last}
+    # 12/2 (owner: "Can we do matchup by stat for the other sports like we do with NFL"): each club's row in every set of positions
+    mu_meta = None
+    try:
+        for T_ in (teams.values() if RK else ()):
+            g_ = RK.grid(T_["code"])
+            if g_: T_["pos"] = g_
+        mu_meta = RL.grid_meta(any(T_.get("pos") for T_ in teams.values()))
+    except Exception as e:
+        checks.append(f"the clubs' position-by-position rows were not worked out ({type(e).__name__}): the cards have no Matchup by stat")
     bh, ba = L * H, L / H
     base = {"xg": {"home": round(bh, 2), "away": round(ba, 2)}, "p": {k: round(float(v), 4) for k, v in D.soccer_markets(bh, ba, P["rho"]).items()}}
     withp = sum(1 for _, m in fin if m.get("p"))
     return {"sport": lg, "league": LEAGUES.get(lg, lg), "format": FORMAT, "built": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "season": None, "gameweeks": [],
             "data_through": when(fin[-1][1]["d"]).strftime("%Y-%m-%d"), "played": len(fin), "with_players": withp, "fpl_at": None, "espn_at": sb.get("mirrored"), "lineups_at": lu.get("mirrored"),
-            "home_edge": round(H, 3), "league_goals": round(L, 3), "n_clubs": len(ids), "base": base, "no_availability": True,
+            "home_edge": round(H, 3), "league_goals": round(L, 3), "n_clubs": len(ids), "base": base, "no_availability": True, **({"mu": mu_meta} if mu_meta else {}),
             "standin": {"on_target": round(k_sot, 4), "off_target": round(k_off, 4)}, "checks": checks, "matches": matches, "teams": teams, "players": players}
 
 

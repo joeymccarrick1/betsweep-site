@@ -150,6 +150,17 @@ WIDER = {"ST": [("ST", ("ST",)), ("FWD", ("ST", "LW", "RW"))],
          "CB": [("CB", ("CB",))]}
 MU_STATS = ("goal", "assist", "shots", "sot")
 MU_MIN = 5                                                 # starts in the set, for the club and against the opponent, before it is used
+# ---- the whole club at a glance (owner 12/2 10:28 AM: "Can we do matchup by stat for the other sports like we do with NFL"): the NFL
+# card's fold lists every position against the other defense in every stat. For a soccer club that is five sets of positions - the
+# widest ones the per-player pill falls back to, so every outfield starter is in exactly one and every club has enough starts in each.
+GRID = (("ST", ("ST",), "Strikers"), ("WIDE", ("LW", "LM", "RW", "RM"), "Wingers and wide midfielders"), ("C-MID", ("CM", "CAM", "CDM"), "Central midfielders"),
+        ("FB", ("LB", "LWB", "RB", "RWB"), "Full-backs and wing-backs"), ("CB", ("CB",), "Center backs"))
+
+
+def grid_meta(have=True):
+    """what a board says about its clubs' position rows (board["mu"]): the sets in the order a card lists them, their names and the
+    positions in each - or, with have False, that the rows were tried and there are none (order empty: a card then draws no fold)"""
+    return {"by": "role", "order": [x[0] for x in GRID] if have else [], "names": {x[0]: x[2] for x in GRID}, "sets": {x[0]: list(x[1]) for x in GRID}, "stats": list(MU_STATS), "min": MU_MIN}
 
 
 class RoleRanks:
@@ -191,6 +202,18 @@ class RoleRanks:
             for n, c in enumerate(order): out[c][st] = [n + 1, len(order), round(tot[c][2 + i] * 90.0 / tot[c][1], 2)]
         self._rk[key] = out
         return out
+
+    def grid(self, club):
+        """One club's row in every set of GRID, both ways: {"off": {set: {stat: [rank, per 90, None, of how many]}}, "def": {...}} -
+        what its starters in those positions produce, and what it allows the other side's. The shape of the NBA board's position rows
+        (sports/nba/model.position_grid: [rank, number, rank over a recent stretch]); a soccer season has too few starts a position for
+        a recent stretch to mean anything, so that place is empty. A set the club has under MU_MIN starts in is left out."""
+        club = str(club); out = {"off": {}, "def": {}}
+        for label, roles, _ in GRID:
+            for side, key in (("f", "off"), ("a", "def")):
+                R = self._ranks(side, roles)
+                if club in R and len(R) >= 8: out[key][label] = {st: [R[club][st][0], R[club][st][2], None, R[club][st][1]] for st in MU_STATS}
+        return out if (out["off"] or out["def"]) else None
 
     def matchup(self, ro, club, opp):
         club, opp = str(club), str(opp)

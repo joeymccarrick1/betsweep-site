@@ -1324,26 +1324,41 @@ def rung_near(p, s, target=0.55):
     return min(lad, key=lambda x: abs(x[1] - target)) if lad else None
 
 
+def nba_mu(B, p, s):
+    """A player's matchup in one stat, as the boards show it since 12/2 (owner: "that teams position stats ranking vs opponent defensive
+    ranking against that positions stats"): (position, its plural, his team's row at the position [rank, per game, rank last ten],
+    what the other side allows the position [rank, per game, rank last ten]). A board from before 12/2 has only the older row - the
+    opponent's defense against guards / forwards / centers, per minute - and no row for his own team: (group, plural, None, [rank, ...])."""
+    import build_nba as N
+    T = B.get("teams") or {}; opp = (T.get(p["team"]) or {}).get("opp") or p.get("opp")
+    k = N.mu_key(B, p); a, b = N.mu_pair(B, p["team"], opp, k, s) if k else (None, None)
+    if a: return k, N.mu_plural(B, k), a, b
+    r = (((T.get(p["team"]) or {}).get("opp_def") or {}).get(p.get("grp")) or {}).get(s)
+    return (p.get("grp"), GRPN.get(p.get("grp"), "his position"), None, r) if r else (None, None, None, None)
+
+
 def nba_mismatch(B):
-    N, col, G = nba_ctx(B); T = B.get("teams") or {}
+    N, col, G = nba_ctx(B)
     soft, tough = [], []
     for p in B["players"]:
         if p.get("status") in ("Out", "Doubtful") or (p.get("min") or 0) < 20: continue
-        od = (T.get(p["team"]) or {}).get("opp_def") or {}
         for s, word, lab in NSTAT:
-            r = ((od.get(p.get("grp")) or {}).get(s) or [None])[0]
+            k, pl, own, alw = nba_mu(B, p, s); r = alw[0] if alw else None
             ln = rung_near(p, s)
             if not r or not ln or (p["proj"].get(s) or 0) < FLOOR[s] * 0.6: continue
-            x = (r, p, s, word, ln)
+            x = (r, p, s, word, ln, k, pl, own, alw)
             if r <= 4: soft.append(x)
             elif r >= 27: tough.append(x)
     def cards(xs, good):
         out = []
-        for r, p, s, word, ln in xs:
+        for r, p, s, word, ln, k, pl, own, alw in xs:
             bars, _ = h5([q[NIDX[s]] for q in p.get("recent") or []], ln[0], [f"{q[0]} {q[1]}" for q in p.get("recent") or []], f"{ln[0]}+")
-            why = (f'<p class="why"><b>{E(p.get("opp"))} ranks #{r} of 30</b> in {word} allowed to {GRPN.get(p.get("grp"), "his position")} '
-                   f'({"the most" if good else "the fewest"} is #{"1" if good else "30"}). Projection {p["proj"][s]:.1f}; season {p["avg"][s]:.1f}.</p>')
-            out.append(card(E(p["name"]), nba_sub(p, G, col), f'{ln[0]}+ {word}', ln[1], bars, f"#{r} vs {p.get('grp')}", extra=why, attrs=f' data-g="{E(p.get("game"))}" data-s="{s}"'))
+            why = (f'<p class="why"><b>{E(p.get("opp"))} ranks #{r} of 30</b> in {word} allowed to {E(pl)} '
+                   f'({"the most" if good else "the fewest"} is #{"1" if good else "30"})'
+                   + (f'; {E(p["team"])}\'s own {E(pl)} rank #{own[0]} in {word}' if own else "")
+                   + f'. Projection {p["proj"][s]:.1f}; season {p["avg"][s]:.1f}.</p>')
+            tag = f'{p["team"]} {k} #{own[0]} vs {p.get("opp")} #{r}' if own else f"#{r} vs {k}"
+            out.append(card(E(p["name"]), nba_sub(p, G, col), f'{ln[0]}+ {word}', ln[1], bars, tag, extra=why, attrs=f' data-g="{E(p.get("game"))}" data-s="{s}"'))
         return "".join(out)
     soft.sort(key=lambda x: (x[0], -x[4][1])); tough.sort(key=lambda x: (-x[0], x[4][1]))
     gchips = "".join(f'<button type="button" data-g="{E(g["id"])}">{E(g["away"])} @ {E(g["home"])}</button>' for g in B["games"])
@@ -1687,15 +1702,15 @@ def hunches(sport, B):
     """three signals on one leg: the model likes it, he has been doing it lately, and the matchup does not fight it"""
     kind = KIND[sport]; cards = []
     if kind == "nba":
-        N, col, G = nba_ctx(B); T = B.get("teams") or {}
+        N, col, G = nba_ctx(B)
         for l in nba_legs(B):
             if not (0.6 <= l["ch"] <= 0.9) or len(l["vals"]) < 5: continue
             hits = sum(1 for v in l["vals"] if v >= l["ln"])
-            r = (((T.get(l["p"]["team"]) or {}).get("opp_def") or {}).get(l["p"].get("grp")) or {}).get(l["s"], [None])[0]
+            k, pl, own, alw = nba_mu(B, l["p"], l["s"]); r = alw[0] if alw else None      # 12/2: by his own position where the board has it
             if hits < 4 or (r and r >= 24): continue
             score = l["ch"] + hits * 0.03 + (0.05 if r and r <= 10 else 0)
             bars, _ = h5(l["vals"], l["ln"], l["lab"], f'{l["ln"]}+')
-            why = f'<p class="why"><b>All three agree:</b> model {pct(l["ch"])}, {hits} of his last 5, and {E(l["p"].get("opp"))} ranks #{r or "–"} of 30 against {GRPN.get(l["p"].get("grp"), "his position")} in {l["word"]}.</p>'
+            why = f'<p class="why"><b>All three agree:</b> model {pct(l["ch"])}, {hits} of his last 5, and {E(l["p"].get("opp"))} ranks #{r or "–"} of 30 against {E(pl or "his position")} in {l["word"]}.</p>'
             cards.append((score, l["p"]["id"], card(E(l["p"]["name"]), nba_sub(l["p"], G, col), f'{l["ln"]}+ {l["word"]}', l["ch"], bars, "Three signals", extra=why, attrs=f' data-g="{E(l["p"].get("game"))}"')))
         chips = "".join(f'<button type="button" data-g="{E(g["id"])}">{E(g["away"])} @ {E(g["home"])}</button>' for g in B["games"])
     else:
