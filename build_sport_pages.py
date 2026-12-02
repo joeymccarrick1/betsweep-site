@@ -773,6 +773,12 @@ def fd_prices(sport, B):
     return out
 
 
+def fd_sig(sport):
+    """the part of a sport's signature that moves when a newer FanDuel snapshot is on the page: '' when no prices are saved for it"""
+    d = _FD.get(sport) or {}
+    return ("|fd:" + ",".join(sorted(f"{k}@{v.get('at')}" for k, v in d.items()))) if d else ""
+
+
 def fd_leg(sport, B, l):
     """FanDuel's price for a soccer leg, or None"""
     try:
@@ -2515,9 +2521,11 @@ def main():
             if os.path.isdir(os.path.join(OUT, "sp", sport)): shutil.rmtree(os.path.join(OUT, "sp", sport))
             continue
         # the sport's signature carries this module's version, so a change to these pages counts as a change to the sport's folder (reprice.preview_changed)
+        # - and, from 12/2, the time of each match's newest saved FanDuel prices: a pull taken after the elevens is news by itself
+        #   (owner: "once lineups come out a lot of Fanduel lines get updated too. That's when people mostly make bets on soccer")
         sp = os.path.join(OUT, f"{sport}_sig.json")
         try:
-            S = json.load(open(sp)); S["sig"] = str(S.get("sig")).split("|pages:")[0] + f"|pages:{ver}:" + ",".join(made); json.dump(S, open(sp, "w"))
+            S = json.load(open(sp)); S["sig"] = str(S.get("sig")).split("|pages:")[0] + f"|pages:{ver}:" + ",".join(made) + fd_sig(sport); json.dump(S, open(sp, "w"))
         except Exception as e: print(f"{sport}: signature not updated - {e}")
         print(f"{sport} pages: " + ", ".join(f"/{sport}/{s}" for s in made))
     try: print(patch_today())
