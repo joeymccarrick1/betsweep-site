@@ -203,7 +203,7 @@ def player_li(p, top, ranks, B):
     return (f'<li class="pl pos-{p["pos"]}{"" if regular(p) else " eplsub"}" data-pid="{E(p["id"])}"> <button type="button" class="prow" aria-expanded="false"><span class="pos" title="{E(spot_name(spot(p)))}">{E(spot(p))}</span>'
             f'<span class="who"><span class="nm">{E(p["name"])}{tags}</span><span class="role sn" title="Starts in his club\'s last five matches; minutes when he starts: about {p["start_min"]}">{E(role)}</span></span> '
             f'<span class="ppr"><span class="v"><small>Scores</small>{pct(p["p_goal"])}<small>if he starts</small></span><i style="--w:{w:.1f}%"></i><span class="rk">{("#" + str(rk) + " " + spot(p)) if rk else ""}</span></span><i class="car" aria-hidden="true">▾</i></button> '
-            f'<div class="pdetail" hidden><div class="sl">{chips}</div>' + mnote + (f'<ul class="nblad" aria-label="Chance of each line, model only, if he starts">{lad}</ul>' if lad else "") + fl + rec + '</div></li>')
+            f'<div class="pdetail" hidden><template><div class="sl">{chips}</div>' + mnote + (f'<ul class="nblad" aria-label="Chance of each line, model only, if he starts">{lad}</ul>' if lad else "") + fl + rec + '</template></div></li>')
 
 
 def team_col(ab, m, B, top, ranks):

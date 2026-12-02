@@ -228,7 +228,7 @@ def player_li(p, team, top, ranks, B):
     return (f'<li class="pl pos-{p["grp"]}" data-pid="{E(p["id"])}"> <button type="button" class="prow" aria-expanded="false"><span class="pos" title="{PS.NAMES.get(PS.shown(p)) or GRP[p["grp"]]}">{PS.shown(p)}</span>'
             f'<span class="who"><span class="nm">{E(p["name"])}' + (f'<i class="nbtag t-{tag[0].lower()}">{E(tag)}</i>' if tag else "") + f'</span><span class="role sn" title="Projected minutes tonight; his recent-games baseline is {f1(p.get("base_min"))}">{role}</span></span> '
             f'<span class="ppr"><span class="v"><small>Proj</small>{f1(p["proj"].get("pts"))}<small>points</small></span><i style="--w:{w:.1f}%"></i><span class="rk">{("#" + str(rk) + " " + PS.shown(p)) if rk else ""}</span></span><i class="car" aria-hidden="true">▾</i></button> '
-            f'<div class="pdetail" hidden><div class="sl">{chips}</div>' + (f'<ul class="nblad" aria-label="Chance of each line, model only">{lad}</ul>' if lad else "") + fl + rec + '</div></li>')
+            f'<div class="pdetail" hidden><template><div class="sl">{chips}</div>' + (f'<ul class="nblad" aria-label="Chance of each line, model only">{lad}</ul>' if lad else "") + fl + rec + '</template></div></li>')
 
 
 def team_col(ab, B, top, ranks):
@@ -378,8 +378,14 @@ NB_JS = r"""<script>
   function row(btn, on){
     var d = btn.parentNode.querySelector('.pdetail'); if(!d) return;
     var open = on == null ? btn.getAttribute('aria-expanded') !== 'true' : on;
+    if(open) fill(d);
     btn.setAttribute('aria-expanded', open ? 'true' : 'false'); d.hidden = !open;
   }
+  /* 12/1: a player's fold-out is written inside a <template> and only becomes part of the page when his row is first opened. A soccer
+     board carried about 84,000 elements, nearly all of them in closed rows; a phone had to hold and style every one. */
+  function fill(d){ var t = d.firstElementChild; if(!t || t.tagName !== 'TEMPLATE') return; d.replaceChild(t.content, t);
+    try { document.dispatchEvent(new CustomEvent('bs:fill', {detail: d})); } catch(e){} }
+  window.bsFill = function(root){ [].forEach.call((root || document).querySelectorAll('.pdetail > template'), function(t){ fill(t.parentNode); }); };
   function show(card, view){
     if(card.classList.contains('expanded') && card.getAttribute('data-view') === view){ card.classList.remove('expanded'); card.removeAttribute('data-view'); card.scrollIntoView({block: 'nearest'}); return; }
     card.setAttribute('data-view', view); card.classList.add('expanded'); card.scrollIntoView({block: 'start'});

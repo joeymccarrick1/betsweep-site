@@ -403,6 +403,16 @@ async def main():
             ob = await pg.evaluate("[document.getElementById('nbold').hidden, document.querySelector('.grid').getAttribute('data-day')]")
             check(ob == [not (last_day < N.nba_day()), last_day], T(f"the old-board note is {'shown: every match has been played' if last_day < N.nba_day() else 'hidden: the last match is still to come'} ({last_day})"))
             check(not errs and (await pg.evaluate("document.documentElement.scrollWidth - innerWidth")) <= 0, T(f"no script errors, no sideways scroll {errs[:2]}"))
+            # 12/1: the owner's phone froze on a soccer board. Every tap rewrote all ~3,900 add buttons (7,871 changes), which Chromium absorbs and
+            # Safari does not, so this counts instead of timing: a page of closed rows stays small, and one tap changes a handful of nodes.
+            if phone:
+                await pg.reload(); await pg.wait_for_timeout(900)
+                w = await pg.evaluate("""(function(){ var n = document.querySelectorAll('*').length, per = document.querySelectorAll('.grid > .card').length;
+                    window.__m = 0; new MutationObserver(function(r){ window.__m += r.length; }).observe(document.body, {subtree: true, childList: true, attributes: true, characterData: true});
+                    var b = document.querySelector('.grid .card .addbs'); if(b) b.click(); return [n, per, !!b]; })()""")
+                await pg.wait_for_timeout(300); mu = await pg.evaluate("window.__m")
+                check(w[0] <= 1200 * max(1, w[1]) and (not w[2] or mu <= 80), T(f"the page holds {w[0]} elements for {w[1]} cards (closed rows are not in it), and a tap on + changes {mu} nodes, not thousands"))
+                await pg.evaluate("try { localStorage.removeItem('bs_xslip'); } catch(e){}")
             if SHOTS:
                 await pg.evaluate("window.scrollTo(0, 0)"); await pg.wait_for_timeout(200); await pg.screenshot(path=os.path.join(SHOTS, f"{KEY}_{theme}_{'phone' if phone else 'desk'}.png"))
             await ctx.close()

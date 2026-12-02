@@ -156,6 +156,7 @@ JS = r"""(function(){
   $('#sstypv').addEventListener('input', function(){ render(); });
   window.addEventListener('storage', function(e){ if(e.key === KEY || e.key === NKEY){ load(); render(); } else if(/^bs_slipk_w/.test(e.key || '')) nflRefresh(); });
   window.addEventListener('pageshow', function(){ load(); render(); nflRefresh(); });
+  document.addEventListener('bs:fill', function(){ mark(); });   /* a player's row was just written into the page (build_nba.py fill): tick the legs already on the slip */
   window.BSSlip = {has: has, toggle: toggle, legs: function(){ return slip.slice(); }, on: function(f){ subs.push(f); }, refresh: function(L){ var ch = false; slip = slip.map(function(l){ var x = L[l.id]; if(x){ ch = true; return x; } return l; }); if(ch){ save(); render(); } }, mark: mark};
   load(); render(); nflRefresh();
 })();"""
