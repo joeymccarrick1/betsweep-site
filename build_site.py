@@ -905,8 +905,14 @@ def _compact_first(rest):
         if re.search(r'<div class="bestslip[ "]', rest[at:cards[i + 1] if i + 1 < len(cards) else at + 400000]): tidy += 1
     return 2 if tidy >= 4 else 1
 
+_DESK_GAMES = set()      # the games this build made a Game Desk page for (desk.py; filled once the Parlay Builder page is placed)
 def wrap(body, title, desc, path, og_img):
     body = re.sub(r"https://claude\.ai/artifact/([A-Za-z0-9]+)", lambda m: ART.get(m.group(1), m.group(0)), body)
+    # 12/2: Today's game cards have linked "Game Desk" since 11/9 as /lab/merged/?g=<game>. The Desk is a page a game now: where this
+    # build made that game's page the link goes straight to it; where it did not (the Desk was skipped) the link is left as it was,
+    # and the Desk's slate sends a ?g= link on (as it does for a Today card frozen before this change).
+    if _DESK_GAMES and "/lab/merged/?g=" in body:
+        body = re.sub(r'href="/lab/merged/\?g=([A-Z]{2,3}-[A-Z]{2,3})"', lambda m: f'href="/lab/merged/{m.group(1)}/"' if m.group(1) in _DESK_GAMES else m.group(0), body)
     body = game_links(body)
     if "/*XSLIPJS*/" in body:   # 12/1: the other sports' legs inside the NFL's slips (sport_slip.py)
         import sport_slip as _SS; body = body.replace("/*XSLIPJS*/", _SS.XJS)
@@ -1007,6 +1013,13 @@ if os.path.exists(os.path.join(OUT, "builder.html")):
     except Exception: _bw = None
     json.dump({"week": _bw, "src": "/build/" + os.path.basename(_bd[0])}, open(os.path.join(SITE, "b", "ask.json"), "w"))
     print("wrote /b/ask.json ->", "/build/" + os.path.basename(_bd[0]))
+    # owner 12/2 9:11 AM ("Keep it and make it lighter ... updated to moreso how everything else looks on the site"): the Game Desk
+    # concept (/lab/merged/) is built here now, a page a game, from the boards' own cards and the builder's own page (desk.py). It is
+    # noindex, in no menu and out of the sitemap. A problem there is printed and the Desk is left out: it never stops the site.
+    try:
+        import desk as _DESK
+        _DESK_GAMES.update(_DESK.place(OUT, SITE, wrap, externalize))
+    except Exception as _e: print("game desk: skipped:", _e)
 for _slug, _dir in (("terms", "terms"), ("privacy", "privacy"), ("responsible", "responsible-gambling")):
     if os.path.exists(os.path.join(OUT, f"legal-{_slug}.html")):
         made.append(place(os.path.join(OUT, f"legal-{_slug}.html"), os.path.join(OUT, "img-none"), os.path.join(SITE, _dir), f"/{_dir}/"))
@@ -1621,7 +1634,9 @@ open(os.path.join(SITE, "index.html"), "w").write(wrap(landing(weeks), "BetSweep
 _404 = _simple("Page not found · BetSweep", '<h1>Page not found</h1><p>That page moved or never existed. Try one of these:</p><div class="go"><a href="/">Home</a><a href="/boards/">Matchup boards</a><a href="/build/">Parlay builder</a><a href="/receipts/">Receipts</a></div>'
                # owner 10/31: names on the boards / builder link to /player/<slug>/; a player with no page this week (deep backup) or two players
                # sharing a name (their pages carry a -team suffix) land here - send them to the Players directory searched for that name
-               '<script>(function(){var m=location.pathname.match(/^\\/player\\/([a-z0-9-]+)\\/?$/);if(m)location.replace("/player/?q="+encodeURIComponent(m[1].replace(/-/g," ")));})();</script>')
+               '<script>(function(){var m=location.pathname.match(/^\\/player\\/([a-z0-9-]+)\\/?$/);if(m)location.replace("/player/?q="+encodeURIComponent(m[1].replace(/-/g," ")));})();</script>'
+               # 12/2: a Game Desk page that is not there (a link to last week's game, or a week the Desk was not built) goes to the Desk's slate
+               '<script>(function(){var m=location.pathname.match(/^\\/lab\\/merged\\/([A-Z]{2,3}-[A-Z]{2,3})\\/?$/);if(m)location.replace("/lab/merged/");})();</script>')
 open(os.path.join(SITE, "404.html"), "w").write(wrap(_404, "BetSweep", "Page not found", "/404.html", "/og.png"))
 # ---- 11/4 (owner: page weight): the masthead logo (128 KB) and banner (231 KB) were inlined as base64 into every page, 385 pages a build -
 # 360 KB per page view that no cache could share. They are now files (/logo.png, /banner.jpg, cached once by the browser and the service
@@ -1808,7 +1823,10 @@ __BASE__
     else top.push(row(bump('warn'), 'No price check on record', 'data/price-moves.json did not load', ''));
     if(S){ var bad = (S.steps || []).filter(function(x){ return !x.ok; });
       top.push(row(bump(bad.length ? (bad.some(function(x){ return x.lv !== 'soft'; }) ? 'bad' : 'warn') : 'ok'), bad.length ? bad.length + (bad.length === 1 ? ' step' : ' steps') + ' did not finish' : 'Every step finished', bad.length ? bad.map(function(x){ return x.l; }).join(', ') : (S.steps || []).length + ' steps', ''));
-      top.push(row(bump(S.checks === 'ok' ? 'ok' : 'bad'), S.checks === 'ok' ? 'The built site passed its checks' : 'The built site failed its checks', '', '')); }
+      top.push(row(bump(S.checks === 'ok' ? 'ok' : 'bad'), S.checks === 'ok' ? 'The built site passed its checks' : 'The built site failed its checks', '', ''));
+      // 12/2: a concept page (the Game Desk) with a problem never holds the site and is not published: the gate puts the copy from the
+      // publish before back and writes the page's name and the kind of problem here (tests/gate.py)
+      if(S.held && S.held.length) top.push(row(bump('warn'), S.held.length === 1 ? 'A concept page was kept back' : S.held.length + ' concept pages were kept back', S.held.slice(0, 3).map(function(h){ return h.page + ': ' + h.why; }).join(' · ') + ' · the copy from the publish before stays up', '')); }
     $('stnow').innerHTML = top.join('');
     $('stlede').textContent = worst === 'ok' ? 'Everything that should have run, ran.' : worst === 'warn' ? 'Running, with something to look at.' : 'Something needs attention.';
     if(!S) return;
@@ -1852,7 +1870,7 @@ _PREVIEW = tuple(f"/{_k}/" for _k in ("nba", "epl", "cfb", "bundesliga", "laliga
 for _d, _, _fs in os.walk(SITE):
     if "index.html" not in _fs: continue
     _rel = os.path.relpath(_d, SITE).replace(os.sep, "/"); _path = "/" if _rel == "." else f"/{_rel}/"
-    if _path.startswith(("/me/", "/b/", "/fantasy/", "/p/", "/promo/", "/app/", "/data/", "/studio/", "/api/", "/status/") + _PREVIEW): continue   # a sport is a preview until the owner turns it on (11/22): sport_nav.LIVE
+    if _path.startswith(("/me/", "/b/", "/fantasy/", "/p/", "/promo/", "/app/", "/data/", "/studio/", "/api/", "/status/", "/lab/") + _PREVIEW): continue   # a sport is a preview until the owner turns it on (11/22): sport_nav.LIVE
     try:
         if 'http-equiv="refresh"' in open(os.path.join(_d, "index.html"), encoding="utf-8", errors="ignore").read(600): continue   # audit 11/10: forwarding stubs (/today/, old player addresses) are not pages
     except Exception: pass

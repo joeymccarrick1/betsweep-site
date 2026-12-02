@@ -15,14 +15,16 @@ Each page is loaded --runs times (default 3) and the median is kept.
   SITE=<built site> python3 tests/web_vitals.py            print the table and write research/vitals.json (the baseline)
   SITE=<built site> python3 tests/web_vitals.py --check    compare with research/vitals.json: fail when a page is past Google's
                                                            "good" line AND a quarter worse than its own baseline
+  ... --only 'Desk|/build/'                                just those pages (name or path); prints, never writes the baseline
 """
-import asyncio, functools, glob, gzip, http.server, json, os, socket, statistics, sys, threading
+import asyncio, functools, glob, gzip, http.server, json, os, re, socket, statistics, sys, threading
 from playwright.async_api import async_playwright
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); SITE = os.environ.get("SITE") or os.path.join(HERE, "site")
 BASEFILE = os.path.join(HERE, "research", "vitals.json")
 GOOD = {"lcp": 2500, "cls": 0.10, "tap": 200, "tbt": 300}      # Google's "good" lines (TBT: Lighthouse's mobile target for a fast page)
 RUNS = int(sys.argv[sys.argv.index("--runs") + 1]) if "--runs" in sys.argv else 3
 CHECK = "--check" in sys.argv
+ONLY = sys.argv[sys.argv.index("--only") + 1] if "--only" in sys.argv else ""      # --only <regex>: just the pages whose name or path matches; the baseline file is then left alone
 
 
 class Gz(http.server.SimpleHTTPRequestHandler):
@@ -52,6 +54,11 @@ def pick_pages():
         if g: P.append((lab, f"/{d}/" + os.path.basename(os.path.dirname(g[0])) + "/"))
     for lab, d in (("Premier League boards", "epl"), ("NBA boards", "nba"), ("Sport picker", "sports")):
         if os.path.isfile(os.path.join(SITE, d, "index.html")): P.append((lab, f"/{d}/"))
+    # 12/2: the Game Desk concept (desk.py) - its slate and the game with the most legs
+    if os.path.isfile(os.path.join(SITE, "lab", "merged", "index.html")): P.append(("Game Desk slate", "/lab/merged/"))
+    dk = sorted(glob.glob(os.path.join(SITE, "lab", "merged", "*", "data-*.js")), key=lambda f: -os.path.getsize(f))
+    if dk: P.append(("Game Desk (largest game)", "/lab/merged/" + os.path.basename(os.path.dirname(dk[0])) + "/"))
+    if ONLY: P = [x for x in P if re.search(ONLY, x[0] + " " + x[1])]
     return P
 
 
@@ -121,6 +128,7 @@ async def main():
                 if d.get(k) is None or b0.get(k) is None: continue
                 if d[k] > GOOD[k] and d[k] > b0[k] * 1.25 + (0.02 if k == "cls" else 50): bad.append(f"{lab}: {k.upper()} {d[k]} (baseline {b0[k]}, good line {GOOD[k]})")
         print("\n" + ("\n".join("FAIL " + x for x in bad) if bad else "PASS no page is past the good line and a quarter worse than its baseline")); sys.exit(1 if bad else 0)
+    if ONLY: return
     os.makedirs(os.path.dirname(BASEFILE), exist_ok=True)
     json.dump({"how": "390x844 Chrome, CPU 4x slower, slow 4G (1.6 Mbps / 750 kbps / 150 ms), local gzip server, outside requests blocked, median of %d" % RUNS, "good": GOOD, "pages": out}, open(BASEFILE, "w"), indent=1)
     print("wrote", os.path.relpath(BASEFILE, HERE))

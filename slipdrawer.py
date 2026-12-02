@@ -38,7 +38,8 @@ import json, os, re
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 # pages that get the bar when they have none of their own (longest match is not needed: prefixes)
-BARS = ["/mismatches/", "/player/", "/dossier/", "/firsttd/", "/pairs/", "/hunches/", "/shop/", "/teams/", "/stocks/", "/usage/", "/benefits/", "/news/", "/slate/", "/boost/", "/teasers/"]
+BARS = ["/mismatches/", "/player/", "/dossier/", "/firsttd/", "/pairs/", "/hunches/", "/shop/", "/teams/", "/stocks/", "/usage/", "/benefits/", "/news/", "/slate/", "/boost/", "/teasers/",
+        "/lab/"]   # 12/2: the Game Desk's game pages (desk.py) - the builder's slip panel is in them but out of sight (data-desk), so this bar and the sheet are their slip
 
 
 def _lift(a, b, wrap):
@@ -329,7 +330,7 @@ DRAWER_JS = r"""
   function back(){ if(document.visibilityState && document.visibilityState !== 'visible') return; if(went()) load().then(function(){ setTimeout(askPlaced, 350); }); }
   document.addEventListener('visibilitychange', back); window.addEventListener('pageshow', back); window.addEventListener('focus', back);
   /* ---- the bar, on a page that has no slip of its own ---- */
-  var mini = null, wantsBar = !document.getElementById('hsbar') && !document.getElementById('bslipbar') && !document.querySelector('.slipwrap') && BARS.some(function(p){ return location.pathname.indexOf(p) === 0; });
+  var mini = null, wantsBar = !document.getElementById('hsbar') && !document.getElementById('bslipbar') && !document.querySelector('.slipwrap:not([data-desk])') && BARS.some(function(p){ return location.pathname.indexOf(p) === 0; });
   function bar(){ if(!wantsBar) return; var s = get(), xn = 0; try { xn = window.BSX ? window.BSX.count() : 0; } catch(e){}
     if(!mini){ if(!s.length && !xn) return; mini = document.createElement('div'); mini.className = 'bsdbar'; mini.id = 'bsdbar'; mini.innerHTML = '<span class="t"><b></b><small hidden></small></span><button type="button">Open betslip</button>'; document.body.appendChild(mini); }
     var q = s.length ? quote(s) : null, c = s.length + (s.length === 1 ? ' leg' : ' legs');

@@ -101,7 +101,7 @@ with sync_playwright() as pw:
         if "index.html" not in fs: continue
         rel = "/" + os.path.relpath(d, SITE).replace(os.sep, "/") + "/"; rel = "/" if rel == "/./" else rel
         if rel == "/" or rel.startswith(("/terms", "/privacy", "/responsible", "/all/", "/today/", "/simple/", "/app/", "/p/", "/b/", "/s/", "/data/")): continue
-        if rel.startswith(("/nba/", "/cfb/", "/epl/", "/bundesliga/", "/laliga/", "/seriea/", "/mls/", "/lab/", "/studio/")): continue   # the other leagues' preview boards carry their own league bar; /lab/ and /studio/ are workbenches: none has the NFL pages' closing doors
+        if rel.startswith(("/nba/", "/cfb/", "/epl/", "/bundesliga/", "/laliga/", "/seriea/", "/mls/", "/lab/", "/studio/", "/status/")): continue   # the other leagues' preview boards carry their own league bar; /lab/ and /studio/ are workbenches and /status/ (12/2) is the machine's health screen, with its own links out: none has the NFL pages' closing doors
         h = open(os.path.join(d, "index.html"), encoding="utf-8", errors="ignore").read()
         if 'http-equiv="refresh"' in h[:600]: continue
         m = re.search(r'<nav class="nx".*?</nav>', h, re.S); n += 1

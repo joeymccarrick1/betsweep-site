@@ -91,8 +91,11 @@ BUILD = [
     ("site", "build_site.py betsweep.co {clone}/posts", "hard"),
 ]
 
-# What the clone keeps no matter what the build holds (RUNBOOK 6c): the owner's uploads, the workflows, the concept lab.
-PROTECTED = {".git", ".github", ".gitignore", "posts", "promo-slips", "lab", "CNAME"}
+# What the clone keeps no matter what the build holds (RUNBOOK 6c): the owner's uploads and the workflows.
+# 12/2: lab/ is no longer on this list. Its one page, the Game Desk concept, was a hand-made file the build never touched (and a
+# script the copy then ran inside the clone). The build makes it now (desk.py, written by build_site.py), so it is copied like any
+# other folder; a build that could not make it leaves no lab/ in ./site, and the clone's copy then stays as it is.
+PROTECTED = {".git", ".github", ".gitignore", "posts", "promo-slips", "CNAME"}
 # Folders that are added to, never emptied first: old short links keep working, the workflows' own files in data/ stay, older receipts
 # stay, the app-store wrapper project in app/ stays. s/ (the shared, content-hashed stylesheets and script) is added to as well and
 # then pruned of files no page links any more: on 11/10 a rebuild that did not rebuild /season/ or the Week 9 receipt emptied s/, the
@@ -359,10 +362,6 @@ def copy_into_clone(clone):
                 b = subprocess.run(["git", "-C", clone, "show", f"{h}^:s/{f}"], capture_output=True).stdout
                 if b: open(os.path.join(sdir, f), "wb").write(b); log(f"s/: restored {f} from history (still linked)")
             except Exception as e: log(f"s/: could not restore {f}: {e}")
-    mk = os.path.join(clone, "lab", "merged", "make.py")
-    if os.path.exists(mk):
-        r = subprocess.run([sys.executable, "lab/merged/make.py"], cwd=clone, capture_output=True, text=True)
-        log("lab/merged:", ((r.stdout or r.stderr).strip().splitlines() or ["(no output)"])[-1][:200])
     return done
 
 
