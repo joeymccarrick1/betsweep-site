@@ -231,9 +231,17 @@ def epl_lineup(j, ev):
         for p in r.get("roster") or []:
             at = p.get("athlete") or {}
             one = {"id": at.get("id"), "name": at.get("displayName"), "pos": (p.get("position") or {}).get("abbreviation"), "no": p.get("jersey"), "on": bool(p.get("subbedIn")), "off": bool(p.get("subbedOut"))}
+            if p.get("formationPlace") not in (None, "", "0", 0): one["fp"] = str(p.get("formationPlace"))      # 12/2: his place in the formation (1-11), for the pages' pitch
             (xi if p.get("starter") else bench).append(one)
         teams.append({"abbr": t.get("abbreviation"), "name": t.get("displayName"), "ha": r.get("homeAway"), "formation": r.get("formation"), "xi": xi, "bench": bench})
     return {"id": ev["id"], "date": ev["date"], "state": ev["state"], "teams": teams, "posted": any(len(t["xi"]) >= 11 for t in teams)}
+
+
+def lineup_seen(new, old, stamp):
+    """`posted_at`: when this mirror FIRST saw the elevens (owner 12/2: "our soccer pages need to update immediately once lineups come
+    out" and "once lineups come out a lot of Fanduel lines get updated too"). The price job pulls once after this time; the pages say it."""
+    if new and new.get("posted"): new["posted_at"] = (old or {}).get("posted_at") or stamp
+    return new
 
 
 def fpl_trim(j, now):
@@ -330,7 +338,7 @@ def soccer_league(slug, lg, now, budget, fetch=None):
         old = ups.get(e["id"])
         if old and old.get("posted") and old.get("state") == "post": got[e["id"]] = old; continue
         s = fetch(f"{E}/soccer/{slug}/summary?event={e['id']}")
-        if s and s.get("rosters"): got[e["id"]] = epl_lineup(s, e)
+        if s and s.get("rosters"): got[e["id"]] = lineup_seen(epl_lineup(s, e), old, stamp)
         elif old: got[e["id"]] = old
     put(f"{lg}/lineups.json", {"mirrored": stamp, "matches": list(got.values())}, len(got))
     used, said = soccer_season(slug, lg, now, budget, ev, fetch)
@@ -467,7 +475,7 @@ def run(now=None):
         old = ups.get(e["id"])
         if old and old.get("posted") and old.get("state") == "post": got[e["id"]] = old; continue
         s = get(f"{E}/soccer/eng.1/summary?event={e['id']}")
-        if s and s.get("rosters"): got[e["id"]] = epl_lineup(s, e)
+        if s and s.get("rosters"): got[e["id"]] = lineup_seen(epl_lineup(s, e), old, stamp)
         elif old: got[e["id"]] = old
     put("epl/lineups.json", {"mirrored": stamp, "matches": list(got.values())}, len(got))
     j = get(FPL, agent="Mozilla/5.0 (X11; Linux x86_64) BetSweep-feeds")
@@ -534,6 +542,59 @@ def rebuild_due(now, board, record, runs):
     return True, f"NBA night ({len(board['games'])} games on {day}'s board) and no rebuild in the last 40 minutes"
 
 
+# ---------------------------------------------------------------------------------------------------------------------------------
+# Soccer line-ups are news (owner 12/2 12:41-12:45 PM: "our soccer pages need to update immediately once lineups come out" and "once
+# lineups come out a lot of Fanduel lines get updated too. That's when people mostly make bets on soccer"). On 12/2 the elevens for
+# four 1:30 PM matches reached this branch at 12:39 PM and nothing told the site: no rebuild was due on a Wednesday afternoon, and the
+# price job's second pull had been taken three hours before kickoff. From 12/2 this last step acts on them.
+#   - A league whose FanDuel prices are saved (PRICED): once a match's elevens have been on this branch for SETTLE minutes it starts
+#     the price job (sport-prices.yml; that job reads this branch, sees the elevens and pulls FanDuel once more - its own caps hold),
+#     waits for it (about twenty seconds) and then asks for the site's rebuild, so the elevens and the prices that follow them go out
+#     in one publish.
+#   - Any other league: it asks for the rebuild in the run that first carries the elevens (publish = changed: the league's folder
+#     goes out because its elevens changed).
+# Nothing is remembered between runs. What is owed is worked out from this run's files and the two jobs' own lists of runs, so a run
+# that GitHub cancels half way (a newer run of this job does that) loses nothing: the next run finds the same thing owed.
+# Not here: a wait for ESPN between runs. This job runs about four times an hour, so an eleven is seen eight minutes after ESPN has it
+# on average, twenty-three at worst. Seeing it sooner means running more often, which is the workflow file's business (the owner's).
+LINEUPS = dict([("epl", "eng.1")] + [(lg, slug) for slug, lg, _ in SOCCER])       # a league's folder on this branch: ESPN's name for it
+PRICED = ("epl",)                  # the leagues the price job saves FanDuel for
+PRICES = "sport-prices.yml"
+SETTLE = 1                         # minutes from the elevens showing here to the price pull (the price job's --settle is the same number)
+
+
+def runs_since(runs, t):
+    """The runs created at or after t, cancelled ones left out (a waiting run that GitHub replaced with a newer one never ran)."""
+    return [r for r in runs or [] if r.get("conclusion") != "cancelled" and when(r.get("created_at")) is not None and when(r.get("created_at")) >= t]
+
+
+def lineup_plan(now, cur, prices, rebuilds):
+    """What is owed for line-ups right now: {"prices": [...], "pending": [...], "rebuild": [...], "settle": seconds or None}, the lists
+    holding (league, match id).  prices: start the price job.  pending: the price job that covers it has not finished.  rebuild: ask
+    for the site's rebuild.  settle: how long until the first match still inside its SETTLE minutes is ready for the price job.
+      cur ................ {league folder: its lineups.json from this run, parsed, or None}
+      prices, rebuilds ... each job's latest runs, newest first: [{"created_at", "status", "conclusion", "updated_at"}]; prices None
+                           when that list could not be read (every league is then treated as one without saved prices)."""
+    plan = {"prices": [], "pending": [], "rebuild": [], "settle": None}
+    for lg in LINEUPS:
+        f = cur.get(lg) or {}
+        for m in f.get("matches") or []:
+            t, p = when(m.get("date")), when(m.get("posted_at"))
+            if not m.get("posted") or m.get("state") != "pre" or t is None or p is None or (t - now).total_seconds() < 300: continue
+            key = (lg, str(m.get("id")))
+            if lg in PRICED and prices is not None:
+                ready = p + dt.timedelta(minutes=SETTLE)
+                if now < ready:
+                    left = (ready - now).total_seconds(); plan["settle"] = left if plan["settle"] is None else min(plan["settle"], left); continue
+                pr = runs_since(prices, ready)
+                if not pr: plan["prices"].append(key); continue
+                done = [u for u in (when(r.get("updated_at")) for r in pr if r.get("status") == "completed") if u]
+                if not done: plan["pending"].append(key)
+                elif not runs_since(rebuilds, min(done)): plan["rebuild"].append(key)
+            elif p == when(f.get("mirrored")) or not runs_since(rebuilds, p): plan["rebuild"].append(key)
+    return plan
+
+
 def github(method, path, body=None):
     import urllib.request
     req = urllib.request.Request(f"https://api.github.com/repos/{os.environ['GITHUB_REPOSITORY']}{path}", method=method, data=json.dumps(body).encode() if body is not None else None,
@@ -543,14 +604,67 @@ def github(method, path, body=None):
     return json.loads(raw) if raw else None
 
 
+def _file(folder, f):
+    try: return json.load(open(os.path.join(folder, f)))
+    except Exception: return None
+
+
+def _runs(job, n=10):
+    return [{k: r.get(k) for k in ("created_at", "status", "conclusion", "updated_at")} for r in (github("GET", f"/actions/workflows/{job}/runs?per_page={n}") or {}).get("workflow_runs") or []]
+
+
+def lineups_step(now, dry=False, sleep=None, clock=None):
+    """Start what lineup_plan() says is owed (above). -> True when it asked for the site's rebuild."""
+    import time
+    sleep = sleep or time.sleep; clock = clock or (lambda: dt.datetime.now(dt.timezone.utc))
+    cur = {lg: _file(OUT, f"{lg}/lineups.json") for lg in LINEUPS}
+    live = {lg for lg in LINEUPS for m in ((cur.get(lg) or {}).get("matches") or []) if m.get("posted") and m.get("state") == "pre"}
+    if not live: print("line-ups: no elevens up for a match still to start"); return False
+    rebuilds = _runs(REBUILD); prices = []
+    def priced():
+        try: return _runs(PRICES)
+        except Exception as e: print(f"line-ups: the price job's runs could not be read ({type(e).__name__}); the elevens go out without waiting for prices"); return None
+    if live & set(PRICED): prices = priced()
+    plan = lineup_plan(now, cur, prices, rebuilds)
+    said = lambda xs: ", ".join(f"{lg} {i}" for lg, i in xs) or "none"
+    if dry:
+        print(f"line-ups: would start the price job for {said(plan['prices'])}; would ask for a rebuild for {said(plan['rebuild'])}; waiting on the price job for {said(plan['pending'])}"
+              + (f"; {plan['settle']:.0f} s until the next match is ready for the price job" if plan["settle"] is not None else ""))
+        return False
+    if plan["settle"] is not None and plan["settle"] <= 90:        # this run saw them a moment ago: wait out the minute here
+        sleep(plan["settle"] + 1); now = max(now, clock()); plan = lineup_plan(now, cur, prices, rebuilds)
+    if plan["prices"]:
+        try:
+            github("POST", f"/actions/workflows/{PRICES}/dispatches", {"ref": "main"})
+            print(f"line-ups: elevens in for {said(plan['prices'])} - the price job started")
+        except Exception as e:
+            print(f"line-ups: the price job could not be started ({type(e).__name__}); the elevens go out without waiting for prices")
+            plan = lineup_plan(now, cur, None, rebuilds)
+    if plan["prices"] or plan["pending"]:
+        for _ in range(15):                               # about a minute and a half; the price job takes about twenty seconds
+            sleep(6)
+            got = priced()
+            if got is None: plan = lineup_plan(now, cur, None, rebuilds); break
+            plan = lineup_plan(now, cur, got, rebuilds)
+            if not plan["prices"] and not plan["pending"]: break
+    if plan["prices"] or plan["pending"]: print(f"line-ups: the price job has not finished for {said(plan['prices'] + plan['pending'])}; the next run asks for the rebuild")
+    if not plan["rebuild"]: print("line-ups: no rebuild owed for them"); return False
+    github("POST", f"/actions/workflows/{REBUILD}/dispatches", {"ref": "main", "inputs": {"publish": "changed"}})
+    print(f"line-ups: rebuild asked for - {said(plan['rebuild'])}")
+    return True
+
+
 def rebuild(now=None, dry=False, force=False):
     now = now or dt.datetime.now(dt.timezone.utc)
     load = lambda f: json.load(open(os.path.join(OUT, f))) if os.path.exists(os.path.join(OUT, f)) else None
+    asked = False
+    try: asked = lineups_step(now, dry=dry)
+    except Exception as e: print(f"line-ups: the step failed ({type(e).__name__}: {str(e)[:120]}) - the NBA rule still runs")
     runs = [{"created_at": r.get("created_at"), "status": r.get("status")} for r in (github("GET", f"/actions/workflows/{REBUILD}/runs?per_page=5") or {}).get("workflow_runs") or []]
     due, why = rebuild_due(now, load("nba/board.json"), load("nba/record.json"), runs)
-    if (due or force) and not dry:
+    if (due or force) and not dry and not asked:
         github("POST", f"/actions/workflows/{REBUILD}/dispatches", {"ref": "main", "inputs": {"publish": "changed"}})
-    print(f"nba rebuild: {'asked for' if (due or force) and not dry else ('would ask for' if due or force else 'not asked for')} - {why}" + (" (forced)" if force and not due else ""))
+    print(f"nba rebuild: {'asked for' if (due or force) and not dry else ('would ask for' if due or force else 'not asked for')} - {why}" + (" (forced)" if force and not due else "") + (" (the line-ups step had already asked)" if asked and due else ""))
     return due
 
 
@@ -579,6 +693,80 @@ def selftest():
     lu = epl_lineup({"rosters": [{"homeAway": "home", "formation": "4-3-3", "team": {"abbreviation": "ARS", "displayName": "Arsenal"},
                                   "roster": [{"starter": True, "jersey": "7", "athlete": {"id": "1", "displayName": "Bukayo Saka"}, "position": {"abbreviation": "F"}}] * 11 + [{"starter": False, "athlete": {"id": "2", "displayName": "Sub"}, "subbedIn": True}]}]}, e)
     check(lu["posted"] and len(lu["teams"][0]["xi"]) == 11 and lu["teams"][0]["bench"][0]["on"] and lu["teams"][0]["formation"] == "4-3-3", "a line-up splits the eleven from the bench and says when it is posted")
+    # 12/2: a starter's place in the formation, when a line-up was first seen, and what the last step does about a new one
+    fp = epl_lineup({"rosters": [{"homeAway": "home", "formation": "4-2-3-1", "team": {"abbreviation": "CHE"}, "roster": [{"starter": True, "jersey": str(i), "formationPlace": str(i), "athlete": {"id": str(i), "displayName": f"P{i}"}, "position": {"abbreviation": "G" if i == 1 else "D"}} for i in range(1, 12)]
+                      + [{"starter": False, "jersey": "30", "formationPlace": "0", "athlete": {"id": "30", "displayName": "Sub"}, "position": {"abbreviation": "SUB"}}]}]}, {"id": "9", "date": "2026-12-02T19:30Z", "state": "pre"})
+    check([p.get("fp") for p in fp["teams"][0]["xi"]] == [str(i) for i in range(1, 12)] and "fp" not in fp["teams"][0]["bench"][0], "each starter keeps his place in the formation (1 to 11); a substitute has none")
+    a1 = lineup_seen(dict(fp), None, "2026-12-02T18:39:00Z"); a2 = lineup_seen(dict(fp), a1, "2026-12-02T18:54:00Z"); a3 = lineup_seen({"posted": False}, None, "x")
+    check(a1["posted_at"] == "2026-12-02T18:39:00Z" and a2["posted_at"] == "2026-12-02T18:39:00Z" and "posted_at" not in a3, "a line-up carries the time this mirror first saw it, kept from run to run; one not posted has none")
+    n0 = dt.datetime(2026, 12, 2, 18, 40, tzinfo=dt.timezone.utc); Z = lambda t: t.strftime("%Y-%m-%dT%H:%M:%SZ"); mins = lambda n: dt.timedelta(minutes=n)
+    check(LINEUPS == {"epl": "eng.1", "bun": "ger.1", "lal": "esp.1", "sea": "ita.1", "mls": "usa.1"} and [x[1] for x in SOCCER] == ["bun", "lal", "sea", "mls"] and all(len(x) == 3 for x in SOCCER),
+          "the line-up step knows each league's folder and ESPN name, and leaves the leagues' own table as it was")
+    M = lambda i, date, state="pre", posted=True, at=None: dict({"id": i, "date": date, "state": state, "posted": posted}, **({"posted_at": at} if at else {}))
+    R = lambda created, status="completed", done=None, conclusion="success": {"created_at": Z(created), "status": status, "conclusion": conclusion if status == "completed" else None, "updated_at": Z(done or created + dt.timedelta(seconds=20))}
+    P = lambda **k: dict({"prices": [], "pending": [], "rebuild": [], "settle": None}, **k)
+    seen = n0 - mins(3)                                                    # the elevens first showed three minutes ago
+    cur = {"epl": {"mirrored": Z(n0), "matches": [M("1", "2026-12-02T19:30Z", at=Z(seen)), M("3", "2026-12-02T20:15Z", posted=False), M("4", "2026-12-01T20:00Z", "post", at=Z(seen)), M("5", "2026-12-02T18:30Z", "in", at=Z(seen)), M("6", "2026-12-02T18:43Z", at=Z(seen))]},
+           "bun": {"mirrored": Z(n0), "matches": [M("7", "2026-12-02T19:30Z", at=Z(n0))]}, "lal": None}
+    check(runs_since([R(n0), R(n0 - mins(5)), R(n0 + mins(1), conclusion="cancelled"), {"created_at": None}], n0 - mins(1)) == [R(n0)] and runs_since(None, n0) == [], "a job's runs since a time: cancelled runs and rows with no time are left out")
+    check(lineup_plan(n0, cur, [], []) == P(prices=[("epl", "1")], rebuild=[("bun", "7")]),
+          "elevens up for a minute in a league with saved prices: the price job is owed; in any other league the rebuild is owed in the run that first carries them; a match in play, finished, or five minutes from kickoff is nobody's business")
+    check(lineup_plan(seen + dt.timedelta(seconds=20), cur, [], [])["prices"] == [] and lineup_plan(seen + dt.timedelta(seconds=20), cur, [], [])["settle"] == 40.0, "inside the first minute nothing is started for that match, and the plan says how long is left")
+    check(lineup_plan(n0, cur, [R(seen + dt.timedelta(seconds=30))], [])["prices"] == [("epl", "1")], "a price run that started before the minute was up does not count")
+    check(lineup_plan(n0, cur, [R(n0 - mins(1), "in_progress")], [])["pending"] == [("epl", "1")] and lineup_plan(n0, cur, [R(n0 - mins(1), "in_progress")], [])["rebuild"] == [("bun", "7")], "while the price job runs, that match waits for it")
+    check(lineup_plan(n0, cur, [R(n0 - mins(1))], [R(n0 - mins(2))])["rebuild"] == [("epl", "1"), ("bun", "7")], "once the price job has finished, the rebuild is owed - one that started before it finished does not count")
+    later = n0 + mins(10); cur2 = {"epl": dict(cur["epl"], mirrored=Z(later)), "bun": dict(cur["bun"], mirrored=Z(later))}
+    check(lineup_plan(later, cur2, [R(n0 - mins(1))], [R(n0)]) == P(), "and once a rebuild has started after it, nothing more is owed - in a later run the other league's elevens are old news too")
+    check(lineup_plan(later, cur2, [R(n0 - mins(1))], [R(n0, conclusion="cancelled")])["rebuild"] == [("epl", "1"), ("bun", "7")], "a rebuild GitHub cancelled is not a rebuild")
+    check(lineup_plan(n0, cur, None, [])["rebuild"] == [("epl", "1"), ("bun", "7")] and lineup_plan(n0, {}, [], []) == P() and lineup_plan(n0, {"epl": {"matches": [M("1", "2026-12-02T19:30Z")]}}, [], []) == P(),
+          "when the price job's runs cannot be read the elevens go out without waiting; a line-up with no time kept (a file from before 12/2) starts nothing")
+    import tempfile
+    calls = []; keepg = globals()["github"]; kd = (globals()["OUT"], globals()["PREV"]); td = tempfile.mkdtemp()
+    try:
+        o_ = os.path.join(td, "out"); globals()["OUT"], globals()["PREV"] = o_, os.path.join(td, "prev")
+        def lay(c):
+            shutil.rmtree(o_, ignore_errors=True)
+            for lg in ("epl", "bun"):
+                os.makedirs(os.path.join(o_, lg))
+                if c.get(lg): json.dump(c[lg], open(os.path.join(o_, lg, "lineups.json"), "w"))
+        state = {"prices": [], "rebuilds": []}
+        def fake(method, path, body=None):
+            job = path.split("/")[3]; calls.append((method, job, (body or {}).get("inputs")))
+            if method == "GET": return {"workflow_runs": state["prices" if job == PRICES else "rebuilds"]}
+            if job == PRICES: state["prices"] = [R(state.get("at") or n0 + dt.timedelta(seconds=5))]          # the run it started, finished twenty seconds on
+        globals()["github"] = fake; naps = []
+        lay({"epl": cur["epl"]})
+        r1 = lineups_step(n0, sleep=naps.append, clock=lambda: n0)
+        check(r1 is True and calls == [("GET", REBUILD, None), ("GET", PRICES, None), ("POST", PRICES, None), ("GET", PRICES, None), ("POST", REBUILD, {"publish": "changed"})] and naps == [6],
+              "with elevens a minute old in a league whose prices are saved, the step starts the price job, waits for it to finish, then asks for the rebuild - in that order")
+        calls.clear(); state["rebuilds"] = [R(n0 + mins(1))]
+        check(lineups_step(n0 + mins(5), sleep=naps.append, clock=lambda: n0 + mins(5)) is False and calls == [("GET", REBUILD, None), ("GET", PRICES, None)], "the next run finds both done and starts nothing")
+        calls.clear(); state.update(prices=[], rebuilds=[]); lay({"bun": cur["bun"]})
+        check(lineups_step(n0, sleep=naps.append, clock=lambda: n0) is True and calls == [("GET", REBUILD, None), ("POST", REBUILD, {"publish": "changed"})], "in a league with no saved prices the rebuild is asked for at once, and the price job is left alone")
+        calls.clear(); lay({"epl": {"mirrored": Z(n0), "matches": [M("3", "2026-12-02T20:15Z", posted=False)]}})
+        check(lineups_step(n0, sleep=naps.append, clock=lambda: n0) is False and calls == [], "with no elevens up it asks GitHub nothing and starts nothing")
+        calls.clear(); naps.clear(); state.update(prices=[], rebuilds=[]); fresh = n0 + dt.timedelta(seconds=62)        # a quick run reaches this step 20 seconds after its stamp
+        lay({"epl": {"mirrored": Z(n0), "matches": [M("1", "2026-12-02T19:30Z", at=Z(n0))]}})
+        state["at"] = fresh + dt.timedelta(seconds=3)
+        r2 = lineups_step(n0 + dt.timedelta(seconds=20), sleep=naps.append, clock=lambda: fresh)
+        check(r2 is True and naps[0] == 41 and calls == [("GET", REBUILD, None), ("GET", PRICES, None), ("POST", PRICES, None), ("GET", PRICES, None), ("POST", REBUILD, {"publish": "changed"})],
+              "a run that reaches this step inside the first minute waits the minute out, then does the same")
+        calls.clear(); state.update(prices=[], rebuilds=[], at=None); lay({"epl": cur["epl"]})
+        def stuck(method, path, body=None):
+            job = path.split("/")[3]; calls.append((method, job, None))
+            if method == "GET": return {"workflow_runs": [R(n0 + dt.timedelta(seconds=5), "in_progress")] if job == PRICES and ("POST", PRICES, None) in calls else []}
+        globals()["github"] = stuck
+        r3 = lineups_step(n0, sleep=lambda s_: None, clock=lambda: n0)
+        check(r3 is False and ("POST", REBUILD, None) not in calls and calls.count(("POST", PRICES, None)) == 1, "a price job that does not finish in time is started once and no rebuild is asked for yet (the next run asks)")
+        calls.clear()
+        def nolist(method, path, body=None):
+            job = path.split("/")[3]; calls.append((method, job, (body or {}).get("inputs")))
+            if method == "GET" and job == PRICES: raise OSError("no answer")
+            if method == "GET": return {"workflow_runs": []}
+        globals()["github"] = nolist
+        check(lineups_step(n0, sleep=lambda s_: None, clock=lambda: n0) is True and calls == [("GET", REBUILD, None), ("GET", PRICES, None), ("POST", REBUILD, {"publish": "changed"})], "when the price job's runs cannot be read, the elevens still go out")
+    finally:
+        globals()["github"] = keepg; globals()["OUT"], globals()["PREV"] = kd; shutil.rmtree(td, ignore_errors=True)
     f = fpl_trim({"teams": [{"id": 1, "code": 3, "name": "Arsenal", "short_name": "ARS"}], "events": [{"id": 12, "is_current": True, "deadline_time": "2026-11-21T11:00Z"}, {"id": 1}],
                   "elements": [{"code": 223340, "id": 17, "web_name": "Saka", "first_name": "Bukayo", "second_name": "Saka", "team": 1, "element_type": 3, "status": "d", "chance_of_playing_next_round": 75, "news": "Knock", "minutes": 900, "starts": 10}]}, now)
     check(f["players"][0]["team"] == "ARS" and f["players"][0]["status"] == "d" and f["players"][0]["next"] == 75 and f["players"][0]["code"] == 223340 and len(f["gameweeks"]) == 1, "the Fantasy Premier League list keeps the stable player code, club, flag, chance and news")
