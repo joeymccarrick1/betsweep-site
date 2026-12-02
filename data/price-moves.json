@@ -1,9 +1,9 @@
 {
  "news": [],
  "week": 13,
- "built": "Wed 12/2 3:47 AM",
- "checked": "2026-12-02T14:42:27Z",
- "legs_checked": 394,
+ "built": "Wed 12/2 8:59 AM",
+ "checked": "2026-12-02T15:12:13Z",
+ "legs_checked": 683,
  "moves": [
   {
    "key": "Tutu Atwell|Receptions|2",
@@ -261,23 +261,6 @@
    "detail": "Noah Gray long rec 15+: FanDuel +190 at build -> +230 now (-4.2 implied pts against us)"
   },
   {
-   "key": "Jared Goff|Passing TDs|3",
-   "pl": "Jared Goff",
-   "m": "Passing TDs",
-   "ln": 3.0,
-   "gid": "ATL-DET",
-   "ko": 1796580000000,
-   "built": 154,
-   "now": 130.0,
-   "pts": 4.1,
-   "p": 0.4035,
-   "value": false,
-   "dir": "SHORTENED",
-   "tier": "",
-   "pulled": "2026-12-02 6:34",
-   "detail": "Jared Goff Passing TDs 3+: FanDuel +154 at build -> +130 now (+4.1 implied pts toward the model)"
-  },
-  {
    "key": "Tutu Atwell|Longest Reception|20",
    "pl": "Tutu Atwell",
    "m": "Longest Reception",
@@ -327,23 +310,6 @@
    "tier": "",
    "pulled": "2026-12-02 6:34",
    "detail": "Rashee Rice long rec 15+: FanDuel -300 at build -> -250 now (-3.6 implied pts against us)"
-  },
-  {
-   "key": "Jahmyr Gibbs|2+ TD|1",
-   "pl": "Jahmyr Gibbs",
-   "m": "2+ TD",
-   "ln": 1,
-   "gid": "ATL-DET",
-   "ko": 1796580000000,
-   "built": 145,
-   "now": 125.0,
-   "pts": 3.6,
-   "p": 0.3528,
-   "value": false,
-   "dir": "SHORTENED",
-   "tier": "",
-   "pulled": "2026-12-02 6:34",
-   "detail": "Jahmyr Gibbs 2+ TD: FanDuel +145 at build -> +125 now (+3.6 implied pts toward the model)"
   },
   {
    "key": "Konata Mumpfield|Receiving Yards|80",
