@@ -401,6 +401,9 @@ def nba_legs(B):
     return out
 
 
+ROLE_UP = 3.0        # minutes above his recent baseline that count as a bigger role tonight
+
+
 def nba_best(B):
     N, col, G = nba_ctx(B)
     legs = [l for l in nba_legs(B) if 0.58 <= l["ch"] <= 0.9]
@@ -409,15 +412,27 @@ def nba_best(B):
     for l in legs:
         k = l["p"]["id"]
         if k not in best or (l["ln"] / FLOOR[l["s"]], l["ch"]) > (best[k]["ln"] / FLOOR[best[k]["s"]], best[k]["ch"]): best[k] = l
-    pick = sorted(best.values(), key=lambda l: -l["ch"])[:24]
+    # 12/1 (research/nba_role_edge.py, two seasons): the model's lead over a player's season average on points is 12 to 16% when it has him
+    # 3+ minutes above his recent baseline (teammates out) and 1 to 2.5% for everyone else - so those players lead the page, on a
+    # points line when they have one in range.
+    up = lambda p: (p.get("min") or 0) - (p.get("base_min") or p.get("min") or 0)
+    for l in legs:
+        k = l["p"]["id"]
+        if up(l["p"]) >= ROLE_UP and l["s"] == "pts" and (best[k]["s"] != "pts" or l["ln"] > best[k]["ln"]): best[k] = l
+    pick = sorted(best.values(), key=lambda l: (0 if up(l["p"]) >= ROLE_UP else 1, -l["ch"]))[:24]
+    nrole = sum(1 for l in pick if up(l["p"]) >= ROLE_UP)
     cards = []
     for i, l in enumerate(pick):
-        p = l["p"]; bars, hits = h5(l["vals"], l["ln"], l["lab"], f'{l["ln"]}+') or ("", 0)
-        why = f'<p class="why"><b>Projection {p["proj"][l["s"]]:.1f}</b> in {p.get("min", 0):.0f} minutes; season {p["avg"][l["s"]]:.1f}, last ten {p["l10"][l["s"]]:.1f}.</p>'
-        cards.append(card(E(p["name"]), nba_sub(p, G, col), f'{l["ln"]}+ {l["word"]}', l["ch"], bars, extra=why, attrs=f' data-g="{E(p.get("game"))}"'))
+        p = l["p"]; bars, hits = h5(l["vals"], l["ln"], l["lab"], f'{l["ln"]}+') or ("", 0); role = up(p) >= ROLE_UP
+        why = (f'<p class="why"><b>Projection {p["proj"][l["s"]]:.1f}</b> in {p.get("min", 0):.0f} minutes' + (f' <b>(usually {p["base_min"]:.0f})</b>' if role else '')
+               + f'; season {p["avg"][l["s"]]:.1f}, last ten {p["l10"][l["s"]]:.1f}.</p>')
+        cards.append(card(E(p["name"]), nba_sub(p, G, col), f'{l["ln"]}+ {l["word"]}', l["ch"], bars, badge_txt=(f'+{up(p):.0f} min tonight' if role else ""), extra=why,
+                          attrs=f' data-g="{E(p.get("game"))}"' + (' data-role="up"' if role else '')))
     gchips = "".join(f'<button type="button" data-g="{E(g["id"])}">{E(g["away"])} @ {E(g["home"])}</button>' for g in B["games"])
     body = ('<p class="sppre"><b>No FanDuel prices for the NBA yet,</b> so these are the model\'s strongest reads, not edges: for each player, the highest main line (15+ points, 6+ rebounds, 4+ assists, 2+ threes and up) '
             'the model gives a 58–90% chance. Once prices are saved, this page ranks by the gap between the model and the price, like the NFL\'s.</p>'
+            + (f'<p class="sppre sprole"><b>{nrole} {"player has" if nrole == 1 else "players have"} a bigger role tonight</b> and {"leads" if nrole == 1 else "lead"} the list. With teammates out, the model has them 3 or more minutes above their usual. '
+               'Over two seasons of tests this is where it beat a player\'s season average by the most: 12 to 16% on points and about 5% on rebounds and assists, against about 2% for everyone else.</p>' if nrole else '') +
             f'<div class="spf" id="spg"><button type="button" data-g="" class="on">All games</button>{gchips}</div>'
             f'<div class="plays" id="spl">{"".join(cards)}</div><p class="none" id="spnone" hidden>Nothing for that game.</p>')
     return shell("nba", "best/", "Model's Best", f"The NBA model's strongest player reads for {B.get('day_label') or 'tonight'}, one per player, with his last five games against the line.", body, js=FILTER_JS)
