@@ -160,7 +160,7 @@ def _player_text(calib):
         if sh.get("WR") and sh.get("TE"):
             if getattr(calib, "td_new_level", lambda: False)():      # 12/2: the model's own receiving-touchdown rates were lowered, the shift halved (calib.td_shift)
                 out += (". The model's receiving-touchdown rates were lowered 15% in Week 13, after receivers scored 278 touchdowns against 343 projected over Weeks 5 to 12, "
-                        "and anytime-touchdown chances for wide receivers and tight ends come down about one more point, because the sportsbook's price for those legs has more "
+                        "and anytime-touchdown chances for wide receivers and tight ends come down about one and a half points more, because the sportsbook's price for those legs has more "
                         "of its margin in it than a running back's")
             else:
                 out += (". Anytime-touchdown chances for wide receivers and tight ends come down about two points, because the sportsbook's price for those legs has more of its "

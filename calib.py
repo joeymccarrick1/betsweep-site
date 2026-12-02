@@ -221,7 +221,12 @@ TD_SHIFT = {"WR": -0.10, "TE": -0.10}
 # (research/td_level_legs.py). td_shift() reads which level the mirror carries, so the two changes meet in whichever build sees the
 # new rates first and no page shows a double cut in between. A Tuesday re-fit of this shift must bring Weeks 6-12 to the new level
 # first (td_level_legs.lvl), because their frozen chances were made at the old one.
-TD_SHIFT_NEW = {"WR": -0.05, "TE": -0.05}
+# 12/2, an hour later, read off the published pages: the sheet's lower rates reach a leg's model chance at about half strength (this
+# week's 53 WR/TE legs: the sheet's own chance 20.5% -> 19.2%, not the 17.8% a full pass-through gives - the leg board mixes the TD
+# model with the player's own scoring history). With -0.05 the shown chances came out 0.4 points ABOVE where the tested rule had them
+# (WR 23.95% -> 24.40%, TE 18.54% -> 18.95%, same FanDuel prices). -0.075 puts them back on the tested numbers; the Tuesday re-fit on
+# legs frozen at the new level decides from there.
+TD_SHIFT_NEW = {"WR": -0.075, "TE": -0.075}
 TD_RATE_OLD = 0.1661          # "TD per target inside 5" before 12/2
 _TD_NEW = None
 def td_new_level(folder=None):

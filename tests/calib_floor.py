@@ -25,8 +25,8 @@ check(_uo > C.shown(0.4, 0.45, "Under " + RY), f"the under of the same line move
 check(C.shown(0.5, 0.5, "Receptions", player="X", ctx=_up) == C.shown(0.5, 0.5, "Receptions") and C.shown(0.5, 0.5, "Rushing Yards", player="X", ctx={"x": ("RB", None, 0.05)}) == C.shown(0.5, 0.5, "Rushing Yards"),
       "receptions and rushing yards are not moved by a swing (tested 12/1 and held back)")
 _t0 = C.shown(0.3, 0.3, "Anytime TD"); _tw = C.shown(0.3, 0.3, "Anytime TD", player="X", ctx={"x": ("WR", None, None)}); _te = C.shown(0.3, 0.3, "Anytime TD", player="X", ctx={"x": ("TE", None, None)})
-_sh = C.td_shift("WR"); _exp = 1 / (1 + __import__("math").exp(-(__import__("math").log(_t0 / (1 - _t0)) + _sh)))   # -0.10 at the sheet's old TD level, -0.05 once its rates are lowered (12/2)
-check(_tw == _te and _sh == C.td_shift("TE") and _sh in (-0.10, -0.05) and abs(_tw - _exp) < 1e-9 and 0.008 < _t0 - _tw < 0.03 and C.shown(0.3, 0.3, "Anytime TD", player="X", ctx={"x": ("RB", None, None)}) == _t0 and C.shown(0.3, 0.3, "Anytime TD", player="X", ctx={"x": ("QB", None, None)}) == _t0,
+_sh = C.td_shift("WR"); _exp = 1 / (1 + __import__("math").exp(-(__import__("math").log(_t0 / (1 - _t0)) + _sh)))   # -0.10 at the sheet's old TD level, -0.075 once its rates are lowered (12/2)
+check(_tw == _te and _sh == C.td_shift("TE") and _sh in (-0.10, -0.075) and abs(_tw - _exp) < 1e-9 and 0.008 < _t0 - _tw < 0.03 and C.shown(0.3, 0.3, "Anytime TD", player="X", ctx={"x": ("RB", None, None)}) == _t0 and C.shown(0.3, 0.3, "Anytime TD", player="X", ctx={"x": ("QB", None, None)}) == _t0,
       f"a wide receiver's or tight end's touchdown chance comes down about two points ({(_t0 - _tw) * 100:.1f}); a running back's and a quarterback's stay")
 _gl = [["Week", "Player", "Team", "Pos", "Targets", "Rush Att"]] + [[str(w), "A One", "AAA", "WR", "5" if w < 4 else "10", "0"] for w in range(1, 7)] + [[str(w), "B Two", "AAA", "RB", "5", "10"] for w in range(1, 7)]
 _tb = C.table(_gl)
