@@ -103,13 +103,21 @@ def espn_for(B, m, ids, detailed=False):
 
 
 PITCH = """(id) => { var c = document.getElementById(id), v = c.querySelector('.ptv');
-  var half = k => [].map.call(c.querySelectorAll('.half.' + k + ' .ptr'), r => [].map.call(r.children, b => ({i: +b.getAttribute('data-pi'), no: b.querySelector('.pd').textContent, n: b.querySelector('.pn').textContent, v: b.querySelector('.pv').textContent, top: b.classList.contains('top'),
+  var half = k => [].map.call(c.querySelectorAll('.half.' + k + ' .ptr'), r => [].map.call(r.children, b => ({i: +b.getAttribute('data-pi'), no: b.querySelector('.pd').textContent, n: b.querySelector('.pn').textContent, v: b.querySelector('.pv').textContent, top: b.classList.contains('best'), y: Math.round(b.getBoundingClientRect().top),
       w: Math.round(b.getBoundingClientRect().width), h: Math.round(b.getBoundingClientRect().height), clip: b.querySelector('.pn').scrollWidth > b.querySelector('.pn').clientWidth + 1, label: b.getAttribute('aria-label')})));
   var vis = e => !!e && !e.hidden && getComputedStyle(e).display !== 'none';
   return {view: c.getAttribute('data-view'), expanded: c.classList.contains('expanded'), def: c.getAttribute('data-defview'), btn: vis(c.querySelector('.vbtn[data-view="pitch"]')), shown: vis(v) && v.getBoundingClientRect().height > 50,
     h: half('h'), a: half('a'), strips: [].map.call(c.querySelectorAll('.pth'), s => s.textContent), bench: [].map.call(c.querySelectorAll('.ptb'), s => s.querySelectorAll('button, span').length), note: (c.querySelector('.ptn') || {}).textContent || '', wait: !!c.querySelector('.ptwait'),
     cols: vis(c.querySelector('.cols')), tag: !!c.querySelector('.vbtn[data-view="proj"] .eplxi') && vis(c.querySelector('.vbtn[data-view="proj"] .eplxi')), sw: document.documentElement.scrollWidth, iw: innerWidth,
     src: [window.BSPitch.X.m[id].h && window.BSPitch.X.m[id].h._src, window.BSPitch.X.m[id].a && window.BSPitch.X.m[id].a._src]} }"""
+
+
+def keeper_of(side, places):
+    """the indexes of a side's eleven that are its goalkeeper: by the places the rules settle on (ESPN's own, or its formation numbers
+    through the table) and, failing that, by ESPN's code - which can be "SUB" on every starter (New England, 12/2)"""
+    codes = [r[2] for r in side["p"]]; fine = RL.fine(side["f"], codes, [r[3] for r in side["p"]], places)
+    use = fine or codes
+    return {i for i, c in enumerate(use) if str(c or "").upper() in ("G", "GK")}
 
 
 async def league(b, key, phone=True, theme="light"):
@@ -139,9 +147,17 @@ async def league(b, key, phone=True, theme="light"):
         check(js == py, f"the page reads a place as roles.py does: {sum(len(x) for x in py)} places in {len(py)} elevens (the real ones of 12/2 and eight other shapes)")
         cases = [[t["formation"], [COARSE(p["pos"]) if RL.detailed([q["pos"] for q in t["xi"]]) else p["pos"] for p in t["xi"]], [p.get("fp") for p in t["xi"]]] for _, _, t in TEAMS]
         cases += [[c[0], c[1], c[2][:-1] + [c[2][0]]] for c in cases[:3]] + [["4-2-3-1", ["F" if x == "D" else x for x in cases[2][1]], cases[2][2]], ["7-7-7", cases[2][1], cases[2][2]], [None, cases[2][1], cases[2][2]]]
+        # 12/2 evening, the first live MLS eleven: ESPN gave every New England starter "SUB" beside a formation and its numbers. A code
+        # the rules cannot read is no drawn place - the formation's table places the side
+        ne = ["4", "1", "5", "8", "10", "11", "2", "6", "7", "3", "9"]
+        cases += [["4-2-3-1", ["SUB"] * 11, ne], ["4-2-3-1", ["SUB", "G"] + ["SUB"] * 9, ne], ["9-9-9", ["SUB"] * 11, ne]]
         js = await pg.evaluate("(C) => C.map(c => window.BSPitch.fine(c[0], c[1], c[2]))", cases)
         py = [RL.fine(c[0], c[1], c[2], B.get("places")) for c in cases]     # with the board's own table: the page reads formations the feed has learned since (4-4-2 on 12/2)
-        check(js == py and sum(1 for x in py if x) >= 19, f"and a formation's numbers: {len(cases)} cases, {sum(1 for x in py if x)} resolved, the rest refused, the same both ways (the board's table has {len(B.get('places') or {})} formations)")
+        check(js == py and sum(1 for x in py if x) >= 21, f"and a formation's numbers: {len(cases)} cases, {sum(1 for x in py if x)} resolved, the rest refused, the same both ways (the board's table has {len(B.get('places') or {})} formations)")
+        want_ne = ["LM", "G", "CD-R", "RM", "AM", "AM-L", "RB", "CD-L", "AM-R", "LB", "F"]
+        dj = await pg.evaluate("(E) => E.map(S => window.BSPitch.detailed(S))", [["SUB"] * 11, ["CD-L", "SUB"], ["G", "D", "M", "F"], ["XX", "", None], ["AM-R"]])
+        check(py[-3] == want_ne and py[-2] == want_ne and py[-1] is None and dj == [False, True, False, False, True] and dj == [RL.detailed(x) for x in (["SUB"] * 11, ["CD-L", "SUB"], ["G", "D", "M", "F"], ["XX", "", None], ["AM-R"])],
+              f"an eleven ESPN marks 'SUB' throughout (New England, 12/2) is placed by its formation numbers, not read as drawn places: {py[-3]}")
         names = ["Pascal Groß", "Ferdi Kadıoğlu", "Martin Ødegaard", "Chema Andrés", "Jay Da Silva", "Abdul Fatawu Issahaku", "Viktor Gyökeres", "Jørgen Strand Larsen", "Łukasz Fabiański", "Jean-Philippe Mateta", "O'Brien", "  Two   Spaces ", "", None, "Đorđe Petrović", "Rasmus Højlund", "Þór", "Cœur Ævar"]
         check(await pg.evaluate("(N) => N.map(n => window.BSPitch.fold(n))", names) == [RL.fold(n) for n in names], f"a name is folded for matching as roles.py folds it ({len(names)} names with letters plain folding leaves alone)")
         tried = same = found = 0
@@ -194,16 +210,18 @@ async def league(b, key, phone=True, theme="light"):
             digs = [int(x) for x in str(side["f"] or "").split("-") if x.isdigit()]
             shape = [len(r) for r in rows]; want = [1] + digs if k == "h" else list(reversed([1] + digs))
             if sorted(x["i"] for x in flat) != list(range(11)): good = False; why = "not the eleven"
+            if any(len({x["y"] for x in r}) != 1 for r in rows): good = False; why = f"a row is not level: {[[x['n'] + ' ' + str(x['y']) for x in r] for r in rows if len({x['y'] for x in r}) != 1][:1]}"
             if sum(digs) == 10 and shape != want: good = False; why = f"rows {shape}, formation {side['f']}"
             gk = rows[0] if k == "h" else rows[-1]
-            if len(gk) != 1 or side["p"][gk[0]["i"]][2] not in ("G", "GK") or gk[0]["v"] != "GK": good = False; why = "the keeper is not alone on his line"
+            GKS = keeper_of(side, B.get("places"))
+            if len(gk) != 1 or gk[0]["i"] not in GKS or gk[0]["v"] != "GK": good = False; why = "the keeper is not alone on his line"
             for x in flat:
                 r = side["p"][x["i"]]; p = P.get((str(r[4]), m["id"])) if r[4] is not None else None
-                g = XI.ga_pct(p) if p else None; isgk = side["p"][x["i"]][2] in ("G", "GK")
+                g = XI.ga_pct(p) if p else None; isgk = x["i"] in GKS
                 wantv = "GK" if isgk else (f"{g}%" if g is not None else "–")
                 if x["no"] != (r[1] or "") or x["v"] != wantv or x["clip"] or x["h"] < 44 or x["w"] < 44 or not x["label"].startswith(r[0]): good = False; why = f"{r[0]}: shows {x['no']} {x['n']} {x['v']}, wanted {r[1]} {wantv}; clipped {x['clip']}; {x['w']}x{x['h']}"
             tops = [x for x in flat if x["top"]]
-            vals = [XI.ga_pct(P[(str(r[4]), m["id"])]) for r in side["p"] if r[4] is not None and (str(r[4]), m["id"]) in P and r[2] not in ("G", "GK")]
+            vals = [XI.ga_pct(P[(str(r[4]), m["id"])]) for i_, r in enumerate(side["p"]) if r[4] is not None and (str(r[4]), m["id"]) in P and i_ not in GKS]
             if vals and (len(tops) != 1 or tops[0]["v"] != f"{max(vals)}%"): good = False; why = "the side's best is not the one marked"
             if fine:
                 # the home side plays down the screen, so its right back is on the viewer's left; the away side is the other way up
@@ -217,7 +235,7 @@ async def league(b, key, phone=True, theme="light"):
               f"{tag} {cid}: each side's name and formation, both benches, and a note that says where the places come from" + (" - here, that a side is placed by usual role" if est else "") + "; the page is no wider than the screen")
         if SHOTS and m is with_xi[0]: await (await pg.query_selector(f"#{cid}")).screenshot(path=os.path.join(SHOTS, f"pitch-{key}-{'phone' if phone else 'desk'}-{theme}.png"))
         # ---- a player: his own row, in a sheet, and back
-        side = m["xi"]["home"]; idx = next((i for i, r in enumerate(side["p"]) if r[4] is not None and r[2] not in ("G", "GK")), None); none_i = next((i for i, r in enumerate(side["p"]) if r[4] is None), None)
+        side = m["xi"]["home"]; GKH = keeper_of(side, B.get("places")); idx = next((i for i, r in enumerate(side["p"]) if r[4] is not None and i not in GKH), None); none_i = next((i for i, r in enumerate(side["p"]) if r[4] is None), None)
         if idx is not None:
             before = await pg.evaluate("(id) => [].map.call(document.getElementById(id).querySelectorAll('.cols .pl'), l => l.getAttribute('data-pid'))", cid)
             await pg.evaluate("([id, i]) => { var b = document.getElementById(id).querySelector('.half.h .pp[data-pi=\"' + i + '\"]'); b.focus(); b.click(); }", [cid, idx]); await pg.wait_for_timeout(350)
@@ -353,12 +371,13 @@ async def builder(b, key):
         await pg.evaluate("(k) => document.querySelector('.bgc[data-xi-id=\"' + k + '\"] .bgh').click()", k); await pg.wait_for_timeout(250)
         g = await pg.evaluate(GAME, k)
         good = g and g["open"] and g["tabs"][:3] == ["Line-ups*", "Game lines", "Player legs"] and len(g["pp"]) == 22 and not g["list"] and g["sw"] <= g["iw"]; why = ""
+        GKB = {"h": keeper_of(m["xi"]["home"], B.get("places")), "a": keeper_of(m["xi"]["away"], B.get("places"))}
         for x in (g or {}).get("pp") or []:
             r = m["xi"]["home" if x["k"] == "h" else "away"]["p"][x["i"]]; p = P.get((str(r[4]), m["id"])) if r[4] is not None else None
-            wantv = "GK" if r[2] in ("G", "GK") else (f"{XI.ga_pct(p)}%" if p and XI.ga_pct(p) is not None else "–")
+            wantv = "GK" if x["i"] in GKB[x["k"]] else (f"{XI.ga_pct(p)}%" if p and XI.ga_pct(p) is not None else "–")
             if x["v"] != wantv or x["clip"] or len(x["n"].split()) > 3: good = False; why = f"{r[0]}: {x['n']} {x['v']} (wanted {wantv})"
         check(good, f"{key} builder {k}: the game opens to its line-ups - 22 players, each with the same chance to score or assist his board row shows, names short enough to read" + (f" - {why}" if why else ""))
-        side = m["xi"]["home"]; idx = next((i for i, r in enumerate(side["p"]) if r[4] is not None and r[2] not in ("G", "GK")), None)
+        side = m["xi"]["home"]; GKH = keeper_of(side, B.get("places")); idx = next((i for i, r in enumerate(side["p"]) if r[4] is not None and i not in GKH), None)
         if idx is not None:
             await pg.evaluate("([k, i]) => document.querySelector('.bgc[data-xi-id=\"' + k + '\"] .half.h .pp[data-pi=\"' + i + '\"]').click()", [k, idx]); await pg.wait_for_timeout(300)
             s = await pg.evaluate("""(k) => { var s = document.querySelector('.bgc[data-xi-id="' + k + '"] .ptsheet'); if(!s) return null; var w = s.querySelector('.ptsw').getBoundingClientRect(), a = s.querySelector('[data-add]');

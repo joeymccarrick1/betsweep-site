@@ -74,7 +74,11 @@ def detailed(eleven):
     """ESPN has drawn this eleven place by place ("CD-L", "AM-R" ...) and not only by line. Until some way before kickoff it gives each
     starter one of G / D / M / F and nothing else (seen 12/2: three of four matches still had only those 13 minutes out), and role()
     would call every M a centre midfielder and every F a striker - so a starter keeps his usual role until the places are in."""
-    return any(x and x not in COARSE for x in (str(c or "").upper().strip() for c in (eleven or [])))
+    # A code only counts when it is a place this module reads (12/2 evening, the first live MLS eleven: ESPN gave all eleven New England
+    # starters "SUB" beside a formation and formation numbers 1-11 - read as drawn places, that made a pitch out of nothing; with them
+    # left aside the formation's own table places every starter).
+    S = [str(c or "").upper().strip() for c in (eleven or [])]
+    return any(x and x not in COARSE and role(x, S) is not None for x in S)
 
 
 # ---- ESPN's formation places (owner 12/2, the pitch). Before kickoff ESPN gives each starter only his line (G / D / M / F) - and his
@@ -123,7 +127,7 @@ def learn(table, seen, files, cap=60):
             for t in m.get("teams") or []:
                 xi = t.get("xi") or []; f = str(t.get("formation") or "").strip()
                 codes = [str(p.get("pos") or "").upper().strip() for p in xi]; nums = [str(p.get("fp") or "").strip() for p in xi]
-                if not f or len(xi) != 11 or not detailed(codes) or any(c in ("D", "M", "") for c in codes) or sorted(nums, key=lambda x: (len(x), x)) != [str(k) for k in range(1, 12)]: continue
+                if not f or len(xi) != 11 or not detailed(codes) or any(c in ("D", "M", "") or role(c, codes) is None for c in codes) or sorted(nums, key=lambda x: (len(x), x)) != [str(k) for k in range(1, 12)]: continue
                 key = f"{m.get('id')}:{t.get('ha')}"
                 if key in seen.get(f, []): continue
                 got = dict(zip(nums, codes)); base = places().get(f) if f in PLACES else table.get(f)
