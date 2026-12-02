@@ -213,7 +213,7 @@ aside.bslip > ul.legs2 > li.l2 > .t > small i{font-style:normal;font-weight:700}
 
 .bsec{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:18px 0 8px} .bsec b{font-family:var(--display);font-weight:700;font-size:21px;letter-spacing:.01em} .bsec small{color:var(--mute);font-size:13px}
 #bbest{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 10px;margin:0 -2px;scrollbar-width:none} #bbest::-webkit-scrollbar{display:none}
-.bbc{flex:0 0 84%;max-width:330px;scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 13px 13px;display:flex;flex-direction:column;gap:3px}
+.bbru{color:var(--ink);font-weight:700} .bbc{flex:0 0 84%;max-width:330px;scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 13px 13px;display:flex;flex-direction:column;gap:3px}
 .bbc .bbt{display:flex;align-items:baseline;justify-content:space-between;gap:10px} .bbc .bbt b{font-size:16.5px;font-weight:600;min-width:0} .bbc .bbt b small{font-family:var(--display);font-weight:700;font-size:12px;color:var(--mute);letter-spacing:.04em}
 .bbc .bbt i{font-style:normal;font-family:var(--display);font-weight:700;font-size:22px;font-variant-numeric:tabular-nums} .bbc p{margin:0;color:var(--mute);font-size:13.5px;line-height:1.4}
 .bbadd{margin-top:9px;min-height:44px;border:0;border-radius:10px;background:var(--ink);color:var(--bg);font-family:var(--display);font-weight:700;font-size:14px;letter-spacing:.06em;text-transform:uppercase;cursor:pointer} .bbadd.in{background:var(--red);color:#fff}
@@ -415,7 +415,7 @@ aside.bslip > ul.legs2 > li.l2 > .t > small i{font-style:normal;font-weight:700}
   function best(){
     var L = D.best.filter(function(b){ return (!mk || b[1] === mk) && live(G[D.pl[b[0]].g]); }).slice(0, 12);
     document.getElementById('bbest').innerHTML = L.map(function(b){ var p = D.pl[b[0]], g = G[p.g], l = pleg(p, b[1], p.mk[b[1]][b[2]]);
-      return '<article class="bbc"><div class="bbt"><b>' + E(l.n) + (p.r ? ' <small>' + E(p.r) + '</small>' : '') + '</b><i>' + pc(l.p) + '</i></div><p>' + E(l.l) + (l.o ? ' · FanDuel ' + E(l.o) : '') + '</p><p>' + E(g.gk) + ' · ' + E(g.when) + '</p>' + addBtn(l, 'bbadd', '✓ In your parlay', '+ Add to parlay') + '</article>'; }).join('')
+      return '<article class="bbc"><div class="bbt"><b>' + E(l.n) + (p.r ? ' <small>' + E(p.r) + '</small>' : '') + '</b><i>' + pc(l.p) + '</i></div><p>' + E(l.l) + (l.o ? ' · FanDuel ' + E(l.o) : '') + (p.ru ? ' · <b class="bbru">+' + p.ru + ' min tonight</b>' : '') + '</p><p>' + E(g.gk) + ' · ' + E(g.when) + '</p>' + addBtn(l, 'bbadd', '✓ In your parlay', '+ Add to parlay') + '</article>'; }).join('')
       || (D.lines.filter(function(x){ return x.b && live(G[x.g]) && (!mk || x.m === mk); }).slice(0, 12).map(function(x){ var g = G[x.g];
         return '<article class="bbc"><div class="bbt"><b>' + E(x.n) + '</b><i>' + pc(x.p) + '</i></div><p>' + E(x.l) + (x.o ? ' · ' + E(x.bn || '') + ' ' + E(x.o) : '') + '</p><p>' + E(g.gk) + ' · ' + E(g.when) + '</p>' + addBtn(x.leg, 'bbadd', '✓ In your parlay', '+ Add to parlay') + '</article>'; }).join('') || '<p class="none">No leg in that market right now.</p>'); }
   function gbody(gi){ var g = G[gi], v = view[gi] || (D.pl.length ? 'pl' : 'gl'), qq = q.toLowerCase(), isLine = !!mk && !MK[mk][2];
