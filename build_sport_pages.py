@@ -240,7 +240,7 @@ SP_CSS = r"""
 .spwrap{max-width:1360px;margin:0 auto}
 .spf{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:0 0 10px;margin:0 0 6px} .spf::-webkit-scrollbar{display:none}
 .spf button{flex:none;font:inherit;font-family:var(--display);font-weight:700;font-size:13.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--ink);background:none;border:1.5px solid var(--line);border-radius:999px;padding:7px 13px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:36px}
-.spf button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.spf button[hidden]{display:none} .spf button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .sph2{display:flex;align-items:baseline;gap:8px;margin:18px 0 10px;font-family:var(--display);font-weight:700;font-size:15px;letter-spacing:.06em;text-transform:uppercase}
 .sph2 small{font-family:var(--body);font-weight:500;font-size:12.5px;letter-spacing:0;text-transform:none;color:var(--mute)} .sph2::after{content:"";flex:1;height:1px;background:var(--line);align-self:center}
 .play.spl .ptop .trk{margin-left:auto;flex:none;align-self:flex-start;font-family:var(--display);font-weight:700;font-size:11px;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--line);border-radius:999px;padding:2px 8px;color:var(--mute);white-space:nowrap}
@@ -1109,6 +1109,9 @@ FILTER_JS = r"""(function(){
   try { var q = new URLSearchParams(location.search); g = q.get('g') || ''; s = q.get('s') || ''; } catch(e){}
   function row(id, a){ var r = document.getElementById(id); if(!r) return null; if(!r.querySelector('[' + a + '="' + (a === 'data-g' ? g : s) + '"]')){ if(a === 'data-g') g = ''; else s = ''; } return r; }
   var rg = row('spg', 'data-g'), rs = row('sps', 'data-s');
+  // a game with nothing on this page gets no chip (owner 12/1: "Are there some games that just don't have trends?" - the round after next has none yet: a player's cards are for his next match)
+  if(rg){ var has = {}; [].forEach.call(l.querySelectorAll('.play'), function(c){ has[c.getAttribute('data-g') || ''] = 1; });
+    [].forEach.call(rg.children, function(b){ var v = b.getAttribute('data-g') || ''; if(v && !has[v]){ b.hidden = true; if(g === v) g = ''; } }); }
   function on(r, a, v){ if(r) [].forEach.call(r.children, function(b){ b.classList.toggle('on', (b.getAttribute(a) || '') === v); }); }
   var more = document.getElementById('spmore'), open = false, CAP = 24;
   function apply(){ var n = 0; [].forEach.call(l.querySelectorAll('.play'), function(c){ var ok = (!g || c.getAttribute('data-g') === g) && (!s || c.getAttribute('data-s') === s); if(ok) n++; c.hidden = !ok || (!open && n > CAP); });
