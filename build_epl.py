@@ -433,14 +433,14 @@ def record_block(R):
                  + (f'; {mkt["o25"]["n"]} had a 2.5 goal line.' if mkt.get("o25") else '.'))
     fd = (R.get("fd") or {}).get("total") or {}; ftab = ""
     if (fd.get("all") or {}).get("legs"):
-        FL = {"goal": "To score", "assist": "An assist", "shots": "Shots, X or more", "sot": "On target, X or more", "all": "Every leg"}
+        FL = {"goal": "To score", "assist": "An assist", "ga": "To score or assist", "shots": "Shots, X or more", "sot": "On target, X or more", "all": "Every leg"}
         def frow(k):
             x = fd[k]; m_, p_ = f3(x["model"]), f3(x["price"])
             who = "same" if m_ == p_ else ("model" if x["model"] < x["price"] else "price")
             return (f'<tr data-k="fd_{k}"><th>{FL[k]} <i>({x["legs"]})</i></th><td class="{"win" if who == "model" else ""}">{m_}</td><td class="{"win" if who == "price" else ""}">{p_}</td>'
                     f'<td class="nbrc-w">{"model closer" if who == "model" else ("price closer" if who == "price" else "the same")}</td></tr>')
         ftab = ('<table class="nbrc-t nbrc-m nbrc-fd"><thead><tr><th>Player legs against FanDuel</th><th>Model</th><th>FanDuel</th><th></th></tr></thead><tbody>'
-                + "".join(frow(k) for k in ("goal", "assist", "shots", "sot", "all") if fd.get(k)) + '</tbody></table>')
+                + "".join(frow(k) for k in ("goal", "assist", "ga", "shots", "sot", "all") if fd.get(k)) + '</tbody></table>')
         fa = fd["all"]; nm = len((R.get("fd") or {}).get("matches") or {})
         mnote = (mnote + " " if mnote else "") + (f'FanDuel priced {fa["legs"]} player legs across {nm} {plural(nm, "match", "matches")} before kickoff. The model rated {fa["liked"]} of them above the price; '
                  f'{fa["liked_hit"]} hit, and one unit on each would have {"won" if fa["liked_units"] >= 0 else "lost"} {abs(fa["liked_units"]):.1f} units. FanDuel\'s number still has its cut in it.')
