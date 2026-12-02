@@ -1980,7 +1980,7 @@ BUILD_JS = r"""(function(){
     document.getElementById('bbest').innerHTML = L.map(function(b){ var p = D.pl[b[0]], g = G[p.g], l = pleg(p, b[1], p.mk[b[1]][b[2]]);
       return '<article class="bbc"><div class="bbt"><b>' + E(l.n) + (p.r ? ' <small>' + E(p.r) + '</small>' : '') + '</b><i>' + pc(l.p) + '</i></div><p>' + E(l.l) + (l.o ? ' · FanDuel ' + E(l.o) : '') + (p.ru ? ' · <b class="bbru">+' + p.ru + ' min tonight</b>' : '') + '</p><p>' + E(g.gk) + ' · ' + E(g.when) + '</p>' + addBtn(l, 'bbadd', '✓ In your parlay', '+ Add to parlay') + '</article>'; }).join('')
       || (D.lines.filter(function(x){ return x.b && live(G[x.g]) && (!mk || x.m === mk); }).slice(0, 12).map(function(x){ var g = G[x.g];
-        return '<article class="bbc"><div class="bbt"><b>' + E(x.n) + '</b><i>' + pc(x.p) + '</i></div><p>' + E(x.l) + (x.o ? ' · ' + E(x.bn || '') + ' ' + E(x.o) : '') + '</p><p>' + E(g.gk) + ' · ' + E(g.when) + '</p>' + addBtn(x.leg, 'bbadd', '✓ In your parlay', '+ Add to parlay') + '</article>'; }).join('') || '<p class="none">No leg in that market right now.</p>'); }
+        return '<article class="bbc"><div class="bbt"><b>' + E(x.n) + '</b><i>' + pc(x.p) + '</i></div><p>' + E(x.l) + (x.o ? ' · ' + E(x.bn || '') + ' ' + E(x.o) : '') + '</p><p>' + E(g.gk) + ' · ' + E(g.when) + '</p>' + addBtn(x.leg, 'bbadd', '✓ In your parlay', '+ Add to parlay') + '</article>'; }).join('') || '<p class="none">' + (mk && D.pl.some(function(p){ return p.mk[mk] && live(G[p.g]); }) ? 'None of the best legs is in this market. Every player\'s number for it is in the games below.' : 'No leg in that market right now.') + '</p>'); }
   function gbody(gi){ var g = G[gi], xi = hasXI(g), v = view[gi] || (xi ? 'xi' : D.pl.length ? 'pl' : 'gl'), qq = q.toLowerCase(), isLine = !!mk && !MK[mk][2];
     if(isLine) v = 'gl'; else if(mk || qq) v = 'pl';
     if(v === 'xi' && !xi) v = D.pl.length ? 'pl' : 'gl';
@@ -2166,6 +2166,10 @@ def builder(sport, B):
             pl.append({"id": pid, "n": s_name(p), "r": p.get("role") or p.get("pos") or "", "g": gi[mid], "s": 0 if p["team"] == g["a"] else 1, "mk": mk, **({"tg": st or xi} if (st or xi) else {}), **({"fn": fn.group(1)} if fn else {}), **({"eg": [eg, fdo["goal"], fdo["assist"]]} if eg is not None else {})})
             if (pid, mid) in nxt and p.get("xi") != "no":
                 for s, R in mk.items():
+                    # "to score or assist" stays out of Best legs (12/2, with its first real prices): FanDuel prices it far short of the
+                    # model's fair price for nearly every player (Tottenham v Fulham: its prices add up to 8.0 players doing it, the model's
+                    # to 4.9, a 2.4-goal match gives about 4), so "priced like a main line, most likely first" would list legs the model
+                    # itself rates poor value. The weekly grade (fd_grade) now covers the leg; revisit with its record.
                     if s == "ga": continue
                     # best legs: with a FanDuel price, the ones priced like a main line (-200 to +150); without, the model's 50 to 72%
                     c = [i for i, r in enumerate(R) if ((-200 <= r[2] <= 150) if len(r) > 2 else (0.5 <= r[1] <= 0.72 and not FD.get(mid)))]
