@@ -16,6 +16,7 @@ fetched when a game is opened, shared by both teams' pages). build_site.py place
 """
 import os, csv, json, html, collections, urllib.request
 import fantasy_nav as _FN   # the section tabs (bsTabs) for the teams index
+import scheme as _SCH       # 12/2: the Trenches tab - pass rush and protection, boxes, play-calling tendencies, who is on the field
 
 HERE = os.path.dirname(os.path.abspath(__file__)); IN = os.path.join(HERE, "in"); OUT = os.path.join(HERE, "out")
 E = html.escape; SEASON = 2026
@@ -125,6 +126,8 @@ def rec(a): return f"{a[0]}-{a[1]}" + (f"-{a[2]}" if a[2] else "")
 try: B = json.load(open(os.path.join(OUT, "builder_data.json")))
 except Exception: B = {"week": 0, "games": []}
 W = int(B.get("week") or 0)
+SCH = _SCH.read(OUT)
+if SCH and int(SCH.get("week") or 0) != W: SCH = None      # numbers built for another week are not shown
 def this_week(t):
     for g in B.get("games", []):
         if t in (g.get("a"), g.get("b")): return g
@@ -201,7 +204,7 @@ TCSS = """<style>
 </style>"""
 def head(title, desc):
     link, _ = __import__("account")._base_css()
-    return f'<title>{E(title)}</title>\n<meta name="description" content="{E(desc)}">\n{link}\n<link rel="stylesheet" href="/player/player.css">\n{TCSS}\n'
+    return f'<title>{E(title)}</title>\n<meta name="description" content="{E(desc)}">\n{link}\n<link rel="stylesheet" href="/player/player.css">\n{TCSS}\n<style>{_SCH.CSS}</style>\n'
 
 def stat_table(t):
     s = S[t]
@@ -325,7 +328,8 @@ for t in TEAMS:
     desc = f'{full(t)} 2026: {s["w"]}-{s["l"]} record, points and yards per game with league ranks, against-the-spread and over/under record, and the box score of every game this season.'
     # 11/17 (page pass): 5.8 phone screens in one scroll. Stats (at a glance, the per-game table, the defense against each role),
     # Games (results, schedule, box scores) and Leaders are one tab each; the page opens on Stats. #games / #leaders open theirs.
-    _th, _tb = _FN.panels("tpTabs", [(i, lab, h) for i, lab, h in (("stats", "Stats", sheet(t) + stat_table(t) + vs_roles(t)), ("games", "Games", games_block(t)), ("leaders", "Leaders", leaders(t))) if h], None)
+    _th, _tb = _FN.panels("tpTabs", [(i, lab, h) for i, lab, h in (("stats", "Stats", sheet(t) + stat_table(t) + vs_roles(t)), ("games", "Games", games_block(t)), ("leaders", "Leaders", leaders(t)),
+                                                                    ("trenches", "Trenches", _SCH.team_block(SCH, t, BR.NAMES) if SCH else "")) if h], None)
     body = (head(f'{full(t)} stats, results & box scores · BetSweep', desc) +
             f'<div class="pp tpage" data-team="{t}"><p class="crumb"><a href="/teams/">Teams</a> › {E(DIV.get(t, ""))} › {E(full(t))}</p>'
             f'<header><span class="tb" data-hm="{E(t)}" style="--p:{c1};--s:{c2}">{E(t)}</span><h1>{__import__("helmets").wm(t, full(t))}</h1><div class="sub">{sub}</div><div class="acts">{acts}</div></header>'

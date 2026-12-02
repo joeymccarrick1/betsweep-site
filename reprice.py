@@ -49,6 +49,7 @@ BUILD = [
     ("boards", "build_boards.py", "hard"),
     ("calls", "build_calls.py", "soft"),
     ("red-zone TD model", "rztd.py {W}", "soft"),
+    ("trenches and tendencies", "scheme.py {W}", "soft"),   # owner 12/2: pass rush, boxes, play-calling tendencies and who is on the field, for the game previews (out/scheme.json)
     ("builder", "build_builder.py", "hard"),
     ("players (first pass: lets the team, dossier and home pages link them)", "build_players.py", "soft"),
     ("live", "build_live.py", "hard"),

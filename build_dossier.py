@@ -19,6 +19,7 @@ in/ctx_news.json, research/situational_spots.json. Writes out/dossier/<gid>.html
 """
 import os, re, csv, json, math, html, collections, urllib.request
 import fantasy_nav as _FN   # the section tabs (bsTabs): one column shows the game or one offense at a time
+import scheme as _SCH       # 12/2: 'In the trenches' - pass rush against protection, boxes against the run, tendencies, who is on the field
 HERE = os.path.dirname(os.path.abspath(__file__)); IN = os.path.join(HERE, "in"); OUT = os.path.join(HERE, "out")
 E = html.escape; SEASON = 2026; NV = "https://github.com/nflverse/nflverse-data/releases/download"
 FIX = {"LAR": "LA", "JAC": "JAX", "WSH": "WAS", "OAK": "LV", "SD": "LAC", "STL": "LA"}
@@ -40,6 +41,8 @@ from plydata import slugify
 _ns = {"HERE": HERE}; exec(open(os.path.join(HERE, "brand.py")).read(), _ns); NAMES, TEAMCOL = _ns["NAMES"], _ns["TEAMCOL"]
 
 B = jload(os.path.join(OUT, "builder_data.json"), {"week": 0, "games": [], "legs": []}); W = int(B.get("week") or 0)
+SCH = _SCH.read(OUT)
+if SCH and int(SCH.get("week") or 0) != W: SCH = None      # numbers built for another week are not shown: no block is better than a stale one
 TS = [r for r in rows(f"stats_team_week_{SEASON}.csv", f"{NV}/stats_team/stats_team_week_{SEASON}.csv") if r.get("season_type", "REG") == "REG"]
 PS = [r for r in rows(f"stats_player_week_{SEASON}.csv", f"{NV}/stats_player/stats_player_week_{SEASON}.csv") if r.get("season_type", "REG") == "REG" and int(r["week"]) < (W or 99)]
 TS = [r for r in TS if int(r["week"]) < (W or 99)]
@@ -272,6 +275,7 @@ CSS = """<style>
 .dsgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
 .dsgrid a{display:block;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px} .dsgrid a:hover{border-color:var(--red)}
 .dsgrid b{font-family:var(--display);font-weight:700;font-size:20px} .dsgrid small{display:block;color:var(--mute);font-size:12.5px;margin-top:4px}
+""" + _SCH.CSS + """
 </style>"""
 def head(title, desc):
     link, _ = __import__("account")._base_css()
@@ -302,6 +306,7 @@ for g in B.get("games", []):
     for off, d in ((a, b), (b, a)):
         sh, sd = similar_block(off, d); lh, ld = leak_block(off, d); sims[off] = sd; leaks[off] = ld
         sides += (f'<div data-tab="o{off.lower()}" class="fxoff"><section><h2>{badge(off)} {E(NAMES.get(off, off))} offense vs similar defenses</h2><p class="none">Context, not a pick: tested 2024-26, a player&#39;s numbers against the most similar past defenses did not predict his next game (players 20%+ above their average in those games hit FanDuel overs 46.5% vs 56.7% priced).</p>{sh}</section>'
+                  + (_SCH.block(SCH, off, d, NAMES) if SCH else "") +
                   f'<section><h2>Where the {E(NAMES.get(d, d))} defense leaks <small>by role, this season</small></h2>{lh}</section>'
                   f'<section><h2>{E(off)} running hot / cold <small>last 3 games vs season</small></h2><ul class="fl">' + ("".join(f'<li class="{k}">{E(t)}</li>' for k, t in heat(off)) or '<li>Nobody 25%+ off his season pace.</li>') + '</ul></section></div>')
     script = ""
@@ -310,7 +315,7 @@ for g in B.get("games", []):
                   + (f' {mk_src}line: {E(home if spr >= 0 else away)} {-abs(spr):g}' if spr is not None else "") + (f', total {tot_line}' if tot_line else "") + '.</p>')
     fl = "".join(f'<li class="{k}">{E(t)}</li>' for k, t in flags) or '<li>No weather, defensive-injury or news flags in this build.</li>'
     sp = "".join(f'<li class="{"good" if k == "lean" else ""}">{E(t)}</li>' for k, t in spot) or '<li>No tested spot applies to this game.</li>'
-    desc = f'{away} at {home}, Week {W}: how each offense has done against defenses like this one, where each defense leaks by position, game script, weather, injuries, news and the situational spots that actually hold up.'
+    desc = f'{away} at {home}, Week {W}: how each offense has done against defenses like this one, pass rush against protection and who is on the field, where each defense leaks by position, game script, weather, injuries, news and the situational spots that actually hold up.'
     body = (head(f'{away} @ {home} game preview · Week {W} · BetSweep', desc) +
             f'<div class="pp dsp"><p class="crumb"><a href="/dossier/">Game previews</a> › {E(away)} @ {E(home)}</p>'
             f'<header><span class="tb" style="--p:#d7332a;--s:#8f1d17">{W}</span><h1>{E(away)} @ {E(home)}</h1><div class="sub"><span>{E(g.get("kick", ""))}</span><span>Week {W} game preview</span></div>'
@@ -328,12 +333,12 @@ for g in B.get("games", []):
             'function has(x){return T.some(function(t){return t.id===x})}var s=(location.hash||"").slice(1);'
             'var B=bsTabs.mount(h,T,{root:h.closest(".pp"),start:has(s)?s:"game"});window.addEventListener("hashchange",function(){var y=(location.hash||"").slice(1);if(has(y))B.show(y)});})();</script></div>')
     open(os.path.join(OUT, "dossier", gid + ".html"), "w").write(body)
-    J["games"][gid] = {"a": a, "b": b, "kick": g.get("kick"), "script": probs, "flags": [t for _, t in flags], "spots": [{"k": k, "t": t} for k, t in spot], "similar": sims, "leak": leaks}
+    J["games"][gid] = {"a": a, "b": b, "kick": g.get("kick"), "script": probs, "flags": [t for _, t in flags], "spots": [{"k": k, "t": t} for k, t in spot], "similar": sims, "leak": leaks, "trench": ({o_: _SCH.reads(SCH, o_, d_) for o_, d_ in ((a, b), (b, a)) if o_ in SCH.get("teams", {}) and d_ in SCH.get("teams", {})} if SCH else {})}
     cards.append((g.get("sort", ""), f'<a href="/dossier/{E(gid)}/"><b>{E(away)} @ {E(home)}</b><small>{E(g.get("kick", ""))} · {E(g.get("most", "") or "")}</small>'
                   + "".join(f'<small>{E(t[:110])}</small>' for k, t in spot if k == "lean") + '</a>'))
 idx = (head(f"Game previews · Week {W} · BetSweep", "Every game this week: similar-defense splits, where each defense leaks, game script, weather, injuries, news and tested situational spots.") +
        f'<div class="pp"><p class="crumb"><a href="/">Home</a> › Game previews</p><header><span class="tb" style="--p:#d7332a;--s:#8f1d17">{W}</span><h1>Game previews</h1>'
-       '<div class="sub"><span>the read before the bet</span><span>similar defenses · leaks by role · script · weather · injuries · news · spots</span></div></header>'
+       '<div class="sub"><span>the read before the bet</span><span>similar defenses · trenches · leaks by role · script · weather · injuries · news · spots</span></div></header>'
        '<div class="dsgrid">' + "".join(h for _, h in sorted(cards)) + '</div></div>')
 open(os.path.join(OUT, "dossier", "index.html"), "w").write(idx)
 json.dump(J, open(os.path.join(OUT, "dossier.json"), "w"), separators=(",", ":"))
