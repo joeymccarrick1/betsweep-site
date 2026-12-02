@@ -199,6 +199,14 @@ body.hasslip{padding-bottom:64px}
 :is(.slipwrap .panel.slip,aside.bslip) > details.more2 > .note{padding:8px 12px;margin:0;font-size:12px;color:var(--mute);border-top:1px solid var(--line)} :is(.slipwrap .panel.slip,aside.bslip) > details.more2 > .note:empty{display:none}
 :is(.slipwrap .panel.slip,aside.bslip) > *{box-sizing:border-box;align-self:stretch;justify-self:stretch;flex:1 1 100%;min-width:0} :is(.slipwrap .panel.slip,aside.bslip) > .tgt,:is(.slipwrap .panel.slip,aside.bslip) > details.more2{display:block;width:auto} :is(.slipwrap .panel.slip,aside.bslip) > h2 > .n{display:none} :is(.slipwrap .panel.slip,aside.bslip) > .tgt .ends span:nth-child(2){display:none} @media (max-width:900px){ .slipwrap.open .panel.slip > .acts.books3{flex-wrap:wrap} .slipwrap.open .panel.slip > .acts.books3 #savepin{display:flex !important;align-items:center;justify-content:center;flex:1 1 100%;min-height:44px;border-radius:10px;background:var(--ink);border:0;color:var(--bg);font-family:var(--display);font-weight:700;font-size:14px;letter-spacing:.06em;text-transform:uppercase} .slipwrap .panel.slip > .acts.tools2 > #savesl{display:none} }   /* owner 11/14: Save on screen beside FanDuel on a phone (tests/builder_save_pop.py): the pinned one, not a second one in the tools row */
 
+aside.bslip .ssask{margin:10px 14px 14px;padding:12px 14px;border:1.5px solid var(--ink);border-radius:14px;background:var(--card)} aside.bslip .ssask h3{margin:0 0 4px;font-family:var(--display);font-size:19px;letter-spacing:.02em}
+aside.bslip .ssask p{margin:0 0 10px;font-size:13px;line-height:1.45;color:var(--mute)} aside.bslip .ssask p b{color:var(--ink)}
+aside.bslip .ssaf{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px} aside.bslip .ssaf label{display:grid;gap:4px;font-size:12px;color:var(--mute)}
+aside.bslip .ssaf label span{display:flex;align-items:center;gap:6px;border:1.5px solid var(--line);border-radius:10px;padding:4px 8px;background:var(--bg)} aside.bslip .ssaf label span i{font-style:normal;color:var(--mute)}
+aside.bslip .ssaf input{flex:1;min-width:0;width:100%;font:inherit;font-size:16px;border:0;background:none;color:var(--ink);padding:5px 0;outline:0}
+aside.bslip .ssaf button{flex:none;width:30px;height:30px;border-radius:8px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:700 17px/1 var(--display);cursor:pointer}
+aside.bslip .ssab{display:flex;gap:8px} aside.bslip .ssab > *{flex:1;text-align:center;font:inherit;font-family:var(--display);font-weight:700;font-size:15px;letter-spacing:.03em;text-transform:uppercase;text-decoration:none;padding:10px 8px;border-radius:10px;border:1.5px solid var(--line);background:none;color:var(--ink);cursor:pointer}
+aside.bslip .ssab > .pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 aside.bslip .sstyp{display:flex;align-items:center;gap:10px;margin:0 14px 10px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:13px;color:var(--mute)}
 aside.bslip .sstyp input{flex:none;width:96px;font:inherit;font-size:16px;text-align:center;border:1.5px solid var(--line);border-radius:8px;padding:6px;background:var(--bg);color:var(--ink)}
 aside.bslip i.sptag,.bslip i.sptag{font-style:normal;font-family:var(--display);font-weight:700;font-size:10px;letter-spacing:.06em;border:1px solid var(--line);border-radius:4px;padding:0 4px;color:var(--mute);margin-right:2px}
@@ -250,6 +258,14 @@ aside.bslip > ul.legs2 > li.l2 > .t > small i{font-style:normal;font-weight:700}
 </div>
 <div class="spwrap">
 <p class="sppre"><b>Premier League Parlay Builder.</b> Every leg the model prices, with FanDuel's price and the gap to the model where it is saved (Premier League). Open a game, pick a player, and slide a market to the line you want. The slip shows the chance of the whole thing, its fair price and the edge against your book's price, and follows you to the boards.</p><div class="bsec"><b>Best legs</b><small>priced like a main line at FanDuel where its price is saved, most likely first · swipe</small></div><div id="bbest"></div><div class="bsec"><b>Bet by market</b><small>one market in every game · tap again to clear</small></div><div id="bmk"><button type="button" data-m="goal">Anytime goal</button><button type="button" data-m="assist">Anytime assist</button><button type="button" data-m="ga">To score or assist</button><button type="button" data-m="shots">Shots</button><button type="button" data-m="sot">Shots on target</button><button type="button" data-m="res">Result</button></div><div class="spsrch"><input type="search" id="bldq" placeholder="Find a player" aria-label="Find a player"></div><div id="bgames"></div><script src="/epl/build/data-b1e0e4dba1fe.js"></script><style>
+aside.bslip .ssask{margin:10px 14px 14px;padding:12px 14px;border:1.5px solid var(--ink);border-radius:14px;background:var(--card)} aside.bslip .ssask h3{margin:0 0 4px;font-family:var(--display);font-size:19px;letter-spacing:.02em}
+aside.bslip .ssask p{margin:0 0 10px;font-size:13px;line-height:1.45;color:var(--mute)} aside.bslip .ssask p b{color:var(--ink)}
+aside.bslip .ssaf{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px} aside.bslip .ssaf label{display:grid;gap:4px;font-size:12px;color:var(--mute)}
+aside.bslip .ssaf label span{display:flex;align-items:center;gap:6px;border:1.5px solid var(--line);border-radius:10px;padding:4px 8px;background:var(--bg)} aside.bslip .ssaf label span i{font-style:normal;color:var(--mute)}
+aside.bslip .ssaf input{flex:1;min-width:0;width:100%;font:inherit;font-size:16px;border:0;background:none;color:var(--ink);padding:5px 0;outline:0}
+aside.bslip .ssaf button{flex:none;width:30px;height:30px;border-radius:8px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:700 17px/1 var(--display);cursor:pointer}
+aside.bslip .ssab{display:flex;gap:8px} aside.bslip .ssab > *{flex:1;text-align:center;font:inherit;font-family:var(--display);font-weight:700;font-size:15px;letter-spacing:.03em;text-transform:uppercase;text-decoration:none;padding:10px 8px;border-radius:10px;border:1.5px solid var(--line);background:none;color:var(--ink);cursor:pointer}
+aside.bslip .ssab > .pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 aside.bslip .sstyp{display:flex;align-items:center;gap:10px;margin:0 14px 10px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:13px;color:var(--mute)}
 aside.bslip .sstyp input{flex:none;width:96px;font:inherit;font-size:16px;text-align:center;border:1.5px solid var(--line);border-radius:8px;padding:6px;background:var(--bg);color:var(--ink)}
 aside.bslip i.sptag,.bslip i.sptag{font-style:normal;font-family:var(--display);font-weight:700;font-size:10px;letter-spacing:.06em;border:1px solid var(--line);border-radius:4px;padding:0 4px;color:var(--mute);margin-right:2px}
@@ -265,12 +281,13 @@ aside.bslip > ul.legs2 > li.l2 > .t > small i{font-style:normal;font-weight:700}
 <aside class="bslip" id="bslip" data-sport="epl" data-always hidden>
  <div class="slipbar" id="bslipbar" role="button" tabindex="0" aria-expanded="false"><b>Your slip</b><span class="n">0</span></div>
  <h2>Your slip <span class="n"></span></h2>
+ <div class="ssask" id="bslipAsk" hidden></div>
  <div class="price" id="bslipPrice"></div>
  <label class="sstyp" id="sstyp" hidden><span>Your book's price for the whole slip</span><input id="sstypv" inputmode="text" placeholder="+300" aria-label="The price your book shows for the whole slip"><span id="sstypo"></span></label>
  <ul id="bslipLegs" class="legs2"></ul>
  <div class="acts books3"><a class="fd" id="bslipSend" href="#" target="_blank" rel="noopener" aria-disabled="true">Bet on FanDuel</a></div>
  <p class="note" id="bslipNote"></p>
- <div class="acts tools2"><button type="button" class="pri" id="bslipCopy">Copy</button><a class="sec" id="bslipBuild" href="/epl/build/">Open in Parlay Builder</a><button type="button" id="bslipClear">Clear</button></div>
+ <div class="acts tools2"><button type="button" class="pri" id="bslipCopy">Copy</button><a class="sec" id="bslipBuild" href="/epl/build/">Open in Parlay Builder</a><button type="button" id="bslipSave">Save</button><button type="button" id="bslipClear">Clear</button></div>
 </aside>
 <script>(function(){
   var W = document.getElementById('bslip'); if(!W) return;
@@ -355,6 +372,7 @@ aside.bslip > ul.legs2 > li.l2 > .t > small i{font-style:normal;font-weight:700}
     note.textContent = (ok.length ? 'Opens FanDuel with ' + ok.length + ' of ' + n + ' leg' + (n > 1 ? 's' : '') + ' on your betslip at FanDuel\'s current price. Read every leg there before you place it. ' : 'FanDuel links are not saved for these legs yet: add them on FanDuel by hand. ')
       + (ok.length && ok.length < n ? 'Add by hand: ' + ALL.filter(function(l){ return ok.indexOf(l) < 0; }).map(function(l){ return l.n + ' ' + l.l; }).join('; ') + '. ' : '')
       + (same ? 'Two or more legs share a game, so they move together: the model\'s chance here multiplies them as if separate and is a rough guide.' : '');
+    LAST = {book: book, p: p >= 0 ? p : null, about: about};
     typ.hidden = !(p >= 0); if(p >= 0) typed(p); }
   function typed(p){ var v = $('#sstypv').value, o = $('#sstypo'), d = dec(v); if(!d){ o.textContent = ''; return; } var e = (p - 1 / d) * 100; o.innerHTML = '<b class="' + (e >= 0 ? 'up' : 'dn') + '">Edge ' + (e >= 0 ? '+' : '') + e.toFixed(1) + '</b> · needs ' + (100 / d).toFixed(0) + '%'; }
   document.addEventListener('click', function(ev){
@@ -371,8 +389,49 @@ aside.bslip > ul.legs2 > li.l2 > .t > small i{font-style:normal;font-weight:700}
     if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, function(){}); });
   $('#sstypv').addEventListener('input', function(){ render(); });
   window.addEventListener('storage', function(e){ if(e.key === KEY || e.key === NKEY){ load(); render(); } else if(/^bs_slipk_w/.test(e.key || '')) nflRefresh(); });
-  window.addEventListener('pageshow', function(){ load(); render(); nflRefresh(); });
+  window.addEventListener('pageshow', function(){ load(); render(); nflRefresh(); setTimeout(askPlaced, 400); });
   document.addEventListener('bs:fill', function(){ mark(); });   /* a player's row was just written into the page (build_nba.py fill): tick the legs already on the slip */
+  /* ---- Save, and "Did you place it?" (owner 12/1: one slip across every sport; this is its record) ----
+     A slip with any non-NFL leg is kept in its own device list, bs_xslips, not in the NFL week lists: those are graded from NFL box scores
+     and a slip with an EPL leg in it would be marked won on its NFL legs alone. My BetSweep shows this list and grades each leg from
+     /<sport>/res.json. Device only: it is not in the account's synced keys. Which book the slip went to is not written down. */
+  var LAST = {book: null, p: null, about: false}, XS = 'bs_xslips', WENT = 'bs_xwent';
+  function nflWeek(){ var w = null; try { for(var i = 0; i < localStorage.length; i++){ var m = /^bs_slipk_w(\d+)$/.exec(localStorage.key(i) || ''); if(m && (JSON.parse(localStorage.getItem(m[0]) || '[]') || []).length) w = Math.max(w || 0, +m[1]); } } catch(e){} return w; }
+  function sigNow(){ return nflLegs().concat(slip).map(function(l){ return l.id; }).sort().join('\n'); }
+  function keep(placed, odds, wager){ var ALL = nflLegs().concat(slip); if(!ALL.length) return null;
+    var list = []; try { list = JSON.parse(localStorage.getItem(XS) || '[]'); if(!Array.isArray(list)) list = []; } catch(e){ list = []; }
+    var est = LAST.book ? +dam(LAST.book).replace('+', '') : null, o = odds != null ? odds : est;
+    var rec = {id: 'x' + Date.now().toString(36), name: 'Slip ' + (list.length + 1) + (o != null ? ' · ' + (o > 0 ? '+' : '') + o : ''), odds: o, fair: LAST.p != null ? Math.round(LAST.p * 10000) / 10000 : null, saved: Date.now(),
+      legs: ALL.map(function(l){ var x = {id: l.id, sp: l.sp, n: l.n, l: l.l, p: l.p, g: l.g, gk: l.gk, ko: l.ko || null}; if(l.o) x.o = l.o; if(l.k) x.k = l.k; return x; })};
+    if(placed) rec.placed = Date.now(); if(wager > 0) rec.wager = Math.round(wager * 100) / 100;
+    if(ALL.some(function(l){ return l.sp === 'nfl'; })) rec.w = nflWeek();
+    list.push(rec); if(list.length > 200) list = list.slice(-200);
+    try { localStorage.setItem(XS, JSON.stringify(list)); } catch(e){ return null; } return rec; }
+  function went(){ try { return JSON.parse(sessionStorage.getItem(WENT) || 'null'); } catch(e){ return null; } }
+  function setWent(w){ try { if(w) sessionStorage.setItem(WENT, JSON.stringify(w)); else sessionStorage.removeItem(WENT); } catch(e){} }
+  function askBox(html){ var a = $('#bslipAsk'); a.innerHTML = html; a.hidden = !html; if(html){ W.classList.add('open'); $('#bslipbar').setAttribute('aria-expanded', 'true'); } }
+  function askPlaced(){ var w = went(); if(!w || w.asked) return; var age = Date.now() - w.t; if(age < 2500 || age > 2 * 3600e3) return;
+    if(w.sig !== sigNow() || !w.sig){ setWent(null); return; }
+    w.asked = 1; setWent(w); var est = LAST.book ? +dam(LAST.book).replace('+', '') : null, neg = est != null && est < 0;
+    askBox('<h3>Did you place it?</h3><p>' + (est != null ? 'Our price for it was ' + (LAST.about ? 'about ' : '') + (est > 0 ? '+' : '') + est + '. ' : '') + 'Type what FanDuel gave you and it is saved at that price and graded on My BetSweep.</p>'
+      + '<div class="ssaf"><label>The price you got<span><button type="button" id="ssasg" data-s="' + (neg ? '-' : '+') + '" aria-label="Plus or minus price">' + (neg ? '−' : '+') + '</button><input id="ssapo" type="text" inputmode="numeric" autocomplete="off" maxlength="6" value="' + (est != null ? Math.abs(est) : '') + '" aria-label="The price you got"></span></label>'
+      + '<label>Your bet<span><i>$</i><input id="ssapw" type="text" inputmode="decimal" autocomplete="off" maxlength="7" placeholder="optional" aria-label="Your bet in dollars"></span></label></div>'
+      + '<div class="ssab"><button type="button" class="pri" id="ssayes">Yes, track it</button><button type="button" id="ssano">Not yet</button></div>'); }
+  function clearAll(){ slip = []; save(); nflLegs().slice().forEach(function(l){ dropNfl(l.id); }); render(); }
+  W.addEventListener('click', function(ev){ var t = ev.target; if(!t.closest) return;
+    if(t.closest('#bslipSend') && $('#bslipSend').getAttribute('aria-disabled') !== 'true'){ setWent({t: Date.now(), sig: sigNow()}); return; }
+    if(t.closest('#bslipSave')){ var b = $('#bslipSave'), r = keep(false, null, null); b.textContent = r ? 'Saved ✓' : 'Save'; if(r) setTimeout(function(){ b.textContent = 'Save'; }, 1800); return; }
+    if(t.closest('#ssasg')){ var sg = $('#ssasg'), neg = sg.getAttribute('data-s') !== '-'; sg.setAttribute('data-s', neg ? '-' : '+'); sg.textContent = neg ? '−' : '+'; return; }
+    if(t.closest('#ssano')){ askBox(''); return; }
+    if(t.closest('#ssadone')){ askBox(''); W.classList.remove('open'); return; }
+    if(t.closest('#ssayes')){ var n = parseInt(String($('#ssapo').value).replace(/[^0-9]/g, ''), 10), wg = parseFloat(String($('#ssapw').value).replace(/[^0-9.]/g, ''));
+      var r2 = keep(true, n >= 100 ? ($('#ssasg').getAttribute('data-s') === '-' ? -n : n) : null, wg); setWent(null);
+      if(!r2){ askBox('<p>This browser would not save it.</p><div class="ssab"><button type="button" id="ssano">Close</button></div>'); return; }
+      clearAll(); W.hidden = false; document.body.classList.add('hasslip');
+      askBox('<h3>Tracking it</h3><p>Saved as <b>' + E(r2.name) + '</b>' + (r2.wager ? ', $' + r2.wager.toFixed(2) + ' on it' : '') + '. My BetSweep grades it leg by leg after the games.</p><div class="ssab"><a class="pri" href="/me/#xslips">My BetSweep</a><button type="button" id="ssadone">Done</button></div>'); return; }
+  });
+  document.addEventListener('visibilitychange', function(){ if(!document.hidden) setTimeout(askPlaced, 300); });
+  window.addEventListener('focus', function(){ setTimeout(askPlaced, 300); });
   window.BSSlip = {has: has, toggle: toggle, legs: function(){ return slip.slice(); }, on: function(f){ subs.push(f); }, refresh: function(L){ var ch = false; slip = slip.map(function(l){ var x = L[l.id]; if(x){ ch = true; return x; } return l; }); if(ch){ save(); render(); } }, mark: mark};
   load(); render(); nflRefresh();
 })();</script>
