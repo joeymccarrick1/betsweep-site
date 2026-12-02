@@ -555,12 +555,29 @@ def rebuild_due(now, board, record, runs):
 #     goes out because its elevens changed).
 # Nothing is remembered between runs. What is owed is worked out from this run's files and the two jobs' own lists of runs, so a run
 # that GitHub cancels half way (a newer run of this job does that) loses nothing: the next run finds the same thing owed.
-# Not here: a wait for ESPN between runs. This job runs about four times an hour, so an eleven is seen eight minutes after ESPN has it
-# on average, twenty-three at worst. Seeing it sooner means running more often, which is the workflow file's business (the owner's).
+# Seeing an eleven sooner. This job runs about four times an hour and unevenly: over 100 runs on 12/1-12/2 an eleven posted at a
+# random moment waited 11 minutes on average for the run that saw it, and a tenth of the gaps between runs were over 25 minutes. So
+# the step can also WAIT (lineups_watch): while a match is 30 to 78 minutes from kickoff with no eleven on this branch, it asks ESPN
+# about each such match once a minute and starts this job again the moment one has its eleven (or when its own time is up and a
+# match is still waiting), which brings the wait down to about a minute. That needs a second run to queue behind this one, and the
+# workflow as it stands does the opposite - `cancel-in-progress: true` makes a new run CANCEL the one that asked for it, and
+# GitHub tells the person who started a cancelled run. So the wait is OFF unless the workflow file says `cancel-in-progress: false`
+# (WATCH_OK reads it); changing that word is the owner's, and it is the only thing needed to turn the wait on.
 LINEUPS = dict([("epl", "eng.1")] + [(lg, slug) for slug, lg, _ in SOCCER])       # a league's folder on this branch: ESPN's name for it
 PRICED = ("epl",)                  # the leagues the price job saves FanDuel for
-PRICES = "sport-prices.yml"
+PRICES, SELF = "sport-prices.yml", "feeds-sports.yml"
 SETTLE = 1                         # minutes from the elevens showing here to the price pull (the price job's --settle is the same number)
+WATCH_FROM, WATCH_TO, WATCH_EVERY, RUN_SECS = 78, 30, 60, 330      # the wait: minutes from kickoff, seconds between asks, and how long this job may run in all
+
+
+def watch_ok(folder=None):
+    """True only when this job's own workflow file says a new run does not cancel a running one."""
+    import re
+    try:
+        y = open(os.path.join(folder or os.path.dirname(os.path.abspath(__file__)), "workflows", SELF), encoding="utf-8").read()
+    except Exception: return False
+    m = re.search(r"^concurrency:\s*\{[^}\n]*cancel-in-progress:\s*(true|false)", y, re.M) or re.search(r"^concurrency:\s*\n(?:[ \t]+.*\n)*?[ \t]+cancel-in-progress:\s*(true|false)", y, re.M)
+    return bool(m) and m.group(1) == "false"
 
 
 def runs_since(runs, t):
@@ -593,6 +610,23 @@ def lineup_plan(now, cur, prices, rebuilds):
                 elif not runs_since(rebuilds, min(done)): plan["rebuild"].append(key)
             elif p == when(f.get("mirrored")) or not runs_since(rebuilds, p): plan["rebuild"].append(key)
     return plan
+
+
+def lineup_wait(now, boards, cur):
+    """Matches to keep asking ESPN about: 30 to 78 minutes from kickoff, not started, no elevens in this run's file: [(league, match id)].
+    boards: {league folder: its scoreboard.json, parsed, or None}."""
+    out = []
+    for lg in LINEUPS:
+        have = {str(m.get("id")) for m in ((cur.get(lg) or {}).get("matches") or []) if m.get("posted")}
+        for e in ((boards.get(lg) or {}).get("events") or []):
+            t = when(e.get("date"))
+            if t is None or e.get("state") != "pre" or str(e.get("id")) in have: continue
+            if WATCH_TO <= (t - now).total_seconds() / 60 <= WATCH_FROM: out.append((lg, str(e.get("id"))))
+    return out
+
+
+def has_eleven(summary):
+    return any(sum(1 for p in (r.get("roster") or []) if p.get("starter")) >= 11 for r in ((summary or {}).get("rosters") or []))
 
 
 def github(method, path, body=None):
@@ -654,6 +688,34 @@ def lineups_step(now, dry=False, sleep=None, clock=None):
     return True
 
 
+def lineups_watch(now, dry=False, sleep=None, fetch=None, clock=None, ok=None):
+    """No eleven yet for a match 30 to 78 minutes away: keep asking ESPN, and start this job again when one shows (above). Runs last,
+    and only where the workflow lets a run queue behind this one. -> True when ESPN showed an eleven."""
+    import time
+    sleep = sleep or time.sleep; fetch = fetch or get; clock = clock or (lambda: dt.datetime.now(dt.timezone.utc))
+    cur = {lg: _file(OUT, f"{lg}/lineups.json") for lg in LINEUPS}
+    wait = lineup_wait(now, {lg: _file(OUT, f"{lg}/scoreboard.json") for lg in LINEUPS}, cur)
+    if not wait: print("line-ups: no match is waiting for its eleven inside 78 minutes"); return False
+    if not (watch_ok() if ok is None else ok):
+        print(f"line-ups: {len(wait)} match(es) waiting for an eleven; the wait is off (this workflow cancels a running job when a new one starts), so the next run looks again"); return False
+    if dry: print(f"line-ups: would keep asking ESPN about {len(wait)} match(es)"); return False
+    began = min((t for t in (when((cur.get(lg) or {}).get("mirrored")) for lg in LINEUPS) if t), default=now)
+    end = began + dt.timedelta(seconds=RUN_SECS); seen = None; asked = None
+    while clock() < end and not seen:
+        t = clock()
+        if asked is None or (t - asked).total_seconds() >= WATCH_EVERY:
+            asked = t
+            seen = next(((lg, i) for lg, i in wait if has_eleven(fetch(f"{E}/soccer/{LINEUPS[lg]}/summary?event={i}"))), None)
+            if seen: break
+        sleep(15)
+    # one run behind this one is enough: when one is already waiting (the clock's own), it will do what a new one would
+    queued = [r for r in (github("GET", f"/actions/workflows/{SELF}/runs?per_page=6") or {}).get("workflow_runs") or [] if r.get("status") in ("queued", "pending", "waiting", "requested")]
+    if queued: print(f"line-ups: {'ESPN has the eleven for ' + seen[0] + ' ' + seen[1] if seen else 'still none'} - a run of this job is already waiting, so none is started"); return bool(seen)
+    github("POST", f"/actions/workflows/{SELF}/dispatches", {"ref": "main"})
+    print(f"line-ups: {'ESPN has the eleven for ' + seen[0] + ' ' + seen[1] if seen else 'still none for ' + str(len(wait)) + ' match(es)'} - this job started again")
+    return bool(seen)
+
+
 def rebuild(now=None, dry=False, force=False):
     now = now or dt.datetime.now(dt.timezone.utc)
     load = lambda f: json.load(open(os.path.join(OUT, f))) if os.path.exists(os.path.join(OUT, f)) else None
@@ -665,6 +727,8 @@ def rebuild(now=None, dry=False, force=False):
     if (due or force) and not dry and not asked:
         github("POST", f"/actions/workflows/{REBUILD}/dispatches", {"ref": "main", "inputs": {"publish": "changed"}})
     print(f"nba rebuild: {'asked for' if (due or force) and not dry else ('would ask for' if due or force else 'not asked for')} - {why}" + (" (forced)" if force and not due else "") + (" (the line-ups step had already asked)" if asked and due else ""))
+    try: lineups_watch(now, dry=dry)
+    except Exception as e: print(f"line-ups: the wait failed ({type(e).__name__}: {str(e)[:120]})")
     return due
 
 
@@ -765,6 +829,44 @@ def selftest():
             if method == "GET": return {"workflow_runs": []}
         globals()["github"] = nolist
         check(lineups_step(n0, sleep=lambda s_: None, clock=lambda: n0) is True and calls == [("GET", REBUILD, None), ("GET", PRICES, None), ("POST", REBUILD, {"publish": "changed"})], "when the price job's runs cannot be read, the elevens still go out")
+        # ---- the wait (off unless the workflow lets a run queue): which matches, what it asks, when it starts the job again
+        sbd = {"epl": {"events": [{"id": "3", "date": "2026-12-02T19:45Z", "state": "pre"}, {"id": "1", "date": "2026-12-02T19:30Z", "state": "pre"}, {"id": "8", "date": "2026-12-02T22:00Z", "state": "pre"}, {"id": "9", "date": "2026-12-02T19:20Z", "state": "pre"}, {"id": "10", "date": "2026-12-02T19:00Z", "state": "pre"}]}}
+        check(lineup_wait(n0, sbd, cur) == [("epl", "3"), ("epl", "9")] and lineup_wait(n0 + mins(40), sbd, cur) == [] and lineup_wait(n0, {}, {}) == [],
+              "the wait is for matches 30 to 78 minutes from kickoff that have no elevens yet (not one with them, not one hours away, not one twenty minutes away)")
+        check(has_eleven({"rosters": [{"roster": [{"starter": True}] * 11}]}) and not has_eleven({"rosters": [{"roster": [{"starter": True}] * 10 + [{"starter": False}] * 9}]}) and not has_eleven(None), "ESPN has a line-up when one side lists eleven starters")
+        wf = os.path.join(td, "wf", "workflows"); os.makedirs(wf)
+        yml = lambda text: open(os.path.join(wf, SELF), "w").write(text)
+        yml("name: feeds-sports\nconcurrency: {group: feeds-sports, cancel-in-progress: true}\njobs: {}\n"); a1 = watch_ok(os.path.join(td, "wf"))
+        yml("name: feeds-sports\nconcurrency: {group: feeds-sports, cancel-in-progress: false}\njobs: {}\n"); a2 = watch_ok(os.path.join(td, "wf"))
+        yml("name: feeds-sports\nconcurrency:\n  group: feeds-sports\n  cancel-in-progress: false\njobs: {}\n"); a3 = watch_ok(os.path.join(td, "wf"))
+        yml("name: feeds-sports\n# cancel-in-progress: false\njobs: {}\n"); a4 = watch_ok(os.path.join(td, "wf"))
+        check((a1, a2, a3, a4) == (False, True, True, False) and watch_ok(os.path.join(td, "nowhere")) is False and isinstance(watch_ok(), bool),
+              "the wait is on only when this job's workflow file says a new run does not cancel a running one (the file beside this script says the wait is " + ("ON" if watch_ok() else "OFF") + ")")
+        globals()["github"] = fake; state.update(prices=[], rebuilds=[], at=None)
+        def lay2(c, boards):
+            lay(c)
+            for lg, bd in boards.items(): json.dump(bd, open(os.path.join(o_, lg, "scoreboard.json"), "w"))
+        tick = [n0 + dt.timedelta(seconds=70)]; nap = lambda s_: tick.__setitem__(0, tick[0] + dt.timedelta(seconds=s_)); clk = lambda: tick[0]
+        waiting = {"epl": {"mirrored": Z(n0), "matches": [M("1", "2026-12-02T19:30Z", at=Z(seen)), M("3", "2026-12-02T19:45Z", posted=False)]}}
+        calls.clear(); asks = []; lay2(waiting, sbd)
+        w0 = lineups_watch(n0 + dt.timedelta(seconds=70), sleep=nap, clock=clk, fetch=lambda u: (asks.append(u), {})[1], ok=False)
+        check(w0 is False and calls == [] and asks == [], "with the wait off it asks ESPN nothing and starts nothing, whatever is waiting")
+        w1 = lineups_watch(n0 + dt.timedelta(seconds=70), sleep=nap, clock=clk, ok=True, fetch=lambda u: (asks.append(u), {"rosters": [{"roster": [{"starter": True}] * 11}]} if (u.endswith("event=9") and len(asks) >= 4) else {})[1])
+        check(w1 is True and calls == [("GET", SELF, None), ("POST", SELF, None)] and asks[0].endswith("/soccer/eng.1/summary?event=3") and len(asks) == 4 and (tick[0] - n0).total_seconds() == 130,
+              "with it on, the step asks ESPN about each waiting match once a minute and starts this job again as soon as one has its eleven")
+        tick[0] = n0 + dt.timedelta(seconds=70); calls.clear(); asks.clear()
+        w2 = lineups_watch(n0 + dt.timedelta(seconds=70), sleep=nap, clock=clk, ok=True, fetch=lambda u: (asks.append(u), {})[1])
+        check(w2 is False and calls == [("GET", SELF, None), ("POST", SELF, None)] and len(asks) == 2 * 5 and RUN_SECS <= (tick[0] - n0).total_seconds() < RUN_SECS + 15,
+              "when its time is up with none, it starts this job again to go on waiting (a run after the window has nothing to wait for, and the chain ends)")
+        tick[0] = n0 + dt.timedelta(seconds=70); calls.clear(); asks.clear()
+        def busy(method, path, body=None):
+            job = path.split("/")[3]; calls.append((method, job, None))
+            if method == "GET": return {"workflow_runs": [{"status": "in_progress"}, {"status": "queued"}]}
+        globals()["github"] = busy
+        w3 = lineups_watch(n0 + dt.timedelta(seconds=70), sleep=nap, clock=clk, ok=True, fetch=lambda u: (asks.append(u), {})[1])
+        check(w3 is False and calls == [("GET", SELF, None)], "when a run of this job is already waiting behind it, it starts no other (a newer waiting run would push that one out)")
+        globals()["github"] = fake; calls.clear(); tick[0] = n0 + mins(200)
+        check(lineups_watch(n0 + mins(200), sleep=nap, clock=clk, ok=True, fetch=lambda u: {}) is False and calls == [], "with no match in the window it asks nobody and starts nothing")
     finally:
         globals()["github"] = keepg; globals()["OUT"], globals()["PREV"] = kd; shutil.rmtree(td, ignore_errors=True)
     f = fpl_trim({"teams": [{"id": 1, "code": 3, "name": "Arsenal", "short_name": "ARS"}], "events": [{"id": 12, "is_current": True, "deadline_time": "2026-11-21T11:00Z"}, {"id": 1}],
