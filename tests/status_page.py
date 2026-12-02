@@ -47,7 +47,11 @@ async def main():
         fresh = dict(S, finished=datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), steps=[dict(x, ok=True) for x in S["steps"]], checks="ok")
         d, _ = await load(patch=fresh); first = d["now"][0]
         check(first[0] == "ok" and ("just now" in first[1] or "min ago" in first[1]), f"a build that just finished shows green and says so ({first})")
-        old = dict(fresh, finished=(datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=50)).strftime("%Y-%m-%dT%H:%M:%SZ"))
+        ago = lambda h: (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=h)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        d, _ = await load(patch=dict(fresh, finished=ago(20))); q20 = d["now"][0]
+        d, _ = await load(patch=dict(fresh, finished=ago(30))); q30 = d["now"][0]
+        check(q20[0] == "ok" and q30[0] == "warn", f"a published build 20 hours old is still green and one 30 hours old is amber: a scheduled rebuild goes out only when prices have moved ({q20}, {q30})")
+        old = dict(fresh, finished=ago(50))
         d, _ = await load(patch=old); check(d["now"][0][0] == "bad" and "days ago" in d["now"][0][1] and d["lede"] == "Something needs attention.", f"a build two days old turns red and the top line says something needs attention ({d['now'][0]})")
         soft = dict(fresh, steps=[dict(x, ok=(i != 3 or x["lv"] != "soft") and (x["l"] != next(y["l"] for y in fresh["steps"] if y["lv"] == "soft"))) for i, x in enumerate(fresh["steps"])])
         d, _ = await load(patch=soft); line = next((x for x in d["now"] if "did not finish" in x[1]), None)
