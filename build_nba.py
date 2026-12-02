@@ -337,6 +337,9 @@ COURT = ('<svg xmlns="http://www.w3.org/2000/svg" width="360" height="130" viewB
 COURT_CSS = plays_css(COURT)
 
 NB_CSS = """
+/* 12/1 (owner's phone, the EPL board): a match card came up as an empty box in Safari and stayed empty. The NFL template draws a card only
+   while it is near the screen (content-visibility:auto); a sport board is at most twenty short cards, so here every card is always drawn. */
+.grid > .card{content-visibility:visible;contain-intrinsic-size:auto}
 /* NBA additions to the NFL boards' stylesheet (build_nba.py). Site colour variables only. */
 .nbbar{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px 10px;margin:10px 0 0;padding:0 2px} .nbsw{display:flex;gap:6px} .nbsw a{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border:1.5px solid var(--line);border-radius:999px;font-family:var(--display);font-weight:700;font-size:13.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);text-decoration:none}
 .nbsw a[aria-current]{background:var(--ink);border-color:var(--ink);color:var(--bg)} .nbsw a:focus-visible{outline:2px solid var(--red);outline-offset:2px}
