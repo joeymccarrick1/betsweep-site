@@ -18,6 +18,8 @@ So LM / RM are read by how many other central midfielders the side has: none -> 
 out wide (wing-backs when three centre-backs play and nobody is at full-back).
 
     role(place, eleven)   one starter's role
+    detailed(eleven)      whether ESPN has drawn the eleven place by place yet (before that it is G / D / M / F only)
+    xi_rows(L, pid_of)    a posted line-up as the pages draw it on the pitch
     usual(roles)          a player's usual role, from his starts oldest first
     GROUP[role]           the four groups the model's priors and the grader use (unchanged by any of this)
 
@@ -63,6 +65,91 @@ def role(place, eleven):
         if three and "LB" not in S and "RB" not in S: return "LWB" if c == "LM" else "RWB"
         return c
     return None
+
+
+COARSE = ("G", "D", "M", "F")
+
+
+def detailed(eleven):
+    """ESPN has drawn this eleven place by place ("CD-L", "AM-R" ...) and not only by line. Until some way before kickoff it gives each
+    starter one of G / D / M / F and nothing else (seen 12/2: three of four matches still had only those 13 minutes out), and role()
+    would call every M a centre midfielder and every F a striker - so a starter keeps his usual role until the places are in."""
+    return any(x and x not in COARSE for x in (str(c or "").upper().strip() for c in (eleven or [])))
+
+
+# ---- ESPN's formation places (owner 12/2, the pitch). Before kickoff ESPN gives each starter only his line (G / D / M / F) - and his
+# place in the formation, 1 to 11. After kickoff it gives the drawn place too ("CD-L", "AM-R"). The two were set side by side on
+# 12/2 for every eleven that had both, and a formation's numbers always meant the same places:
+#     4-2-3-1 (6 elevens: Chelsea, Liverpool, Sunderland, Man City, Real Sociedad, Real Madrid)   3-4-2-1 (3: Palace, Forest, Leeds)   5-4-1 (1: Hull)
+# So with the formation and the eleven's numbers a side can be drawn exactly an hour before kickoff. The table below is those three;
+# sports/places.py adds every formation the feed's line-ups show both for (feeds-sports: places.json), and a formation it has not
+# met yet is drawn from each starter's usual role and SAID to be (sport_pitch.py).
+PLACES = {"4-2-3-1": {"1": "G", "2": "RB", "3": "LB", "4": "LM", "5": "CD-R", "6": "CD-L", "7": "AM-R", "8": "RM", "9": "F", "10": "AM", "11": "AM-L"},
+          "3-4-2-1": {"1": "G", "2": "RM", "3": "LM", "4": "CD-L", "5": "CD", "6": "CD-R", "7": "CM-R", "8": "CM-L", "9": "F", "10": "CF-R", "11": "CF-L"},
+          "5-4-1": {"1": "G", "2": "RB", "3": "LB", "4": "CD-L", "5": "CD", "6": "CD-R", "7": "RM", "8": "CM-R", "9": "F", "10": "CM-L", "11": "LM"}}
+
+
+def places(table=None):
+    """the built-in formations with a learned table laid over them ({formation: {place number: ESPN's drawn place}})"""
+    out = {f: dict(m) for f, m in PLACES.items()}
+    for f, m in (table or {}).items():
+        if isinstance(m, dict) and len(m) == 11 and all(str(k) in m for k in range(1, 12)): out[str(f)] = {str(k): str(v) for k, v in m.items()}
+    return out
+
+
+def fine(formation, eleven, numbers, table=None):
+    """ESPN's drawn places for an eleven: its own when it has drawn them; else read off the formation's table from each starter's
+    place number; else None (nothing to go on but the lines). eleven / numbers: each starter's place and formation place, in one order."""
+    S = [str(c or "").upper().strip() for c in (eleven or [])]
+    if detailed(S): return S
+    T = places(table).get(str(formation or "").strip())
+    N = [str(n or "").strip() for n in (numbers or [])]
+    if not T or len(N) != len(S) or sorted(N, key=lambda x: (len(x), x)) != [str(k) for k in range(1, 12)]: return None
+    got = [T[n] for n in N]
+    # the lines must agree with the table (a D is never drawn as a forward): if they do not, the table is not this side's shape
+    line = lambda c: "G" if c == "G" else "D" if c in ("CD", "CD-L", "CD-R", "LB", "RB", "LWB", "RWB") else "F" if c in ("F", "CF", "CF-L", "CF-R", "LF", "RF", "ST") else "M"
+    if any(a in COARSE and a != line(b) and not (a == "D" and b in ("LM", "RM")) and not (a == "M" and line(b) == "F") and not (a == "F" and line(b) == "M") for a, b in zip(S, got)): return None
+    return got
+
+
+def learn(table, seen, files, cap=60):
+    """Add what the feed's line-ups show to the learned table. files: parsed lineups.json files. table: {formation: {number: place}};
+    seen: {formation: [match:side keys already counted]} -> (table, seen, notes). A formation enters the table once an eleven shows both
+    its numbers and its drawn places; a later eleven that disagrees is noted and does not change it (the first reading stands until
+    someone looks: three shapes on 12/2 were unanimous over ten elevens)."""
+    table = {f: dict(m) for f, m in (table or {}).items()}; seen = {f: list(v) for f, v in (seen or {}).items()}; notes = []
+    for F in files or []:
+        for m in (F or {}).get("matches") or []:
+            for t in m.get("teams") or []:
+                xi = t.get("xi") or []; f = str(t.get("formation") or "").strip()
+                codes = [str(p.get("pos") or "").upper().strip() for p in xi]; nums = [str(p.get("fp") or "").strip() for p in xi]
+                if not f or len(xi) != 11 or not detailed(codes) or any(c in ("D", "M", "") for c in codes) or sorted(nums, key=lambda x: (len(x), x)) != [str(k) for k in range(1, 12)]: continue
+                key = f"{m.get('id')}:{t.get('ha')}"
+                if key in seen.get(f, []): continue
+                got = dict(zip(nums, codes)); base = places().get(f) if f in PLACES else table.get(f)
+                if base is None: table[f] = got; notes.append(f"{f}: learned from {t.get('abbr')} ({m.get('id')})")
+                elif base != got: notes.append(f"{f}: {t.get('abbr')} ({m.get('id')}) is drawn differently - " + ", ".join(f"{k} {base[k]}/{got[k]}" for k in sorted(got, key=int) if base.get(k) != got[k])); continue
+                seen[f] = (seen.get(f, []) + [key])[-cap:]
+    return table, seen, notes
+
+
+def xi_rows(L, pid_of):
+    """A posted line-up as the pages draw it on the pitch (owner 12/2 12:41 PM, with a picture of another app's line-up screen: "can
+    boards and builder look like this? You'll see stats by clicking on a player"):
+        {"at": when the feed first had it, "home": side, "away": side}
+        side = {"f": ESPN's formation, "p": [[name, shirt, ESPN's place, ESPN's formation place, the board's id for him or None] x the eleven],
+                "b": [[name, shirt, the board's id or None] x the bench]}
+    Where each starter stands is worked out on the page (sport_pitch.py), so the page's own check with ESPN draws the same way.
+    pid_of(team row, player row) -> the board's id for him, or None. None when the line-up is not posted."""
+    if not L or not L.get("posted"): return None
+    out = {"at": L.get("posted_at")}
+    for t in L.get("teams") or []:
+        if t.get("ha") not in ("home", "away") or len(t.get("xi") or []) < 11: continue
+        num = lambda p: str(p.get("no")) if p.get("no") not in (None, "") else None
+        out[t["ha"]] = {"f": t.get("formation"),
+                        "p": [[p.get("name"), num(p), str(p.get("pos") or "").upper().strip() or None, str(p.get("fp")) if p.get("fp") else None, pid_of(t, p)] for p in t["xi"]],
+                        "b": [[p.get("name"), num(p), pid_of(t, p)] for p in t.get("bench") or []]}
+    return out if ("home" in out and "away" in out) else None
 
 
 def usual(roles):

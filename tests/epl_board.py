@@ -328,7 +328,7 @@ async def main():
                        + [(g["key"], ab, "count") for g, w in zip(got, want) for ab in w["cols"] if len((g["cols"].get(ab) or {}).get("players") or []) != len(w["cols"][ab]["players"])]
                 n = sum(len(c["players"]) for w in want for c in w["cols"].values())
                 check(not badp and n == len(P), f"all {n} player rows: the regulars first by chance to score, the others under a line, each with position, starts in the last five, chance to score, his rank among this round's regulars and his doubt tag" + (f" (off: {badp[:2]})" if badp else ""))
-            st = await pg.evaluate("""(function(){ var cs = [...document.querySelectorAll('.grid > .card[id]:not(.summary)')], c = cs[0], vb = [...c.querySelectorAll('.vbtn')], bar = document.querySelector('.nbbar'), ks = [...bar.children].filter(function(x){ return !x.classList.contains('nblg'); }).map(function(x){ return Math.round(x.getBoundingClientRect().top); }), mk = c.querySelector('.eplmk');
+            st = await pg.evaluate("""(function(){ var cs = [...document.querySelectorAll('.grid > .card[id]:not(.summary)')], c = cs[0], vb = [...c.querySelectorAll('.vbtn')].filter(function(x){ return x.getClientRects().length; }), bar = document.querySelector('.nbbar'), ks = [...bar.children].filter(function(x){ return !x.classList.contains('nblg'); }).map(function(x){ return Math.round(x.getBoundingClientRect().top); }), mk = c.querySelector('.eplmk');
               var pill = function(a){ return [a.textContent, a.getAttribute('href'), a.getAttribute('aria-current')]; }, lr = document.querySelector('.nblg'), lc = lr && lr.querySelector('a[aria-current]'), bx = function(e){ return e.getBoundingClientRect(); }, sr = document.querySelector('.nbsw:not(.nblg)');
               var lrow = lr ? {below: bx(lr).top - bx(sr).bottom, fit: bx(lr).right <= innerWidth + 1 && bx(lr).left >= -1, curin: !!lc && bx(lc).left >= bx(lr).left - 1 && bx(lc).right <= bx(lr).right + 1, h: bx(lr).height, tap: Math.min.apply(null, [...lr.querySelectorAll('a')].map(function(a){ return bx(a).height; })),
                 oneline: [...lr.querySelectorAll('a')].every(function(a){ return Math.abs(bx(a).top - bx(lr.querySelector('a')).top) < 2; })} : null;
@@ -347,8 +347,10 @@ async def main():
                       T(f"under it the leagues that have a page: {' | '.join(x[0] for x in st['lg'])} - {NAME} marked and in view, the row on one line inside the screen ({lr and round(lr['h'])}px; it scrolls sideways on its own when it is too wide)"))
             else:
                 check(st["lg"] == [] and lr is None, T(f"{NAME} is the only soccer league with a page in this build: no league row"))
-            check(len(st["vb"]) == 2 and st["vb"][0][0].startswith("Projections") and st["vb"][1][0].startswith("Who's out") and min(v[1] for v in st["vb"]) >= 38 and st["mk"][0] and st["mk"][1] <= 78 and st["mk"][2] and st["names"],
-                  T(f"each card shows its four match tiles in one row ({st['mk'][1]:.0f}px, nothing cut off), club names on one line, and two buttons: Projections and Who's out"))
+            # 12/2: a match still to start whose elevens are in has a third button in front, Line-ups (sport_pitch.py; tests/soccer_pitch.py reads the pitch)
+            wantb = (["Line-ups"] if want[0].get("xi") and want[0].get("state") == "pre" else []) + ["Projections", "Who's out"]
+            check(len(st["vb"]) == len(wantb) and all(v[0].startswith(w) for v, w in zip(st["vb"], wantb)) and min(v[1] for v in st["vb"]) >= 38 and st["mk"][0] and st["mk"][1] <= 78 and st["mk"][2] and st["names"],
+                  T(f"each card shows its four match tiles in one row ({st['mk'][1]:.0f}px, nothing cut off), club names on one line, and its buttons: {', '.join(wantb)}"))
             k0 = want[0]["key"]; w0 = want[0]
             await pg.click(f'#{k0} .vbtn[data-view="proj"]'); await pg.wait_for_timeout(350)
             o = await pg.evaluate("""(function(k){ var c = document.getElementById(k), r = [...c.querySelectorAll('li.pl')].filter(function(x){ return x.getClientRects().length; }), f = r[0];
@@ -399,7 +401,12 @@ async def main():
             MU = X.get("mu") or {}          # 12/1: his position's ranks, per stat, when the board carries them (RL.RoleRanks)
             if MU.get("b"):
                 for row in wchips: row[3] = f"{X['team']} {MU['b']} #{MU[row[0]][0]}"
-            check(not d["hidden"] and d["chips"] == wchips and d["over"] <= 0 and d["wide"] <= 1, T(f"{X['name']} opened: his chance to score and of an assist, his shots and shots on target, each with what {X['opp']} allow and his season beside it") + ("" if d["chips"] == wchips else f" (page {d['chips']}, board {wchips})"))
+            # 12/2 (owner: "'To score or assist' is a major leg ... I personally like adding it"): a fifth tile between the assist and the shots -
+            # the chance of either, its fair price, and what is known of FanDuel's price (words that differ with what is saved, so only their start is held here)
+            import sport_pitch as XI
+            pga = XI.ga(X); gt = [c for c in d["chips"] if c[0] == "ga"]; d["chips"] = [c for c in d["chips"] if c[0] != "ga"]
+            gaok = len(gt) == 1 and gt[0][:4] == ["ga", "To score or assist", pct(pga), ""] and gt[0][4].startswith("fair " + K.american(XI.fair(pga)))
+            check(not d["hidden"] and d["chips"] == wchips and gaok and d["over"] <= 0 and d["wide"] <= 1, T(f"{X['name']} opened: his chance to score, of an assist and of either, his shots and shots on target, each with what {X['opp']} allow and his season beside it") + ("" if d["chips"] == wchips and gaok else f" (page {d['chips']} {gt}, board {wchips})"))
             wl = [[cap, [f"{L}+{pct(pr)}" for L, pr in X["ladder"][k] if pr >= 0.03]] for k, cap in (("shots", "Shots"), ("sot", "Shots on target")) if any(pr >= 0.03 for L, pr in X["ladder"][k])]
             check(d["lad"] == wl and d["rec"] == [[str(c) for c in g[:7]] for g in reversed(X["recent"])], T(f"the chance of each number of shots is the board's ({'; '.join(a + ' ' + ' '.join(b) for a, b in wl[:1])}), and his last {len(X['recent'])} appearances are listed newest first"))
             if SHOTS: await pg.screenshot(path=os.path.join(SHOTS, f"{KEY}_{theme}_{'phone' if phone else 'desk'}_player.png"))

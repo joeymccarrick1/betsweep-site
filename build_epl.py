@@ -22,6 +22,7 @@ import sport_slip as SS
 import wxfx as WXFX
 import build_nba as N
 import sport_nav
+import sport_pitch as XI
 
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, "out")
 PAGE = os.path.join(OUT, "epl-boards.html")
@@ -134,6 +135,13 @@ def line_add(B, m, lab, pr, line):
     return SS.btn(f'{m["id"]}|{lab}', line, pr, name=lab, odds=(("+" if o > 0 else "") + str(o)) if o is not None else None, fd=fi)
 
 
+_MOF = {}
+def match_of(B, p):
+    k = id(B)
+    if k not in _MOF: _MOF.clear(); _MOF[k] = {m["id"]: m for m in B["matches"]}
+    return _MOF[k].get(p["match"])
+
+
 def player_li(p, top, ranks, B):
     t = B["teams"][p["team"]]; o = B["teams"][p["opp"]]; n = B.get("n_clubs") or 20
     ag, ash = allow_rank(o["def"][0], n), allow_rank(o["shots_against"][0], n)
@@ -179,6 +187,25 @@ def player_li(p, top, ranks, B):
         o, fi = fd_of(B, p, k, ln)
         return SS.btn(f'~{k}|{ln}', line, pr, odds=(("+" if o > 0 else "") + str(o)) if o is not None else None, fd=fi, cls=cls, what=f'{p["name"]} {line}')
     chips = chips.replace("__ADDG__", add("goal", 1, p["p_goal"], "anytime goal", "sca")).replace("__ADDA__", add("assist", 1, p["p_assist"], "anytime assist", "sca"))
+    # owner 12/2 12:46 PM: "'To score or assist' is a major leg we can bet on. I personally like adding it. Let's figure it out."
+    # The model's chance of either (the two taken as separate events: checked 12/2 on 14,672 starts in four leagues, where a starter
+    # did both in one match 227 times against 226 expected) with its fair price and a +. The odds service carries no price for this
+    # FanDuel market, so the tile says so, and gives what FanDuel's own scorer and assist prices for him work out to.
+    pga = XI.ga(p)
+    if pga is not None:
+        og, oa = fd_of(B, p, "goal", 1)[0], fd_of(B, p, "assist", 1)[0]
+        est = XI.either_price(og, oa)
+        S_ = sp(); fde = S_.fd_event(_SLUG, B, p["match"]) if (S_ and live) else None
+        foot = f'fair {american(XI.fair(pga))}' if 0 < pga < 1 else ""
+        note = ""
+        if live and (og is not None or oa is not None or fde):       # a league with saved FanDuel prices: say what is and is not known of this one
+            note = ((f'FanDuel\'s own scorer ({american(og)}) and assist ({american(oa)}) prices for him make this about <b>{american(est)}</b>. ' if est is not None else '')
+                    + 'FanDuel prices this market itself, on the match page; that price is not one we can read yet, so add this leg there by hand.'
+                    + (f' <a class="scfd" href="{E(fde)}" target="_blank" rel="noopener">Open the match on FanDuel ›</a>' if fde else ''))
+        ga_tile = (f'<span class="sc scga" data-k="ga" style="--c:{cg}" title="His chance to score or to assist in this match: 1 - (no goal) x (no assist), from the two chances above."><span class="sch"><small>To score or assist</small></span>'
+                   f'<b>{pct(pga)}<i class="pjl">chance</i></b>{add("ga", 1, pga, "to score or assist", "sca")}<span class="fd">{foot}</span>' + (f'<span class="gaest">{note}</span>' if note else '') + '</span>')
+        cut = chips.index('<span class="sc" data-k="shots"')
+        chips = chips[:cut] + ga_tile + chips[cut:]
     lad = ""
     for k, cap in (("shots", "Shots"), ("sot", "Shots on target")):
         rungs = [r for r in (p["ladder"].get(k) or []) if r[1] >= 0.03]
@@ -200,7 +227,7 @@ def player_li(p, top, ranks, B):
     rk = ranks.get((p["id"], p["match"]))
     w = 0 if not top else max(4.0, min(100.0, p["p_goal"] / top * 100))
     tags = (f'<i class="nbtag t-q">{E(tag)}</i>' if tag else "") + ('<i class="nbtag t-p">XI</i>' if xi == "start" else ('<i class="nbtag t-d">Bench</i>' if xi == "bench" else ""))
-    return (f'<li class="pl pos-{p["pos"]}{"" if regular(p) else " eplsub"}" data-pid="{E(p["id"])}"> <button type="button" class="prow" aria-expanded="false"><span class="pos" title="{E(spot_name(spot(p)))}">{E(spot(p))}</span>'
+    return (f'<li class="pl pos-{p["pos"]}{"" if regular(p) else " eplsub"}" data-pid="{E(p["id"])}"{XI.row_attrs(B, p, match_of(B, p), XI.espn_ids(B))}> <button type="button" class="prow" aria-expanded="false"><span class="pos" title="{E(spot_name(spot(p)))}">{E(spot(p))}</span>'
             f'<span class="who"><span class="nm">{E(p["name"])}{tags}</span><span class="role sn" title="Starts in his club\'s last five matches; minutes when he starts: about {p["start_min"]}">{E(role)}</span></span> '
             f'<span class="ppr"><span class="v"><small>Scores</small>{pct(p["p_goal"])}<small>if he starts</small></span><i style="--w:{w:.1f}%"></i><span class="rk">{("#" + str(rk) + " " + spot(p)) if rk else ""}</span></span><i class="car" aria-hidden="true">▾</i></button> '
             f'<div class="pdetail" hidden><template><div class="sl">{chips}</div>' + mnote + (f'<ul class="nblad" aria-label="Chance of each line, model only, if he starts">{lad}</ul>' if lad else "") + fl + rec + '</template></div></li>')
@@ -288,10 +315,17 @@ def match_card(m, B, ranks):
     top = max([x["p_goal"] for x in B["players"] if x["match"] == m["id"] and regular(x)] or [x["p_goal"] for x in B["players"] if x["match"] == m["id"]] or [0])
     nout = sum(len(B["teams"][x].get("out") or []) + len(B["teams"][x].get("doubt") or []) for x in (h, a))
     xi = ' <i class="eplxi">line-ups in</i>' if m.get("lineups") else ""
-    return (f'<section class="card" id="{E(m["key"])}" data-ko="{ko}" data-gid="{E(m["id"])}" data-gk="{E(h)} v {E(a)}"> <header class="hd wash" style="{N.wash(th, ta, h, a)}">{WXFX.tag(wk)} <div class="tm a">{N.badge(h, th)}<b>{E(h)}</b><span class="ha">Home</span></div> '
+    # owner 12/2 12:41 PM: "can boards and builder look like this? You'll see stats by clicking on a player." A match still to start has
+    # a Line-ups view (sport_pitch.py draws the pitch in it). The button shows once there is an eleven - the board's, or the one the page
+    # reads from ESPN itself inside the last 95 minutes - and a card with line-ups opens to them.
+    pre = m.get("state") == "pre" and bool(m.get("espn"))
+    pv = f'<button type="button" class="vbtn" data-view="pitch"{"" if m.get("xi") else " hidden"}>Line-ups</button>' if pre else ""
+    pt = '<div class="ptv"></div>' if pre else ""
+    xa = (f' data-xi-id="{E(m["key"])}"' + (' data-defview="pitch"' if m.get("xi") else "")) if pre else ""
+    return (f'<section class="card" id="{E(m["key"])}" data-ko="{ko}" data-gid="{E(m["id"])}" data-gk="{E(h)} v {E(a)}"{xa}> <header class="hd wash" style="{N.wash(th, ta, h, a)}">{WXFX.tag(wk)} <div class="tm a">{N.badge(h, th)}<b>{E(h)}</b><span class="ha">Home</span></div> '
             f'<div class="score">{score}{N.SWOOSH}</div> <div class="tm b">{N.badge(a, ta)}<b>{E(a)}</b><span class="ha">Away</span></div> </header> {band}{ginfo}{mkts}{px}'
-            f'<div class="vbtns"><button type="button" class="vbtn" data-view="proj">Projections{xi}</button><button type="button" class="vbtn" data-view="out">Who\'s out <small>{nout}</small></button></div>'
-            f'{mbs_block(m, B)}<div class="cols">{team_col(h, m, B, top, ranks)}{team_col(a, m, B, top, ranks)}</div>'
+            f'<div class="vbtns">{pv}<button type="button" class="vbtn" data-view="proj">Projections{xi}</button><button type="button" class="vbtn" data-view="out">Who\'s out <small>{nout}</small></button></div>'
+            f'{pt}{mbs_block(m, B)}<div class="cols">{team_col(h, m, B, top, ranks)}{team_col(a, m, B, top, ranks)}</div>'
             f'<footer class="nbfoot ft"><span class="brand"><img class="wmc" src="/wordmark.png" alt="BetSweep" width="104" height="22"><img class="wmi" src="/wordmark-ink.png" alt="BetSweep" width="104" height="22"></span><span>The score is each side\'s expected goals; home side first. Bar: chance to score if he starts, scaled to this match\'s likeliest scorer · tap a player for assists, shots and his last five</span></footer> </section>')
 
 
@@ -459,6 +493,8 @@ PITCH = ('<svg xmlns="http://www.w3.org/2000/svg" width="360" height="130" viewB
 PITCH_CSS = N.plays_css(PITCH)
 
 EPL_CSS = """
+.pl .pdetail .sl .sc.scga{grid-column:1 / -1} .pl .pdetail .sc.scga .gaest{display:block;margin-top:2px;font-size:12.5px;line-height:1.45;color:var(--mute);white-space:normal} .pl .pdetail .sc.scga .gaest b{color:var(--ink);font-variant-numeric:tabular-nums}
+.pl .pdetail .sc.scga .scfd{display:inline-block;padding:3px 0;color:var(--ink);font-weight:600;white-space:nowrap}
 .pl .pdetail .munote{margin:8px 2px 0;font-size:11.5px;line-height:1.4;color:var(--mute)}
 .pl .pdetail .sc .sch{flex-wrap:wrap;row-gap:3px} .pl .pdetail .sc .sch .mu{max-width:100%} .pl .pdetail .sc .fd{white-space:normal;flex-wrap:wrap;row-gap:1px} .pl .pdetail .sc .fd > *{white-space:nowrap}
 .card .hd .tm .ha{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
@@ -520,6 +556,8 @@ def page(B, nba=False, R=None, have=None, cfg=None):
                '<b>CDM</b> defensive mid, <b>LM RM</b> wide mids, <b>LB RB</b> full backs, <b>LWB RWB</b> wing-backs, <b>CB</b> center back, <b>GK</b>. Once the elevens are in, it is where he lines up in this match. '
                + ('A player with no start this season keeps the fantasy list\'s group: DEF, MID or FWD.' if epl else '<b>SUB</b>: he has only come off the bench this season, so there is no position to go on.') + '</dd>')
               if any(p.get("role") for p in B["players"]) else "")
+           + '<dt>Line-ups</dt><dd>Once a match\'s elevens are in, about an hour before kickoff, its card opens to them on a pitch: each side by its formation, a player\'s shirt number, name and chance to score or assist. Tap a player for all his numbers. '
+             'The page checks ESPN for the elevens by itself inside the last 95 minutes, so they show here before the page is rebuilt. No photographs or club crests: BetSweep has no licence for them.</dd>'
            + '<dt>Started N of last 5</dt><dd>The model does not pick line-ups. Players who started three or more of the club\'s last five matches are listed first; the rest sit under a line. When the confirmed elevens are in, about an hour before kickoff, each player is marked in the eleven or on the bench.</dd>'
            '<dt>Chips</dt><dd>Tap a player. Each chip is a projection with its matchup, read like the NFL boards: his club\'s attack rank vs the opponent\'s defence rank - goals for scoring and assists, shots for shots. #1 (green) scores or allows the most, #' + str(B.get("n_clubs") or 20) + ' (red) the least, so green against green is the best spot. The chip\'s colour is the defence.</dd>'
            + ('<dt>Matchup by stat</dt><dd>The whole club at a glance, as on the NFL boards. For strikers, wide players, central midfielders, full-backs and center backs: where the club\'s starters rank in goals, assists, '
@@ -549,11 +587,11 @@ def page(B, nba=False, R=None, have=None, cfg=None):
     cards = "\n".join(match_card(m, B, ranks) for m in B["matches"])
     hv = have if have is not None else ({"nba": True} if nba else {})
     sw = sport_nav.switch(cfg["key"], hv) + sport_nav.leagues(cfg["key"], hv)      # NFL | CFB | NBA | Soccer, then the leagues: only pages in this build
-    return (f'<title>BetSweep · {E(name)} Matchup Boards</title>\n<style>{css}</style>\n<style>{N.NB_CSS}</style>\n<style>{EPL_CSS}</style>\n<style>{PITCH_CSS}</style>\n'
+    return (f'<title>BetSweep · {E(name)} Matchup Boards</title>\n<style>{css}</style>\n<style>{N.NB_CSS}</style>\n<style>{EPL_CSS}</style>\n<style>{PITCH_CSS}</style>\n<style>{XI.XI_CSS}</style>\n'
             f'<div class="top">\n  <div class="mast">\n    <h1><small>{E(name)} · {E(rl)}</small><b>Matchup Boards</b></h1>\n    <p>{E(desc)}</p>\n  </div>\n  <nav class="nav" aria-label="jump to match">{nav}</nav>\n</div>\n'
             f'<div class="nbbar">{sw}{key}</div>\n{pre}\n{rec}\n'
             f'<div class="nbold" id="nbold" hidden><b>Every match on this board has kicked off.</b> A newer board is not up yet, so the numbers below are from before those matches.</div>\n'
-            f'<div class="grid" data-day="{E(last_day)}">\n{summary_card(B, ranks)}\n{cards}\n</div>\n{stamp}\n{N.NB_JS}\n{LG_JS}\n{SS.block(cfg["key"])}')
+            f'<div class="grid" data-day="{E(last_day)}">\n{summary_card(B, ranks)}\n{cards}\n</div>\n{stamp}\n{N.NB_JS}\n{LG_JS}\n{SS.block(cfg["key"])}\n{XI.script(XI.data(B, XI.ESPN[cfg["key"]], XI.espn_ids(B)))}\n{XI.XI_JS}')
 
 
 def line_sig(line):

@@ -3,6 +3,7 @@
 The job on main calls this one module, so a new sport is added here (in the generators, where it is tested) and not in the job's file.
 Each sport's step is on its own: one failing is printed and does not stop the next.
 
+  formation places  sports.places  what ESPN's place numbers mean in each formation, learned from the feed's line-ups (first: the soccer boards read it)
   nba      sports.nba.publish      the board, the nightly grading, the Stock Market's numbers
   epl      sports.epl.publish      the Premier League board and its grading
   epl v FanDuel  sports.epl.fd_grade  the model's player legs against FanDuel's saved prices, kept in epl/fd_record.json
@@ -18,7 +19,7 @@ import shutil
 import sys
 import traceback
 
-STEPS = (("nba", "sports.nba.publish", ()), ("epl", "sports.epl.publish", ("epl/board.json",)), ("epl v FanDuel", "sports.epl.fd_grade", ("epl/fd_record.json",)), ("cfb", "sports.cfb.publish", ("cfb/board.json",)),
+STEPS = (("formation places", "sports.places", ("places.json",)), ("nba", "sports.nba.publish", ()), ("epl", "sports.epl.publish", ("epl/board.json",)), ("epl v FanDuel", "sports.epl.fd_grade", ("epl/fd_record.json",)), ("cfb", "sports.cfb.publish", ("cfb/board.json",)),
          ("soccer", "sports.soccer.publish", ("bun/board.json", "lal/board.json", "sea/board.json", "mls/board.json")),
          ("weather", "sports.weather", ()))   # 12/1: last - it writes each soccer match's forecast into the boards the steps above left   # each league also keeps its own last board inside the step
 

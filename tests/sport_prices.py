@@ -95,7 +95,8 @@ def run(now, feed, markets, out, again=0, cap=1200):
     def get(path, params, timeout=30):
         calls.append(path)
         if path.endswith("/events"): return [dict(EV), {"id": "ev2", "commence_time": "2026-12-05T20:00:00Z", "home_team": "Everton", "away_team": "Aston Villa"}], H()
-        return {"bookmakers": [{"key": "fanduel", "markets": [{"key": k, "last_update": "t", "outcomes": [{"name": "Yes", "price": 100, "link": L}]} for k in markets]}]}, H({"x-requests-last": str(len(markets)), "x-requests-remaining": "19000"})
+        if path.endswith("/markets"): return {"bookmakers": [{"key": "fanduel", "markets": [{"key": k} for k in ("h2h", "player_assists", "player_to_score_or_assist", "BAD KEY!")]}, {"key": "other", "markets": [{"key": "zzz"}]}]}, H({"x-requests-last": "1"})
+        return {"bookmakers": [{"key": "fanduel", "link": LINK[0], "markets": [{"key": k, "last_update": "t", "outcomes": [{"name": "Yes", "price": 100, "link": L}]} for k in markets]}]}, H({"x-requests-last": str(len(markets)), "x-requests-remaining": "19000"})
     class Clock(dt.datetime):
         @classmethod
         def now(cls, tz=None): return now
@@ -111,33 +112,45 @@ def run(now, feed, markets, out, again=0, cap=1200):
         else: os.environ["ODDS_API_KEY"] = real[4]
     return rc, buf.getvalue(), calls
 
+LINK = ["https://sportsbook.fanduel.com/soccer/english-premier-league/brentford-v-arsenal-35012345?tab=popular"]
+check("FanDuel's page for a match is kept as a path, and only in the one shape", SP.ev_path(LINK[0]) == "soccer/english-premier-league/brentford-v-arsenal-35012345" and SP.ev_path("https://sportsbook.fanduel.com/soccer/x/y-12345/") == "soccer/x/y-12345"
+      and all(SP.ev_path(x) is None for x in ("https://evil.test/soccer/x/y-12345", "https://sportsbook.fanduel.com/soccer/x/../y-12345", "https://sportsbook.fanduel.com/soccer/x/y", "http://sportsbook.fanduel.com/soccer/x/y-12345", "https://sportsbook.fanduel.com/navigation/nfl", None, "")))
+check("a link in another shape is described for the log without its words", SP.shape("https://nj.sportsbook.fanduel.com/Soccer/EPL/a-v-b-123?x=secret") == "nj.sportsbook.fanduel.com/aaaaaa/aaa/a-a-a-999" and SP.shape(None) == "no link")
+
 with tempfile.TemporaryDirectory() as out:
     EIGHT = SP.MARKETS["epl"]
     idx = lambda: json.load(open(os.path.join(out, "epl", "index.json")))
     use = lambda: json.load(open(os.path.join(out, "usage.json")))
     rc, log, calls = run(at(20 * 60), None, EIGHT, out)
-    check("run 1: the early pull of the one match inside 30 hours", rc == 0 and len(calls) == 2 and idx()["ev1"]["mk"] == [8] and len(idx()["ev1"]["files"]) == 1 and "ev2" not in idx(), log)
+    check("run 1: the early pull of the one match inside 30 hours", rc == 0 and [c.rsplit("/", 1)[-1] for c in calls] == ["events", "markets", "odds"] and idx()["ev1"]["mk"] == [8] and len(idx()["ev1"]["files"]) == 1 and "ev2" not in idx(), log)
     check("run 1: the log says so, and says the feed was not in reach", "1 owed a snapshot (1 early)" in log and "not in reach" in log, log)
-    check("run 1: eight credits counted", use()["2026-12"]["epl"] == 8 and use()["account_left"] == 19000, str(use()))
+    check("run 1: eight credits counted, and one for the one look at FanDuel's market list", use()["2026-12"]["epl"] == 9 and use()["account_left"] == 19000, str(use()))
+    mkj = json.load(open(os.path.join(out, "epl", "markets.json")))
+    check("the market list is saved once: FanDuel's keys only, the ones this job does not pull named, a score-or-assist key called out in the log",
+          mkj["keys"] == ["h2h", "player_assists", "player_to_score_or_assist"] and mkj["unread"] == ["player_to_score_or_assist"] and mkj["event"] == "ev1" and "LOOKS LIKE SCORE OR ASSIST: player_to_score_or_assist" in log, log)
+    r1 = json.load(open(os.path.join(out, "epl", idx()["ev1"]["files"][-1])))
+    check("a snapshot keeps FanDuel's page for the match as a path", r1.get("ev") == "soccer/english-premier-league/brentford-v-arsenal-35012345" and "fanduel.com" not in json.dumps(r1))
     rc, log, calls = run(at(170), {"matches": []}, EIGHT, out)
-    check("run 2, three hours out: nothing owed, nothing spent", len(calls) == 1 and use()["2026-12"]["epl"] == 8 and "0 owed" in log, log)
+    check("run 2, three hours out: nothing owed, nothing spent, the market list not asked for again", len(calls) == 1 and use()["2026-12"]["epl"] == 9 and "0 owed" in log, log)
     feed = {"matches": [dict(FEED["matches"][1], posted_at=z(at(70)))]}
     rc, log, calls = run(at(69.6), feed, EIGHT, out)
     check("run 3, elevens 24 seconds old: waits", len(calls) == 1 and "0 owed" in log and "1 with elevens" in log, log)
+    LINK[0] = "https://sportsbook.fanduel.com/somewhere/else"
     rc, log, calls = run(at(59), feed, EIGHT[:3], out)
     r = json.load(open(os.path.join(out, "epl", idx()["ev1"]["files"][-1])))
+    check("a link in a shape the job does not know is left out and its outline logged once", "ev" not in r and "is not the shape this job knows (sportsbook.fanduel.com/aaaaaaaaa/aaaa)" in log, log)
     check("run 4, eleven minutes after the elevens: the pull, marked as such", len(calls) == 2 and r["pull"] == "lineups" and idx()["ev1"]["mk"] == [8, 3] and "1 after the line-ups" in log, log)
-    check("run 4: three markets came back, three credits", use()["2026-12"]["epl"] == 11, str(use()))
+    check("run 4: three markets came back, three credits", use()["2026-12"]["epl"] == 12, str(use()))
     rc, log, calls = run(at(50), feed, EIGHT, out)
     check("run 5, nine minutes after a thin pull: waits", len(calls) == 1, log)
     rc, log, calls = run(at(43), feed, EIGHT, out)
-    check("run 6, sixteen minutes after it: the one retry", len(calls) == 2 and idx()["ev1"]["mk"] == [8, 3, 8] and "1 again" in log and use()["2026-12"]["epl"] == 19, log)
+    check("run 6, sixteen minutes after it: the one retry", len(calls) == 2 and idx()["ev1"]["mk"] == [8, 3, 8] and "1 again" in log and use()["2026-12"]["epl"] == 20, log)
     rc, log, calls = run(at(30), feed, EIGHT, out)
     check("run 7: nothing more", len(calls) == 1 and len(idx()["ev1"]["snaps"]) == 3 == len(idx()["ev1"]["files"]), log)
     rc, log, calls = run(at(28), feed, EIGHT, out, again=1)
     check("a hand pull is still there and is marked", len(calls) == 2 and json.load(open(os.path.join(out, "epl", idx()["ev1"]["files"][-1])))["pull"] == "hand" and "1 by hand" in log, log)
     rc, log, calls = run(at(26), feed, EIGHT, out, again=1, cap=30)
-    check("the month's cap still stops a pull", len(calls) == 1 and "cap of 30" in log and use()["2026-12"]["epl"] == 27, log)
+    check("the month's cap still stops a pull", len(calls) == 1 and "cap of 30" in log and use()["2026-12"]["epl"] == 28, log)
     old = idx(); old["ev1"].pop("mk"); json.dump(old, open(os.path.join(out, "epl", "index.json"), "w"))
     rc, log, calls = run(at(24), feed, EIGHT, out, again=1)
     check("an index from before 12/2 (no market counts) is carried on", idx()["ev1"]["mk"] == [None, None, None, None, 8] and len(idx()["ev1"]["snaps"]) == 5, str(idx()["ev1"].get("mk")))

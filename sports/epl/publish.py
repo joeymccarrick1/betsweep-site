@@ -31,6 +31,7 @@ import pandas as pd
 from . import data as ED, model as EM, grade as G
 from ..core import ratings as R, dist as D
 from ..soccer import roles as RL
+from .. import places as PLC
 
 FORMAT = 1
 REPO = ED.REPO
@@ -288,13 +289,15 @@ def build(folder, feeds=None, now=None, extras=None):
         ext = ext.sort_values(["date", "_new"], kind="stable").reset_index(drop=True)
         pr = EM.player_projections(ext, pd.DataFrame(wf_g), pd.DataFrame(wf_s))
         pr = pr[pr["_new"].astype(bool)]
-        xi_by = {}
+        xi_by = {}; xi_pid = {}; PT = PLC.table(feeds) if feeds else {}
         for mm in matches:
             L = lineups.get(str(mm["espn"])) if mm["espn"] else None
             if L and L.get("posted"):
                 for t in L.get("teams") or []:
-                    eleven = [p.get("pos") for p in t.get("xi") or []]
-                    xi_by[(mm["id"], t.get("abbr"))] = ({plain(p["name"]): RL.role(p.get("pos"), eleven) for p in t.get("xi") or []}, {plain(p["name"]): None for p in t.get("bench") or []})
+                    # 12/2: G / D / M / F alone says nothing about tonight's role. RL.fine: ESPN's drawn places, or - before it draws them -
+                    # the places its formation numbers stand for; with neither, a starter keeps his usual role
+                    eleven = RL.fine(t.get("formation"), [p.get("pos") for p in t.get("xi") or []], [p.get("fp") for p in t.get("xi") or []], PT)
+                    xi_by[(mm["id"], t.get("abbr"))] = ({plain(p["name"]): (RL.role(c, eleven) if eleven else None) for p, c in zip(t.get("xi") or [], eleven or [None] * 11)}, {plain(p["name"]): None for p in t.get("bench") or []})
         for _, r in pr.iterrows():
             pc = int(r["player_code"]); mt = meta[pc]; T = teams_on[int(r["team"])]
             if (status(pc) or {}).get("tag") in ("Out", "Suspended"):
@@ -309,8 +312,11 @@ def build(folder, feeds=None, now=None, extras=None):
                 k = RL.find([mt["full"], mt["name"]], start)
                 if k is not None:
                     xi = "start"; role = start[k] or role          # tonight he lines up where the eleven says
+                    xi_pid[(mid, T["espn"], k)] = str(pc)
                 else:
-                    xi = "bench" if RL.find([mt["full"], mt["name"]], bench) is not None else "no"
+                    kb = RL.find([mt["full"], mt["name"]], bench)
+                    xi = "bench" if kb is not None else "no"
+                    if kb is not None: xi_pid[(mid, T["espn"], kb)] = str(pc)
             players.append({"id": str(pc), "name": mt["name"], "full": mt["full"], "team": T["abbr"], "opp": short(r["opp"]), "match": mid, "home": bool(r["home"] == 1), "pos": mt["pos"], "role": role,
                             "apps5": mt["apps5"], "starts5": mt["starts5"], "apps": mt["apps"], "starts": mt["starts"], "mins": mt["mins"], "start_min": round(float(r["start_min"])),
                             "xg": round(xg, 3), "p_goal": round(float(r["p_goal"]), 4), "p_goal2": round(1.0 - math.exp(-xg) * (1 + xg), 4), "p_assist": round(float(r["p_assist"]), 4),
@@ -318,6 +324,11 @@ def build(folder, feeds=None, now=None, extras=None):
                             "ladder": {"shots": [[k, round(pois_at_least(k, sh), 4)] for k in (1, 2, 3, 4)], "sot": [[k, round(pois_at_least(k, so), 4)] for k in (1, 2, 3)]},
                             "per90": {k: (round(float(r["r90_" + k]), 3) if pd.notna(r["r90_" + k]) else None) for k in ("goals", "xg", "shots", "sot", "assists")},
                             "tot": mt["tot"], "status": status(pc), "xi": xi, "recent": mt["recent"]})
+        # 12/2: the elevens themselves, for the pitch on the pages (RL.xi_rows); each starter with the board's id for him when he has numbers
+        for mm in matches:
+            L = lineups.get(str(mm["espn"])) if mm["espn"] else None
+            rows = RL.xi_rows(L, lambda t, p, mid=mm["id"]: xi_pid.get((mid, t.get("abbr"), plain(p.get("name"))))) if mm.get("state") == "pre" else None
+            if rows: mm["xi"] = rows
     players.sort(key=lambda p: (p["match"], p["team"], -p["p_goal"], p["name"]))
 
     # ---- each club: where it ranks, who is out
@@ -364,6 +375,7 @@ def build(folder, feeds=None, now=None, extras=None):
             "data_through": done["date"].max().strftime("%Y-%m-%d") if len(done) else None, "played": int(len(done)),
             "fpl_at": (fpl or {}).get("mirrored"), "espn_at": (sb or {}).get("mirrored"), "lineups_at": (lu or {}).get("mirrored"),
             "home_edge": round(float(gg["H"]), 3), "league_goals": round(float(gg["L"]), 3), "n_clubs": len(clubs), "base": base, **({"mu": mu_meta} if mu_meta else {}),
+            **({"places": RL.places(PLC.table(feeds) if feeds else {})} if any(m.get("xi") for m in matches) else {}),      # what ESPN's formation numbers mean, for the pitch
             "checks": checks, "matches": matches, "teams": teams, "players": players}
 
 

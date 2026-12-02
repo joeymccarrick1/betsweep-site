@@ -19,7 +19,15 @@ def num(t):
     m = re.search(r"[+\-−]\d+", t or ""); return int(m.group(0).replace("−", "-")) if m else None
 async def main():
     async with async_playwright() as p:
-        b = await p.chromium.launch(); ctx = await b.new_context(viewport={"width": 390, "height": 844}); pg = await ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
+        b = await p.chromium.launch(); ctx = await b.new_context(viewport={"width": 390, "height": 844})
+        # 12/2: the Boost finder drops a match at its kickoff, so on a match day this test failed for the hour between a board's build and its
+        # next one (found with four matches under way). The page's clock is set to when its board was built, before every match on it.
+        try:
+            import datetime as _dt
+            built = json.load(open(os.path.join(SITE, "epl", "board.json"), encoding="utf-8")).get("built")
+            await ctx.add_init_script(f"Date.now = function(){{ return {int(_dt.datetime.fromisoformat(built.replace('Z', '+00:00')).timestamp() * 1000)}; }};")
+        except Exception: pass
+        pg = await ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
         await pg.route(lambda u: not u.startswith(B), lambda r: r.abort())
         # ---- line shop
         await pg.goto(B + "/epl/shop/"); await pg.wait_for_timeout(900)

@@ -138,6 +138,46 @@ def ids(link):
     return (m.group(1), m.group(2)) if m else (None, None)
 
 
+# 12/2 (owner: "'To score or assist' is a major leg we can bet on ... Let's figure it out"): the odds service carries no price for that
+# FanDuel market, so the pages cannot link the leg. What they can do is open FanDuel's own page for the match, where the market is
+# listed. The page's address is kept only when it is exactly sportsbook.fanduel.com/soccer/<league>/<match>-<number>; the page builds
+# its link from that path and nothing else.
+_EV = re.compile(r"^https://sportsbook\.fanduel\.com/(soccer/[a-z0-9-]{1,80}/[a-z0-9-]{1,160}-[0-9]{4,12})/?(?:[?#].*)?$")
+def ev_path(link):
+    m = _EV.match(str(link or ""))
+    return m.group(1) if m else None
+
+
+def shape(link):
+    """a link's outline for the log when it is not one this keeps: the host and the path with every letter an a and every digit a 9"""
+    m = re.match(r"^https?://([^/?#]{1,80})([^?#]{0,200})", str(link or ""))
+    return (m.group(1) + re.sub(r"[0-9]", "9", re.sub(r"[A-Za-z]", "a", m.group(2)))) if m else "no link"
+
+
+def probe(sport, ev, key, sdir, now):
+    """ONE look, the first time this job runs after 12/2, at which FanDuel markets the odds service lists for a match (one credit):
+    <sport>/markets.json = {"at", "event", "keys": [...], "unread": [keys this job does not pull]}. It is how the job will know if a
+    key for 'to score or assist' exists that its documentation does not show. Not repeated: the file is the record. -> credits spent."""
+    path = os.path.join(sdir, "markets.json")
+    if os.path.exists(path): return 0
+    try:
+        js, h = get(f"sports/{SPORT_KEYS[sport]}/events/{ev['id']}/markets", {"apiKey": key, "regions": "us", "bookmakers": "fanduel"})
+    except RuntimeError as e:
+        print(f"{sport} market list: {e}; not saved"); return 0
+    fd = next((b for b in (js or {}).get("bookmakers") or [] if b.get("key") == "fanduel"), None) or {}
+    keys = sorted({str(m.get("key")) for m in fd.get("markets") or [] if re.fullmatch(r"[a-z0-9_]{1,60}", str(m.get("key") or ""))})
+    try: cost = int(float(h.get("x-requests-last") or 1))
+    except Exception: cost = 1
+    if not keys:
+        print(f"{sport} market list: the odds service listed no FanDuel market for {ev.get('home_team')} v {ev.get('away_team')}; not saved ({cost} credit)"); return cost
+    unread = [k for k in keys if k not in MARKETS[sport]]
+    json.dump({"at": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "event": ev["id"], "home": ev.get("home_team"), "away": ev.get("away_team"), "keys": keys, "unread": unread}, open(path, "w"), indent=1)
+    both = [k for k in keys if "assist" in k and ("goal" in k or "scor" in k)]
+    print(f"{sport} market list: {len(keys)} FanDuel markets listed for {ev.get('home_team')} v {ev.get('away_team')} ({cost} credit); not pulled by this job: {', '.join(unread) or 'none'}"
+          + (f"; LOOKS LIKE SCORE OR ASSIST: {', '.join(both)}" if both else "; none of them is a score-or-assist market"))
+    return cost
+
+
 def slim(markets):
     out = []
     for m in markets or []:
@@ -181,10 +221,14 @@ def main():
         todo += [(e, "hand") for e in soon]
     kinds = ", ".join(f"{sum(1 for _, d in todo if d == k)} {w}" for k, w in (("early", "early"), ("lineups", "after the line-ups"), ("late", "at the close"), ("again", "again"), ("hand", "by hand")) if any(d == k for _, d in todo))
     ins = [v for v in seen.values() if v is not None]
+    soonest = sorted((e for e in events if 0.1 < (when(e["commence_time"]) - now).total_seconds() / 3600.0 <= a.hours), key=lambda e: e["commence_time"])
+    if soonest and not a.dry_run and spent + 1 <= a.cap:
+        cost = probe(a.sport, soonest[0], key, sdir, now)
+        if cost: spent += cost; usage.setdefault(month, {})[a.sport] = spent; json.dump(usage, open(up, "w"), indent=1)
     print(f"{a.sport} prices: {len(events)} events listed, {len(todo)} owed a snapshot{' (' + kinds + ')' if kinds else ''}; {spent} of {a.cap} credits spent in {month}")
     print(f"{a.sport} line-ups: " + (f"the feed lists {len(ins)} of these events, {sum(1 for v in ins if v)} with elevens" if feed is not None else "the feed's file is not in reach, so the second pull falls back to the last 45 minutes"))
     if a.dry_run or not todo: return 0
-    wrote = 0; left = None
+    wrote = 0; left = None; said_shape = False
     for e, kind in sorted(todo, key=lambda x: x[0]["commence_time"]):
         if spent + len(MARKETS[a.sport]) > a.cap:
             print(f"stopped: this month's cap of {a.cap} credits would be passed"); break
@@ -200,6 +244,9 @@ def main():
         fd = next((b for b in js.get("bookmakers") or [] if b.get("key") == "fanduel"), None)
         stamp = now.strftime("%Y-%m-%dT%H:%M:%SZ")
         rec = {"id": e["id"], "sport": a.sport, "home": e.get("home_team"), "away": e.get("away_team"), "ko": e["commence_time"], "at": stamp, "pull": kind, "book": "fanduel", "markets": slim((fd or {}).get("markets"))}
+        ev = ev_path((fd or {}).get("link"))
+        if ev: rec["ev"] = ev
+        elif fd and not said_shape: said_shape = True; print(f"  FanDuel's page for the match is not kept: its link is not the shape this job knows ({shape(fd.get('link'))})")
         ddir = os.path.join(sdir, e["commence_time"][:10]); os.makedirs(ddir, exist_ok=True)
         fn = f"{e['id']}_{now.strftime('%Y%m%dT%H%MZ')}.json"
         json.dump(rec, open(os.path.join(ddir, fn), "w"), separators=(",", ":"))

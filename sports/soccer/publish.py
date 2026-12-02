@@ -29,6 +29,7 @@ import numpy as np
 from ..core import dist as D, ratings as R
 from ..epl import grade as G
 from . import roles as RL
+from .. import places as PLC
 
 FORMAT = 1
 LEAGUES = collections.OrderedDict((("bun", "Bundesliga"), ("lal", "La Liga"), ("sea", "Serie A"), ("mls", "MLS")))
@@ -230,15 +231,17 @@ def build(lg, feeds, now=None):
     # ---- each player's specific position (owner 11/23 7:37 AM), for the page alone: his usual role from where ESPN drew him in his last
     # ten starts, and - once a match's elevens are in - where he lines up in that match. The model's priors stay on the four groups above.
     role_starts, _ = RL.starts(dict(fin))
-    xi_by, xi_role = {}, {}
+    xi_by, xi_role = {}, {}; PT = PLC.table(feeds)
     for mm in matches:
         Lx = lineups.get(mm["id"])
         if Lx and Lx.get("posted"):
             for t in Lx.get("teams") or []:
                 xi_by[(mm["id"], t.get("abbr"))] = ({str(p.get("id")) for p in t.get("xi") or []}, {str(p.get("id")) for p in t.get("bench") or []})
-                eleven = [p.get("pos") for p in t.get("xi") or []]
-                for p in t.get("xi") or []:
-                    r = RL.role(p.get("pos"), eleven)
+                # 12/2: G / D / M / F alone says nothing about tonight's role. RL.fine: ESPN's drawn places, or - before it draws them -
+                # the places its formation numbers stand for; with neither, a starter keeps his usual role
+                eleven = RL.fine(t.get("formation"), [p.get("pos") for p in t.get("xi") or []], [p.get("fp") for p in t.get("xi") or []], PT)
+                for p, c in zip(t.get("xi") or [], eleven or []):
+                    r = RL.role(c, eleven)
                     if r: xi_role[(mm["id"], str(p.get("id")))] = r
     players = []
     for pid, rs in byp.items():
@@ -287,6 +290,11 @@ def build(lg, feeds, now=None):
                             "per90": {k: round(v, 3) for k, v in r90.items()},
                             "tot": {"goals": int(tot[0]), "assists": int(tot[1]), "shots": int(tot[2]), "sot": int(tot[3]), "xg": round(px, 2)}, "status": None, "xi": xi, "recent": recent})
     players.sort(key=lambda p: (p["match"], p["team"], -p["p_goal"], p["name"]))
+    # 12/2: the elevens themselves, for the pitch on the pages (RL.xi_rows); a starter's board id is his ESPN id when he has numbers here
+    have = {(p["match"], p["id"]) for p in players}
+    for mm in matches:
+        rows = RL.xi_rows(lineups.get(mm["id"]), lambda t, p, mid=mm["id"]: str(p.get("id")) if (mid, str(p.get("id"))) in have else None) if mm.get("state") == "pre" else None
+        if rows: mm["xi"] = rows
     # ---- his position against what the opponent allows to that position, per stat (owner 12/1; RL.RoleRanks). For the page alone.
     RK = None
     try:
@@ -322,6 +330,7 @@ def build(lg, feeds, now=None):
     return {"sport": lg, "league": LEAGUES.get(lg, lg), "format": FORMAT, "built": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "season": None, "gameweeks": [],
             "data_through": when(fin[-1][1]["d"]).strftime("%Y-%m-%d"), "played": len(fin), "with_players": withp, "fpl_at": None, "espn_at": sb.get("mirrored"), "lineups_at": lu.get("mirrored"),
             "home_edge": round(H, 3), "league_goals": round(L, 3), "n_clubs": len(ids), "base": base, "no_availability": True, **({"mu": mu_meta} if mu_meta else {}),
+            **({"places": RL.places(PT)} if any(m.get("xi") for m in matches) else {}),      # what ESPN's formation numbers mean, for the pitch
             "standin": {"on_target": round(k_sot, 4), "off_target": round(k_off, 4)}, "checks": checks, "matches": matches, "teams": teams, "players": players}
 
 

@@ -506,7 +506,7 @@ NB_JS = r"""<script>
   }
   function openHash(){
     var h = location.hash && document.getElementById(location.hash.slice(1));
-    if(h && h.classList.contains('card')){ if(!h.classList.contains('summary') && !h.classList.contains('expanded')){ h.setAttribute('data-view', 'proj'); h.classList.add('expanded'); } h.scrollIntoView({block: 'start'}); }
+    if(h && h.classList.contains('card')){ if(!h.classList.contains('summary') && !h.classList.contains('expanded')){ h.setAttribute('data-view', h.getAttribute('data-defview') || 'proj'); h.classList.add('expanded'); } h.scrollIntoView({block: 'start'}); }
   }
   /* owner 12/1 1:58 PM: "If you tap on an abbreviation or logo it should take you to the team page" - the sport's Teams page, at that
      team; the rest of the header still opens the card. Only where the sport has a Teams page in the menu (the footer's sport tab says which sport). */
@@ -535,7 +535,8 @@ NB_JS = r"""<script>
     }
     if(t.closest('a,button')) return;
     if((b = t.closest('.card.summary .hd'))){ var s = b.parentNode; s.classList.toggle('expanded'); b.setAttribute('aria-expanded', s.classList.contains('expanded') ? 'true' : 'false'); return; }
-    if((b = t.closest('.card[id] .hd')) && document.body.classList.contains('compact')) show(b.parentNode, b.parentNode.getAttribute('data-view') || 'proj');
+    /* 12/2: a soccer card whose line-ups are in opens to them (data-defview="pitch"); every other card opens to its projections, as before */
+    if((b = t.closest('.card[id] .hd')) && document.body.classList.contains('compact')) show(b.parentNode, b.parentNode.getAttribute('data-view') || b.parentNode.getAttribute('data-defview') || 'proj');
   });
   document.querySelectorAll('.card .hd').forEach(function(hd){
     hd.setAttribute('role', 'button'); hd.setAttribute('tabindex', '0');

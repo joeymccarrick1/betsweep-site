@@ -137,3 +137,6 @@ python -m sports.tests.test_groundwork                     # 11 checks, no data 
 - The Odds API credit costs: https://the-odds-api.com/liveapi/guides/v4/ ; plans: https://the-odds-api.com/
 - CollegeFootballData tiers and terms: https://collegefootballdata.com/api-tiers , https://collegefootballdata.com/terms
 - Tennessee college player props: https://www.actionnetwork.com/online-sports-betting/Tennessee/
+
+## Line-ups on a pitch (12/2)
+`sports/places.py` (first step of `sports/job.py`) learns what ESPN's formation place numbers mean in each formation from the feed's own line-ups and keeps it in `places.json` at the top of the feeds-sports branch; `sports/soccer/roles.py` holds the three formations checked by hand (`PLACES`) and the rules (`detailed`, `fine`, `learn`, `xi_rows`). Both soccer publishers put a posted eleven on the board as `matches[i]["xi"]` and the table as `board["places"]`; the page parts are in `sport_pitch.py` at the top of the tree. Tests: `python3 tests/soccer_pitch.py` (needs a built site for the page checks; the rules run without one).

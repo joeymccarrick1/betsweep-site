@@ -26,6 +26,7 @@ import re
 import sys
 
 import sport_nav
+import sport_pitch as XI
 
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, "out")
 E = lambda s: html.escape(str(s), quote=True)
@@ -716,6 +717,11 @@ def s_matches(B):
 
 _FD = {}
 FDID = re.compile(r"^[0-9]+(\.[0-9]+)?$")
+FDEV = re.compile(r"^soccer/[a-z0-9-]{1,80}/[a-z0-9-]{1,160}-[0-9]{4,12}$")
+def fd_event(sport, B, mid):
+    """FanDuel's page for a match, as a full address, or None when no saved snapshot carries one"""
+    ev = (fd_prices(sport, B).get(mid) or {}).get("ev")
+    return f"https://sportsbook.fanduel.com/{ev}" if ev and FDEV.match(ev) else None
 ALIAS = {"manchester city": "man city", "manchester united": "man utd", "nottingham forest": "nott'm forest", "tottenham hotspur": "spurs", "wolverhampton wanderers": "wolves"}
 def fd_prices(sport, B):
     """FanDuel's saved prices for this board's matches (the sport-prices job, owner 12/1 - he added the key that day):
@@ -741,6 +747,7 @@ def fd_prices(sport, B):
             ev = [x for x in idx.values() if club(x.get("home")) == m["home"] and club(x.get("away")) == m["away"] and str(x.get("ko"))[:10] == str(m.get("ko"))[:10] and x.get("files")]
             if not ev: continue
             r = show(f"{sport}/{ev[0]['files'][-1]}"); d = {"at": r.get("at"), "pl": {}, "ids": {}}
+            if FDEV.match(str(r.get("ev") or "")): d["ev"] = r["ev"]        # FanDuel's page for the match (12/2, snapshot_prices.ev_path): where 'to score or assist' is listed
             # FanDuel's market and selection numbers, saved beside each price from 12/1 (snapshot_prices.ids): a bet link per leg
             def keep(k, o):
                 if FDID.match(str(o.get("mid") or "")) and str(o.get("sid") or "").isdigit(): d["ids"][k] = [str(o["mid"]), str(o["sid"])]
@@ -1922,6 +1929,22 @@ BUILD_JS = r"""(function(){
   // where a slider starts: the line FanDuel prices nearest -110 when prices are saved, else the line the model has nearest 60%
   function start(L){ var k = 0, best = 1e9; L.forEach(function(r, i){ var d = r[2] != null ? Math.abs(imp(r[2]) - 0.524) : Math.abs(r[1] - 0.6) + 0.5; if(d < best){ best = d; k = i; } }); return k; }
   var mk = '', q = '', view = {}, openP = {}, pick = {};
+  var XP = window.BSPitch, XD = window.__XI;
+  function hasXI(g){ var m = XD && XD.m[g.key]; return !!(XP && m && m.h && m.a); }
+  function boxOf(id){ return document.querySelector('.bgc[data-xi-id="' + String(id).replace(/[^A-Za-z0-9_-]/g, '') + '"]'); }
+  if(XP) XP.host({
+    box: boxOf, full: true,                               // this page names a player in full: the pitch shortens him
+    row: function(box, pid){ if(pid == null || !box) return null; var gi = +box.getAttribute('data-gi'); for(var i = 0; i < D.pl.length; i++) if(D.pl[i].g === gi && String(D.pl[i].id) === String(pid)) return {pi: i}; return null; },
+    name: function(r){ return D.pl[r.pi].n; },
+    value: function(r){ var p = D.pl[r.pi]; return p.mk.ga ? Math.round(p.mk.ga[0][1] * 100) : null; },
+    usual: function(r){ return D.pl[r.pi].r || null; },
+    rows: function(box, side){ var gi = +box.getAttribute('data-gi'), sd = side === 'h' ? 0 : 1, out = []; D.pl.forEach(function(p, i){ if(p.g === gi && p.s === sd) out.push({pi: i}); }); return out; },
+    names: function(r){ return [D.pl[r.pi].fn || '', D.pl[r.pi].n]; },
+    id: function(r){ return String(D.pl[r.pi].id); },
+    sheet: function(r, body){ body.innerHTML = '<ul class="bpcl">' + pcard(r.pi, '*') + '</ul>'; return true; },
+    isOpen: function(id){ var b = boxOf(id); return !!b && b.classList.contains('open'); },
+    arrived: function(id, m, first){ var b = boxOf(id); if(!b) return; var gi = +b.getAttribute('data-gi'); if(first && !view[gi]) view[gi] = 'xi'; if(b.classList.contains('open')) regame(gi); }
+  });
   function at(pi, m){ var key = pi + '|' + m; if(pick[key] == null) pick[key] = start(D.pl[pi].mk[m]); return pick[key]; }
   function addBtn(l, cls, on, off){ var has = S.has(l.id); return '<button type="button" class="' + cls + (has ? ' in' : '') + '" data-add="' + E(l.id) + '" data-on="' + E(on) + '" data-off="' + E(off) + '" aria-pressed="' + has + '">' + (has ? on : off) + '</button>'; }
   function nums(l){ var b = l.o ? imp(l.o) : null, e = b != null ? (l.p - b) * 100 : null;
@@ -1931,8 +1954,10 @@ BUILD_JS = r"""(function(){
   function box(pi, m){ var p = D.pl[pi], L = p.mk[m], k = at(pi, m), l = pleg(p, m, L[k]);
     return '<div class="pb" data-p="' + pi + '" data-m="' + E(m) + '"><div class="pbh"><span class="mkt">' + E(MK[m][1]) + '</span></div>'
       + (L.length > 1 ? '<div class="pbl"><b class="pbline">' + E(l.l) + '</b><input type="range" class="rng" min="0" max="' + (L.length - 1) + '" value="' + k + '" step="1" aria-label="' + E(p.n + ' ' + MK[m][1]) + ' line"><small class="pbnote">' + L[0][0] + '+ to ' + L[L.length - 1][0] + '+</small></div>' : '')
-      + '<div class="pbp"><span class="pbv">' + nums(l) + '</span>' + addBtn(l, 'add', '✓ Added', '+ Add') + '</div></div>'; }
-  function pcard(pi, only){ var p = D.pl[pi], g = G[p.g], c = p.s ? g.cb : g.ca, isOpen = !!openP[pi] || !!only, ms = (only ? [only] : D.markets.map(function(m){ return m[0]; })).filter(function(m){ return p.mk[m]; });
+      + '<div class="pbp"><span class="pbv">' + nums(l) + '</span>' + addBtn(l, 'add', '✓ Added', '+ Add') + '</div>'
+      + (m === 'ga' ? '<p class="pbest">' + (p.eg ? 'FanDuel\'s own scorer (' + am(p.eg[1]) + ') and assist (' + am(p.eg[2]) + ') prices for him make this about <b>' + am(p.eg[0]) + '</b>. ' : '') + 'FanDuel prices this market itself, on the match page; that price is not one we can read yet, so add this leg there by hand.'
+        + (/^https:\/\/sportsbook\.fanduel\.com\/soccer\/[a-z0-9\/-]+$/.test(G[p.g].fde || '') ? ' <a class="pbfd" href="' + E(G[p.g].fde) + '" target="_blank" rel="noopener">Open the match on FanDuel ›</a>' : '') + '</p>' : '') + '</div>'; }
+  function pcard(pi, only){ var p = D.pl[pi], g = G[p.g], c = p.s ? g.cb : g.ca, isOpen = !!openP[pi] || !!only, ms = (only && only !== '*' ? [only] : D.markets.map(function(m){ return m[0]; })).filter(function(m){ return p.mk[m]; });   // only '*': every market, open (the line-ups sheet)
     var top = p.mk[D.lead] ? p.mk[D.lead][at(pi, D.lead)] : null;
     return '<li class="bpc' + (isOpen ? ' open' : '') + '" data-pi="' + pi + '"><div class="pch" style="--tc:#' + E(c) + '"' + (only ? '' : ' role="button" tabindex="0" aria-expanded="' + isOpen + '"') + '><span class="pz">' + E(p.r || '') + '</span><b class="pcn">' + E(p.n) + (p.tg ? ' <i class="ptg">' + E(p.tg) + '</i>' : '') + '</b>'
       + (top && !only ? '<small class="pcs">' + E(word(D.lead, top[0])) + ' ' + pc(top[1]) + '</small>' : '') + (only ? '' : '<i class="car" aria-hidden="true">' + (isOpen ? '▴' : '▾') + '</i>') + '</div>'
@@ -1943,10 +1968,14 @@ BUILD_JS = r"""(function(){
       return '<article class="bbc"><div class="bbt"><b>' + E(l.n) + (p.r ? ' <small>' + E(p.r) + '</small>' : '') + '</b><i>' + pc(l.p) + '</i></div><p>' + E(l.l) + (l.o ? ' · FanDuel ' + E(l.o) : '') + (p.ru ? ' · <b class="bbru">+' + p.ru + ' min tonight</b>' : '') + '</p><p>' + E(g.gk) + ' · ' + E(g.when) + '</p>' + addBtn(l, 'bbadd', '✓ In your parlay', '+ Add to parlay') + '</article>'; }).join('')
       || (D.lines.filter(function(x){ return x.b && live(G[x.g]) && (!mk || x.m === mk); }).slice(0, 12).map(function(x){ var g = G[x.g];
         return '<article class="bbc"><div class="bbt"><b>' + E(x.n) + '</b><i>' + pc(x.p) + '</i></div><p>' + E(x.l) + (x.o ? ' · ' + E(x.bn || '') + ' ' + E(x.o) : '') + '</p><p>' + E(g.gk) + ' · ' + E(g.when) + '</p>' + addBtn(x.leg, 'bbadd', '✓ In your parlay', '+ Add to parlay') + '</article>'; }).join('') || '<p class="none">No leg in that market right now.</p>'); }
-  function gbody(gi){ var g = G[gi], v = view[gi] || (D.pl.length ? 'pl' : 'gl'), qq = q.toLowerCase(), isLine = !!mk && !MK[mk][2];
+  function gbody(gi){ var g = G[gi], xi = hasXI(g), v = view[gi] || (xi ? 'xi' : D.pl.length ? 'pl' : 'gl'), qq = q.toLowerCase(), isLine = !!mk && !MK[mk][2];
     if(isLine) v = 'gl'; else if(mk || qq) v = 'pl';
-    var tabs = D.pl.length ? '<div class="gtabs"><button type="button" data-v="gl"' + (v === 'gl' ? ' class="on"' : '') + '>Game lines</button><button type="button" data-v="pl"' + (v === 'pl' ? ' class="on"' : '') + '>Player legs</button>'
+    if(v === 'xi' && !xi) v = D.pl.length ? 'pl' : 'gl';
+    /* owner 12/2: "can boards and builder look like this? You'll see stats by clicking on a player." A match whose elevens are in opens
+       to them on a pitch (sport_pitch.py); a tap on a player opens his markets in a sheet, each with its slider and its Add. */
+    var tabs = D.pl.length ? '<div class="gtabs">' + (xi ? '<button type="button" data-v="xi"' + (v === 'xi' ? ' class="on"' : '') + '>Line-ups</button>' : '') + '<button type="button" data-v="gl"' + (v === 'gl' ? ' class="on"' : '') + '>Game lines</button><button type="button" data-v="pl"' + (v === 'pl' ? ' class="on"' : '') + '>Player legs</button>'
       + '<a href="/' + E(D.sport) + '/previews/#' + E(g.key) + '">Preview <i>›</i></a><a href="/' + E(D.sport) + '/#' + E(g.key) + '">Board <i>›</i></a></div>' : '';
+    if(v === 'xi') return tabs + '<div class="ptv on"></div>';
     if(v === 'gl'){ var X = D.lines.filter(function(x){ return x.g === gi && (!mk || x.m === mk); });
       return tabs + '<ul class="bgl">' + (X.map(function(x){ var b = x.o ? imp(x.o) : null, e = b != null ? Math.round((x.p - b) * 100) : null;
         return '<li><span class="t"><b>' + E(x.n) + '</b><small>' + E(x.l) + (x.o ? ' · ' + E(x.bn || '') + ' ' + E(x.o) : '') + '</small></span><span class="pcx">' + pc(x.p) + (e != null ? '<em class="' + (e > 0 ? 'up' : 'dn') + '">' + (e > 0 ? '+' : '') + e + '</em>' : '') + '</span>' + addBtn(x.leg, 'addmini', '✓', '+') + '</li>'; }).join('') || '<li><small>No game line here.</small></li>') + '</ul>'; }
@@ -1963,11 +1992,12 @@ BUILD_JS = r"""(function(){
       var nl = D.lines.filter(function(x){ return x.g === gi && (!mk || x.m === mk); }).length, isLine = !!mk && !MK[mk][2];
       if((qq && !hit) || (mk && !(isLine ? nl : hit))) return '';
       var isOpen = !!open[gi] || !!qq;
-      return '<section class="spgame bgc' + (isOpen ? ' open' : '') + '" data-gi="' + gi + '"><header class="bgh" style="--wa:#' + E(g.ca) + ';--wb:#' + E(g.cb) + '" role="button" tabindex="0" aria-expanded="' + isOpen + '">'
+      return '<section class="spgame bgc' + (isOpen ? ' open' : '') + '" data-gi="' + gi + '"' + (XD && XD.m[g.key] ? ' data-xi-id="' + E(g.key) + '"' : '') + '><header class="bgh" style="--wa:#' + E(g.ca) + ';--wb:#' + E(g.cb) + '" role="button" tabindex="0" aria-expanded="' + isOpen + '">'
         + '<div class="sd"><span class="spb" style="--c:#' + E(g.ca) + ';--t:' + E(g.ta) + '">' + E(g.a) + '</span><b>' + E(g.a) + '</b></div><div class="mid">' + E(g.when) + '<small>' + (np ? np + ' players · ' : '') + D.lines.filter(function(x){ return x.g === gi; }).length + ' game lines</small></div>'
-        + '<div class="sd h"><b>' + E(g.b) + '</b><span class="spb" style="--c:#' + E(g.cb) + ';--t:' + E(g.tb) + '">' + E(g.b) + '</span></div></header>' + (isOpen ? '<div class="gbody">' + gbody(gi) + '</div>' : '') + '</section>'; }).join('') || '<p class="none">Nothing matches.</p>'; }
+        + '<div class="sd h"><b>' + E(g.b) + '</b><span class="spb" style="--c:#' + E(g.cb) + ';--t:' + E(g.tb) + '">' + E(g.b) + '</span></div></header>' + (isOpen ? '<div class="gbody">' + gbody(gi) + '</div>' : '') + '</section>'; }).join('') || '<p class="none">Nothing matches.</p>'; pitches(); }
   function draw(){ best(); games(); }
-  function regame(gi){ var s = document.querySelector('.bgc[data-gi="' + gi + '"] .gbody'); if(s) s.innerHTML = gbody(gi); else games(); }
+  function regame(gi){ var s = document.querySelector('.bgc[data-gi="' + gi + '"] .gbody'); if(s){ s.innerHTML = gbody(gi); pitches(); } else games(); }
+  function pitches(){ if(XP) [].forEach.call(document.querySelectorAll('.bgc[data-xi-id] .ptv.on'), function(v){ XP.draw(v.closest('.bgc').getAttribute('data-xi-id')); }); }
   document.addEventListener('click', function(e){ var t = e.target, b;
     if((b = t.closest('[data-add]'))){ var l = by[b.getAttribute('data-add')]; if(l) S.toggle(l); return; }
     if((b = t.closest('#bmk button'))){ mk = mk === b.getAttribute('data-m') ? '' : b.getAttribute('data-m'); [].forEach.call(document.querySelectorAll('#bmk button'), function(x){ x.classList.toggle('on', x.getAttribute('data-m') === mk && !!mk); }); if(mk && G.filter(live).length <= 12) G.forEach(function(g, i){ open[i] = true; }); draw(); return; }
@@ -1984,6 +2014,12 @@ BUILD_JS = r"""(function(){
   if(G.filter(live).length === 1) G.forEach(function(g, i){ open[i] = true; });
   draw();
 })();"""
+
+
+XI_BUILD_CSS = r"""
+.ptv.on{display:block;border-top:0} .bgc .ptv.on .pth:first-child{border-top:0}
+.ptsheet .ptsbody ul.bpcl{list-style:none;margin:0;padding:0} .ptsheet .ptsbody li.bpc{border:0;margin:0;border-radius:0;background:none} .ptsheet .ptsbody li.bpc > .pch{display:none} .ptsheet .ptsbody .pcb{border-top:0;padding:0}
+"""
 
 
 BUILD_CSS = r"""
@@ -2011,6 +2047,7 @@ BUILD_CSS = r"""
 .pb .pbline{font-family:var(--display);font-weight:800;font-size:23px;line-height:1.1;white-space:nowrap} .pb .rng{width:100%;min-height:34px;margin:0;accent-color:var(--red)} .pb .pbnote{grid-column:1 / -1;font-family:var(--display);font-size:10.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
 .pb .pbp{display:flex;align-items:flex-end;gap:10px;margin-top:8px} .pb .pbv{flex:1;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:flex-end;min-width:0}
 .pb .pbk span,.pb .pbn{display:flex;flex-direction:column;font-variant-numeric:tabular-nums} .pb .pbk span,.pb .pbn b{font-size:17px;font-weight:600;line-height:1.15} .pb small{font-family:var(--display);font-size:10.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.pb .pbest{margin:8px 0 0;font-size:12.5px;line-height:1.45;color:var(--mute)} .pb .pbest b{color:var(--ink);font-variant-numeric:tabular-nums} .pb .pbest .pbfd{display:inline-block;padding:4px 0;color:var(--ink);font-weight:600;white-space:nowrap}
 .pb .e.up{color:var(--good)} .pb .e.dn{color:var(--bad)} .pb .add{flex:none;min-height:42px;padding:0 15px;border:1.5px solid var(--red);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap} .pb .add.in{background:var(--red);color:#fff}
 .spgame.bgc ul.bgl{list-style:none;margin:0;padding:2px 14px 8px} .bgl li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line);min-height:44px} .bgl li:last-child{border-bottom:0}
 .bgl .t{flex:1;min-width:0} .bgl .t b{display:block;font-weight:600;font-size:14.5px} .bgl .t small{display:block;color:var(--mute);font-size:12.5px} .bgl .pcx{flex:none;font-family:var(--display);font-weight:700;font-size:17px;font-variant-numeric:tabular-nums}
@@ -2084,11 +2121,12 @@ def builder(sport, B):
                 if c: best.append((R[c[0]][1] + (2.0 + (1.0 if s == "pts" else 0.0) if ru >= ROLE_UP else 0.0), len(pl) - 1, s, c[0]))
         best_note = "players with a bigger role tonight first, then the model's 52 to 72% legs, most likely first"
     else:
-        T, col, M = s_ctx(B); FD = fd_prices(sport, B); idg = True
+        T, col, M = s_ctx(B); FD = fd_prices(sport, B); idg = True; MB = {m["id"]: m for m in B.get("matches") or []}
         for m in s_matches(B):
             if m.get("state") != "pre": continue
             game(m["id"], m.get("key") or "", m["home"], m["away"], col(m["home"]), col(m["away"]), m.get("ko"), "v", (T.get(m["home"]) or {}).get("name") or "", (T.get(m["away"]) or {}).get("name") or "")
             fd = FD.get(m["id"]); P = m.get("p") or {}; seen = set()
+            if fd_event(sport, B, m["id"]): games[-1]["fde"] = fd_event(sport, B, m["id"])
             for lab, p, bk, o in (line_markets(m, dc=True, fd=fd) if fd else []):
                 if o is None: continue
                 seen.add(lab); line(m["id"], lab, lab, "yes" if lab == "Both teams to score" else "double chance" if " or " in lab else "match result", p, "res", o, m["_book"], fd_line_ids(m, fd, lab), b=-250 <= o <= 150)
@@ -2101,13 +2139,18 @@ def builder(sport, B):
             p = l["p"]
             if p.get("match") in gi and 0.03 <= l["ch"] <= 0.985: byp.setdefault((p["id"], p.get("match")), []).append(l)
         for (pid, mid), L in sorted(byp.items(), key=lambda kv: -(kv[1][0]["p"].get("p_goal") or 0)):
-            p = L[0]["p"]; g = games[gi[mid]]; mk = {}
+            p = L[0]["p"]; g = games[gi[mid]]; mk = {}; fdo = {}
             for l in L:
                 o = fd_leg(sport, B, l); fi = fd_leg_ids(sport, B, l)
+                if o is not None and l["s"] in ("goal", "assist"): fdo[l["s"]] = o
                 mk.setdefault(l["s"], []).append([l["ln"], round(l["ch"], 3)] + ([o] + (list(fi) if fi else []) if o is not None else []))
+            # 12/2: "to score or assist" has no saved FanDuel price (the odds service does not carry the market). What FanDuel's own scorer and
+            # assist prices for him work out to rides along as `eg` - shown in words as an estimate, never as his price, never in the slip's sums
+            eg = XI.either_price(fdo.get("goal"), fdo.get("assist")) if "ga" in mk else None
             st = (p.get("status") or {}).get("tag") if isinstance(p.get("status"), dict) else None
             xi = {"start": "XI", "bench": "Bench"}.get(p.get("xi"))
-            pl.append({"id": pid, "n": s_name(p), "r": p.get("role") or p.get("pos") or "", "g": gi[mid], "s": 0 if p["team"] == g["a"] else 1, "mk": mk, **({"tg": st or xi} if (st or xi) else {})})
+            fn = re.search(r'data-fn="([^"]*)"', XI.row_attrs(B, p, MB.get(mid), XI.espn_ids(B)))       # his full name, folded, for the pitch's own check with ESPN (a near match, Premier League only)
+            pl.append({"id": pid, "n": s_name(p), "r": p.get("role") or p.get("pos") or "", "g": gi[mid], "s": 0 if p["team"] == g["a"] else 1, "mk": mk, **({"tg": st or xi} if (st or xi) else {}), **({"fn": fn.group(1)} if fn else {}), **({"eg": [eg, fdo["goal"], fdo["assist"]]} if eg is not None else {})})
             if (pid, mid) in nxt and p.get("xi") != "no":
                 for s, R in mk.items():
                     if s == "ga": continue
@@ -2129,8 +2172,10 @@ def builder(sport, B):
             '<div class="bsec"><b>Bet by market</b><small>one market in every game · tap again to clear</small></div>'
             '<div id="bmk">' + "".join(f'<button type="button" data-m="{E(k)}">{E(lab)}</button>' for k, lab, _ in markets) + '</div>'
             '<div class="spsrch"><input type="search" id="bldq" placeholder="Find a player" aria-label="Find a player"></div>'
-            f'<div id="bgames"></div><script>window.__BLD = {data};</script>' + SS.block(sport, always=True))
-    return shell(sport, "build/", "Parlay Builder", f"The {NAME[sport]} Parlay Builder: the best legs, every market and every game, sliders across each line, and a slip with its chance, fair price and edge.", body, js=BUILD_JS, css=SS.css() + BUILD_CSS)
+            f'<div id="bgames"></div><script>window.__BLD = {data};</script>' + SS.block(sport, always=True)
+            + ((XI.script(XI.data(B, XI.ESPN[sport], XI.espn_ids(B))) + XI.XI_JS) if kind == "soccer" else ""))
+    return shell(sport, "build/", "Parlay Builder", f"The {NAME[sport]} Parlay Builder: the best legs, every market and every game, sliders across each line, and a slip with its chance, fair price and edge.", body, js=BUILD_JS,
+                 css=SS.css() + BUILD_CSS + (XI.XI_CSS + XI_BUILD_CSS if kind == "soccer" else ""))
 
 
 # ============================================================ one Today for every sport (owner 12/1 9:39 AM: "Create a today page that encompasses every sport")
