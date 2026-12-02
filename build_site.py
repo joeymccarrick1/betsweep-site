@@ -459,6 +459,22 @@ body.compact .card.bstidy:not(.expanded):not(.summary) .hd.hmh .tm [data-hm]{hei
 .bestslip > .bpmore i{font-style:normal;color:var(--mute);transition:transform .15s} .bestslip.bsopen > .bpmore i{transform:rotate(180deg)}
 .bestslip > .bpmore:focus-visible{outline:2px solid var(--red);outline-offset:2px}
 .card.bstidy > .bestslip.bsopen > .bpmore{margin-left:0;padding-left:0}
+/* pre-tidy (12/2): the same geometry for a card the pass has not reached yet, while <body> wears 'bspre'. Each rule mirrors one above;
+   change them together. A browser without :has() skips the lot and the card settles when the pass runs, as it did before. */
+body.bspre section.card[id]:not(.bstidy):has(> .bestslip):not(.expanded){contain-intrinsic-size:auto 520px}
+body.bspre section.card[id]:not(.bstidy):has(> .bestslip) > .ginfo > span:not(.gk):not(.wx):not(.mkt):not(.bsfavt), body.bspre section.card[id]:not(.bstidy):has(> .bestslip) > .ginfo > span.mkt.agree, body.bspre section.card[id]:not(.bstidy):has(> .bestslip) > .ginfo .wx.r-low small{display:none}
+body.bspre section.card[id]:not(.bstidy):has(> .bestslip) > .ginfo > i:has(+ span:not(.gk):not(.wx):not(.mkt):not(.bsfavt)), body.bspre section.card[id]:not(.bstidy):has(> .bestslip) > .ginfo > i:has(+ span.mkt.agree){display:none}
+/* a dot stays only between two pieces that are still showing (the pass's own rule): none after it, or none before it, and it goes */
+body.bspre section.card[id]:not(.bstidy):has(> .bestslip) > .ginfo > i:not(:has(~ span.gk)):not(:has(~ span.wx)):not(:has(~ span.mkt:not(.agree))), body.bspre section.card[id]:not(.bstidy):has(> .bestslip) > .ginfo > i:not(span.gk ~ i):not(span.wx ~ i):not(span.mkt:not(.agree) ~ i){display:none}
+body.compact.bspre section.card[id]:not(.bstidy):not(.expanded):not(.summary):has(> .bestslip) .hd.hmh{padding-bottom:4px;row-gap:2px}
+body.compact.bspre section.card[id]:not(.bstidy):not(.expanded):not(.summary):has(> .bestslip) .hd.hmh .tm b{font-size:32px}
+body.compact.bspre section.card[id]:not(.bstidy):not(.expanded):not(.summary):has(> .bestslip) .hd.hmh .tm [data-hm]{height:44px}
+body.bspre section.card[id]:not(.bstidy):has(> .bestslip) > .vbtns{padding:7px 12px !important}
+body.bspre section.card[id]:not(.bstidy):has(> .bestslip) > .bestslip > *{order:1} body.bspre section.card[id]:not(.bstidy):has(> .bestslip) > .bestslip > .lt, body.bspre section.card[id]:not(.bstidy):has(> .bestslip) > .bestslip > .bpodds, body.bspre section.card[id]:not(.bstidy):has(> .bestslip) > .bestslip > .fdgo{order:0} body.bspre section.card[id]:not(.bstidy):has(> .bestslip) > .bestslip > .bpnum{order:2} body.bspre section.card[id]:not(.bstidy):has(> .bestslip) > .bestslip > .bpwork{order:4}
+body.bspre section.card[id]:not(.bstidy):has(> .bestslip) > .bestslip > .lt{flex:1 1 0;min-width:0;line-height:1.3} body.bspre section.card[id]:not(.bstidy):has(> .bestslip) > .bestslip > .lt > small:first-of-type::before{content:"\\A";white-space:pre} body.bspre section.card[id]:not(.bstidy):has(> .bestslip) > .bestslip > .fdgo{min-height:36px;margin-left:0}
+body.bspre section.card[id]:not(.bstidy):has(> .bestslip) > .bestslip:has(> .bpwork) > .bpwork{display:none !important}
+body.bspre section.card[id]:not(.bstidy):has(> .bestslip) > .bestslip:has(> .bpwork) > .bpnum{flex:1 1 calc(100% - 132px);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.bspre section.card[id]:not(.bstidy):has(> .bestslip) > .bestslip:has(> .bpwork)::after{content:"Show the work \\25BE";order:3;flex:none;display:inline-flex;align-items:center;min-height:36px;margin:-6px 0 -6px auto;padding:0 0 0 6px;font-size:12px;font-weight:600;color:var(--ink);white-space:nowrap}
 /* a picture of a card (.bsshoot, .storyframe) is drawn with everything in it, as before */
 .card.bsshoot > .ginfo .bsx, .storyframe .ginfo .bsx{display:revert !important} .card.bsshoot > .ginfo .wx small, .storyframe .ginfo .wx small{display:revert !important}
 .card.bsshoot > .bestslip > .bpwork, .storyframe .card.bstidy > .bestslip.bswk:not(.bsopen) > .bpwork{display:block !important} .card.bsshoot > .bestslip > .bpmore, .storyframe .bestslip > .bpmore{display:none !important}
@@ -664,7 +680,10 @@ APP_JS = r"""<script>
       if(wk){ var b = document.createElement('button'); b.type = 'button'; b.className = 'bpmore'; b.setAttribute('aria-expanded', 'false'); b.innerHTML = 'Show the work <i aria-hidden="true">▾</i>';
         bs.insertBefore(b, wk); bs.classList.add('bswk');
         b.addEventListener('click', function(ev){ ev.stopPropagation(); var o = !bs.classList.contains('bsopen'); bs.classList.toggle('bsopen', o); b.setAttribute('aria-expanded', o ? 'true' : 'false'); b.firstChild.textContent = o ? 'Hide the work ' : 'Show the work '; }); } }); }
-  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tidyBoards); else tidyBoards();
+  // 12/2: until this pass has run, a phone's board page wears 'bspre' (written with the page: build_site._TIDY_FIRST) and the stylesheet
+  // draws an untidied card with the tidied card's geometry, so nothing moves when the pass lands. Done or not needed, the class comes off.
+  function tidyDone(){ try { tidyBoards(); } finally { try { document.body.classList.remove('bspre'); } catch(e){} } }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tidyDone); else tidyDone();
   //   homeTabs: under today's game the home page stacked Model's Best, the best parlay, the news desk and the track record - two
   //     screens. One row of tabs shows one at a time (the choice is kept for the visit; a link to one opens it).
   function homeTabs(){ if(!window.matchMedia || !matchMedia('(max-width:760px)').matches || !window.bsTabs) return;
@@ -864,15 +883,27 @@ _PEEK_HEAD = _PEEK0.HEAD_JS   # a page shown inside the site's own sheet (peek.p
 # .card[id] that are not .summary), applied when the page is written: one line at the top of <body> sets the class before the first
 # card is read. With scripts off nothing runs and the cards stay open, as before.
 _COMPACT_FIRST = "<script>document.body.classList.add('compact')</script>\n"
+# Second half, the same morning. On a phone the app script then tidies each board card when the page has finished loading (tidyBoards:
+# the condensed header, fine print off the kickoff line, the best parlay on one row with "Show the work") - a second jump, 0.10 on
+# the local copy and 0.20 on the published boards, whose best parlays carry more. For the stretch between the first paint and that
+# pass the page wears 'bspre' on <body> (phones only, and only when the build can see the pass will run: four or more cards with a
+# best parlay - tidyBoards' own gate), and the stylesheet's "pre-tidy" rules give an untidied card the tidied card's geometry. The
+# pass takes the class off when it is done; if the app script never arrives, the page takes it off itself four seconds after load.
+_TIDY_FIRST = ("<script>document.body.classList.add('compact');if(window.matchMedia&&matchMedia('(max-width:760px)').matches){document.body.classList.add('bspre');"
+               "addEventListener('load',function(){setTimeout(function(){document.body.classList.remove('bspre')},4000)})}</script>\n")
 def _compact_first(rest):
-    if "classList.add('compact')" not in rest: return False      # the page does not carry either script: nothing would have set it
-    n = 0
-    for m in re.finditer(r"<(?:section|div|article)\b([^>]*)>", rest):
-        at = m.group(1); c = re.search(r'\bclass="([^"]*)"', at)
-        if c and re.search(r'\bid="[^"]+"', at) and "card" in c.group(1).split() and "summary" not in c.group(1).split():
-            n += 1
-            if n > 1: return True
-    return False
+    """0 = leave the page alone; 1 = it starts compact; 2 = it starts compact and, on a phone, pre-tidied."""
+    if "classList.add('compact')" not in rest: return 0      # the page does not carry either script: nothing would have set it
+    n = tidy = 0; cards = []
+    for m in re.finditer(r"<(section|div|article)\b([^>]*)>", rest):
+        at = m.group(2); c = re.search(r'\bclass="([^"]*)"', at)
+        if c and re.search(r'\bid="[^"]+"', at) and "card" in c.group(1).split():
+            if "summary" not in c.group(1).split(): n += 1
+            if m.group(1) == "section": cards.append(m.end())
+    if n < 2: return 0
+    for i, at in enumerate(cards):      # tidyBoards counts section.card[id] with a best parlay as a direct child
+        if re.search(r'<div class="bestslip[ "]', rest[at:cards[i + 1] if i + 1 < len(cards) else at + 400000]): tidy += 1
+    return 2 if tidy >= 4 else 1
 
 def wrap(body, title, desc, path, og_img):
     body = re.sub(r"https://claude\.ai/artifact/([A-Za-z0-9]+)", lambda m: ART.get(m.group(1), m.group(0)), body)
@@ -931,7 +962,7 @@ def wrap(body, title, desc, path, og_img):
            '<link rel="preload" href="/s/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>') if FONT_CSS else ""
     shared_css = f'<link rel="stylesheet" href="{SHARED["site"]}">' if "site" in SHARED else NAV_CSS + BRAND_CSS
     shared_js = f'<script src="{SHARED["app"]}" defer></script>' if "app" in SHARED else APP_JS
-    return head + pre + headpart + shared_css + "</head>\n<body>\n" + (_COMPACT_FIRST if _compact_first(rest) else "") + sitenav(path) + (INSTALL_BAR if path == "/" else "") + rest + next_strip(path) + foot + apptabs(path) + (_H2C_STUB if ("html2canvas" in rest and _H2C_STUB not in rest) else "") + shared_js + "\n</body>\n</html>\n"
+    return head + pre + headpart + shared_css + "</head>\n<body>\n" + {0: "", 1: _COMPACT_FIRST, 2: _TIDY_FIRST}[_compact_first(rest)] + sitenav(path) + (INSTALL_BAR if path == "/" else "") + rest + next_strip(path) + foot + apptabs(path) + (_H2C_STUB if ("html2canvas" in rest and _H2C_STUB not in rest) else "") + shared_js + "\n</body>\n</html>\n"
 
 def title_desc(src):
     t = re.search(r"<title>(.*?)</title>", src).group(1)
