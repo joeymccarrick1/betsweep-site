@@ -185,8 +185,8 @@ li.pl.eplsub .ppr .v{opacity:.72}
   box-shadow:0 0 0 2px rgba(255,255,255,.92),0 2px 6px rgba(0,0,0,.35);font-variant-numeric:tabular-nums}
 .pp .pn{max-width:100%;padding:0 1px;font-size:11.5px;font-weight:600;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px rgba(0,0,0,.6)}
 .pp .pv{font-family:var(--display);font-weight:700;font-size:11.5px;line-height:1;letter-spacing:.02em;padding:2px 6px 2px;border-radius:999px;background:rgba(0,0,0,.32);font-variant-numeric:tabular-nums}
-.pp .pv.e{background:none;opacity:.7;font-weight:600} .pp.top .pv{background:#fff;color:#101820}
-.pp{position:relative} .pp.off .pd{opacity:.55} .pp.off .pn{opacity:.85}
+.pp .pv.e{background:none;opacity:.7;font-weight:600} .pp.best .pv{background:#fff;color:#101820}
+.pp{position:relative;top:auto;z-index:auto} .pp.off .pd{opacity:.55} .pp.off .pn{opacity:.85}
 .pp .psub{position:absolute;top:25px;left:50%;margin-left:7px;width:16px;height:16px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#101820;font-style:normal;font-weight:800;font-size:11px;line-height:1;box-shadow:0 1px 3px rgba(0,0,0,.4)}
 .ptb .on{border-color:var(--ink)} .ptb .psub{font-style:normal;font-weight:800;margin-left:1px}
 .pp:focus-visible{outline:0} .pp:focus-visible .pd{box-shadow:0 0 0 2px #fff,0 0 0 5px var(--red,#e0342b)} .pp:active .pd{transform:scale(.94)}
@@ -511,7 +511,7 @@ aside.bslip > ul.legs2 > li.l2 > .t > small i{font-style:normal;font-weight:700}
   function up(c){ return String(c == null ? '' : c).toUpperCase().trim(); }
   /* ---- where a starter stands: sports/soccer/roles.py role(), detailed(), fine(), written again for the page (tests/soccer_pitch.py holds the two together) */
   var CENTRAL = {'CM':1,'CM-L':1,'CM-R':1,'DM':1,'SW':1,'M':1};
-  function detailed(S){ return S.some(function(c){ c = up(c); return c && !/^[GDMF]$/.test(c); }); }
+  function detailed(S){ return S.some(function(c){ c = up(c); return c && !/^[GDMF]$/.test(c) && role(c, S) != null; }); }     /* a code this page cannot read ("SUB" on a starter: ESPN, 12/2, an MLS eleven) is no drawn place */
   function role(place, S){
     var c = up(place); S = S.map(up);
     var has = function(x){ return S.indexOf(x) >= 0; }, three = has('CD') && (has('CD-L') || has('CD-R'));
@@ -618,7 +618,7 @@ aside.bslip > ul.legs2 > li.l2 > .t > small i{font-style:normal;font-weight:700}
     return '<div class="half ' + key + '">' + rows.map(function(r){ var rr = top ? r.slice().reverse() : r;      /* the side at the top plays down the screen: its right is the viewer's left */
       return '<div class="ptr">' + rr.map(function(i){
         var p = side.p[i], li = HOST.row(box, p[4]), nm = li && !X.ids && !HOST.full ? HOST.name(li) : shortName(p[0] || (li ? HOST.name(li) : '')), v = li ? HOST.value(li) : null, ro = L.roles[i];   /* a row named in full (ESPN's leagues, a builder) is shortened for the pitch */
-        return '<button type="button" class="pp' + (i === bi ? ' top' : '') + (p[5] ? ' off' : '') + '" data-pk="' + key + '" data-pi="' + i + '" aria-label="' + E((p[0] || nm) + (p[1] ? ', number ' + p[1] : '') + (ROLEN[ro] ? ', ' + ROLEN[ro] : '') + (p[5] ? ', has gone off' : '')
+        return '<button type="button" class="pp' + (i === bi ? ' best' : '') + (p[5] ? ' off' : '') + '" data-pk="' + key + '" data-pi="' + i + '" aria-label="' + E((p[0] || nm) + (p[1] ? ', number ' + p[1] : '') + (ROLEN[ro] ? ', ' + ROLEN[ro] : '') + (p[5] ? ', has gone off' : '')
           + (v != null && ro !== 'GK' ? ', ' + v + '% ' + HOST.what : '') + '. Open his numbers') + '"><span class="pd">' + E(p[1] || '') + '</span>' + (p[5] ? '<i class="psub" aria-hidden="true">↓</i>' : '') + '<span class="pn">' + E(nm) + '</span>'
           + (ro === 'GK' ? '<span class="pv e">GK</span>' : v != null ? '<span class="pv">' + v + '%</span>' : '<span class="pv e">–</span>') + '</button>'; }).join('') + '</div>'; }).join('') + '</div>';
   }
