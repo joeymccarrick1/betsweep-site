@@ -84,8 +84,10 @@ a{color:var(--ink)}
   var now = Date.now(), $ = function(i){ return document.getElementById(i); };
   Promise.all([get('/data/build-status.json').catch(function(){ return null; }), get('/data/price-moves.json').catch(function(){ return null; })]).then(function(R){
     var S = R[0], P = R[1], top = [], worst = 'ok', bump = function(c){ if(c === 'bad' || (c === 'warn' && worst === 'ok')) worst = c; return c; };
-    if(S && S.finished){ var a = now - Date.parse(S.finished), c = bump(lvl(a, 12 * 60, 36 * 60));
-      top.push(row(c, 'Site rebuilt ' + ago(a), 'Week ' + S.week + ' · ' + (S.legs || 0).toLocaleString() + ' legs priced · ' + (S.games || 0) + ' games', when(S.finished))); }
+    // a scheduled rebuild is published only when three or more props or main lines have moved, so on a quiet day the newest published
+    // build can be many hours old with nothing wrong: amber after a day, red after two. The price check below is the half-hourly pulse.
+    if(S && S.finished){ var a = now - Date.parse(S.finished), c = bump(lvl(a, 24 * 60, 48 * 60));
+      top.push(row(c, 'Site rebuilt ' + ago(a), 'Week ' + S.week + ' · ' + (S.legs || 0).toLocaleString() + ' legs priced · ' + (S.games || 0) + ' games · a new build goes out when prices move', when(S.finished))); }
     else top.push(row(bump('bad'), 'No build record on this copy', 'data/build-status.json did not load', ''));
     if(P && P.checked){ var b = now - Date.parse(P.checked), c2 = bump(lvl(b, 90, 6 * 60));
       top.push(row(c2, 'Prices checked ' + ago(b), (P.legs_checked || 0) + ' legs looked at · ' + ((P.moves || []).length) + ' moves on file', when(P.checked))); }
