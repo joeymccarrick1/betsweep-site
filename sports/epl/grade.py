@@ -297,7 +297,8 @@ def grade_players(lk, act):
         row = {"id": p.get("id"), "name": p.get("name"), "team": p.get("team"), "pos": p.get("pos"), "reg": reg, "xi": p.get("xi"), "started": started}
         if not started:
             P["sub" if a else "dnp"] += 1
-            rows.append(dict(row, got=({"min": a.get("min")} if a else None)))
+            # 12/1: a substitute's own line is kept (still not graded against the model, whose numbers assume a start) - a saved slip with his leg on it is graded from this
+            rows.append(dict(row, got=({k: a.get(k) for k in ("min", "g", "a", "sh", "sot") if a.get(k) is not None} if a else None)))
             continue
         P["n"] += 1
         base = p.get("base") or None

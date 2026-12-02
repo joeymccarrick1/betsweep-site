@@ -136,7 +136,7 @@ try:
           f"each chance to score, each chance of an assist and every rung of the shot ladders goes into its band with whether it happened ({P['cal']['shots']})")
     rows = json.load(open(os.path.join(F, "graded-gw12.json")))["matches"]["m1"]["rows"]
     check([(x["id"], x["started"]) for x in rows] == [("101", True), ("102", True), ("103", False), ("104", False)] and rows[0]["got"] == {"min": 90, "g": 1, "a": 0, "sh": 4, "sot": 2} and rows[0]["said"]["p_goal"] == 0.40
-          and rows[2]["got"] == {"min": 20} and rows[3]["got"] is None, "the gameweek's file now has every locked player: what the board said and what he did, or that he did not start")
+          and rows[2]["got"]["min"] == 20 and rows[2]["got"].get("g") == 1 and rows[3]["got"] is None, "the gameweek's file now has every locked player: what the board said and what he did - a substitute's own line too, for grading a saved slip (12/1) - or that he did not play")
     S = G.summary(rec)
     check(S["matches"] == 1 and S["pmatches"] == 1 and near(S["res"]["model"], 0.375) and near(S["res"]["base"], 0.5048) and S["res"]["top"] == 1 and near(S["goals"]["model"], 0.2) and near(S["goals"]["base"], 0.365)
           and S["pl"]["n"] == 2 and near(S["pl"]["goal"]["model"], 0.36) and near(S["pl"]["shots"]["model"], 1.0) and near(S["pl"]["min"]["mae"], 7.5),

@@ -211,7 +211,10 @@ DRAWER_JS = r"""
     var keys = get(); if(keys.indexOf(g[j]) >= 0) return; put(keys.map(function(x){ return x === k ? g[j] : x; })); paint(); }
   function pct(p){ return Math.round(p * 100) + '%'; }
   function slipText(q){ return 'BetSweep slip · Week ' + W + '\n' + q.legs.map(function(l){ var w = words(l); return '• ' + w.a + (w.b ? ' ' + w.b : '') + ' (' + am(l.o) + ') — model ' + pct(l.p) + ' vs book ' + pct(l.bk); }).join('\n') + (q.price ? '\nFanDuel ' + q.price + (q.same ? ' (same-game estimate)' : '') + ' · model ' + q.chance : '') + '\nbetsweep.co'; }
-  function saveSlip(){ var keys = get(); if(!keys.length) return null; var q = quote(keys), all = saved(), o = q && q.dec ? +SM.decToAm(q.dec).replace('+', '').replace('−', '-') : null, fd = null, g = {};
+  function xNfl(keys){ var q = quote(keys); return q ? q.legs.map(function(l){ return {k: l.k, n: l.pl || String(l.k).split('|')[0], l: String(l.k).split('|').slice(1).join(' '), p: l.p, o: l.o ? (l.o > 0 ? '+' : '') + Math.round(l.o) : null}; }) : keys.map(function(k){ return {k: k, n: String(k).split('|')[0], l: String(k).split('|').slice(1).join(' '), p: 0.5}; }); }
+  function saveSlip(){ var keys = get(); if(!keys.length) return null;
+    if(window.BSX && BSX.keep && BSX.count && BSX.count()) return BSX.keep({w: W, nfl: xNfl(keys)});   /* a slip with another sport's legs is saved whole in the mixed list (see place()) */
+    var q = quote(keys), all = saved(), o = q && q.dec ? +SM.decToAm(q.dec).replace('+', '').replace('−', '-') : null, fd = null, g = {};
     try { fd = links(q).fd; } catch(e){} try { var gm = JSON.parse(localStorage.getItem(GKEY) || '{}'); keys.forEach(function(k){ if(gm && gm[k]) g[k] = gm[k]; }); } catch(e){}
     for(var i = 0; i < all.length; i++) if(all[i] && Array.isArray(all[i].keys) && same(all[i].keys, keys)) return all[i];   /* already saved: the same slip is not written twice */
     var rec = {id: 's' + Date.now().toString(36), name: 'Slip ' + (all.length + 1) + (o != null && !isNaN(o) ? ' · ' + (o > 0 ? '+' : '') + o : ''), keys: keys.slice(), odds: isNaN(o) ? null : o, stake: 1, fd: fd || null, fair: q && q.p ? Math.round(q.p * 10000) / 10000 : null,
@@ -267,7 +270,8 @@ DRAWER_JS = r"""
   function askPlaced(){ var w = went(); if(!w || w.asked || (ov && mode !== 'slip')) return; var age = Date.now() - w.t; if(age < 2500 || age > 2 * 3600e3) return;
     if(!same(get(), w.keys)){ setWent(null); return; }   /* the slip has changed since: the question no longer has an answer */
     /* the slip's own sheet is usually still open - the book button is in it - and the question takes its place */
-    w.asked = 1; setWent(w); mount('Did you place it?', w.keys.length + (w.keys.length === 1 ? ' leg' : ' legs'), null); mode = 'ask'; ask = w;
+    w.asked = 1; setWent(w); if(window.BSX && BSX.count && BSX.count()) w.odds = null;   /* our estimate covers the NFL legs only: with another sport's legs on the slip no price is offered */
+    mount('Did you place it?', w.keys.length + (w.keys.length === 1 ? ' leg' : ' legs'), null); mode = 'ask'; ask = w;
     var neg = w.odds != null && w.odds < 0, BN = {fd: 'FanDuel', dk: 'DraftKings', hr: 'Hard Rock'}[w.book] || 'the book';
     $('.bsdrin', ov).innerHTML = '<p class="bsdre">' + (w.odds != null ? 'Our price for it was ' + (w.same ? 'about ' : '') + esc(am(w.odds)) + '. ' : '') + 'Type what ' + esc(BN) + ' gave you and it is saved at that price, tracked on Live and graded on My BetSweep.</p>'
       + '<div class="bsdrp"><label>The price you got<span class="f"><button type="button" class="bsdrsg" data-s="' + (neg ? '-' : '+') + '" aria-label="' + (neg ? 'Minus price - tap for plus' : 'Plus price - tap for minus') + '">' + (neg ? '−' : '+') + '</button><input type="text" inputmode="numeric" autocomplete="off" maxlength="6" class="bsdrpo" value="' + (w.odds != null ? Math.abs(w.odds) : '') + '" aria-label="The price you got"></span></label>'
@@ -275,6 +279,13 @@ DRAWER_JS = r"""
       + '<div class="bsdrf"><button type="button" class="go bsdryes">Yes, track it</button><button type="button" class="bsdrnot">Not yet</button></div>'; }
   function place(){ if(!ask || !ov) return; var sg = $('.bsdrsg', ov).getAttribute('data-s'), n = parseInt(String($('.bsdrpo', ov).value).replace(/[^0-9]/g, ''), 10), wg = parseFloat(String($('.bsdrpw', ov).value).replace(/[^0-9.]/g, ''));
     var odds = n >= 100 ? (sg === '-' ? -n : n) : (ask.odds != null ? ask.odds : null);   /* American odds are 100 or more either way; anything else keeps our estimate */
+    /* 12/1: the slip also holds legs from another sport - it is one bet, so it is saved whole in the mixed list (sport_slip.XJS keep), which My BetSweep
+       grades leg by leg; the NFL week list would grade its NFL legs alone and call the slip won. Only a typed price is kept: our estimate covers the NFL legs only. */
+    if(window.BSX && BSX.keep && BSX.count && BSX.count()){ var nl = xNfl(ask.keys);
+      var xr = BSX.keep({placed: 1, odds: n >= 100 ? (sg === '-' ? -n : n) : null, wager: wg > 0 ? wg : null, w: W, nfl: nl});
+      if(xr){ try { localStorage.removeItem(GKEY); } catch(e){} put([]); BSX.clear(); setWent(null); ask = null; mode = 'done';
+        $('.bsdr h2', ov).textContent = 'Tracking it'; $('.bsdrn', ov).textContent = '';
+        $('.bsdrin', ov).innerHTML = '<p class="bsdrok"><i aria-hidden="true">✓</i><span>Saved as <b>' + esc(xr.name) + '</b>' + (xr.wager ? ', $' + xr.wager.toFixed(2) + ' on it' : '') + '. It has legs from more than one sport, so My BetSweep grades it leg by leg under Other sports and mixed slips.</span></p><div class="bsdrf"><a href="/me/#xslips">My BetSweep</a><button type="button" class="bsdrnot">Done</button></div>'; return; } }
     var all = saved(), g = {}; try { var gm = JSON.parse(localStorage.getItem(GKEY) || '{}'); ask.keys.forEach(function(k){ if(gm && gm[k]) g[k] = gm[k]; }); } catch(e){}
     var rec = {id: 'p' + Date.now().toString(36), name: 'Slip ' + (all.length + 1) + (odds != null ? ' · ' + (odds > 0 ? '+' : '') + odds : ''), keys: ask.keys.slice(), odds: odds, stake: 1, fd: ask.fd || null, fair: ask.fair, px: ask.px || {}, g: g, saved: Date.now(), placed: Date.now()};   /* which book it went to is not written down: this list goes to the account when signed in, and that would be a new kind of fact in it */
     /* the dollars typed: `stake` is what the Live page reads ("$10.00 wins ..."), `wager` what My BetSweep reads first (a stake of exactly 1 is the builder's placeholder there) */
