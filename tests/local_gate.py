@@ -15,6 +15,14 @@ if not os.path.exists(pm):
     if os.path.exists(src): shutil.copy(src, pm)
     else: open(pm, "w").write("{}")
     made = True
+# 12/1: the same for the stylesheets of pages the build does not redraw. The frozen receipts of past weeks and the Season page point at
+# the template stylesheet of the build that made them (/s/tpl-<hash>.css); the clone keeps every one, ./site only has today's, so five
+# pages were reported as missing a file that is on the live site.
+import glob
+lent = []
+for src in glob.glob(os.path.join(CLONE, "s", "tpl-*.css")):
+    dst = os.path.join(SITE, "s", os.path.basename(src))
+    if not os.path.exists(dst) and os.path.isdir(os.path.dirname(dst)): shutil.copy(src, dst); lent.append(dst)
 s = socket.socket(); s.bind(("127.0.0.1", 0)); port = s.getsockname()[1]; s.close()
 class H(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
@@ -31,4 +39,7 @@ finally:
     srv.shutdown()
     if made:
         try: os.remove(pm)
+        except Exception: pass
+    for f in lent:
+        try: os.remove(f)
         except Exception: pass

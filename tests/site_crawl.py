@@ -8,6 +8,14 @@ Run against a local copy of the site (the Step 6 clone or any checkout of main):
     python3 tests/site_crawl.py [args]
 Needs playwright + chromium (already in the cloud sessions). Every request that is not to the local server is blocked, so nothing
 here touches Supabase, ESPN or FanDuel. Written in the 11/10 site audit; see RUNBOOK "Site checks".
+
+12/1 (roadmap item 7): this check was 238 of a full publish's 395 seconds - 711 pages, six at a time, each given a fixed 1.8 seconds to
+run its scripts. Reading a page "as soon as it settles" was tried first and bought nothing: the site's own scripts set timers out to
+about a second on every page, so a settle rule that keeps the old coverage waits nearly as long (all 711 pages reached the limit on a
+two-core machine). What does help is opening more pages at once while each still gets its full 1.8 seconds - most of that time is
+waiting, not work. CRAWL_PAGES sets how many (default 10; tests/crawl_same.py compares two runs page by page). Each page's element
+count is recorded too (els): gate.py holds a publish for a page past its ceiling (the Premier League board reached 83,841 elements on
+12/1 and froze phones).
 """
 import asyncio, json, os, re, sys, glob
 from playwright.async_api import async_playwright
@@ -32,7 +40,7 @@ JS = r"""() => {
   const small = []; document.querySelectorAll('body *').forEach(e => { if (small.length >= 3 || !e.childNodes.length) return; const hasText = Array.from(e.childNodes).some(n => n.nodeType === 3 && n.textContent.trim().length > 3); if (!hasText) return; const fs = parseFloat(getComputedStyle(e).fontSize); const r = e.getBoundingClientRect(); if (fs && fs < 10 && r.width > 0 && r.height > 0) small.push(e.tagName + ':' + fs + ':' + e.textContent.trim().slice(0, 30)); });
   return { title: document.title, desc: meta('description'), og: meta('og:image'), ogt: meta('og:title'), vp: meta('viewport'), lang: de.getAttribute('lang'), canon: can ? can.getAttribute('href') : null,
     h1: Array.from(document.querySelectorAll('h1')).map(h => h.innerText.trim().slice(0, 80)), sw: de.scrollWidth, iw: window.innerWidth, wide, flags, links: Array.from(new Set(links)), ext: Array.from(new Set(ext)), imgs, weeks, len: t.length, small,
-    robots: meta('robots') };
+    robots: meta('robots'), els: document.getElementsByTagName('*').length };
 }"""
 async def one(ctx, path, out, sem):
     async with sem:
@@ -54,10 +62,10 @@ async def main():
         b = await p.chromium.launch()
         ctx = await b.new_context(viewport={'width': 390, 'height': 844}, service_workers='block', is_mobile=True, has_touch=True,
                                   user_agent='Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1')
-        out = []; sem = asyncio.Semaphore(6)
+        out = []; sem = asyncio.Semaphore(int(os.environ.get('CRAWL_PAGES') or 10))
         await asyncio.gather(*[one(ctx, pth, out, sem) for pth in pages])
         await b.close()
-    json.dump(out, open('/tmp/site_crawl.json', 'w'))
+    json.dump(out, open(os.environ.get('CRAWL_OUT') or '/tmp/site_crawl.json', 'w'))
     print('pages', len(out))
 # 11/17: with no server at BASE every page fails to load, yet this still wrote 488 rows and exited 0 - a night of "pages 488" that had
 # opened nothing. Refuse to run instead (tests/local_gate.py starts a server of its own for ./site).

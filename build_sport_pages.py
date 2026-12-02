@@ -280,6 +280,13 @@ SP_CSS = r"""
 .splive .spgame{margin:0} .splive .st{font-family:var(--display);font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:999px;border:1px solid var(--line)} .splive .st.in{background:var(--red);border-color:var(--red);color:#fff}
 .splive .bx{padding:8px 14px 12px} .splive .bx li span em{font-style:normal;color:var(--mute);font-size:12px;margin-left:6px}
 .splive .bx li.hit span{color:var(--good)}
+.spmine{max-width:1360px;margin:0 auto 14px} .spmine h2{font-family:var(--display);font-size:20px;letter-spacing:.02em;margin:0 0 8px} .spmine h2 small{font:500 12.5px/1.3 var(--body, inherit);color:var(--mute);margin-left:6px;letter-spacing:0}
+.spmine .ms{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 10px} .spmine .ms.w{border-left-color:var(--good)} .spmine .ms.l{border-left-color:var(--bad)}
+.spmine .ms > b{font-family:var(--display);font-size:17px;letter-spacing:.02em} .spmine .ms > span{float:right;font-family:var(--display);font-weight:700;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.spmine .ms.w > span{color:var(--good)} .spmine .ms.l > span{color:var(--bad)} .spmine ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:5px}
+.spmine li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:6px;align-items:baseline;font-size:14px;line-height:1.35} .spmine li > i{font-style:normal;font-weight:700;font-size:12px;text-align:center;color:var(--mute)}
+.spmine li.hit > i{color:var(--good)} .spmine li.miss > i{color:var(--bad)} .spmine li em{font-style:normal;font-family:var(--display);font-weight:700;font-size:10.5px;letter-spacing:.06em;border:1px solid var(--line);border-radius:4px;padding:0 4px;color:var(--mute)}
+.spmine li u{text-decoration:none;color:var(--mute)} .spmine li small{display:block;color:var(--mute);font-size:12px} .spmine li.live small{color:var(--ink)} .spmine .more{font-size:12.5px;color:var(--mute);margin:0}
 .spmu{display:inline-flex;align-items:center;gap:5px;margin-top:2px;flex-wrap:wrap} .spmu i{font-style:normal;font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.02em;color:#fff;border-radius:6px;padding:3px 8px;text-shadow:0 1px 1px rgba(0,0,0,.35)} .spmu b{font-family:var(--display);font-size:12px;color:var(--mute);text-transform:uppercase}
 .spteams{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:12px}
 .spteams .spgame{margin:0} .spteams .spgame > header{grid-template-columns:minmax(0,1fr) auto}
@@ -507,7 +514,57 @@ def s_ctx(B):
     return T, col, M
 
 
-def s_name(p): return p.get("full") or p.get("name")
+def s_full(p):
+    """his full name as the data set has it - what a sportsbook's list is matched on, never what a page shows"""
+    return p.get("full") or p.get("name")
+
+
+_DISP = {}
+_LEGAL = set()        # full names from a data set that carries LEGAL names (the Premier League's); see legal() and s_name()
+_PARTICLE = {"de", "da", "do", "dos", "das", "di", "del", "della", "der", "den", "van", "von", "la", "le", "el", "al", "bin", "ten", "ter"}
+def legal(sport, B):
+    """Mark a board whose player names are legal names. Only the Premier League's source is like that: the other leagues' names come from a
+    scoreboard that already prints the name he is known by ("Giovanni Di Lorenzo", "Albert Sambi Lokonga"), and trimming those to first +
+    last was wrong as often as right when it was tried - so they are shown as they come."""
+    if sport == "epl":
+        for p in B.get("players") or []:
+            if p.get("full"): _LEGAL.add(p["full"])
+    return B
+
+
+def s_name(p):
+    """The name a reader knows him by (roadmap item 8: the Premier League's data set carries legal names - "Estêvão Almeida de Oliveira
+    Gonçalves", "António João Pereira de Albuquerque Tavares da Silva" - and the sport pages printed them). Two words or fewer, or a board
+    that is not marked legal(): as it is. Longer: built from the short name the board already uses (the official fantasy game's):
+      an initial and a surname        -> the initial spelled out ("B.Fernandes" -> "Bruno Fernandes", "Bruno G." -> "Bruno Guimarães")
+      the last words of his full name -> his full name when that is four words or fewer ("Alexis Mac Allister", "Sepp van den Berg"),
+                                         else first name + surname ("Matheus Cunha", "António Silva")
+      the middle word of three        -> first name + that word, a first surname ("Emiliano Martínez", "Moisés Caicedo", "David Raya")
+      the first word of three         -> the full name when the second word is a particle ("Virgil van Dijk"), else the first two words,
+                                         again a first surname ("Yéremy Pino")
+      several words otherwise         -> that name ("João Pedro", "Igor Jesus", "Pedro Porro")
+      anything else                   -> the one name he goes by ("Estêvão", "Evanilson", "Costinha")."""
+    full = str(p.get("full") or p.get("name") or "").strip(); short = str(p.get("name") or "").strip()
+    k = (full, short)
+    if k in _DISP: return _DISP[k]
+    words = full.split(); out = full
+    if full in _LEGAL and len(words) > 2 and short and short != full:
+        from sports.soccer import roles as RL
+        fw = [RL.fold(w) for w in words]; toks = short.replace(".", ". ").split()
+        ini = [t[0].lower() for t in toks if len(t) == 2 and t.endswith(".")]; rest = [t for t in toks if not (len(t) == 2 and t.endswith("."))]
+        rf = [RL.fold(t) for t in rest]; first = " ".join(words[:2]) if len(words[0]) <= 2 else words[0]
+        asis = lambda t: next((w for w, f in zip(words, fw) if f == RL.fold(t)), t)      # the word as the full name spells it (accents kept)
+        tail = len(rf) and fw[-len(rf):] == rf and len(rf) < len(fw)
+        if ini and rest:                                          # "B.Fernandes", "Bruno G.": spell the initial out from the full name
+            exp = next((w for w, f in zip(words, fw) if f[:1] == ini[0] and f not in rf), None); rest = [asis(t) for t in rest]
+            out = " ".join(([exp] + rest) if exp and toks[0].endswith(".") and len(toks[0]) == 2 else (rest + [exp]) if exp else rest)
+        elif tail and len(words) <= 4 and len(rf) >= 2: out = full                       # "Mac Allister", "Van den Berg": the full name is the known one
+        elif tail: out = f"{first} {' '.join(words[-len(rf):])}"                         # "Cunha", "Silva", "Neto": first name + surname
+        elif len(rf) == 1 and len(words) == 3 and rf[0] == fw[1]: out = f"{words[0]} {words[1]}"   # "Martinez" of Emiliano Martínez Romero: a first surname
+        elif len(rf) == 1 and len(words) == 3 and rf[0] == fw[0]: out = full if words[1].lower() in _PARTICLE else f"{words[0]} {words[1]}"
+        else: out = short
+    _DISP[k] = out or full
+    return _DISP[k]
 
 
 def s_sub(p, T, col, M):
@@ -714,7 +771,7 @@ def fd_leg(sport, B, l):
     try:
         from sports.soccer import roles as RL
         d = fd_prices(sport, B).get(l["p"].get("match")) or {}
-        e = (d.get("pl") or {}).get(RL.fold(s_name(l["p"]))) or (d.get("pl") or {}).get(RL.fold(l["p"].get("name") or ""))
+        e = (d.get("pl") or {}).get(RL.fold(s_full(l["p"]))) or (d.get("pl") or {}).get(RL.fold(l["p"].get("name") or ""))
         if not e: return None
         return e.get(l["s"]) if l["s"] in ("goal", "assist") else (e.get(l["s"]) or {}).get(l["ln"]) if l["s"] in ("shots", "sot") else None
     except Exception: return None
@@ -726,7 +783,7 @@ def fd_leg_ids(sport, B, l):
         from sports.soccer import roles as RL
         I = (fd_prices(sport, B).get(l["p"].get("match")) or {}).get("ids") or {}
         tail = l["s"] if l["s"] in ("goal", "assist") else f'{l["s"]}|{l["ln"]}'
-        return I.get(f'{RL.fold(s_name(l["p"]))}|{tail}') or I.get(f'{RL.fold(l["p"].get("name") or "")}|{tail}')
+        return I.get(f'{RL.fold(s_full(l["p"]))}|{tail}') or I.get(f'{RL.fold(l["p"].get("name") or "")}|{tail}')
     except Exception: return None
 
 
@@ -989,7 +1046,7 @@ def s_trends(sport, B):
 def s_players(sport, B):
     T, col, M = s_ctx(B)
     ps = sorted(B["players"], key=lambda p: -(p.get("p_goal") or 0))
-    rows = "".join(f'<tr class="pr" data-id="{E(p["id"])}" data-n="{E((s_name(p) + " " + p["team"] + " " + (p.get("role") or "")).lower())}"><td><b>{E(s_name(p))}</b><small>{badge(p["team"], col(p["team"]))} {E(p["team"])} · {E(p.get("role") or p.get("pos") or "")}'
+    rows = "".join(f'<tr class="pr" data-id="{E(p["id"])}" data-n="{E((s_name(p) + " " + s_full(p) + " " + p["team"] + " " + (p.get("role") or "")).lower())}"><td><b>{E(s_name(p))}</b><small>{badge(p["team"], col(p["team"]))} {E(p["team"])} · {E(p.get("role") or p.get("pos") or "")}'
                    + (f' · <i class="tg q">{E((p.get("status") or {}).get("tag") if isinstance(p.get("status"), dict) else p.get("status"))}</i>' if p.get("status") else "") + f'</small></td>'
                    f'<td>{pct(p.get("p_goal"))}</td><td>{pct(p.get("p_assist"))}</td><td>{f1(p.get("shots"))}</td><td>{f1(p.get("sot"))}</td></tr>' for p in ps)
     body = ('<div class="spsrch"><input type="search" id="spq" placeholder="Find a player, club or position (RW, CDM, ST...)" aria-label="Find a player, club or position"></div>'
@@ -1086,7 +1143,7 @@ def live_page(sport, B):
         P = {p["id"]: [p["name"], p["team"], round(p["proj"].get("pts") or 0, 1), round(p["proj"].get("reb") or 0, 1), round(p["proj"].get("ast") or 0, 1), round(p["proj"].get("fg3") or 0, 1)] for p in B["players"]}
         what = "points, rebounds, assists and threes against each player's projection"
     elif kind == "soccer":
-        G = [{"id": m.get("espn") or m["id"], "a": m["away"], "h": m["home"], "ko": m.get("ko"), "t": m.get("koct"), "xg": m.get("xg")} for m in B.get("matches") or []]
+        G = [{"id": m.get("espn") or m["id"], "b": m["id"], "a": m["away"], "h": m["home"], "ko": m.get("ko"), "t": m.get("koct"), "xg": m.get("xg")} for m in B.get("matches") or []]
         P = {}
         for p in B["players"]:
             if (p.get("p_goal") or 0) >= 0.2: P[s_name(p).lower()] = [s_name(p), p["team"], round(p["p_goal"], 3)]
@@ -1100,7 +1157,7 @@ def live_page(sport, B):
     shell_rows = "".join(f'<section class="spgame" data-id="{E(g["id"])}"><header><div class="sd"><b>{E(g["a"])}</b><small>Away</small></div><div class="mid"><b>–</b>{E(g.get("t") or "")}</div>'
                          f'<div class="sd h"><b>{E(g["h"])}</b><small>Home</small></div></header></section>' for g in G)
     body = (f'<p class="sppre">Live from ESPN\'s scoreboard, set against the model: {what}. It refreshes every 30 seconds while a game is on.</p>'
-            f'<div class="splive" id="splive" data-sp="{E(sport)}">{shell_rows}</div><script>window.__SPL = {data};</script>')
+            f'<div class="spmine" id="spmine" hidden></div><div class="splive" id="splive" data-sp="{E(sport)}">{shell_rows}</div><script>window.__SPL = {data};</script>')
     return shell(sport, "live/", "Live", f"{NAME[sport]} live: scores from ESPN against BetSweep's model, refreshed every 30 seconds.", body, js=LIVE_JS)
 
 
@@ -1170,18 +1227,58 @@ LIVE_JS = r"""(function(){
   var D = window.__SPL, host = document.getElementById('splive'); if(!D || !host) return;
   function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
   var base = 'https://site.api.espn.com/apis/site/v2/sports/' + D.lg + '/', box = {}, timer = null;
+  /* ---- your saved slips, as the games stand (12/1; sport_slip.py keep() writes them to this device's bs_xslips) ----
+     A slip with a leg in this sport is listed above the games. A leg here is read from the same ESPN data the page already draws; a leg from
+     another sport shows its result once My BetSweep has graded it. Nothing is written back: My BetSweep does the grading of record. */
+  var SP = host.getAttribute('data-sp'), LV = {g: {}, p: {}, sum: {}, asked: {}}, TAGS = {nfl: 'NFL', nba: 'NBA', cfb: 'CFB', epl: 'EPL', bundesliga: 'BUN', laliga: 'LIGA', seriea: 'SERIE A', mls: 'MLS'}, BID = {};
+  D.g.forEach(function(g){ BID[g.b || g.id] = g.id; });
+  function mineOpen(){ try { var a = JSON.parse(localStorage.getItem('bs_xslips') || '[]'); return (Array.isArray(a) ? a : []).filter(function(s){ var L = s.legs || []; return L.some(function(l){ return l.sp === SP; }) && !L.every(function(l){ return l.r; }); }); } catch(e){ return []; } }
+  function nm(a, b){ a = String(a || '').toLowerCase(); b = String(b || '').toLowerCase(); return !!a && !!b && (a === b || a.split(' ').pop() === b.split(' ').pop()); }
+  function judge(l){
+    if(l.r) return {s: l.r === 'HIT' ? 'hit' : l.r === 'MISS' ? 'miss' : 'void', t: l.a || ''};
+    if(l.sp !== SP) return {s: 'other', t: 'graded on My BetSweep after its game'};
+    var id = String(l.id).split('|'), eid = BID[l.g], g = LV.g[eid]; if(!g || g.st === 'pre') return {s: 'pre', t: 'not started'};
+    var fin = g.st === 'post', v, n, r;
+    if(D.k === 'nba'){ r = LV.p[id[0] + '|' + eid]; n = +id[2]; if(!r) return fin ? {s: 'void', t: 'did not play'} : {s: 'live', t: g.d};
+      v = r[id[1]] || 0; return v >= n ? {s: 'hit', t: v + ' so far'} : fin ? {s: 'miss', t: 'finished on ' + v} : {s: 'live', t: v + ' of ' + n + ' · ' + g.d}; }
+    if(D.k === 'cfb'){ var m = /([+-]?\d+(?:\.\d+)?)\s*$/.exec(l.n || ''), x = m ? parseFloat(m[1]) : null, k = id[1];
+      var d = k === 'hm' ? g.hs - g.as : k === 'am' ? g.as - g.hs : x == null ? null : k === 'hs' ? g.hs + x - g.as : k === 'as' ? g.as + x - g.hs : k === 'o' ? g.hs + g.as - x : x - g.hs - g.as;
+      if(d == null) return {s: 'live', t: g.sc + ' · ' + g.d}; if(fin) return {s: d > 0 ? 'hit' : d < 0 ? 'miss' : 'void', t: g.sc}; if(k === 'o' && d > 0) return {s: 'hit', t: g.sc};
+      return {s: 'live', t: g.sc + ' · ' + (d > 0 ? 'ahead' : d < 0 ? 'behind' : 'level') + (d ? ' by ' + Math.abs(d) : '') + ' · ' + g.d}; }
+    if(id.length >= 4){ var st = id[2], rows = LV.sum[eid]; n = /^(goal|assist|ga)$/.test(st) ? 1 : +id[3];
+      r = rows ? rows.filter(function(p){ return p.id === id[0]; })[0] || rows.filter(function(p){ return nm(p.n, l.n); })[0] : null;
+      if(st === 'goal' && !r) return (g.gl || []).some(function(x){ return nm(x, l.n); }) ? {s: 'hit', t: 'scored'} : {s: 'live', t: fin ? 'full time: graded on My BetSweep' : 'not yet · ' + g.d};
+      if(!r) return {s: 'live', t: fin ? 'full time: graded on My BetSweep' : g.d};
+      v = st === 'goal' ? r.g : st === 'assist' ? r.a : st === 'ga' ? r.g + r.a : st === 'shots' ? r.sh : r.sot;
+      return v >= n ? {s: 'hit', t: v + ' so far'} : fin ? {s: 'miss', t: 'finished on ' + v} : {s: 'live', t: v + ' of ' + n + ' · ' + g.d}; }
+    var lab = id.slice(1).join('|'), ok = lab === 'Draw' ? g.hs === g.as : lab === 'Both teams to score' ? g.hs > 0 && g.as > 0 : lab === g.H + ' to win' ? g.hs > g.as : lab === g.A + ' to win' ? g.as > g.hs
+      : lab === g.H + ' or draw' ? g.hs >= g.as : lab === g.A + ' or draw' ? g.as >= g.hs : null;
+    if(ok == null) return {s: 'live', t: g.sc + ' · ' + g.d}; if(fin) return {s: ok ? 'hit' : 'miss', t: g.sc}; if(lab === 'Both teams to score' && ok) return {s: 'hit', t: g.sc};
+    return {s: 'live', t: g.sc + ' · as it stands ' + (ok ? 'yes' : 'no') + ' · ' + g.d}; }
+  function mine(){ var el = document.getElementById('spmine'); if(!el) return; var S = mineOpen(); if(!S.length){ el.hidden = true; el.innerHTML = ''; return; }
+    el.hidden = false; el.innerHTML = '<h2>Your slips <small>saved slips with a leg here, as the games stand</small></h2>' + S.slice().reverse().map(function(s){ var J = (s.legs || []).map(function(l){ return [l, judge(l)]; });
+      var res = J.some(function(x){ return x[1].s === 'miss'; }) ? 'l' : J.every(function(x){ return x[1].s === 'hit' || x[1].s === 'void'; }) ? 'w' : '';
+      return '<div class="ms ' + res + '"><b>' + E(s.name || 'Slip') + '</b><span>' + (res === 'l' ? 'Lost' : res === 'w' ? 'Every leg in' : J.filter(function(x){ return x[1].s === 'hit'; }).length + ' of ' + J.length + ' in') + '</span><ul>'
+        + J.map(function(x){ var l = x[0], j = x[1]; return '<li class="' + j.s + '"><i>' + (j.s === 'hit' ? '\u2713' : j.s === 'miss' ? '\u2715' : j.s === 'void' ? 'void' : j.s === 'live' ? '\u25cf' : '\u2026') + '</i><span><em>' + E(TAGS[l.sp] || '') + '</em> ' + E(l.n) + ' <u>' + E(l.l || '') + '</u><small>' + E(j.t) + '</small></span></li>'; }).join('')
+        + '</ul></div>'; }).join('') + '<p class="more">Graded for the record on <a href="/me/#xslips">My BetSweep</a> once each game is final.</p>'; }
+  function soccerSum(eid){ fetch(base + 'summary?event=' + eid).then(function(r){ return r.json(); }).then(function(j){ var rows = [];
+      (j.rosters || []).forEach(function(t){ (t.roster || []).forEach(function(p){ if(!p.starter && !p.subbedIn) return; var st = {}; (p.stats || []).forEach(function(x){ st[x.name] = +x.value || 0; });
+        rows.push({id: String((p.athlete || {}).id), n: (p.athlete || {}).displayName || '', g: st.totalGoals || 0, a: st.goalAssists || 0, sh: st.totalShots || 0, sot: st.shotsOnTarget || 0}); }); });
+      if(rows.length){ LV.sum[eid] = rows; mine(); } }).catch(function(){}); }
+  window.addEventListener('storage', function(e){ if(e.key === 'bs_xslips') mine(); });
   function ds(){ var s = {}; D.g.forEach(function(g){ if(g.ko){ var d = new Date(g.ko); if(!isNaN(d)) s[d.toISOString().slice(0, 10).replace(/-/g, '')] = 1; } }); return Object.keys(s); }
   function ev(e){ var c = (e.competitions || [])[0] || {}, t = {}; (c.competitors || []).forEach(function(x){ t[x.homeAway] = x; }); return {c: c, h: t.home || {}, a: t.away || {}, st: (e.status || {}).type || {}}; }
   function nbaBox(id, sec){ fetch(base + 'summary?event=' + id).then(function(r){ return r.json(); }).then(function(j){
       var rows = []; ((j.boxscore || {}).players || []).forEach(function(tm){ var st = (tm.statistics || [])[0] || {}, L = st.labels || st.names || [];
         var ix = function(n){ return L.indexOf(n); };
-        (st.athletes || []).forEach(function(a){ var p = D.p[(a.athlete || {}).id]; if(!p || !a.stats || !a.stats.length) return; var s = a.stats;
-          var th = String(s[ix('3PT')] || '0-0').split('-')[0];
+        (st.athletes || []).forEach(function(a){ if(!a.stats || !a.stats.length) return; var s = a.stats, th = String(s[ix('3PT')] || '0-0').split('-')[0];
+          LV.p[(a.athlete || {}).id + '|' + id] = {pts: +s[ix('PTS')] || 0, reb: +s[ix('REB')] || 0, ast: +s[ix('AST')] || 0, fg3: +th || 0};
+          var p = D.p[(a.athlete || {}).id]; if(!p) return;
           rows.push([p, +s[ix('PTS')] || 0, +s[ix('REB')] || 0, +s[ix('AST')] || 0, +th || 0, s[ix('MIN')] || '0']); }); });
       rows.sort(function(x, y){ return y[0][2] - x[0][2]; });
       var h = '<div class="bx"><h3>Against the projection · pts / reb / ast / 3s</h3><ul>' + rows.slice(0, 10).map(function(r){ var p = r[0];
         return '<li class="' + (r[1] >= p[2] ? 'hit' : '') + '"><b>' + E(p[0]) + '</b><small>' + E(p[1]) + ' · ' + E(r[5]) + ' min</small><span>' + r[1] + '/' + r[2] + '/' + r[3] + '/' + r[4] + '<em>proj ' + p[2] + '/' + p[3] + '/' + p[4] + '/' + p[5] + '</em></span></li>'; }).join('') + '</ul></div>';
-      box[id] = h; var b = sec.querySelector('.bx'); if(b) b.outerHTML = h; else sec.insertAdjacentHTML('beforeend', h); }).catch(function(){}); }
+      box[id] = h; var b = sec.querySelector('.bx'); if(b) b.outerHTML = h; else sec.insertAdjacentHTML('beforeend', h); mine(); }).catch(function(){}); }
   function soccerBox(g, x, sec){ var gl = []; ((x.c || {}).details || []).forEach(function(d){ if(d.scoringPlay || /goal/i.test(((d.type || {}).text) || '')) (d.athletesInvolved || []).slice(0, 1).forEach(function(a){ gl.push([(a.displayName || ''), (d.clock || {}).displayValue || '']); }); });
     var mine = Object.keys(D.p).map(function(k){ return D.p[k]; }).filter(function(p){ return p[1] === g.h || p[1] === g.a; }).sort(function(a, b){ return b[2] - a[2]; }).slice(0, 6);
     var scored = function(n){ n = n.toLowerCase(); return gl.some(function(x){ var y = x[0].toLowerCase(); return y === n || y.split(' ').pop() === n.split(' ').pop(); }); };
@@ -1198,8 +1295,11 @@ LIVE_JS = r"""(function(){
       var mid = sec.querySelector('.mid'); if(st === 'pre') mid.innerHTML = '<b>–</b>' + E(g.t || x.st.shortDetail || '');
       else { mid.innerHTML = '<b>' + E(x.a.score) + '–' + E(x.h.score) + '</b><span class="st' + (st === 'in' ? ' in' : '') + '">' + E(x.st.shortDetail || '') + '</span>'; }
       if(st === 'in') live = true;
+      var gl = []; ((x.c || {}).details || []).forEach(function(dd){ if(dd.scoringPlay || /goal/i.test(((dd.type || {}).text) || '')) (dd.athletesInvolved || []).slice(0, 1).forEach(function(a){ if(!/own goal/i.test(((dd.type || {}).text) || '')) gl.push(a.displayName || ''); }); });
+      LV.g[g.id] = {st: st, hs: +x.h.score || 0, as: +x.a.score || 0, H: g.h, A: g.a, d: x.st.shortDetail || '', sc: g.h + ' ' + (+x.h.score || 0) + '\u2013' + (+x.a.score || 0) + ' ' + g.a, gl: gl};
+      if(D.k === 'soccer' && st !== 'pre' && (st === 'in' || !LV.sum[g.id]) && mineOpen().some(function(s){ return (s.legs || []).some(function(l){ return l.sp === SP && !l.r && BID[l.g] === g.id && String(l.id).split('|').length >= 4; }); })) soccerSum(g.id);
       if(st !== 'pre'){ if(D.k === 'nba'){ if(st === 'in' || !box[g.id]) nbaBox(g.id, sec); } else if(D.k === 'soccer') soccerBox(g, x, sec); else cfbBox(g, x, sec); } });
-    clearTimeout(timer); timer = setTimeout(tick, live ? 30000 : 300000); }
+    mine(); clearTimeout(timer); timer = setTimeout(tick, live ? 30000 : 300000); }
   function tick(){ var d = ds(); Promise.all(d.map(function(x){ return fetch(base + 'scoreboard?dates=' + x).then(function(r){ return r.json(); }).then(function(j){ return j.events || []; }, function(){ return []; }); }))
       .then(function(a){ draw([].concat.apply([], a)); }); }
   tick();
@@ -2012,7 +2112,7 @@ def today_data():
     out = []
     for sport in KIND:
         if not have().get(sport): continue
-        try: B = json.load(open(os.path.join(OUT, f"{sport}_board.json"), encoding="utf-8"))
+        try: B = legal(sport, json.load(open(os.path.join(OUT, f"{sport}_board.json"), encoding="utf-8")))
         except Exception: continue
         kind = KIND[sport]; r = root(sport); G = []
         if kind == "nba":
@@ -2054,6 +2154,7 @@ TODAY_CSS = r"""
 .tdsp .tdspg .p{text-align:right;font-family:var(--display);font-weight:800;font-size:20px;font-variant-numeric:tabular-nums} .tdsp .tdspg .p small{display:block;font-family:var(--body);font-weight:500;font-size:11px;color:var(--mute)}
 .tdsp .tdspg.live .k{color:var(--red)} .tdsp .tdspg.post{opacity:.6}
 .tdsp .tdspmore{display:block;margin-top:10px;font-size:13px;color:var(--ink)}
+.tdsp .tdspall{font:inherit;font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink);background:none;border:1px dashed var(--line);border-radius:12px;padding:11px 12px;min-height:44px;cursor:pointer;width:100%}
 """
 
 TODAY_JS = r"""(function(){
@@ -2067,17 +2168,22 @@ TODAY_JS = r"""(function(){
     var ks = Object.keys(days).sort(), d = ks[0]; return {s: s, day: d, g: d ? days[d].sort(function(a, b){ return String(a.ko).localeCompare(String(b.ko)); }) : []}; }).filter(function(x){ return x.g.length; });
   if(!S.length){ box.hidden = true; return; }
   S.sort(function(a, b){ return (a.day === today ? 0 : 1) - (b.day === today ? 0 : 1) || a.day.localeCompare(b.day); });
-  var on = S.some(function(x){ return x.s.k === pick; }) ? pick : S[0].s.k;
-  function draw(){ var x = S.filter(function(y){ return y.s.k === on; })[0];
+  var on = S.some(function(x){ return x.s.k === pick; }) ? pick : S[0].s.k, all = {}, SHOW = 3;
+  /* 12/1: the list ran to every game of the night (eight NBA games = 1,037px) and pushed the home past its 6.5-screen limit. Three rows now -
+     live first, then what is to come, finished games last - and one button opens the rest in place. */
+  function rank(g){ return g.st === 'in' ? 0 : g.st === 'post' ? 2 : 1; }
+  S.forEach(function(x){ x.g.sort(function(a, b){ return rank(a) - rank(b) || String(a.ko).localeCompare(String(b.ko)); }); });
+  function draw(){ var x = S.filter(function(y){ return y.s.k === on; })[0], rows = all[on] ? x.g : x.g.slice(0, SHOW), left = x.g.length - rows.length;
     box.querySelector('.tdspt').innerHTML = S.map(function(y){ return '<button type="button" data-k="' + y.s.k + '" class="' + (y.s.k === on ? 'on' : '') + '">' + E(y.s.n) + '<i>' + y.g.length + '</i></button>'; }).join('');
     var when = x.day === today ? 'Today' : new Date(x.day + 'T12:00:00').toLocaleDateString('en-US', {weekday: 'long', month: 'numeric', day: 'numeric'});
-    box.querySelector('.tdspl').innerHTML = x.g.map(function(g){ var t = new Date(g.ko), tm = isNaN(t) ? (g.t || '') : t.toLocaleTimeString('en-US', {hour: 'numeric', minute: '2-digit', timeZone: 'America/Chicago'});
+    box.querySelector('.tdspl').innerHTML = rows.map(function(g){ var t = new Date(g.ko), tm = isNaN(t) ? (g.t || '') : t.toLocaleTimeString('en-US', {hour: 'numeric', minute: '2-digit', timeZone: 'America/Chicago'});
       var title = g.home_first ? (E(g.h) + ' v ' + E(g.a)) : (E(g.a) + ' @ ' + E(g.h)), live = g.st === 'in', post = g.st === 'post';
       return '<a class="tdspg' + (live ? ' live' : post ? ' post' : '') + '" href="' + E(g.u) + '"><span class="k">' + (live ? 'Live' : post ? 'Final' : E(tm)) + '</span><span class="m"><b>' + title + '</b><small>' + E(g.read)
-        + (g.leg ? ' · ' + E(g.leg) : '') + '</small></span><span class="p">' + (g.pct != null ? g.pct + '%<small>model</small>' : '') + '</span></a>'; }).join('');
+        + (g.leg ? ' · ' + E(g.leg) : '') + '</small></span><span class="p">' + (g.pct != null ? g.pct + '%<small>model</small>' : '') + '</span></a>'; }).join('')
+      + (left > 0 ? '<button type="button" class="tdspall">Show all ' + x.g.length + ' games</button>' : '');
     box.querySelector('.tdsph small').textContent = x.s.full + ' · ' + when;
     box.querySelector('.tdspmore').innerHTML = '<a href="' + E(x.s.r) + '">All ' + E(x.s.n) + ' boards</a> · <a href="' + E(x.s.r) + 'best/">Model\'s Best</a> · <a href="' + E(x.s.r) + 'live/">Live</a>'; }
-  box.addEventListener('click', function(e){ var b = e.target.closest('.tdspt button'); if(!b) return; on = b.getAttribute('data-k'); draw(); });
+  box.addEventListener('click', function(e){ if(e.target.closest('.tdspall')){ all[on] = 1; draw(); return; } var b = e.target.closest('.tdspt button'); if(!b) return; on = b.getAttribute('data-k'); draw(); });
   box.hidden = false; draw();
 })();"""
 
@@ -2178,7 +2284,7 @@ def results(sport):
 
 
 def write_sport(sport):
-    B = json.load(open(os.path.join(OUT, f"{sport}_board.json"), encoding="utf-8"))
+    B = legal(sport, json.load(open(os.path.join(OUT, f"{sport}_board.json"), encoding="utf-8")))
     kind = KIND[sport]; d = os.path.join(OUT, "sp", sport); os.makedirs(d, exist_ok=True)
     made = []
     for slug, _f, title, _l, kinds in REG:

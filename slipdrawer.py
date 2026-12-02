@@ -320,7 +320,7 @@ DRAWER_JS = r"""
     var ab = t.closest('.navask a.naslip'); if(ab && plainTap && location.pathname.indexOf('/build') !== 0){ ev.preventDefault(); var nv = document.getElementById('sitenav'); if(nv) nv.classList.remove('open'); open(ab); return; }
     var mb = t.closest('.bsdbar button'); if(mb){ open(mb); return; }
     /* a book button on the Parlay Builder's slip or a board's: remembered, so the question can be asked on the way back */
-    var sb = t.closest('#sendfd, #senddk, #sendhr, #bslipSend, #bslipDK, #bslipHR'); if(sb && sb.getAttribute('aria-disabled') !== 'true' && sb.getAttribute('href') && sb.getAttribute('href') !== '#'){ var id = sb.id, t0 = Date.now(); load().then(function(){ leave(/dk$/i.test(id) ? 'dk' : /hr$/i.test(id) ? 'hr' : 'fd', t0); back(); }); }   /* the legs file may arrive only once the reader is back from the book: the tap's own time is kept, and the question is put then */
+    var sb = t.closest('#sendfd, #senddk, #sendhr, #bslipSend, #bslipDK, #bslipHR'); if(sb && sb.getAttribute('aria-disabled') !== 'true' && sb.getAttribute('href') && sb.getAttribute('href') !== '#' && !sb.getAttribute('data-whole')){   /* data-whole (12/1): that tap opens the whole slip in the builder, it does not go to the book */ var id = sb.id, t0 = Date.now(); load().then(function(){ leave(/dk$/i.test(id) ? 'dk' : /hr$/i.test(id) ? 'hr' : 'fd', t0); back(); }); }   /* the legs file may arrive only once the reader is back from the book: the tap's own time is kept, and the question is put then */
   });
   window.addEventListener('popstate', function(){ if(ov) closeDom(); });
   document.addEventListener('keydown', function(e){ if(ov && e.key === 'Escape'){ e.preventDefault(); close(); } });

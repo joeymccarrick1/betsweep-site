@@ -1191,6 +1191,14 @@ document.addEventListener('click', function(e){
   function send(ls){
     bookButton(ls, 'dk', '#bslipDK', 'DraftKings'); bookButton(ls, 'hr', '#bslipHR', 'Hard Rock'); bookNote(ls);
     var a = $('#bslipSend'), note = $('#bslipNote'), url = fdUrl(ls), missing = ls.filter(function(l){ return !(l.fd && l.fd.m && l.fd.s); });
+    /* 12/1 (roadmap item 5, found by tests/slip_parity.py): a leg this page cannot price - added in the Parlay Builder: a rush + rec line, an under,
+       a game line, a deep rung - was left out of the FanDuel link while the note still read "2 of 2 legs". A partial slip is never sent
+       without a word: with such a leg on the slip the button goes to the Parlay Builder, which holds the same slip and prices all of it. */
+    var oth = sel.filter(function(k){ return !byKey[k]; }).length;
+    if(oth){ a.removeAttribute('aria-disabled'); a.href = '/build/'; a.setAttribute('data-whole', '1'); a.setAttribute('target', '_self');
+      ['#bslipDK', '#bslipHR'].forEach(function(id){ var x = $(id); if(x){ x.setAttribute('aria-disabled', 'true'); x.href = '#'; x.title = 'Open the slip in the Parlay Builder to send every leg'; } });
+      note.textContent = oth + ' of your ' + sel.length + ' legs ' + (oth === 1 ? 'is' : 'are') + ' priced in the Parlay Builder, not on this page. The button opens the whole slip there, so no leg is left off your bet.'; return; }
+    if(a.getAttribute('data-whole')){ a.removeAttribute('data-whole'); a.setAttribute('target', '_blank'); }
     if(!url){ a.setAttribute('aria-disabled', 'true'); a.href = '#'; note.textContent = ls.length ? 'FanDuel IDs are not available for these legs yet.' : ''; return; }
     a.removeAttribute('aria-disabled'); a.href = url;
     note.textContent = 'Opens FanDuel with ' + (ls.length - missing.length) + ' of ' + ls.length + ' leg' + (ls.length>1?'s':'') + ' in your betslip at FanDuel\'s current price' + (missing.length ? ' (' + missing.map(function(l){ return l.pl; }).join(', ') + ' not linkable - add by hand)' : '') + '. Set your stake there.';

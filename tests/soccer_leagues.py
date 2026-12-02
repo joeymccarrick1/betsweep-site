@@ -278,8 +278,8 @@ def part_one():
         # ---- the wiring
         import reprice as R, sports.job as J
         steps = [x[1].split(" ")[0] for x in R.BUILD]
-        check(set(BS.KEYS) == {"bundesliga", "laliga", "seriea", "mls"} and all(k in R.PREVIEWS for k in BS.KEYS) and "build_soccer.py" in steps and [s[1] for s in J.STEPS][-1] == "sports.soccer.publish"
-              and set(J.STEPS[-1][2]) == {f"{lg}/board.json" for lg in S.LEAGUES} and {sport_nav.LEAGUE[k]["feed"] for k in BS.KEYS} == set(S.LEAGUES) == set(S.SITE_FOLDER) and all(S.SITE_FOLDER[sport_nav.LEAGUE[k]["feed"]] == k for k in BS.KEYS)
+        check(set(BS.KEYS) == {"bundesliga", "laliga", "seriea", "mls"} and all(k in R.PREVIEWS for k in BS.KEYS) and "build_soccer.py" in steps and [s[1] for s in J.STEPS].count("sports.soccer.publish") == 1
+              and set(next(s for s in J.STEPS if s[1] == "sports.soccer.publish")[2]) == {f"{lg}/board.json" for lg in S.LEAGUES}   # by name: the weather step runs after it now and {sport_nav.LEAGUE[k]["feed"] for k in BS.KEYS} == set(S.LEAGUES) == set(S.SITE_FOLDER) and all(S.SITE_FOLDER[sport_nav.LEAGUE[k]["feed"]] == k for k in BS.KEYS)
               and [k for k, _, _ in switch_want.LEAGUES] == [k for k, _, _, _ in sport_nav.SOCCER] and [(l, h) for _, l, h in switch_want.LEAGUES] == [(n, h) for _, n, h, _ in sport_nav.SOCCER],
               "the four leagues are in the hourly build, among the preview folders the small publish watches, and in the data job's steps - and the page builder, the board builder and the tests agree on each league's folder and name")
         keep = (R.SITE, R.OUT)

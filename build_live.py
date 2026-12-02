@@ -233,6 +233,11 @@ table.bx.sc td{text-align:left} table.bx.sc td.q,table.bx.sc td.tm{white-space:n
 .lvhelp[open]{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px} .lvhelp p{margin:6px 0;line-height:1.5}
 .fingrp .ghd2.fin{grid-template-columns:1fr;grid-template-areas:"a" "s"} .fingrp .ghd2.fin .t{font-size:18px} .finin .lg2{margin:8px 10px;border-radius:8px}
 .lvt td.who small{white-space:normal}
+.mixgrp .mxh{padding:12px 14px 4px;font-family:var(--display);font-weight:700;font-size:18px;letter-spacing:.02em} .mixgrp .mxh small{font:500 12.5px/1.3 inherit;font-family:inherit;color:var(--mute);margin-left:8px;letter-spacing:0}
+.mixgrp .mxs{margin:8px 12px;padding:10px 12px;border:1px solid var(--line);border-left:4px solid var(--line);border-radius:12px} .mixgrp .mxs.dead{border-left-color:var(--bad)}
+.mixgrp .mxt{display:flex;justify-content:space-between;gap:8px;align-items:baseline} .mixgrp .mxt b{font-family:var(--display);font-size:17px} .mixgrp .mxt span{font-family:var(--display);font-weight:700;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.mixgrp table.mxl{width:100%;border-collapse:collapse;margin-top:4px} .mixgrp table.mxl td{padding:4px 0;vertical-align:baseline;font-size:14px} .mixgrp table.mxl td.st{width:26px;text-align:center;font-weight:700;color:var(--mute)}
+.mixgrp table.mxl tr.hit td.st{color:var(--good)} .mixgrp table.mxl tr.dead td.st{color:var(--bad)} .mixgrp table.mxl small{display:block;color:var(--mute);font-size:12px} .mixgrp .mxn{margin:6px 14px 12px;font-size:12.5px;color:var(--mute)}
 .ovl{margin:8px 12px 10px;padding:9px 12px;border-left:3px solid var(--warn);background:color-mix(in srgb,var(--warn) 10%,transparent);border-radius:6px;font-size:12.5px;line-height:1.4} .ovl b{color:var(--warn)}
 .lg2.slipcard{transition:box-shadow .3s;scroll-margin-top:96px} .lg2.slipcard.hl{box-shadow:0 0 0 3px var(--red)}
 table.lvt td.st,table.lvt td.who{display:table-cell;background:none;border-radius:0;gap:0;line-height:1.3;font-size:13px;white-space:normal;flex:none;padding:7px 14px;text-align:left} table.lvt td.st{width:28px;padding-right:0;vertical-align:top;text-align:center;padding-top:6px} .star{margin-top:-1px} .star{font:inherit;font-size:17px;line-height:1;background:none;border:0;color:var(--mute);cursor:pointer;padding:2px 4px} tr.starred .star{color:var(--warn)}
@@ -855,6 +860,22 @@ JS = r"""
       var sum = ALLS.length + ' slip' + (ALLS.length === 1 ? '' : 's') + (nc ? ' · ' + nc + ' cashed' : '') + (nd2 ? ' · ' + nd2 + ' dead' : '') + (ngr ? ' · ' + ngr + ' being graded' : '') + (chances.length ? ' · ' + chances.length + ' alive' : '');
       parts.push(['__slips', '<section class="lg2 fingrp slipsgrp' + (yo ? ' open' : '') + '"><button type="button" class="ghd2 fin" data-g="__slips" aria-expanded="' + yo + '"><span class="t">Your slips<small>' + sum + '</small></span><span class="tog">' + (chances.length ? 'best ' + Math.max.apply(null, chances) + '% to cash' : '') + '<i class="car">' + (yo ? '▴' : '▾') + '</i></span></button>' + (yo ? '<div class="finin">' + overlapNote(ALLS.filter(function(sl){ return !sl.res || sl.builder; })) + noOpen + cOpen.join('') + winStrip + setl + '</div>' : '') + '</section>']);
     }
+    /* 12/1 (roadmap item 3): slips saved with another sport's legs live in their own device list (sport_slip.py keep(): bs_xslips), not in the
+       week's saved slips. A slip like that with an NFL leg is listed here: its NFL legs are read by this page's own tracker, the others show
+       their result once graded and link to that sport's Live page. Nothing is written back - My BetSweep grades it for the record. */
+    try { var MX = JSON.parse(localStorage.getItem('bs_xslips') || '[]'); MX = (Array.isArray(MX) ? MX : []).filter(function(sx){ var Lx = sx.legs || []; return Lx.some(function(l){ return l.sp === 'nfl'; }) && !Lx.every(function(l){ return l.r; }) && (!sx.w || +sx.w === +D.week); });   /* this week's only: an older one is My BetSweep's to grade */
+      if(MX.length){ var XT = {nba: 'NBA', cfb: 'CFB', epl: 'EPL', bundesliga: 'BUN', laliga: 'LIGA', seriea: 'SERIE A', mls: 'MLS'};
+        var mh = MX.slice().reverse().map(function(sx){ var nk = (sx.legs || []).filter(function(l){ return l.sp === 'nfl' && l.k; }).map(function(l){ return l.k; }), rs = resolveSlip({keys: nk}), byk = {}; nk.forEach(function(k, j){ byk[k] = rs[j]; });
+          var nin = 0, dead = false, rows = (sx.legs || []).map(function(l){ var st = '', tx = '';
+            if(l.r){ st = l.r === 'HIT' ? 'hit' : l.r === 'MISS' ? 'dead' : ''; tx = esc(l.a || (l.r === 'VOID' ? 'void' : l.r === 'PUSH' ? 'push' : '')); }
+            else if(l.sp === 'nfl'){ var ll = byk[l.k]; if(ll){ var rr = live(ll, games[ll.g], STATE[ll.g] || {st: 'pre'}); st = rr.status === 'hit' ? 'hit' : rr.status === 'dead' ? 'dead' : '';
+                tx = rr.status === 'void' ? 'inactive: void' : rr.wait ? 'final, not graded yet' : rr.status === 'pre' ? 'not started' : esc(rr.now || ''); } else tx = 'not on this week\'s page'; }
+            else tx = '<a href="/' + esc(l.sp) + '/live/">' + esc(XT[l.sp] || l.sp) + ' Live</a>';
+            if(st === 'hit') nin++; if(st === 'dead') dead = true;
+            return '<tr class="' + st + '"><td class="st">' + (st === 'hit' ? '\u2713' : st === 'dead' ? '\u2717' : '\u00b7') + '</td><td class="who"><b>' + esc(l.n) + ' ' + esc(l.l || '') + '</b><small>' + esc(l.sp === 'nfl' ? 'NFL' : (XT[l.sp] || '')) + (tx ? ' \u00b7 ' + tx : '') + '</small></td></tr>'; }).join('');
+          return '<div class="mxs' + (dead ? ' dead' : '') + '"><div class="mxt"><b>' + esc(sx.name || 'Slip') + '</b><span>' + (dead ? 'Dead' : nin + ' of ' + (sx.legs || []).length + ' in') + '</span></div><table class="mxl">' + rows + '</table></div>'; }).join('');
+        parts.push(['__mixed', '<section class="lg2 fingrp mixgrp open"><div class="mxh">Mixed slips<small>' + MX.length + ' with legs from another sport</small></div>' + mh + '<p class="mxn">Graded for the record on <a href="/me/#xslips">My BetSweep</a> once every game is final.</p></section>']); }
+    } catch(e){}
     // week log: the legs you pinned or carried in your slip, as they resolve - copy or download it after the games
     var mine = legs.concat(D.extra || []).filter(function(l){ return isStar(l) || legSlips(l); });
     if(mine.length){

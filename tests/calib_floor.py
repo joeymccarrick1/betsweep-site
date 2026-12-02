@@ -14,6 +14,23 @@ plain = C.shown(0.8, 0.7, RY)
 check(abs(plain - C.shrink(0.8, 0.7, C.W_MARKET[RY])) < 1e-12, f"with no line or projection the number is the plain blend ({plain:.4f})")
 check(0 < cut <= 0.03 and a < b < hi < d < 1, f"the cut is small ({cut * 100:.2f} points) and its band sits under the projection ({b:.0%}-{hi:.0%})")
 check(abs(C.shown(0.8, 0.7, RY, line=42, proj=60) - (plain - cut)) < 1e-12, "a line at 70% of the projection loses the whole cut")
+# 12/1: the two player-level rules (calib.nudge) - the usage swing on receiving yards and the touchdown shift for WR and TE
+_up, _dn, _far = {"x": ("WR", 0.05, None)}, {"x": ("WR", -0.05, None)}, {"x": ("WR", 0.60, None)}
+_b = C.shown(0.6, 0.55, RY); _u = C.shown(0.6, 0.55, RY, player="X", ctx=_up); _d = C.shown(0.6, 0.55, RY, player="X", ctx=_dn); _f = C.shown(0.6, 0.55, RY, player="X", ctx=_far)
+check(_u < _b < _d and abs((_b - _u) - (_d - _b)) < 0.002, f"a receiver whose target share is up lately shows lower, one whose share dipped shows higher, by about the same ({_u:.4f} < {_b:.4f} < {_d:.4f})")
+check(abs(_f - C.shown(0.6, 0.55, RY, player="X", ctx={"x": ("WR", C.SWING_CAP, None)})) < 1e-12 and _b - _f < 0.06, f"the swing is capped: no leg moves more than about five points ({(_b - _f) * 100:.1f})")
+check(C.shown(0.6, 0.55, RY, player="X", ctx={"x": ("WR", None, None)}) == _b and C.shown(0.6, 0.55, RY, player="nobody", ctx=_up) == _b and C.shown(0.6, 0.55, RY) == _b, "no history, an unknown player or no name at all: the number is what it was")
+_uo = C.shown(0.4, 0.45, "Under " + RY, player="X", ctx=_up)
+check(_uo > C.shown(0.4, 0.45, "Under " + RY), f"the under of the same line moves the other way ({_uo:.4f})")
+check(C.shown(0.5, 0.5, "Receptions", player="X", ctx=_up) == C.shown(0.5, 0.5, "Receptions") and C.shown(0.5, 0.5, "Rushing Yards", player="X", ctx={"x": ("RB", None, 0.05)}) == C.shown(0.5, 0.5, "Rushing Yards"),
+      "receptions and rushing yards are not moved by a swing (tested 12/1 and held back)")
+_t0 = C.shown(0.3, 0.3, "Anytime TD"); _tw = C.shown(0.3, 0.3, "Anytime TD", player="X", ctx={"x": ("WR", None, None)}); _te = C.shown(0.3, 0.3, "Anytime TD", player="X", ctx={"x": ("TE", None, None)})
+check(_tw == _te and 0.015 < _t0 - _tw < 0.03 and C.shown(0.3, 0.3, "Anytime TD", player="X", ctx={"x": ("RB", None, None)}) == _t0 and C.shown(0.3, 0.3, "Anytime TD", player="X", ctx={"x": ("QB", None, None)}) == _t0,
+      f"a wide receiver's or tight end's touchdown chance comes down about two points ({(_t0 - _tw) * 100:.1f}); a running back's and a quarterback's stay")
+_gl = [["Week", "Player", "Team", "Pos", "Targets", "Rush Att"]] + [[str(w), "A One", "AAA", "WR", "5" if w < 4 else "10", "0"] for w in range(1, 7)] + [[str(w), "B Two", "AAA", "RB", "5", "10"] for w in range(1, 7)]
+_tb = C.table(_gl)
+check(_tb["aone"][0] == "WR" and _tb["aone"][1] > 0.05 and _tb["btwo"][1] < -0.05 and abs(_tb["btwo"][2]) < 1e-9 and C.swings(_gl, week=4)["aone"] == (None, None),
+      f"the player table comes from the game log: a share of the team's targets over the last three games against the season ({_tb['aone'][1]:+.3f} / {_tb['btwo'][1]:+.3f}); under four games, no swing")
 check(all(C.shown(0.8, 0.7, RY, line=x, proj=60) == plain for x in (10, 24, 30, 54, 60, 75, 120)), "a deep floor, a line at the projection and a line over it are untouched")
 step = max(abs(C.floor_cut(RY, r / 10, 100) - C.floor_cut(RY, (r + 1) / 10, 100)) for r in range(0, 1500))
 check(step <= cut / ((b - a) * 1000) + 1e-9 and C.floor_cut(RY, 52.5, 100) == cut / 2, f"no jump anywhere along the band (largest move per 0.1% of projection {step * 100:.3f} points)")
@@ -58,14 +75,16 @@ if os.path.exists(bd):
     ry = [l for l in L if l.get("m") == RY]
     # build_builder's defense-vs-role step (defrole.py, l["dv"]) tilts the calibrated number a little afterwards; legs without it must match exactly
     # 11/24: the expected number is the formula THEN the ladder rule (calib.ladder: a rung the cut lifted over the rung under it comes down to it)
-    _exp = [dict(l, p=round(C.shown(l["raw_p"], l["bk"], l.get("m"), line=l.get("ln"), proj=l.get("proj")), 4)) for l in L if not l.get("flat") and not str(l.get("m", "")).startswith("Under ")]
+    _exp = [dict(l, p=round(C.shown(l["raw_p"], l["bk"], l.get("m"), line=l.get("ln"), proj=l.get("proj"), player=l.get("pl")), 4)) for l in L if not l.get("flat") and not str(l.get("m", "")).startswith("Under ")]
     _moved = C.ladder_legs(_exp, "pl", "m", "ln", "raw_p", "bk", "proj", "p")
     _want = {(l["pl"], l["m"], l["ln"]): l["p"] for l in _exp}
-    gap = lambda l, mk: abs(l["p"] - _want.get((l["pl"], mk, l.get("ln")), C.shown(l["raw_p"], l["bk"], mk, line=l.get("ln"), proj=l.get("proj"))))
+    gap = lambda l, mk: abs(l["p"] - _want.get((l["pl"], mk, l.get("ln")), C.shown(l["raw_p"], l["bk"], mk, line=l.get("ln"), proj=l.get("proj"), player=l.get("pl"))))
     off = [l for l in ry if gap(l, RY) > (0.03 if l.get("dv") else 0.00011)]; plain_n = sum(1 for l in ry if not l.get("dv"))
     check(len(ry) > 0 and not off, f"every receiving-yards leg in the builder shows the calibrated number ({plain_n} exactly, {len(ry) - plain_n} within the defense-vs-role tilt" + (f"; first off: {off[0]['pl']} {off[0]['ln']}+ shows {off[0]['p']}" if off else "") + ")")
     band = [l for l in ry if C.floor_cut(RY, l.get("ln"), l.get("proj")) > 0]; bx = [l for l in band if not l.get("dv")]
-    check(all(l["p"] < C.shrink(l["raw_p"], l["bk"], C.W_MARKET[RY]) for l in bx) and all(abs(l["e"] - (l["p"] - l["bk"])) < 0.00011 for l in ry),
+    # 12/1: the plain blend a band leg is held under is the blend with the player's usage swing on it (calib.nudge), as the leg itself has
+    _pb = lambda l: C.nudge(C.shrink(l["raw_p"], C.squeezed(RY, l["bk"]), C.W_MARKET[RY]), RY, False, C.context().get(C.pkey(l["pl"])))
+    check(all(l["p"] < _pb(l) + 0.00006 for l in bx) and all(abs(l["e"] - (l["p"] - l["bk"])) < 0.00011 for l in ry),
           f"{len(band)} of them sit in the band ({len(bx)} untilted, each under the plain blend); every edge is shown minus price")
     for m2 in ("Receptions", "Passing Yards"):
         xs = [l for l in L if l.get("m") == m2]; o2 = [l for l in xs if gap(l, m2) > (0.03 if l.get("dv") else 0.00011)]
@@ -93,7 +112,7 @@ if os.path.exists(bd):
             if p_lo >= p_up and lo["p"] < up["p"] - 0.00011: flip.append(f"{pl} {lo['ln']:g}+ {lo['p']} under {up['ln']:g}+ {up['p']}")
     check(not flip, f"the cut turns no ladder upside down ({len(lad)} players' ladders, {_moved} rung(s) brought down by the ladder rule" + (f"; {flip[0]}" if flip else "") + ")")
     td = [l for l in L if l.get("m") == "Anytime TD" and " or " not in l["pl"] and "/" not in l["pl"]]
-    offt = [l for l in td if abs(l["p"] - C.shown(l["raw_p"], l["bk"], "Anytime TD")) > (0.03 if l.get("dv") else 0.00011)]
+    offt = [l for l in td if abs(l["p"] - C.shown(l["raw_p"], l["bk"], "Anytime TD", player=l["pl"])) > (0.03 if l.get("dv") else 0.00011)]
     check(not offt, f"touchdown legs carry the new weight ({len(td)} legs" + (f"; first off: {offt[0]['pl']} shows {offt[0]['p']}" if offt else "") + ")")
 else: print("note: no built builder data - page checks skipped")
 pg = os.path.join(SITE, "how", "index.html")

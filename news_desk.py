@@ -42,6 +42,12 @@ def fetch(name):
     except Exception: pass
     subprocess.run(["git", "-C", SITE, "fetch", "-q", "origin", "feeds"], check=True)
     return json.loads(subprocess.check_output(["git", "-C", SITE, "show", f"FETCH_HEAD:{name}"], stderr=subprocess.DEVNULL))
+_RX = {}
+def _rx(p, flags=0):
+    """a compiled pattern, kept for the run (the library's own cache holds 512 and this file uses more than that)"""
+    k = (p, flags); r = _RX.get(k)
+    if r is None: r = _RX[k] = re.compile(p, flags)
+    return r
 def nn(x):
     x = re.sub(r"[.'’]", "", str(x)).strip(); x = re.sub(r"\s+(jr|sr|ii|iii|iv|v)$", "", x, flags=re.I); return re.sub(r"\s+", " ", x).lower().strip()
 def vals(n):
@@ -235,8 +241,12 @@ def main(week):
         found = [match_name(a) for a in (item.get("players") or [])]; found = [k for k in found if k]
         if found or item.get("players"): return found
         blob = f"{t} {item.get('text') or ''}"
+        # 12/1 (roadmap item 7): this loop was 34 of the hourly build's 96 seconds. It asked the regex library for a fresh pattern per
+        # player per item - about a million of them, four hundred different, cycling through a cache that holds 512 - so every pattern
+        # in this file was being rebuilt over and over. A name can only match where it appears as plain text, so that is tested first
+        # (most items name nobody), and each name's pattern is built once (_rx). Same items, same players, same order.
         for k in P:
-            if len(k) > 6 and re.search(r"\b" + re.escape(P[k][0]) + r"\b", blob): found.append(k)
+            if len(k) > 6 and P[k][0] in blob and _rx(r"\b" + re.escape(P[k][0]) + r"\b").search(blob): found.append(k)
         return found
     # audit 11/10: a weekly status (doubtful, questionable, limited, "won't play in Week 9", "ruled out for Sunday", back at practice) is
     # about ONE game. Items stay in the mirror 7 days, so on a Tuesday rebuild last Sunday morning's "won't play in Week 9" became a

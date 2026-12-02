@@ -145,7 +145,22 @@ def _price_text(calib):
         if not k or sl is None or sl >= 1: return ""
         odds = -round(100 * k / (1 - k)); how = "half" if abs(sl - 0.5) < 1e-9 else f"{sl * 100:.0f}%"
         return (f". A FanDuel price shorter than {odds} ({k * 100:.0f} percent) counts at {how} strength above that mark, because legs priced shorter than that "
-                f"have hit about two times in three however short the price got")
+                f"have hit about two times in three however short the price got") + _player_text(calib)
+    except Exception: return ""
+
+def _player_text(calib):
+    """And one for calib.py's two player-level rules (12/1): the usage swing on receiving yards and the touchdown shift for WR and TE."""
+    try:
+        out = ""
+        if (getattr(calib, "SWING_SLOPE", {}) or {}).get("Receiving Yards"):
+            out += (". A receiver whose share of his team's targets has jumped over his last three games has his receiving-yards chances trimmed, and one whose share "
+                    "has dipped has them raised, by up to about five points: in every graded week tested, legs on receivers coming off a hot stretch hit less often than shown, "
+                    "because target share drifts back toward a player's season level")
+        sh = getattr(calib, "TD_SHIFT", {}) or {}
+        if sh.get("WR") and sh.get("TE"):
+            out += (". Anytime-touchdown chances for wide receivers and tight ends come down about two points, because the sportsbook's price for those legs has more of its "
+                    "margin in it than a running back's and they scored less often than shown")
+        return out
     except Exception: return ""
 
 def stats(in_dir="in"):

@@ -94,7 +94,7 @@ async def run():
         ctx, pg, errs = await open_page(now=(kos[-1] + 60000) / 1000)
         t = await pg.evaluate("document.getElementById('prcard').textContent"); check("has kicked off" in t and not errs, "after the last kickoff the page says so"); await ctx.close()
         # 5) a player ruled out since the build
-        outp = sorted(TD, key=lambda n: -TD[n]["p"])[0]; other = next(n for n in names if n != outp)
+        outp = sorted(TD, key=lambda n: -TD[n]["p"])[0]; other = next(n for n in names if n != outp and TD[n]["g"] == TD[outp]["g"])   # same game: the page only pairs inside one game (12/1: the first name on the list was in another game and the check read the "pick a second player" prompt as a miss)
         init = "document.addEventListener('DOMContentLoaded', function(){ window.BSRisk = {verdict: function(pl){ return pl === %s ? {level: 'block', why: 'Ruled out'} : null; }}; document.dispatchEvent(new Event('bs-risk')); });" % json.dumps(outp)
         from urllib.parse import quote
         ctx, pg, errs = await open_page(f"/pairs/?a={quote(outp)}&b={quote(other)}", now=early, init=init); await pg.wait_for_timeout(600); v = await pg.evaluate(S)

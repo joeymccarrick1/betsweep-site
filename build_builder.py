@@ -571,7 +571,7 @@ except Exception as _e: print("warn: questionable translator skipped:", _e)
 import calib as CALIB
 for l in LEGS:
     if l.get("p") is None or l.get("bk") is None: continue
-    l["raw_p"] = l["p"]; l["p"] = round(CALIB.shown(l["p"], l["bk"], l.get("m"), line=l.get("ln"), proj=l.get("proj")), 4); l["e"] = round(l["p"] - l["bk"], 4)
+    l["raw_p"] = l["p"]; l["p"] = round(CALIB.shown(l["p"], l["bk"], l.get("m"), line=l.get("ln"), proj=l.get("proj"), player=l.get("pl")), 4); l["e"] = round(l["p"] - l["bk"], 4)
 _nlad = CALIB.ladder_legs(LEGS, "pl", "m", "ln", "raw_p", "bk", "proj", "p", "e")   # 11/24: the floor cut never lifts a rung over the rung under it
 # ---- FanDuel UNDERS on the main lines (owner 10/27) ------------------------------------------------------------------------------------
 # 'AUTO - FanDuel Unders' (FanDuelOdds.gs v2026-10-27) carries each main line's Under price + betslip ids. A main line X.5 is the same event as
@@ -616,7 +616,7 @@ try:
         # the over at 50%+ the under still hit 59%, its 70%+ unders hit 41% (n=17), its 60%+ went 13-15 at real prices in Week 9. raw_p
         # keeps the model's number so the Tuesday unders freeze and grade go on unchanged. Re-fit RUSH_UNDER_RATE when a week is graded.
         _flat = RUSH_UNDER_RATE if mk == "Rushing Yards" else None
-        _shown = _flat if _flat is not None else CALIB.shown(raw_u, bku, "Under " + mk, line=pt, proj=base.get("proj"))
+        _shown = _flat if _flat is not None else CALIB.shown(raw_u, bku, "Under " + mk, line=pt, proj=base.get("proj"), player=base["pl"])
         LEGS.append({"i": len(LEGS), "pl": base["pl"], "pos": base["pos"], "tm": base["tm"], "opp": base["opp"], "g": base["g"], "m": "Under " + mk, "ms": SHORT.get(mk, mk),
                      "ln": pt, "o": int(uo), "raw_p": raw_u, "p": round(_shown, 4), "bk": round(bku, 4), "e": round(_shown - bku, 4), "u": 1, **({"flat": 1} if _flat is not None else {}),
                      "bko": round(bko, 4) if bko is not None else None, "w": "",
@@ -977,7 +977,7 @@ for _l in LEGS:
     if _l.get("gl") or _l.get("m") in ("Anytime TD", "First TD", "2+ TD") or _l.get("p") is None or _l.get("bk") is None or _l.get("raw_p") is None: continue
     _l["pm"] = _l["raw_p"]
     if _l.get("flat"): continue   # 11/11: a rushing under keeps the flat graded rate (see RUSH_UNDER_RATE)
-    _l["p"] = round(CALIB.shown(_l["raw_p"], _l["bk"], _l.get("m"), line=_l.get("ln"), proj=_l.get("proj")), 4); _l["e"] = round(_l["p"] - _l["bk"], 4)
+    _l["p"] = round(CALIB.shown(_l["raw_p"], _l["bk"], _l.get("m"), line=_l.get("ln"), proj=_l.get("proj"), player=_l.get("pl")), 4); _l["e"] = round(_l["p"] - _l["bk"], 4)
 _nlad = CALIB.ladder_legs([_l for _l in LEGS if not _l.get("gl") and not _l.get("flat")], "pl", "m", "ln", "raw_p", "bk", "proj", "p", "e")
 print(f"ladder pass: {_nlad} rung(s) brought down to the rung under them")
 # owner 11/5 ("how each team does against each stat percentage wise ... WR1 ... considered in our projections and parlays"): defense vs

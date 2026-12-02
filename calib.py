@@ -97,22 +97,25 @@ def squeezed(market, book):
     if book is None or market not in PRICE_MARKETS or book <= PRICE_KNOT: return book
     return PRICE_KNOT + PRICE_SLOPE * (book - PRICE_KNOT)
 
-def shown(p, book, market=None, w=W_MODEL, line=None, proj=None):
+def shown(p, book, market=None, w=W_MODEL, line=None, proj=None, player=None, ctx=None):
     """The shown % for a leg: per-market recalibration where research/recal.py found one (unders use the over side), else shrink().
     line / proj (the X of an X+ rung and the player's projection) switch on the floor cut above; without them the number is the blend
-    alone. A short price is read at half strength first (squeezed())."""
+    alone. A short price is read at half strength first (squeezed()).
+    player (12/1): his name switches on the two player-level rules below (nudge()): the usage swing and the touchdown shift by position.
+    Without it the number is what it was. ctx: the player table to use instead of the build's own (context()), for a backtest."""
     if p is None: return None
     if book is None: return p
     mk = str(market or ""); under = mk.startswith("Under "); base = mk[6:] if under else mk
+    row = (ctx if ctx is not None else context()).get(pkey(player)) if player else None
     if base in RECAL:
         a, b, c = RECAL[base]
         po, bo = (1 - p, 1 - book) if under else (p, book)
         v = 1 / (1 + _m.exp(-(c + a * _lg(po) + b * _lg(bo))))
-        return max(0.01, min(0.99, 1 - v if under else v))
+        return nudge(max(0.01, min(0.99, 1 - v if under else v)), base, under, row)
     if w == W_MODEL: w = W_MARKET.get(base, w)
     v = shrink(p, book if under else squeezed(base, book), w); cut = floor_cut(base, line, proj)
     if cut: v = max(0.01, min(0.99, v + cut if under else v - cut))   # the under is the other side of the same line
-    return v
+    return nudge(v, base, under, row)
 
 # ---- owner 11/24 ("Yeah fix that"): the floor cut's upper taper could turn two rungs a yard apart upside down ----
 # Stefon Diggs, 11/23: 50+ showed 0.5133 and 51+ showed 0.5146 (projection 57.2). In the 85-90% taper the cut shrinks by c / (0.05 x proj)
@@ -143,3 +146,104 @@ def ladder_legs(legs, player, market, line, raw, book, proj, p, edge=None, nd=4)
             xs[i][p] = round(v, nd) if nd else v; n += 1
             if edge and xs[i].get(book) is not None: xs[i][edge] = round(xs[i][p] - xs[i][book], nd) if nd else xs[i][p] - xs[i][book]
     return n
+
+
+# ---- 12/1 (roadmap, Model work step 4): the usage swing ----
+# A player's share of his team's targets (or carries) over his last three games minus his share over the season to date, from the
+# sheet's own game log (in/gamelog.json). research/usage_swing.py has what it is worth; nothing reads it for a shown number unless
+# SWING_SLOPE below has that market.
+import re as _re
+def pkey(name):
+    """a player's name for matching across tabs: lower case, letters only, generational suffixes dropped"""
+    return _re.sub(r"[^a-z]", "", _re.sub(r"\b(jr|sr|ii|iii|iv|v)\b\.?", "", str(name or "").lower()))
+
+def swings(values, week=None, every_week=False, min_games=4):
+    """values: the game log tab as rows (first row the headers). Returns {player key: (target swing, carry swing)} as it stands going
+    into `week` (default: after the last week in the log); with every_week, {(player key, week): (...)} for each week from the fifth on.
+    A swing is None where the player has fewer than min_games games with a team total to share in."""
+    h = {x: i for i, x in enumerate(values[0])}; rows = []
+    for r in values[1:]:
+        r = list(r) + [""] * (len(values[0]) - len(r))
+        if not str(r[h["Week"]]).isdigit(): continue
+        def n(c):
+            try: return float(r[h[c]] or 0)
+            except Exception: return 0.0
+        rows.append((int(r[h["Week"]]), pkey(r[h["Player"]]), r[h["Team"]], n("Targets"), n("Rush Att")))
+    tt, tc = {}, {}
+    for w, k, tm, t, c in rows:
+        tt[(tm, w)] = tt.get((tm, w), 0.0) + t; tc[(tm, w)] = tc.get((tm, w), 0.0) + c
+    by = {}
+    for w, k, tm, t, c in rows:
+        by.setdefault(k, []).append((w, (t / tt[(tm, w)]) if tt[(tm, w)] > 0 else None, (c / tc[(tm, w)]) if tc[(tm, w)] > 0 else None))
+    def one(g, wk):
+        b = sorted(x for x in g if x[0] < wk); out = []
+        for j in (1, 2):
+            v = [x[j] for x in b if x[j] is not None]
+            out.append((sum(v[-3:]) / 3 - sum(v) / len(v)) if len(v) >= min_games else None)
+        return tuple(out)
+    last = max(r[0] for r in rows) if rows else 0
+    if every_week:
+        return {(k, wk): one(g, wk) for k, g in by.items() for wk in range(5, last + 2)}
+    wk = week if week is not None else last + 1
+    return {k: one(g, wk) for k, g in by.items()}
+
+
+# ---- 12/1 (owner: "Take the development roadmap as serious as possible"; Model work steps 4 and 5) - two player-level rules ----
+# Both were fitted on the other weeks and scored on the held-out week, on every graded frozen leg of Weeks 6-12, and both take the
+# module's usual half step. Re-run research/usage_swing.py and research/td_by_position.py on Tuesdays.
+#
+# 1. THE USAGE SWING, receiving yards. Legs on receivers whose target share over the last three games sat above their season share
+#    ("share up lately", the top third: +1.5 points of share or more) hit 49.6% against 55.2% shown - under the shown number in all seven
+#    weeks, and 15% a leg lost at FanDuel's price, which leans the same way (58.0%). The third whose share had dipped hit 58.2% against
+#    55.0% shown. The projection and the price both chase a hot fortnight; target share comes back. shown' = sigmoid(logit(shown) + b x
+#    swing): the off-week fit picked b = -4 in six folds and -6 in one, better in 6 of 7 held-out weeks (0.6743 -> 0.6723, 3,418 legs,
+#    1,013 player-weeks). Half of it, b = -2: better in 6 of 7 (the seventh, Week 8, +0.0001), Weeks 11 and 12 both better. The swing is
+#    capped at SWING_CAP either way, so no leg moves more than about five points.
+#    NOT adopted: receptions (same sign, b = -2 every fold, 6 of 7 weeks, but Week 12 went the other way and the pooled gain is 0.0005);
+#    rushing yards, where the swing in carry share points the OTHER way (share up hit 56.4% against 51.0% shown, share down 44.7% against
+#    50.1%): b = +1 was better in 6 of 7 weeks but Week 10 gave back +0.0043, and the off-week fit (+2) won only 4 of 7. Both tracked.
+# 2. ANYTIME TOUCHDOWN, wide receivers and tight ends. The frozen projections ran 19-20% over on WR and TE receiving touchdowns in Weeks
+#    5-12 (research/nfl_chain_audit.py: 198 projected, 166 scored; 90 against 75) and 4% UNDER on running backs. In the legs: WR shown
+#    28.9% scored 26.5%; TE shown 26.2% scored 22.4%; RB shown 40.3% scored 40.8%. Most of the gap is FanDuel's cut - a one-sided
+#    touchdown price has it in, and the shown number is 70% that price (price 29.5% and 27.1% for WR and TE). A shift of the shown
+#    chance for WR and TE: every fold picked -0.10 to -0.20 (pooled -0.15), better in 5 of 7 held-out weeks and in each of the last
+#    four (Weeks 9-12). TD_SHIFT = -0.10, the smallest any fold asked for: shown 28.0% -> 26.1% against 25.2% scored. Running backs and
+#    quarterbacks: every fold picked 0.
+SWING_SLOPE = {"Receiving Yards": -2.0}
+SWING_CAP = 0.10
+TD_SHIFT = {"WR": -0.10, "TE": -0.10}
+
+def nudge(v, base, under, row):
+    """v: a shown chance; row: the player's (position, target swing, carry swing) or None. The under of a line moves the other way."""
+    if not row or v is None: return v
+    d = 0.0
+    b = SWING_SLOPE.get(base)
+    if b:
+        sw = row[2] if base == "Rushing Yards" else row[1]
+        if sw is not None: d += b * max(-SWING_CAP, min(SWING_CAP, sw))
+    if base == "Anytime TD": d += TD_SHIFT.get(row[0], 0.0)
+    if not d: return v
+    return max(0.01, min(0.99, 1 / (1 + _m.exp(-(_lg(v) + (-d if under else d))))))
+
+def table(values, week=None):
+    """the player table nudge() reads, from the game log's rows: {player key: (position, target swing, carry swing)}"""
+    h = {x: i for i, x in enumerate(values[0])}; pos = {}
+    for r in values[1:]:
+        if len(r) > h["Pos"] and r[h["Pos"]] and str(r[h["Week"]]).isdigit() and (week is None or int(r[h["Week"]]) < week): pos[pkey(r[h["Player"]])] = r[h["Pos"]]
+    sw = swings(values, week=week)
+    return {k: (pos.get(k), sw.get(k, (None, None))[0], sw.get(k, (None, None))[1]) for k in set(pos) | set(sw)}
+
+_CTX = None
+def context(folder=None):
+    """The build's own player table, read once from the sheet mirror's game log (in/gamelog.json beside the generators, or $BS_IN).
+    With the file out of reach the table is empty and every number is what it was before these rules."""
+    global _CTX
+    if _CTX is None or folder:
+        import json as _j, os as _o
+        _CTX = {}
+        for d in ([folder] if folder else []) + [_o.environ.get("BS_IN") or "in", _o.path.join(_o.path.dirname(_o.path.abspath(__file__)), "in")]:
+            try:
+                _CTX = table(_j.load(open(_o.path.join(d, "gamelog.json"), encoding="utf-8"))["values"]); break
+            except Exception:
+                continue
+    return _CTX
