@@ -8,6 +8,11 @@ import html
 
 SOCCER = (("epl", "Premier League", "/epl/", "epl"), ("bundesliga", "Bundesliga", "/bundesliga/", "bun"), ("laliga", "La Liga", "/laliga/", "lal"),
           ("seriea", "Serie A", "/seriea/", "sea"), ("mls", "MLS", "/mls/", "mls"))            # site folder, name, address, folder on the feed branch
+# The sports that have left preview (roadmap item 12; the owner's call: "when do the other sports leave preview and join the sitemap?").
+# Put a sport's folder name here - "nba", "epl", "cfb", "bundesliga", "laliga", "seriea", "mls" - and build_site.py lists every page
+# of it in sitemap.xml from the next build. Nothing else changes: the pages are already built, titled and described.
+LIVE = ()
+
 LEAGUE = {k: {"key": k, "name": n, "path": h, "feed": f} for k, n, h, f in SOCCER}
 ORDER = (("nfl", "NFL", "/boards/"), ("cfb", "CFB", "/cfb/"), ("nba", "NBA", "/nba/"), ("soccer", "Soccer", "/epl/"))
 BOARDS = {"nba": ("build_nba", "nba/board.json"), "cfb": ("build_cfb", "cfb/board.json")}

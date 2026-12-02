@@ -361,7 +361,7 @@ body.compact .card:not(.expanded) > .vbtns{display:flex;padding:10px 12px}
 .bestslip .lt{color:var(--ink)}
 .bestslip .bpodds{font-family:var(--display);font-weight:800;font-size:22px;line-height:1;letter-spacing:.01em;color:var(--ink);padding:0 6px 0 2px;font-variant-numeric:tabular-nums}
 .bestslip .bpl{position:relative;display:inline-flex;flex-wrap:wrap;max-width:100%;align-items:baseline;gap:5px;padding:4px 8px;border-radius:5px;background:var(--card);border:1px solid var(--line);color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
-.bestslip .bpl small{color:var(--mute)} .bestslip .bpl b{font-weight:700} .bestslip .bpl i{font-style:normal;font-size:10.5px;color:var(--good)}
+.bestslip .bpl small{color:var(--mute);font-size:10.5px} .bestslip .bpl b{font-weight:700} .bestslip .bpl i{font-style:normal;font-size:10.5px;color:var(--good)}
 .bestslip .bpl.best{border-color:var(--ink)}
 .bestslip .bpl em{font-style:normal;color:var(--warn);font-size:13px;line-height:1;margin-right:1px}
 .bestslip .bpnum{flex-basis:100%;color:var(--mute);font-size:11.5px} .bestslip .bpnum b{color:var(--ink)} .bestslip .bpnum b.up{color:var(--good)} .bestslip .bpnum b.dn{color:var(--bad)}
@@ -589,7 +589,7 @@ details.bdone>summary::after{content:"";grid-column:2;grid-row:1 / span 2;width:
 details.bdone>.bdgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,640px),1fr));gap:22px;padding:0 10px 10px}
 body.compact details.bdone>.bdgrid{grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:14px}
 
-.bestslip .bprk{display:inline-block;margin-left:4px;font-family:var(--display);font-weight:700;font-size:10px;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--warn);color:var(--warn);border-radius:999px;padding:0 6px;vertical-align:1px;white-space:nowrap} .bestslip .bpproj{font-family:var(--body);font-weight:500;font-size:.8em;color:var(--mute);white-space:nowrap;margin-left:4px}   /* owner 11/28 step 3: the projection beside the line */
+.bestslip .bprk{display:inline-block;margin-left:4px;font-family:var(--display);font-weight:700;font-size:10px;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--warn);color:var(--warn);border-radius:999px;padding:0 6px;vertical-align:1px;white-space:nowrap} .bestslip .bpproj{font-family:var(--body);font-weight:500;font-size:10.5px;color:var(--mute);white-space:nowrap;margin-left:4px}   /* owner 11/28 step 3: the projection beside the line */
 /*SLIP2*/ /* ---- owner 11/28 9:12 PM: the slip looks like the betslip sheet on every page (slipdrawer.py's look), and the extras fold away ---- */
 :is(.slipwrap .panel.slip,aside.bslip){background:var(--bg);border-color:var(--line)} aside.bslip > .slipbar{background:var(--bg)}
 :is(.slipwrap .panel.slip,aside.bslip) > h2{border-bottom:0;display:flex;align-items:center;gap:10px;padding:12px 14px 10px;font-family:var(--brand,"Barlow",sans-serif);font-style:italic;font-weight:800;font-size:22px;letter-spacing:-.01em;text-transform:none;color:var(--ink)}

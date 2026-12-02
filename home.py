@@ -82,8 +82,9 @@ def load(IN, OUT):
 # (builder "pf"): target or backfield competition, a teammate rising, limited role, snaps / carries / targets down, cold last 3,
 # a fill-in fading. Context flags (tough matchup, low total, main-line hit rate) stay on the boards as notes and do not remove a pick -
 # they describe the line, which the price already carries. Trail script removes rushing legs only.
-ROLE_RISK = ("Target competition", "Backfield competition", "Rising", "Limited", "Snaps down", "Role Down", "Carries down", "Targets down",
-             "Cold L3", "Fill-in", "Usage falling", "Boom/bust", "Backup QB", "Fringe role", "Target squeeze")
+# 12/1: "Carries down", "Targets down" and "Cold L3" left this list - graded, they did not mark worse legs (sweep.TAG_W, flags.py)
+ROLE_RISK = ("Target competition", "Backfield competition", "Rising", "Limited", "Snaps down", "Role Down",
+             "Fill-in", "Boom/bust", "Backup QB", "Fringe role", "Target squeeze")
 def _flagged(D, pl, l=None, m=None):
     if any(h[0] == "bad" for h in ((l or {}).get("fh") or [])): return True
     m = m or (l or {}).get("m") or ""
@@ -114,7 +115,7 @@ def top_plays(D, n=8):
         if ln_f is None or mp_f is None: continue
         l = legs_by.get((pl, mk, ln_f))
         if l:   # selection rules learned from grading (week 6): role risks, cold streaks, QB rushing and above-projection lines lose to the price
-            if any(k in (l.get("w") or "") for k in ("Snap share slipping", "Next man up", "Fill-in starter", "Trending down", "Usage falling")): continue
+            if any(k in (l.get("w") or "") for k in ("Snap share slipping", "Next man up", "Fill-in starter")): continue      # 12/1: "Trending down" / "Usage falling" no longer keep a leg out (graded: they hit their prices)
             if l.get("ret") or any(h[1] == "Returning" for h in (l.get("fh") or [])): continue   # returning starter priced off last year's share: short-sample, builder only
             if mk == "Rushing Yards" and l.get("pos") == "QB": continue
             if mk in ("Receiving Yards", "Passing Yards") and l.get("proj") and ln_f > 0.85 * float(l["proj"]): continue
@@ -274,7 +275,7 @@ def is_floor(l):
     if o is None or o > -130 or o < -400: return False
     if l["p"] < (l.get("bk") or 0) - 0.025: return False   # shown % is the calib.py blend; -2.5 here == raw model -5
     if m == "Rushing Yards" and l.get("pos") == "QB": return False
-    if any(k in (l.get("w") or "") for k in ("Snap share slipping", "Next man up", "Fill-in", "Rising:", "Trending down", "Usage falling")): return False   # cold streak excluded 2026-10-20 (Raymond 2+ rec, Week 6)
+    if any(k in (l.get("w") or "") for k in ("Snap share slipping", "Next man up", "Fill-in", "Rising:")): return False   # the cold streak was excluded 2026-10-20 (Raymond 2+ rec, Week 6) and let back in 12/1: floor legs on cold players hit 67.1% against a 67.7% no-vig price, the unflagged rest 64.5% against 67.7%
     if any(h[0] == "bad" for h in (l.get("fh") or [])): return False
     if l.get("ret"): return False   # returning starter, 2025-share projection
     return True
@@ -962,7 +963,7 @@ WINNERS_CSS = """
 .winners li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
 .winners li span:first-child::before{content:"\\2713\\00a0";color:var(--good);font-weight:700}
 .winners li .wa{color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
-.winners .wfoot{display:flex;justify-content:space-between;gap:10px;margin:8px 0 0;font-size:13px;color:var(--mute)} .winners .wfoot b{color:var(--ink)} .winners .wfoot a{color:var(--ink)}
+.winners .wfoot{display:flex;justify-content:space-between;gap:10px;margin:8px 0 0;font-size:13px;color:var(--mute)} .winners .wfoot b{color:var(--ink)} .winners .wfoot a{color:var(--ink);display:inline-block;padding:6px 0;margin:-6px 0}
 .winners .wnote{margin:8px 0 0;padding-top:8px;border-top:1px dashed var(--line);font-size:12.5px;line-height:1.45;color:var(--mute)}
 """
 _WSTAT = {"Receiving Yards": ("Rec Yds", "yds"), "Receptions": ("Receptions", "catches"), "Rushing Yards": ("Rush Yds", "yds"), "Passing Yards": ("Pass Yds", "yds")}

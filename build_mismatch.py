@@ -285,7 +285,7 @@ CSS = """
 .mm .rec{display:flex;gap:14px;align-items:flex-end;justify-content:space-between;margin:10px 14px 6px;padding:10px 12px;border-radius:10px;background:var(--bg);flex-wrap:wrap}
 .mm .rec > div:first-child b{font-family:var(--display);font-weight:800;font-size:30px;line-height:1} .mm .rec span{color:var(--mute);font-size:13px;margin-left:4px} .mm .rec em{display:block;font-style:normal;font-size:12px;color:var(--mute);margin-top:3px}
 .mm .rec p{margin:0} .mm .wk{display:flex;gap:4px;align-items:flex-end;height:44px} .mm .wk i{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;width:22px;height:100%;font-style:normal}
-.mm .wk i b{display:block;width:14px;border-radius:3px 3px 0 0;background:var(--good,#2e9d5b)} .mm .wk i.dn b{background:var(--bad,#c0392b)} .mm .wk i.bt b{opacity:.55} .mm .wk small{font-size:9.5px;color:var(--mute)}
+.mm .wk i b{display:block;width:14px;border-radius:3px 3px 0 0;background:var(--good,#2e9d5b)} .mm .wk i.dn b{background:var(--bad,#c0392b)} .mm .wk i.bt b{opacity:.55} .mm .wk small{font-size:10.5px;color:var(--mute)}
 .mm .rows{list-style:none;margin:0;padding:0}
 .mm .rows li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:2px 10px;align-items:start;padding:12px 14px;border-top:1px solid var(--line)} .mm .side{display:flex;flex-direction:column;align-items:flex-end;gap:6px} .mm .more{grid-column:2 / -1}
 .mm .rows li .hm{width:30px;height:30px;background-size:contain;background-repeat:no-repeat;background-position:center;margin-top:2px}

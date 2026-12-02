@@ -67,7 +67,7 @@ canvas{touch-action:none}
     </fieldset>
     <fieldset class="ov">
       <legend>Your ChatGPT image</legend>
-      <input type="file" id="art" accept="image/*">
+      <input type="file" id="art" accept="image/*" aria-label="Artwork image">
       <label for="sw">Slip size</label><input type="range" id="sw" min="25" max="75" value="44">
       <div class="row">
         <div><label for="sx">Left / right</label><input type="range" id="sx" min="0" max="100" value="94"></div>
@@ -80,7 +80,7 @@ canvas{touch-action:none}
       <legend>ChatGPT prompt</legend>
       <div class="seg"><button type="button" id="pr-blank">Copy prompt: blank slip panel</button></div>
       <div class="seg" style="margin-top:6px"><button type="button" id="pr-full">Copy prompt: ChatGPT draws it all</button></div>
-      <textarea id="prompt" readonly style="min-height:150px;margin-top:8px;font-size:14px"></textarea>
+      <textarea id="prompt" aria-label="Prompt to copy" readonly style="min-height:150px;margin-top:8px;font-size:14px"></textarea>
       <p class="hint">Built from the exact legs and odds below. Paste it into ChatGPT. Still send me the finished image to proofread if ChatGPT drew the numbers.</p>
     </fieldset>
     <fieldset class="po">

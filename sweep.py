@@ -174,7 +174,14 @@ def risk_score(leg, bd):
 #   on to hit 3.2 points under their prices, the unflagged rest 3.4 under. It does not separate, and under the low-risk-only slip rule a
 #   watch point can be the one that drops a usable leg. Owner 11/17, asked whether to demote it: "Sure". Weight 0 = no risk point and,
 #   like every failed tag, off the builder and the boards; the player page still shows it. Re-check on Tuesdays (flag_stats prints it).
-TAG_W = {"Soft matchup": 0, "Matchup shifting": 1, "Volatile": 0}
+#   The form flags (12/1, owner: "Let's follow the data" - research/form_flags_grade.py, one vote per player a week, Weeks 6-12, hit rate
+#   less the no-vig price): Hot L3 -4.9 points (253 player-weeks, under its price in 6 of 7 weeks; receiving legs -6.7), <volume> up -1.7
+#   (155), no flag -1.1 (749), Cold L3 -0.2 (199), <volume> down +2.6 (95). The two the site called good were the worst and the two it
+#   charged three risk points for were level with or better than the rest, so all of them go to weight 0: no point on or off, and - like
+#   every failed tag - off the builder and the boards (the player page shows them as context, with this record in the sentence).
+#   CHALLENGER, re-read on Tuesdays (flag_stats prints "form"): Hot L3 as +1. It is one week short of "under in every week graded".
+TAG_W = {"Soft matchup": 0, "Matchup shifting": 1, "Volatile": 0,
+         "Hot L3": 0, "Cold L3": 0, "Targets up": 0, "Targets down": 0, "Carries up": 0, "Carries down": 0, "Attempts up": 0, "Attempts down": 0}
 
 GL_MARKETS = ("spread", "total", "moneyline", "ml")
 def shared(promos):

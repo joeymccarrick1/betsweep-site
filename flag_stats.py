@@ -149,7 +149,50 @@ def counts(in_dir="in", season=None):
             for g in (grp, "team_under" if trel.get((x["tm"], x["m"]), 0) <= -0.04 else "team_rest"):
                 acc[g][0] += 1; acc[g][1] += x["hit"]; acc[g][2] += nv(x)
     C["walk"] = {k: {"n": n, "gap": ((h - b) / n) if n else 0.0} for k, (n, h, b) in acc.items()}; C["walk_weeks"] = weeks[1:]
+    # 12/1 (owner, on the slip rule "check whether his trend is going down": "Let's follow the data"): the four form flags of flags.py -
+    # last three games 25%+ over / under the season in his main stat (Hot L3 / Cold L3) or his volume (<volume> up / down) - rebuilt for
+    # every player-week from the games BEFORE it and scored on that week's over legs against the no-vig price. One vote per player-week.
+    FG = _formlog(in_dir); fa = {k: {} for k in ("hot", "cold", "up", "down", "none")}
+    for x in L:
+        if str(x["m"]).startswith("Under") or x["m"] == "First TD": continue
+        f = _form(FG.get(_nn(x["pl"])) or [], x["w"])
+        if f is None: continue
+        for g in (f or ["none"]): fa[g].setdefault((x["w"], _nn(x["pl"])), []).append(x["hit"] - nv(x))
+    def pw(d):
+        v = [sum(a) / len(a) for a in d.values()]; byw = {}
+        for (w, _p), a in d.items(): byw.setdefault(w, []).append(sum(a) / len(a))
+        return {"n": len(v), "gap": (sum(v) / len(v)) if v else 0.0, "weeks": len(byw), "weeks_under": sum(1 for a in byw.values() if sum(a) / len(a) < 0)}
+    C["form"] = {k: pw(d) for k, d in fa.items()}
     return C
+
+FORM_MAIN = {"QB": "Pass Yds", "RB": "Rush Yds", "WR": "Rec Yds", "TE": "Rec Yds"}; FORM_VOL = {"QB": "Pass Att", "RB": "Rush Att", "WR": "Targets", "TE": "Targets"}
+def _formlog(in_dir):
+    """{player key: [(week, position, {stat: value})]} - the columns the form flags read"""
+    try: g = json.load(open(os.path.join(in_dir, "gamelog.json")))["values"]
+    except Exception: return {}
+    H = {c: i for i, c in enumerate(g[0])}; out = {}
+    for r in g[1:]:
+        r = list(r) + [""] * (len(g[0]) - len(r)); w = _num(r[H["Week"]])
+        if not w or "Pos" not in H: continue
+        out.setdefault(_nn(r[H["Player"]]), []).append((int(w), r[H["Pos"]], {c: _num(r[H[c]]) or 0 for c in ("Pass Yds", "Rush Yds", "Rec Yds", "Pass Att", "Rush Att", "Targets") if c in H}))
+    return out
+def _form(games, week):
+    """the form flags flags.py would have set on this player going into `week` (its rule: 4+ games, a season average of 15+ yards / 3+
+    looks, last three 25% over or under): a list of 'hot' / 'cold' / 'up' / 'down', [] for none, None when he has too few games"""
+    gs = sorted(g for g in games if g[0] < week)
+    if len(gs) < 4 or gs[-1][1] not in FORM_MAIN: return None
+    pos = gs[-1][1]; avg = lambda L, c: sum(g[2].get(c, 0) for g in L) / len(L); out = []
+    sa, l3 = avg(gs, FORM_MAIN[pos]), avg(gs[-3:], FORM_MAIN[pos])
+    if sa >= 15:
+        d = (l3 - sa) / sa
+        if d >= 0.25: out.append("hot")
+        elif d <= -0.25: out.append("cold")
+    va, v3 = avg(gs, FORM_VOL[pos]), avg(gs[-3:], FORM_VOL[pos])
+    if va >= 3:
+        d = (v3 - va) / va
+        if d >= 0.25: out.append("up")
+        elif d <= -0.25: out.append("down")
+    return out
 
 def _span(ws, plain=True):
     if len(ws) > 1 and ws == list(range(ws[0], ws[-1] + 1)): return f"Weeks {ws[0]}-{ws[-1]}"
@@ -168,6 +211,11 @@ DEFAULT = {
     "team": "Team-markets this far under went on to hit about 4 points under their prices, the rest about 3 points under (Weeks 7-10).",
     "reliable": "Players like that went on to hit about 2 points under their prices, the rest about 3 points under (Weeks 7-10).",
     "volatile": "Volatile players went on to hit about 3 points under their prices (Weeks 7-10), about the same as the rest.",
+    # 12/1: what the form flags' own record says (research/form_flags_grade.py, Weeks 6-12, one vote per player a week)
+    "hot": "Graded Weeks 6-12, legs on players this hot hit about 5 points under their prices (253 player-weeks, under in 6 of 7 weeks): the price already has the streak in it.",
+    "cold": "Graded Weeks 6-12, legs on players in a stretch like this hit about as often as their prices said (199 player-weeks), so it is context, not a mark against the leg.",
+    "vol_up": "Graded Weeks 6-12, legs on players whose volume had jumped like this hit about 2 points under their prices (155 player-weeks), no better than the rest.",
+    "vol_down": "Graded Weeks 6-12, legs on players whose volume had dipped like this hit about 3 points over their prices (95 player-weeks), so a dip alone has not been a reason to pass.",
 }
 def text(in_dir="in"):
     """the sentences, counted; any piece that cannot be counted keeps its DEFAULT"""
@@ -198,6 +246,21 @@ def text(in_dir="in"):
                          if wk["reliable"]["gap"] > wk["rest"]["gap"] else f"So far that has not carried over: players like that went on to hit about {_pts(wk['reliable']['gap'])} their prices, the rest about {_pts(wk['rest']['gap'])} ({WW}).")
     if wk["volatile"]["n"] >= 100 and wk["rest"]["n"] >= 100:
         T["volatile"] = f"Volatile players went on to hit about {_pts(wk['volatile']['gap'])} their prices ({WW})" + (f", worse than the rest ({_pts(wk['rest']['gap'])})." if wk["volatile"]["gap"] < wk["rest"]["gap"] - 0.01 else ", about the same as the rest.")
+    F = C.get("form") or {}
+    def about(g): return "about as often as their prices said" if abs(round(100 * g)) < 1 else f"about {_pts(g)} their prices"
+    def wkline(f): return f", under in {f['weeks_under']} of {f['weeks']} weeks" if f["weeks"] > 1 and f["weeks_under"] * 3 >= f["weeks"] * 2 else f", over in {f['weeks'] - f['weeks_under']} of {f['weeks']} weeks" if f["weeks"] > 1 and (f["weeks"] - f["weeks_under"]) * 3 >= f["weeks"] * 2 else ""
+    if F and F["none"]["n"] >= 200:
+        base = F["none"]["gap"]
+        for key, k, worse, same, better in (
+                ("hot", "hot", "the price already has the streak in it.", "no better than the rest.", "better than the rest so far."),
+                ("cold", "cold", "worse than the rest.", "so it is context, not a mark against the leg.", "so a quiet stretch alone has not been a reason to pass."),
+                ("vol_up", "up", "the price already has the bigger role in it.", "no better than the rest.", "better than the rest so far."),
+                ("vol_down", "down", "worse than the rest.", "so it is context, not a mark against the leg.", "so a dip alone has not been a reason to pass.")):
+            f = F[k]
+            if f["n"] < 60: continue
+            tail = worse if f["gap"] < base - 0.02 else better if f["gap"] > base + 0.02 else same
+            what = {"hot": "players this hot", "cold": "players in a stretch like this", "vol_up": "players whose volume had jumped like this", "vol_down": "players whose volume had dipped like this"}[key]
+            T[key] = f"Graded {W}, legs on {what} hit {about(f['gap'])} ({f['n']} player-weeks{wkline(f)}): {tail}" if tail[0] != "s" else f"Graded {W}, legs on {what} hit {about(f['gap'])} ({f['n']} player-weeks{wkline(f)}), {tail}"
     return T
 
 if __name__ == "__main__":
@@ -208,4 +271,5 @@ if __name__ == "__main__":
         print("losing", {k: {a: round(b, 3) for a, b in v.items()} for k, v in C["losing"].items()})
         print("fav", {k: ({a: round(b, 3) for a, b in v.items()} if isinstance(v, dict) else [round(b, 3) for b in v]) for k, v in C["fav"].items()})
         print("disagree", {a: round(b, 3) for a, b in C["disagree"].items()}); print("walk", C["walk_weeks"], {k: (v["n"], round(100 * v["gap"], 1)) for k, v in C["walk"].items()})
+        print("form (player-weeks, hit minus price, weeks under of weeks)", {k: (v["n"], round(100 * v["gap"], 1), f"{v['weeks_under']}/{v['weeks']}") for k, v in (C.get("form") or {}).items()})
     for k, v in text(d).items(): print(f"{k:16s} {v}")

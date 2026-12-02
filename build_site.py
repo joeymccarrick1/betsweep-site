@@ -382,7 +382,9 @@ body .tabs .tab.on,body .seg button.on,body .pos button.on,body .usg .tabs butto
 .bsmore{display:none}
 @media (max-width:760px){
   .bsclamp{display:-webkit-box !important;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden} .bsclamp.two{-webkit-line-clamp:2;margin-bottom:4px}
-  .bsmore{display:inline-block;font:inherit;font-family:var(--ctl);font-weight:700;font-size:12.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink);background:none;border:0;border-bottom:2px solid var(--red);padding:0 0 1px;margin:2px 0 12px;cursor:pointer}
+  /* 12/1 audit: the button was its own text, 29 x 22px - under the 24px floor for a tap target on nine pages. Same look (the red rule is an
+     underline now), a 49 x 40px box to hit; the negative margins keep it where it sat. */
+  .bsmore{display:inline-block;font:inherit;font-family:var(--ctl);font-weight:700;font-size:12.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink);background:none;border:0;text-decoration:underline;text-decoration-color:var(--red);text-decoration-thickness:2px;text-underline-offset:4px;padding:10px 10px 9px;margin:-8px -10px 3px;cursor:pointer}
   /* 11/17 (page pass): the Season page's report cards open on their titles on a phone (app script adds .bsfold and the tap). The page is
      built on Tuesdays and a reprice does not rebuild it, so the fold lives in the shared sheet and script. */
   .card.calib.bsfold{content-visibility:visible} .card.calib.bsfold > :not(h2){display:none !important} .card.calib.bsfold > h2{margin-bottom:0}
@@ -1732,10 +1734,17 @@ if os.path.exists(_how_src_path):
 # ---- owner 10/30: sitemap.xml + robots.txt so search engines find every page (the 375-odd player pages above all). Every index.html
 # this build wrote, except the account page, short-link pages and the 404; receipts the clone already holds are added from in/archive.json weeks.
 _today = _dt.date.today().isoformat(); _urls = []
+# 12/2 (roadmap item 12): which sports are out of preview is one line in sport_nav.py (LIVE). A sport listed there has its pages in the
+# sitemap from the next build; until then they are reachable from the sport picker and by address only. Their titles, descriptions,
+# canonical addresses and single h1 were checked on all 137 pages on 12/1, so the switch is the only thing left to do.
+try:
+    import sport_nav as _SN; _live = set(getattr(_SN, "LIVE", ()) or ())
+except Exception: _live = set()
+_PREVIEW = tuple(f"/{_k}/" for _k in ("nba", "epl", "cfb", "bundesliga", "laliga", "seriea", "mls") if _k not in _live)
 for _d, _, _fs in os.walk(SITE):
     if "index.html" not in _fs: continue
     _rel = os.path.relpath(_d, SITE).replace(os.sep, "/"); _path = "/" if _rel == "." else f"/{_rel}/"
-    if _path.startswith(("/me/", "/b/", "/fantasy/", "/p/", "/promo/", "/app/", "/data/", "/studio/", "/api/", "/nba/", "/epl/", "/cfb/", "/bundesliga/", "/laliga/", "/seriea/", "/mls/")): continue   # /nba/ is a preview until the owner turns it on (11/22)
+    if _path.startswith(("/me/", "/b/", "/fantasy/", "/p/", "/promo/", "/app/", "/data/", "/studio/", "/api/") + _PREVIEW): continue   # a sport is a preview until the owner turns it on (11/22): sport_nav.LIVE
     try:
         if 'http-equiv="refresh"' in open(os.path.join(_d, "index.html"), encoding="utf-8", errors="ignore").read(600): continue   # audit 11/10: forwarding stubs (/today/, old player addresses) are not pages
     except Exception: pass

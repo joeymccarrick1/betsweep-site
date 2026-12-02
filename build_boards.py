@@ -1409,8 +1409,8 @@ def _bp_locked(fz, a, b):
     chip = ('<em class="bpst won">Cashed</em>' if k == "W" else f'<em class="bpst lost">Missed: {html.escape(why)}</em>' if k == "L" else '<em class="bpst">Locked at kickoff</em>')
     h = str(fz.get("html") or "")
     return h.replace('<div class="bestslip">', f'<div class="bestslip locked{" won" if k == "W" else " lost" if k == "L" else ""}">', 1).replace('<span class="lt">Best parlay', f'<span class="lt">Best parlay {chip}', 1)
-ROLE_RISK = ("Target competition", "Backfield competition", "Rising", "Limited", "Snaps down", "Role Down", "Carries down", "Targets down",
-             "Cold L3", "Fill-in", "Usage falling", "Boom/bust", "Backup QB", "Fringe role", "Target squeeze")   # keep in step with home.py
+ROLE_RISK = ("Target competition", "Backfield competition", "Rising", "Limited", "Snaps down", "Role Down",
+             "Fill-in", "Boom/bust", "Backup QB", "Fringe role", "Target squeeze")   # keep in step with home.py (12/1: the cold-streak tags left it)
 
 # ---------------- confidence + market script (owner 10/26 - see confidence.py) ----------------
 import confidence as CONF

@@ -89,9 +89,9 @@ SECTIONS = [
 <p>Nothing is called a lock. A 60% leg loses 4 times in 10.</p>"""),
 ("sgp", "Same-game parlays: what FanDuel pays", SGP_HTML),
 ("flags", "Flags and chips", """
-<div class="ex"><span class="chip good">Soft matchup</span><span class="chip bad">Trending down</span><span class="chip watch">Love returns</span></div>
+<div class="ex"><span class="chip good">Soft matchup</span><span class="chip bad">Target squeeze</span><span class="chip watch">Love returns</span></div>
 <ul><li><span class="chip good">Green</span> chips help the over: a soft matchup, a growing role, a high game total.</li>
-<li><span class="chip bad">Red</span> chips hurt it: falling usage, a tough matchup, a line he has rarely cleared.</li>
+<li><span class="chip bad">Red</span> chips hurt it: a crowded room, a tough matchup, a line he has rarely cleared.</li>
 <li><span class="chip watch">Amber</span> chips are things to check: a teammate returning, a questionable tag, a role that grew only because someone else was hurt.</li></ul>
 <p>Tap a chip row for the full sentence. On the betslip, the amber <b>!</b> next to a leg opens the same notes; legs with a risk flag are never used in our listed parlays.</p>"""),
 ("games", "Game cards: script and confidence", """

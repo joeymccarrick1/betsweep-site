@@ -564,13 +564,18 @@ class Engine:
             st, lab = MAIN_STAT[pos]; sa = self.avg(gs, st); l3 = self.avg(gs[-3:], st)
             if sa and l3 is not None and sa >= 15:
                 d = (l3 - sa) / sa
-                if d >= 0.25: add("good", "Hot L3", f"Trending up: {l3:.0f} {lab}/g over the last 3 vs {sa:.0f} season ({d*100:+.0f}%).")
-                elif d <= -0.25: add("bad", "Cold L3", f"Trending down: {l3:.0f} {lab}/g over the last 3 vs {sa:.0f} season ({d*100:+.0f}%).")
+                # 12/1, owner on his slip rule "check whether his trend is going down": "Let's follow the data". Graded on every frozen
+                # FanDuel leg of Weeks 6-12 (research/form_flags_grade.py; flag_stats.py recounts it on each build): legs on HOT players hit
+                # about 5 points under their prices, under in 6 of 7 weeks - the price already has the streak in it - and legs on COLD players
+                # hit their prices. So neither is a verdict any more: both are shown as context (kind "watch", weight 0 in sweep.TAG_W), a
+                # cold stretch no longer adds three risk points or keeps a leg out of Model's Best, and a hot one no longer takes a point off.
+                if d >= 0.25: add("watch", "Hot L3", f"Trending up: {l3:.0f} {lab}/g over the last 3 vs {sa:.0f} season ({d*100:+.0f}%). {self.FS.get('hot', '')}".strip())
+                elif d <= -0.25: add("watch", "Cold L3", f"Trending down: {l3:.0f} {lab}/g over the last 3 vs {sa:.0f} season ({d*100:+.0f}%). {self.FS.get('cold', '')}".strip())
             vc, vlab = VOL_STAT[pos]; va = self.avg(gs, vc); v3 = self.avg(gs[-3:], vc)
             if va and v3 is not None and va >= 3:
                 d = (v3 - va) / va
-                if d >= 0.25: add("good", f"{vlab.title()} up", f"Usage rising: {v3:.1f} {vlab}/g last 3 vs {va:.1f} season.")
-                elif d <= -0.25: add("bad", f"{vlab.title()} down", f"Usage falling: {v3:.1f} {vlab}/g last 3 vs {va:.1f} season.")
+                if d >= 0.25: add("watch", f"{vlab.title()} up", f"Usage rising: {v3:.1f} {vlab}/g last 3 vs {va:.1f} season. {self.FS.get('vol_up', '')}".strip())
+                elif d <= -0.25: add("watch", f"{vlab.title()} down", f"Usage falling: {v3:.1f} {vlab}/g last 3 vs {va:.1f} season. {self.FS.get('vol_down', '')}".strip())
         # --- owner 11/15 slip rules (after Week 10 Sunday: Metchie 5+, Fant 5+, Ridley 10+ and Schultz 20+ yards all lost on "safe" low lines) ---
         # "Floor legs only on players with a real role - top three on their team in targets or four-plus targets a game - judged by how
         #  often they finish near zero, not how often they clear the line" and "we have to understand when trends are going down".

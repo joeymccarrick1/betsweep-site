@@ -62,11 +62,13 @@ REG = [
     ("season/", "Results", "Season", "The season, graded", ("nba", "soccer")),
     ("badbeats/", "Results", "Missed by one", "One short", ("nba", "soccer")),
     ("build/", "Slip tools", "Parlay Builder", "Build a slip, see its chance", ALL),
+    ("shop/", "Slip tools", "Line shop", "FanDuel against DraftKings", ("soccer",)),
+    ("boost/", "Slip tools", "Boost finder", "The best slip for a boost", ("soccer",)),
     ("fantasy/", "Fantasy", "Fantasy", "Who to start this round", ("nba", "soccer")),
     ("beat/", "Play", "Beat the model", "Your five against its five", ("nba", "soccer")),
     ("lms/", "Play", "Last Man Standing", "One team a round, never twice", ("soccer",)),
 ]
-ORDER = ("", "previews/", "news/", "live/", "best/", "mismatches/", "trends/", "hunches/", "first/", "pairs/", "players/", "teams/", "stocks/", "usage/", "benefits/", "build/", "fantasy/", "beat/", "lms/", "receipts/", "season/", "badbeats/", "how/")
+ORDER = ("", "previews/", "news/", "live/", "best/", "mismatches/", "trends/", "hunches/", "first/", "pairs/", "players/", "teams/", "stocks/", "usage/", "benefits/", "build/", "shop/", "boost/", "fantasy/", "beat/", "lms/", "receipts/", "season/", "badbeats/", "how/")
 REG.sort(key=lambda r: ORDER.index(r[0]))
 OWN = {"", "stocks/"}           # pages other builders write
 # folders every sport shares with the NFL: the social side is one place for everyone
@@ -80,9 +82,14 @@ def root(sport): return sport_nav.LEAGUE[sport]["path"] if sport in sport_nav.LE
 def title_of(t, sport): return t.get(KIND[sport], "") if isinstance(t, dict) else t
 
 
+# Pages that need a sportsbook's saved prices (roadmap item 9, 12/1). Only the Premier League has them: FanDuel's, saved twice a match
+# since 12/1 by the sport-prices job. Another league or sport joins by being added here once its prices are saved.
+ONLY = {"shop/": ("epl",), "boost/": ("epl",)}
+
+
 def pages_for(sport):
     k = KIND[sport]
-    return [r for r in REG if k in r[4]]
+    return [r for r in REG if k in r[4] and (r[0] not in ONLY or sport in ONLY[r[0]])]
 
 
 def groups(sport):
@@ -2236,11 +2243,175 @@ def s_stocks(sport, B):
     return shell(sport, "stocks/", "Stock Market", f"{NAME[sport]} stock market: whose shooting is rising or falling over the last five games, who is on a scoring run, and his chance next.", body)
 
 
+def dec_of(o):
+    o = float(o); return 1 + o / 100 if o > 0 else 1 + 100 / -o
+
+
+SHOP_CSS = """
+.shopm{max-width:1360px;margin:0 auto 12px} .shopm h2{margin:0 0 6px;font-family:var(--display);font-weight:800;font-size:19px;letter-spacing:.01em;display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px}
+.shopm h2 small{font-family:var(--body);font-weight:500;font-size:12.5px;letter-spacing:0;color:var(--mute)}
+.shopm .sptbl td.best{font-weight:700;color:var(--ink)} .shopm .sptbl td.best::after{content:"best";display:inline-block;margin-left:5px;font-family:var(--display);font-weight:700;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--good);vertical-align:1px}
+.shopm .sptbl td.none{color:var(--mute)} .shopm .sptbl td.same{color:var(--ink)}
+.shopm .hold{margin:8px 0 2px;font-size:12.5px;line-height:1.45;color:var(--mute)} .shopm .hold b{color:var(--ink)}
+.shopm a.fdl{color:var(--ink);font-size:12px;text-underline-offset:2px;display:inline-block;padding:4px 0}
+@media (max-width:560px){ .shopm .sptbl{font-size:13px} .shopm .sptbl td,.shopm .sptbl th{padding-left:4px;padding-right:4px} }
+"""
+
+
+def s_shop(sport, B):
+    """Line shop (roadmap item 9): the match result at the two books whose prices are in reach - FanDuel's saved price and DraftKings' as
+    ESPN's scoreboard shows it - side by side, the better one marked, with the model's chance and what each book keeps on the market."""
+    T, col, M = s_ctx(B); FD = fd_prices(sport, B); cards = []; both = 0; fdb = dkb = tie = 0
+    for m in sorted([m for m in s_matches(B) if m.get("state") == "pre"], key=lambda m: m.get("ko") or ""):
+        fd = FD.get(m["id"]) or {}; h2h = fd.get("h2h") or {}; dk = m.get("line") or {}; P = m.get("p") or {}
+        trip = [("home", f'{m["home"]} to win', h2h.get("home"), dk.get("home_ml")), ("draw", "Draw", h2h.get("draw"), dk.get("draw_ml")), ("away", f'{m["away"]} to win', h2h.get("away"), dk.get("away_ml"))]
+        if not any(a is not None or b is not None for _k, _l, a, b in trip): continue
+        two = all(a is not None and b is not None for _k, _l, a, b in trip); both += two
+        rows = ""; bestimp = []
+        for k, lab, a, b in trip:
+            da, db = (dec_of(a) if a is not None else 0), (dec_of(b) if b is not None else 0)
+            ca = "none" if a is None else "best" if (b is not None and da > db + 1e-9) else "same" if (b is not None and abs(da - db) <= 1e-9) else ""
+            cb = "none" if b is None else "best" if (a is not None and db > da + 1e-9) else "same" if (a is not None and abs(da - db) <= 1e-9) else ""
+            if two: fdb += ca == "best"; dkb += cb == "best"; tie += ca == "same"
+            top = a if da >= db else b
+            if top is not None: bestimp.append(implied(top))
+            ch = P.get(k); edge = (ch - implied(top)) if (ch is not None and top is not None) else None
+            ids = fd_line_ids(m, fd, lab)
+            link = (f'<small><a class="fdl" href="https://sportsbook.fanduel.com/addToBetslip?marketId[0]={E(ids[0])}&selectionId[0]={E(ids[1])}" target="_blank" rel="noopener" '
+                    f'aria-label="Add {E(lab)} to your FanDuel betslip">Add at FanDuel</a></small>') if (ids and a is not None and cb != "best") else ""      # not offered where DraftKings pays more
+            rows += (f'<tr><td><b>{E(lab)}</b>{link}</td><td class="{ca}">{E(am(a)) if a is not None else "–"}</td><td class="{cb}">{E(am(b)) if b is not None else "–"}</td>'
+                     f'<td>{pct(ch)}<small>{("edge " + ("+" if edge >= 0 else "−") + f"{abs(edge) * 100:.1f}") if edge is not None else ""}</small></td></tr>')
+        hold = lambda xs: (sum(xs) - 1) if len(xs) == 3 and all(x is not None for x in xs) else None
+        hf = hold([implied(a) if a is not None else None for _k, _l, a, _b in trip]); hd = hold([implied(b) if b is not None else None for _k, _l, _a, b in trip]); hb = hold(bestimp) if two else None
+        bits = []
+        if hf is not None: bits.append(f"FanDuel keeps <b>{hf * 100:.1f}%</b> of this market")
+        if hd is not None: bits.append(f"DraftKings <b>{hd * 100:.1f}%</b>")
+        note = ", ".join(bits) + ("." if bits else "")
+        if hb is not None: note += f" Taking the better price on each outcome leaves <b>{hb * 100:.1f}%</b>."
+        if not two: note += " Only one book has this match priced so far." if (hf is None) != (hd is None) else ""
+        cards.append(f'<section class="shopm" data-g="{E(m["id"])}"><h2>{badge(m["home"], col(m["home"]))} {E(m["home"])} v {E(m["away"])} {badge(m["away"], col(m["away"]))} <small>{E(m.get("koct") or "")}</small></h2>'
+                     f'<div class="spcard"><table class="sptbl"><thead><tr><th>Match result</th><th>FanDuel</th><th>DraftKings</th><th>Model</th></tr></thead><tbody>{rows}</tbody></table>'
+                     f'<p class="hold">{note}</p></div></section>')
+    at = max([str(v.get("at") or "") for v in FD.values()] or [""])
+    n3 = fdb + dkb + tie
+    lead = (f'<b>{both}</b> {"match" if both == 1 else "matches"} priced at both books. Of {n3} outcomes, FanDuel has the better price on <b>{fdb}</b>, DraftKings on <b>{dkb}</b>' + (f', level on {tie}' if tie else '') + '. ') if both else ''
+    body = (f'<p class="sppre">{lead}The same bet pays differently from book to book; over a season the better price is worth more than most picks. '
+            '<b>Model</b> is the chance from the board, <b>edge</b> is that chance less what the better price needs to break even.</p>'
+            + ("".join(cards) if cards else '<p class="none">No match on the board has a price saved yet. FanDuel\'s are saved about a day before kick-off.</p>')
+            + f'<p class="none" style="max-width:1360px;margin:10px auto 0;font-size:12px">FanDuel: the price BetSweep saved{(" " + E(fmt_ct(at))) if at else ""}. DraftKings: the line on ESPN\'s scoreboard{(" " + E(fmt_ct(B.get("espn_at")))) if B.get("espn_at") else ""}. Both move, so check the app before you bet.</p>')
+    return shell(sport, "shop/", "Line shop", f"{NAME[sport]} match result at FanDuel and DraftKings side by side: the better price on each outcome, the model's chance, and what each book keeps.", body, css=SHOP_CSS)
+
+
+BOOST_SP_JS = r"""(function(){
+  var D = window.__BZ, $ = function(i){ return document.getElementById(i); }; if(!D || !$('bzout')) return;
+  /* What a leg is worth before a boost: the lower of the model's chance and FanDuel's break-even less a fee. The fee is the 7 per 100 our
+     graded NFL legs have paid - this sport's legs are not graded against FanDuel's price yet, and the page says so. */
+  var FEE = 0.93, FLOOR = 0.10;
+  function dec(o){ return o > 0 ? 1 + o / 100 : 1 + 100 / -o; }
+  function am(d){ if(!(d > 1)) return ''; return d >= 2 ? '+' + Math.round((d - 1) * 100) : '−' + Math.round(100 / (d - 1)); }
+  function amo(o){ return o > 0 ? '+' + o : '−' + (-o); }
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); }
+  function money(x){ return (x < 0 ? '−$' : '$') + Math.abs(x).toFixed(2); }
+  function boosted(d, b){ return 1 + (d - 1) * (1 + b); }
+  function find(o){
+    var now = Date.now(), by = {};
+    D.legs.forEach(function(l){ var g = D.games[l.g]; if(!g || (g.ko && g.ko <= now)) return; if(!o.gl && l.gl) return; if(!o.pl && !l.gl) return;
+      var d = dec(l.o); if(o.minLeg != null && d < dec(o.minLeg) - 1e-9) return; var pe = Math.min(l.p, FEE / d); (by[l.g] = by[l.g] || []).push({l: l, d: d, pe: pe, v: pe * d}); });
+    var gs = Object.keys(by), per = o.n >= 5 ? 3 : o.n === 4 ? 6 : 99;
+    gs.forEach(function(g){ var a = by[g].slice().sort(function(x, y){ return (y.v - x.v) || (y.pe - x.pe); }).slice(0, per), b = by[g].slice().sort(function(x, y){ return y.pe - x.pe; }).slice(0, 2);
+      b.forEach(function(x){ if(a.indexOf(x) < 0) a.push(x); }); by[g] = a; });
+    if(gs.length < o.n) return {games: gs.length};
+    var minD = o.minTot != null ? dec(o.minTot) : 0, best = null, safe = null, pick = [];
+    function rec(i, left, P, Dd){
+      if(left === 0){ if(Dd < minD - 1e-9) return; var ev = P * boosted(Dd, o.b) - 1;
+        if(P >= FLOOR && (!best || ev > best.ev + 1e-12)) best = {ev: ev, P: P, D: Dd, legs: pick.slice()};
+        if(!safe || P > safe.P + 1e-12) safe = {ev: ev, P: P, D: Dd, legs: pick.slice()}; return; }
+      if(gs.length - i < left) return;
+      rec(i + 1, left, P, Dd);
+      var a = by[gs[i]]; for(var k = 0; k < a.length; k++){ pick.push(a[k].l); rec(i + 1, left - 1, P * a[k].pe, Dd * a[k].d); pick.pop(); }
+    }
+    rec(0, o.n, 1, 1);
+    return {best: best, safe: safe, games: gs.length};
+  }
+  function fd(legs){ return 'https://sportsbook.fanduel.com/addToBetslip?' + legs.map(function(l, i){ return 'marketId[' + i + ']=' + encodeURIComponent(l.fm) + '&selectionId[' + i + ']=' + encodeURIComponent(l.fs); }).join('&'); }
+  function verdict(ev0, ev1){
+    var a = 'Per $10 staked, over time: <b class="' + (ev0 >= 0 ? 'up' : 'dn') + '">' + money(ev0 * 10) + '</b> without the boost, <b class="' + (ev1 >= 0 ? 'up' : 'dn') + '">' + money(ev1 * 10) + '</b> with it (the boost is worth ' + money((ev1 - ev0) * 10) + '). ';
+    return a + (ev1 >= 0.005 ? '<b class="up">The boost puts this one in front.</b>' : ev1 >= -0.03 ? '<b>About even with the boost.</b> As good as a boost gets on this board.' : '<b class="dn">Still behind, even boosted.</b> A bigger boost or a shorter slip would be needed.'); }
+  function card(title, sub, r, b, cls){
+    var bd = boosted(r.D, b);
+    return '<section class="card ' + cls + '"><h2 class="brush">' + title + ' <small>' + sub + '</small></h2><ul class="legs">' +
+      r.legs.map(function(l){ return '<li><b>' + esc(l.t) + '<small class="bzm">' + esc(D.games[l.g].at) + '</small></b><span>' + Math.round(Math.min(l.p, FEE / dec(l.o)) * 100) + '% · ' + amo(l.o) + '</span></li>'; }).join('') + '</ul>' +
+      '<div class="nums"><div><small>Pays</small><b><s>' + am(r.D) + '</s>' + am(bd) + '</b></div><div><small>All hit</small><b>about ' + Math.round(r.P * 100) + '%</b></div></div>' +
+      '<p class="verd">' + verdict(r.P * r.D - 1, r.ev) + '</p>' +
+      '<a class="bsbtn" href="' + esc(fd(r.legs)) + '" target="_blank" rel="noopener">Open on FanDuel <small>' + am(r.D) + ' before the boost</small></a></section>';
+  }
+  function same(a, b){ return a && b && a.legs.length === b.legs.length && a.legs.every(function(l, i){ return l === b.legs[i]; }); }
+  function run(){
+    var out = $('bzout');
+    var o = {b: (+$('bzb').value) / 100, n: +$('bzn').value, minLeg: $('bzleg').value === '' ? null : +$('bzleg').value, minTot: $('bztot').value === '' ? null : +$('bztot').value, gl: $('bzgl').checked, pl: $('bzpl').checked};
+    if(!o.gl && !o.pl){ out.innerHTML = '<p class="none">Tick match lines, player legs, or both.</p>'; return; }
+    var r = find(o);
+    if(!r.safe){ out.innerHTML = '<p class="none">' + (r.games < o.n ? 'Only ' + r.games + ' match' + (r.games === 1 ? ' has' : 'es have') + ' a FanDuel price that fits, so a ' + o.n + '-leg slip from different matches is not there yet. FanDuel’s prices are saved about a day before kick-off. Try fewer legs.' : 'No ' + o.n + '-leg slip on this board clears those prices. Loosen one of the rules.') + '</p>'; return; }
+    var h = '<p class="rule">A boost is paid on your winnings, not your stake, so it does more on a longer price. One leg per match, so the price is simply the legs multiplied.</p>';
+    h += card('Most likely to land', 'inside these rules', r.safe, o.b, 'best');
+    if(r.best && !same(r.best, r.safe) && r.best.ev > r.safe.ev + 0.005) h += card('More boost for the risk', 'longer price, still lands 1 in 10 or better', r.best, o.b, '');
+    out.innerHTML = h;
+  }
+  ['bzb', 'bzn', 'bzleg', 'bztot', 'bzgl', 'bzpl'].forEach(function(i){ $(i).addEventListener('change', run); });
+  run();
+})();"""
+
+
+def s_boost(sport, B):
+    """Boost finder (roadmap item 9), the NFL page's method on this sport's FanDuel-priced legs: one leg per match, a leg's chance is the lower
+    of the model's and FanDuel's break-even less the fee, and the page finds the slip closest to fair before the boost."""
+    import build_boost as BZ
+    T, col, M = s_ctx(B); FD = fd_prices(sport, B); legs = []; games = {}; PER = 8
+    by = {}
+    for l in s_legs(B):
+        o = fd_leg(sport, B, l); ids = fd_leg_ids(sport, B, l)
+        if o is None or not ids or l["ch"] is None or not (-600 <= o <= 600): continue
+        by.setdefault(l["p"].get("match"), []).append({"t": f'{s_name(l["p"])} {l["word"][0].lower() + l["word"][1:]}', "k": (l["p"]["id"], l["s"]), "gl": 0, "o": int(o), "p": round(l["ch"], 4), "fm": ids[0], "fs": ids[1]})
+    for m in s_matches(B):
+        if m.get("state") != "pre": continue
+        fd = FD.get(m["id"]) or {}; pool = []
+        if not fd: continue
+        for lab, ch, _imp, o in line_markets(dict(m), dc=True, fd=fd):
+            ids = fd_line_ids(m, fd, lab)
+            if o is None or not ids or ch is None or not (-600 <= o <= 600) or m.get("_book") == "DraftKings": continue
+            pool.append({"t": lab, "k": ("line", lab), "gl": 1, "o": int(o), "p": round(ch, 4), "fm": ids[0], "fs": ids[1]})
+        pool += by.get(m["id"], [])
+        pool.sort(key=lambda x: -(x["p"] * dec_of(x["o"]))); seen = set(); n = 0
+        for x in pool:
+            if x["k"] in seen: continue          # one rung per player and stat: the one closest to fair
+            seen.add(x["k"]); n += 1; legs.append({"t": x["t"], "g": m["id"], "gl": x["gl"], "o": x["o"], "p": x["p"], "fm": x["fm"], "fs": x["fs"]})
+            if n >= PER: break
+        if n:
+            try: ko = int(dt.datetime.fromisoformat(str(m.get("ko")).replace("Z", "+00:00")).timestamp() * 1000)
+            except Exception: ko = 0
+            games[m["id"]] = {"at": f'{m["home"]} v {m["away"]}', "ko": ko}
+    data = {"legs": legs, "games": games}
+    form = ('<section class="card"><h2 class="brush">Your boost</h2><div class="bzform">'
+            '<label>Boost<select id="bzb"><option value="10">10%</option><option value="20">20%</option><option value="25" selected>25%</option><option value="30">30%</option><option value="33">33%</option><option value="40">40%</option><option value="50">50%</option><option value="100">100%</option></select></label>'
+            '<label>Legs<select id="bzn"><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>'
+            '<label>Each leg at least<select id="bzleg"><option value="">any price</option><option value="-500">-500</option><option value="-300">-300</option><option value="-200">-200</option><option value="-150">-150</option><option value="100">+100</option></select></label>'
+            '<label>Slip total at least<select id="bztot"><option value="">any price</option><option value="100">+100</option><option value="200">+200</option><option value="300">+300</option><option value="400">+400</option><option value="500">+500</option><option value="1000">+1000</option></select></label>'
+            '<label class="chk"><input type="checkbox" id="bzgl" checked> Match lines: result, double chance, both teams to score</label>'
+            '<label class="chk"><input type="checkbox" id="bzpl" checked> Player legs: goals, assists, shots</label></div>'
+            f'<p class="fine">{len(legs)} FanDuel-priced legs over {len(games)} {"match" if len(games) == 1 else "matches"}. {E(NAME[sport])} legs are not graded against FanDuel\'s price yet, so a leg\'s chance here is the lower of the model\'s number '
+            'and FanDuel\'s break-even less the fee our graded NFL legs have paid (about 7 per 100). No slip shows a profit before the boost.</p></section>')
+    body = (f'<div class="bz"><p class="sub" style="margin:0 4px 14px">A boost is the one time the book gives some of its fee back. Spend it on the slip that was closest to fair to begin with.</p>{form}<div id="bzout"></div>'
+            '<p class="foot">The chances are the model\'s, not guarantees. A boost has rules of its own (max stake, which markets, when it expires): read them in the app. 21+ | Gamble responsibly.</p></div>'
+            f'<script>window.__BZ = {json.dumps(data, separators=(",", ":"), ensure_ascii=False)};</script>')
+    css = BZ.CSS + "\n.bz{margin-top:0} .bz .legs li b small.bzm{display:block;font-weight:500;font-size:12px;color:var(--mute)}"
+    return shell(sport, "boost/", "Boost finder", f"Got a FanDuel profit boost? Set its rules and BetSweep finds the {NAME[sport]} slip closest to fair before the boost, so the boost does the most work.", body, js=BOOST_SP_JS, css=css)
+
+
 WRITERS = {
     "nba": {"previews/": nba_previews, "news/": nba_news, "best/": nba_best, "trends/": nba_trends, "players/": nba_players, "teams/": nba_teams,
             "mismatches/": nba_mismatch, "first/": nba_first, "usage/": nba_usage, "benefits/": nba_benefits},
     "soccer": {"previews/": s_previews, "news/": s_news, "best/": s_best, "trends/": s_trends, "players/": s_players, "teams/": s_teams,
-               "mismatches/": s_mismatch, "first/": s_first, "pairs/": s_pairs, "usage/": s_usage},
+               "mismatches/": s_mismatch, "first/": s_first, "pairs/": s_pairs, "usage/": s_usage, "shop/": s_shop, "boost/": s_boost},
     "cfb": {"previews/": c_previews, "teams/": c_teams},
 }
 TCSS = HOME_CSS = ""
@@ -2287,8 +2458,8 @@ def write_sport(sport):
     B = legal(sport, json.load(open(os.path.join(OUT, f"{sport}_board.json"), encoding="utf-8")))
     kind = KIND[sport]; d = os.path.join(OUT, "sp", sport); os.makedirs(d, exist_ok=True)
     made = []
-    for slug, _f, title, _l, kinds in REG:
-        if kind not in kinds or slug == "" or (slug == "stocks/" and kind == "nba"): continue      # those are other builders' pages
+    for slug, _f, title, _l, kinds in pages_for(sport):
+        if slug == "" or (slug == "stocks/" and kind == "nba"): continue      # those are other builders' pages
         fn = WRITERS[kind].get(slug)
         if slug == "live/": h = live_page(sport, B)
         elif slug == "receipts/": h = receipts(sport, B)

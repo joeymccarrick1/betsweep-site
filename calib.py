@@ -212,6 +212,33 @@ def swings(values, week=None, every_week=False, min_games=4):
 SWING_SLOPE = {"Receiving Yards": -2.0}
 SWING_CAP = 0.10
 TD_SHIFT = {"WR": -0.10, "TE": -0.10}
+# 12/2, the cause fixed at the source (owner 12/1: "Let's follow the data"). The sheet's TD Opportunity Model turned targets into
+# receiving TDs at rates fitted on 2024-25 (AUTO - Settings B188-B190, B192), and this season those ran high: Weeks 5-12, players who
+# played, receiving TDs projected 343 against 278 scored (WR 198 / 166, TE 90 / 75, RB 56 / 37). One multiplier picked on the other
+# weeks was 0.80-0.85 in every fold and better on the week left out in 6 of 8 (research/td_level.py), so the four rates were lowered
+# 15% in the sheet. With the model's own chance lower, the same shown numbers come from HALF the shift: at the new level a shift of
+# -0.05 shows WR 26.9% / TE 24.4% - exactly what -0.10 showed at the old one - against 26.5% / 22.4% scored, log loss 0.5694 both ways
+# (research/td_level_legs.py). td_shift() reads which level the mirror carries, so the two changes meet in whichever build sees the
+# new rates first and no page shows a double cut in between. A Tuesday re-fit of this shift must bring Weeks 6-12 to the new level
+# first (td_level_legs.lvl), because their frozen chances were made at the old one.
+TD_SHIFT_NEW = {"WR": -0.05, "TE": -0.05}
+TD_RATE_OLD = 0.1661          # "TD per target inside 5" before 12/2
+_TD_NEW = None
+def td_new_level(folder=None):
+    """True when the sheet mirror's settings carry the lowered receiving-TD rates (in/settings.json: 'TD per target inside 5' under 0.15)"""
+    global _TD_NEW
+    if _TD_NEW is None or folder:
+        import json as _j, os as _o
+        _TD_NEW = False
+        for d in ([folder] if folder else []) + [_o.environ.get("BS_IN") or "in", _o.path.join(_o.path.dirname(_o.path.abspath(__file__)), "in")]:
+            try:
+                v = _j.load(open(_o.path.join(d, "settings.json"), encoding="utf-8")); v = v.get("values", v) if isinstance(v, dict) else v
+                r = next((float(x[1]) for x in v if len(x) > 1 and str(x[0]).strip() == "TD per target inside 5"), None)
+                if r is not None: _TD_NEW = r < 0.15; break
+            except Exception:
+                continue
+    return _TD_NEW
+def td_shift(pos): return (TD_SHIFT_NEW if td_new_level() else TD_SHIFT).get(pos, 0.0)
 
 def nudge(v, base, under, row):
     """v: a shown chance; row: the player's (position, target swing, carry swing) or None. The under of a line moves the other way."""
@@ -221,7 +248,7 @@ def nudge(v, base, under, row):
     if b:
         sw = row[2] if base == "Rushing Yards" else row[1]
         if sw is not None: d += b * max(-SWING_CAP, min(SWING_CAP, sw))
-    if base == "Anytime TD": d += TD_SHIFT.get(row[0], 0.0)
+    if base == "Anytime TD": d += td_shift(row[0])
     if not d: return v
     return max(0.01, min(0.99, 1 / (1 + _m.exp(-(_lg(v) + (-d if under else d))))))
 

@@ -148,7 +148,11 @@ JS = r"""<script>
   function toast(t){ var d = dlg('<h3>' + esc(t) + '<button type="button" data-x aria-label="Close">✕</button></h3>'); setTimeout(function(){ d.remove(); }, 1600); }
 
   // ---- start: signed in? 21+ for Messages? ----
-  function boot(n){ n = n || 0; A = window.bsAccount; if(!(A && A.client)){ if(n > 80){ stage.innerHTML = '<div class="card0"><p>Messages could not load. Check your connection and reload.</p></div>'; return; } return setTimeout(function(){ boot(n + 1); }, 150); }
+  function boot(n){ n = n || 0; A = window.bsAccount; if(!(A && A.client)){
+      /* 12/1 audit: with the network down this sat on "Loading…" for twelve seconds and then gave up for good. It now says so after six and
+         keeps trying for a minute, so a slow connection that comes through still opens the inbox without a reload. */
+      if(n === 40) stage.innerHTML = '<div class="card0"><p>Still connecting. Messages need the network, so check your connection. This page keeps trying.</p></div>';
+      if(n > 400){ stage.innerHTML = '<div class="card0"><p>Messages could not load. Check your connection and reload.</p></div>'; return; } return setTimeout(function(){ boot(n + 1); }, 150); }
     C = A.client; who(); document.addEventListener('bs-account', who); }
   function who(){ var u = A.user; if(!u){ stop(); ME = null;
       stage.innerHTML = '<div class="card0"><h2>Sign in to message</h2><p>Messages are for signed-in BetSweep members who are 21 or older. Talk slips with friends, start a group for your league, or hang out in the Lounge.</p><button type="button" class="pri" id="msgsi">Sign in</button></div>';
