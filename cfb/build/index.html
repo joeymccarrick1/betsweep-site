@@ -324,7 +324,11 @@ aside.bslip > ul.legs2 > li.l2 > .t > small i{font-style:normal;font-weight:700}
     return l.id && l.p > 0 ? l : null; }
   function mark(){ [].forEach.call(document.querySelectorAll('.addbs[data-i],.addbs[data-leg]'), function(b){ var id = b.getAttribute('data-i'); if(!id){ try { id = JSON.parse(b.getAttribute('data-leg')).id; } catch(e){} }
       else if(id.charAt(0) === '~'){ var li = b.closest('li.pl'), cd = b.closest('section.card'); id = (li ? li.getAttribute('data-pid') : '') + '|' + (cd ? cd.getAttribute('data-gid') : '') + '|' + id.slice(1); }
-      var on = has(id); b.classList.toggle('in', on); b.textContent = on ? '✓' : '+'; b.setAttribute('aria-pressed', String(on)); }); }
+      var on = has(id);
+      /* only a button whose state changed is touched. A soccer board has about 5,000 of these, and rewriting every one on each tap (text, class,
+         attribute) made Safari re-check the page's :has() rules thousands of times: the page froze (owner's phone, 12/1 7:44 PM). */
+      if((b.getAttribute('aria-pressed') === 'true') === on && b.hasAttribute('aria-pressed')) return;
+      b.classList.toggle('in', on); b.textContent = on ? '✓' : '+'; b.setAttribute('aria-pressed', String(on)); }); }
   function toggle(l){ if(!l || !l.id) return; if(!l.sp) l.sp = SPORT; var k = -1; slip.forEach(function(x, i){ if(x.id === l.id) k = i; }); if(k >= 0) slip.splice(k, 1); else slip.push(l); save(); render(); var bar = $('#bslipbar'); bar.classList.remove('pulse'); void bar.offsetWidth; bar.classList.add('pulse'); }
   function render(){
     var NL = nflLegs(), n = slip.length + NL.length; W.hidden = !n && !ALWAYS; document.body.classList.toggle('hasslip', !W.hidden);
