@@ -173,8 +173,8 @@ with tempfile.TemporaryDirectory() as T:
     g("add", "-A"); g("commit", "-qm", "prices"); g("update-ref", "refs/remotes/origin/sport-prices", "HEAD")
     keep = (S.CLONE, dict(S._FD)); S.CLONE = T; S._FD.clear()
     try:
-        B = {"teams": {"BRE": {"name": "Brentford"}, "ARS": {"name": "Arsenal"}}, "matches": [{"id": "m1", "home": "BRE", "away": "ARS", "ko": "2026-12-02T20:15Z", "state": "pre"}]}
         P = {"name": "Schade", "full": "Kevin Schade", "match": "m1"}; O = {"name": "O.Dango", "full": "Dango Ouattara", "match": "m1"}
+        B = {"teams": {"BRE": {"name": "Brentford"}, "ARS": {"name": "Arsenal"}}, "matches": [{"id": "m1", "home": "BRE", "away": "ARS", "ko": "2026-12-02T20:15Z", "state": "pre"}], "players": [P, O]}
         leg = lambda p, s_, ln=1: {"p": p, "s": s_, "ln": ln}
         d = S.fd_prices("epl", B).get("m1") or {}
         check("the pages read FanDuel's own price for to score or assist, and its market and selection numbers for the link",
@@ -182,6 +182,68 @@ with tempfile.TemporaryDirectory() as T:
         check("a price whose market number is not a number keeps its price and gets no link; a 1.5 line of the market is not this leg", S.fd_leg("epl", B, leg(O, "ga")) == 150 and S.fd_leg_ids("epl", B, leg(O, "ga")) is None and d["pl"]["kevin schade"]["ga"] == 125)
         check("FanDuel's page for the match becomes one address, from the kept path alone", S.fd_event("epl", B, "m1") == "https://sportsbook.fanduel.com/soccer/english-premier-league/brentford-v-arsenal-35012345" and S.fd_event("epl", B, "nope") is None)
         check("the newest prices' time is part of the league's signature", S.fd_sig("epl") == "|fd:m1@2026-12-02T19:27:30Z" and S.fd_sig("laliga") == "")
+    finally:
+        S.CLONE = keep[0]; S._FD.clear(); S._FD.update(keep[1])
+
+# 10. which of FanDuel's names is which board player (12/2). FanDuel gives a name and no club; the board has a full name and a known-as
+#     name. Every pair below is from that evening's real prices; the "never" cases are the two wrong pairs a looser rule made on them.
+from sports.soccer import roles as RL
+def pair(squad, listed):
+    names = {RL.fold(n): n for n in listed}
+    return [names.get(k) for k in RL.pair_listed(squad, names)]
+REAL = [("Rodrigo Muniz Carvalho", "Muniz", "Rodrigo Muniz"), ("Dominic Solanke-Mitchell", "Solanke", "Dominic Solanke"), ("Erling Haaland", "Haaland", "Erling Braut Haaland"),
+        ("Pedro Lomba Neto", "Neto", "Pedro Neto"), ("Moisés Caicedo Corozo", "Caicedo", "Moises Caicedo"), ("Tanaka Ao", "Tanaka", "Ao Tanaka"),
+        ("Gabriel dos Santos Magalhães", "Gabriel", "Magalhaes Gabriel"), ("Bruno Borges Fernandes", "B.Fernandes", "Bruno Fernandes"),
+        ("Bruno Guimarães Rodriguez Moura", "Bruno G.", "Bruno Guimarães"), ("Matheus Nunes", "Matheus N.", "Matheus Luiz Nunes"), ("Junior Kroupi", "Kroupi.Jr", "Eli Junior Kroupi"),
+        ("Joe Willock", "Willock", "Joseph Willock"), ("Oli McBurnie", "McBurnie", "Oliver McBurnie"), ("Yéremy Pino Santos", "Yeremy", "Yeremi Pino"),
+        ("João Pedro Loureiro da Costa", "Costinha", "Joao Pedro Costinha"), ("Micky van de Ven", "Van de Ven", "Mickey van de Ven"), ("Destiny Udogie", "Udogie", "Iyenoma Destiny Udogie"),
+        ("Joao Gomes", "Gomes", "Joao Victor Gomes da Silva"), ("Emmanuel Emegha", "Emegha", "Emanuel Emegha"), ("Vitalii Mykolenko", "Mykolenko", "Vitaliy Mykolenko"),
+        ("Benjamin White", "White", "Ben White"), ("Chris Rigg", "Rigg", "Christopher Rigg"), ("Iliman Ndiaye", "Ndiaye", "Iliman-Cheikh Ndiaye"),
+        ("António João Pereira de Albuquerque Tavares da Silva", "Silva", "Antonio Joao Pereira Albuquerque Tavares Silva"), ("Kevin Schade", "Schade", "Kevin Schade"), ("Dango Ouattara", "O.Dango", "Dango Ouattara")]
+got = pair([(f, s) for f, s, _ in REAL], [b for _, _, b in REAL])
+check("each of the evening's real spellings finds its own FanDuel name, all in one match at once", got == [b for _, _, b in REAL], str([(a, b) for a, b in zip(got, [b for _, _, b in REAL]) if a != b]))
+got = pair([(f, s) for f, s, _ in REAL], [b for _, _, b in REAL][::-1])
+check("the order FanDuel lists them in does not matter", got == [b for _, _, b in REAL])
+check("a surname alone is never enough: Palace's keeper does not take Jordan Henderson's prices", pair([("Dean Henderson", "Henderson")], ["Jordan Henderson"]) == [None])
+check("nor a first name that is another man's surname: no James takes James Justin's", pair([("Reece James", "James"), ("Daniel James", "James")], ["James Justin"]) == [None, None])
+check("the same surname and the same initial is not enough either", pair([("Jacob Murphy", "J.Murphy")], ["Josh Murphy"]) == [None] and pair([("Jacob Murphy", "J.Murphy")], ["Jacob Murphy", "Josh Murphy"]) == ["Jacob Murphy"])
+JP, CO = ("João Pedro Junqueira de Jesus", "João Pedro"), ("João Pedro Loureiro da Costa", "Costinha")
+check("two men with one pair of first names each keep their own", pair([JP, CO], ["Joao Pedro", "Joao Pedro Costinha"]) == ["Joao Pedro", "Joao Pedro Costinha"]
+      and pair([JP], ["Joao Pedro Costinha"]) == [None] and pair([CO], ["Joao Pedro"]) == [None], str(pair([JP, CO], ["Joao Pedro", "Joao Pedro Costinha"])))
+ARS = [("Gabriel dos Santos Magalhães", "Gabriel"), ("Gabriel Fernando de Jesus", "G.Jesus"), ("Gabriel Martinelli Silva", "Martinelli")]
+check("three Gabriels at one club: each gets his own name", pair(ARS, ["Gabriel Jesus", "Magalhaes Gabriel", "Gabriel Martinelli"]) == ["Magalhaes Gabriel", "Gabriel Jesus", "Gabriel Martinelli"], str(pair(ARS, ["Gabriel Jesus", "Magalhaes Gabriel", "Gabriel Martinelli"])))
+check("a name two players could take goes to neither", pair([("Emiliano Martínez Romero", "Martinez"), ("Lisandro Martínez", "Martinez")], ["Martinez"]) == [None, None]
+      and pair([("Emiliano Martínez Romero", "Martinez"), ("Lisandro Martínez", "Martinez")], ["Emiliano Martinez", "Lisandro Martinez"]) == ["Emiliano Martinez", "Lisandro Martinez"])
+check("an initial in the known-as name has to fit", pair([("Bruno Borges Fernandes", "B.Fernandes")], ["Mateus Fernandes"]) == [None] and pair([("Mateus Fernandes", "M.Fernandes")], ["Mateus Fernandes", "Bruno Fernandes"]) == ["Mateus Fernandes"])
+check("a player FanDuel does not list gets nothing, and a name with no player is left alone", pair([("Bernd Leno", "Leno"), ("Rodrigo Muniz Carvalho", "Muniz")], ["Tom Cairney", "Rodrigo Muniz"]) == [None, "Rodrigo Muniz"])
+check("no known-as name on hand: the words of one name inside the other, or the same surname with first names that are one man's",
+      pair([("Erling Haaland", ""), ("Oli McBurnie", None), ("Dean Henderson", "")], ["Erling Braut Haaland", "Oliver McBurnie", "Jordan Henderson"]) == ["Erling Braut Haaland", "Oliver McBurnie", None])
+check("first names: short forms and one-letter slips are one man, different names are not", RL._near("joe", "joseph") and RL._near("oli", "oliver") and RL._near("micky", "mickey") and RL._near("emmanuel", "emanuel")
+      and not RL._near("dean", "jordan") and not RL._near("josh", "jacob") and not RL._near("harry", "harrison") and not RL._near("jo", "joseph"))
+check("a name taken by its one clear owner frees the next: Antonio Silva is not held up by Joao Gomes's long name", pair([("António João Pereira de Albuquerque Tavares da Silva", "Silva"), ("Joao Gomes", "Gomes")],
+      ["Joao Victor Gomes da Silva", "Antonio Joao Pereira Albuquerque Tavares Silva"]) == ["Antonio Joao Pereira Albuquerque Tavares Silva", "Joao Victor Gomes da Silva"])
+
+# 11. the same through the pages' own reader: a price and a bet link for a player FanDuel spells differently, none for a namesake
+with tempfile.TemporaryDirectory() as T:
+    g = lambda *a: subprocess.run(["git", "-C", T, "-c", "user.name=t", "-c", "user.email=t@example.com", *a], capture_output=True, text=True)
+    g("init", "-q"); os.makedirs(os.path.join(T, "epl", "2026-12-03"))
+    row = lambda who, price, sid: {"n": "Yes", "d": who, "p": price, "sid": sid, "mid": "42.629929969"}
+    snap = {"id": "ev9", "home": "Tottenham Hotspur", "away": "Fulham", "ko": "2026-12-03T20:00:00Z", "at": "2026-12-02T21:25:00Z", "markets": [
+        {"key": "player_to_score_or_assist", "at": "t", "o": [row("Rodrigo Muniz", 135, "1001"), row("Dominic Solanke", 110, "1002"), row("Jordan Henderson", 900, "1003"), row("Tom Cairney", 300, "1004")]},
+        {"key": "player_shots", "at": "t", "o": [{"n": "Over", "d": "Dominic Solanke", "p": -160, "pt": 1.5, "sid": "2002", "mid": "42.7"}]}]}
+    json.dump(snap, open(os.path.join(T, "epl", "2026-12-03", "ev9_x.json"), "w"))
+    json.dump({"ev9": {"home": "Tottenham Hotspur", "away": "Fulham", "ko": "2026-12-03T20:00:00Z", "snaps": ["2026-12-02T21:25:00Z"], "files": ["2026-12-03/ev9_x.json"]}}, open(os.path.join(T, "epl", "index.json"), "w"))
+    g("add", "-A"); g("commit", "-qm", "prices"); g("update-ref", "refs/remotes/origin/sport-prices", "HEAD")
+    keep = (S.CLONE, dict(S._FD)); S.CLONE = T; S._FD.clear()
+    try:
+        M = {"name": "Muniz", "full": "Rodrigo Muniz Carvalho", "match": "m9"}; SO = {"name": "Solanke", "full": "Dominic Solanke-Mitchell", "match": "m9"}
+        H = {"name": "Henderson", "full": "Dean Henderson", "match": "m9"}; L = {"name": "Leno", "full": "Bernd Leno", "match": "m9"}
+        B = {"teams": {"TOT": {"name": "Spurs"}, "FUL": {"name": "Fulham"}}, "matches": [{"id": "m9", "home": "TOT", "away": "FUL", "ko": "2026-12-03T20:00Z", "state": "pre"}], "players": [M, SO, H, L]}
+        leg = lambda p, s_, ln=1: {"p": p, "s": s_, "ln": ln}
+        check("a player FanDuel spells differently gets FanDuel's price and bet link on the pages", S.fd_leg("epl", B, leg(M, "ga")) == 135 and S.fd_leg_ids("epl", B, leg(M, "ga")) == ["42.629929969", "1001"]
+              and S.fd_leg("epl", B, leg(SO, "ga")) == 110 and S.fd_leg("epl", B, leg(SO, "shots", 2)) == -160 and S.fd_leg_ids("epl", B, leg(SO, "shots", 2)) == ["42.7", "2002"], str(S.fd_prices("epl", B).get("m9", {}).get("who")))
+        check("a namesake and an unlisted player get no price and no link", S.fd_leg("epl", B, leg(H, "ga")) is None and S.fd_leg_ids("epl", B, leg(H, "ga")) is None and S.fd_leg("epl", B, leg(L, "ga")) is None)
+        check("a player who is not on the board of that match is not looked up by name", S.fd_leg("epl", B, leg({"name": "Muniz", "full": "Rodrigo Muniz", "match": "m9"}, "ga")) is None)
     finally:
         S.CLONE = keep[0]; S._FD.clear(); S._FD.update(keep[1])
 

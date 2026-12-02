@@ -217,6 +217,93 @@ def find(names, club):
     return None
 
 
+# short forms of a first name a sportsbook may write out, or the other way round ('Joe Willock' on the board, 'Joseph Willock' at FanDuel)
+NICK = {"joe": "joseph", "tom": "thomas", "kostas": "konstantinos", "mike": "michael", "eddie": "edward", "charlie": "charles", "bobby": "robert",
+        "billy": "william", "jimmy": "james", "tony": "anthony", "andy": "andrew", "freddie": "frederick", "alfie": "alfred", "danny": "daniel",
+        "johnny": "john", "jonny": "jonathan", "matty": "matthew", "nacho": "ignacio", "alex": "alejandro", "pepe": "jose"}
+
+
+def _edit1(a, b):
+    """one letter changed, added or dropped"""
+    if a == b or abs(len(a) - len(b)) > 1: return False
+    if len(a) == len(b): return sum(x != y for x, y in zip(a, b)) == 1
+    lo, hi = (a, b) if len(a) < len(b) else (b, a)
+    return any(hi[:i] + hi[i + 1:] == lo for i in range(len(hi)))
+
+
+def _close(a, b):
+    """one word in two spellings: the same, or one letter apart when both are six letters or more ('Yeremy', 'Yeremi')"""
+    return a == b or (min(len(a), len(b)) >= 6 and _edit1(a, b))
+
+
+def _near(a, b):
+    """two first names that are one man's: the same; one the start of the other ('Oli', 'Oliver'; 'Chris', 'Christopher'); one letter
+    apart at five letters or more ('Micky', 'Mickey'; 'Emmanuel', 'Emanuel'); or a short form in NICK ('Joe', 'Joseph')"""
+    if a == b: return True
+    if len(a) >= 3 and len(b) >= 3 and (a.startswith(b) or b.startswith(a)): return True
+    if min(len(a), len(b)) >= 5 and _edit1(a, b): return True
+    return NICK.get(a) == b or NICK.get(b) == a
+
+
+def pair_listed(squad, pool):
+    """Board players against the names a SPORTSBOOK lists for one match. `squad` is one (full name, known-as name) per player, both
+    clubs together; `pool` the book's folded names. Returns one of the pool's names, or None, per player.
+
+    find() above is for one club's whole squad, where "the only Henderson at the club" means something. A book lists some players of
+    both clubs and gives no club, so find()'s looser rules name the wrong man (12/2, on real prices: Dean Henderson, Palace's keeper,
+    took Jordan Henderson's; a 'James' took James Justin's). Here the rules run strictest first over the whole match, a name taken by
+    one rule is out of reach of the next, and a name two players could take goes to neither:
+      1  the same name - the full name, then the known-as name
+      2  the same with the spaces closed ('Da Silva', 'Dasilva') or the same words in another order ('Tanaka Ao', 'Ao Tanaka')
+      3  the book's name carries his known-as name AND something else that is his: another word of his full name ('Haaland' with
+         'Erling' in 'Erling Braut Haaland'; 'Costinha' with 'Joao' in 'Joao Pedro Costinha'; 'Gabriel' with 'Magalhaes'), or a first
+         name that is his first name ('Willock' with 'Joseph' for Joe). An initial in the known-as name ('B.Fernandes') must start one
+         of the other words. So 'Henderson' alone never gives Dean Henderson Jordan Henderson's price, and Chelsea's 'Joao Pedro' never
+         takes 'Joao Pedro Costinha'.
+         With no known-as name apart from the full one: every word of one name inside the other, two words or more each side, or the
+         same surname with first names that are one man's.
+    A player the rules cannot place gets no price from the book rather than a neighbour's."""
+    pool = set(k for k in pool if k)
+    full = [fold(f) for f, s in squad]
+    short = [fold(str(s or "").replace(".", " ")) for f, s in squad]
+    out = [None] * len(full)
+    def give(fits):
+        while True:                                          # again while it places anyone: a name just taken may leave another player one choice
+            want = {}
+            for i in range(len(full)):
+                if out[i] is not None: continue
+                c = sorted(k for k in pool if fits(i, k))
+                if len(c) == 1: want.setdefault(c[0], []).append(i)
+            placed = [(who[0], k) for k, who in want.items() if len(who) == 1]
+            for i, k in placed: out[i] = k; pool.discard(k)
+            if not placed: return
+    give(lambda i, k: full[i] == k)
+    give(lambda i, k: short[i] == k)
+    tight = lambda x: x.replace(" ", "")
+    def shuffled(n, k): return bool(n) and ((len(tight(n)) >= 5 and tight(n) == tight(k)) or (" " in n and sorted(n.split()) == sorted(k.split())))
+    give(lambda i, k: shuffled(full[i], k) or shuffled(short[i], k))
+    def known(i, k):
+        W, F = k.split(" "), [w for w in full[i].split(" ") if w]
+        S = [w for w in short[i].split(" ") if w and w not in ("jr", "sr")]
+        K, ini = [w for w in S if len(w) > 1], [w for w in S if len(w) == 1]
+        if len(W) < 2 or not F: return False
+        if not K or set(K) >= set(F):                        # no known-as name apart from the full one
+            a, b = set(F), set(W)
+            if len(a) < 2: return False
+            return a <= b or b <= a or (len(F[-1]) > 3 and F[-1] == W[-1] and _near(F[0], W[0]))
+        used = set()
+        for w in K:
+            j = next((j for j, x in enumerate(W) if j not in used and _close(w, x)), None)
+            if j is None: return False
+            used.add(j)
+        R = [(j, x) for j, x in enumerate(W) if j not in used]
+        if any(not any(x.startswith(c) for _, x in R) for c in ini): return False
+        if not R: return len(K) >= 2
+        return any(len(x) > 3 and any(_close(x, f) for f in F) for _, x in R) or (R[0][0] == 0 and len(F) >= 2 and _near(R[0][1], F[0]))
+    give(known)
+    return out
+
+
 # ---- a club's players in one position against what the opponent allows to that position (owner 12/1 1:22 PM, on a board card whose
 # pills read "ARS #3 vs BRE #13" for the whole club: "I want this to be Arsenal LWs vs Brentford def against LWs for each of the
 # potential stats. And then it should be different for Havertz. Arsenal ST vs Brentford def against ST. We can group similar positions

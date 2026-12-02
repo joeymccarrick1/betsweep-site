@@ -776,6 +776,12 @@ def fd_prices(sport, B):
                         if st in ("goal", "assist", "ga"): e[st] = o["p"]; keep(f'{RL.fold(o["d"])}|{st}', o)
                         else:
                             n_ = int(round(float(o.get("pt") or 0) + 0.5)); e.setdefault(st, {})[n_] = o["p"]; keep(f'{RL.fold(o["d"])}|{st}|{n_}', o)
+            # which of FanDuel's names is which board player (12/2): FanDuel writes 'Rodrigo Muniz', 'Dominic Solanke', 'Erling Braut
+            # Haaland' where the board has 'Rodrigo Muniz Carvalho', 'Dominic Solanke-Mitchell', 'Erling Haaland' - on the same name
+            # alone 149 of 288 players in nine matches had a price, with roles.pair_listed 183, and every FanDuel name with a player
+            # on the board found him. One pairing per match, both clubs together, so no two players share a FanDuel name.
+            ps = [p for p in B.get("players") or [] if p.get("match") == m["id"]]
+            d["who"] = {fd_who(p): k for p, k in zip(ps, RL.pair_listed([(s_full(p), p.get("name") or "") for p in ps], d["pl"])) if k}
             out[m["id"]] = d
     except Exception as e:
         if sport == "epl": print(f"{sport}: FanDuel prices not in reach - {type(e).__name__}: {e}")
@@ -789,12 +795,16 @@ def fd_sig(sport):
     return ("|fd:" + ",".join(sorted(f"{k}@{v.get('at')}" for k, v in d.items()))) if d else ""
 
 
+def fd_who(p):
+    """a board player's key in fd_prices()[match]["who"]"""
+    return f'{s_full(p)}|{p.get("name") or ""}'
+
+
 def fd_leg(sport, B, l):
     """FanDuel's price for a soccer leg, or None"""
     try:
-        from sports.soccer import roles as RL
         d = fd_prices(sport, B).get(l["p"].get("match")) or {}
-        e = (d.get("pl") or {}).get(RL.fold(s_full(l["p"]))) or (d.get("pl") or {}).get(RL.fold(l["p"].get("name") or ""))
+        e = (d.get("pl") or {}).get((d.get("who") or {}).get(fd_who(l["p"])))
         if not e: return None
         return e.get(l["s"]) if l["s"] in ("goal", "assist", "ga") else (e.get(l["s"]) or {}).get(l["ln"]) if l["s"] in ("shots", "sot") else None
     except Exception: return None
@@ -803,10 +813,10 @@ def fd_leg(sport, B, l):
 def fd_leg_ids(sport, B, l):
     """[market, selection] for a soccer player leg, or None"""
     try:
-        from sports.soccer import roles as RL
-        I = (fd_prices(sport, B).get(l["p"].get("match")) or {}).get("ids") or {}
+        d = fd_prices(sport, B).get(l["p"].get("match")) or {}
+        k = (d.get("who") or {}).get(fd_who(l["p"]))
         tail = l["s"] if l["s"] in ("goal", "assist", "ga") else f'{l["s"]}|{l["ln"]}'
-        return I.get(f'{RL.fold(s_full(l["p"]))}|{tail}') or I.get(f'{RL.fold(l["p"].get("name") or "")}|{tail}')
+        return (d.get("ids") or {}).get(f'{k}|{tail}') if k else None
     except Exception: return None
 
 
