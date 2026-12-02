@@ -34,8 +34,10 @@ import argparse, re, datetime as dt, json, os, sys, urllib.error, urllib.parse, 
 
 BASE = "https://api.the-odds-api.com/v4"
 SPORT_KEYS = {"epl": "soccer_epl", "nba": "basketball_nba", "cfb": "americanfootball_ncaaf"}
-# checked against the-odds-api.com/sports-odds-data/betting-markets.html on 12/1: no "to score or assist" key exists there
-MARKETS = {"epl": ["h2h", "totals", "double_chance", "btts", "player_goal_scorer_anytime", "player_shots", "player_shots_on_target", "player_assists"]}
+# 12/1: the-odds-api.com/sports-odds-data/betting-markets.html lists no "to score or assist" key. 12/2: the service's own list of FanDuel's
+# markets for a match (probe() below, Tottenham v Fulham) does: player_to_score_or_assist. It takes the place of "totals", which no page
+# read and FanDuel returned for three matches in ten - so a pull costs what it did, or one credit more where totals was not coming back.
+MARKETS = {"epl": ["h2h", "double_chance", "btts", "player_goal_scorer_anytime", "player_to_score_or_assist", "player_shots", "player_shots_on_target", "player_assists"]}
 
 
 def get(path, params, timeout=30):

@@ -193,12 +193,14 @@ def player_li(p, top, ranks, B):
     # FanDuel market, so the tile says so, and gives what FanDuel's own scorer and assist prices for him work out to.
     pga = XI.ga(p)
     if pga is not None:
-        og, oa = fd_of(B, p, "goal", 1)[0], fd_of(B, p, "assist", 1)[0]
-        est = XI.either_price(og, oa)
+        og, oa, oe = fd_of(B, p, "goal", 1)[0], fd_of(B, p, "assist", 1)[0], fd_of(B, p, "ga", 1)[0]
+        est = XI.either_price(og, oa) if oe is None else None
         S_ = sp(); fde = S_.fd_event(_SLUG, B, p["match"]) if (S_ and live) else None
         foot = f'fair {american(XI.fair(pga))}' if 0 < pga < 1 else ""
         note = ""
-        if live and (og is not None or oa is not None or fde):       # a league with saved FanDuel prices: say what is and is not known of this one
+        if oe is not None:                                           # FanDuel's own price for the leg is saved: it rides on the + like every other leg's
+            foot += f' <small class="fdo">FanDuel {american(oe)}</small>'
+        elif live and (og is not None or oa is not None or fde):     # a league with saved FanDuel prices, none for this leg: say what is and is not known
             note = ((f'FanDuel\'s own scorer ({american(og)}) and assist ({american(oa)}) prices for him make this about <b>{american(est)}</b>. ' if est is not None else '')
                     + 'FanDuel prices this market itself, on the match page; that price is not one we can read yet, so add this leg there by hand.'
                     + (f' <a class="scfd" href="{E(fde)}" target="_blank" rel="noopener">Open the match on FanDuel ›</a>' if fde else ''))

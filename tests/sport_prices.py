@@ -95,7 +95,7 @@ def run(now, feed, markets, out, again=0, cap=1200):
     def get(path, params, timeout=30):
         calls.append(path)
         if path.endswith("/events"): return [dict(EV), {"id": "ev2", "commence_time": "2026-12-05T20:00:00Z", "home_team": "Everton", "away_team": "Aston Villa"}], H()
-        if path.endswith("/markets"): return {"bookmakers": [{"key": "fanduel", "markets": [{"key": k} for k in ("h2h", "player_assists", "player_to_score_or_assist", "BAD KEY!")]}, {"key": "other", "markets": [{"key": "zzz"}]}]}, H({"x-requests-last": "1"})
+        if path.endswith("/markets"): return {"bookmakers": [{"key": "fanduel", "markets": [{"key": k} for k in ("h2h", "player_assists", "player_first_goal_scorer", "player_to_score_or_assist", "BAD KEY!")]}, {"key": "other", "markets": [{"key": "zzz"}]}]}, H({"x-requests-last": "1"})
         return {"bookmakers": [{"key": "fanduel", "link": LINK[0], "markets": [{"key": k, "last_update": "t", "outcomes": [{"name": "Yes", "price": 100, "link": L}]} for k in markets]}]}, H({"x-requests-last": str(len(markets)), "x-requests-remaining": "19000"})
     class Clock(dt.datetime):
         @classmethod
@@ -127,7 +127,9 @@ with tempfile.TemporaryDirectory() as out:
     check("run 1: eight credits counted, and one for the one look at FanDuel's market list", use()["2026-12"]["epl"] == 9 and use()["account_left"] == 19000, str(use()))
     mkj = json.load(open(os.path.join(out, "epl", "markets.json")))
     check("the market list is saved once: FanDuel's keys only, the ones this job does not pull named, a score-or-assist key called out in the log",
-          mkj["keys"] == ["h2h", "player_assists", "player_to_score_or_assist"] and mkj["unread"] == ["player_to_score_or_assist"] and mkj["event"] == "ev1" and "LOOKS LIKE SCORE OR ASSIST: player_to_score_or_assist" in log, log)
+          mkj["keys"] == ["h2h", "player_assists", "player_first_goal_scorer", "player_to_score_or_assist"] and mkj["unread"] == ["player_first_goal_scorer"] and mkj["event"] == "ev1" and "LOOKS LIKE SCORE OR ASSIST: player_to_score_or_assist" in log, log)
+    check("to score or assist is one of the eight markets a pull asks for (found 12/2 in the service's own list of FanDuel's markets); totals, which no page read, is not",
+          "player_to_score_or_assist" in SP.MARKETS["epl"] and "totals" not in SP.MARKETS["epl"] and len(SP.MARKETS["epl"]) == 8)
     r1 = json.load(open(os.path.join(out, "epl", idx()["ev1"]["files"][-1])))
     check("a snapshot keeps FanDuel's page for the match as a path", r1.get("ev") == "soccer/english-premier-league/brentford-v-arsenal-35012345" and "fanduel.com" not in json.dumps(r1))
     rc, log, calls = run(at(170), {"matches": []}, EIGHT, out)
@@ -155,6 +157,33 @@ with tempfile.TemporaryDirectory() as out:
     rc, log, calls = run(at(24), feed, EIGHT, out, again=1)
     check("an index from before 12/2 (no market counts) is carried on", idx()["ev1"]["mk"] == [None, None, None, None, 8] and len(idx()["ev1"]["snaps"]) == 5, str(idx()["ev1"].get("mk")))
     check("the key is in no file and no log line", all("not-a-key" not in open(os.path.join(d, f)).read() for d, _, fs in os.walk(out) for f in fs) and "not-a-key" not in log)
+
+# 9. what the pages read out of a snapshot: "to score or assist" with its price and its FanDuel numbers, and FanDuel's page for the match
+import subprocess
+import build_sport_pages as S
+with tempfile.TemporaryDirectory() as T:
+    g = lambda *a: subprocess.run(["git", "-C", T, "-c", "user.name=t", "-c", "user.email=t@example.com", *a], capture_output=True, text=True)
+    g("init", "-q"); os.makedirs(os.path.join(T, "epl", "2026-12-02"))
+    pm = lambda key, rows: {"key": key, "at": "t", "o": [dict(zip(("n", "d", "p", "pt", "sid", "mid"), r)) if r[3] is not None else {k: v for k, v in zip(("n", "d", "p", "pt", "sid", "mid"), r) if v is not None} for r in rows]}
+    snap = {"id": "ev1", "home": "Brentford", "away": "Arsenal", "ko": "2026-12-02T20:15:00Z", "at": "2026-12-02T19:27:30Z", "ev": "soccer/english-premier-league/brentford-v-arsenal-35012345", "markets": [
+        pm("player_goal_scorer_anytime", [("Yes", "Kevin Schade", 240, None, "87247538", "42.629837114")]), pm("player_assists", [("Over", "Kevin Schade", 400, 0.5, "87247538", "42.629915239")]),
+        pm("player_to_score_or_assist", [("Yes", "Kevin Schade", 125, None, "87247538", "42.629915999"), ("Over", "Kevin Schade", 900, 1.5, "87247538", "42.629916000"), ("Yes", "Dango Ouattara", 150, None, "111", "not a number")])]}
+    json.dump(snap, open(os.path.join(T, "epl", "2026-12-02", "ev1_x.json"), "w"))
+    json.dump({"ev1": {"home": "Brentford", "away": "Arsenal", "ko": "2026-12-02T20:15:00Z", "snaps": ["2026-12-02T19:27:30Z"], "files": ["2026-12-02/ev1_x.json"]}}, open(os.path.join(T, "epl", "index.json"), "w"))
+    g("add", "-A"); g("commit", "-qm", "prices"); g("update-ref", "refs/remotes/origin/sport-prices", "HEAD")
+    keep = (S.CLONE, dict(S._FD)); S.CLONE = T; S._FD.clear()
+    try:
+        B = {"teams": {"BRE": {"name": "Brentford"}, "ARS": {"name": "Arsenal"}}, "matches": [{"id": "m1", "home": "BRE", "away": "ARS", "ko": "2026-12-02T20:15Z", "state": "pre"}]}
+        P = {"name": "Schade", "full": "Kevin Schade", "match": "m1"}; O = {"name": "O.Dango", "full": "Dango Ouattara", "match": "m1"}
+        leg = lambda p, s_, ln=1: {"p": p, "s": s_, "ln": ln}
+        d = S.fd_prices("epl", B).get("m1") or {}
+        check("the pages read FanDuel's own price for to score or assist, and its market and selection numbers for the link",
+              S.fd_leg("epl", B, leg(P, "ga")) == 125 and S.fd_leg_ids("epl", B, leg(P, "ga")) == ["42.629915999", "87247538"] and S.fd_leg("epl", B, leg(P, "goal")) == 240 and S.fd_leg("epl", B, leg(P, "assist")) == 400, str(d)[:300])
+        check("a price whose market number is not a number keeps its price and gets no link; a 1.5 line of the market is not this leg", S.fd_leg("epl", B, leg(O, "ga")) == 150 and S.fd_leg_ids("epl", B, leg(O, "ga")) is None and d["pl"]["kevin schade"]["ga"] == 125)
+        check("FanDuel's page for the match becomes one address, from the kept path alone", S.fd_event("epl", B, "m1") == "https://sportsbook.fanduel.com/soccer/english-premier-league/brentford-v-arsenal-35012345" and S.fd_event("epl", B, "nope") is None)
+        check("the newest prices' time is part of the league's signature", S.fd_sig("epl") == "|fd:m1@2026-12-02T19:27:30Z" and S.fd_sig("laliga") == "")
+    finally:
+        S.CLONE = keep[0]; S._FD.clear(); S._FD.update(keep[1])
 
 print(f"sport prices: {OK} checks passed, {BAD} failed")
 sys.exit(1 if BAD else 0)

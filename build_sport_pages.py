@@ -766,11 +766,14 @@ def fd_prices(sport, B):
                     for o in O:
                         if o.get("n") == "Yes": keep("btts", o)
                 else:
-                    st = {"player_goal_scorer_anytime": "goal", "player_assists": "assist", "player_shots": "shots", "player_shots_on_target": "sot"}.get(k)
+                    # 12/2: "to score or assist" - the odds service's list of markets on its site does not show a key for it, but its own
+                    # list of FanDuel's markets for a match does (player_to_score_or_assist, found by snapshot_prices.probe that evening)
+                    st = {"player_goal_scorer_anytime": "goal", "player_assists": "assist", "player_to_score_or_assist": "ga", "player_shots": "shots", "player_shots_on_target": "sot"}.get(k)
                     for o in O:
                         if not st or not o.get("d") or o.get("n") not in ("Yes", "Over"): continue
+                        if st == "ga" and o.get("pt") not in (None, 0.5): continue           # the leg is one or more of either; a 1.5 line, should one appear, is another bet
                         e = d["pl"].setdefault(RL.fold(o["d"]), {})
-                        if st in ("goal", "assist"): e[st] = o["p"]; keep(f'{RL.fold(o["d"])}|{st}', o)
+                        if st in ("goal", "assist", "ga"): e[st] = o["p"]; keep(f'{RL.fold(o["d"])}|{st}', o)
                         else:
                             n_ = int(round(float(o.get("pt") or 0) + 0.5)); e.setdefault(st, {})[n_] = o["p"]; keep(f'{RL.fold(o["d"])}|{st}|{n_}', o)
             out[m["id"]] = d
@@ -793,7 +796,7 @@ def fd_leg(sport, B, l):
         d = fd_prices(sport, B).get(l["p"].get("match")) or {}
         e = (d.get("pl") or {}).get(RL.fold(s_full(l["p"]))) or (d.get("pl") or {}).get(RL.fold(l["p"].get("name") or ""))
         if not e: return None
-        return e.get(l["s"]) if l["s"] in ("goal", "assist") else (e.get(l["s"]) or {}).get(l["ln"]) if l["s"] in ("shots", "sot") else None
+        return e.get(l["s"]) if l["s"] in ("goal", "assist", "ga") else (e.get(l["s"]) or {}).get(l["ln"]) if l["s"] in ("shots", "sot") else None
     except Exception: return None
 
 
@@ -802,7 +805,7 @@ def fd_leg_ids(sport, B, l):
     try:
         from sports.soccer import roles as RL
         I = (fd_prices(sport, B).get(l["p"].get("match")) or {}).get("ids") or {}
-        tail = l["s"] if l["s"] in ("goal", "assist") else f'{l["s"]}|{l["ln"]}'
+        tail = l["s"] if l["s"] in ("goal", "assist", "ga") else f'{l["s"]}|{l["ln"]}'
         return I.get(f'{RL.fold(s_full(l["p"]))}|{tail}') or I.get(f'{RL.fold(l["p"].get("name") or "")}|{tail}')
     except Exception: return None
 
@@ -1955,7 +1958,7 @@ BUILD_JS = r"""(function(){
     return '<div class="pb" data-p="' + pi + '" data-m="' + E(m) + '"><div class="pbh"><span class="mkt">' + E(MK[m][1]) + '</span></div>'
       + (L.length > 1 ? '<div class="pbl"><b class="pbline">' + E(l.l) + '</b><input type="range" class="rng" min="0" max="' + (L.length - 1) + '" value="' + k + '" step="1" aria-label="' + E(p.n + ' ' + MK[m][1]) + ' line"><small class="pbnote">' + L[0][0] + '+ to ' + L[L.length - 1][0] + '+</small></div>' : '')
       + '<div class="pbp"><span class="pbv">' + nums(l) + '</span>' + addBtn(l, 'add', '✓ Added', '+ Add') + '</div>'
-      + (m === 'ga' ? '<p class="pbest">' + (p.eg ? 'FanDuel\'s own scorer (' + am(p.eg[1]) + ') and assist (' + am(p.eg[2]) + ') prices for him make this about <b>' + am(p.eg[0]) + '</b>. ' : '') + 'FanDuel prices this market itself, on the match page; that price is not one we can read yet, so add this leg there by hand.'
+      + (m === 'ga' && l.o == null ? '<p class="pbest">' + (p.eg ? 'FanDuel\'s own scorer (' + am(p.eg[1]) + ') and assist (' + am(p.eg[2]) + ') prices for him make this about <b>' + am(p.eg[0]) + '</b>. ' : '') + 'FanDuel prices this market itself, on the match page; that price is not one we can read yet, so add this leg there by hand.'
         + (/^https:\/\/sportsbook\.fanduel\.com\/soccer\/[a-z0-9\/-]+$/.test(G[p.g].fde || '') ? ' <a class="pbfd" href="' + E(G[p.g].fde) + '" target="_blank" rel="noopener">Open the match on FanDuel ›</a>' : '') + '</p>' : '') + '</div>'; }
   function pcard(pi, only){ var p = D.pl[pi], g = G[p.g], c = p.s ? g.cb : g.ca, isOpen = !!openP[pi] || !!only, ms = (only && only !== '*' ? [only] : D.markets.map(function(m){ return m[0]; })).filter(function(m){ return p.mk[m]; });   // only '*': every market, open (the line-ups sheet)
     var top = p.mk[D.lead] ? p.mk[D.lead][at(pi, D.lead)] : null;
@@ -2146,7 +2149,7 @@ def builder(sport, B):
                 mk.setdefault(l["s"], []).append([l["ln"], round(l["ch"], 3)] + ([o] + (list(fi) if fi else []) if o is not None else []))
             # 12/2: "to score or assist" has no saved FanDuel price (the odds service does not carry the market). What FanDuel's own scorer and
             # assist prices for him work out to rides along as `eg` - shown in words as an estimate, never as his price, never in the slip's sums
-            eg = XI.either_price(fdo.get("goal"), fdo.get("assist")) if "ga" in mk else None
+            eg = XI.either_price(fdo.get("goal"), fdo.get("assist")) if ("ga" in mk and len(mk["ga"][0]) < 3) else None       # only where FanDuel's own price for the leg is not saved
             st = (p.get("status") or {}).get("tag") if isinstance(p.get("status"), dict) else None
             xi = {"start": "XI", "bench": "Bench"}.get(p.get("xi"))
             fn = re.search(r'data-fn="([^"]*)"', XI.row_attrs(B, p, MB.get(mid), XI.espn_ids(B)))       # his full name, folded, for the pitch's own check with ESPN (a near match, Premier League only)
