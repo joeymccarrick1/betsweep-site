@@ -383,7 +383,7 @@ XI_JS = r"""<script>
     var got = {}; (j.rosters || []).forEach(function(r){ var k = r.homeAway === 'home' ? 'h' : r.homeAway === 'away' ? 'a' : null; if(k) got[k] = sideFrom(r, box, k); });
     if(!(got.h && got.a)) return false;
     if(sig(got.h) === sig(m.h) && sig(got.a) === sig(m.a)) return false;
-    var first = !(m.h && m.a); m.h = got.h; m.a = got.a; m.now = true; if(first || !m.at) m.at = new Date().toISOString();
+    var first = !(m.h && m.a); m.h = got.h; m.a = got.a; if(first) m.now = true; if(first || !m.at) m.at = new Date().toISOString();      /* "read from ESPN just now" is for an eleven the page did not have; a redrawn shape of one it had says nothing new about the numbers */
     if(HOST.arrived) HOST.arrived(id, m, first); else arrived(id, m, first);
     return true;
   }

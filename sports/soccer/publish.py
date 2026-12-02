@@ -330,7 +330,7 @@ def build(lg, feeds, now=None):
     return {"sport": lg, "league": LEAGUES.get(lg, lg), "format": FORMAT, "built": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "season": None, "gameweeks": [],
             "data_through": when(fin[-1][1]["d"]).strftime("%Y-%m-%d"), "played": len(fin), "with_players": withp, "fpl_at": None, "espn_at": sb.get("mirrored"), "lineups_at": lu.get("mirrored"),
             "home_edge": round(H, 3), "league_goals": round(L, 3), "n_clubs": len(ids), "base": base, "no_availability": True, **({"mu": mu_meta} if mu_meta else {}),
-            **({"places": RL.places(PT)} if any(m.get("xi") for m in matches) else {}),      # what ESPN's formation numbers mean, for the pitch
+            "places": RL.places(PT),      # what ESPN's formation numbers mean, for the pitch - always: the page's own check with ESPN needs it most when the board has no eleven yet
             "standin": {"on_target": round(k_sot, 4), "off_target": round(k_off, 4)}, "checks": checks, "matches": matches, "teams": teams, "players": players}
 
 

@@ -375,7 +375,7 @@ def build(folder, feeds=None, now=None, extras=None):
             "data_through": done["date"].max().strftime("%Y-%m-%d") if len(done) else None, "played": int(len(done)),
             "fpl_at": (fpl or {}).get("mirrored"), "espn_at": (sb or {}).get("mirrored"), "lineups_at": (lu or {}).get("mirrored"),
             "home_edge": round(float(gg["H"]), 3), "league_goals": round(float(gg["L"]), 3), "n_clubs": len(clubs), "base": base, **({"mu": mu_meta} if mu_meta else {}),
-            **({"places": RL.places(PLC.table(feeds) if feeds else {})} if any(m.get("xi") for m in matches) else {}),      # what ESPN's formation numbers mean, for the pitch
+            "places": RL.places(PLC.table(feeds) if feeds else {}),      # what ESPN's formation numbers mean, for the pitch - always: the page's own check with ESPN needs it most when the board has no eleven yet
             "checks": checks, "matches": matches, "teams": teams, "players": players}
 
 
@@ -434,6 +434,7 @@ def main():
     actuals = None
     if keep and not a.always:
         os.makedirs(gdir, exist_ok=True)
+        if a.feeds: pb["places"] = RL.places(PLC.table(a.feeds))      # 12/2: a kept board still gets the formation table as it stands (a formation learned since costs no rebuild)
         json.dump(pb, open(path + ".tmp", "w"), separators=(",", ":")); os.replace(path + ".tmp", path)
         print(f"epl board: kept from the last run - {why}")
         b = pb
