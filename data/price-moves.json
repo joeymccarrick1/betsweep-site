@@ -1,8 +1,8 @@
 {
  "news": [],
  "week": 13,
- "built": "Wed 12/2 12:27 PM",
- "checked": "2026-12-02T18:42:19Z",
+ "built": "Wed 12/2 12:49 PM",
+ "checked": "2026-12-02T19:12:49Z",
  "legs_checked": 683,
  "moves": [
   {
@@ -176,23 +176,6 @@
    "detail": "CJ Daniels long rec 20+: FanDuel +260 at build -> +340 now (-5.1 implied pts against us)"
   },
   {
-   "key": "Rashee Rice|Receiving Yards|50",
-   "pl": "Rashee Rice",
-   "m": "Receiving Yards",
-   "ln": 50.0,
-   "gid": "KC-LA",
-   "ko": 1796346900000,
-   "built": -102,
-   "now": 120.0,
-   "pts": -5.0,
-   "p": 0.4979,
-   "value": true,
-   "dir": "DRIFTED",
-   "tier": "",
-   "pulled": "2026-12-02 6:34",
-   "detail": "Rashee Rice rec yds 50+: FanDuel -102 at build -> +120 now (-5.0 implied pts against us)"
-  },
-  {
    "key": "Blake Corum|Receiving Yards|30",
    "pl": "Blake Corum",
    "m": "Receiving Yards",
@@ -225,6 +208,23 @@
    "tier": "",
    "pulled": "2026-12-02 6:34",
    "detail": "Travis Kelce rec yds 70+: FanDuel +188 at build -> +230 now (-4.4 implied pts against us)"
+  },
+  {
+   "key": "Rashee Rice|Receiving Yards|60",
+   "pl": "Rashee Rice",
+   "m": "Receiving Yards",
+   "ln": 60.0,
+   "gid": "KC-LA",
+   "ko": 1796346900000,
+   "built": 162,
+   "now": 194.0,
+   "pts": -4.2,
+   "p": 0.3787,
+   "value": false,
+   "dir": "DRIFTED",
+   "tier": "",
+   "pulled": "2026-12-02 6:34",
+   "detail": "Rashee Rice rec yds 60+: FanDuel +162 at build -> +194 now (-4.2 implied pts against us)"
   },
   {
    "key": "Josh Downs|Receptions|5",
@@ -295,23 +295,6 @@
    "detail": "Noah Gray rec yds 30+: FanDuel +310 at build -> +390 now (-4.0 implied pts against us)"
   },
   {
-   "key": "Rashee Rice|Longest Reception|15",
-   "pl": "Rashee Rice",
-   "m": "Longest Reception",
-   "ln": 15.0,
-   "gid": "KC-LA",
-   "ko": 1796346900000,
-   "built": -300,
-   "now": -250.0,
-   "pts": -3.6,
-   "p": 0.7011,
-   "value": false,
-   "dir": "DRIFTED",
-   "tier": "",
-   "pulled": "2026-12-02 6:34",
-   "detail": "Rashee Rice long rec 15+: FanDuel -300 at build -> -250 now (-3.6 implied pts against us)"
-  },
-  {
    "key": "Konata Mumpfield|Receiving Yards|80",
    "pl": "Konata Mumpfield",
    "m": "Receiving Yards",
@@ -327,6 +310,23 @@
    "tier": "",
    "pulled": "2026-12-02 6:34",
    "detail": "Konata Mumpfield rec yds 80+: FanDuel +290 at build -> +350 now (-3.4 implied pts against us)"
+  },
+  {
+   "key": "Rashee Rice|Longest Reception|30",
+   "pl": "Rashee Rice",
+   "m": "Longest Reception",
+   "ln": 30.0,
+   "gid": "KC-LA",
+   "ko": 1796346900000,
+   "built": 280,
+   "now": 330.0,
+   "pts": -3.1,
+   "p": 0.2179,
+   "value": false,
+   "dir": "DRIFTED",
+   "tier": "",
+   "pulled": "2026-12-02 6:34",
+   "detail": "Rashee Rice long rec 30+: FanDuel +280 at build -> +330 now (-3.1 implied pts against us)"
   },
   {
    "key": "Matthew Stafford|Rushing Yards|1",
