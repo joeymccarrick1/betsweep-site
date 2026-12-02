@@ -2140,6 +2140,43 @@ WRITERS = {
 TCSS = HOME_CSS = ""
 
 
+def results(sport):
+    """What a saved slip is graded from (owner 12/1: one slip across every sport; sport_slip.XJS grades it on the device): the finals and
+    the players' lines of the last few graded days, from the files the feeds-sports job already keeps for this sport's own record.
+    {"at", "g": {game id: [home score, away score, home, away]}, "p": {"player id|game id": {stat: n} or {"dnp": 1}}, "rows": [game ids
+    whose players are in]} - a game in "g" but not in "rows" has its final and is still waiting for player results."""
+    kind = KIND[sport]; fd = FEED_DIR[sport]; out = {"at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "g": {}, "p": {}, "rows": []}
+    if not CLONE: return out
+    try:
+        if kind == "cfb":
+            for r in (feed_json(f"{fd}/record.json") or {}).get("rows") or []:
+                f = r.get("final") or []
+                if len(f) == 2 and r.get("id"): out["g"][str(r["id"])] = [f[1], f[0], r.get("home"), r.get("away")]
+            return out
+        files = [f for f in sorted(feed_ls(sport, "")) if os.path.basename(f).startswith("graded-")][-6:]
+        for f in files:
+            G = feed_json(f) or {}
+            for gid, g in (G.get("games") or G.get("matches") or {}).items():
+                gid = str(gid); fin = g.get("final") or {}
+                if kind == "nba":
+                    a_, _, h_ = str(g.get("key") or "").partition("-")
+                    if h_ in fin and a_ in fin: out["g"][gid] = [int(float(fin[h_])), int(float(fin[a_])), h_, a_]
+                elif "home" in fin and "away" in fin and not g.get("beyond"):
+                    out["g"][gid] = [int(fin["home"]), int(fin["away"]), g.get("home"), g.get("away")]
+                if g.get("rows") is None or gid not in out["g"]: continue
+                out["rows"].append(gid)
+                for r in g["rows"]:
+                    k = f'{r.get("id")}|{gid}'
+                    if kind == "nba":
+                        out["p"][k] = {"dnp": 1} if r.get("dnp") else {s_: (r.get(s_) or [None, None, None])[2] for s_ in ("pts", "reb", "ast", "fg3")}
+                    else:
+                        got = r.get("got") or {}
+                        out["p"][k] = ({"g": got["g"], "a": got.get("a", 0), "sh": got.get("sh"), "sot": got.get("sot")} if "g" in got else {"u": 1}) if got.get("min") else {"dnp": 1}      # "u": he came on as a substitute and the record keeps only his minutes
+    except Exception as e:
+        print(f"{sport}: results for saved slips not built - {type(e).__name__}: {e}")
+    return out
+
+
 def write_sport(sport):
     B = json.load(open(os.path.join(OUT, f"{sport}_board.json"), encoding="utf-8"))
     kind = KIND[sport]; d = os.path.join(OUT, "sp", sport); os.makedirs(d, exist_ok=True)
@@ -2161,6 +2198,7 @@ def write_sport(sport):
         elif fn is None: raise SystemExit(f"{sport}: the registry lists /{sport}/{slug} but nothing writes it")
         else: h = fn(B) if kind != "soccer" else fn(sport, B)
         open(os.path.join(d, slug.strip("/") + ".html"), "w", encoding="utf-8").write(h); made.append(slug)
+    json.dump(results(sport), open(os.path.join(d, "res.json"), "w"), separators=(",", ":"))      # /<sport>/res.json, for grading saved slips
     return made
 
 

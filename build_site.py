@@ -1172,6 +1172,8 @@ for _sk in _SPP.KIND:
     for _f in sorted(os.listdir(_sd)):
         if _f.endswith(".html"):
             made.append(place(os.path.join(_sd, _f), os.path.join(OUT, "img-none"), os.path.join(_root, _f[:-5]), f"/{_sk}/{_f[:-5]}/"))
+        elif _f == "res.json":      # finals and player lines of the last graded days: what a saved slip of this sport is graded from
+            shutil.copy(os.path.join(_sd, _f), os.path.join(_root, "res.json"))
 if os.path.isdir(os.path.join(OUT, "data")):    # per-week box scores for /me/ slip grading (build_mydata.py)
     shutil.copytree(os.path.join(OUT, "data"), os.path.join(SITE, "data"), dirs_exist_ok=True)
 try:   # owner 11/27: player -> team for the small logos beside saved legs on My BetSweep (a saved leg is "player|market|line", no team)
