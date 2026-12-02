@@ -139,8 +139,8 @@ async def league(b, key, phone=True, theme="light"):
         cases = [[t["formation"], [COARSE(p["pos"]) if RL.detailed([q["pos"] for q in t["xi"]]) else p["pos"] for p in t["xi"]], [p.get("fp") for p in t["xi"]]] for _, _, t in TEAMS]
         cases += [[c[0], c[1], c[2][:-1] + [c[2][0]]] for c in cases[:3]] + [["4-2-3-1", ["F" if x == "D" else x for x in cases[2][1]], cases[2][2]], ["7-7-7", cases[2][1], cases[2][2]], [None, cases[2][1], cases[2][2]]]
         js = await pg.evaluate("(C) => C.map(c => window.BSPitch.fine(c[0], c[1], c[2]))", cases)
-        py = [RL.fine(c[0], c[1], c[2]) for c in cases]
-        check(js == py and sum(1 for x in py if x) >= 19, f"and a formation's numbers: {len(cases)} cases, {sum(1 for x in py if x)} resolved, the rest refused, the same both ways")
+        py = [RL.fine(c[0], c[1], c[2], B.get("places")) for c in cases]     # with the board's own table: the page reads formations the feed has learned since (4-4-2 on 12/2)
+        check(js == py and sum(1 for x in py if x) >= 19, f"and a formation's numbers: {len(cases)} cases, {sum(1 for x in py if x)} resolved, the rest refused, the same both ways (the board's table has {len(B.get('places') or {})} formations)")
         names = ["Pascal Groß", "Ferdi Kadıoğlu", "Martin Ødegaard", "Chema Andrés", "Jay Da Silva", "Abdul Fatawu Issahaku", "Viktor Gyökeres", "Jørgen Strand Larsen", "Łukasz Fabiański", "Jean-Philippe Mateta", "O'Brien", "  Two   Spaces ", "", None, "Đorđe Petrović", "Rasmus Højlund", "Þór", "Cœur Ævar"]
         check(await pg.evaluate("(N) => N.map(n => window.BSPitch.fold(n))", names) == [RL.fold(n) for n in names], f"a name is folded for matching as roles.py folds it ({len(names)} names with letters plain folding leaves alone)")
         tried = same = found = 0
