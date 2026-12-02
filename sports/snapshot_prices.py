@@ -9,10 +9,11 @@ WHEN a match is priced (the job runs every half hour and whenever the line-up fe
 spend nothing). Two pulls a match, as before 12/2; what moved is the second one (owner 12/2: "once lineups come out a lot of Fanduel
 lines get updated too. That's when people mostly make bets on soccer"):
   - once when it is within --hours (30) of kickoff and has no snapshot yet                       ("early": the day before)
-  - once after its elevens are in the line-up feed, --settle (4) minutes on                      ("lineups")
+  - once after its elevens are in the line-up feed, --settle (1) minute on                        ("lineups")
     The elevens' time is read from the line-up feed's public file (the feeds-sports branch, <sport>/lineups.json: posted_at).
-    Four minutes is enough because the feed is already late: on 12/2 the clubs named their teams at 1:00 PM Central for the 2:15
-    kickoffs and ESPN still had none at 1:12, so FanDuel has had a quarter of an hour by the time this job hears of them.
+    No longer wait is needed because the feed is already late: on 12/2 the clubs named their teams at 1:00 PM Central for the 2:15
+    kickoffs and ESPN had none until 1:16, so FanDuel has had a quarter of an hour by the time this job hears of them. The feed
+    job starts this one in the same run that first carries the elevens (.github/feeds_sports.py on the site repo, lineups_step).
     When that file is out of reach, or the elevens never show there: one pull inside the last --late (0.75) hours instead ("late").
   - one more ("again") only when the pull after the elevens came back with fewer markets than an earlier one, a quarter of an hour on
     (FanDuel had them down). At most once a match.
@@ -86,7 +87,7 @@ def posted_for(ev, feed):
     return None
 
 
-def due(ev, snaps, now, hours=30.0, late=0.75, posted=None, settle=4.0, sizes=None):
+def due(ev, snaps, now, hours=30.0, late=0.75, posted=None, settle=1.0, sizes=None):
     """which pull, if any, this event is owed now: 'early', 'lineups', 'late', 'again' or None (pure: tested in tests/sport_prices.py)
     posted: posted_for()'s answer.  sizes: how many markets each snapshot held, beside snaps (None where it was not recorded)."""
     ko = when(ev["commence_time"]); left = (ko - now).total_seconds() / 3600.0
@@ -98,7 +99,7 @@ def due(ev, snaps, now, hours=30.0, late=0.75, posted=None, settle=4.0, sizes=No
         else:
             ready = posted + dt.timedelta(minutes=settle)
             after = [i for i, t in enumerate(taken) if t >= ready or near(t, LAST)]
-            if not after and now < ready: return None                 # FanDuel takes the player markets down and re-posts them: wait
+            if not after and now < ready: return None                 # not yet: the feed job waits the same minute before it starts this job
         if not after: return "lineups"
         before = [n[i] for i in range(len(taken)) if i not in after and n[i] is not None]
         i = after[0]
@@ -152,7 +153,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("sport", choices=sorted(MARKETS)); ap.add_argument("--out", required=True)
     ap.add_argument("--hours", type=float, default=30.0); ap.add_argument("--late", type=float, default=0.75)
-    ap.add_argument("--settle", type=float, default=4.0, help="minutes FanDuel is given after the elevens show in the line-up feed")
+    ap.add_argument("--settle", type=float, default=1.0, help="minutes between the elevens showing in the line-up feed and the pull")
     ap.add_argument("--cap", type=int, default=1200); ap.add_argument("--reserve", type=int, default=1500)
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--again", type=int, default=0, help="also re-pull the next N events not yet started, owed or not (a hand-run, e.g. after a new field is saved); the caps still hold")

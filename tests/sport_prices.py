@@ -4,7 +4,7 @@ service's event is matched to the line-up feed's match, and what a run writes.
   python3 tests/sport_prices.py
 
 Owner 12/2: "once lineups come out a lot of Fanduel lines get updated too. That's when people mostly make bets on soccer" - so the
-second pull of a match follows its elevens (four minutes on) instead of being taken three hours out.
+second pull of a match follows its elevens (a minute on) instead of being taken three hours out.
 """
 import datetime as dt, io, json, os, sys, tempfile, contextlib
 
@@ -34,13 +34,13 @@ check("nothing in the last six minutes", due(5) is None and due(5, [20 * 60], po
 check("three hours out, early pull saved, no elevens: nothing owed", due(170, [20 * 60], posted=False) is None and due(170, [20 * 60]) is None)
 check("ninety minutes out, no elevens yet: still nothing", due(90, [20 * 60], posted=False) is None)
 
-# 3. after the elevens, four minutes on (the feed is already a quarter of an hour behind the clubs)
-check("elevens posted two minutes ago: wait", due(68, [20 * 60], posted=70) is None)
-check("elevens posted eleven minutes ago: owed", due(59, [20 * 60], posted=70) == "lineups")
-check("... and not twice", due(55, [20 * 60, 59], posted=70) is None)
-check("a pull taken before the four minutes were up does not count", due(59, [20 * 60, 68], posted=70) == "lineups")
-check("one taken right at the four minutes does", due(59, [20 * 60, 66], posted=70) is None)
-check("no early pull at all, elevens just in: wait, then one pull", due(68, [], posted=70) is None and due(59, [], posted=70) == "lineups")
+# 3. after the elevens, a minute on (the feed is already a quarter of an hour behind the clubs, so there is nothing to wait for)
+check("elevens posted half a minute ago: wait", due(69.5, [20 * 60], posted=70) is None)
+check("elevens posted two minutes ago: owed", due(68, [20 * 60], posted=70) == "lineups")
+check("... and not twice", due(55, [20 * 60, 68], posted=70) is None)
+check("a pull taken before the minute was up does not count", due(59, [20 * 60, 69.5], posted=70) == "lineups")
+check("one taken right at the minute does", due(59, [20 * 60, 69], posted=70) is None)
+check("no early pull at all, elevens just in: wait, then one pull", due(69.5, [], posted=70) is None and due(68, [], posted=70) == "lineups")
 check("a longer wait can be asked for", due(59, [20 * 60], posted=70, settle=15.0) is None and due(54, [20 * 60], posted=70, settle=15.0) == "lineups")
 check("elevens in but the feed kept no time: owed at once", due(66, [20 * 60], posted=True) == "lineups")
 check("... once", due(60, [20 * 60, 66], posted=True) is None)
@@ -122,8 +122,8 @@ with tempfile.TemporaryDirectory() as out:
     rc, log, calls = run(at(170), {"matches": []}, EIGHT, out)
     check("run 2, three hours out: nothing owed, nothing spent", len(calls) == 1 and use()["2026-12"]["epl"] == 8 and "0 owed" in log, log)
     feed = {"matches": [dict(FEED["matches"][1], posted_at=z(at(70)))]}
-    rc, log, calls = run(at(68), feed, EIGHT, out)
-    check("run 3, elevens two minutes old: waits", len(calls) == 1 and "0 owed" in log and "1 with elevens" in log, log)
+    rc, log, calls = run(at(69.6), feed, EIGHT, out)
+    check("run 3, elevens 24 seconds old: waits", len(calls) == 1 and "0 owed" in log and "1 with elevens" in log, log)
     rc, log, calls = run(at(59), feed, EIGHT[:3], out)
     r = json.load(open(os.path.join(out, "epl", idx()["ev1"]["files"][-1])))
     check("run 4, eleven minutes after the elevens: the pull, marked as such", len(calls) == 2 and r["pull"] == "lineups" and idx()["ev1"]["mk"] == [8, 3] and "1 after the line-ups" in log, log)
