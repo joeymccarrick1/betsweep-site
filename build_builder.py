@@ -2823,6 +2823,10 @@ BUILDER_JS = r"""
     document.addEventListener('keydown', function esc0(e){ if(e.key === 'Escape'){ ov.remove(); document.removeEventListener('keydown', esc0); } });
     return ov; }
   function saveFlow(){ var ks = curKeys(); if(!ks.length){ $('#fdnote').textContent = 'Add a leg or two first.'; svPop('<h3>Nothing to save yet</h3><p>Add a leg or two first.</p><div class="svbt"><button type="button" class="pri dn">OK</button></div>'); return; }
+    if(window.BSX && BSX.keep && BSX.count && BSX.count()){   /* 12/1: the slip also holds another sport's legs - it is one bet, saved whole in the mixed list My BetSweep grades leg by leg (sport_slip.XJS keep) */
+      var xcl = []; try { xcl = legsForKeys(ks, gmapOf(Object.keys(sel))) || []; } catch(e){}
+      var xr = BSX.keep({w: D.week, nfl: ks.map(function(k, i){ var l = xcl[i] || {}, a = String(k).split('|'); return {k: k, n: a[0], l: a.slice(1).join(' '), p: l.p > 0 ? l.p : 0.5, o: l.o != null ? (l.o > 0 ? '+' : '') + Math.round(l.o) : null}; })});
+      $('#fdnote').textContent = xr ? 'Saved with its other-sport legs.' : 'This browser would not save it.'; svPop(xr ? '<h3>Saved</h3><p><b>' + esc(xr.name) + '</b> has legs from more than one sport, so it is under Other sports and mixed slips on My BetSweep, graded leg by leg.</p><div class="svbt"><a href="/me/#xslips">My BetSweep</a><button type="button" class="pri dn">OK</button></div>' : '<h3>Not saved</h3><p>This browser would not save it.</p><div class="svbt"><button type="button" class="pri dn">OK</button></div>'); return; }
     var cg = gmapOf(Object.keys(sel));   // which game each shared total key means in this slip
     var all = savedSlips(), dup = all.filter(function(s){ return sameSet(s.keys, ks) && JSON.stringify(s.g || {}) === JSON.stringify(cg); })[0];
     if (dup){ $('#fdnote').textContent = 'Already saved as "' + (dup.name||'Slip') + '".'; renderSaved(); svPop('<h3>Already saved</h3><p>This slip is saved as <b>' + esc(dup.name || 'Slip') + '</b>. It is in Saved slips and on My BetSweep.</p><div class="svbt"><a href="/me/">My BetSweep</a><button type="button" class="pri dn">OK</button></div>'); return; }
