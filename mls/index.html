@@ -118,7 +118,7 @@ body.compact .card:not(.expanded) > .nbstate{display:flex;border-top:0;padding:0
 </style>
 <style>
 .pl .pdetail .munote{margin:8px 2px 0;font-size:11.5px;line-height:1.4;color:var(--mute)}
-.pl .pdetail .sc .sch{flex-wrap:wrap;row-gap:3px} .pl .pdetail .sc .sch .mu{max-width:100%}
+.pl .pdetail .sc .sch{flex-wrap:wrap;row-gap:3px} .pl .pdetail .sc .sch .mu{max-width:100%} .pl .pdetail .sc .fd{white-space:normal;flex-wrap:wrap;row-gap:1px} .pl .pdetail .sc .fd > *{white-space:nowrap}
 .card .hd .tm .ha{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
 .dsum .dm.eplmu{background:none;color:var(--ink);padding:0;align-items:center;gap:5px} .dm.eplmu .mu{display:inline-flex;border-radius:3px;overflow:hidden;font-family:var(--display);font-weight:700;font-size:10.5px;white-space:nowrap;border:1px solid var(--line)} .dm.eplmu .mu i{font-style:normal;color:#fff;padding:1px 5px} .dm.eplmu .mu b{font-weight:600;font-size:9px;padding:1px 3px;background:var(--chalk);color:var(--mute)}
 .dsum .dgrid:has(.eplmu){grid-template-columns:1fr}
@@ -235,7 +235,7 @@ aside.bslip i.sptag,.bslip i.sptag{font-style:normal;font-family:var(--display);
 aside.bslip .sstyp b{font-weight:700;color:var(--ink)} aside.bslip .sstyp .up{color:var(--good)} aside.bslip .sstyp .dn{color:var(--bad)}
 aside.bslip > ul.legs2 > li.l2 > .t > small i{font-style:normal;font-weight:700} aside.bslip > ul.legs2 > li.l2 > .t > small i.up{color:var(--good)} aside.bslip > ul.legs2 > li.l2 > .t > small i.dn{color:var(--bad)}
 .nblad em .addmini{margin-left:2px;width:24px;height:24px;font-size:15px} .nblad em:has(.addmini){padding-right:3px;align-items:center}
-.sl .sc .addmini.sca{position:absolute;right:8px;bottom:8px;margin:0} .sl .sc:has(.sca){position:relative} .sl .sc:has(.sca) .fd{padding-right:34px}
+.sl .sc .addmini.sca{position:absolute;right:8px;top:8px;bottom:auto;margin:0} .sl .sc:has(.sca){position:relative} .sl .sc:has(.sca) .sch > small{flex:0 0 100%;display:flex;align-items:center;min-height:28px;padding-right:36px;box-sizing:border-box}   /* owner 12/1 8:01 PM: at the bottom the + sat over '2+: 16%'. It now sits in the box's top corner, beside the label */
 .eplmk span:has(.addmini){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center} .eplmk span:has(.addmini) small{grid-column:1 / -1} .eplmk span .addmini{margin:0}
 .addmini.in{font-size:14px}
 .eplmk.eplres{grid-template-columns:repeat(3,minmax(0,1fr));padding-top:2px} .eplmk.cfadd{grid-template-columns:repeat(2,minmax(0,1fr))} .eplmk.cfadd b{font-size:15px;overflow-wrap:anywhere}
