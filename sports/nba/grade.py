@@ -56,9 +56,12 @@ def save(path, obj):
     os.replace(tmp, path)
 
 
+ROLE_UP = 3.0          # minutes above his recent baseline that count as a bigger role (build_sport_pages.ROLE_UP)
+
+
 def slim(p):
     """what is kept of a board player at the lock: enough to grade him and to show the result"""
-    return {"id": str(p.get("id")), "name": p.get("name"), "team": p.get("team"), "opp": p.get("opp"), "grp": p.get("grp"), "min": p.get("min"),
+    return {"id": str(p.get("id")), "name": p.get("name"), "team": p.get("team"), "opp": p.get("opp"), "grp": p.get("grp"), "min": p.get("min"), "base_min": p.get("base_min"),
             "proj": {k: (p.get("proj") or {}).get(k) for k in STATS}, "avg": {k: (p.get("avg") or {}).get(k) for k in STATS},
             "ladder": {k: [[r[0], r[1]] for r in ((p.get("ladder") or {}).get(k) or [])] for k in STATS},
             "tag": ((p.get("status") or {}).get("tag") or "")}
@@ -126,6 +129,9 @@ def bucket(p):
 
 def empty():
     return {"games": 0, "players": 0, "dnp": 0, "stats": {k: {"n": 0, "model": 0.0, "base": 0.0, "err": 0.0} for k in STATS}, "min": {"n": 0, "abs": 0.0, "err": 0.0},
+            # 12/1: the players the board had ROLE_UP+ minutes above their recent baseline at the lock - in tests the model's lead over a season
+            # average is 12 to 16% on points for them and 1 to 2.5% for everyone else (research/nba_role_edge.py). Kept apart so live can say.
+            "role": {k: {"n": 0, "model": 0.0, "base": 0.0} for k in STATS},
             "cal": {k: [[0, 0, 0.0] for _ in range(len(EDGES) + 1)] for k in STATS}}
 
 
@@ -141,6 +147,10 @@ def add(a, b):
                 a["cal"][k][i][j] += row[j]
     for f in ("n", "abs", "err"):
         a["min"][f] += b["min"][f]
+    a.setdefault("role", {k: {"n": 0, "model": 0.0, "base": 0.0} for k in STATS})
+    for k in STATS:                                 # a night graded before 12/1 has no "role" block: it adds nothing
+        for f in ("n", "model", "base"):
+            a["role"][k][f] += ((b.get("role") or {}).get(k) or {}).get(f, 0)
     return a
 
 
@@ -161,12 +171,16 @@ def grade_game(lg, box):
         S["players"] += 1
         if isinstance(p.get("min"), (int, float)):
             S["min"]["n"] += 1; S["min"]["abs"] += abs(p["min"] - a["min"]); S["min"]["err"] += p["min"] - a["min"]
+        up = (p["min"] - p["base_min"]) if isinstance(p.get("min"), (int, float)) and isinstance(p.get("base_min"), (int, float)) else None
+        if up is not None and up >= ROLE_UP: row["up"] = round(up, 1)
         for k in STATS:
             m, base = (p.get("proj") or {}).get(k), (p.get("avg") or {}).get(k)
             row[k] = [m, base, a[k]]
             if isinstance(m, (int, float)) and isinstance(base, (int, float)):
                 st = S["stats"][k]
                 st["n"] += 1; st["model"] += abs(m - a[k]); st["base"] += abs(base - a[k]); st["err"] += m - a[k]
+                if "up" in row:
+                    rl = S["role"][k]; rl["n"] += 1; rl["model"] += abs(m - a[k]); rl["base"] += abs(base - a[k])
             for L, pr in (p.get("ladder") or {}).get(k) or []:
                 if isinstance(pr, (int, float)) and isinstance(L, (int, float)):
                     c = S["cal"][k][bucket(pr)]
@@ -184,6 +198,9 @@ def rounded(S):
             row[2] = round(row[2], 4)
     for f in ("abs", "err"):
         S["min"][f] = round(S["min"][f], 4)
+    for k in STATS:
+        for f in ("model", "base"):
+            if k in (S.get("role") or {}): S["role"][k][f] = round(S["role"][k][f], 4)
     return S
 
 

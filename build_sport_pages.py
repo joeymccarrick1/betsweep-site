@@ -1808,7 +1808,7 @@ BUILD_JS = r"""(function(){
   function best(){
     var L = D.best.filter(function(b){ return (!mk || b[1] === mk) && live(G[D.pl[b[0]].g]); }).slice(0, 12);
     document.getElementById('bbest').innerHTML = L.map(function(b){ var p = D.pl[b[0]], g = G[p.g], l = pleg(p, b[1], p.mk[b[1]][b[2]]);
-      return '<article class="bbc"><div class="bbt"><b>' + E(l.n) + (p.r ? ' <small>' + E(p.r) + '</small>' : '') + '</b><i>' + pc(l.p) + '</i></div><p>' + E(l.l) + (l.o ? ' · FanDuel ' + E(l.o) : '') + '</p><p>' + E(g.gk) + ' · ' + E(g.when) + '</p>' + addBtn(l, 'bbadd', '✓ In your parlay', '+ Add to parlay') + '</article>'; }).join('')
+      return '<article class="bbc"><div class="bbt"><b>' + E(l.n) + (p.r ? ' <small>' + E(p.r) + '</small>' : '') + '</b><i>' + pc(l.p) + '</i></div><p>' + E(l.l) + (l.o ? ' · FanDuel ' + E(l.o) : '') + (p.ru ? ' · <b class="bbru">+' + p.ru + ' min tonight</b>' : '') + '</p><p>' + E(g.gk) + ' · ' + E(g.when) + '</p>' + addBtn(l, 'bbadd', '✓ In your parlay', '+ Add to parlay') + '</article>'; }).join('')
       || (D.lines.filter(function(x){ return x.b && live(G[x.g]) && (!mk || x.m === mk); }).slice(0, 12).map(function(x){ var g = G[x.g];
         return '<article class="bbc"><div class="bbt"><b>' + E(x.n) + '</b><i>' + pc(x.p) + '</i></div><p>' + E(x.l) + (x.o ? ' · ' + E(x.bn || '') + ' ' + E(x.o) : '') + '</p><p>' + E(g.gk) + ' · ' + E(g.when) + '</p>' + addBtn(x.leg, 'bbadd', '✓ In your parlay', '+ Add to parlay') + '</article>'; }).join('') || '<p class="none">No leg in that market right now.</p>'); }
   function gbody(gi){ var g = G[gi], v = view[gi] || (D.pl.length ? 'pl' : 'gl'), qq = q.toLowerCase(), isLine = !!mk && !MK[mk][2];
@@ -1857,7 +1857,7 @@ BUILD_JS = r"""(function(){
 BUILD_CSS = r"""
 .bsec{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:18px 0 8px} .bsec b{font-family:var(--display);font-weight:700;font-size:21px;letter-spacing:.01em} .bsec small{color:var(--mute);font-size:13px}
 #bbest{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 10px;margin:0 -2px;scrollbar-width:none} #bbest::-webkit-scrollbar{display:none}
-.bbc{flex:0 0 84%;max-width:330px;scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 13px 13px;display:flex;flex-direction:column;gap:3px}
+.bbru{color:var(--ink);font-weight:700} .bbc{flex:0 0 84%;max-width:330px;scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 13px 13px;display:flex;flex-direction:column;gap:3px}
 .bbc .bbt{display:flex;align-items:baseline;justify-content:space-between;gap:10px} .bbc .bbt b{font-size:16.5px;font-weight:600;min-width:0} .bbc .bbt b small{font-family:var(--display);font-weight:700;font-size:12px;color:var(--mute);letter-spacing:.04em}
 .bbc .bbt i{font-style:normal;font-family:var(--display);font-weight:700;font-size:22px;font-variant-numeric:tabular-nums} .bbc p{margin:0;color:var(--mute);font-size:13.5px;line-height:1.4}
 .bbadd{margin-top:9px;min-height:44px;border:0;border-radius:10px;background:var(--ink);color:var(--bg);font-family:var(--display);font-weight:700;font-size:14px;letter-spacing:.06em;text-transform:uppercase;cursor:pointer} .bbadd.in{background:var(--red);color:#fff}
@@ -1944,11 +1944,13 @@ def builder(sport, B):
                 if R: mk[s] = R
             if not mk: continue
             st = (p.get("status") or {}).get("tag") if isinstance(p.get("status"), dict) else None
-            pl.append({"id": p["id"], "n": p["name"], "r": p.get("pos") or p.get("grp") or "", "g": gi[p["game"]], "s": 0 if p["team"] == g["a"] else 1, "mk": mk, **({"tg": st} if st else {})})
+            ru = (p.get("min") or 0) - (p.get("base_min") or p.get("min") or 0)       # a bigger role tonight (nba_best has the evidence): those legs lead
+            pl.append({"id": p["id"], "n": p["name"], "r": p.get("pos") or p.get("grp") or "", "g": gi[p["game"]], "s": 0 if p["team"] == g["a"] else 1, "mk": mk, **({"tg": st} if st else {}),
+                       **({"ru": int(round(ru))} if ru >= ROLE_UP else {})})
             for s, R in mk.items():
                 c = [i for i, r in enumerate(R) if 0.52 <= r[1] <= 0.72 and r[0] >= FLOOR[s]]
-                if c: best.append((R[c[0]][1], len(pl) - 1, s, c[0]))
-        best_note = "the model's 52 to 72% legs, most likely first"
+                if c: best.append((R[c[0]][1] + (2.0 + (1.0 if s == "pts" else 0.0) if ru >= ROLE_UP else 0.0), len(pl) - 1, s, c[0]))
+        best_note = "players with a bigger role tonight first, then the model's 52 to 72% legs, most likely first"
     else:
         T, col, M = s_ctx(B); FD = fd_prices(sport, B); idg = True
         for m in s_matches(B):
