@@ -1,0 +1,68 @@
+(function(){
+  var btn = document.getElementById('postsl'), dlg = document.getElementById('sdlg'); if(!dlg) return;
+  var $ = function(id){ return document.getElementById(id); };
+  // 11/22 (owner: "Make it easier for you to send saved betslips to social"): the same form can be opened for a list of legs handed to
+  // it - window.BSPostLegs(legs, {week, ko(gid), title, odds, done(postId), say(text)}) - which is how My BetSweep posts a saved slip
+  // without a trip through the builder. SRC is that hand-off; with none, the form posts the open slip exactly as before.
+  var SRC = null;
+  function legsNow(){ return SRC ? SRC.legs : (window.bsSlipLegs ? window.bsSlipLegs() : []); }
+  function koOf(g){ return SRC && SRC.ko ? SRC.ko(g) : (window.bsGameKo ? window.bsGameKo(g) : null); }
+  function msg(t, err){ var m = $('sdM'); m.textContent = t || ''; m.className = 'msg' + (err ? ' err' : ''); }
+  if(btn) btn.addEventListener('click', function(){ SRC = null; $('sdF').value = ''; openForm(); });
+  /* owner 11/29 6:49 PM: "when you post slips on Social page you can also import Fanduel link". Only FanDuel's own share link is taken
+     (https://[xx.]sportsbook.fanduel.com/addToBetslip?...shareCode=<4-16 letters/digits>), and only its code is kept - the card rebuilds the
+     link from it, as for a saved slip's code. Anything else in the box is refused with a plain message. */
+  function fdCode(v){ v = String(v || '').trim(); if(!v) return ''; var m = /^https:\/\/(?:[a-z]{2}\.)?sportsbook\.fanduel\.com\/addToBetslip\?(?:[^#\s]*&)?shareCode=([A-Za-z0-9]{4,16})(?:&[^#\s]*)?$/.exec(v); return m ? m[1] : null; }
+  window.BSPostLegs = function(ls, opt){ opt = opt || {}; SRC = {legs: ls || [], ko: opt.ko, week: opt.week, done: opt.done, say: opt.say, sc: /^[A-Za-z0-9]{4,16}$/.test(opt.sc || '') ? opt.sc : null};
+    $('sdT').value = opt.title || ''; $('sdO').value = opt.odds ? ((+opt.odds > 0 ? '+' : '') + (+opt.odds)) : ''; $('sdF').value = SRC.sc ? 'https://sportsbook.fanduel.com/addToBetslip?shareCode=' + SRC.sc : ''; openForm(); };
+  function legLine(l){ if(l.gl) return l.pl; if(/^(Anytime|First|Either|2\+|3\+) ?TD$/.test(l.m)) return l.pl + ' ' + l.m.toLowerCase(); if(/^Under /.test(l.m)) return l.pl + ' under ' + l.ln + ' ' + l.m.slice(6).toLowerCase(); return l.pl + ' ' + Math.round(l.ln || 1) + '+ ' + String(l.m).toLowerCase(); }
+  function openForm(){
+    var A = window.bsAccount; var ls = legsNow();
+    if(!ls.length){ alertish('Add some legs first.'); return; }
+    // a slip handed over from a list has no betslip on the page to look at, so the form says what is about to go up
+    var L = $('sdL'); if(L){ L.hidden = !SRC; L.textContent = SRC ? ls.length + ' leg' + (ls.length === 1 ? '' : 's') + ': ' + ls.slice(0, 4).map(legLine).join('; ') + (ls.length > 4 ? '; and ' + (ls.length - 4) + ' more' : '') : ''; }
+    // a slip read from a screenshot on Social (bs_postnow): the price on the picture is offered only while the slip is exactly those legs
+    try{ var pn = JSON.parse(sessionStorage.getItem('bs_postnow') || 'null'), ks = ls.map(function(l){ return l.pl + '|' + l.m + '|' + Math.round(l.ln || 1); }).sort();
+      if(pn && pn.odds && Date.now() - (+pn.t || 0) < 30 * 60e3 && !$('sdO').value && pn.keys && pn.keys.length === ks.length && pn.keys.every(function(k, i){ return k === ks[i]; })) $('sdO').value = (pn.odds > 0 ? '+' : '') + pn.odds; }catch(e){}
+    if(!A || !A.client){ alertish('Accounts are not available right now.'); return; }
+    if(!A.user){ var s = document.querySelector('#bsacct button'); if(s) s.click(); return; }   // opens the sign-in dialog
+    var started = ls.filter(function(l){ var k0 = koOf(l.g); return k0 && Date.now() >= k0; });
+    msg(started.length ? 'Remove the legs from games that already kicked off first.' : '', !!started.length);
+    $('sdH').textContent = '…'; A.client.from('feed_profiles').select('handle').eq('user_id', A.user.id).then(function(q){ var h = q && q.data && q.data[0] && q.data[0].handle;   // 11/16: the name the account chose (sql/social_v4.sql), else the assigned one
+      if(h){ $('sdH').textContent = '@' + h; return; } return A.client.rpc('feed_handle', {u: A.user.id}).then(function(r){ $('sdH').textContent = r.data ? '@' + r.data : '(assigned when you post)'; }); }, function(){ $('sdH').textContent = '(assigned when you post)'; });
+    $('sdGo').disabled = !!started.length; dlg.hidden = false; $('sdT').focus();
+  }
+  function alertish(t){ if(SRC && SRC.say){ SRC.say(t); return; } var f = document.getElementById('flags') || document.getElementById('bslipFlags'); if(f){ f.innerHTML = '⚠ ' + t; } }
+  // same list and normalisation as feed_clean() in the SQL: instant feedback here, the server has the final say
+  var BAD1 = ['fuck','fck','fuk','fvck','phuck','shit','cunt','bitch','asshole','pussy','whore','slut','nigg','retard','kike','chink','wetback','tranny','dyke','twat','jizz','rape','nazi','hitler','porn','blowjob','handjob','motherf','bastard','douche','wank','bollock','arsehole','pedo','paedo'];
+  var BAD2 = ['ass','damn','piss','tit','hoe','sex','anal','nig','fag','coon','dick','cock','cum','spic','cox'];
+  function clean(t){ if(!t) return true; var n = t.toLowerCase(); var L = {'0':'o','1':'i','3':'e','4':'a','5':'s','7':'t','8':'b','@':'a','$':'s','!':'i','|':'l'}; n = n.replace(/[01345789@$!|]/g, function(c){ return L[c] || c; }).replace(/[^a-z ]/g, '');
+    var j = n.replace(/ /g, ''); for(var i = 0; i < BAD1.length; i++) if(j.indexOf(BAD1[i]) >= 0) return false;
+    for(i = 0; i < BAD2.length; i++) if(new RegExp('(^|\\s)' + BAD2[i] + 's?(\\s|$)').test(n)) return false; return true; }
+  $('sdX').addEventListener('click', function(){ dlg.hidden = true; });
+  dlg.addEventListener('click', function(e){ if(e.target === dlg) dlg.hidden = true; });
+  $('sdGo').addEventListener('click', function(){
+    var A = window.bsAccount, ls = legsNow(); if(ls.length > 25){ msg('Social posts take up to 25 legs - this slip has ' + ls.length + '.', true); return; } var h = ($('sdH').textContent || '').replace(/^@/, ''), t = $('sdT').value.trim(), o = $('sdO').value.trim().replace(/[^0-9+-]/g, '');
+    if(!/^[A-Za-z0-9_.]{2,20}$/.test(h)) h = 'sweeper';   // the server assigns the real one on insert
+    if(!clean(t)){ msg('Keep the title clean - that one will not post.', true); return; }
+    var odds = o ? parseInt(o, 10) : null; if(o && (isNaN(odds) || Math.abs(odds) < 100)){ msg('Price looks off - use American odds like +650 or -120.', true); return; }
+    var kos = ls.map(function(l){ return koOf(l.g); }).filter(Boolean);
+    if(!kos.length){ msg('Could not read kickoff times for these legs.', true); return; }
+    var legs = ls.map(function(l){ return {k: l.pl + '|' + l.m + '|' + Math.round(l.ln || 1), pl: l.pl, m: l.m, ms: l.ms, ln: l.ln, o: l.o, g: l.g, tm: l.tm, opp: l.opp,
+      fd: l.fd && l.fd.m && l.fd.s ? {m: l.fd.m, s: l.fd.s} : null, gl: l.gl ? {k: l.gl.k, side: l.gl.side} : null, ko: koOf(l.g), ob: l.ob ? 1 : undefined}; });
+    var fc = fdCode($('sdF').value); if(fc === null){ msg('That is not a FanDuel share link - copy it from FanDuel\'s betslip (Share), like https://sportsbook.fanduel.com/addToBetslip?shareCode=…', true); return; }
+    var sc = fc || (SRC && SRC.sc) || ''; if(sc && legs.length) legs[0].sc = sc;   // 11/25: the poster's own FanDuel share code rides on the first leg (no new column); the feed rebuilds the link from it
+    if(odds == null && ls.some(function(l){ return !l.o; })){ msg('Type the FanDuel price for the whole slip - a leg BetSweep has no line for has no price of its own.', true); return; }
+    var dec = ls.reduce(function(a, l){ return l.o ? a * (l.o > 0 ? 1 + l.o / 100 : 1 + 100 / -l.o) : a; }, 1);
+    var row = {handle: h, title: t || null, week: ((SRC && SRC.week) || (window.__BS || {}).week || (window.__BSL || {}).week || +window.__BSW || null), legs: legs, fd_odds: odds != null ? odds : Math.round(dec >= 2 ? (dec - 1) * 100 : -100 / (dec - 1)),
+      first_ko: new Date(Math.min.apply(null, kos)).toISOString(), last_ko: new Date(Math.max.apply(null, kos)).toISOString()};
+    $('sdGo').disabled = true; msg('Posting…');
+    A.client.from('feed_posts').insert(row).select('id').then(function(r){
+      $('sdGo').disabled = false;
+      if(r.error){ var em = r.error.message || '', ec = r.error.code || ''; msg((ec === '42P01' || ec === 'PGRST205') ? 'Social is still being set up - try again soon.' : /title_check/.test(em) ? 'That title is too long (60 characters max).' : /legs_check/.test(em) ? 'Social posts take 1 to 25 legs.' : /fd_odds_check/.test(em) ? 'That price looks off - check the odds.' : 'Could not post: ' + em + (ec ? ' (' + ec + ')' : ''), true); try{ console.error('feed post', r.error); }catch(e){} return; }
+      var pid = (r.data && r.data[0] && r.data[0].id) || '';
+      if(SRC && SRC.done){ var d0 = SRC.done; msg('Posted to Social.'); setTimeout(function(){ dlg.hidden = true; msg(''); d0(pid); }, 700); return; }   // My BetSweep: stay here, the slip's row says it is on Social
+      msg('Posted! Opening Social…'); setTimeout(function(){ location.href = '/social/#p' + pid; }, 600);
+    });
+  });
+})();

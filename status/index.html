@@ -94,7 +94,10 @@ a{color:var(--ink)}
     else top.push(row(bump('warn'), 'No price check on record', 'data/price-moves.json did not load', ''));
     if(S){ var bad = (S.steps || []).filter(function(x){ return !x.ok; });
       top.push(row(bump(bad.length ? (bad.some(function(x){ return x.lv !== 'soft'; }) ? 'bad' : 'warn') : 'ok'), bad.length ? bad.length + (bad.length === 1 ? ' step' : ' steps') + ' did not finish' : 'Every step finished', bad.length ? bad.map(function(x){ return x.l; }).join(', ') : (S.steps || []).length + ' steps', ''));
-      top.push(row(bump(S.checks === 'ok' ? 'ok' : 'bad'), S.checks === 'ok' ? 'The built site passed its checks' : 'The built site failed its checks', '', '')); }
+      top.push(row(bump(S.checks === 'ok' ? 'ok' : 'bad'), S.checks === 'ok' ? 'The built site passed its checks' : 'The built site failed its checks', '', ''));
+      // 12/2: a concept page (the Game Desk) with a problem never holds the site and is not published: the gate puts the copy from the
+      // publish before back and writes the page's name and the kind of problem here (tests/gate.py)
+      if(S.held && S.held.length) top.push(row(bump('warn'), S.held.length === 1 ? 'A concept page was kept back' : S.held.length + ' concept pages were kept back', S.held.slice(0, 3).map(function(h){ return h.page + ': ' + h.why; }).join(' · ') + ' · the copy from the publish before stays up', '')); }
     $('stnow').innerHTML = top.join('');
     $('stlede').textContent = worst === 'ok' ? 'Everything that should have run, ran.' : worst === 'warn' ? 'Running, with something to look at.' : 'Something needs attention.';
     if(!S) return;
@@ -108,6 +111,6 @@ a{color:var(--ink)}
   });
 })();</script>
 <p style="max-width:1360px;margin:10px auto 40px;padding:0 16px;color:var(--mute);font-size:12px;line-height:1.5">Information and analysis only, not betting advice; no outcome is guaranteed. 21+ (18+ where permitted). Problem gambling help: 1-800-GAMBLER. BetSweep is not affiliated with FanDuel or the NFL. Follow <a href="https://x.com/bet_sweep" style="color:var(--ink)">@bet_sweep on X</a> and <a href="https://www.instagram.com/bet_sweep" style="color:var(--ink)">Instagram</a>. Questions, corrections or a leg that graded wrong: <a href="mailto:support@betsweep.co" style="color:var(--ink)">support@betsweep.co</a>. BetSweep may earn a commission when you bet through links on this site; it never changes a pick or a grade (<a href="/responsible-gambling/" style="color:var(--ink)">disclosures</a>). © 2026 BetSweep LLC. BetSweep™ is a trademark of BetSweep LLC (U.S. Serial No. 50169404). · <a href="/guide/" style="color:var(--ink)">How to read BetSweep</a> · <a href="/terms/" style="color:var(--ink)">Terms</a> · <a href="/privacy/" style="color:var(--ink)">Privacy</a> · <a href="/responsible-gambling/" style="color:var(--ink)">Responsible gambling</a>.</p><nav class="apptabs" aria-label="app tabs"><a href="/" class=""><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span>Today</span></a><a href="/boards/" class=""><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg><span>Boards</span></a><a href="/build/" class=""><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/><circle cx="12" cy="12" r="9"/></svg><span>Builder</span></a><a href="/live/" class=""><svg viewBox="0 0 24 24"><path d="M4 12h3l2-6 4 12 2-6h5"/></svg><span>Live</span></a><a href="/sports/" class="spt "><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9" ry="5.5" transform="rotate(-35 12 12)"/><path d="M9.5 14.5l5-5M10 11.5l2.5 2.5M11.8 9.7l2.5 2.5"/></svg><span>NFL</span></a></nav>
-<script src="/s/app-b6d620881b.js" defer></script>
+<script src="/s/app-202a50b9fd.js" defer></script>
 </body>
 </html>

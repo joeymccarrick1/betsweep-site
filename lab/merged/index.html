@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Concept: the Matchup Boards and the Parlay Builder on one page."><meta name="robots" content="noindex">
+<meta name="description" content="A concept: one game&#x27;s board, lines and player legs on one page.">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -11,797 +11,322 @@
 <script>try{var _t=localStorage.getItem("bs_theme");if(_t==="dark"||_t==="light")document.documentElement.setAttribute("data-theme",_t);var _b=localStorage.getItem("bs_book");if(_b==="dk"||_b==="hr")document.documentElement.setAttribute("data-book",_b)}catch(e){}try{if(window.top!==window.self&&window.parent.location.origin===location.origin)document.documentElement.classList.add("bsembed")}catch(e){}</script>
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="BetSweep">
-
-
-
-
-
-
+<link rel="canonical" href="https://betsweep.co/lab/merged/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="BetSweep">
+<meta property="og:title" content="BetSweep Game Desk"><meta property="og:description" content="A concept: one game&#x27;s board, lines and player legs on one page.">
+<meta property="og:url" content="https://betsweep.co/lab/merged/"><meta property="og:image" content="https://betsweep.co/og.png">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="BetSweep Game Desk">
+<meta name="twitter:description" content="A concept: one game&#x27;s board, lines and player legs on one page."><meta name="twitter:image" content="https://betsweep.co/og.png">
 <script>window.__BS_ACCOUNT={url:"https://fuwiqijgkgbzvnfnsans.supabase.co",key:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ1d2lxaWpna2dienZuZm5zYW5zIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1NDMxNzMsImV4cCI6MjEwODExOTE3M30.cHHSmNne8GWkMvVO5n3DRIyrmC2D0hmpI8DNbOxs7eU",google:false};</script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script defer src="/account.js"></script><script defer src="/risk.js"></script>
 <link rel="preload" href="/s/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/s/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin><meta charset="utf-8">
-<title>BetSweep Game Desk (concept)</title>
+<title>BetSweep Game Desk</title>
+<meta name="robots" content="noindex">
 <link rel="stylesheet" href="/s/tpl-3a7931020d.css">
-<style>/*LIVECSS*/
-/*BOOKSCSS*/
-/* 11/4 page weight: off-screen game cards skip layout and paint (the boards page is ~1.5 MB of markup); render mode keeps everything live for screenshots */
-.card{content-visibility:auto;contain-intrinsic-size:auto 900px} body.render .card,.card.shooting{content-visibility:visible}
-/* 11/16: played games fold on the boards ("N games already played"); the builder has its own (details.gdone) */
-.grid>details.bdone{grid-column:1/-1;min-width:0;border:1px solid var(--line);border-radius:14px;background:var(--card)}
-details.bdone>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:14px;row-gap:2px;align-items:center;min-height:48px;padding:13px 18px 13px 16px;color:var(--ink)} details.bdone>summary::-webkit-details-marker{display:none}
-details.bdone>summary b{grid-column:1;font-family:var(--display);font-weight:700;font-size:18px;line-height:1.2} details.bdone>summary small{grid-column:1;color:var(--mute);font-size:13px;line-height:1.35}
-details.bdone>summary::after{content:"";grid-column:2;grid-row:1 / span 2;width:9px;height:9px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:translateY(-3px) rotate(45deg)} details.bdone[open]>summary::after{transform:translateY(2px) rotate(225deg)}
-details.bdone>.bdgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,640px),1fr));gap:22px;padding:0 10px 10px}
-body.compact details.bdone>.bdgrid{grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:14px}
-
-.bestslip .bprk{display:inline-block;margin-left:4px;font-family:var(--display);font-weight:700;font-size:10px;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--warn);color:var(--warn);border-radius:999px;padding:0 6px;vertical-align:1px;white-space:nowrap} .bestslip .bpproj{font-family:var(--body);font-weight:500;font-size:10.5px;color:var(--mute);white-space:nowrap;margin-left:4px}   /* owner 11/28 step 3: the projection beside the line */
-/*SLIP2*/ /* ---- owner 11/28 9:12 PM: the slip looks like the betslip sheet on every page (slipdrawer.py's look), and the extras fold away ---- */
-:is(.slipwrap .panel.slip,aside.bslip){background:var(--bg);border-color:var(--line)} aside.bslip > .slipbar{background:var(--bg)}
-:is(.slipwrap .panel.slip,aside.bslip) > h2{border-bottom:0;display:flex;align-items:center;gap:10px;padding:12px 14px 10px;font-family:var(--brand,"Barlow",sans-serif);font-style:italic;font-weight:800;font-size:22px;letter-spacing:-.01em;text-transform:none;color:var(--ink)}
-:is(.slipwrap .panel.slip,aside.bslip) > .price:not(:empty){display:grid;grid-template-columns:1fr 1fr;gap:0;margin:12px 14px 10px;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
-:is(.slipwrap .panel.slip,aside.bslip) > .price > div{padding:9px 12px 8px;min-width:0;display:block} :is(.slipwrap .panel.slip,aside.bslip) > .price > div + div{border-left:1px solid var(--line)}
-:is(.slipwrap .panel.slip,aside.bslip) > .price small{display:block;color:var(--mute);font-size:11.5px;font-weight:600;letter-spacing:.02em;text-transform:none}
-:is(.slipwrap .panel.slip,aside.bslip) > .price b{display:block;font-family:var(--display);font-weight:800;font-size:30px;line-height:1.05;font-variant-numeric:tabular-nums;color:var(--ink)}
-:is(.slipwrap .panel.slip,aside.bslip) > .price span{display:block;color:var(--mute);font-size:12px;line-height:1.3} :is(.slipwrap .panel.slip,aside.bslip) .price i.e{font-style:normal;font-weight:700}
-:is(.slipwrap .panel.slip,aside.bslip) i.e.up{color:var(--good)} :is(.slipwrap .panel.slip,aside.bslip) i.e.dn{color:var(--bad)}
-:is(.slipwrap .panel.slip,aside.bslip) > .tgt{margin:0 14px 10px;padding:8px 12px 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
-:is(:is(.slipwrap .panel.slip,aside.bslip),aside.bslip) > ul.legs2{margin:0 14px 10px;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
-:is(:is(.slipwrap .panel.slip,aside.bslip),aside.bslip) > ul.legs2 > li.l2{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:9px 6px 9px 12px;border-bottom:1px solid var(--line);min-height:56px;box-sizing:border-box;font-size:15px}
-:is(:is(.slipwrap .panel.slip,aside.bslip),aside.bslip) > ul.legs2 > li.l2:last-child{border-bottom:0}
-:is(:is(.slipwrap .panel.slip,aside.bslip),aside.bslip) > ul.legs2 > li.l2 > i.hm{flex:none;height:22px;width:26px;margin:0}
-:is(:is(.slipwrap .panel.slip,aside.bslip),aside.bslip) > ul.legs2 > li.l2 > .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-:is(:is(.slipwrap .panel.slip,aside.bslip),aside.bslip) > ul.legs2 > li.l2 > .t > b{display:block;font-weight:600;font-size:15px;line-height:1.25;color:var(--ink)}
-:is(:is(.slipwrap .panel.slip,aside.bslip),aside.bslip) > ul.legs2 > li.l2 > .t > small{display:block;color:var(--mute);font-size:12.5px;line-height:1.3}
-:is(:is(.slipwrap .panel.slip,aside.bslip),aside.bslip) > ul.legs2 > li.l2 > .t > .ln2{display:flex;align-items:center;gap:6px;margin:2px 0}
-:is(:is(.slipwrap .panel.slip,aside.bslip),aside.bslip) > ul.legs2 > li.l2 > em.o2{flex:none;font-style:normal;font-family:var(--display);font-weight:700;font-size:18px;font-variant-numeric:tabular-nums;color:var(--ink)}
-:is(:is(.slipwrap .panel.slip,aside.bslip),aside.bslip) > ul.legs2 > li.l2 > button.x{flex:none;width:44px;height:44px;border:0;border-radius:10px;background:transparent;color:var(--mute);font-size:18px;line-height:1;padding:0;cursor:pointer}
-:is(:is(.slipwrap .panel.slip,aside.bslip),aside.bslip) > ul.legs2 > li.l2 > .why,:is(:is(.slipwrap .panel.slip,aside.bslip),aside.bslip) > ul.legs2 > li.l2 > .hrs{flex-basis:100%}
-:is(:is(.slipwrap .panel.slip,aside.bslip),aside.bslip) > ul.legs2 > li.empty{border:0}
-:is(.slipwrap .panel.slip,aside.bslip) > .acts.books3{display:flex;flex-wrap:nowrap;gap:8px;margin:0;padding:0 14px 8px;background:transparent;box-shadow:none}
-:is(.slipwrap .panel.slip,aside.bslip) > .acts.books3 a.fd{flex:1 1 0;min-width:0;display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 6px;border-radius:10px;border:0;font-family:var(--display);font-weight:700;font-size:14px;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;text-align:center;text-decoration:none}
-:is(:is(.slipwrap .panel.slip,aside.bslip),aside.bslip) > .acts.books3 a.fd:not(.dk):not(.hr){flex-grow:2;background:#1493ff;color:#0b0f15} :is(.slipwrap .panel.slip,aside.bslip) > .acts.books3 a.dk{background:#53d337;color:#0b1a07} :is(.slipwrap .panel.slip,aside.bslip) > .acts.books3 a.hr{background:#5b2d90;color:#fff}
-:is(.slipwrap .panel.slip,aside.bslip) > .acts.books3 a[aria-disabled="true"]{opacity:.45}
-:is(.slipwrap .panel.slip,aside.bslip) > .note{padding:0 14px 6px;margin:0;font-size:12px;color:var(--mute)} :is(.slipwrap .panel.slip,aside.bslip) > .note:empty{display:none}
-:is(.slipwrap .panel.slip,aside.bslip) > .acts.tools2{display:flex;flex-wrap:wrap;gap:8px;padding:4px 14px 12px}
-:is(.slipwrap .panel.slip,aside.bslip) > .acts.tools2 > button,:is(.slipwrap .panel.slip,aside.bslip) > .acts.tools2 > a{text-decoration:none;flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 12px;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font-family:var(--display);font-weight:700;font-size:13.5px;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;cursor:pointer}
-:is(:is(.slipwrap .panel.slip,aside.bslip),aside.bslip) > .acts.tools2 > .save2{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-:is(:is(.slipwrap .panel.slip,aside.bslip),aside.bslip) > .acts.tools2 > #postsl{border-color:var(--red)}
-:is(.slipwrap .panel.slip,aside.bslip) > .sweepv{margin:0 14px 10px}
-:is(.slipwrap .panel.slip,aside.bslip) > details.more2{margin:0 14px 8px;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
-:is(.slipwrap .panel.slip,aside.bslip) > details.more2 > summary{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding:11px 36px 11px 12px;position:relative;cursor:pointer;list-style:none;min-height:44px;box-sizing:border-box}
-:is(.slipwrap .panel.slip,aside.bslip) > details.more2 > summary::-webkit-details-marker{display:none}
-:is(.slipwrap .panel.slip,aside.bslip) > details.more2 > summary::after{content:"";position:absolute;right:14px;top:17px;width:7px;height:7px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg)}
-:is(.slipwrap .panel.slip,aside.bslip) > details.more2[open] > summary::after{transform:rotate(-135deg);top:20px}
-:is(.slipwrap .panel.slip,aside.bslip) > details.more2 > summary b{font-family:var(--display);font-weight:700;font-size:14px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink)} :is(.slipwrap .panel.slip,aside.bslip) > details.more2 > summary small{color:var(--mute);font-size:12px}
-:is(.slipwrap .panel.slip,aside.bslip) > details.more2 > summary > .car{display:none}
-:is(.slipwrap .panel.slip,aside.bslip) > details.more2 > .price{border-top:1px solid var(--line);border-bottom:0}
-:is(.slipwrap .panel.slip,aside.bslip) > details.more2 > .saved{border-top:1px solid var(--line)} :is(.slipwrap .panel.slip,aside.bslip) > details.more2 > .saved > h3{display:none}
-:is(.slipwrap .panel.slip,aside.bslip) > details.more2 > .note{padding:8px 12px;margin:0;font-size:12px;color:var(--mute);border-top:1px solid var(--line)} :is(.slipwrap .panel.slip,aside.bslip) > details.more2 > .note:empty{display:none}
-:is(.slipwrap .panel.slip,aside.bslip) > *{box-sizing:border-box;align-self:stretch;justify-self:stretch;flex:1 1 100%;min-width:0} :is(.slipwrap .panel.slip,aside.bslip) > .tgt,:is(.slipwrap .panel.slip,aside.bslip) > details.more2{display:block;width:auto} :is(.slipwrap .panel.slip,aside.bslip) > h2 > .n{display:none} :is(.slipwrap .panel.slip,aside.bslip) > .tgt .ends span:nth-child(2){display:none} @media (max-width:900px){ .slipwrap.open .panel.slip > .acts.books3{flex-wrap:wrap} .slipwrap.open .panel.slip > .acts.books3 #savepin{display:flex !important;align-items:center;justify-content:center;flex:1 1 100%;min-height:44px;border-radius:10px;background:var(--ink);border:0;color:var(--bg);font-family:var(--display);font-weight:700;font-size:14px;letter-spacing:.06em;text-transform:uppercase} .slipwrap .panel.slip > .acts.tools2 > #savesl{display:none} }   /* owner 11/14: Save on screen beside FanDuel on a phone (tests/builder_save_pop.py): the pinned one, not a second one in the tools row */
-
-
-.mkf{margin:4px 0 14px} .mkf .mkr{display:flex;gap:6px;overflow-x:auto;margin:8px 0;scrollbar-width:none} .mkf .mkr::-webkit-scrollbar{display:none} .mkf .mkr button,.mkf .mkx{flex:none;font:inherit;font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.05em;text-transform:uppercase;min-height:38px;padding:0 13px;border-radius:999px;border:1.5px solid var(--line);background:none;color:var(--ink);cursor:pointer} .mkf .mkr button.on{background:var(--ink);border-color:var(--ink);color:var(--bg)} .mkf .mktd button.on{background:var(--red);border-color:var(--red);color:#fff} .mkf .mkx{border-style:dashed;color:var(--mute);font-size:12px} .mkf .mkr[hidden],.mkf .mkx[hidden]{display:none}
-.mkdock{display:none;position:fixed;z-index:5;left:0;right:0;top:0;background:var(--bg);border-bottom:1px solid var(--line);padding:6px 14px 8px;box-shadow:0 8px 14px rgba(0,0,0,.18)} .top.mkdk .mkdock{display:block} .mkdock .mkr{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-right:44px;mask-image:linear-gradient(90deg,#000 88%,transparent)} .mkdock .mkr::-webkit-scrollbar{display:none} .mkdock .mktd{margin-top:6px} .mkdock .mkr[hidden],.mkdock .mkx[hidden]{display:none} .mkdock .mkr button{flex:none;font:inherit;font-family:var(--display);font-weight:700;font-size:12.5px;letter-spacing:.05em;text-transform:uppercase;min-height:34px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line);background:none;color:var(--ink);cursor:pointer} .mkdock .mkr button.on{background:var(--ink);border-color:var(--ink);color:var(--bg)} .mkdock .mktd button.on{background:var(--red);border-color:var(--red);color:#fff} .mkdock .mkx{position:absolute;right:10px;top:6px;width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:20px;line-height:1;cursor:pointer}
-.gcard.mkon .gsw .gswb[disabled]{opacity:.38;cursor:not-allowed}
-.pc .pcall.pcarr{width:40px;height:40px;min-height:0;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;font-size:15px;background:var(--card);border:1.5px solid color-mix(in srgb,var(--ink) 45%,transparent);color:var(--ink)} .pc .pcall.pcarr .car{font-style:normal;margin:0} .pc:not(.open) .pcb:empty{display:none}
-/* owner 11/29 4:23 PM: "put the leg matchup on the same line as the Snaps percentage" - one line under the name on a phone: matchup, then snaps
-   (the last-three-games numbers and the player-page link step aside there; the name itself opens the player page) */
-@media (max-width:560px){ #games .pc .pcg,#legs .pc .pcg{flex-wrap:wrap;gap:4px 5px;min-width:0} #games .pc .pcg .sn3,#legs .pc .pcg .sn3{font-size:inherit} #games .pc .pcg .sn3 i,#legs .pc .pcg .sn3 i{font-style:normal;margin:0 1px} #games .pc .pcg .mul,#legs .pc .pcg .mul{font-size:10px;letter-spacing:.03em;margin-right:-3px} #games .pc .pcg .mulp,#legs .pc .pcg .mulp{display:none} #games .pc .pcg .snchip,#legs .pc .pcg .snchip{font-size:10.5px;letter-spacing:0;padding-left:4px;padding-right:4px} #games .pc .pcg > small.pcgx{display:none} #games .pc .pcg .snchip,#legs .pc .pcg .snchip{flex:none;white-space:nowrap} #games .pc .pcg .mul,#legs .pc .pcg .mul{white-space:nowrap;flex:none} }
-#games > h3.ginp{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:18px 2px 8px;font-family:var(--display);font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink)} #games > h3.ginp small{font-family:var(--body);font-size:12.5px;letter-spacing:0;text-transform:none;color:var(--mute);font-weight:500}
-#games .pc .pch.tband,#legs .pc .pch.tband{background-image:linear-gradient(90deg,transparent 0%,color-mix(in srgb,var(--tc2) 28%,transparent) 40%,color-mix(in srgb,var(--tc1) 62%,transparent) 100%);background-repeat:no-repeat;background-size:100% var(--tbh,44px);background-position:0 0} #games .pc.mkc .pch.tband{--tbh:100%;padding-bottom:6px} @media (max-width:560px){ #games .pc:not(.mkc) .pch.tband,#legs .pc .pch.tband{background-image:none;position:relative}
-  #games .pc:not(.mkc) .pch.tband::before,#legs .pc .pch.tband::before{content:"";grid-row:1;grid-column:1 / -1;align-self:stretch;margin:-9px -10px 0;background:linear-gradient(90deg,transparent 0%,color-mix(in srgb,var(--tc2) 28%,transparent) 40%,color-mix(in srgb,var(--tc1) 62%,transparent) 100%);z-index:0}
-  #games .pc:not(.mkc) .pch.tband > *,#games .pc:not(.mkc) .pch.tband .pcn > *,#legs .pc .pch.tband > *,#legs .pc .pch.tband .pcn > *{position:relative;z-index:1}
-  #games .pc .pch > .pz,#legs .pc .pch > .pz{grid-row:1;grid-column:1} #games .pc .pch .pcn > b,#legs .pc .pch .pcn > b{grid-row:1;grid-column:2;display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap} #games .pc .pch .pcn > b .pname,#legs .pc .pch .pcn > b .pname{overflow:hidden;text-overflow:ellipsis;min-width:0} #games .pc .pch > .pcall,#legs .pc .pch > .pcall{grid-row:1;grid-column:3;font-size:11px;padding:4px 8px} #games .pc .pch,#legs .pc .pch{column-gap:6px} }
-.gcard .mkb .pc.mkc{position:relative;margin:0 0 6px} .gcard .mkb .pc.mkc .pch{padding:7px 10px 0;min-height:30px} .gcard .mkb .pc.mkc .pcb{padding:0 6px 6px} .gcard .mkb .pc.mkc .pb{position:relative;background:none;border:0;padding:2px 4px 0} .gcard .mkb .pc.mkc .pbh{position:absolute;top:5px;right:6px;margin:0} .gcard .mkb .pc.mkc .pb:not(.td) .pbl{padding-right:108px;min-height:34px} .gcard .mkb .pc.mkc .pbh .mkbtn,.gcard .mkb .pc.mkc .pb.td .pbh,.gcard .mkb .pc.mkc .pbnote,.gcard .mkb .pc.mkc .pbp > .pbn:nth-child(3),.gcard .mkb .pc.mkc .pbk > span:not(:first-child){display:none} .gcard .mkb .pc.mkc .pcn b{display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap} .gcard .mkb .pc.mkc .pname{overflow:hidden;text-overflow:ellipsis;min-width:0} .gcard .mkb .pc.mkc .pbp{flex-wrap:nowrap;gap:6px 12px} .gcard .mkb .pc.mkc .pbp .add{margin-left:auto} .gcard .mkb .pc.mkc .pbp > .pbn:nth-child(2) small > *,.gcard .mkb .pc.mkc .pbp > .pbn:nth-child(2) > small ~ *{display:none} .gcard .mkb .pc.mkc .pbh .seg button{padding:2px 7px;font-size:11px;min-height:0;line-height:1.5} .gcard .mkb .pc.mkc .pbl{grid-template-areas:"line rng"} .gcard .mkb .pc.mkc .pbline{font-size:18px} .gcard .mkb .pc.mkc .pbm{margin:3px 0} .gcard .mkb .pc.mkc .pb.td .pbm{margin-top:0} .gcard .mkb .mke{color:var(--mute);font-size:13.5px;margin:10px 14px}
-.bqhold{min-height:484px} @media (max-width:410px){.bqhold{min-height:514px}} @media (max-width:375px){.bqhold{min-height:543px}} @media (max-width:340px){.bqhold{min-height:559px}} @media (min-width:761px){.bqhold{min-height:467px}}
-.bq{margin:10px 0 14px} .bqh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:0 2px} .bqh b{font-family:var(--display);font-weight:700;font-size:18px} .bqh small{color:var(--mute);font-size:12.5px}
-.bqf{display:flex;gap:6px;overflow-x:auto;margin:8px 0;scrollbar-width:none} .bqf::-webkit-scrollbar{display:none} .bqf button{flex:none;font:inherit;font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.05em;text-transform:uppercase;min-height:38px;padding:0 13px;border-radius:999px;border:1.5px solid var(--line);background:none;color:var(--ink);cursor:pointer} .bqf button.on{background:var(--ink);border-color:var(--ink);color:var(--bg)} .bqf i{flex:none;width:1px;background:var(--line);margin:6px 3px}
-.bql{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 10px;-webkit-overflow-scrolling:touch}
-.bqc{flex:0 0 min(78vw,290px);scroll-snap-align:start;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;display:flex;flex-direction:column;gap:3px} .bqc.on{border-color:var(--good)}
-.bqc .t{display:flex;justify-content:space-between;gap:8px;align-items:flex-start} .bqc .t b{font-weight:600;font-size:15px;line-height:1.2} .bqc .t b i{font-style:normal;font-family:var(--display);font-weight:700;font-size:11px;letter-spacing:.06em;color:var(--mute);margin-left:5px} .bqc .t strong{font-family:var(--display);font-weight:700;font-size:22px;line-height:1}
-.bqc small{color:var(--mute);font-size:12.5px;line-height:1.35} .bqc .mu{display:flex;flex-wrap:wrap;align-items:center;gap:4px 7px;margin-top:4px} .bqc .mu em{font-style:normal;font-size:11.5px;color:var(--mute)}
-.bqc .mup{font-size:11.5px;border:0} .bqc .mup i{padding:3px 6px} .bqc .h5{margin:6px 0 2px} .bqc .h5 .plot{--bh:26px} .bqc .h5 p{font-size:12px}
-.bqc button{margin-top:auto;font:inherit;font-family:var(--display);font-weight:700;font-size:13.5px;letter-spacing:.06em;text-transform:uppercase;min-height:42px;border-radius:8px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer} .bqc.on button{background:none;border-color:var(--good);color:var(--good)}
-.bqe{color:var(--mute);font-size:13.5px;padding:10px 2px}
-.sdc{display:block;font-size:10.5px;white-space:nowrap} .sdc.up{color:var(--good)} .sdc.dn{color:var(--bad)}
-.omc{display:block;font-size:10.5px;white-space:nowrap} .omc.up{color:var(--good)} .omc.dn{color:var(--mute)}
-.scen:empty{display:none} .scen{margin:10px 0 4px;padding:10px 12px;border:1px solid var(--line);border-radius:10px}
-.scen h4{margin:0 0 4px;font-family:var(--display);font-size:13px;letter-spacing:.06em;text-transform:uppercase} .scen h4 small{display:block;font-family:var(--body);font-size:11.5px;letter-spacing:0;text-transform:none;color:var(--mute);font-weight:500;margin-top:2px}
-.scg{margin-top:8px} .sgh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:12.5px;margin-bottom:2px} .sgh small{color:var(--mute);font-size:11px}
-.scr{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 40px;align-items:center;gap:8px;width:100%;font:inherit;font-size:12.5px;text-align:left;padding:5px 6px;margin:1px 0;border:1px solid transparent;border-radius:6px;background:none;color:var(--ink);cursor:pointer}
-.scr:hover{border-color:var(--line)} .scr.on{border-color:var(--red);background:color-mix(in srgb,var(--red) 8%,transparent)} .scr.best .l{font-weight:700}
-.scr .l small{display:block;color:var(--mute);font-size:10.5px;font-weight:400} .scr .b{height:8px;border-radius:4px;background:color-mix(in srgb,var(--line) 70%,transparent);overflow:hidden} .scr .b i{display:block;height:100%;background:var(--good)}
-.scr .v{text-align:right;font-family:var(--display);font-weight:800} .scnote{margin:8px 0 0;font-size:12.5px} .scnote.m{color:var(--mute);font-size:11px} .scnote .scclr{font:inherit;font-size:12px;background:none;border:0;color:var(--red);text-decoration:underline;cursor:pointer;padding:0}
-.scc{display:block;font-size:10.5px;color:var(--mute);white-space:nowrap} .scc.up{color:var(--good)} .scc.dn{color:var(--bad)}
-.zn.b{background:color-mix(in srgb,#d7a22a 22%,transparent);color:#f0c45a}
-.zn{display:inline-block;margin:2px 4px 0 0;padding:0 6px;border-radius:999px;font-size:10px;font-weight:700;white-space:nowrap} .zn.g{background:color-mix(in srgb,#2fae6a 22%,transparent);color:#5fd18b} .zn.r{background:color-mix(in srgb,#d7332a 22%,transparent);color:#ff7b72}
-.trk{display:block;font-size:10px;color:var(--mute);white-space:nowrap} .ar small .trk{display:inline;margin-left:3px}
-
-.bld{max-width:1360px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:14px;align-items:start}
-.bld .panel,.slipwrap .panel{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.bld h2,.slipwrap h2{font-family:var(--display);font-weight:700;letter-spacing:.1em;text-transform:uppercase;font-size:13px;margin:0;padding:10px 14px;border-bottom:1px solid var(--line);color:var(--mute);display:flex;align-items:center;gap:10px}
-.bld h2 b,.slipwrap h2 b{color:var(--ink)}
-.filters{display:flex;flex-wrap:wrap;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);align-items:center;font-size:12.5px}
-.filters select,.filters input[type=search]{font:inherit;font-size:13px;color:var(--ink);background:var(--chalk);border:1px solid var(--line);border-radius:4px;padding:5px 8px}
-.filters input[type=search]{min-width:150px}
-.filters label{display:inline-flex;align-items:center;gap:5px;color:var(--mute);white-space:nowrap}
-.filters label input{accent-color:var(--red)}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:4px;overflow:hidden}
-.seg button{font:inherit;font-size:12px;padding:5px 9px;background:none;border:0;color:var(--mute);cursor:pointer}
-.seg button.on{background:var(--chalk);color:var(--ink)}
-.legs{list-style:none;margin:0;padding:0;max-height:calc(100vh - 230px);overflow:auto}
-.bld [hidden],.slipwrap [hidden]{display:none!important}
-.tabs{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line)}
-.helpbtn.qb{display:inline-flex;align-items:center;gap:8px;white-space:nowrap} .helpbtn.qb b{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;border:1.5px solid currentColor;font-size:13px;line-height:1} .helpbtn.qb[aria-expanded="true"]{color:var(--red)}
-@media (max-width:560px){ .helpbtn.qb{padding:0;width:36px;min-height:36px;justify-content:center;border-radius:50%} .helpbtn.qb span{display:none} }
-.tab{font:inherit;font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
-.tab.on{background:var(--red);border-color:var(--red);color:#fff} .tab .car{font-style:normal;font-size:11px;opacity:.8} .tab[aria-expanded="true"] .car{display:inline-block;transform:rotate(180deg)}
-.tabs #count{font-family:var(--display);font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
-.filters .reset{font:inherit;font-size:12px;font-weight:600;color:var(--ink);background:none;border:1px solid var(--line);border-radius:3px;padding:6px 10px;cursor:pointer} .filters .reset:hover{border-color:var(--red)}
-.filters #fQ{flex:1 1 100%;font-size:15px;padding:10px 12px}
-/* Games view */
-.games{display:grid;gap:10px;padding:12px 14px}
-.gcard{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
-.gcard.open{border-color:var(--red)} .gcard.done{opacity:.6} .gcard.live{border-color:var(--red)}
-.livetag{font-style:normal;font-weight:800;color:var(--red);letter-spacing:.08em;text-transform:uppercase}
-.ghd{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-areas:"a m b" "s s s";gap:4px 10px;align-items:center;width:100%;padding:12px 14px 10px;border:0;background:var(--chalk) var(--plays,none) center/360px 130px repeat;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
-.ghd:disabled{cursor:not-allowed}
-.ghd .gteam{grid-area:a;display:flex;align-items:center;gap:10px;min-width:0} .ghd .gteam.r{grid-area:b;flex-direction:row-reverse;text-align:right}
-.ghd .gteam b{font-family:var(--brand);font-style:italic;font-weight:800;font-size:28px;line-height:1} .ghd .gteam small{display:block;color:var(--mute);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase}
-.ghd .gteam > span:not(.badge){display:flex;flex-direction:column}
-.ghd .badge{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:7px;background:var(--p);color:var(--ink);font-family:var(--display);font-weight:700;font-size:11px;letter-spacing:.06em;box-shadow:inset 0 -4px 0 var(--s);flex:none}
-.ghd .gmid{grid-area:m;text-align:center;font-family:var(--display)} .ghd .gmid b{display:block;font-size:26px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums} .ghd .gmid b i{font-style:normal;color:var(--red);margin:0 6px} .ghd .gmid small{display:block;font-family:var(--body);font-size:11px;color:var(--mute);margin-top:2px}
-.ghd .gsum{grid-area:s;display:flex;align-items:center;justify-content:space-between;margin-top:6px;padding-top:8px;border-top:1px dashed var(--line);font-size:12px;color:var(--mute)} .ghd .gsum .car{font-style:normal;color:var(--ink)}
-.gbody{border-top:1px solid var(--line)}
-.glgrid{display:grid;grid-template-columns:minmax(0,1fr) 128px minmax(0,1fr);gap:8px 14px;padding:10px 14px 8px;border-top:1px solid var(--line);background:var(--card);align-items:start}
-.glside{display:grid;grid-template-columns:1fr;gap:6px;width:128px} .glside.l{justify-self:start} .glside.r{justify-self:end} .glmid{display:grid;grid-template-rows:auto auto;gap:6px}
-.glb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:52px;padding:5px 4px;border-radius:7px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;cursor:pointer;font-variant-numeric:tabular-nums;line-height:1.15}
-.glb small{font-size:12px;font-weight:600;color:var(--mute)} .glb b{font-family:var(--display);font-size:17px;font-weight:700;letter-spacing:.02em} .glb i{font-style:normal;font-size:10px;font-weight:700} .glb i.up{color:var(--good)} .glb i.dn{color:var(--bad)}
-.glb:hover:not(:disabled){border-color:var(--red)} .glb.in{background:var(--red);border-color:var(--red);color:#fff} .glb.in small,.glb.in i{color:rgba(255,255,255,.9)}
-.glb:disabled{cursor:not-allowed;opacity:.5} .glb.none{border-style:dashed;color:var(--mute);cursor:default}
-.glnote{grid-column:1/-1;font-size:10.5px;color:var(--mute);text-align:right}
-.altbtn{grid-column:1/-1;display:flex;align-items:center;gap:8px;margin-top:4px;padding:8px 12px;font:inherit;font-family:var(--display);font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);background:var(--chalk);border:1px solid var(--line);border-radius:7px;cursor:pointer}
-.altbtn small{font-family:var(--body);font-weight:500;letter-spacing:0;text-transform:none;color:var(--mute)} .altbtn .car{margin-left:auto;font-style:normal} .altbtn:hover,.altbtn.on{border-color:var(--red)}
-.altpanel{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) 128px minmax(0,1fr);gap:8px 14px;align-items:start;padding:4px 4px 8px 0;max-height:540px;overflow:auto;overscroll-behavior:contain}
-.altcol{display:grid;gap:6px;width:100%;max-width:128px} .altcol:first-child{justify-self:start} .altcol.mid{justify-self:center;max-width:none} .altcol:last-child{justify-self:end}
-.altcol h4{margin:0 0 2px;font-family:var(--display);font-weight:700;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);text-align:center}
-.altpair{display:grid;grid-template-columns:1fr 1fr;gap:6px} .altcol.mid .glb{min-height:46px}
-@media (max-width:560px){ .altpanel{grid-template-columns:minmax(0,1fr) 82px minmax(0,1fr);gap:6px} .altcol{max-width:82px} .altpair{grid-template-columns:1fr;gap:5px} }
-.gsw{display:none}
-/* 11/28: the Trends and Preview links in that row. On a desktop the two openers stay away (the header and the open grid do their work)
-   and the links sit alone at the right; on a phone all four share the row. */
-.gsw a.glnk{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:34px;padding:0 12px;font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.06em;text-transform:uppercase;line-height:1.2;white-space:nowrap;color:var(--ink);text-decoration:none;background:transparent;border:1.5px solid var(--line);border-radius:8px}
-.gsw a.glnk::after{content:"\203A";font-size:1.3em;line-height:1;margin-top:-.14em;color:var(--red)}
-.gsw a.glnk:hover{border-color:var(--red)} .gsw a.glnk:focus-visible{outline:2px solid var(--red);outline-offset:2px}
-@media (min-width:761px){ .gsw.haslnk{display:flex;justify-content:flex-end;gap:8px;padding:8px 14px;border-top:1px solid var(--line)} .gsw.haslnk > button.gswb{display:none} }
-@media (max-width:560px){ .glgrid{grid-template-columns:minmax(0,1fr) 82px minmax(0,1fr);gap:6px;padding:8px 10px} .glside{gap:5px;width:82px} .glb b{font-size:14px} .glb small{font-size:11px} .glb{min-height:46px;padding:4px 2px} }
-.gteamlist h3{margin:0;padding:8px 14px;font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);background:color-mix(in srgb,var(--chalk) 60%,transparent);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
-.gteamlist h3 .hint{margin-left:auto;display:inline-flex;align-items:center;gap:5px;font-family:var(--display);font-weight:700;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--red);border:1.5px solid var(--red);border-radius:99px;padding:3px 10px;white-space:nowrap} .gteamlist h3 .hint .car{font-style:normal} @media (max-width:560px){ .gteamlist h3 .hint span{display:none} .gteamlist h3 .hint{font-size:10.5px;padding:3px 8px} }
-.gteamlist h3 .badge{width:26px;height:26px;font-size:10px;border-radius:5px} .gteamlist h3 small{font-family:var(--body);font-weight:500;letter-spacing:0;text-transform:none;color:var(--mute);margin-left:auto;font-size:11px}
-.gteamlist .legs{max-height:none;overflow:visible}
-/* 11/25: position folders in an open game, and tighter player cards inside them */
-.pgrp{border-bottom:1px solid var(--line)} .gteamlist .pgrp:last-child{border-bottom:0}
-.pgb{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 14px;border:0;background:none;font:inherit;color:var(--ink);text-align:left;cursor:pointer}
-.pgb b{flex:none;font-family:var(--display);font-weight:700;font-size:15px;letter-spacing:.03em} .pgb small{flex:1;min-width:0;font-size:12.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pgb em{flex:none;font-style:normal;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--red);color:#fff} .pgb .car{flex:none;font-style:normal;font-size:11px;color:var(--mute)}
-.pgrp.on > .pgb{background:color-mix(in srgb,var(--chalk) 60%,transparent)} .pgb:focus-visible{outline:2px solid var(--red);outline-offset:-2px}
-.gbody.cmp > .gteamlist{min-width:0} .gbody.cmp .pgrp .legs,.gbody.cmp .legs.pall{padding:8px 8px 0}
-.gbody.cmp .pc{margin:0 0 8px;border-radius:11px} .gbody.cmp .pc .pch{padding:9px 10px 5px;gap:8px} .gbody.cmp .pc .pcn > b{font-size:15.5px} .gbody.cmp .pc .pcn .pcg{margin-top:2px;gap:3px 8px;font-size:11.5px}
-@media (max-width:900px){ .pc .pcb{grid-template-columns:minmax(0,1fr)} }
-.gbody.cmp .pc .pch{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:8px;row-gap:5px} .gbody.cmp .pc .pch .pz{padding-top:0;width:auto;min-width:20px}
-.gbody.cmp .pc .pcn{display:contents} .gbody.cmp .pc .pcn > b{grid-column:2;grid-row:1} .gbody.cmp .pc .pcall{grid-column:3;grid-row:1} .gbody.cmp .pc .pcn .pcg{grid-column:1 / -1;grid-row:2;margin-top:0}
-.gbody.cmp .pb .pbh{flex-wrap:wrap;row-gap:6px} .gbody.cmp .pb .seg{max-width:100%} .gbody.cmp .pb .seg button{padding:4px 8px}
-.gbody.cmp .pb .pbn{min-width:0;max-width:100%} .gbody.cmp .pb .pbn small{line-height:1.55;white-space:normal}
-.gbody.cmp .pc .pcb{gap:6px;padding:0 8px 8px} .gbody.cmp .pb{padding:7px 10px 8px} .gbody.cmp .pb .pbh{margin-bottom:2px} .gbody.cmp .pb .pbm{margin:5px 0 5px} .gbody.cmp .pb .tierb{margin-top:6px}
-.ghd .gsum .opn{display:inline-flex;align-items:center;gap:5px;font-family:var(--display);font-weight:700;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--red);border:1.5px solid var(--red);border-radius:99px;padding:4px 11px;white-space:nowrap;transition:background .12s,color .12s}
-.ghd .gsum .opn.on{background:var(--red);color:#fff}
-@media (hover:hover) and (pointer:fine){ .ghd:hover:not(:disabled) .gsum .opn{background:var(--red);color:#fff} }
-.ghd:focus{outline:none} .ghd:focus-visible{outline:2px solid var(--red);outline-offset:-2px}
-.ghd .gsum .opn .car{margin:0;font-style:normal}
-@media (max-width:560px){ .ghd{grid-template-columns:1fr 1fr;grid-template-areas:"a b" "m m" "s s";row-gap:6px} .ghd .gteam b{font-size:24px} .ghd .gteam small{display:none} .ghd .gmid b{font-size:24px} .ghd .gsum{font-size:11px;margin-top:2px} }
-/* 11/18, second pass: on a phone every game card carries the same two buttons under its header - Game lines, Player legs - in the
-   look of the board cards' Game Script / Projections pair; each opens its own part of the card. The header's pill steps aside. */
-@media (max-width:760px){
-  .gcard.glz > .glgrid{display:none}
-  .gsw{display:flex;gap:8px;padding:8px 10px 10px;border-top:1px solid var(--line);background:color-mix(in srgb,var(--ink) 7%,var(--card))}
-  .gsw .gswb{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 8px;font:inherit;font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);background:transparent;border:1.5px solid var(--line);border-radius:8px;cursor:pointer}
-  .gsw .gswb.on{background:var(--ink);border-color:var(--ink);color:var(--bg)} .gsw .gswb .car{font-style:normal;font-size:11px}
-  .gsw .gswb:focus-visible{outline:2px solid var(--red);outline-offset:2px}
-  .gsw a.glnk{flex:1;min-height:44px;padding:0 8px}
-  /* three or four in the row: each as wide as its word needs, in a size that fits a 360px phone; under 420px the two openers drop their
-     carets (the filled button already says which is open), under 380px the links drop their chevrons, under 350px the row is two by two */
-  .gsw.g4{gap:6px;padding:8px 8px 10px} .gsw.g4 .gswb{flex:1 1 auto;padding:0 5px;gap:4px;font-size:12px;letter-spacing:.04em;white-space:nowrap}
-  .gcard .ghd .gsum{justify-content:center;text-align:center} .gcard .ghd .gsum .opn{display:none}
-}
-@media (max-width:419px){ .gsw.g4 .gswb .car{display:none} }
-@media (max-width:379px){ .gsw.g4 a.glnk::after{display:none} }
-@media (max-width:349px){ .gsw.g4{flex-wrap:wrap} .gsw.g4 .gswb{flex:1 1 40%} }
-.lg{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto auto;gap:4px 10px;align-items:center;padding:8px 14px;border-bottom:1px solid var(--line);font-size:13px}
-.lg:nth-child(even){background:color-mix(in srgb,var(--chalk) 35%,transparent)}
-.lg > .pz{font-family:var(--display);font-weight:700;font-size:11px;letter-spacing:.08em;color:var(--red);width:22px}
-.lg > .who{min-width:0}
-.lg > .who b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lg > .who span{color:var(--mute);font-size:11.5px}
-.lg > .mk{font-family:var(--display);font-weight:600;font-size:14px;white-space:nowrap}
-.lg > .mk small.mp{display:none} .lg > .mk small{display:block;font-family:var(--body);font-weight:500;font-size:11px;color:var(--mute);text-align:right}
-.lg > .nums{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-.lg > .nums b{display:block;font-size:14px}
-.lg > .nums small{color:var(--mute);font-size:11px}
-.lg > .nums .e{font-weight:600}
-.e.up{color:var(--good)} .e.dn{color:var(--bad)}
-.lg > button{font:inherit;font-size:12px;font-weight:600;color:var(--ink);background:none;border:1px solid var(--red);border-radius:3px;padding:4px 9px;cursor:pointer;white-space:nowrap}
-.lg > button.in{background:var(--red);color:var(--red-ink)}
-.glsrc{font-family:var(--body);font-weight:600;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin-left:6px}
-.lg > button.lockd,.alts .ar button.lockd{border-color:var(--line);color:var(--mute);cursor:not-allowed;background:none}
-.slip li em.stx{font-style:normal;font-weight:700;color:var(--bad)}
-.lg .wf,.slip .wf,.pc .wf{display:inline-block;color:var(--warn);cursor:pointer;font-weight:800;width:18px;height:18px;line-height:16px;text-align:center;border:1.5px solid var(--warn);border-radius:50%;font-size:12px;margin-left:4px;vertical-align:middle}.rsk{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:1px 6px;border-radius:9px;margin-left:5px;vertical-align:middle;background:#f6e3b8;color:#7a4b00}.rsk.hi{background:#b3261e;color:#fff}
-.why{grid-column:1/-1;margin:0;padding:8px 10px 8px 12px;background:color-mix(in srgb,var(--warn) 12%,transparent);border-left:3px solid var(--warn);border-radius:0 4px 4px 0;font-size:12.5px;line-height:1.45;color:var(--ink)}
-.why b{display:block;font-family:var(--display);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:11px;color:var(--warn);margin-bottom:3px}
-.why b small{font-family:var(--body);font-weight:600;text-transform:none;letter-spacing:0;color:var(--mute);margin-left:6px}
-.why ul{list-style:none;margin:0;padding:0;display:grid;gap:3px} .why li{padding-left:12px;position:relative} .why li::before{content:"";position:absolute;left:0;top:7px;width:6px;height:6px;border-radius:50%;background:var(--mute)}
-.why li.bad::before{background:var(--bad)} .why li.good::before{background:var(--good)} .why li.watch::before{background:var(--warn)}
-.why li b{display:inline;font-family:var(--body);text-transform:none;letter-spacing:0;font-size:12.5px;color:var(--ink);margin:0 4px 0 0} .why li.bad b{color:var(--bad)} .why li.good b{color:var(--good)} .why li.watch b{color:var(--warn)}
-.slip .why li,.lg .why li,.alts .why li{display:block;grid-template-columns:none;padding:3px 0 3px 12px;border:0;font-size:12.5px;line-height:1.45;color:var(--ink)}
-.slip .why li b,.lg .why li b,.alts .why li b{display:inline;font-weight:700} .slip .why li span{display:inline}
-.slip .why{grid-column:1/-1;margin-top:4px}
-.lg .wf.ok,.slip .wf.ok,.pc .wf.ok{color:var(--good);border-color:var(--good)} .lg .wf.nt,.slip .wf.nt,.pc .wf.nt{color:var(--mute);border-color:var(--mute);font-style:italic;font-family:Georgia,serif}
-.why ul{margin:0;padding-left:16px} .why li{margin:2px 0}
-.why[hidden]{display:none}
-.lg .who b .pn{cursor:pointer}
-.lg .who b .pn:hover{color:var(--red)}
-.lg.open .who b .pn{color:var(--red)}
-.alts{grid-column:1/-1;margin:2px 0 0;padding:4px 0 2px 10px;border-left:3px solid var(--line);display:grid;gap:0}
-.alts .ar{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 10px;align-items:center;padding:6px 0;border-top:1px dashed var(--line);font-size:12.5px}
-.alts .ar:first-child{border-top:0}
-.alts .ar .mk{font-family:var(--display);font-weight:600;font-size:13px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
-.alts .ar .mk small{font-family:var(--body);font-weight:500;font-size:11px;color:var(--mute)}
-.alts .ar .nums{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums} .alts .ar .nums b{display:block;font-size:13px} .alts .ar .nums small{color:var(--mute);font-size:11px}
-.alts .ar button{font:inherit;font-size:11px;font-weight:600;color:var(--ink);background:none;border:1px solid var(--red);border-radius:3px;padding:3px 8px;cursor:pointer;white-space:nowrap}
-.alts .ar button.in{background:var(--red);color:var(--red-ink)} .alts .ar .why,.alts .ar .hist{grid-column:1/-1}
-.alts .none{padding:6px 0;color:var(--mute);font-size:12px}
-.dpill{display:inline-flex;align-items:center;gap:4px;font-family:var(--display);font-weight:700;font-size:10.5px;letter-spacing:.04em;padding:1px 6px;border-radius:3px;color:#fff;white-space:nowrap;vertical-align:middle}
-.dpill small{font-weight:600;opacity:.85} .mup{display:inline-flex;align-items:stretch;border-radius:4px;overflow:hidden;font-family:var(--display);font-weight:700;font-size:10.5px;letter-spacing:.03em;white-space:nowrap;vertical-align:middle;border:1px solid var(--line)}
-.mup i{font-style:normal;color:#fff;padding:1px 6px;display:flex;align-items:center} .mup b{font-weight:600;font-size:10px;padding:0 4px;background:var(--chalk);color:var(--mute);display:flex;align-items:center;text-transform:lowercase}
-.mup em{font-style:normal;font-weight:600;font-size:9.5px;padding:0 5px;background:var(--chalk);color:var(--mute);display:flex;align-items:center;text-transform:uppercase;letter-spacing:.06em}
-.hist table.mbs{border-collapse:collapse;margin:4px 0 6px;font-size:12px;font-variant-numeric:tabular-nums} .hist table.mbs th,.hist table.mbs td{padding:3px 8px;text-align:center;border-bottom:1px solid var(--line)} .hist table.mbs tbody th{text-align:left;font-weight:600;color:var(--ink);white-space:nowrap} .hist table.mbs thead th{font-family:var(--display);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)} .hist table.mbs tr.cur th{color:var(--red)} .rkc{display:inline-block;min-width:24px;padding:1px 4px;border-radius:3px;color:#fff;font-family:var(--display);font-weight:700;font-size:11px} .dpill.opill{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55)} .pc .posm + .posm{margin-left:4px}
-.lg .who .tierb{display:inline-block;margin-top:4px;font-size:10px;font-weight:700;letter-spacing:.03em;padding:2px 6px;border-radius:3px;background:#d7332a;color:#fff} .lg .who .tierb.t-td{background:#7a3fd0} .lg .who .tierb.t-safe{background:#1f7a4d} .lg .who .tierb.t-sp{background:none;color:var(--ink);border:1px solid var(--line);margin-left:4px}
-.lg .who .dprow{display:block;margin-top:3px;line-height:1} .lg .who .dprow .dpill{color:#fff;font-size:10px;padding:1px 5px}
-.snchip{display:inline-flex;align-items:baseline;gap:4px;font-family:var(--display);font-weight:700;font-size:10.5px;letter-spacing:.04em;padding:1px 6px;border-radius:3px;border:1px solid var(--line);color:var(--mute);white-space:nowrap;vertical-align:middle;cursor:help;font-variant-numeric:tabular-nums} .alts .snrow{padding:4px 0 2px} .hist .snrow{margin-top:4px}
-.mkbtn{cursor:pointer;display:inline-flex;align-items:center;gap:6px}
-.mkbtn:hover{color:var(--red)}
-.l5{display:inline-flex;gap:2px;align-items:center;padding:3px 5px;border-radius:99px;background:color-mix(in srgb,var(--chalk) 80%,transparent);border:1px solid var(--line);cursor:pointer} .pb .l5:hover{border-color:var(--red)}
-.l5 i{width:6px;height:6px;border-radius:50%;background:var(--line);display:inline-block}
-.l5 i.ok{background:var(--good)} .l5 i.no{background:var(--bad)}
-.l5 small{font-family:var(--body);font-weight:600;font-size:9.5px;color:var(--mute);margin-left:3px;letter-spacing:.04em}
-.mkbtn:hover .l5{border-color:var(--red)}
-.lg > .mk .pn{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;margin-right:6px;border:1px solid var(--line);border-radius:4px;cursor:pointer;vertical-align:middle}
-.lg > .mk .m{display:none}
-.lg > .mk .pn:hover,.lg.open > .mk .pn{border-color:var(--red)}
-.pn .car{display:inline-block;font-style:normal;font-size:15px;line-height:1;color:var(--ink)}
-.lg > .mk .pn.cyc{width:auto;height:auto;padding:2px 7px;gap:4px} .lg > .mk .pn.cyc small{font-family:var(--body);font-size:10px;color:var(--mute)}
-.addnote{position:fixed;left:50%;bottom:calc(var(--bs-tabs,0px) + 70px);transform:translateX(-50%);z-index:60;max-width:min(92vw,520px);background:var(--ink);color:var(--bg);font-size:13px;font-weight:600;padding:10px 14px;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.35);transition:opacity .4s} .addnote.out{opacity:0}
-.tip{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:8px 14px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--red) 8%,transparent);font-size:12.5px;color:var(--ink)}
-.tip b{font-family:var(--display);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:11px;color:var(--red)}
-.tip .ex{display:inline-flex;align-items:center;gap:6px;color:var(--mute)}
-.tip .ex .l5{padding:2px 4px}
-.tip button{margin-left:auto;font:inherit;font-size:12px;font-weight:600;background:none;border:1px solid var(--line);border-radius:3px;color:var(--ink);padding:3px 9px;cursor:pointer} @media (pointer:coarse){ .tip button{padding:8px 14px;font-size:13px} }
-.tip[hidden]{display:none}
-.helpbtn{font:inherit;font-size:12px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--ink);background:none;border:1px solid var(--line);border-radius:3px;padding:3px 9px;cursor:pointer}
-.helpbtn:hover{border-color:var(--red)}
-.help{padding:10px 14px 12px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--chalk) 60%,transparent)}
-.help dl{margin:0;display:grid;gap:8px}
-.help dl > div{display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px;font-size:12.5px;line-height:1.45}
-.help dt{font-family:var(--display);font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:11.5px;color:var(--red);padding-top:2px}
-.help dd{margin:0;color:var(--ink)}
-.help[hidden]{display:none}
-.lg > .nums small.edgel,.alts .ar .nums small.edgel{cursor:help;border-bottom:1px dotted var(--mute)}
-@media (max-width:560px){ .help dl > div{grid-template-columns:1fr;gap:2px} }
-.hist{grid-column:1/-1;margin:0;padding:8px 10px 8px 12px;background:color-mix(in srgb,var(--chalk) 70%,transparent);border-left:3px solid var(--mute);border-radius:0 4px 4px 0;font-size:12.5px;line-height:1.5}
-.hist b.t{display:block;font-family:var(--display);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:11px;color:var(--mute);margin-bottom:4px}
-.hist .gm{display:inline-flex;align-items:center;gap:5px;margin:2px 10px 2px 0;font-variant-numeric:tabular-nums}
-.hist .gm i{width:8px;height:8px;border-radius:50%;background:var(--bad);display:inline-block} .hist .gm i.ok{background:var(--good)} .hist .gm i.mid{background:var(--mute)} .hist .gm i.cold{background:var(--bad)}
-.hist .gm small{color:var(--mute)}
-.hist .sum{display:block;margin-top:4px;color:var(--ink)}
-.hist .sum b{font-weight:700}
-.hist[hidden]{display:none}
-details.gdone{margin:14px 0 0;border:1px solid var(--line);border-radius:12px;background:var(--card)} details.gdone>summary{list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;min-height:48px;padding:13px 16px;color:var(--ink)}
-details.gdone>summary::-webkit-details-marker{display:none} details.gdone>summary b{font-family:var(--display);font-weight:700;font-size:17px} details.gdone>summary small{color:var(--mute);font-size:13px}
-details.gdone>summary::after{content:"";width:9px;height:9px;margin-left:auto;align-self:center;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:translateY(-3px) rotate(45deg)} details.gdone[open]>summary::after{transform:translateY(2px) rotate(-135deg)}
-details.gdone>.gcard{margin:0 10px 10px}
-.hist .l10b{position:relative;height:150px;margin:2px 0 8px;max-width:440px} .hist .l10b ol{list-style:none;margin:0;padding:0 46px 0 0;height:100%;display:flex;gap:4px;align-items:stretch}   /* the gutter on the right holds the line's label, clear of the last bar */
-.hist .l10b li{flex:1;min-width:0;display:grid;grid-template-rows:16px 1fr 14px 16px;justify-items:center;text-align:center;margin:0;padding:0;border:0;background:none}
-.hist .l10b li .v{font-size:10.5px;font-weight:700;color:var(--ink);line-height:16px;font-variant-numeric:tabular-nums}
-.hist .l10b li .b{align-self:end;width:100%;max-width:24px;border-radius:3px 3px 0 0;background:var(--bad);opacity:.75} .hist .l10b li.ov .b{background:var(--good);opacity:1}
-.hist .l10b li .k{font-size:10px;font-weight:800;line-height:14px;color:var(--bad)} .hist .l10b li.ov .k{color:var(--good)}
-.hist .l10b li .o{font-size:9.5px;color:var(--mute);line-height:16px;letter-spacing:.02em}
-.hist .l10b .ln{position:absolute;left:0;right:0;border-top:2px dashed var(--ink);pointer-events:none} .hist .l10b .ln i{position:absolute;right:0;top:-9px;font-style:normal;font-size:10px;font-weight:700;background:var(--ink);color:var(--bg);border-radius:4px;padding:1px 5px;line-height:1.4}
-.slip li .why{grid-column:1/-1} .slip li .hrs{grid-column:1/-1;font-size:12px;color:var(--mute);padding:4px 8px;border-left:3px solid #c9a227;background:rgba(201,162,39,.08)} .slip li .hrs.on{border-left-color:#1a1a1a} .slip li .hrs b{display:inline;font-weight:700;color:var(--ink)} .slip li .hrs button{font:inherit;font-size:11.5px;font-weight:700;margin-left:6px;padding:3px 8px;border:1px solid #c9a227;border-radius:3px;background:#1a1a1a;color:#e8c55a;cursor:pointer} .slip li small.swl{font-weight:700;color:#8a6d12;margin-left:4px} .slip li .hrs.dk{border-left-color:#53d337;background:rgba(83,211,55,.10)} .slip li .hrs.dk button{background:#53d337;border-color:#53d337;color:#0b1a07} .slip li .hrs.hr{border-left-color:#5b2d8e;background:rgba(91,45,142,.08)} .slip li .hrs.hr button{background:#5b2d8e;border-color:#5b2d8e;color:#fff} .slip li small.swl.dk{color:#2f8f1c} .slip li small.swl.hr{color:#5b2d8e}
-.lg .gdo{color:var(--bad);font-size:10px;letter-spacing:.06em;text-transform:uppercase}
-.bar{height:4px;background:var(--barbg);border-radius:2px;position:relative;width:64px;margin-left:auto}
-.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--bar);border-radius:2px}
-.bar em{position:absolute;top:-3px;width:2px;height:10px;background:var(--red)}
-.more{padding:10px 14px;color:var(--mute);font-size:12px}
-.lad{display:inline-flex;align-items:center;gap:2px;vertical-align:middle}
-.lad button{font:inherit;width:22px;height:22px;line-height:20px;padding:0;border:1px solid var(--line);border-radius:3px;background:var(--chalk);color:var(--ink);cursor:pointer;font-size:14px}
-.lad button:disabled{opacity:.3;cursor:default}
-.lad button:hover:not(:disabled){border-color:var(--red)}
-.lad b{min-width:44px;text-align:center;font-family:var(--display);font-weight:600;font-size:14px}
-.lad .dots{display:inline-flex;gap:2px;margin-left:4px}
-.lad .dots i{width:4px;height:4px;border-radius:50%;background:var(--line)} .lad .dots i.on{background:var(--red)}
-.slip li .lad b{font-size:13px;min-width:40px} .slip li .lad button{width:20px;height:20px;line-height:18px;font-size:12px}
-.slip{position:sticky;top:120px}
-.slip ul{list-style:none;margin:0;padding:0}
-.slip li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:8px 14px;border-bottom:1px solid var(--line);font-size:13px}
-.slip li b{display:block;font-weight:600}
-.slip li span{color:var(--mute);font-size:11.5px}
-.slip li .x{background:none;border:0;color:var(--mute);font-size:18px;cursor:pointer;padding:0 4px}
-.slip li.empty{display:block;padding:18px 14px;color:var(--mute);font-size:13px}
-.price{padding:12px 14px;display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;font-size:12.5px;border-bottom:1px solid var(--line)}
-.price div{display:flex;flex-direction:column}
-.price small{color:var(--mute);font-size:11px;letter-spacing:.04em;text-transform:uppercase}
-.price b{font-family:var(--display);font-size:22px;font-weight:700;line-height:1.1}
-.price .wide{grid-column:1/-1}
-.price .sgwhy{border-left:3px solid var(--line);padding-left:9px} .price .sgwhy span{font-size:12px;line-height:1.4;color:var(--mute)}
-.price .sgq .sgqr{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:5px}
-.price input.bkin{font:inherit;font-size:16px;width:104px;min-height:38px;padding:0 9px;margin-left:5px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}   /* was the browser's bare white box */
-.price .sgq input{font:inherit;font-size:16px;font-weight:700;width:92px;min-height:42px;padding:0 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-variant-numeric:tabular-nums}
-.price .sgq input.bad{border-color:var(--bad)} .price .sgq input:focus{outline:none;border-color:var(--ink)}
-.price .sgq button{font:inherit;font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.05em;text-transform:uppercase;min-height:42px;padding:0 13px;border-radius:8px;border:1.5px solid var(--line);background:none;color:var(--ink);cursor:pointer}
-.price .sgq #sgqSign{min-width:42px;padding:0;font-size:19px;font-family:var(--body)} .price .sgq #sgqGo{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-.take{padding:10px 14px;background:var(--chalk);font-size:13px;border-bottom:1px solid var(--line)}
-.tgt{padding:10px 14px 12px;border-bottom:1px solid var(--line)}
-.tgt .row{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:12px;color:var(--mute)}
-.tgt .row b{font-family:var(--display);font-size:18px;color:var(--ink)}
-.tgt input[type=range]{width:100%;margin:8px 0 2px;accent-color:var(--red)}
-.tgt .ends{display:flex;justify-content:space-between;font-size:11px;color:var(--mute)}
-.tgt .hint{font-size:11.5px;color:var(--mute);margin:6px 0 0}
-.tgt[hidden]{display:none}
-.take b{color:var(--good)}
-.flags{padding:8px 14px;font-size:12px;color:var(--warn);border-bottom:1px solid var(--line)}
-.sweepv{margin:10px 14px;padding:12px 14px;border:2px solid var(--red);border-radius:12px;background:var(--chalk)}
-.sweepv[hidden]{display:none}
-.sweepv .vh{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.sweepv .vh small{font-family:var(--display);font-weight:800;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
-.sweepv .vh b{font-family:var(--brand);font-style:italic;font-weight:800;font-size:24px;line-height:1.05;letter-spacing:-.01em}
-.sweepv .vh b.ok{color:var(--good)} .sweepv .vh b.mid{color:var(--warn)} .sweepv .vh b.bad{color:var(--bad)}
-.sweepv p{margin:7px 0 0;font-size:13.5px;line-height:1.45}
-.sweepv p small{color:var(--mute)}
-.sweepv .sw{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.sweepv .sw button{font:inherit;font-size:12.5px;font-weight:600;min-height:36px;padding:0 11px;border-radius:8px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;text-align:left}
-.sweepv .sw button.go{border-color:var(--red)}
-.sweepv .fine{color:var(--mute);font-size:11.5px;margin-top:8px}
-.flags:empty{display:none}
-.acts{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px}
-.acts button{font:inherit;font-size:12px;font-weight:600;color:var(--ink);background:none;border:1px solid var(--line);border-radius:3px;padding:6px 10px;cursor:pointer}
-.acts button.pri{border-color:var(--red)} .acts a.fd,.lg a.fd{font:inherit;font-size:12px;font-weight:700;color:#fff;background:#1493ff;border:1px solid #1493ff;border-radius:3px;padding:6px 10px;text-decoration:none;white-space:nowrap} .acts a.fd[aria-disabled=true]{opacity:.45;pointer-events:none}
-.acts button:hover{border-color:var(--red)}
-.lg > .mk small.bks{display:block;font-size:10.5px;color:var(--mute)} .bks span{margin-right:6px} .bks span.best{color:var(--good);font-weight:700} .bks em{font-style:normal;color:var(--good)}
-.acts a.fd.dk,.saved .ops a.fd.dk{background:#53d337;border-color:#53d337;color:#0b1a07} .acts a.fd.hr,.saved .ops a.fd.hr{background:#5b2d8e;border-color:#5b2d8e;color:#fff} .acts a.fd[aria-disabled=true]{opacity:.5;pointer-events:none}
-.price .books3{display:flex;flex-direction:row;flex-wrap:wrap;gap:4px 14px;align-items:baseline} .price .books3 small{flex-basis:100%} .price .books3 span{font-size:13px} .price .books3 span b{font-size:15px} .price .books3 span.best b{color:var(--good)} .price .books3 i{font-style:normal;font-size:11px;color:var(--mute);flex-basis:100%}
-.saved{padding:10px 14px;border-top:1px solid var(--line)}
-.saved h3{margin:0 0 6px;font-family:var(--display);font-size:15px;letter-spacing:.04em;text-transform:uppercase}.saved h3 small{font-family:var(--body);font-weight:500;letter-spacing:0;text-transform:none;color:var(--mute);font-size:12px;margin-left:6px}
-.saved .none{font-size:12.5px;color:var(--mute)} .saved .none.moved{margin:8px 0 0;line-height:1.5} .saved .none.moved a{color:var(--ink)}
-.saved table{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
-.saved th{text-align:left;font-family:var(--display);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);padding:4px 6px;border-bottom:1px solid var(--line)}
-.saved td{padding:6px 6px;border-bottom:1px solid var(--line);vertical-align:top}
-.saved td.r,.saved th.r{text-align:right;white-space:nowrap}
-.saved .lgt{display:inline-flex;align-items:center;gap:4px;margin-top:3px;font:inherit;font-size:12px;font-weight:600;color:var(--mute);background:none;border:1px solid var(--line);border-radius:12px;padding:2px 9px;cursor:pointer;white-space:nowrap} .saved .lgt i{font-style:normal;transition:transform .15s} .saved .lgt.on{color:var(--ink);border-color:var(--red)} .saved .lgt.on i{transform:rotate(180deg)} .saved tr.lgrow td{padding:0 6px 10px;border-bottom:1px solid var(--line)} .saved tr.lgrow[hidden]{display:none} .saved .sllegs{list-style:none;margin:0;padding:8px 10px;background:var(--chalk);border-radius:6px;display:grid;gap:5px} .saved .sllegs li{padding:2px 0 !important;border:0 !important;grid-template-columns:none;display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline;font-size:13px;line-height:1.35} .saved .sllegs li b{font-weight:600;display:inline} .saved .sllegs li span{color:var(--mute)} .saved tr:has(+ tr.lgrow:not([hidden])) td{border-bottom:0} .saved td.nm b{display:block}.saved td.nm small{color:var(--mute);display:block;line-height:1.35}
-.saved tr.cur td{background:color-mix(in srgb,var(--red) 8%,transparent)}
-.saved .ops{white-space:nowrap}.saved .ops button,.saved .ops a{font:inherit;font-size:11.5px;font-weight:600;padding:3px 7px;border-radius:3px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer;text-decoration:none;margin-left:3px}
-.saved .ops a.fd{background:#1493ff;border-color:#1493ff;color:#fff}.saved .ops button.del{color:var(--mute)}
-.saved .e.up{color:var(--good)}.saved .e.dn{color:var(--bad)}
-/* owner 10/31: saved slips are one card per slip (name + legs, then FanDuel / Model / Edge / $10 pays, then the buttons) so nothing runs off the side of the betslip */
-.saved{overflow:hidden} .saved h3 small{display:block;margin:2px 0 0}
-.saved table,.saved tbody{display:block;width:100%} .saved thead{display:none}
-.saved tbody tr:not(.lgrow){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:6px;padding:9px 2px 8px;border-bottom:1px solid var(--line)}
-.saved tbody tr:not(.lgrow) td{border:0 !important;padding:0;min-width:0}
-.saved tbody td.nm{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-bottom:6px;min-width:0} .saved tbody td.nm b{display:inline} .saved tbody td.nm small{flex-basis:100%} .saved tbody td.nm .lgt{margin-top:0}
-.saved tbody td.r{text-align:left;font-size:14px;font-weight:600}
-.saved tbody td.r::before{display:block;font-family:var(--display);font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-bottom:1px}
-.saved tbody td.r:nth-child(2)::before{content:"FanDuel"} .saved tbody td.r:nth-child(3)::before{content:"Model"} .saved tbody td.r:nth-child(4)::before{content:"Edge"} .saved tbody td.r:nth-child(5)::before{content:"$10 pays"}
-.saved tbody td.ops{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;white-space:normal}
-.saved tbody .ops button,.saved tbody .ops a{margin-left:0;padding:6px 12px;font-size:12.5px} .saved tbody .ops button.del{margin-left:auto}
-.saved tbody tr.lgrow{display:block} .saved tbody tr.lgrow td{display:block;padding:0 0 10px}
-.saved tbody tr.cur{background:color-mix(in srgb,var(--red) 8%,transparent)} .saved tbody tr.cur td{background:none}
-#savepin{display:none}
-.svpop{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:18px;background:rgba(8,12,20,.62)}
-.svpop .svbox{display:block;width:100%;max-width:380px;box-sizing:border-box;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 18px 50px rgba(0,0,0,.45);text-align:left}
-.svpop h3{margin:0 0 4px;font-family:var(--display);font-weight:700;font-size:24px;line-height:1.1;color:var(--ink)} .svpop p{margin:0 0 14px;color:var(--mute);font-size:15px;line-height:1.45} .svpop p b{color:var(--ink)}
-.svpop label{display:block;font-size:13px;font-weight:700;color:var(--mute)} .svpop input{display:block;width:100%;box-sizing:border-box;margin:6px 0 16px;font:inherit;font-size:16px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
-.svpop .svbt{display:flex;gap:10px;justify-content:flex-end} .svpop .svbt button,.svpop .svbt a{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-weight:700;font-size:15px;text-decoration:none;cursor:pointer}
-.svpop .svbt .pri{background:var(--red);border-color:var(--red);color:#fff;flex:1} .svpop .svok{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--good);color:#fff;font-size:28px;font-weight:700;margin:0 0 12px}
-.saved .namebox{display:flex;gap:6px;margin:6px 0}.saved .namebox input{flex:1;font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--ink)}
-.quick{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px;border-bottom:1px solid var(--line)}
-.quick button{font:inherit;font-size:12px;font-weight:600;color:var(--ink);background:var(--chalk);border:1px solid var(--line);border-radius:3px;padding:6px 10px;cursor:pointer}
-.quick button:hover{border-color:var(--red)}
-.gen{display:grid;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);font-size:13px}
-.gen .grow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
-.gen .grow > b{font-family:var(--display);letter-spacing:.06em;text-transform:uppercase;font-size:13px}
-.gen #genT{width:84px;font:inherit;font-size:16px;font-weight:700;padding:5px 8px;border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--ink)}
-.gen .presets{display:flex;gap:4px;flex-wrap:wrap} .gen .presets button{font:inherit;font-size:12px;padding:4px 7px;border:1px solid var(--line);border-radius:3px;background:var(--chalk);color:var(--ink);cursor:pointer}
-.gen .opts label{display:inline-flex;align-items:center;gap:4px} .gen #genX{flex:1 1 160px;min-width:0;font:inherit;font-size:16px;padding:5px 8px;border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--ink)}
-.gen select{font:inherit;font-size:16px}
-.gen .btn{font:inherit;font-family:var(--display);font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:var(--red);color:#fff;border:0;border-radius:4px;padding:8px 14px;cursor:pointer}
-.gen .note{color:var(--mute);font-size:12px}
-.gen .sug{border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin-top:6px;background:var(--card)}
-.gen .sug .sh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-family:var(--display);font-weight:700}
-.gen .sug .sh b{font-size:18px} .gen .sug ul{margin:4px 0 6px;padding-left:16px} .gen .sug li{margin:1px 0}
-.gen .sug button{font:inherit;font-size:12px;font-weight:600;border:1px solid var(--red);color:var(--red);background:none;border-radius:3px;padding:4px 10px;cursor:pointer}
-.note{padding:10px 14px;font-size:11.5px;color:var(--mute);line-height:1.45}
-.slipbar{display:none}
-@media (max-width:900px){
-  .bld{grid-template-columns:1fr}
-  .legs{max-height:none}
-  .slip{position:static}
-  .slipwrap{position:fixed;left:0;right:0;bottom:var(--bs-tabs,0px);z-index:40;max-height:75vh;overflow:auto;background:var(--card);border-top:2px solid var(--red);box-shadow:0 -8px 30px rgba(0,0,0,.4);transform:translateY(calc(100% - 52px));transition:transform .2s}
-  .slipwrap.open{transform:none}
-  .slipbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 14px;height:52px;cursor:pointer;font-size:13px}
-  .slipbar b{font-family:var(--display);font-size:16px}
-  .slipbar .n{background:var(--red);color:#fff;border-radius:99px;padding:1px 8px;font-weight:700;font-size:12px}
-  body{padding-bottom:64px}
-  /* owner 11/14 ("the screen gets weird on the phone where I can't see some of the buttons"). Root cause: phones zoom page content 1.1x
-     (BIGGER_CSS in build_site.py) and the slip sat inside the zoomed grid, so the fixed sheet came out 10% bigger than its own numbers:
-     it ran up under the site header (hiding its close bar) and stopped short of the tab bar (page peeking through). On phones the script
-     now moves the slip out to <body>, which the zoom skips, so its size and position are real pixels; only the slip's contents get the
-     1.1x so the text matches the page. The sheet stops below the header in the visible height (dvh), the open/close bar stays pinned at
-     the top while the slip scrolls, the FanDuel/DraftKings row stays pinned at the bottom, and the sheet tucks 10px behind the tab bar. */
-  body > .slipwrap{bottom:calc(var(--bs-tabs,0px) - 10px);padding-bottom:10px;max-height:calc(100vh - var(--bs-tabs,0px) - 60px);max-height:calc(100dvh - var(--bs-tabs,0px) - 46px - env(safe-area-inset-top,0px));overscroll-behavior:contain;-webkit-overflow-scrolling:touch;transform:translateY(calc(100% - 62px))}
-  body > .slipwrap.open{transform:none}
-  body > .slipwrap > .panel{zoom:1.06;overflow:visible}
-  @media (max-width:760px){ body > .slipwrap > .panel{zoom:1.1} }
-  .slipwrap .slipbar{position:sticky;top:0;z-index:4;background:var(--card);border-bottom:1px solid var(--line);font-size:14px}
-  .slipwrap.open .slipbar::after{content:"Close \25BE";font-size:12px;color:var(--mute);font-weight:600;white-space:nowrap}
-  .slipwrap.open #savepin{display:flex;align-items:center;justify-content:center;flex:1 1 100%;min-height:44px;padding:0 18px;font-size:15px;font-weight:700;background:var(--red);border:1px solid var(--red);color:#fff;border-radius:8px}
-  .slipwrap.open .acts.books3{position:sticky;bottom:0;z-index:3;background:var(--card);grid-column:1/-1;margin:0;padding:10px 14px;box-shadow:0 -8px 14px rgba(0,0,0,.14)}
-  .lg{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"pz who who" "mk mk add";row-gap:6px}   /* owner 10/28: name + game on top; then the arrow, the prop, its dots and matchup, + Add; the prices; model / book / edge */
-  .lg > .pz{grid-area:pz} .lg > .who{grid-area:who} .lg > button{grid-area:add;align-self:start;margin-top:2px} .lg > .nums:not(.bk){display:none} .lg > .mk .d,.lg > .mk small.bks,.lg > .who .dprow{display:none} .lg > .mk .m{display:inline}
-  .lg > .mk .dprow.m{display:inline-flex} .lg > .mk small.bkl{display:block;flex-basis:100%;font-size:12px;color:var(--mute)} .lg > .mk small.bkl .best{color:var(--good);font-weight:700} .lg > .mk small.mp{flex-basis:100%} .lg > .mk small.mp b{font-weight:700} .lg > .mk{grid-area:mk;text-align:left;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px} .lg > .mk small{display:inline;text-align:left} .lg > .nums:not(.bk){grid-area:nums;align-self:center}
-  .lg > .nums.bk{display:none} .lg > .mk small.mp{display:block} .lg > .who b{white-space:normal}
-}
-/* ---- player cards (owner 10/28) ---- */
-.pc{list-style:none;margin:0 0 12px;padding:0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-a.pname{color:inherit;text-decoration:none;cursor:pointer} a.pname:hover,a.pname:focus-visible{text-decoration:underline;text-underline-offset:2px;text-decoration-color:var(--red)} /* owner 10/31: tap the name for his player page */
-.pc .pch{display:flex;align-items:flex-start;gap:10px;padding:12px 14px 8px} .pch .pcn{flex:1;min-width:0} .pcg small a.pplink{color:inherit;text-decoration:underline;text-underline-offset:2px} .pcg .mul{font-family:var(--display);font-weight:600;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;margin-right:-6px} .pcg .mup{max-width:100%}
-.pc .pch .pz{font-family:var(--display);font-weight:700;font-size:11px;letter-spacing:.08em;color:var(--red);width:24px;padding-top:4px;flex:none}
-.pc .pcn{flex:1;min-width:0} .pc .pcn > b{display:block;font-size:17px;font-weight:700;line-height:1.2}
-.pc .pcn .pcg{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:4px;color:var(--mute);font-size:12px}
-.pc .posm{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;font-family:var(--display);font-weight:700;font-size:11.5px;letter-spacing:.04em;padding:2px 7px;border-radius:4px;color:#fff;background:var(--c)} .pc .posm b{font-weight:800} .pc .posm small{font-weight:600;opacity:.85;font-size:10px}
-.pc .pcall{flex:none;font:inherit;font-size:12px;font-weight:600;color:var(--ink);background:none;border:1px solid var(--line);border-radius:999px;padding:5px 11px;cursor:pointer;white-space:nowrap} .pc .pcall .car{font-style:normal;font-size:10px;color:var(--mute)} .pc .pcall:hover,.pc.open .pcall{border-color:var(--red)}
-.pc .why{margin:0 14px 8px}
-.pc .pcb{display:grid;gap:8px;padding:0 10px 10px}
-@media (min-width:901px){ .pc.open .pcb{grid-template-columns:1fr 1fr} }
-.pb{background:color-mix(in srgb,var(--chalk) 55%,transparent);border:1px solid var(--line);border-radius:11px;padding:10px 12px 10px}
-.pb .pbh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
-.pb .pbh .mkbtn{font-family:var(--display);font-weight:700;font-size:15px;letter-spacing:.02em;color:var(--ink)}
-.seg{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:2px;gap:2px}
-.seg button{font:inherit;font-size:12px;font-weight:700;padding:4px 10px;border:0;border-radius:6px;background:none;color:var(--mute);cursor:pointer;white-space:nowrap}
-.seg button.on{background:var(--red);color:#fff} .seg button:disabled{opacity:.4;cursor:not-allowed}
-.pb .pbl{display:grid;grid-template-columns:auto 1fr;grid-template-areas:"line rng" "note note";align-items:center;column-gap:12px}
-.pb .pbline{grid-area:line;font-family:var(--display);font-weight:800;font-size:22px;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
-.pb .rng{grid-area:rng;width:100%;margin:0;accent-color:var(--red);height:28px} .pb .rng:disabled{opacity:.35}
-.pb .pbnote{grid-area:note;font-size:10.5px;color:var(--mute);letter-spacing:.04em;text-transform:uppercase;margin-top:2px}
-.pb .pbm{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:8px 0 8px} .pb .pbm .proj{color:var(--mute);font-size:11.5px}
-.pb .pbp{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
-.pb .pbk{display:inline-flex;gap:10px;font-variant-numeric:tabular-nums;font-weight:700;font-size:14px} .pb .pbk small{display:block;font-size:9.5px;font-weight:600;letter-spacing:.08em;color:var(--mute)} .pb .pbk .best{color:var(--good)}
-.pb .pbn{display:inline-flex;flex-direction:column;line-height:1.1;font-variant-numeric:tabular-nums} .pb .pbn b{font-size:14px} .pb .pbn small{font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
-.pb .add{margin-left:auto;font:inherit;font-size:13px;font-weight:700;color:var(--ink);background:none;border:1.5px solid var(--red);border-radius:8px;padding:7px 13px;cursor:pointer;white-space:nowrap}
-.pb .add.in{background:var(--red);color:#fff} .pb .add.lockd{border-color:var(--line);color:var(--mute);cursor:not-allowed}
-.pb .tierb{display:inline-block;margin-top:8px;font-size:10px;font-weight:700;letter-spacing:.03em;padding:2px 6px;border-radius:3px;background:#d7332a;color:#fff} .pb .tierb.t-td{background:#7a3fd0} .pb .tierb.t-safe{background:#1f7a4d} .pb .tierb.t-sp{background:none;color:var(--ink);border:1px solid var(--line);margin-left:4px} .pb .hist{margin-top:8px}
-.pb.td .pbh{margin-bottom:2px}
-
-/* ---- slip panel cleanup (owner 10/28): one collapsible build box, book buttons by name, a BetSweep social button ---- */
-.buildbox{border-bottom:1px solid var(--line)} .buildbox summary{list-style:none;display:flex;align-items:center;gap:8px;padding:10px 14px;cursor:pointer} .buildbox summary::-webkit-details-marker{display:none}
-.buildbox summary b{font-family:var(--display);font-weight:700;font-size:14px;letter-spacing:.04em;white-space:nowrap} .buildbox summary small{color:var(--mute);font-size:11.5px} .buildbox summary .car{margin-left:auto;font-style:normal;color:var(--mute);font-size:11px;transition:transform .15s} .buildbox[open] summary .car{transform:rotate(180deg)}
-.buildbox .quick{border-bottom:0;padding-top:2px} .buildbox .gen{border-bottom:0;padding-top:0}
-.acts.books3{padding-bottom:4px} .acts.books3 a.fd{flex:1;text-align:center;font-size:13px;padding:9px 10px;border-radius:8px}
-.acts.share{padding-top:4px;align-items:stretch}
-.acts .social{flex:1;display:inline-flex;align-items:center;gap:10px;text-align:left;font:inherit;padding:8px 12px;border-radius:10px;border:1.5px solid var(--red);background:linear-gradient(135deg,color-mix(in srgb,var(--red) 14%,var(--card)),var(--card));color:var(--ink);cursor:pointer}
-.acts .social img{width:34px;height:34px;border-radius:50%;flex:none} .acts .social b{display:block;font-family:var(--display);font-weight:700;font-size:15px;letter-spacing:.02em;line-height:1.1} .acts .social small{display:block;color:var(--mute);font-size:11px;margin-top:2px}
-.acts .social:hover{background:linear-gradient(135deg,color-mix(in srgb,var(--red) 24%,var(--card)),var(--card))}
-.acts.share #shortl{border-radius:10px;padding:8px 12px;align-self:center}
-
-/* owner 11/28 9:12 PM: the slip's sheet look is shared with the boards' slip - template.html (SLIP2 CSS) */
-@media (max-width:900px){ body > .slipwrap > .panel.slip{zoom:1} .slipwrap{background:var(--bg)} .slipwrap .slipbar{background:var(--bg)} .slipwrap.open .panel.slip > .acts.books3{position:sticky;bottom:0;z-index:3;background:var(--bg);padding:8px 14px;box-shadow:0 -8px 14px rgba(0,0,0,.14)} }
-
-.tick{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-items:center;padding:8px 14px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--red) 7%,var(--card));font-size:12.5px;line-height:1.35}
-.tick[hidden]{display:none}
-body.compact .card:not(.expanded) > .tick:not([hidden]){display:grid}
-.tick .tsc{grid-row:span 2;display:flex;align-items:center;gap:8px;font-family:var(--display);font-weight:800;font-size:20px;letter-spacing:.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
-.tick .tsc i{font-style:normal;font-size:10px;color:var(--red);letter-spacing:.1em}
-.tick .tsc .tpos::after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--red);margin-left:4px;vertical-align:4px}
-.tick .tst{font-weight:700;color:var(--ink)} .tick .tst .rz{color:var(--red);margin-left:6px;font-size:11px;letter-spacing:.06em;text-transform:uppercase}
-.tick .tlp{color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-.tick .tbox{margin-left:8px;font-family:var(--display);font-weight:800;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--red);text-decoration:none;white-space:nowrap;border:1.5px solid var(--red);border-radius:99px;padding:2px 8px} .tick .tbox:hover{background:var(--red);color:#fff}
-@media (max-width:560px){ .tick{grid-template-columns:1fr} .tick .tsc{grid-row:auto;font-size:18px} }
-.tick.final{background:var(--card)} .tick.final .tsc i{color:var(--mute)}
-/* 11/5: a finished game already shows its score in the header pill (.gstat); the strip keeps only the status + Box & plays */
-.card.done .tick.final{display:flex;flex-wrap:wrap;gap:4px 10px;padding:7px 14px} .card.done .tick.final .tsc{display:none} .card.done .tick.final .tlp:empty{display:none}
-
-.books{margin:0 14px 10px;border:1px solid var(--line);border-radius:8px;background:var(--chalk);padding:10px 12px}
-.books[hidden]{display:none}
-.books p{margin:0 0 8px;font-size:12px;color:var(--mute);line-height:1.45}
-.books .bkl{display:flex;flex-direction:row;flex-wrap:wrap;gap:6px}
-.books .bkl a{display:inline-block;width:auto;font:inherit;font-size:12px;font-weight:700;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:3px;padding:6px 10px;text-decoration:none;cursor:pointer}
-.books .bkl a:hover{border-color:var(--red)}
-.books .ok{margin:8px 0 0;font-size:12px;color:var(--good)} .books .ok:empty{display:none}
-.acts button.obk{border-style:dashed}
-
-</style>
+<link rel="stylesheet" href="/lab/merged/c-e8388e5c65.css">
 
 <link rel="stylesheet" href="/s/site-285d84ae8c.css"></head>
 <body>
-<nav class="sitenav" id="sitenav"><div class="in"><a class="brand" href="/" aria-label="BetSweep home"><img class="cream" src="/wordmark.png" alt="BetSweep"><img class="ink" src="/wordmark-ink.png" alt="BetSweep"></a><button class="srch" type="button" id="bssrchbtn" aria-label="Find a player" title="Find a player"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button><a class="srch msgb" id="bsmsgbtn" href="/messages/" aria-label="Chats and feed" title="Chats and feed"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><b class="mbd" id="bsmsgn" hidden></b></a><button class="menu" type="button" aria-expanded="false" onclick="var n=document.getElementById('sitenav');n.classList.toggle('open');this.setAttribute('aria-expanded',n.classList.contains('open'))">Menu <span aria-hidden="true">☰</span></button><div class="acct" id="bsacct"></div><div class="tabs"><div class="navask" id="navask" data-eg="Ryan Flournoy 23+ rec yds" data-team="Seahawks"><form id="navaskf" role="search" action="/build/" method="get"><label for="navaskq">Ask BetSweep</label><div class="navaskr"><input type="search" id="navaskq" name="ask" maxlength="400" placeholder="Ask BetSweep" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button type="submit">Ask</button></div><p class="navaskh">Try <b>Ryan Flournoy 23+ rec yds</b>, <b>Seahawks</b> or <b>best td</b>.</p></form><div class="navaskout" id="navaskout" hidden aria-live="polite"></div></div><a href="/" class="">Today</a><a href="/me/" class="mme">My BetSweep</a><div class="dd"><button type="button" class="ddb" aria-expanded="false" aria-haspopup="true"><span class="ddl"><b>Games</b><small class="dds">Boards, previews, news, live</small></span> <i aria-hidden="true">▾</i></button><span class="ddh">Games</span><div class="ddm"><a href="/boards/" class="">Matchup Boards<small>One board per game</small></a><a href="/dossier/" class="">Game previews<small>The read before the bet</small></a><a href="/news/" class="">News desk<small>Who is out, limited or back</small></a><a href="/live/" class="">Live<small>Your legs vs the box score</small></a></div></div><div class="dd"><button type="button" class="ddb" aria-expanded="false" aria-haspopup="true"><span class="ddl"><b>Picks</b><small class="dds">Model&#x27;s Best, mismatches, trends, TD scorers, hunches</small></span> <i aria-hidden="true">▾</i></button><span class="ddh">Picks</span><div class="ddm"><a href="/best/" class="">Model's Best<small>The week's edges in one list</small></a><a href="/mismatches/" class="">Mismatch Board<small>The overs that beat the price</small></a><a href="/trends/" class="">Trend check<small>Hot streaks against the price</small></a><a href="/firsttd/" class="">First TD<small>Who scores first</small></a><a href="/pairs/" class="">Either-or TDs<small>Two names, one leg</small></a><a href="/hunches/" class="">Hunches<small>Matchups, streaks, weather</small></a></div></div><div class="dd on"><button type="button" class="ddb" aria-expanded="false" aria-haspopup="true"><span class="ddl"><b>Slip tools</b><small class="dds">Builder, Sweep my slip, line shop, boosts</small></span> <i aria-hidden="true">▾</i></button><span class="ddh">Slip tools</span><div class="ddm"><a href="/build/" class="on">Parlay Builder<small>Every prop, priced</small></a><a href="/sweep/" class="">Sweep my slip<small>A verdict from a screenshot</small></a><a href="/shop/" class="">Line shop<small>Same leg, better price</small></a><a href="/boost/" class="">Boost finder<small>The best slip for a boost</small></a><a href="/teasers/" class="">Teaser finder<small>6, 6.5 and 7 points, priced</small></a><a href="/me/#import" class="">Import FanDuel slips<small>From screenshots, 12 at a time</small></a></div></div><div class="dd"><button type="button" class="ddb" aria-expanded="false" aria-haspopup="true"><span class="ddl"><b>Players</b><small class="dds">Every player and team, stocks, usage</small></span> <i aria-hidden="true">▾</i></button><span class="ddh">Players</span><div class="ddm"><a href="/player/" class="">All players<small>Lines, hit rates, game logs</small></a><a href="/teams/" class="">Teams<small>Stats, results, box scores</small></a><a href="/stocks/" class="">Stock Market<small>Who is rising, in graphs</small></a><a href="/usage/" class="">Usage trends<small>Rising and falling roles</small></a><a href="/benefits/" class="">Who benefits<small>When a starter is out</small></a></div></div><div class="dd"><button type="button" class="ddb" aria-expanded="false" aria-haspopup="true"><span class="ddl"><b>Fantasy</b><small class="dds">My team, start or sit, trades, DFS</small></span> <i aria-hidden="true">▾</i></button><span class="ddh">Fantasy</span><div class="ddm"><a href="/team/" class="">My team<small>Start / sit, Sleeper import</small></a><a href="/team/compare/" class="">Who should I start?<small>Compare players for your flex</small></a><a href="/trade/" class="">Trade calculator<small>Rest-of-season values</small></a><a href="/targets/" class="">Trade desk<small>Buy low, sell high</small></a><a href="/dfs/" class="">DFS<small>Lineup builder</small></a></div></div><div class="dd"><button type="button" class="ddb" aria-expanded="false" aria-haspopup="true"><span class="ddl"><b>Play</b><small class="dds">Social, Messages, Beat the model, Survivor</small></span> <i aria-hidden="true">▾</i></button><span class="ddh">Play</span><div class="ddm"><a href="/social/" class="">Social<small>Slips people posted this week</small></a><a href="/messages/" class="">Messages<small>DMs, group chats, the Lounge</small></a><a href="/beat/" class="">Beat the model<small>Your five vs its five</small></a><a href="/survivor/" class="">Survivor planner<small>Your pick, and who to save</small></a></div></div><div class="dd"><button type="button" class="ddb" aria-expanded="false" aria-haspopup="true"><span class="ddl"><b>Results</b><small class="dds">Receipts, the season, how it works</small></span> <i aria-hidden="true">▾</i></button><span class="ddh">Results</span><div class="ddm"><a href="/receipts/" class="">Receipts<small>Every week, graded</small></a><a href="/season/" class="">Season<small>The running record</small></a><a href="/badbeats/" class="">Missed by one<small>The week's bad beats</small></a><a href="/how/" class="">How BetSweep picks<small>The method and the record</small></a><a href="/guide/" class="">How to read BetSweep<small>Colors, ranks, edge</small></a><a href="/all/" class="">Every page<small>The whole site on one screen</small></a></div></div></div></div></nav>
+<script>document.body.classList.add('compact')</script>
+<nav class="sitenav" id="sitenav"><div class="in"><a class="brand" href="/" aria-label="BetSweep home"><img class="cream" src="/wordmark.png" alt="BetSweep"><img class="ink" src="/wordmark-ink.png" alt="BetSweep"></a><button class="srch" type="button" id="bssrchbtn" aria-label="Find a player" title="Find a player"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button><a class="srch msgb" id="bsmsgbtn" href="/messages/" aria-label="Chats and feed" title="Chats and feed"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><b class="mbd" id="bsmsgn" hidden></b></a><button class="menu" type="button" aria-expanded="false" onclick="var n=document.getElementById('sitenav');n.classList.toggle('open');this.setAttribute('aria-expanded',n.classList.contains('open'))">Menu <span aria-hidden="true">☰</span></button><div class="acct" id="bsacct"></div><div class="tabs"><div class="navask" id="navask" data-eg="Ryan Flournoy 23+ rec yds" data-team="Seahawks"><form id="navaskf" role="search" action="/build/" method="get"><label for="navaskq">Ask BetSweep</label><div class="navaskr"><input type="search" id="navaskq" name="ask" maxlength="400" placeholder="Ask BetSweep" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button type="submit">Ask</button></div><p class="navaskh">Try <b>Ryan Flournoy 23+ rec yds</b>, <b>Seahawks</b> or <b>best td</b>.</p></form><div class="navaskout" id="navaskout" hidden aria-live="polite"></div></div><a href="/" class="">Today</a><a href="/me/" class="mme">My BetSweep</a><div class="dd"><button type="button" class="ddb" aria-expanded="false" aria-haspopup="true"><span class="ddl"><b>Games</b><small class="dds">Boards, previews, news, live</small></span> <i aria-hidden="true">▾</i></button><span class="ddh">Games</span><div class="ddm"><a href="/boards/" class="">Matchup Boards<small>One board per game</small></a><a href="/dossier/" class="">Game previews<small>The read before the bet</small></a><a href="/news/" class="">News desk<small>Who is out, limited or back</small></a><a href="/live/" class="">Live<small>Your legs vs the box score</small></a></div></div><div class="dd"><button type="button" class="ddb" aria-expanded="false" aria-haspopup="true"><span class="ddl"><b>Picks</b><small class="dds">Model&#x27;s Best, mismatches, trends, TD scorers, hunches</small></span> <i aria-hidden="true">▾</i></button><span class="ddh">Picks</span><div class="ddm"><a href="/best/" class="">Model's Best<small>The week's edges in one list</small></a><a href="/mismatches/" class="">Mismatch Board<small>The overs that beat the price</small></a><a href="/trends/" class="">Trend check<small>Hot streaks against the price</small></a><a href="/firsttd/" class="">First TD<small>Who scores first</small></a><a href="/pairs/" class="">Either-or TDs<small>Two names, one leg</small></a><a href="/hunches/" class="">Hunches<small>Matchups, streaks, weather</small></a></div></div><div class="dd"><button type="button" class="ddb" aria-expanded="false" aria-haspopup="true"><span class="ddl"><b>Slip tools</b><small class="dds">Builder, Sweep my slip, line shop, boosts</small></span> <i aria-hidden="true">▾</i></button><span class="ddh">Slip tools</span><div class="ddm"><a href="/build/" class="">Parlay Builder<small>Every prop, priced</small></a><a href="/sweep/" class="">Sweep my slip<small>A verdict from a screenshot</small></a><a href="/shop/" class="">Line shop<small>Same leg, better price</small></a><a href="/boost/" class="">Boost finder<small>The best slip for a boost</small></a><a href="/teasers/" class="">Teaser finder<small>6, 6.5 and 7 points, priced</small></a><a href="/me/#import" class="">Import FanDuel slips<small>From screenshots, 12 at a time</small></a></div></div><div class="dd"><button type="button" class="ddb" aria-expanded="false" aria-haspopup="true"><span class="ddl"><b>Players</b><small class="dds">Every player and team, stocks, usage</small></span> <i aria-hidden="true">▾</i></button><span class="ddh">Players</span><div class="ddm"><a href="/player/" class="">All players<small>Lines, hit rates, game logs</small></a><a href="/teams/" class="">Teams<small>Stats, results, box scores</small></a><a href="/stocks/" class="">Stock Market<small>Who is rising, in graphs</small></a><a href="/usage/" class="">Usage trends<small>Rising and falling roles</small></a><a href="/benefits/" class="">Who benefits<small>When a starter is out</small></a></div></div><div class="dd"><button type="button" class="ddb" aria-expanded="false" aria-haspopup="true"><span class="ddl"><b>Fantasy</b><small class="dds">My team, start or sit, trades, DFS</small></span> <i aria-hidden="true">▾</i></button><span class="ddh">Fantasy</span><div class="ddm"><a href="/team/" class="">My team<small>Start / sit, Sleeper import</small></a><a href="/team/compare/" class="">Who should I start?<small>Compare players for your flex</small></a><a href="/trade/" class="">Trade calculator<small>Rest-of-season values</small></a><a href="/targets/" class="">Trade desk<small>Buy low, sell high</small></a><a href="/dfs/" class="">DFS<small>Lineup builder</small></a></div></div><div class="dd"><button type="button" class="ddb" aria-expanded="false" aria-haspopup="true"><span class="ddl"><b>Play</b><small class="dds">Social, Messages, Beat the model, Survivor</small></span> <i aria-hidden="true">▾</i></button><span class="ddh">Play</span><div class="ddm"><a href="/social/" class="">Social<small>Slips people posted this week</small></a><a href="/messages/" class="">Messages<small>DMs, group chats, the Lounge</small></a><a href="/beat/" class="">Beat the model<small>Your five vs its five</small></a><a href="/survivor/" class="">Survivor planner<small>Your pick, and who to save</small></a></div></div><div class="dd"><button type="button" class="ddb" aria-expanded="false" aria-haspopup="true"><span class="ddl"><b>Results</b><small class="dds">Receipts, the season, how it works</small></span> <i aria-hidden="true">▾</i></button><span class="ddh">Results</span><div class="ddm"><a href="/receipts/" class="">Receipts<small>Every week, graded</small></a><a href="/season/" class="">Season<small>The running record</small></a><a href="/badbeats/" class="">Missed by one<small>The week's bad beats</small></a><a href="/how/" class="">How BetSweep picks<small>The method and the record</small></a><a href="/guide/" class="">How to read BetSweep<small>Colors, ranks, edge</small></a><a href="/all/" class="">Every page<small>The whole site on one screen</small></a></div></div></div></div></nav>
 <script>(function(){var n=document.getElementById("sitenav");if(window.matchMedia("(max-width:1240px)").matches){var c=n.querySelector(".dd.on");if(c)c.classList.add("open");}n.querySelectorAll(".ddb").forEach(function(b){b.addEventListener("click",function(e){e.stopPropagation();var dd=b.parentNode,o=!dd.classList.contains("open");n.querySelectorAll(".dd.open").forEach(function(x){x.classList.remove("open");x.querySelector(".ddb").setAttribute("aria-expanded","false");});if(o){dd.classList.add("open");b.setAttribute("aria-expanded","true");}});});document.addEventListener("click",function(e){if(e.target.closest&&(e.target.closest("#sitenav .tabs")||e.target.closest("#sitenav .menu")))return;n.querySelectorAll(".dd.open").forEach(function(x){x.classList.remove("open");});});document.addEventListener("keydown",function(e){if(e.key==="Escape")n.querySelectorAll(".dd.open").forEach(function(x){x.classList.remove("open");});});})();</script>
 <script>(function(){var n=document.getElementById("sitenav"),d=document.documentElement.style;d.setProperty("--bs-inset","0px");d.setProperty("--bs-top","0px");var r=n.getBoundingClientRect(),l=Math.round(r.left),t=Math.round(r.top+(window.scrollY||0));if(l>0)d.setProperty("--bs-inset",l+"px");if(t>0&&t<40)d.setProperty("--bs-top",t+"px");var a=n.querySelector(".tabs a.on"),tb=n.querySelector(".tabs");if(a&&tb&&tb.scrollWidth>tb.clientWidth)tb.scrollLeft=a.offsetLeft-tb.offsetLeft-40;})();</script>
 <div class="top">
   <div class="mast">
     <img src="/logo.png" alt="BetSweep">
-    <h1>Week 13 · <b>Game Desk</b> <small style="font-family:var(--body);font-weight:500;font-size:12px;letter-spacing:0;color:var(--mute)">concept</small></h1>
-    <p>The Matchup Boards and the Parlay Builder on one page: pick a game, read its board, tap legs, and your slip rides at the bottom. A preview - the live pages are unchanged.</p>
+    <h1><small>Week 13</small><b>Game Desk <i class="gdsktag">concept</i></b></h1>
+    <p>Week 13, a game at a time: each game's board, its lines and its player legs on one page, with one betslip for the whole site. A concept page; the Matchup Boards and the Parlay Builder are unchanged.</p>
   </div>
-  <nav class="nav" aria-label="related"><a href="/boards/">← Matchup Boards</a><a href="/build/">Parlay Builder →</a></nav>
+  <nav class="nav" aria-label="this week's games"><a href="/boards/" class="tool">Matchup Boards</a> <a href="/build/">Parlay Builder</a></nav>
   
 </div>
-<style>
-/* Game Desk (concept) - built on the site's own variables: --bg --card --chalk --ink --mute --line --red --good --bad --display --body */
-.gd{max-width:1360px;margin:0 auto;padding-bottom:72px}
-.gdgames{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px;-webkit-overflow-scrolling:touch;scrollbar-width:none} .gdgames::-webkit-scrollbar{display:none}
-.gdg{flex:0 0 auto;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font:inherit;color:var(--ink);cursor:pointer;text-align:left;min-width:150px;transition:border-color .15s,background .15s}
-.gdg .badge{width:26px;height:26px;font-size:10px;border-radius:5px;box-shadow:inset 0 -3px 0 var(--s)} .gdg b{font-family:var(--display);font-weight:700;font-size:16px;letter-spacing:.04em;display:block;line-height:1.1} .gdg small{display:block;color:var(--mute);font-size:11px;white-space:nowrap}
-.gdg.on{border-color:var(--red);background:var(--chalk);box-shadow:inset 0 0 0 1px var(--red)} .gdg.all{min-width:0} .gdg.all b{color:var(--red)}
-.gdcard{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:0 0 12px;position:relative}
-.gdcard .hd{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px 12px;padding:14px;background:var(--chalk);background-image:var(--plays);border-bottom:1px solid var(--line)}
-.gdcard .hd .tm{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:700;font-size:26px;letter-spacing:.04em} .gdcard .hd .tm.r{justify-content:flex-end;text-align:right} .gdcard .hd .tm small{display:block;font-family:var(--body);font-weight:500;font-size:12px;color:var(--mute);letter-spacing:0}
-.gdcard .hd .mid{text-align:center;font-family:var(--display)} .gdcard .hd .mid b{display:block;font-size:34px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums} .gdcard .hd .mid b i{font-style:normal;color:var(--red);margin:0 6px} .gdcard .hd .mid small{display:block;margin-top:4px;font-family:var(--body);font-size:11.5px;color:var(--mute)}
-.gdsc{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px 14px;border-bottom:1px solid var(--line)} .gdsc div{background:var(--chalk);border-radius:8px;padding:8px;text-align:center;border:1px solid transparent} .gdsc b{display:block;font-family:var(--display);font-size:22px;font-weight:700;line-height:1} .gdsc small{display:block;margin-top:3px;font-size:10.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em} .gdsc div.top{border-color:var(--red)} .gdsc div.top b{color:var(--red)}
-.gdmu{padding:10px 14px;border-bottom:1px solid var(--line)} .gdmu h3,.gdsec h3{margin:0 0 8px;font-family:var(--display);font-weight:700;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
-.gdmug{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px} .gdmt{width:100%;border-collapse:collapse;font-size:12.5px} .gdmt th{font-family:var(--display);font-weight:600;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);text-align:left;padding:3px 0;border-bottom:1px solid var(--line)} .gdmt th.c{text-align:center} .gdmt td{padding:4px 0;border-bottom:1px solid color-mix(in srgb,var(--line) 55%,transparent);white-space:nowrap} .gdmt td.p{font-family:var(--display);font-weight:700;letter-spacing:.06em;font-size:13px} .gdmt td.c{text-align:center}
-.rk{display:inline-block;min-width:36px;text-align:center;border-radius:5px;padding:2px 6px;font-weight:700;font-size:11.5px;font-variant-numeric:tabular-nums;background:var(--chalk);color:var(--ink)} .rk.g{background:color-mix(in srgb,var(--good) 28%,var(--card));color:var(--good)} .rk.b{background:color-mix(in srgb,var(--bad) 28%,var(--card));color:var(--bad)} .rk.o{opacity:.6}
-.gdlines{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px}
-.gdp{font:inherit;font-size:12.5px;font-weight:600;color:var(--ink);border:1.5px solid var(--line);background:var(--chalk);border-radius:6px;padding:5px 9px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:baseline;gap:6px;font-variant-numeric:tabular-nums;transition:border-color .12s,background .12s} .gdp small{font-weight:600;color:var(--mute)} .gdp .e{font-weight:700;color:var(--good)} .gdp .e.n{color:var(--bad)} .gdp .e.z{color:var(--mute)}
-.gdp.in{background:var(--red);border-color:var(--red);color:#fff} .gdp.in small,.gdp.in .e{color:#fff} .gdp:hover{border-color:var(--red)}
-.gdctl{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:4px 0 10px;font-size:12.5px;color:var(--mute)} .gdctl label{display:inline-flex;gap:5px;align-items:center;cursor:pointer;color:var(--ink)} .gdctl input{accent-color:var(--red)} .gdctl .n{margin-left:auto}
-.gdpl{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:10px;padding-bottom:12px}
-.gdpc{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px 12px} .gdpc .nm{display:flex;align-items:center;gap:9px} .gdpc .nm .badge{width:30px;height:30px;font-size:11px;border-radius:6px;box-shadow:inset 0 -3px 0 var(--s)} .gdpc .nm b{font-family:var(--display);font-weight:700;font-size:19px;letter-spacing:.03em;line-height:1.1} .gdpc .nm small{display:block;color:var(--mute);font-size:11.5px;font-family:var(--body)}
-.gdpc .fl{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0 2px} .gdt{font-size:10.5px;font-weight:700;letter-spacing:.02em;border-radius:4px;padding:2px 7px;background:var(--chalk);color:var(--ink);border:1px solid var(--line)} .gdt.good{border-color:var(--good);color:var(--good)} .gdt.bad{border-color:var(--bad);color:var(--bad)} .gdt.watch{border-color:var(--warn);color:var(--warn)} .gdt.mu{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.gdpc .mk{margin-top:8px} .gdpc .mk .lab{display:flex;justify-content:space-between;align-items:baseline;font-family:var(--display);font-weight:600;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)} .gdpc .mk .lab i{font-style:normal;font-family:var(--body);font-weight:500;text-transform:none;letter-spacing:0;font-size:11.5px} .gdrungs{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
-.gdslip{position:fixed;left:0;right:0;bottom:var(--bs-tabs,0px);z-index:40;background:var(--card);color:var(--ink);border-top:2px solid var(--red);box-shadow:0 -8px 28px rgba(0,0,0,.35);transition:transform .2s} .gdslip.closed{transform:translateY(calc(100% - 56px))}
-.gdslip .sbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;cursor:pointer;max-width:1360px;margin:0 auto} .gdslip .sbar b{font-family:var(--display);font-weight:700;font-size:16px;letter-spacing:.06em;text-transform:uppercase} .gdslip .sbar .px{font-family:var(--display);font-size:24px;font-weight:700;color:var(--red);font-variant-numeric:tabular-nums} .gdslip .sbar small{color:var(--mute);display:block;font-size:12px}
-.gdslip .sbody{max-height:46vh;overflow:auto;overscroll-behavior:contain;padding:0 16px 14px;max-width:1360px;margin:0 auto} .gdslip .leg{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px} .gdslip .leg small{display:block;color:var(--mute);font-size:11.5px} .gdslip .leg button{background:transparent;border:0;color:var(--bad);font-size:20px;cursor:pointer;line-height:1}
-.gdslip .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px} .gdslip .acts a,.gdslip .acts button{font:inherit;font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.06em;text-transform:uppercase;border-radius:4px;padding:9px 14px;text-decoration:none;cursor:pointer;border:1.5px solid var(--red);color:var(--red);background:transparent} .gdslip .acts a.fd{background:var(--red);color:#fff}
-.gdnone{color:var(--mute);padding:24px 0;text-align:center}
-.gd .concept{font-size:12px;color:var(--mute);margin:-6px 0 10px}
-@media (max-width:640px){ .gdsc{grid-template-columns:repeat(2,1fr)} .gdmug{grid-template-columns:1fr} .gdcard .hd{grid-template-columns:auto minmax(0,1fr) auto;padding:12px 10px} .gdcard .hd .tm{font-size:18px;gap:6px} .gdcard .hd .tm small{display:none} .gdcard .hd .mid b{font-size:26px} .gdcard .hd .mid small{font-size:10.5px} .gdpl{grid-template-columns:1fr} }
 
-/* collapsible sections + grouped, collapsed player cards (owner 11/4: "make things collapsible and more organized") */
-.gdsec{border-bottom:1px solid var(--line)} .gdsec:last-child{border-bottom:0}
-.gdsh{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:10px 14px;background:transparent;border:0;font:inherit;color:var(--ink);cursor:pointer;text-align:left}
-.gdsh .t{font-family:var(--display);font-weight:700;font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);white-space:nowrap} .gdsh .t b{color:var(--ink);margin-left:6px;letter-spacing:.04em} .gdsh .sum{font-size:11.5px;color:var(--mute);margin-left:auto;text-align:right;min-width:0} .gdsh .car{font-style:normal;color:var(--red);font-size:12px;width:16px;text-align:center}
-.gdsec .bd{display:none;padding:0 14px 12px} .gdsec.open .bd{display:block} .gdsec.open .gdsh{border-bottom:1px dashed var(--line)} .gdsec .bd .gdsc,.gdsec .bd .gdmu,.gdsec .bd .gdlines{padding:10px 0 0;border:0}
-.gdgrp{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:0 0 10px;overflow:hidden} .gdgrp .gdsh{background:var(--chalk);background-image:var(--plays)} .gdgrp .gdsh .t{color:var(--ink);font-size:14px} .gdgrp .gdsh .t small{font-family:var(--body);font-weight:500;font-size:11.5px;color:var(--mute);text-transform:none;letter-spacing:0;margin-left:6px}
-.gdgrp .list{display:none} .gdgrp.open .list{display:block}
-.gdpc{border:0;border-top:1px solid var(--line);border-radius:0;padding:0;background:transparent} .gdpc .row{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:10px;width:100%;padding:9px 12px;background:transparent;border:0;font:inherit;color:var(--ink);cursor:pointer;text-align:left}
-.gdpc .row .nm{display:block} .gdpc .row .nm b{font-size:17px} .gdpc .row .nm small{font-size:11px} .gdpc .row .best{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap} .gdpc .row .best b{display:block;font-family:var(--display);font-weight:700;font-size:16px;color:var(--good)} .gdpc .row .best b.n{color:var(--bad)} .gdpc .row .best small{color:var(--mute);font-size:10.5px;display:block} .gdpc .row .car{color:var(--red);font-size:12px;width:14px;text-align:center}
-.gdpc .mini{display:flex;gap:4px;flex-wrap:wrap;margin-top:3px} .gdpc .mini .gdt{font-size:10px;padding:1px 6px}
-.gdpc .det{display:none;padding:0 12px 12px 12px} .gdpc.open .det{display:block} .gdpc.open{background:color-mix(in srgb,var(--chalk) 55%,var(--card))} .gdpc .det .fl{margin:2px 0 4px}
-.gdpc .mk.more .gdrungs .gdp:nth-child(n+5){display:none} .gdpc .mk .morebtn{font:inherit;font-size:11px;font-weight:700;color:var(--red);background:none;border:0;cursor:pointer;padding:2px 4px} .gdpc .mk:not(.more) .morebtn{display:none}
-.gdctl .sel{font:inherit;font-size:12px;border:1px solid var(--line);border-radius:6px;padding:3px 6px;background:var(--card);color:var(--ink)} .gdctl .lnk{font:inherit;font-size:12px;font-weight:700;color:var(--red);background:none;border:0;cursor:pointer;padding:0}
-@media (max-width:640px){ .gdpc .row{grid-template-columns:auto minmax(0,1fr) auto auto;gap:8px;padding:9px 10px} .gdpc .row .nm b{font-size:16px} }
 
-/* script strip borrowed from the boards (same markup, same classes) */
-.gdstrip{margin-top:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card)} .gdstrip .scripts{border-top:0} .gdstrip .scripts i{cursor:pointer} .gdstrip .schint,.gdstrip .legend{display:none}
-.gdstrip .splays{display:none} .gdstrip .splays.show{display:flex} .gdstrip .splays .lt{flex-basis:100%;font-family:var(--display);font-weight:700;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)} .gdstrip .splays .lt small{font-family:var(--body);text-transform:none;letter-spacing:0}
-.gdstrip .sp{cursor:default} .gdstrip .addmini.in{background:var(--red);color:#fff} .gdstrip .splays button:not(.addmini),.gdstrip .splays > a{display:none} .gdsc div{cursor:pointer} .gdsc div.sel{outline:2px solid var(--red);outline-offset:-2px}
-.gdstrip .loading{padding:8px 14px;font-size:12px;color:var(--mute)}
+<script>(function(){var G=["KC-LA","ATL-DET","CHI-JAX","CIN-CLE","GB-NO","LAC-TB","NYG-SF","TEN-WAS","ARI-PHI","DEN-MIA","BUF-NE","CAR-MIN","HOU-PIT","DAL-SEA"],m=/[?&]g=([A-Z]{2,3}-[A-Z]{2,3})(?:&|$)/.exec(location.search),g=m?m[1]:(location.hash||'').slice(1).replace(/^g-/,'');if(G.indexOf(g)>=0)location.replace('/lab/merged/'+g+'/');})();</script>
+<div class="grid">
+<section class="card gdski" id="KC-LA" data-ko="1796346900000" data-desk="/lab/merged/KC-LA/"><header class="hd hmh wash ah" style="--wa:#E31837;--wb:#003594">
+  <div class="tm a win"><span class="badge" data-hm="KC" style="--p:#E31837;--s:#FFB81C;--ink:#ffffff">KC</span><b title="Chiefs" data-t="KC" class="bsstkb"><span class="bsvh">KC</span><span class="bsstk" style="--k:1.008;--ar:221/133;--m:url(/s/sw/kc-l.webp)"><img src="/s/sw/kc.webp" alt="" width="221" height="133" decoding="async"><i></i></span></b></div>
+  <div class="score"><span class="pt">22.5</span><span class="dash">–</span><span class="pt">20.0</span>
+    <small class="tline"><span>total 42.5</span><i aria-hidden="true"></i><b>KC by 2.5</b></small></div>
+  <div class="tm b"><span class="badge" data-hm="LA" style="--p:#003594;--s:#FFA300;--ink:#ffffff">LA</span><b title="Rams" data-t="LA">LA</b></div>
+ </header>
+ <div class="ginfo"><span class="gk">Thu 12/3 7:15 PM CT</span><i>·</i><span title="dome · matrixturf" class="bsx">SoFi Stadium</span><i class="bsx">·</i><span class="wx r-none" title="indoors · no weather · Open-Meteo (kickoff hour) · updated 2026-12-02 10:30 CT"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 15a9 9 0 0 1 18 0"/><path d="M2 15h20M5 15v4M19 15v4M12 6v-2" stroke-linecap="round"/></svg>Dome</span><i class="bsx">·</i><span class="mkt agree bsx" title="FanDuel's main line; model KC by 2.5, 42.5 total">KC -2.5 · O/U 42.5</span></div>
+ <p class="sweepsays"><i>Sweep says</i>Rams without Nacua (24% of targets), 43.5 total, close-and-low the likeliest script at 36%. Play Emmett Johnson 15+ receiving yards.</p>
+ <div class="vbtns gdskv" role="group" aria-label="Open this game's desk on"><a class="vbtn" href="/lab/merged/KC-LA/#v=script">Game script</a><a class="vbtn" href="/lab/merged/KC-LA/#v=proj">Projections</a><a class="vbtn" href="/lab/merged/KC-LA/#v=lines">Game lines</a><a class="vbtn" href="/lab/merged/KC-LA/#v=legs">Player legs</a></div>
+</section>
+<section class="card scf gdski" id="ATL-DET" data-ko="1796580000000" data-desk="/lab/merged/ATL-DET/"><header class="hd hmh wash ah" style="--wa:#0076B6;--wb:#A71930">
+  <div class="tm a win"><span class="badge" data-hm="DET" style="--p:#0076B6;--s:#B0B7BC;--ink:#ffffff">DET</span><b title="Lions" data-t="DET" class="bsstkb"><span class="bsvh">DET</span><span class="bsstk" style="--k:1.038;--ar:221/137;--m:url(/s/sw/det-l.webp)"><img src="/s/sw/det.webp" alt="" width="221" height="137" decoding="async"><i></i></span></b></div>
+  <div class="score"><span class="pt">30.0</span><span class="dash">–</span><span class="pt">24.5</span>
+    <small class="tline"><span>total 54.5</span><i aria-hidden="true"></i><b>DET by 5.5</b></small></div>
+  <div class="tm b"><span class="badge" data-hm="ATL" style="--p:#A71930;--s:#000000;--ink:#ffffff">ATL</span><b title="Falcons" data-t="ATL">ATL</b></div>
+ </header>
+ <div class="ginfo"><span class="gk">Sun 12/6 12:00 PM CT</span><i>·</i><span title="retractable roof · fieldturf" class="bsx">Mercedes-Benz Stadium</span><i class="bsx">·</i><span class="wx r-low" title="rain outside (83%) · wind 7 mph (gusts 28) · 83% precip · roof can close · 5 forecasts, wettest shown, whole game window · updated 2026-12-02 10:30 CT"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 15a9 9 0 0 1 18 0"/><path d="M2 15h20M5 15v4M19 15v4M12 6v-2" stroke-linecap="round"/></svg>Roof likely closed</span><i class="bsx">·</i><span class="mkt agree bsx" title="FanDuel's main line; model DET by 5.5, 54.5 total">DET -5.5 · O/U 54.5</span></div>
+ <p class="sweepsays"><i>Sweep says</i>52.5, the week&#x27;s biggest total. Lions -4.5, and DET by 10+ is the likeliest ending at 36%.</p>
+ <div class="vbtns gdskv" role="group" aria-label="Open this game's desk on"><a class="vbtn" href="/lab/merged/ATL-DET/#v=script">Game script</a><a class="vbtn" href="/lab/merged/ATL-DET/#v=proj">Projections</a><a class="vbtn" href="/lab/merged/ATL-DET/#v=lines">Game lines</a><a class="vbtn" href="/lab/merged/ATL-DET/#v=legs">Player legs</a></div>
+</section>
+<section class="card scf gdski" id="CHI-JAX" data-ko="1796580000000" data-desk="/lab/merged/CHI-JAX/"><header class="hd hmh wash ah" style="--wa:#006778;--wb:#0B162A"><i class="wxfx r" aria-hidden="true"></i>
+  <div class="tm a"><span class="badge" data-hm="JAX" style="--p:#006778;--s:#D7A22A;--ink:#ffffff">JAX</span><b title="Jaguars" data-t="JAX">JAX</b></div>
+  <div class="score"><span class="pt">22.0</span><span class="dash">–</span><span class="pt">25.5</span>
+    <small class="tline"><span>total 47.5</span><i aria-hidden="true"></i><b>CHI by 3.5</b></small></div>
+  <div class="tm b win"><span class="badge" data-hm="CHI" style="--p:#0B162A;--s:#C83803;--ink:#ffffff">CHI</span><b title="Bears" data-t="CHI" class="bsstkb"><span class="bsvh">CHI</span><span class="bsstk" style="--k:0.977;--ar:213/129;--m:url(/s/sw/chi-l.webp)"><img src="/s/sw/chi.webp" alt="" width="213" height="129" decoding="async"><i></i></span></b></div>
+ </header>
+ <div class="ginfo"><span class="gk">Sun 12/6 12:00 PM CT</span><i>·</i><span title="outdoors · grass" class="bsx">Soldier Field</span><i class="bsx">·</i><span class="wx r-high" title="wind 18 mph (gusts 34) · 95% precip · 5 forecasts, wettest shown, whole game window · forecasts disagree: 67% to 95% · updated 2026-12-02 10:30 CT"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 15h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 6.6 4.2 4.2 0 0 0 7 15z"/><path d="M8 18l-1 3M12 18l-1 3M16 18l-1 3" stroke-linecap="round"/></svg>Rain likely · 49°F <u>HIGH</u><small>wind 18 (g 34), 67-95% precip</small></span><i class="bsx">·</i><span class="mkt agree bsx" title="FanDuel's main line; model CHI by 3.5, 47.5 total">CHI -3.5 · O/U 47.5</span></div>
+ <p class="sweepsays"><i>Sweep says</i>Bears -3.5 on the road and CHI by 10+ is the model&#x27;s likeliest ending (33%). Rain is in the Jacksonville forecast.</p>
+ <div class="vbtns gdskv" role="group" aria-label="Open this game's desk on"><a class="vbtn" href="/lab/merged/CHI-JAX/#v=script">Game script</a><a class="vbtn" href="/lab/merged/CHI-JAX/#v=proj">Projections</a><a class="vbtn" href="/lab/merged/CHI-JAX/#v=lines">Game lines</a><a class="vbtn" href="/lab/merged/CHI-JAX/#v=legs">Player legs</a></div>
+</section>
+<section class="card gdski" id="CIN-CLE" data-ko="1796580000000" data-desk="/lab/merged/CIN-CLE/"><header class="hd hmh wash ah" style="--wa:#FB4F14;--wb:#311D00"><i class="wxfx r" aria-hidden="true"></i>
+  <div class="tm a win"><span class="badge" data-hm="CIN" style="--p:#FB4F14;--s:#000000;--ink:#ffffff">CIN</span><b title="Bengals" data-t="CIN" class="bsstkb"><span class="bsvh">CIN</span><span class="bsstk" style="--k:0.977;--ar:210/129;--m:url(/s/sw/cin-l.webp)"><img src="/s/sw/cin.webp" alt="" width="210" height="129" decoding="async"><i></i></span></b></div>
+  <div class="score"><span class="pt">24.5</span><span class="dash">–</span><span class="pt">18.0</span>
+    <small class="tline"><span>total 42.5</span><i aria-hidden="true"></i><b>CIN by 6.5</b></small></div>
+  <div class="tm b"><span class="badge" data-hm="CLE" style="--p:#311D00;--s:#FF3C00;--ink:#ffffff">CLE</span><b title="Browns" data-t="CLE">CLE</b></div>
+ </header>
+ <div class="ginfo"><span class="gk">Sun 12/6 12:00 PM CT</span><i>·</i><span title="outdoors · grass" class="bsx">Huntington Bank Field</span><i class="bsx">·</i><span class="wx r-high" title="wind 9 mph · 75% precip · 5 forecasts, wettest shown, whole game window · updated 2026-12-02 10:30 CT"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 15h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 6.6 4.2 4.2 0 0 0 7 15z"/><path d="M8 18l-1 3M12 18l-1 3M16 18l-1 3" stroke-linecap="round"/></svg>Rain likely · 56°F <u>HIGH</u><small>wind 9, 75% precip</small></span><i class="bsx">·</i><span class="mkt agree bsx" title="FanDuel's main line; model CIN by 6.5, 42.5 total">CIN -6.5 · O/U 42.5</span></div>
+ <p class="sweepsays"><i>Sweep says</i>Bengals -7.5 and the model goes bigger: CIN by 10+ is the likeliest ending at 44%, Cleveland projected for 17.5.</p>
+ <div class="vbtns gdskv" role="group" aria-label="Open this game's desk on"><a class="vbtn" href="/lab/merged/CIN-CLE/#v=script">Game script</a><a class="vbtn" href="/lab/merged/CIN-CLE/#v=proj">Projections</a><a class="vbtn" href="/lab/merged/CIN-CLE/#v=lines">Game lines</a><a class="vbtn" href="/lab/merged/CIN-CLE/#v=legs">Player legs</a></div>
+</section>
+<section class="card gdski" id="GB-NO" data-ko="1796580000000" data-desk="/lab/merged/GB-NO/"><header class="hd hmh wash ah" style="--wa:#203731;--wb:#D3BC8D">
+  <div class="tm a win"><span class="badge" data-hm="GB" style="--p:#203731;--s:#FFB612;--ink:#ffffff">GB</span><b title="Packers" data-t="GB" class="bsstkb"><span class="bsvh">GB</span><span class="bsstk" style="--k:1.023;--ar:215/135;--m:url(/s/sw/gb-l.webp)"><img src="/s/sw/gb.webp" alt="" width="215" height="135" decoding="async"><i></i></span></b></div>
+  <div class="score"><span class="pt">25.2</span><span class="dash">–</span><span class="pt">18.2</span>
+    <small class="tline"><span>total 43.5</span><i aria-hidden="true"></i><b>GB by 7.0</b></small></div>
+  <div class="tm b"><span class="badge" data-hm="NO" style="--p:#D3BC8D;--s:#101820;--ink:#101820">NO</span><b title="Saints" data-t="NO">NO</b></div>
+ </header>
+ <div class="ginfo"><span class="gk">Sun 12/6 12:00 PM CT</span><i>·</i><span title="dome · sportturf" class="bsx">Caesars Superdome</span><i class="bsx">·</i><span class="wx r-none" title="indoors · no weather · Open-Meteo (kickoff hour) · updated 2026-12-02 10:30 CT"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 15a9 9 0 0 1 18 0"/><path d="M2 15h20M5 15v4M19 15v4M12 6v-2" stroke-linecap="round"/></svg>Dome</span><i class="bsx">·</i><span class="mkt agree bsx" title="FanDuel's main line; model GB by 7.0, 43.5 total">GB -7 · O/U 43.5</span></div>
+ <p class="sweepsays"><i>Sweep says</i>Packers -6.5 in New Orleans, and GB by 10+ is the likeliest ending at 41%. Total 44.5.</p>
+ <div class="vbtns gdskv" role="group" aria-label="Open this game's desk on"><a class="vbtn" href="/lab/merged/GB-NO/#v=script">Game script</a><a class="vbtn" href="/lab/merged/GB-NO/#v=proj">Projections</a><a class="vbtn" href="/lab/merged/GB-NO/#v=lines">Game lines</a><a class="vbtn" href="/lab/merged/GB-NO/#v=legs">Player legs</a></div>
+</section>
+<section class="card gdski" id="LAC-TB" data-ko="1796580000000" data-desk="/lab/merged/LAC-TB/"><header class="hd hmh wash ah" style="--wa:#0080C6;--wb:#D50A0A"><i class="wxfx u" aria-hidden="true"></i>
+  <div class="tm a"><span class="badge" data-hm="LAC" style="--p:#0080C6;--s:#FFC20E;--ink:#ffffff">LAC</span><b title="Chargers" data-t="LAC">LAC</b></div>
+  <div class="score"><span class="pt">17.0</span><span class="dash">–</span><span class="pt">23.5</span>
+    <small class="tline"><span>total 40.5</span><i aria-hidden="true"></i><b>TB by 6.5</b></small></div>
+  <div class="tm b win"><span class="badge" data-hm="TB" style="--p:#D50A0A;--s:#34302B;--ink:#ffffff">TB</span><b title="Buccaneers" data-t="TB" class="bsstkb"><span class="bsvh">TB</span><span class="bsstk" style="--k:0.879;--ar:216/116;--m:url(/s/sw/tb-l.webp)"><img src="/s/sw/tb.webp" alt="" width="216" height="116" decoding="async"><i></i></span></b></div>
+ </header>
+ <div class="ginfo"><span class="gk">Sun 12/6 12:00 PM CT</span><i>·</i><span title="outdoors · grass" class="bsx">Raymond James Stadium</span><i class="bsx">·</i><span class="wx r-low" title="wind 12 mph · 3% precip · 5 forecasts, wettest shown, whole game window · updated 2026-12-02 10:30 CT"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 9.6 4.2 4.2 0 0 0 7 18z"/></svg>Dry forecast · 85°F<small>wind 12, 3% precip</small></span><i class="bsx">·</i><span class="mkt agree bsx" title="FanDuel's main line; model TB by 6.5, 40.5 total">TB -6.5 · O/U 40.5</span></div>
+ <p class="sweepsays"><i>Sweep says</i>Herbert out, Uiagalelei starts. Bucs -6.5, TB by 10+ is the likeliest ending at 41%, and 40.5 is one of the week&#x27;s lowest totals.</p>
+ <div class="vbtns gdskv" role="group" aria-label="Open this game's desk on"><a class="vbtn" href="/lab/merged/LAC-TB/#v=script">Game script</a><a class="vbtn" href="/lab/merged/LAC-TB/#v=proj">Projections</a><a class="vbtn" href="/lab/merged/LAC-TB/#v=lines">Game lines</a><a class="vbtn" href="/lab/merged/LAC-TB/#v=legs">Player legs</a></div>
+</section>
+<section class="card scf gdski" id="NYG-SF" data-ko="1796580000000" data-desk="/lab/merged/NYG-SF/"><header class="hd hmh wash ah" style="--wa:#AA0000;--wb:#0B2265"><i class="wxfx u" aria-hidden="true"></i>
+  <div class="tm a win"><span class="badge" data-hm="SF" style="--p:#AA0000;--s:#B3995D;--ink:#ffffff">SF</span><b title="49ers" data-t="SF" class="bsstkb"><span class="bsvh">SF</span><span class="bsstk" style="--k:0.886;--ar:218/117;--m:url(/s/sw/sf-l.webp)"><img src="/s/sw/sf.webp" alt="" width="218" height="117" decoding="async"><i></i></span></b></div>
+  <div class="score"><span class="pt">26.5</span><span class="dash">–</span><span class="pt">20.0</span>
+    <small class="tline"><span>total 46.5</span><i aria-hidden="true"></i><b>SF by 6.5</b></small></div>
+  <div class="tm b"><span class="badge" data-hm="NYG" style="--p:#0B2265;--s:#A71930;--ink:#ffffff">NYG</span><b title="Giants" data-t="NYG">NYG</b></div>
+ </header>
+ <div class="ginfo"><span class="gk">Sun 12/6 12:00 PM CT</span><i>·</i><span title="outdoors · fieldturf" class="bsx">MetLife Stadium</span><i class="bsx">·</i><span class="wx r-low" title="wind 7 mph · 14% precip · 5 forecasts, wettest shown, whole game window · updated 2026-12-02 10:30 CT"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 9.6 4.2 4.2 0 0 0 7 18z"/></svg>14% chance of rain · 55°F<small>wind 7, 14% precip</small></span><i class="bsx">·</i><span class="mkt agree bsx" title="FanDuel's main line; model SF by 6.5, 46.5 total">SF -6.5 · O/U 46.5</span></div>
+ <p class="sweepsays"><i>Sweep says</i>Purdy out, Jones starts. The 49ers are still -5.5, and SF by 10+ leads the scripts at 38%.</p>
+ <div class="vbtns gdskv" role="group" aria-label="Open this game's desk on"><a class="vbtn" href="/lab/merged/NYG-SF/#v=script">Game script</a><a class="vbtn" href="/lab/merged/NYG-SF/#v=proj">Projections</a><a class="vbtn" href="/lab/merged/NYG-SF/#v=lines">Game lines</a><a class="vbtn" href="/lab/merged/NYG-SF/#v=legs">Player legs</a></div>
+</section>
+<section class="card scf gdski" id="TEN-WAS" data-ko="1796580000000" data-desk="/lab/merged/TEN-WAS/"><header class="hd hmh wash ah" style="--wa:#5A1414;--wb:#0C2340"><i class="wxfx r" aria-hidden="true"></i>
+  <div class="tm a win"><span class="badge" data-hm="WAS" style="--p:#5A1414;--s:#FFB612;--ink:#ffffff">WAS</span><b title="Commanders" data-t="WAS" class="bsstkb"><span class="bsvh">WAS</span><span class="bsstk" style="--k:0.909;--ar:254/120;--m:url(/s/sw/was-l.webp)"><img src="/s/sw/was.webp" alt="" width="254" height="120" decoding="async"><i></i></span></b></div>
+  <div class="score"><span class="pt">25.0</span><span class="dash">–</span><span class="pt">20.5</span>
+    <small class="tline"><span>total 45.5</span><i aria-hidden="true"></i><b>WAS by 4.5</b></small></div>
+  <div class="tm b"><span class="badge" data-hm="TEN" style="--p:#0C2340;--s:#4B92DB;--ink:#ffffff">TEN</span><b title="Titans" data-t="TEN">TEN</b></div>
+ </header>
+ <div class="ginfo"><span class="gk">Sun 12/6 12:00 PM CT</span><i>·</i><span title="outdoors · grass" class="bsx">Nissan Stadium</span><i class="bsx">·</i><span class="wx r-high" title="wind 12 mph (gusts 31) · 100% precip · 5 forecasts, wettest shown, whole game window · updated 2026-12-02 10:30 CT"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 15h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 6.6 4.2 4.2 0 0 0 7 15z"/><path d="M8 18l-1 3M12 18l-1 3M16 18l-1 3" stroke-linecap="round"/></svg>Rain likely · 67°F <u>HIGH</u><small>wind 12 (g 31), 100% precip</small></span><i class="bsx">·</i><span class="mkt agree bsx" title="FanDuel's main line; model WAS by 4.5, 45.5 total">WAS -4.5 · O/U 45.5</span></div>
+ <p class="sweepsays"><i>Sweep says</i>Titans without Robinson and Spears (22% of targets). Commanders -5.5, WAS by 10+ the likeliest ending at 38%.</p>
+ <div class="vbtns gdskv" role="group" aria-label="Open this game's desk on"><a class="vbtn" href="/lab/merged/TEN-WAS/#v=script">Game script</a><a class="vbtn" href="/lab/merged/TEN-WAS/#v=proj">Projections</a><a class="vbtn" href="/lab/merged/TEN-WAS/#v=lines">Game lines</a><a class="vbtn" href="/lab/merged/TEN-WAS/#v=legs">Player legs</a></div>
+</section>
+<section class="card scf gdski" id="ARI-PHI" data-ko="1796591100000" data-desk="/lab/merged/ARI-PHI/"><header class="hd hmh wash ah" style="--wa:#004C54;--wb:#97233F">
+  <div class="tm a win"><span class="badge" data-hm="PHI" style="--p:#004C54;--s:#A5ACAF;--ink:#ffffff">PHI</span><b title="Eagles" data-t="PHI" class="bsstkb"><span class="bsvh">PHI</span><span class="bsstk" style="--k:0.848;--ar:232/112;--m:url(/s/sw/phi-l.webp)"><img src="/s/sw/phi.webp" alt="" width="232" height="112" decoding="async"><i></i></span></b></div>
+  <div class="score"><span class="pt">21.5</span><span class="dash">–</span><span class="pt">17.0</span>
+    <small class="tline"><span>total 38.5</span><i aria-hidden="true"></i><b>PHI by 4.5</b></small></div>
+  <div class="tm b"><span class="badge" data-hm="ARI" style="--p:#97233F;--s:#000000;--ink:#ffffff">ARI</span><b title="Cardinals" data-t="ARI">ARI</b></div>
+ </header>
+ <div class="ginfo"><span class="gk">Sun 12/6 3:05 PM CT</span><i>·</i><span title="retractable roof · grass" class="bsx">State Farm Stadium</span><i class="bsx">·</i><span class="wx r-low" title="wind 4 mph · 0% precip · roof can close · 5 forecasts, wettest shown, whole game window · updated 2026-12-02 10:30 CT"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 9.6 4.2 4.2 0 0 0 7 18z"/></svg>Dry forecast · 62°F<small>wind 4, 0% precip</small></span><i class="bsx">·</i><span class="mkt agree bsx" title="FanDuel's main line; model PHI by 4.5, 38.5 total">PHI -4.5 · O/U 38.5</span></div>
+ <p class="sweepsays"><i>Sweep says</i>Backups on both sides: Josh Johnson for Arizona, Joe Milton III for Philly. 38.5 total, close-and-low the likeliest script at 40%.</p>
+ <div class="vbtns gdskv" role="group" aria-label="Open this game's desk on"><a class="vbtn" href="/lab/merged/ARI-PHI/#v=script">Game script</a><a class="vbtn" href="/lab/merged/ARI-PHI/#v=proj">Projections</a><a class="vbtn" href="/lab/merged/ARI-PHI/#v=lines">Game lines</a><a class="vbtn" href="/lab/merged/ARI-PHI/#v=legs">Player legs</a></div>
+</section>
+<section class="card scf gdski" id="DEN-MIA" data-ko="1796591100000" data-desk="/lab/merged/DEN-MIA/"><header class="hd hmh wash ah" style="--wa:#008E97;--wb:#FB4F14">
+  <div class="tm a"><span class="badge" data-hm="MIA" style="--p:#008E97;--s:#FC4C02;--ink:#ffffff">MIA</span><b title="Dolphins" data-t="MIA">MIA</b></div>
+  <div class="score"><span class="pt">10.0</span><span class="dash">–</span><span class="pt">26.5</span>
+    <small class="tline"><span>total 36.5</span><i aria-hidden="true"></i><b>DEN by 16.5</b></small></div>
+  <div class="tm b win"><span class="badge" data-hm="DEN" style="--p:#FB4F14;--s:#002244;--ink:#ffffff">DEN</span><b title="Broncos" data-t="DEN" class="bsstkb"><span class="bsvh">DEN</span><span class="bsstk" style="--k:1.038;--ar:227/137;--m:url(/s/sw/den-l.webp)"><img src="/s/sw/den.webp" alt="" width="227" height="137" decoding="async"><i></i></span></b></div>
+ </header>
+ <div class="ginfo"><span class="gk">Sun 12/6 3:05 PM CT</span><i>·</i><span title="outdoors · grass" class="bsx">Empower Field at Mile High</span><i class="bsx">·</i><span class="wx r-high" title="wind 4 mph · 52% precip · 5 forecasts, wettest shown, whole game window · updated 2026-12-02 10:30 CT"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 14h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 5.6 4.2 4.2 0 0 0 7 14z"/><path d="M8 17v4M6.5 18.5l3 1M6.5 20l3-1M12 17v4M10.5 18.5l3 1M10.5 20l3-1M16 17v4M14.5 18.5l3 1M14.5 20l3-1" stroke-linecap="round"/></svg>Snow possible · 30°F <u>HIGH</u><small>wind 4, 52% precip</small></span><i class="bsx">·</i><span class="mkt agree bsx" title="FanDuel's main line; model DEN by 16.5, 36.5 total">DEN -16.5 · O/U 36.5</span></div>
+ <p class="sweepsays"><i>Sweep says</i>Willis out, McCord starts for Miami. Broncos -15.5, and DEN by 10+ is a 67% ending on our number.</p>
+ <div class="vbtns gdskv" role="group" aria-label="Open this game's desk on"><a class="vbtn" href="/lab/merged/DEN-MIA/#v=script">Game script</a><a class="vbtn" href="/lab/merged/DEN-MIA/#v=proj">Projections</a><a class="vbtn" href="/lab/merged/DEN-MIA/#v=lines">Game lines</a><a class="vbtn" href="/lab/merged/DEN-MIA/#v=legs">Player legs</a></div>
+</section>
+<section class="card gdski" id="BUF-NE" data-ko="1796592300000" data-desk="/lab/merged/BUF-NE/"><header class="hd hmh wash ah" style="--wa:#00338D;--wb:#002244"><i class="wxfx u" aria-hidden="true"></i>
+  <div class="tm a win"><span class="badge" data-hm="BUF" style="--p:#00338D;--s:#C60C30;--ink:#ffffff">BUF</span><b title="Bills" data-t="BUF" class="bsstkb"><span class="bsvh">BUF</span><span class="bsstk" style="--k:0.955;--ar:221/126;--m:url(/s/sw/buf-l.webp)"><img src="/s/sw/buf.webp" alt="" width="221" height="126" decoding="async"><i></i></span></b></div>
+  <div class="score"><span class="pt">26.5</span><span class="dash">–</span><span class="pt">17.0</span>
+    <small class="tline"><span>total 43.5</span><i aria-hidden="true"></i><b>BUF by 9.5</b></small></div>
+  <div class="tm b"><span class="badge" data-hm="NE" style="--p:#002244;--s:#C60C30;--ink:#ffffff">NE</span><b title="Patriots" data-t="NE">NE</b></div>
+ </header>
+ <div class="ginfo"><span class="gk">Sun 12/6 3:25 PM CT</span><i>·</i><span title="outdoors · fieldturf" class="bsx">Gillette Stadium</span><i class="bsx">·</i><span class="wx r-low" title="wind 6 mph · 19% precip · 5 forecasts, wettest shown, whole game window · updated 2026-12-02 10:30 CT"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 9.6 4.2 4.2 0 0 0 7 18z"/></svg>19% chance of rain · 40°F<small>wind 6, 19% precip</small></span><i class="bsx">·</i><span class="mkt agree bsx" title="FanDuel's main line; model BUF by 9.5, 43.5 total">BUF -9.5 · O/U 43.5</span></div>
+ <p class="sweepsays"><i>Sweep says</i>Maye out, DeVito starts. Bills -9.5, and BUF by 10+ is a coin flip on our number at 50%.</p>
+ <div class="vbtns gdskv" role="group" aria-label="Open this game's desk on"><a class="vbtn" href="/lab/merged/BUF-NE/#v=script">Game script</a><a class="vbtn" href="/lab/merged/BUF-NE/#v=proj">Projections</a><a class="vbtn" href="/lab/merged/BUF-NE/#v=lines">Game lines</a><a class="vbtn" href="/lab/merged/BUF-NE/#v=legs">Player legs</a></div>
+</section>
+<section class="card gdski" id="CAR-MIN" data-ko="1796592300000" data-desk="/lab/merged/CAR-MIN/"><header class="hd hmh wash ah" style="--wa:#0085CA;--wb:#4F2683">
+  <div class="tm a"><span class="badge" data-hm="CAR" style="--p:#0085CA;--s:#101820;--ink:#ffffff">CAR</span><b title="Panthers" data-t="CAR">CAR</b></div>
+  <div class="score"><span class="pt">18.5</span><span class="dash">–</span><span class="pt">25.0</span>
+    <small class="tline"><span>total 43.5</span><i aria-hidden="true"></i><b>MIN by 6.5</b></small></div>
+  <div class="tm b win"><span class="badge" data-hm="MIN" style="--p:#4F2683;--s:#FFC62F;--ink:#ffffff">MIN</span><b title="Vikings" data-t="MIN" class="bsstkb"><span class="bsvh">MIN</span><span class="bsstk" style="--k:0.962;--ar:214/127;--m:url(/s/sw/min-l.webp)"><img src="/s/sw/min.webp" alt="" width="214" height="127" decoding="async"><i></i></span></b></div>
+ </header>
+ <div class="ginfo"><span class="gk">Sun 12/6 3:25 PM CT</span><i>·</i><span title="dome · sportturf" class="bsx">U.S. Bank Stadium</span><i class="bsx">·</i><span class="wx r-none" title="indoors · no weather · Open-Meteo (kickoff hour) · updated 2026-12-02 10:30 CT"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 15a9 9 0 0 1 18 0"/><path d="M2 15h20M5 15v4M19 15v4M12 6v-2" stroke-linecap="round"/></svg>Dome</span><i class="bsx">·</i><span class="mkt agree bsx" title="FanDuel's main line; model MIN by 6.5, 43.5 total">MIN -6.5 · O/U 43.5</span></div>
+ <p class="sweepsays"><i>Sweep says</i>Kirk Cousins starts for Minnesota. Vikings -6.5, and MIN by 10+ is the likeliest ending at 41%.</p>
+ <div class="vbtns gdskv" role="group" aria-label="Open this game's desk on"><a class="vbtn" href="/lab/merged/CAR-MIN/#v=script">Game script</a><a class="vbtn" href="/lab/merged/CAR-MIN/#v=proj">Projections</a><a class="vbtn" href="/lab/merged/CAR-MIN/#v=lines">Game lines</a><a class="vbtn" href="/lab/merged/CAR-MIN/#v=legs">Player legs</a></div>
+</section>
+<section class="card gdski" id="HOU-PIT" data-ko="1796606400000" data-desk="/lab/merged/HOU-PIT/"><header class="hd hmh wash ah" style="--wa:#03202F;--wb:#FFB612"><i class="wxfx r" aria-hidden="true"></i>
+  <div class="tm a win"><span class="badge" data-hm="HOU" style="--p:#03202F;--s:#A71930;--ink:#ffffff">HOU</span><b title="Texans" data-t="HOU" class="bsstkb"><span class="bsvh">HOU</span><span class="bsstk" style="--k:1.008;--ar:228/133;--m:url(/s/sw/hou-l.webp)"><img src="/s/sw/hou.webp" alt="" width="228" height="133" decoding="async"><i></i></span></b></div>
+  <div class="score"><span class="pt">21.0</span><span class="dash">–</span><span class="pt">18.5</span>
+    <small class="tline"><span>total 39.5</span><i aria-hidden="true"></i><b>HOU by 2.5</b></small></div>
+  <div class="tm b"><span class="badge" data-hm="PIT" style="--p:#FFB612;--s:#101820;--ink:#101820">PIT</span><b title="Steelers" data-t="PIT">PIT</b></div>
+ </header>
+ <div class="ginfo"><span class="gk">Sun 12/6 7:20 PM CT</span><i>·</i><span title="outdoors · grass" class="bsx">Acrisure Stadium</span><i class="bsx">·</i><span class="wx r-high" title="wind 16 mph (gusts 40) · 98% precip · 5 forecasts, wettest shown, whole game window · updated 2026-12-02 10:30 CT"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 15h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 6.6 4.2 4.2 0 0 0 7 15z"/><path d="M8 18l-1 3M12 18l-1 3M16 18l-1 3" stroke-linecap="round"/></svg>Rain likely · 58°F <u>HIGH</u><small>wind 16 (g 40), 98% precip</small></span><i class="bsx">·</i><span class="mkt agree bsx" title="FanDuel's main line; model HOU by 2.5, 39.5 total">HOU -2.5 · O/U 39.5</span></div>
+ <p class="sweepsays"><i>Sweep says</i>Rodgers out, Rudolph starts for Pittsburgh. Texans -3, 40.5 total, close-and-low the likeliest script at 39%.</p>
+ <div class="vbtns gdskv" role="group" aria-label="Open this game's desk on"><a class="vbtn" href="/lab/merged/HOU-PIT/#v=script">Game script</a><a class="vbtn" href="/lab/merged/HOU-PIT/#v=proj">Projections</a><a class="vbtn" href="/lab/merged/HOU-PIT/#v=lines">Game lines</a><a class="vbtn" href="/lab/merged/HOU-PIT/#v=legs">Player legs</a></div>
+</section>
+<section class="card gdski" id="DAL-SEA" data-ko="1796692500000" data-desk="/lab/merged/DAL-SEA/"><header class="hd hmh wash ah" style="--wa:#003594;--wb:#002244">
+  <div class="tm a"><span class="badge" data-hm="DAL" style="--p:#003594;--s:#869397;--ink:#ffffff">DAL</span><b title="Cowboys" data-t="DAL">DAL</b></div>
+  <div class="score"><span class="pt">22.5</span><span class="dash">–</span><span class="pt">29.0</span>
+    <small class="tline"><span>total 51.5</span><i aria-hidden="true"></i><b>SEA by 6.5</b></small></div>
+  <div class="tm b win"><span class="badge" data-hm="SEA" style="--p:#002244;--s:#69BE28;--ink:#ffffff">SEA</span><b title="Seahawks" data-t="SEA" class="bsstkb"><span class="bsvh">SEA</span><span class="bsstk" style="--k:0.848;--ar:224/112;--m:url(/s/sw/sea-l.webp)"><img src="/s/sw/sea.webp" alt="" width="224" height="112" decoding="async"><i></i></span></b></div>
+ </header>
+ <div class="ginfo"><span class="gk">Mon 12/7 7:15 PM CT</span><i>·</i><span title="outdoors · fieldturf" class="bsx">Lumen Field</span><i class="bsx">·</i><span class="wx r-low" title="wind 2 mph · 10% precip · 5 forecasts, wettest shown, whole game window · updated 2026-12-02 10:30 CT"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 9.6 4.2 4.2 0 0 0 7 18z"/></svg>10% chance of rain · 42°F<small>wind 2, 10% precip</small></span><i class="bsx">·</i><span class="mkt agree bsx" title="FanDuel's main line; model SEA by 6.5, 51.5 total">SEA -6.5 · O/U 51.5</span></div>
+ <p class="sweepsays"><i>Sweep says</i>51.5 on Monday night. Seahawks -6.5, and SEA by 10+ is the likeliest ending at 41%.</p>
+ <div class="vbtns gdskv" role="group" aria-label="Open this game's desk on"><a class="vbtn" href="/lab/merged/DAL-SEA/#v=script">Game script</a><a class="vbtn" href="/lab/merged/DAL-SEA/#v=proj">Projections</a><a class="vbtn" href="/lab/merged/DAL-SEA/#v=lines">Game lines</a><a class="vbtn" href="/lab/merged/DAL-SEA/#v=legs">Player legs</a></div>
+</section>
 
-/* embedded real pages (same origin): the boards card and the builder, trimmed to this game and sized to their content */
-.gdemb{position:relative;min-height:120px} .gdemb iframe{display:block;width:100%;border:0;height:400px;background:transparent} .gdemb .ld{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12.5px;color:var(--mute);pointer-events:none} .gdemb.ready .ld{display:none}
-.gdemb .open{display:block;margin:6px 0 0;font-size:12px;color:var(--mute)} .gdemb .open a{color:var(--red);font-weight:700;text-decoration:none}
-
-/* flags you can open, market details, inline boards card */
-.gdt.fx{cursor:pointer;font:inherit;font-size:10.5px;font-weight:700} .gdt.fx.on{outline:2px solid var(--red);outline-offset:-1px} .fxt{flex-basis:100%;font-size:12.5px;line-height:1.4;color:var(--ink);background:var(--chalk);border-left:3px solid var(--red);border-radius:0 6px 6px 0;padding:7px 10px;margin-top:4px} .fxt[hidden]{display:none}
-.mkinfo{font:inherit;font-size:13px;line-height:1;color:var(--red);background:none;border:1.5px solid var(--red);border-radius:50%;width:20px;height:20px;cursor:pointer;vertical-align:middle;margin-left:6px;padding:0} .mkinfo.on{background:var(--red);color:#fff}
-.mkd{margin-top:8px;border:1px dashed var(--line);border-radius:8px;padding:8px} .mkd[hidden]{display:none} .mkd .fl{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 6px}
-.gdrt{width:100%;border-collapse:collapse;font-size:11.5px;font-variant-numeric:tabular-nums} .gdrt th{text-align:right;font-weight:600;color:var(--mute);font-size:10px;letter-spacing:.06em;text-transform:uppercase;padding:2px 4px;border-bottom:1px solid var(--line)} .gdrt th:first-child,.gdrt td:first-child{text-align:left} .gdrt td{text-align:right;padding:3px 4px;border-bottom:1px solid color-mix(in srgb,var(--line) 55%,transparent)} .gdrt td.g{color:var(--good);font-weight:700} .gdrt td.b{color:var(--bad);font-weight:700} .gdrt a{color:var(--red);font-weight:700;text-decoration:none;white-space:nowrap} .gdrt small{color:var(--mute);font-weight:500}
-.gdlog{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;align-items:center} .gdlog small{flex-basis:100%;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)} .gdlog span{display:inline-flex;flex-direction:column;align-items:center;min-width:44px;padding:3px 5px;border-radius:5px;background:var(--chalk)} .gdlog em{font-style:normal;font-size:9.5px;color:var(--mute)} .gdlog b{font-size:12.5px}
-.ppg{font-size:12px;color:var(--red);text-decoration:none;margin-left:4px;vertical-align:super}
-.gdcardwrap .gdboardcard{border:0;border-radius:0;background:transparent} .gdcardwrap .gdboardcard .ginfo{padding:8px 0} .gdcardwrap .loading{padding:8px 0;font-size:12px;color:var(--mute)} .gdopen{font-size:12px;color:var(--mute);margin:8px 0 0} .gdopen a{color:var(--red);font-weight:700;text-decoration:none}
-.gdcardwrap .gdboardcard .pl.open .prow{background:var(--chalk)}
-
-/* open player card: projections boxes, flags, two-line leg pills */
-.pjh{display:flex;align-items:baseline;gap:8px;margin:10px 0 6px;font-family:var(--display);font-weight:700;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)} .pjh small{font-family:var(--body);font-weight:500;font-size:11px;letter-spacing:0;text-transform:none}
-.pj{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px} .sb{background:var(--chalk);border-radius:8px;padding:7px 9px;border-left:3px solid var(--line)} .sb.g{border-left-color:var(--good)} .sb.b{border-left-color:var(--bad)} .sb small{display:block;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)} .sb b{display:block;font-family:var(--display);font-size:20px;font-weight:700;line-height:1.1} .sb em{display:block;font-style:normal;font-size:10.5px;color:var(--mute)} .sb .mu{display:inline-flex;align-items:center;gap:4px;margin-top:4px;font-size:10px;font-weight:700} .sb .mu i{font-style:normal;padding:1px 5px;border-radius:3px;background:var(--ink);color:var(--bg)} .sb .mu i.d.g{background:var(--good);color:#fff} .sb .mu i.d.b{background:var(--bad);color:#fff} .sb .mu u{text-decoration:none;color:var(--mute);font-weight:600}
-.gdp{flex-direction:column;align-items:flex-start;gap:1px;padding:5px 9px;line-height:1.2;min-width:92px} .gdp .l1{font-weight:700;font-size:12.5px} .gdp .l2{font-size:11.5px;color:var(--mute)} .gdp.in .l2{color:#fff} .gdp .e{font-weight:700} .gdp.w{border-style:dashed}
-.gdpc .det .fl{margin:0}
+<div class="sdlg" id="sdlg" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="sdlgT">
+ <h3 id="sdlgT">Post to BetSweep Social</h3>
+ <p>Your slip goes on the Social page for others to tail and upvote. It comes down on its own when a leg loses or every game is over. Keep it clean - posts can be reported and removed.</p>
+ <p class="asn sdl" id="sdL" hidden></p>
+ <p class="asn">Posting as <b id="sdH">…</b> <small>(your BetSweep handle - assigned, the same on every post)</small></p>
+ <label for="sdT">Title <small>(optional)</small></label><input id="sdT" maxlength="60" placeholder="e.g. Sunday ladder">
+ <label for="sdO">FanDuel price you got <small>(optional, e.g. +650)</small></label><input id="sdO" inputmode="text" maxlength="9" placeholder="+650">
+ <label for="sdF">FanDuel link <small>(optional - paste the share link from FanDuel's betslip)</small></label><input id="sdF" type="url" inputmode="url" autocomplete="off" maxlength="300" placeholder="https://sportsbook.fanduel.com/addToBetslip?shareCode=…">
+ <div class="msg" id="sdM"></div>
+ <div class="row"><button type="button" id="sdX">Cancel</button><button type="button" class="go" id="sdGo">Post</button></div>
+</div></div><style>
+.sdlg{position:fixed;inset:0;z-index:120;background:rgba(10,12,16,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.sdlg[hidden]{display:none}
+.sdlg .box{background:var(--card,#f7f3e8);color:var(--ink,#141a24);border:1px solid var(--line,#d3cbb8);border-radius:14px;max-width:420px;width:100%;padding:18px 18px 14px;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.sdlg h3{margin:0 0 4px;font-family:var(--display,'Barlow Condensed',sans-serif);font-size:22px}
+.sdlg p{margin:0 0 10px;font-size:13px;color:var(--mute,#5d6676);line-height:1.45}
+.sdlg label{display:block;font-size:12px;font-weight:600;margin:8px 0 3px}
+.sdlg input{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:9px 11px;border:1px solid var(--line,#d3cbb8);border-radius:9px;background:var(--bg,#fff);color:var(--ink,#141a24)}
+.sdlg .row{display:flex;gap:8px;margin-top:12px}.sdlg .row button{flex:1;font:inherit;font-weight:700;padding:11px;border-radius:9px;border:1px solid var(--line,#d3cbb8);background:none;color:var(--ink,#141a24);cursor:pointer}
+.sdlg .row button.go{background:#d7332a;border-color:#d7332a;color:#fff}.sdlg .row button[disabled]{opacity:.6}
+.sdlg .asn{font-size:13px;color:var(--ink,#141a24)} .sdlg .asn b{font-weight:700} .sdlg .sdl{padding:8px 10px;border:1px solid var(--line,#d3cbb8);border-radius:9px;line-height:1.45} .sdlg .sdl[hidden]{display:none}
+.sdlg .msg{font-size:13px;margin-top:8px;min-height:1.2em}.sdlg .msg.err{color:#d7332a}
 </style>
-<div class="gd">
-<div class="gdgames" id="gdgames"></div>
-<div id="gdmain"><p class="gdnone">Loading this week's data…</p></div>
-</div>
-<div class="gdslip closed" id="gdslip"><div class="sbar" id="gdsbar"><span><b id="gdsn">Slip · 0 legs</b><small id="gdsp">tap legs to build a parlay</small></span><span class="px" id="gdsx">—</span></div><div class="sbody" id="gdsbody"></div></div>
+
+<script>window.__BSG = {"tr":{"KC-LA":23,"BUF-NE":2,"DAL-SEA":11,"CAR-MIN":3,"GB-NO":1,"CHI-JAX":11,"ATL-DET":13,"CIN-CLE":2,"TEN-WAS":1,"HOU-PIT":1},"pv":{"NYG-SF":1,"TEN-WAS":1,"CIN-CLE":1,"KC-LA":1,"HOU-PIT":1,"LAC-TB":1,"DAL-SEA":1,"DEN-MIA":1,"ATL-DET":1,"GB-NO":1,"CAR-MIN":1,"ARI-PHI":1,"BUF-NE":1,"CHI-JAX":1}};</script>
+<script src="/lab/merged/j-8c0b811159.js"></script>
 <script>
+window.BSBooks = { attach: function(btn, panel, getText){
+  if(!btn || !panel) return;
+  btn.addEventListener('click', function(){ panel.hidden = !panel.hidden; btn.setAttribute('aria-expanded', String(!panel.hidden)); });
+  panel.querySelectorAll(".bkl a").forEach(function(a){ a.addEventListener('click', function(){
+    var txt = getText ? getText() : ''; var ok = panel.querySelector('.ok');
+    var show = function(good){ ok.textContent = good ? 'Slip copied - paste or read it off while you add the legs at ' + a.dataset.book + '.' : 'Could not copy automatically - use Copy slip, then add the legs at ' + a.dataset.book + '.'; setTimeout(function(){ ok.textContent = ''; }, 6000); };
+    if(txt && navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function(){ show(true); }, function(){ show(false); }); else show(false);
+  }); });
+} };
+</script>
+<script src="/lab/merged/j-165ddf80d8.js"></script>
+
+</div>
+
+<p class="tag"><i></i>Picks. Data. Edge. Sweep.<i></i></p>
+
+<aside class="bslip" id="bslip" hidden>
+ <div class="slipbar" id="bslipbar" role="button" tabindex="0" aria-expanded="false"><b>Your slip</b><span class="n">0</span></div>
+ <h2>Your slip <span class="n"></span></h2>
+ <div class="price" id="bslipPrice"></div>
+ <div class="tgt" id="btgt" hidden>
+  <div class="row"><span>Target FanDuel price</span><b id="btgtVal">—</b></div>
+  <input type="range" id="btgtRange" min="0" max="1000" step="1" aria-label="target FanDuel price">
+  <div class="ends"><span id="btgtMin"></span><span>drag to re-pick lines</span><span id="btgtMax"></span></div>
+  <p class="hint" hidden>Moves the ‹ › faders for you: every leg with a ladder is re-picked so the slip's FanDuel price lands near the target, keeping the best model edge among the ways to get there.</p>
+ </div>
+ <ul id="bslipLegs" class="legs2"></ul>
+ <div class="acts books3"><a class="fd" id="bslipSend" href="#" target="_blank" rel="noopener" aria-disabled="true">Bet on FanDuel</a><a class="fd dk" id="bslipDK" href="#" target="_blank" rel="noopener" aria-disabled="true" style="display:none">DraftKings</a><a class="fd hr" id="bslipHR" href="#" target="_blank" rel="noopener" aria-disabled="true" style="display:none">Hard Rock</a></div>
+ <p class="note" id="bslipNote"></p>
+ <div class="acts tools2"><button type="button" class="pri save2" id="bslipSave">Save</button><button type="button" class="social" id="postsl" title="Post this slip to BetSweep Social for others to tail and upvote">Post to Social</button><button type="button" class="pri" id="bslipCopy">Copy</button><button type="button" class="pri" id="shortl" title="A short betsweep.co link for this slip - paste it on X or an Instagram story">Short link</button><a class="sec" id="bslipBuild" href="https://betsweep.co/build/">Open in Parlay Builder</a><button type="button" id="bslipClear">Clear</button></div>
+ <details class="more2"><summary><b>More numbers</b><small>fair odds, edge, payout, warnings</small></summary><div class="price pm2" id="bslipPriceMore"></div><div class="take" id="bslipTake" hidden></div><div class="flagsx" id="bslipFlags"></div></details>
+ <details class="more2"><summary><b>Saved slips</b><small>build a few, compare, send the one you like</small></summary>
+ <div class="saved" id="bsaved"><h3>Saved slips <small>build a few, compare, send the one you like</small></h3><div id="bsavedList"></div></div>
+ </details>
+ <details class="more2"><summary><b>Other books and how it is priced</b></summary>
+ <div class="acts links"><button type="button" class="obk" id="bslipBooks" aria-expanded="false">Other books ▾</button></div>
+ <!--BOOKSHTML-->
+ <p class="note" id="bslipBkNote"></p>
+ <p class="note">DraftKings and Hard Rock prices come from the same odds pull as FanDuel's; the slip panel prices the same legs at each book. Send to DraftKings and Send to Hard Rock load the legs on that book's betslip, at its nearest line where it doesn't post ours (the note above lists each substitution). The model, the edges and the grading stay against FanDuel.</p>
+ <p class="note">Model % is the model's history-adjusted hit rate for that line, blended 50/50 with FanDuel's price; book % is what FanDuel's price implies; edge is the difference in points (positive = the price pays more than the risk deserves). "Fair" prices the whole combination: legs from different games are independent, legs from the same game are correlated the way the boards' best parlays are. Tap a leg's ! ✓ i to read its flags; use ‹ › to move a leg up or down its ladder.</p>
+ </details>
+</aside>
+<script>window.__BSL = /*SLIPDATA*/null; window.__BSW = '13';</script>
+<script>
+/* owner 12/1 1:58 PM: "If you tap on an abbreviation or logo it should take you to the team page". On a game card's header the logo and
+   the abbreviation go to /teams/<team>/; the rest of the header still opens the card. Runs first (capture) so the card does not toggle. */
+document.addEventListener('click', function(e){
+  var el = e.target.closest && e.target.closest('.card:not(.summary) > .hd .tm .badge, .card:not(.summary) > .hd .tm > b'); if(!el) return;
+  var tm = el.closest('.tm'), x = tm.querySelector('[data-t]') || tm.querySelector('[data-hm]'), t = x ? (x.getAttribute('data-t') || x.getAttribute('data-hm')) : (tm.querySelector('.badge') || tm).textContent.trim();
+  if(!/^[A-Za-z]{2,4}$/.test(t || '')) return;
+  e.preventDefault(); e.stopPropagation(); location.href = '/teams/' + t.toLowerCase() + '/';
+}, true);
+</script>
+<script>/*LIVEJS*/</script>
+<script>/*BOOKSJS*/</script>
+<script>
+/* 11/4 affiliate hook (owner: FanDuel affiliate links). Reads /b/aff.json {"fd": "<template or query>"} built from the sheet's 'AUTO - Settings' row
+   "FanDuel affiliate". Empty = no-op. At click time every link to sportsbook.fanduel.com is rewritten: a template containing {url} wraps the deep
+   link (tracking redirect), anything else is appended as query parameters. Links in the page markup never change, so copying a link still
+   gives the plain FanDuel URL and the sheet's link formats are untouched. */
 (function(){
-  var $ = function(s){ return document.querySelector(s); };
-  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
-  function am(o){ return o > 0 ? '+' + o : '' + o; } function pc(p){ return Math.round(p * 100) + '%'; }
-  function dec(o){ return o > 0 ? 1 + o / 100 : 1 + 100 / (-o); } function amer(d){ return d >= 2 ? '+' + Math.round((d - 1) * 100) : '' + (-Math.round(100 / (d - 1))); }
-  function key(l){ return l.pl + '|' + l.m + '|' + Math.round(l.ln || 1); }
-  function lum(h){ h = h.replace('#', ''); return 0.2126 * parseInt(h.substr(0, 2), 16) / 255 + 0.7152 * parseInt(h.substr(2, 2), 16) / 255 + 0.0722 * parseInt(h.substr(4, 2), 16) / 255; }
-  function badge(t, col){ col = col || ['#444', '#999']; return '<span class="badge" style="--p:' + col[0] + ';--s:' + col[1] + ';--ink:' + (lum(col[0]) > 0.45 ? '#101820' : '#ffffff') + '">' + esc(t) + '</span>'; }
-  var D, GAME = null, SEL = {}, FLOORS = false, ONLYLIKED = false, COL = {}, SORT = 'usage';
-  var OPEN = {script: false, board: false, lines: false, QB: false, RB: false, WR: false, TE: false, K: false, Other: false}, POPEN = {}, MORE = {};   // owner 11/4: everything collapsed by default
-  try { var o_ = JSON.parse(localStorage.getItem('bs_desk_open2') || 'null'); if(o_) OPEN = o_; } catch(e){}
-  function saveOpen(){ try { localStorage.setItem('bs_desk_open2', JSON.stringify(OPEN)); } catch(e){} }
-  function sec(id, title, sum, body){ var o = OPEN[id] === true; return '<div class="gdsec' + (o ? ' open' : '') + '" data-sec="' + id + '"><button type="button" class="gdsh" data-tog="' + id + '" aria-expanded="' + o + '"><span class="t">' + title + '</span><span class="sum">' + sum + '</span><i class="car">' + (o ? '▴' : '▾') + '</i></button><div class="bd">' + body + '</div></div>'; }
-  function load(){
-    var q = new URLSearchParams(location.search).get('data');
-    var go = function(src){ var s = document.createElement('script'); s.src = src; s.onload = function(){ D = window.__BS; init(); }; s.onerror = function(){ $('#gdmain').innerHTML = '<p class="gdnone">Could not load the builder data (' + esc(src) + ').</p>'; }; document.head.appendChild(s); };
-    if(q) return go(q);
-    fetch('/build/index.html', {cache: 'no-store'}).then(function(r){ return r.text(); }).then(function(t){ var m = t.match(/src="(\/build\/data-[a-f0-9]+\.js)"/); if(!m) throw 0; go(m[1]); }).catch(function(){ $('#gdmain').innerHTML = '<p class="gdnone">Could not find this week\'s builder data.</p>'; });
+  var cfg = null; try{ cfg = JSON.parse(localStorage.getItem('bs_aff') || 'null'); }catch(e){}
+  try{ fetch('/b/aff.json', {cache: 'no-store'}).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){ if(j){ cfg = j; try{ localStorage.setItem('bs_aff', JSON.stringify(j)); }catch(e){} } }).catch(function(){}); }catch(e){}
+  function wrap(u){
+    var t = cfg && cfg.fd; if(!t || typeof u !== 'string' || u.indexOf('https://sportsbook.fanduel.com/') !== 0) return u;
+    if(t.indexOf('{url}') >= 0) return t.replace('{url}', encodeURIComponent(u));
+    return u + (u.indexOf('?') >= 0 ? '&' : '?') + t.replace(/^[?&]/, '');
   }
-  function init(){
-    try { (JSON.parse(localStorage.getItem('bs_slipk_w' + D.week) || '[]')).forEach(function(k){ SEL[k] = true; }); } catch(e){}
-    D.games.forEach(function(g){ COL[g.a] = g.ca; COL[g.b] = g.cb; });
-    var h = (location.hash || '').replace('#', ''); if(D.games.some(function(g){ return g.gid === h; })) GAME = h;
-    var gs = D.games.slice().sort(function(a, b){ return a.sort < b.sort ? -1 : 1; });
-    $('#gdgames').innerHTML = '<button class="gdg all' + (GAME ? '' : ' on') + '" data-g=""><span><b>All games</b><small>' + gs.length + ' this week</small></span></button>' + gs.map(function(g){ return '<button class="gdg' + (GAME === g.gid ? ' on' : '') + '" data-g="' + g.gid + '">' + badge(g.a, g.ca) + badge(g.b, g.cb) + '<span><b>' + esc(g.a) + ' @ ' + esc(g.b) + '</b><small>' + esc(g.kick) + ' · ' + esc(g.most) + '</small></span></button>'; }).join('');
-    render();
-  }
-  var STRIPS = null, STRIP_SC = {};
-  function loadStrips(){
-    if(STRIPS) return Promise.resolve(STRIPS);
-    return fetch('/boards/index.html', {cache: 'no-store'}).then(function(r){ return r.text(); }).then(function(t){
-      var doc = new DOMParser().parseFromString(t, 'text/html'); STRIPS = {};
-      doc.querySelectorAll('section.card[id]').forEach(function(c){ var sc = c.querySelector('.scripts'); if(!sc) return; var sp = Array.prototype.slice.call(c.querySelectorAll('.splays[data-sc]')); if(!sp.length) return;
-        var cc = c.cloneNode(true); var hd = cc.querySelector('header.hd'); if(hd) hd.remove(); cc.querySelectorAll('.splays, .slip, .scripts, .schint, .legend, .vbtns, footer, .snapbar, .ft').forEach(function(x){ x.remove(); }); cc.classList.add('expanded'); cc.removeAttribute('id'); cc.classList.add('gdboardcard');
-        STRIPS[c.id] = {bar: sc.outerHTML, plays: sp.map(function(x){ return x.outerHTML; }), on: +(sc.getAttribute('data-on') || 0), card: cc.outerHTML}; });
-      return STRIPS; }).catch(function(){ STRIPS = {}; return STRIPS; });
-  }
-  function stripHtml(gid){
-    var st = STRIPS && STRIPS[gid]; if(!STRIPS) return '<div class="loading">Loading the script plays from the boards…</div>';
-    if(!st) return '<div class="loading">No script plays on the boards for this game yet.</div>';
-    var on = STRIP_SC[gid] != null ? STRIP_SC[gid] : st.on;
-    var html = st.bar + st.plays.join('');
-    var box = document.createElement('div'); box.innerHTML = html;
-    box.querySelectorAll('.scripts i[data-sc]').forEach(function(i){ i.classList.toggle('on', +i.dataset.sc === on); });
-    box.querySelectorAll('.splays[data-sc]').forEach(function(d){ d.removeAttribute('hidden'); d.classList.toggle('show', +d.dataset.sc === on); });
-    box.querySelectorAll('.addmini[data-k]').forEach(function(b){ b.classList.toggle('in', !!SEL[b.dataset.k]); b.textContent = SEL[b.dataset.k] ? '✓' : '+'; });
-    return box.innerHTML;
-  }
-  function cardHtml(gid){ var st = STRIPS && STRIPS[gid]; if(!STRIPS) return '<div class="loading">Loading the boards card…</div>'; if(!st || !st.card) return '<div class="loading">No boards card for this game yet.</div>'; var box = document.createElement('div'); box.innerHTML = st.card; box.querySelectorAll('.addmini[data-k], .addbs[data-k]').forEach(function(b){ b.classList.toggle('in', !!SEL[b.dataset.k]); }); return box.innerHTML; }
-  function fillStrips(){ document.querySelectorAll('.gdstrip[data-g]').forEach(function(el){ el.innerHTML = stripHtml(el.dataset.g); }); document.querySelectorAll('.gdcardwrap[data-g]').forEach(function(el){ el.innerHTML = cardHtml(el.dataset.g); }); }
-  function rk(n){ if(n == null) return '<span class="rk o">–</span>'; return '<span class="rk' + (n <= 10 ? ' g' : n >= 23 ? ' b' : '') + '">#' + n + '</span>'; }
-  function muTable(off, def){
-    var o = D.osr[off] || {}, d = D.posr[def] || {};
-    return '<table class="gdmt"><thead><tr><th>' + esc(off) + ' offense</th><th class="c">season</th><th class="c">last 3</th><th class="c">vs ' + esc(def) + ' D</th><th class="c">last 3</th></tr></thead><tbody>' + ['QB', 'RB', 'WR', 'TE'].map(function(p){ var a = o[p] || [], b = d[p] || []; return '<tr><td class="p">' + p + '</td><td class="c">' + rk(a[0]) + '</td><td class="c">' + rk(a[1]) + '</td><td class="c">' + rk(b[0]) + '</td><td class="c">' + rk(b[1]) + '</td></tr>'; }).join('') + '</tbody></table>';
-  }
-  function board(g){
-    var pr = g.probs || [0, 0, 0, 0], labs = [g.a + ' by 10+', 'Close, low', 'Shootout', g.b + ' by 10+'], top = pr.indexOf(Math.max.apply(null, pr));
-    var lines = D.legs.filter(function(l){ return l.gl && l.g === g.gid && !l.alt; }).sort(function(a, b){ return b.e - a.e; }).slice(0, 8);
-    var bestLine = lines[0];
-    return '<section class="gdcard" id="g-' + g.gid + '"><div class="hd"><div class="tm">' + badge(g.a, g.ca) + '<span>' + esc(g.a) + '<small>' + esc(g.na) + '</small></span></div><div class="mid"><b>' + g.pa.toFixed(1) + '<i>–</i>' + g.pb.toFixed(1) + '</b><small>' + esc(g.kick) + ' · model total ' + g.tot + '</small></div><div class="tm r"><span>' + esc(g.b) + '<small>' + esc(g.nb) + '</small></span>' + badge(g.b, g.cb) + '</div></div>' +
-      sec('script', 'Game script', 'most likely: <b style="color:var(--ink)">' + esc(labs[top]) + ' ' + Math.round(pr[top]) + '%</b> · tap a slice for its plays', '<div class="gdstrip" data-g="' + g.gid + '">' + stripHtml(g.gid) + '</div>') +
-      sec('board', 'Matchup board', '#1 = most produced / allowed', '<div class="gdmu"><div class="gdmug">' + muTable(g.a, g.b) + muTable(g.b, g.a) + '</div></div>') +
-      (lines.length ? sec('lines', 'Game lines', bestLine ? 'best edge: ' + esc(bestLine.pl) + ' ' + am(bestLine.o) : '', '<div class="gdlines">' + lines.map(pill).join('') + '</div>') : '') +
-'</section>';
-  }
-  function pill(l){ var k = key(l); var e = Math.round(l.e * 100); return '<button class="gdp' + (SEL[k] ? ' in' : '') + '" data-k="' + esc(k) + '" title="' + esc(l.w || '') + '">' + esc(l.gl ? l.pl : (l.u ? 'U ' : '') + Math.round(l.ln) + '+') + ' <small>' + am(l.o) + '</small> <span class="e' + (e < 0 ? ' n' : e === 0 ? ' z' : '') + '">' + pc(l.p) + ' · ' + (e > 0 ? '+' : '') + e + '</span></button>'; }
-  function plSlug(n){ return String(n).replace(/\./g, '').trim().replace(/\s+(jr|sr|ii|iii|iv|v)$/i, '').replace(/\s+/g, ' ').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); }
-  function gameLog(pl, m){
-    var gl = (D.gl || {})[pl]; if(!gl || !gl.length) return '';
-    var k = {'Passing Yards': 'pass', 'Rushing Yards': 'rush', 'Receiving Yards': 'recy', 'Receptions': 'rec', 'Longest Reception': 'long', 'Rush + Rec Yards': 'rr', 'Anytime TD': 'td', '2+ TD': 'td', '3+ TD': 'td', 'First TD': 'td'}[m] || 'recy';
-    return '<div class="gdlog"><small>Game log</small>' + gl.slice(0, 8).map(function(g){ return '<span><em>W' + g.w + ' ' + esc(g.opp || '') + '</em><b>' + (g[k] != null ? g[k] : '–') + '</b></span>'; }).join('') + '</div>';
-  }
-  var SHORT = {'Passing Yards': 'Pass yds', 'Rushing Yards': 'Rush yds', 'Receiving Yards': 'Rec yds', 'Receptions': 'Catches', 'Longest Reception': 'Long rec', 'Rush + Rec Yards': 'Rush+rec', 'Anytime TD': 'Anytime TD', 'First TD': 'First TD', '2+ TD': '2+ TD', '3+ TD': '3+ TD'};
-  var MORDER = ['Passing Yards', 'Rushing Yards', 'Receiving Yards', 'Receptions', 'Rush + Rec Yards', 'Longest Reception', 'Anytime TD', 'First TD', '2+ TD', '3+ TD'];
-  function rkCls(n){ return n == null ? '' : n <= 10 ? 'g' : n >= 23 ? 'b' : ''; }
-  function projBoxes(c){
-    var seen = {}, out = '';
-    Object.keys(c.x.mk).sort(function(a, b){ return MORDER.indexOf(a.replace(/^Under /, '')) - MORDER.indexOf(b.replace(/^Under /, '')); }).forEach(function(m){
-      var base = m.replace(/^Under /, ''); if(seen[base] || ['Longest Reception', '2+ TD', '3+ TD', 'First TD'].indexOf(base) >= 0) return; var l = c.x.mk[m][0]; if(l.proj == null) return; seen[base] = 1;
-      var tdish = base === 'Anytime TD';
-      out += '<div class="sb ' + rkCls(l.dr && l.dr[0]) + '"><small>' + esc(tdish ? 'To score' : (SHORT[base] || base)) + '</small><b>' + (tdish ? pc(l.pm != null ? l.pm : l.p) : (+l.proj).toFixed(1)) + '</b>' +
-        (tdish ? '<em>' + (+l.proj).toFixed(2) + ' expected TD' + (l.avg != null ? ' · avg ' + (+l.avg).toFixed(1) : '') + (l.n ? ' · ' + l.n + ' g' : '') + '</em>' : (l.avg != null ? '<em>avg ' + (+l.avg).toFixed(1) + (l.n ? ' · ' + l.n + ' g' : '') + '</em>' : '<em>' + (l.n ? l.n + ' games' : '') + '</em>')) +
-        (l.or || l.dr ? '<span class="mu"><i class="o">' + esc(l.tm) + ' #' + (l.or ? l.or[0] : '–') + '</i><u>vs</u><i class="d ' + rkCls(l.dr && l.dr[0]) + '">' + esc(l.opp) + ' #' + (l.dr ? l.dr[0] : '–') + '</i></span>' : '') + '</div>';
-    });
-    return out ? '<div class="pjh"><span>Projections</span><small>offense rank vs defense rank · #1 = most</small></div><div class="pj">' + out + '</div>' : '';
-  }
-  function playerCard(c){
-    var l0 = c.l0, fl = (D.pf[c.pl] || []), k = c.pl, open = !!POPEN[k], best = c.bestLeg;
-    var mu = '<span class="gdt mu">' + esc(l0.pos) + ' vs ' + esc(l0.opp) + ' D' + (l0.dr ? ' #' + l0.dr[0] + ' · L3 #' + l0.dr[1] : '') + '</span>';
-    var mini = mu + fl.filter(function(f){ return f[0] === 'bad' || f[0] === 'watch'; }).slice(0, 2).map(function(f){ return '<span class="gdt ' + f[0] + '" title="' + esc(f[2]) + '">' + esc(f[1]) + '</span>'; }).join('');
-    // every flag on the player, plus the line-level flags of each market he is priced in, deduplicated by tag
-    var allf = fl.slice(); var have = {}; fl.forEach(function(f){ have[f[1]] = 1; });
-    Object.keys(c.x.mk).forEach(function(m){ (c.x.mk[m][0].fh || []).forEach(function(f){ if(!have[f[1]]){ have[f[1]] = 1; allf.push([f[0], f[1], f[2], m]); } }); });
-    var order = {bad: 0, watch: 1, good: 2, info: 3};
-    allf.sort(function(a, b){ return (order[a[0]] || 9) - (order[b[0]] || 9); });
-    var flags = allf.length ? '<div class="pjh"><span>Flags</span><small>tap one to read it</small></div><div class="fl">' + allf.map(function(f){ return '<button type="button" class="gdt fx ' + f[0] + '" data-fx="' + esc((f[3] ? SHORT[f[3]] + ': ' : '') + f[2]) + '">' + esc(f[1]) + ' ▾</button>'; }).join('') + '<div class="fxt" hidden></div></div>' : '';
-    var e = best ? Math.round(best.e * 100) : null;
-    var mks = Object.keys(c.x.mk).sort(function(a, b){ return MORDER.indexOf(a.replace(/^Under /, '')) - MORDER.indexOf(b.replace(/^Under /, '')); }).map(function(m){ var ls = c.x.mk[m].sort(function(a, b){ return (a.u ? 1 : 0) - (b.u ? 1 : 0) || a.ln - b.ln; }); var p0 = ls[0]; var mk = k + '|' + m; var more = ls.length > 4 && !MORE[mk];
-      var det = '<div class="mkd" hidden><table class="gdrt"><thead><tr><th>Line</th><th>FD</th><th>DK</th><th>HR</th><th>Model</th><th>Book</th><th>Edge</th><th></th></tr></thead><tbody>' + ls.map(function(l){ var bk_ = l.bks || {}; return '<tr><td>' + esc((l.u ? 'U ' : '') + Math.round(l.ln) + '+') + '</td><td>' + am(l.o) + '</td><td>' + (bk_.dk ? am(bk_.dk.o) : '–') + '</td><td>' + (bk_.hr ? am(bk_.hr.o) : '–') + '</td><td>' + pc(l.p) + (l.pm != null && l.pm !== l.p ? ' <small>raw ' + pc(l.pm) + '</small>' : '') + '</td><td>' + pc(l.bk) + '</td><td class="' + (l.e >= 0 ? 'g' : 'b') + '">' + (l.e > 0 ? '+' : '') + Math.round(l.e * 100) + '</td><td>' + (l.fd && l.fd.u ? '<a href="' + esc(l.fd.u) + '" target="_blank" rel="noopener">FD ↗</a>' : '') + (bk_.dk && bk_.dk.u ? ' <a href="' + esc(bk_.dk.u) + '" target="_blank" rel="noopener">DK ↗</a>' : '') + '</td></tr>'; }).join('') + '</tbody></table>' + gameLog(c.pl, m) + '</div>';
-      return '<div class="mk' + (more ? ' more' : '') + '"><div class="lab"><span>' + esc(m) + '</span><i>' + (p0.proj != null ? 'proj ' + (/TD/.test(m) ? (p0.proj * 100).toFixed(0) + '%' : p0.proj) : '') + ' <button type="button" class="mkinfo" data-mkd aria-expanded="false" title="Every line at every book, and his game log">ⓘ</button></i></div><div class="gdrungs">' + ls.map(pill).join('') + (more ? '<button type="button" class="morebtn" data-more="' + esc(mk) + '">+' + (ls.length - 4) + ' more</button>' : '') + '</div>' + det + '</div>'; }).join('');
-    var more_ = '<p class="gdopen"><a href="/build/?p=' + encodeURIComponent(c.pl) + '">All his legs in the builder →</a> · <a href="/player/' + plSlug(c.pl) + '/">player page →</a></p>';
-    return '<div class="gdpc' + (open ? ' open' : '') + '" data-pl="' + esc(k) + '"><button type="button" class="row" data-ptog="' + esc(k) + '" aria-expanded="' + open + '">' + badge(l0.tm, COL[l0.tm]) + '<span class="nm"><b>' + esc(c.pl) + '</b><small>' + esc(l0.pos) + ' · ' + esc(l0.tm) + ' vs ' + esc(l0.opp) + ' · ' + c.nr + ' legs</small><span class="mini">' + mini + '</span></span><span class="best">' + (best ? '<b class="' + (e < 0 ? 'n' : '') + '">' + (e > 0 ? '+' : '') + e + '</b><small>' + esc((best.u ? 'U ' : '') + Math.round(best.ln) + '+ ' + best.ms.toLowerCase()) + ' ' + am(best.o) + '</small>' : '') + '</span><i class="car">' + (open ? '▴' : '▾') + '</i></button><div class="det">' + projBoxes(c) + flags + '<div class="pjh"><span>Legs</span><small>tap a line to add it · ⓘ for every book</small></div>' + mks + more_ + '</div></div>';
-  }
-  function players(gid){
-    var by = {};
-    D.legs.forEach(function(l){ if(l.gl || (gid && l.g !== gid)) return; if(FLOORS && !(l.o <= -130 && l.o >= -400)) return; if(ONLYLIKED && l.e < 0.03) return; (by[l.pl] = by[l.pl] || {l: l, mk: {}}).mk[l.m] = (by[l.pl].mk[l.m] || []).concat([l]); });
-    var cards = Object.keys(by).map(function(pl){ var x = by[pl], best = null, nr = 0; Object.keys(x.mk).forEach(function(m){ x.mk[m].forEach(function(l){ nr++; if(!best || l.e > best.e) best = l; }); }); return {pl: pl, x: x, l0: x.l, best: best ? best.e : -1, bestLeg: best, nr: nr}; });
-    if(!cards.length) return '<p class="gdnone">' + (gid && !FLOORS && !ONLYLIKED ? 'FanDuel has not posted player props for this game yet - the game lines above are live.' : 'No legs match these filters.') + '</p>';
-    cards.sort(function(a, b){ return SORT === 'edge' ? (b.best - a.best) : SORT === 'name' ? (a.pl < b.pl ? -1 : 1) : ((b.nr - a.nr) || (b.best - a.best)); });
-    var groups = {}; cards.forEach(function(c){ var p = c.l0.pos || 'Other'; (groups[p] = groups[p] || []).push(c); });
-    return ['QB', 'RB', 'WR', 'TE', 'K', 'Other'].filter(function(p){ return groups[p]; }).map(function(p){ var o = OPEN[p] === true; var g = groups[p]; var top = g.slice().sort(function(a, b){ return b.best - a.best; })[0];
-      return '<div class="gdgrp' + (o ? ' open' : '') + '"><button type="button" class="gdsh" data-tog="' + p + '" aria-expanded="' + o + '"><span class="t">' + esc({QB: 'Quarterbacks', RB: 'Running backs', WR: 'Receivers', TE: 'Tight ends', K: 'Kickers', Other: 'Other'}[p]) + '<small>' + g.length + ' players · ' + g.reduce(function(a, c){ return a + c.nr; }, 0) + ' legs</small></span><span class="sum">' + (top && top.bestLeg ? 'best edge: ' + esc(top.pl) + ' ' + (top.best > 0 ? '+' : '') + Math.round(top.best * 100) : '') + '</span><i class="car">' + (o ? '▴' : '▾') + '</i></button><div class="list">' + g.map(playerCard).join('') + '</div></div>'; }).join('');
-  }
-  var EMB = {};
-  function sizeFrame(f){ try { var d = f.contentDocument; if(!d || !d.body) return; var h = Math.max(d.documentElement.scrollHeight, d.body.scrollHeight); if(h > 50 && Math.abs(h - f.clientHeight) > 4) f.style.height = (h + 24) + 'px'; } catch(e){} }
-  function mountEmbed(box){
-    var kind = box.dataset.emb, gid = box.dataset.g, key = kind + '|' + gid; if(box.querySelector('iframe')) return;
-    var f = document.createElement('iframe'); f.setAttribute('title', kind === 'boards' ? 'Matchup board ' + gid : 'Parlay builder ' + gid); f.setAttribute('loading', 'lazy'); f.src = kind === 'boards' ? '/boards/' : '/build/';
-    f.addEventListener('load', function(){
-      try {
-        var d = f.contentDocument, st = d.createElement('style');
-        st.textContent = kind === 'boards'
-          ? 'html,body{overflow:visible!important;background:transparent!important;padding:0!important;margin:0!important;border:0!important} .sitenav,.top,.apptabs,#installbar,.key,.archive,.nav,footer.site,.bstabs,.card:not(#' + gid + '),.lvhelp,h2.wk,footer,.foot,.sitefoot,.legal{display:none!important} .card#' + gid + '{margin:0!important;scroll-margin:0!important}'
-          : 'html,body{overflow:visible!important;background:transparent!important;padding:0!important;margin:0!important;border:0!important} .sitenav,.top,.apptabs,#installbar,footer,.foot,.sitefoot,.legal{display:none!important} .gcard:not(#g-' + gid + '){display:none!important} .bld{grid-template-columns:minmax(0,1fr)!important}';
-        d.head.appendChild(st);
-        if(kind === 'build'){ var sel = d.getElementById('fGame'); if(sel){ sel.value = gid; sel.dispatchEvent(new Event('change', {bubbles: true})); }
-          setTimeout(function(){ var gh = d.querySelector('.ghd[data-g="' + gid + '"]'); if(gh && gh.getAttribute('aria-expanded') !== 'true') gh.click(); sizeFrame(f); }, 400); }
-        else { var c = d.getElementById(gid); if(c && !c.classList.contains('expanded')){ var b = c.querySelector('.tabs button, button.expand, .ghd'); } }
-        box.classList.add('ready'); sizeFrame(f);
-        if(window.ResizeObserver) new ResizeObserver(function(){ sizeFrame(f); }).observe(d.body);
-        setInterval(function(){ sizeFrame(f); }, 1500);
-      } catch(e){ box.classList.add('ready'); f.style.height = '70vh'; }
-    });
-    box.insertBefore(f, box.firstChild); EMB[key] = f;
-  }
-  function mountOpenEmbeds(){ document.querySelectorAll('.gdsec.open .gdemb[data-emb]').forEach(mountEmbed); }
-  // the embedded pages share this week's slip (same origin): pick up what they add or remove
-  window.addEventListener('storage', function(ev){ if(ev.key === 'bs_slipk_w' + (D && D.week)){ SEL = {}; try { (JSON.parse(ev.newValue || '[]')).forEach(function(k){ SEL[k] = true; }); } catch(e){} slip(); document.querySelectorAll('.gdp[data-k]').forEach(function(p_){ p_.classList.toggle('in', !!SEL[p_.dataset.k]); }); } });
-  function render(){
-    var gs = GAME ? D.games.filter(function(g){ return g.gid === GAME; }) : [];
-    var n = D.legs.filter(function(l){ return !l.gl && (!GAME || l.g === GAME); }).length;
-    var ctl = '<div class="gdctl"><label><input type="checkbox" id="gdfloors"' + (FLOORS ? ' checked' : '') + '> Floors (−130 to −400)</label><label><input type="checkbox" id="gdliked"' + (ONLYLIKED ? ' checked' : '') + '> Edge +3 up</label><select class="sel" id="gdsort"><option value="usage"' + (SORT === 'usage' ? ' selected' : '') + '>Sort: most priced</option><option value="edge"' + (SORT === 'edge' ? ' selected' : '') + '>Sort: best edge</option><option value="name"' + (SORT === 'name' ? ' selected' : '') + '>Sort: name</option></select><button type="button" class="lnk" id="gdexp">Expand all</button><button type="button" class="lnk" id="gdcol">Collapse all</button><span class="n">' + (GAME ? n + ' legs in this game' : 'Pick a game above for its board · ' + n + ' legs this week') + '</span></div>';
-    $('#gdmain').innerHTML = gs.map(board).join('') + ctl + players(GAME);
-    document.querySelectorAll('.gdg').forEach(function(b){ b.classList.toggle('on', (b.dataset.g || null) === GAME); });
-    slip();
-    if(GAME && !STRIPS) loadStrips().then(fillStrips);
-  }
-  function slip(){
-    var legs = Object.keys(SEL).map(function(k){ return D.legs.filter(function(l){ return key(l) === k; })[0]; }).filter(Boolean);
-    var p = legs.reduce(function(a, l){ return a * l.p; }, 1), d = legs.reduce(function(a, l){ return a * dec(l.o); }, 1), games = {}; legs.forEach(function(l){ games[l.g] = 1; });
-    $('#gdsn').textContent = 'Slip · ' + legs.length + ' leg' + (legs.length === 1 ? '' : 's'); $('#gdsx').textContent = legs.length ? amer(d) : '—';
-    $('#gdsp').textContent = legs.length ? 'model ' + pc(p) + ' · fair ' + amer(1 / Math.max(p, 0.0001)) + (Object.keys(games).length < legs.length ? ' · same-game legs: check FanDuel\'s SGP price' : '') : 'tap legs to build a parlay';
-    var ok = legs.filter(function(l){ return l.fd && l.fd.m; });
-    var fd = ok.length ? 'https://sportsbook.fanduel.com/addToBetslip?' + ok.map(function(l, i){ return 'marketId[' + i + ']=' + encodeURIComponent(l.fd.m) + '&selectionId[' + i + ']=' + encodeURIComponent(l.fd.s); }).join('&') : '';
-    $('#gdsbody').innerHTML = legs.map(function(l){ return '<div class="leg"><span>' + esc(l.pl) + (l.gl ? '' : ' ' + (l.u ? 'under ' : '') + Math.round(l.ln) + '+ ' + esc(l.ms.toLowerCase())) + '<small>' + esc(l.g) + ' · FD ' + am(l.o) + ' · model ' + pc(l.p) + '</small></span><button data-rm="' + esc(key(l)) + '" aria-label="Remove">×</button></div>'; }).join('') +
-      (legs.length ? '<div class="acts">' + (fd ? '<a class="fd" href="' + fd + '" target="_blank" rel="noopener">Bet it on FanDuel</a>' : '') + '<a href="/build/?new=1&add=' + encodeURIComponent(Object.keys(SEL).join(',')) + '#slip">Open in the builder</a><button id="gdclear">Clear</button></div>' : '');
-    try { localStorage.setItem('bs_slipk_w' + D.week, JSON.stringify(Object.keys(SEL))); } catch(e){}
-  }
-  document.addEventListener('click', function(ev){
-    var g = ev.target.closest('.gdg'); if(g){ GAME = g.dataset.g || null; try { history.replaceState(null, '', GAME ? '#' + GAME : location.pathname); } catch(e){} render(); if(GAME){ var el = $('#gdgames'); if(el) window.scrollTo(0, el.getBoundingClientRect().top + window.pageYOffset - 70); } return; }
-    var p = ev.target.closest('.gdp'); if(p){ var k = p.dataset.k; if(SEL[k]) delete SEL[k]; else SEL[k] = true; p.classList.toggle('in', !!SEL[k]); slip(); return; }
-    var r = ev.target.closest('[data-rm]'); if(r){ delete SEL[r.dataset.rm]; render(); return; }
-    if(ev.target.id === 'gdclear'){ SEL = {}; render(); return; }
-    var si = ev.target.closest('.gdstrip .scripts i[data-sc]'); if(si){ var gid_ = si.closest('[data-g]').dataset.g; STRIP_SC[gid_] = +si.dataset.sc; var wrap = document.querySelector('.gdstrip[data-g="' + gid_ + '"]'); if(wrap) wrap.innerHTML = stripHtml(gid_); return; }
-    var pr_ = ev.target.closest('.gdboardcard .prow'); if(pr_){ var det = pr_.parentNode.querySelector('.pdetail'); if(det){ var o_ = det.hasAttribute('hidden'); if(o_) det.removeAttribute('hidden'); else det.setAttribute('hidden', ''); pr_.setAttribute('aria-expanded', o_); pr_.closest('li').classList.toggle('open', o_); } return; }
-    var nl = ev.target.closest('.gdboardcard .newsl[data-href]'); if(nl){ location.href = nl.dataset.href; return; }
-    var am_ = ev.target.closest('.gdstrip .addmini[data-k], .gdboardcard .addmini[data-k], .gdboardcard .addbs[data-k]'); if(am_){ var kk = am_.dataset.k; if(!D.legs.some(function(l){ return key(l) === kk; })){ am_.textContent = '?'; am_.title = 'This leg is not in the builder data'; return; } if(SEL[kk]) delete SEL[kk]; else SEL[kk] = true; am_.classList.toggle('in', !!SEL[kk]); am_.textContent = SEL[kk] ? '✓' : '+'; slip(); document.querySelectorAll('.gdp[data-k]').forEach(function(p_){ p_.classList.toggle('in', !!SEL[p_.dataset.k]); }); return; }
-    var tg = ev.target.closest('[data-tog]'); if(tg){ var id = tg.dataset.tog; OPEN[id] = OPEN[id] !== true; saveOpen(); var box = tg.parentNode; box.classList.toggle('open', OPEN[id] === true); tg.setAttribute('aria-expanded', OPEN[id] === true); tg.querySelector('.car').textContent = OPEN[id] === true ? '▴' : '▾'; return; }
-    if(ev.target.closest('a.ppg')) return;
-    var pt = ev.target.closest('[data-ptog]'); if(pt){ var pk = pt.dataset.ptog; POPEN[pk] = !POPEN[pk]; var pc_ = pt.parentNode; pc_.classList.toggle('open', POPEN[pk]); pt.setAttribute('aria-expanded', POPEN[pk]); pt.querySelector('.car').textContent = POPEN[pk] ? '▴' : '▾'; return; }
-    var fx = ev.target.closest('.gdt.fx[data-fx]'); if(fx){ var box_ = fx.parentNode.querySelector('.fxt'); var same = box_ && !box_.hidden && box_.dataset.for === fx.dataset.fx; fx.parentNode.querySelectorAll('.gdt.fx.on').forEach(function(x){ x.classList.remove('on'); }); if(box_){ if(same){ box_.hidden = true; box_.textContent = ''; } else { box_.hidden = false; box_.textContent = fx.dataset.fx; box_.dataset.for = fx.dataset.fx; fx.classList.add('on'); } } return; }
-    var mi = ev.target.closest('.mkinfo[data-mkd]'); if(mi){ var d_ = mi.closest('.mk').querySelector('.mkd'); var o2 = d_.hidden; d_.hidden = !o2; mi.setAttribute('aria-expanded', o2); mi.classList.toggle('on', o2); return; }
-    var mb = ev.target.closest('[data-more]'); if(mb){ MORE[mb.dataset.more] = true; mb.parentNode.parentNode.classList.remove('more'); return; }
-    if(ev.target.id === 'gdexp' || ev.target.id === 'gdcol'){ var on = ev.target.id === 'gdexp'; document.querySelectorAll('.gdpc').forEach(function(c){ POPEN[c.dataset.pl] = on; }); ['QB', 'RB', 'WR', 'TE', 'K', 'Other', 'script', 'board', 'lines'].forEach(function(p){ OPEN[p] = on; }); saveOpen(); render(); return; }
-    if(ev.target.closest('#gdsbar')){ $('#gdslip').classList.toggle('closed'); return; }
-  });
-  document.addEventListener('change', function(ev){ if(ev.target.id === 'gdfloors'){ FLOORS = ev.target.checked; render(); } if(ev.target.id === 'gdliked'){ ONLYLIKED = ev.target.checked; render(); } if(ev.target.id === 'gdsort'){ SORT = ev.target.value; render(); } });
-  load();
+  window.bsAff = wrap;
+  document.addEventListener('click', function(e){
+    var a = e.target && e.target.closest ? e.target.closest('a[href^="https://sportsbook.fanduel.com/"]') : null;
+    if(!a || !(cfg && cfg.fd)) return;
+    var w = wrap(a.getAttribute('href')); if(w === a.getAttribute('href')) return;
+    e.preventDefault(); window.open(w, a.target || '_blank', 'noopener');
+  }, true);
 })();
 </script>
-
-<nav class="apptabs" aria-label="app tabs"><a href="/" class=""><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span>Today</span></a><a href="/boards/" class=""><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg><span>Boards</span></a><a href="/build/" class="on"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/><circle cx="12" cy="12" r="9"/></svg><span>Builder</span></a><a href="/live/" class=""><svg viewBox="0 0 24 24"><path d="M4 12h3l2-6 4 12 2-6h5"/></svg><span>Live</span></a><a href="/sports/" class="spt "><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9" ry="5.5" transform="rotate(-35 12 12)"/><path d="M9.5 14.5l5-5M10 11.5l2.5 2.5M11.8 9.7l2.5 2.5"/></svg><span>NFL</span></a></nav>
-<script src="/s/app-b6d620881b.js" defer></script>
+<script>window.html2canvas=window.html2canvas||function(el,o){return (window.__bsh2c||(window.__bsh2c=new Promise(function(res,rej){var s=document.createElement("script");s.src="/s/html2canvas.min.js";s.onload=function(){res(window.html2canvas)};s.onerror=rej;document.head.appendChild(s)}))).then(function(h){return h(el,o)})};</script>
+<script src="/lab/merged/j-afc72851b3.js"></script>
+<script src="/lab/merged/j-165ddf80d8.js"></script>
+<script src="/lab/merged/j-8f6334241d.js"></script>
+<script src="/lab/merged/j-570a274510.js"></script><script>(function(){
+  var btn = document.getElementById('shortl'); if(!btn) return;
+  function flags(t){ var f = document.getElementById('flags') || document.getElementById('bslipFlags'); if(f){ f.innerHTML = t; } }
+  function code(){ var a = 'abcdefghjkmnpqrstuvwxyz23456789', s = ''; var r = new Uint32Array(6); (window.crypto || {}).getRandomValues ? crypto.getRandomValues(r) : r.forEach(function(_, i){ r[i] = Math.floor(Math.random() * 1e9); }); for(var i = 0; i < 6; i++) s += a[r[i] % a.length]; return s; }
+  function bk(l, b){ var x = l.bks && l.bks[b], a = l.ba && l.ba[b]; if(x && x.s) return {s: x.s, o: x.o}; if(a && a.s) return {s: a.s, o: a.o, ln: a.ln}; return null; }   // DraftKings / Hard Rock ids (owner 10/30)
+  btn.addEventListener('click', function(){
+    var ls = window.bsSlipLegs ? window.bsSlipLegs() : []; if(!ls.length){ flags('⚠ Add some legs first.'); return; }
+    var CFG = window.__BS_ACCOUNT || {}; if(!(window.supabase && CFG.url)){ flags('⚠ Short links are not available right now.'); return; }
+    var sb = (window.bsAccount && window.bsAccount.client) || window.supabase.createClient(CFG.url, CFG.key);
+    var legs = ls.map(function(l){ return {k: l.pl + '|' + l.m + '|' + Math.round(l.ln || 1), pl: l.pl, m: l.m, ms: l.ms, ln: l.ln, u: l.u ? 1 : 0, o: l.o, p: l.p, g: l.g, tm: l.tm, opp: l.opp,
+      fd: l.fd && l.fd.m && l.fd.s ? {m: l.fd.m, s: l.fd.s} : null, dk: bk(l, 'dk'), hr: bk(l, 'hr'), gl: l.gl ? {k: l.gl.k, side: l.gl.side} : null, ko: window.bsGameKo ? window.bsGameKo(l.g) : null}; });
+    var fdl = legs.every(function(l){ return l.fd; }) ? 'https://sportsbook.fanduel.com/addToBetslip?' + legs.map(function(l, i){ return 'marketId[' + i + ']=' + l.fd.m + '&selectionId[' + i + ']=' + l.fd.s; }).join('&') : null;
+    var dec = ls.reduce(function(a, l){ return a * (l.o > 0 ? 1 + l.o / 100 : 1 + 100 / -l.o); }, 1);
+    var row = {code: code(), week: ((window.__BS || {}).week || (window.__BSL || {}).week || +window.__BSW || null), title: null, legs: legs, fd_odds: Math.round(dec >= 2 ? (dec - 1) * 100 : -100 / (dec - 1)), link: fdl};
+    btn.disabled = true; var o = btn.textContent; btn.textContent = 'Making link…';
+    sb.from('short_links').insert(row).then(function(r){
+      btn.disabled = false; btn.textContent = o;
+      if(r.error){ flags('⚠ ' + (/relation|does not exist/i.test(r.error.message) ? 'Short links are still being set up - try again soon.' : r.error.message)); return; }
+      var url = 'https://betsweep.co/b/?s=' + row.code;
+      function show(copied){ flags((copied ? 'Copied: ' : 'Your link: ') + '<a href="' + url + '" target="_blank" rel="noopener" style="color:var(--ink);font-weight:700">' + url.replace('https://', '') + '</a>' + (fdl ? '' : ' (no FanDuel button - a leg has no FanDuel id)')); }
+      if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(function(){ show(true); }, function(){ show(false); }); else show(false);
+    });
+  });
+})();</script>
+<script>
+(function(){
+  /* the Game Desk's slate (desk.py): a tap on a scorecard's header opens its desk (a tap on a logo still goes to the team, as everywhere).
+     A link made for the first Desk - Today's "Game Desk" link (/lab/merged/?g=KC-LA), or /lab/merged/#KC-LA - is sent on to that
+     game's page by the one line at the top of this page, before the scorecards are read. */
+  document.addEventListener('click', function(ev){ var hd = ev.target.closest('.card.gdski > .hd'); if(!hd || ev.target.closest('a, button, [data-t], [data-hm]')) return;
+    var to = hd.parentNode.getAttribute('data-desk'); if(to) location.href = to; });
+})();
+</script>
+<p style="max-width:1360px;margin:10px auto 40px;padding:0 16px;color:var(--mute);font-size:12px;line-height:1.5">Information and analysis only, not betting advice; no outcome is guaranteed. 21+ (18+ where permitted). Problem gambling help: 1-800-GAMBLER. BetSweep is not affiliated with FanDuel or the NFL. Follow <a href="https://x.com/bet_sweep" style="color:var(--ink)">@bet_sweep on X</a> and <a href="https://www.instagram.com/bet_sweep" style="color:var(--ink)">Instagram</a>. Questions, corrections or a leg that graded wrong: <a href="mailto:support@betsweep.co" style="color:var(--ink)">support@betsweep.co</a>. BetSweep may earn a commission when you bet through links on this site; it never changes a pick or a grade (<a href="/responsible-gambling/" style="color:var(--ink)">disclosures</a>). © 2026 BetSweep LLC. BetSweep™ is a trademark of BetSweep LLC (U.S. Serial No. 50169404). · <a href="/guide/" style="color:var(--ink)">How to read BetSweep</a> · <a href="/terms/" style="color:var(--ink)">Terms</a> · <a href="/privacy/" style="color:var(--ink)">Privacy</a> · <a href="/responsible-gambling/" style="color:var(--ink)">Responsible gambling</a>.</p><nav class="apptabs" aria-label="app tabs"><a href="/" class=""><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span>Today</span></a><a href="/boards/" class=""><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg><span>Boards</span></a><a href="/build/" class=""><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/><circle cx="12" cy="12" r="9"/></svg><span>Builder</span></a><a href="/live/" class=""><svg viewBox="0 0 24 24"><path d="M4 12h3l2-6 4 12 2-6h5"/></svg><span>Live</span></a><a href="/sports/" class="spt "><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9" ry="5.5" transform="rotate(-35 12 12)"/><path d="M9.5 14.5l5-5M10 11.5l2.5 2.5M11.8 9.7l2.5 2.5"/></svg><span>NFL</span></a></nav>
+<script src="/s/app-202a50b9fd.js" defer></script>
 </body>
 </html>

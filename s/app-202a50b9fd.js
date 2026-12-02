@@ -682,7 +682,7 @@ window.bsSlipLink = function(started){
 
 (function(){
   var W = +(window.__BSW || 0); if(!W) return;
-  var KEY = 'bs_slipk_w' + W, GKEY = 'bs_slipg_w' + W, SKEY = 'bs_slips_w' + W, BARS = ["/mismatches/", "/player/", "/dossier/", "/firsttd/", "/pairs/", "/hunches/", "/shop/", "/teams/", "/stocks/", "/usage/", "/benefits/", "/news/", "/slate/", "/boost/", "/teasers/"];
+  var KEY = 'bs_slipk_w' + W, GKEY = 'bs_slipg_w' + W, SKEY = 'bs_slips_w' + W, BARS = ["/mismatches/", "/player/", "/dossier/", "/firsttd/", "/pairs/", "/hunches/", "/shop/", "/teams/", "/stocks/", "/usage/", "/benefits/", "/news/", "/slate/", "/boost/", "/teasers/", "/lab/"];
   function $(q, r){ return (r || document).querySelector(q); }
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); }
   function am(o){ o = Math.round(+o); return o > 0 ? '+' + o : '−' + Math.abs(o); }
@@ -874,7 +874,7 @@ window.bsSlipLink = function(started){
   function back(){ if(document.visibilityState && document.visibilityState !== 'visible') return; if(went()) load().then(function(){ setTimeout(askPlaced, 350); }); }
   document.addEventListener('visibilitychange', back); window.addEventListener('pageshow', back); window.addEventListener('focus', back);
   /* ---- the bar, on a page that has no slip of its own ---- */
-  var mini = null, wantsBar = !document.getElementById('hsbar') && !document.getElementById('bslipbar') && !document.querySelector('.slipwrap') && BARS.some(function(p){ return location.pathname.indexOf(p) === 0; });
+  var mini = null, wantsBar = !document.getElementById('hsbar') && !document.getElementById('bslipbar') && !document.querySelector('.slipwrap:not([data-desk])') && BARS.some(function(p){ return location.pathname.indexOf(p) === 0; });
   function bar(){ if(!wantsBar) return; var s = get(), xn = 0; try { xn = window.BSX ? window.BSX.count() : 0; } catch(e){}
     if(!mini){ if(!s.length && !xn) return; mini = document.createElement('div'); mini.className = 'bsdbar'; mini.id = 'bsdbar'; mini.innerHTML = '<span class="t"><b></b><small hidden></small></span><button type="button">Open betslip</button>'; document.body.appendChild(mini); }
     var q = s.length ? quote(s) : null, c = s.length + (s.length === 1 ? ' leg' : ' legs');
