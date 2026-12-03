@@ -89,6 +89,10 @@ BUILD = [
     ("nba boards (preview)", "build_nba.py {clone}", "soft"),   # owner 11/22: /nba/, from the board the feeds-sports job writes; no board, no page
     ("sport pages (preview)", "build_sport_pages.py {clone}", "soft"),   # owner 12/1: every NFL page in each sport's version, from the boards the steps above left in out/
     ("site", "build_site.py betsweep.co {clone}/posts", "hard"),
+    # 12/2 (page speed): the builder's first screen, drawn once here by the page's own script and written into the page as plain HTML,
+    # so a slow phone shows the best legs and the games at 1.3 s instead of 4.7 s. Needs the build's Chromium; without it, or if the
+    # page does not draw, the page is left as it was (first_screen.py says "skipped" and why).
+    ("builder first screen", "first_screen.py", "soft"),
 ]
 
 # What the clone keeps no matter what the build holds (RUNBOOK 6c): the owner's uploads and the workflows.
