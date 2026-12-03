@@ -72,7 +72,49 @@ def main():
         except Exception as e: notes.append(f"NOTE the build record was not updated ({e})")
     for b in notes + bad: print(b)
     print(f"gate: {len(d)} pages, {len(bad)} problems -> {'HOLD' if bad or not d else 'ok to publish'}")
+    if not (bad or not d):
+        try: suites()
+        except Exception as e: print(f"NOTE suites: not run ({type(e).__name__}: {str(e)[:120]})")
     sys.exit(1 if bad or not d else 0)
+
+
+# 12/2 night (roadmap, "the publish gate runs the page crawl only"): a short list of the test suites runs on what is about to go
+# out. On 12/2 three faults a suite now covers reached the owner's phone first (prices under the wrong logo, a strip of page above
+# the market dock, a season page folded blank). The suites are REPORTED, never a reason to hold: the owner's standing rule is that a
+# publish is not held up, and a browser test can fail for its own reasons. The result is printed, written to the build's record
+# (data/build-status.json "suites") and shown on /status/, where the next session - or the owner - sees it within the hour.
+# Each suite here needs only the built site (SITE) and, for one, the sheet mirror (IN); none compares with a local build.
+SUITES_FAST = ["builder_first", "builder_sides", "builder_split", "builder_tap"]                      # every publish: about 35 s
+SUITES_FULL = SUITES_FAST + ["builder_fold", "player_hitrate", "season_miss", "move_chip", "slip_parity"]   # a full publish: about 90 s
+def suites():
+    if os.environ.get("GATE_SUITES", "") == "0": return
+    if os.environ.get("GATE_SUITES", "") != "1" and not (os.path.isdir(".git") and os.path.isfile("CNAME") and os.path.isfile("sitemap.xml")): return   # only on the site clone
+    import time, concurrent.futures as cf
+    here = os.path.dirname(os.path.abspath(__file__)); gen = os.path.dirname(here); site = os.getcwd()
+    names = [n for n in (SUITES_FULL if os.environ.get("PUBLISH", "all") == "all" else SUITES_FAST) if os.path.isfile(os.path.join(here, n + ".py"))]
+    env = dict(os.environ, SITE=site); env.pop("BASE", None)
+    for cand in (os.path.join(gen, "in"), os.path.join(os.path.dirname(gen), "sm", "in")):
+        if os.path.isfile(os.path.join(cand, "legsnaps.json")): env["IN"] = cand; break
+    t0 = time.time()
+    def one(n):
+        t = time.time()
+        try:
+            r = subprocess.run([sys.executable, "-W", "ignore", os.path.join(here, n + ".py")], cwd=gen, env=env, capture_output=True, text=True, timeout=150)
+            lines = [x for x in (r.stdout or "").strip().splitlines() if x.strip()]; fails = [x.strip()[:200] for x in lines if "FAIL" in x][:3]
+            tail = lines[-1] if lines else ((r.stderr or "").strip().splitlines() or [""])[-1]
+            return {"n": n, "ok": r.returncode == 0, "s": round(time.time() - t), "tail": tail[:160], "fails": fails}
+        except subprocess.TimeoutExpired: return {"n": n, "ok": False, "s": 150, "tail": "timed out after 150 s", "fails": []}
+        except Exception as e: return {"n": n, "ok": False, "s": round(time.time() - t), "tail": f"{type(e).__name__}: {str(e)[:120]}", "fails": []}
+    with cf.ThreadPoolExecutor(max_workers=3) as ex: res = list(ex.map(one, names))
+    failed = [r for r in res if not r["ok"]]; secs = round(time.time() - t0)
+    for r in failed:
+        print(f"NOTE suite {r['n']} failed, not held: {r['tail']}")
+        for f in r["fails"]: print("     " + f)
+    print(f"suites: {len(res) - len(failed)} of {len(res)} passed in {secs} s" + ("" if not failed else " - reported on /status/, the publish goes on"))
+    sp = os.path.join("data", "build-status.json")
+    if os.path.isfile(sp):
+        S = json.load(open(sp)); S["suites"] = {"n": len(res), "secs": secs, "failed": [{"n": r["n"], "why": (r["fails"][0] if r["fails"] else r["tail"])[:200]} for r in failed][:10]}
+        json.dump(S, open(sp, "w"), separators=(",", ":"))
 
 
 if __name__ == "__main__":
