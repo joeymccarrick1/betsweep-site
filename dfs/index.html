@@ -186,9 +186,9 @@ body.compact details.bdone>.bdgrid{grid-template-columns:repeat(auto-fill,minmax
 <script>(function(){var n=document.getElementById("sitenav"),d=document.documentElement.style;d.setProperty("--bs-inset","0px");d.setProperty("--bs-top","0px");var r=n.getBoundingClientRect(),l=Math.round(r.left),t=Math.round(r.top+(window.scrollY||0));if(l>0)d.setProperty("--bs-inset",l+"px");if(t>0&&t<40)d.setProperty("--bs-top",t+"px");var a=n.querySelector(".tabs a.on"),tb=n.querySelector(".tabs");if(a&&tb&&tb.scrollWidth>tb.clientWidth)tb.scrollLeft=a.offsetLeft-tb.offsetLeft-40;})();</script>
 <div class="top">
   <div class="mast">
-    <img src="/logo.png" alt="BetSweep">
+    <img src="/logo.png" alt="BetSweep" loading="lazy" decoding="async">
     <h1><small>Week 13</small><b>DFS Lineup Builder</b></h1>
-    <p>Build DraftKings and FanDuel lineups against the BetSweep model - classic, or single game with an MVP / Captain at 1.5x: load the site's player list, see every player's projection in that site's scoring and his points per $1K, tap players in or let the optimizer fill the lineup under the cap, then download the upload file. Built Thu 12/3 2:27 AM CT.</p>
+    <p>Build DraftKings and FanDuel lineups against the BetSweep model - classic, or single game with an MVP / Captain at 1.5x: load the site's player list, see every player's projection in that site's scoring and his points per $1K, tap players in or let the optimizer fill the lineup under the cap, then download the upload file. Built Thu 12/3 2:51 AM CT.</p>
   </div>
   <nav class="nav" aria-label="jump to game"></nav>
   
@@ -208,7 +208,7 @@ body.compact details.bdone>.bdgrid{grid-template-columns:repeat(auto-fill,minmax
    <div class="msg" id="srcMsg" hidden></div>
   </div>
   </details>
-  <div class="status"><span id="srcStat"></span><span>Week 13 model · 313 active players · built Thu 12/3 2:27 AM CT</span></div>
+  <div class="status"><span id="srcStat"></span><span>Week 13 model · 313 active players · built Thu 12/3 2:51 AM CT</span></div>
  </section>
  <div id="dfTabs"></div>
  <div class="grid2">
@@ -259,7 +259,7 @@ body.compact details.bdone>.bdgrid{grid-template-columns:repeat(auto-fill,minmax
   <dl><dt>Proj</dt><dd>projected fantasy points in the site's rules</dd><dt>Pts / $1K</dt><dd>projected points per $1,000 of salary - the value column; sort by it to find the cheap plays the model likes</dd><dt>Lock</dt><dd>keep this player when you re-optimize</dd><dt>✕</dt><dd>exclude from the optimizer (he stays in the list)</dd><dt>Single game (MVP)</dt><dd>for Showdown / single-game contests: pick the game, and the lineup is one MVP (Captain on DraftKings) plus FLEX slots, any position including K and D/ST. The MVP scores 1.5x and costs 1.5x salary on both sites (read straight from the player list when it has the MVP / Captain salary). The optimizer tries every realistic MVP, fills the rest exactly under the cap, and keeps at least one player from each team. A DraftKings Showdown file switches this on by itself. ★ on a FLEX row makes that player the MVP.</dd><dt>Upload file</dt><dd>a one-lineup CSV in the site's import format, built from the IDs in the list you loaded - import it on the contest's upload page instead of clicking nine players</dd></dl>
  </div></section>
 </div>
-<script src="/dfs/data-1827ed9060e4.js"></script>
+<script src="/dfs/data-238d10665ce9.js"></script>
 <script>
 (function(){
   function $(s, r){ return (r || document).querySelector(s); }
@@ -793,7 +793,7 @@ document.addEventListener('click', function(e){
     var head = document.createElement('div'); head.className='shead';
     var logo = document.querySelector('.mast .roundel img, .mast img'); if(logo){ var im=document.createElement('img'); im.src=logo.src; head.appendChild(im); }
     var bb=document.createElement('b'); bb.textContent='BetSweep'; head.appendChild(bb);
-    var wk=document.createElement('span'); wk.textContent=(document.querySelector('.mast h1')||{}).textContent||''; head.appendChild(wk);
+    var wk=document.createElement('span'), mh=document.querySelector('.mast h1'); wk.textContent=mh?Array.prototype.map.call(mh.childNodes,function(n){ return (n.textContent||'').trim(); }).filter(Boolean).join(' '):''; head.appendChild(wk);   // 12/3: "Week 12 Receipt", not "Week 12Receipt" (the title is a <small> and a <b>)
     var clone = card.cloneNode(true); clone.removeAttribute('id'); clone.classList.add('open'); var sw=clone.querySelector('.shotwrap'); if(sw) sw.remove();
     clone.querySelectorAll('.snap').forEach(function(b){ b.remove(); });
     var foot=document.createElement('p'); foot.className='sfoot'; foot.textContent='Picks. Data. Edge. Sweep.';

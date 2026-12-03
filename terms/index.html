@@ -88,7 +88,7 @@ body.compact details.bdone>.bdgrid{grid-template-columns:repeat(auto-fill,minmax
 <script>(function(){var n=document.getElementById("sitenav"),d=document.documentElement.style;d.setProperty("--bs-inset","0px");d.setProperty("--bs-top","0px");var r=n.getBoundingClientRect(),l=Math.round(r.left),t=Math.round(r.top+(window.scrollY||0));if(l>0)d.setProperty("--bs-inset",l+"px");if(t>0&&t<40)d.setProperty("--bs-top",t+"px");var a=n.querySelector(".tabs a.on"),tb=n.querySelector(".tabs");if(a&&tb&&tb.scrollWidth>tb.clientWidth)tb.scrollLeft=a.offsetLeft-tb.offsetLeft-40;})();</script>
 <div class="top">
   <div class="mast">
-    <img src="/logo.png" alt="BetSweep">
+    <img src="/logo.png" alt="BetSweep" loading="lazy" decoding="async">
     <h1>BetSweep · <b>Terms of Use</b></h1>
     <p>The plain-English terms for using betsweep.co: information only, not betting advice; you are responsible for your own bets and for the law where you live.</p>
   </div>
@@ -250,7 +250,7 @@ document.addEventListener('click', function(e){
     var head = document.createElement('div'); head.className='shead';
     var logo = document.querySelector('.mast .roundel img, .mast img'); if(logo){ var im=document.createElement('img'); im.src=logo.src; head.appendChild(im); }
     var bb=document.createElement('b'); bb.textContent='BetSweep'; head.appendChild(bb);
-    var wk=document.createElement('span'); wk.textContent=(document.querySelector('.mast h1')||{}).textContent||''; head.appendChild(wk);
+    var wk=document.createElement('span'), mh=document.querySelector('.mast h1'); wk.textContent=mh?Array.prototype.map.call(mh.childNodes,function(n){ return (n.textContent||'').trim(); }).filter(Boolean).join(' '):''; head.appendChild(wk);   // 12/3: "Week 12 Receipt", not "Week 12Receipt" (the title is a <small> and a <b>)
     var clone = card.cloneNode(true); clone.removeAttribute('id'); clone.classList.add('open'); var sw=clone.querySelector('.shotwrap'); if(sw) sw.remove();
     clone.querySelectorAll('.snap').forEach(function(b){ b.remove(); });
     var foot=document.createElement('p'); foot.className='sfoot'; foot.textContent='Picks. Data. Edge. Sweep.';

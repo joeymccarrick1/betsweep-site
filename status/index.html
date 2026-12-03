@@ -117,7 +117,7 @@ a{color:var(--ink)}
       // publish before back and writes the page's name and the kind of problem here (tests/gate.py)
       // 12/2 night: the short list of test suites the gate runs on what is about to go out (tests/gate.py suites()). Reported, never held.
       if(S.suites && S.suites.n) top.push(row(bump(S.suites.failed && S.suites.failed.length ? 'warn' : 'ok'), S.suites.failed && S.suites.failed.length ? S.suites.failed.length + ' of ' + S.suites.n + ' page tests failed' : 'All ' + S.suites.n + ' page tests passed',
-        S.suites.failed && S.suites.failed.length ? S.suites.failed.slice(0, 3).map(function(f){ return f.n + ': ' + f.why; }).join(' · ') + ' · the publish was not held' : 'run on the built site before it went out · ' + S.suites.secs + ' s', ''));
+        S.suites.failed && S.suites.failed.length ? S.suites.failed.slice(0, 3).map(function(f){ return f.n + ': ' + f.why; }).join(' · ') + ' · the publish was not held' : 'run on the built site before it went out · ' + S.suites.secs + ' s', ''));
       if(S.held && S.held.length) top.push(row(bump('warn'), S.held.length === 1 ? 'A concept page was kept back' : S.held.length + ' concept pages were kept back', S.held.slice(0, 3).map(function(h){ return h.page + ': ' + h.why; }).join(' · ') + ' · the copy from the publish before stays up', '')); }
     $('stnow').innerHTML = top.join('');
     $('stlede').textContent = worst === 'ok' ? 'Everything that should have run, ran.' : worst === 'warn' ? 'Running, with something to look at.' : 'Something needs attention.';
