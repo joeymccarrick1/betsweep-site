@@ -1,27 +1,10 @@
 {
  "news": [],
  "week": 13,
- "built": "Thu 12/3 10:34 AM",
- "checked": "2026-12-03T17:12:17Z",
- "legs_checked": 1288,
+ "built": "Thu 12/3 11:22 AM",
+ "checked": "2026-12-03T17:42:15Z",
+ "legs_checked": 1291,
  "moves": [
-  {
-   "key": "Blake Corum|Under Receptions|3",
-   "pl": "Blake Corum",
-   "m": "Under Receptions",
-   "ln": 2.5,
-   "gid": "KC-LA",
-   "ko": 1796346900000,
-   "built": -166,
-   "now": -130.0,
-   "pts": -5.9,
-   "p": 0.7161,
-   "value": true,
-   "dir": "DRIFTED",
-   "tier": "",
-   "pulled": "2026-12-03 10:35",
-   "detail": "Blake Corum under rec 2.5: FanDuel -166 at build -> -130 now (-5.9 implied pts against us)"
-  },
   {
    "key": "Blake Corum|Receptions|4",
    "pl": "Blake Corum",
