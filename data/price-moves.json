@@ -2,7 +2,7 @@
  "news": [],
  "week": 13,
  "built": "Thu 12/3 1:10 PM",
- "checked": "2026-12-03T19:42:16Z",
+ "checked": "2026-12-03T20:12:16Z",
  "legs_checked": 1290,
  "moves": [
   {
@@ -19,7 +19,7 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-12-03 12:35",
+   "pulled": "2026-12-03 13:35",
    "detail": "Blake Corum rec 4+: FanDuel +290 at build -> +225 now (+5.1 implied pts toward the model)"
   },
   {
@@ -36,7 +36,7 @@
    "value": false,
    "dir": "DRIFTED",
    "tier": "",
-   "pulled": "2026-12-03 12:35",
+   "pulled": "2026-12-03 13:35",
    "detail": "Travis Kelce rec 4+: FanDuel -188 at build -> -158 now (-4.0 implied pts against us)"
   },
   {
@@ -53,7 +53,7 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-12-03 12:35",
+   "pulled": "2026-12-03 13:35",
    "detail": "Blake Corum long rec 15+: FanDuel +240 at build -> +200 now (+3.9 implied pts toward the model)"
   },
   {
@@ -70,7 +70,7 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-12-03 12:35",
+   "pulled": "2026-12-03 13:35",
    "detail": "Blake Corum rec yds 30+: FanDuel +310 at build -> +255 now (+3.8 implied pts toward the model)"
   }
  ]
