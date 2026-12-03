@@ -118,6 +118,14 @@ def ladder_in(src):
             legs.append(n)
     if QB:
         any_ = next(x for x in legs if x["m"] == "Passing TDs"); n = dict(any_); n.update({"i": len(legs), "m": "Kicking Points", "ms": "Kick pts", "ln": 8.0, "sk": "kpts", "c": ""}); legs.append(n)
+    ADDED[0] = len(legs) - len(json.loads(src[i:j])["legs"])
+    return src[:i] + json.dumps(d, separators=(",", ":")) + src[j:]
+ADDED = [0]
+def more_in(src):
+    """12/3: since 12/2 the builder's data comes in two files (build_builder.py _page_split); the second (window.__BS2: n, built, fh, pf, def)
+    has no legs. It merges only when its n is the page's leg count, so it is told about the legs ladder_in added (no flag sentences for them)."""
+    i = src.index("{"); d, j = json.JSONDecoder().raw_decode(src[i:]); j += i
+    d["n"] = d.get("n", 0) + ADDED[0]; d["fh"] = list(d.get("fh") or []) + [[] for _ in range(ADDED[0])]
     return src[:i] + json.dumps(d, separators=(",", ":")) + src[j:]
 async def pages():
     class H(http.server.SimpleHTTPRequestHandler):
@@ -132,7 +140,8 @@ async def pages():
             await ctx.route("**/*supabase*/**", lambda r: r.abort())
             async def data(route, request):
                 f = os.path.join(ROOT, "build", request.url.split("/build/")[-1].split("?")[0])
-                await route.fulfill(status=200, content_type="application/javascript", body=ladder_in(open(f).read()))
+                src = open(f).read()
+                await route.fulfill(status=200, content_type="application/javascript", body=ladder_in(src) if "window.__BS =" in src else more_in(src) if "window.__BS2" in src else src)
             await ctx.route("**/build/data-*.js", data)
             pg = await ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
             await pg.goto("http://127.0.0.1:8874/build/", wait_until="domcontentloaded"); await pg.wait_for_timeout(1500)

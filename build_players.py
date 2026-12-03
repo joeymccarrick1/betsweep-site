@@ -196,10 +196,12 @@ PCSS = r""".hrlw{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(3
 .l10c .plot{position:relative;height:190px} .l10c ol{list-style:none;margin:0;padding:0 48px 0 0;height:100%;display:flex;gap:4px;align-items:stretch}
 .l10c li{flex:1;min-width:0;display:grid;grid-template-rows:18px 1fr 16px 18px;justify-items:center;text-align:center}
 .l10c li .v{font-size:11px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;line-height:18px}
-.l10c li .b{align-self:end;width:100%;max-width:26px;border-radius:4px 4px 0 0;background:var(--mute)}
+.l10c li .b{grid-row:2;grid-column:1;align-self:end;width:100%;max-width:26px;border-radius:4px 4px 0 0;background:var(--mute)}
 .l10c li.ov .b{background:var(--good)} .l10c li.un .b{background:var(--bad);opacity:.75}
 .l10c li .k{font-size:11px;font-weight:800;line-height:16px;color:var(--mute)} .l10c li.ov .k{color:var(--good)} .l10c li.un .k{color:var(--bad)}
 .l10c li .o{font-size:10px;color:var(--mute);line-height:18px;letter-spacing:.02em}
+.l10c li .pj{grid-row:2;grid-column:1;align-self:end;width:calc(100% + 4px);max-width:30px;border-top:3px solid var(--ink);border-radius:2px;pointer-events:none}
+.l10c .pjc{display:block;margin-top:3px;font-size:12px;line-height:1.35;color:var(--mute)} .l10c .pjc i{display:inline-block;width:14px;height:0;border-top:3px solid var(--ink);border-radius:2px;vertical-align:middle;margin-right:6px}
 .l10c .ln{position:absolute;left:0;right:0;border-top:2px dashed var(--ink);pointer-events:none} .l10c .ln i{position:absolute;right:0;top:-9px;font-style:normal;font-size:10.5px;font-weight:700;background:var(--ink);color:var(--bg);border-radius:4px;padding:1px 5px;line-height:1.4}
 
 .pp{max-width:1100px;margin:16px auto 40px}
@@ -467,15 +469,24 @@ def last10_block(p):
         rungs = [l for l in p["legs"] if l["m"] == m and l.get("ln") is not None and _imp(l.get("o")) is not None]
         main = min(rungs, key=lambda l: abs(_imp(l["o"]) - 0.5)) if rungs else None
         line = float(jsround(main["ln"])) if main else sum(vals) / len(vals)
-        top = max(max(vals), line) * 1.12 or 1
+        pjs = [PASTPJ.get((PD.norm(p["name"]), g["w"], m)) for g in gs]          # 12/3: the model's number before each game, where it was frozen
+        top = max(max(vals), line, max([x for x in pjs if x is not None], default=0)) * 1.12 or 1
         hits = sum(1 for v in vals if v >= line)
+        cnt = m in ("Receptions", "Passing TDs"); nf = lambda x: (f"{x:.1f}" if cnt else f"{x:.0f}").replace(".0", "") if cnt and float(x).is_integer() else (f"{x:.1f}" if cnt else f"{x:.0f}")
         bars = "".join(
-            f'<li class="{("ov" if v >= line else "un") if main else "na"}" title="Week {g["w"]} vs {E(g["opp"])}: {v:.0f}"><span class="v">{v:.0f}</span><span class="b" style="height:{max(2, v / top * 100):.1f}%"></span>'
-            f'<span class="k">{("✓" if v >= line else "–") if main else ""}</span><span class="o">{E(g["opp"])}</span></li>' for g, v in zip(gs, vals))
+            f'<li class="{("ov" if v >= line else "un") if main else "na"}" title="Week {g["w"]} vs {E(g["opp"])}: {v:.0f}{(" · BetSweep projected " + nf(pj)) if pj is not None else ""}"><span class="v">{v:.0f}</span><span class="b" style="height:{max(2, v / top * 100):.1f}%"></span>'
+            + (f'<span class="pj" style="height:{pj / top * 100:.1f}%"></span>' if pj is not None else "") +
+            f'<span class="k">{("✓" if v >= line else "–") if main else ""}</span><span class="o">{E(g["opp"])}</span></li>' for g, v, pj in zip(gs, vals, pjs))
         if main: cap = f'Cleared <b>{line:.0f}+</b> in <b>{hits} of {len(vals)}</b> <small>FanDuel {am(main["o"])}</small>'; lab = f'{line:.0f}+'
         else: cap = f'Averaging <b>{line:.1f}</b> <small>no FanDuel line on the board this week</small>'; lab = f'avg {line:.0f}' if line >= 10 else f'avg {line:.1f}'
+        pv = [(v, pj) for v, pj in zip(vals, pjs) if pj is not None]
+        if len(pv) >= 2:   # how far the model's number landed from what he did, in the games drawn
+            mae = sum(abs(v - pj) for v, pj in pv) / len(pv); bias = sum(v - pj for v, pj in pv) / len(pv)
+            side = "" if abs(bias) < 0.25 * mae or abs(bias) < (0.5 if cnt else 3) else f', {nf(abs(bias))} too {"low" if bias > 0 else "high"} on average'
+            cap += f'<span class="pjc"><i aria-hidden="true"></i>BetSweep\'s projection before the game: off by {nf(mae)} a game{side} ({len(pv)} games)</span>'
         charts.append(f'<figure class="l10c"><figcaption><span class="mk">{E(L10_UNIT[m][:1].upper() + L10_UNIT[m][1:])}</span><span class="ct">{cap}</span></figcaption>'
-                      f'<div class="plot" role="img" aria-label="{E(p["name"])} {L10_UNIT[m]}, last {len(vals)} games: {", ".join(f"{v:.0f}" for v in vals)}. {("Line " + lab + ", cleared " + str(hits) + " of " + str(len(vals))) if main else ("Average " + f"{line:.1f}")}.">'
+                      f'<div class="plot" role="img" aria-label="{E(p["name"])} {L10_UNIT[m]}, last {len(vals)} games: {", ".join(f"{v:.0f}" for v in vals)}. {("Line " + lab + ", cleared " + str(hits) + " of " + str(len(vals))) if main else ("Average " + f"{line:.1f}")}.'
+                      f'{(" BetSweep projected " + ", ".join(nf(pj) if pj is not None else "none" for pj in pjs) + ".") if len(pv) >= 2 else ""}">'
                       f'<ol>{bars}</ol><span class="ln" style="bottom:calc(34px + (100% - 52px) * {line / top:.4f})"><i>{lab}</i></span></div></figure>')
     if not charts: return ""
     return (f'<section class="l10"><h2>Last {len(gs_all)} games <small>oldest to newest · the line is this week\'s FanDuel number</small></h2>'
@@ -577,6 +588,19 @@ try:
             "liked": str(_r[_h["Verdict"]]).upper() in ("VALUE", "STRONG VALUE")})
 except Exception as _e:
     print("note: no leg snapshots for player records:", _e)
+# 12/3 (brief: "projection history against actual"): the model's own number before each past game, from the same frozen legs (the
+# latest copy of each leg, frozen before kickoff); every rung of a market carries the same projection, so one number a player, week
+# and market. The last-games charts draw it as a short mark on each bar.
+PASTPJ = {}
+try:
+    for _r in _v[1:]:
+        _r = list(_r) + [""] * (len(_v[0]) - len(_r))
+        if str(_r[_h["Latest Snapshot"]]).upper() != "TRUE": continue
+        try: _pj = float(_r[_h["Projection"]]); _wk = int(float(_r[_h["Week"]]))
+        except Exception: continue
+        if _pj >= 0: PASTPJ.setdefault((PD.norm(_r[_h["Player"]]), _wk, _r[_h["Market"]]), _pj)
+except Exception as _e:
+    print("note: no frozen projections for the last-games charts:", _e)
 
 def record_block(p):
     rs = REC.get(PD.norm(p["name"]))
