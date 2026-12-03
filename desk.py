@@ -387,7 +387,9 @@ def _shell(B):
     j = _once(B, '<div class="bld">', "the builder block")
     k = B.index("</aside>\n</div>", j) + len("</aside>\n</div>")
     if B.count("</aside>\n</div>", j) != 1: raise ValueError("the builder block's end is not where it was")
-    return B[:i], B[j:k], B[k:]
+    # 12/2 night: the builder page fetches a second data file after its first draw (window.__BSM). A Desk page carries its game's
+    # slice whole (from out/builder_data.json), so the pointer is taken out - the page then never asks for the file
+    return B[:i], B[j:k], re.sub(r'<script>window\.__BSM = [^<]*</script>\n?', "", B[k:])
 
 
 def _nav(games, cur, now_ms):

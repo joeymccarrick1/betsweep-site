@@ -17,7 +17,7 @@ ROOT = os.environ.get("SITE") or os.path.join(HERE, "site"); IN = os.path.join(H
 PORT = 8899; ok = [0, 0]
 def check(c, what): ok[0 if c else 1] += 1; print(("PASS " if c else "FAIL ") + what)
 bh = open(os.path.join(ROOT, "build", "index.html"), encoding="utf-8").read(); _m = re.search(r'src="(/build/data-[0-9a-f]+\.js)"', bh)
-js = open(os.path.join(ROOT, _m.group(1).lstrip("/")), encoding="utf-8").read(); BS = json.JSONDecoder().raw_decode(js[js.index("{", js.index("window.__BS = ")):])[0]
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import bsdata; BS = bsdata.load(ROOT)      # both data files (12/2: the sentences are in the second)
 LEGS = {}
 for l in BS["legs"]:
     if l.get("gl"): continue

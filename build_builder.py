@@ -1547,16 +1547,46 @@ try:
 except Exception as _e: _PLUS_TXT = "Weeks 6-10: 40% hit against a 30% price, +30% at a unit each (175 legs)"
 try: _TIER_TXT = _HOWS.tier_phrases(globals().get("IN", "in"))   # the even / touchdown / safe chips' records, counted the same way
 except Exception as _e: _TIER_TXT = {"even": "overs like this, Weeks 6-10: 59% hit against a 53% price (152 legs)", "td": "Weeks 6-10, before the role rule: 38% hit against a 39% price (47 legs, a small sample)", "safe": "Weeks 6-10: 64% hit against a 68% price (333 legs)"}
+# 12/2 night (owner: "Get to work on it now"): the page's data in two files. DATA stays whole for everything that reads
+# out/builder_data.json (the Game Desk, Live, Line shop, the slip files). The PAGE gets a copy without what its script only shows
+# when a card is opened - each flag's sentence (kind and label stay: the risk score and every filter read only those), the defense
+# game tables - and without the two link fields the script never reads (bks[book].u, fd.u; it builds links from the ids). The rest
+# goes in a second file the script fetches after it has drawn (out/builder_more.js -> /build/data-<hash>.js, build_site.py).
+def _page_split(D):
+    import copy as _cp, hashlib as _hl
+    A = dict(D); fh = []; legs = []
+    for l in D["legs"]:
+        m = dict(l)
+        if m.get("fh"): fh.append([f[2] if len(f) > 2 else "" for f in m["fh"]]); m["fh"] = [list(f[:2]) for f in m["fh"]]
+        else: fh.append(0)
+        if isinstance(m.get("bks"), dict): m["bks"] = {b: ({k: v for k, v in x.items() if k != "u"} if isinstance(x, dict) else x) for b, x in m["bks"].items()}
+        if isinstance(m.get("fd"), dict): m["fd"] = {k: v for k, v in m["fd"].items() if k != "u"}
+        legs.append(m)
+    A["legs"] = legs
+    pf = D.get("pf") or {}; A["pf"] = {k: [list(f[:2]) for f in v] for k, v in pf.items()}
+    A.pop("def", None)
+    M = {"n": len(legs), "built": D.get("built"), "fh": fh, "pf": {k: [f[2] if len(f) > 2 else "" for f in v] for k, v in pf.items()}, "def": D.get("def") or {}}
+    body = "window.__BS2 = " + json.dumps(M, separators=(",", ":")) + ";if(window.__bsMore)window.__bsMore(window.__BS2);"
+    return A, body, "data-" + _hl.sha1(body.encode()).hexdigest()[:12] + ".js"
+try: DATA_PAGE, MORE_BODY, MORE_NAME = _page_split(DATA)
+except Exception as _e: print("warn: the data file was not split (the page carries all of it):", _e); DATA_PAGE, MORE_BODY, MORE_NAME = DATA, "", ""
 BUILDER_JS = r"""
 (function(){
   var D = window.__BS;
   var legs = D.legs, games = {}, gorder = [];
   var PF = D.pf || {};
+  // 12/2 night (owner: "Get to work on it now" - the page ready sooner): the page's data file no longer carries the flag sentences
+  // or the defense game tables (a third of the file, read only when a card is opened). They come in a second file fetched once
+  // this script has drawn (window.__BSM names it; __bsMore below puts them in place). Until then a flag is its kind and its
+  // label - which is all the risk score, the filters and the picks ever read - with an empty sentence, and D.def is empty.
+  D.def = D.def || {};
+  function blank(a){ (a || []).forEach(function(f){ if(f.length < 3) f[2] = ''; }); }
+  Object.keys(PF).forEach(function(k){ blank(PF[k]); });
   // Games lock at kickoff: their legs leave the list and quick builds, their Add buttons lock, and slip legs from them are marked and left out of the FanDuel link.
   function started(gid){ var g = games[gid]; return !!(g && g.ko && Date.now() >= g.ko); }
   var LV = {};   // live status per game (live.py: ESPN scoreboard, with a 4.5-hours-after-kickoff fallback)
   function finished(gid){ var s = LV[gid]; if(s) return s.st === 'post'; var g = games[gid]; return !!(g && (g.fin || (g.ko && Date.now() >= g.ko + 4.5*3600e3))); }
-  legs.forEach(function(l){ var base = PF[l.pl] || []; var fh = l.fh || []; var bad = fh.filter(function(f){ return f[0] === 'bad'; }); l.fl = bad.concat(base).concat(fh.filter(function(f){ return f[0] !== 'bad'; })); });
+  legs.forEach(function(l){ var base = PF[l.pl] || []; var fh = l.fh || []; blank(fh); var bad = fh.filter(function(f){ return f[0] === 'bad'; }); l.fl = bad.concat(base).concat(fh.filter(function(f){ return f[0] !== 'bad'; })); });
   D.games.forEach(function(g){ games[g.gid] = g; gorder.push(g.gid); });
   // The slip is shared with the matchup boards: legs are stored by key (player|market|line) under one localStorage entry per week.
   var sel = {}, KEYS = 'bs_slipk_w' + D.week, extraKeys = [];
@@ -2925,6 +2955,22 @@ BUILDER_JS = r"""
   (function(){ var t = window.__bsTap; window.__bsUp = 1; window.__bsTap = null; if(!t || !t.q || Date.now() - t.at > 10000) return;
     setTimeout(function(){ try { var r = document.querySelectorAll(t.z === 's' ? '#bq ' + t.q + ',#mkf ' + t.q : '#games ' + t.q), el = r[t.n] || r[0];
       if(el && !el.disabled) el.click(); } catch(e){} }, 0); })();
+  // the second data file (see the note at the top): sentences into the flags they belong to - the same array objects l.fl holds, so
+  // every list sees them - and the defense tables; then whatever is open is drawn again. It only fits the data it was built with
+  // (same build stamp, same number of legs): a Game Desk page, which carries one game's slice whole, never takes it.
+  window.__bsMore = function(M){ try {
+    if(!M || D.__more || M.n !== legs.length || M.built !== D.built) return; D.__more = 1;
+    legs.forEach(function(l, i){ var t = M.fh[i]; if(t && l.fh) l.fh.forEach(function(f, j){ if(t[j] != null) f[2] = t[j]; }); });
+    Object.keys(M.pf || {}).forEach(function(k){ var a = PF[k], t = M.pf[k]; if(a && t) a.forEach(function(f, j){ if(t[j] != null) f[2] = t[j]; }); });
+    if(M.def) D.def = M.def;
+    // every drawn leg carries its flags as a hidden block, sentences included, so what is on the page is drawn again: the view and the slip
+    try { if(st.view === 'list') renderList(); else renderGames(); } catch(e){}
+    try { renderSlip(); } catch(e){}
+  } catch(e){} };
+  (function(){ var src = window.__BSM; if(!src || D.__more) return; if(window.__BS2){ window.__bsMore(window.__BS2); return; }
+    var n = 0, go = function(){ var s = document.createElement('script'); s.src = src; s.async = true;
+      s.onerror = function(){ if(++n < 3) setTimeout(go, 3000 * n); }; document.head.appendChild(s); };
+    setTimeout(go, 0); })();
   if(ADDED){
     var msg = ADDED.ok.length ? 'Added to your slip: ' + ADDED.ok.map(function(l){ return l.pl + ' ' + (l.m === 'Anytime TD' ? 'anytime TD' : l.m === 'First TD' ? 'first TD' : lms(l) + ' ' + lnTxt(l)); }).join(', ') : '';
     if(ADDED.late.length) msg += (msg ? ' · ' : '') + 'Already kicked off, not added: ' + ADDED.late.map(function(l){ return l.pl; }).join(', ');
@@ -3009,7 +3055,8 @@ body = f'''<div class="bld">
  </aside>
 </div>
 {SOCIAL.POST_HTML}<style>{SOCIAL.POST_CSS}</style>
-<script>window.__BS = {json.dumps(DATA, separators=(",", ":"))};</script>
+<script>window.__BS = {json.dumps(DATA_PAGE, separators=(",", ":"))};</script>
+<script>window.__BSM = {json.dumps(("/build/" + MORE_NAME) if MORE_NAME else "")};</script>
 <script>window.__BSG = /*bs:gmap*/null;</script>
 <script>{LIVE.LIVE_JS}</script>
 <script>{BOOKS.BOOKS_JS}</script>
@@ -3034,6 +3081,12 @@ page = page.replace('<div class="grid">', _HOLD + '<div class="grid" style="disp
 page += SOCIAL.POST_JS + SHORTL.BTN_JS
 out = os.path.join(OUT, "builder.html"); open(out, "w").write(page)
 json.dump(DATA, open(os.path.join(OUT, "builder_data.json"), "w"), separators=(",", ":"))   # for build_live.py
+# the second data file, and its name beside it for build_site.py (no file when the split did not happen)
+for _f in ("builder_more.js", "builder_more.name"):
+    try: os.remove(os.path.join(OUT, _f))
+    except OSError: pass
+if MORE_BODY:
+    open(os.path.join(OUT, "builder_more.js"), "w").write(MORE_BODY); open(os.path.join(OUT, "builder_more.name"), "w").write(MORE_NAME)
 # 11/28 (owner: "Yes all of them" - the slip's chance on the home betslip bar): what the slip maths between the SLIPMATH marks needs to
 # price any slip, and nothing else - each leg under its slip key (the first leg with that key, as KEYIDX has it), the correlation tables,
 # the same-game fit and the kickoffs. build_site.py publishes it as /b/slip.json; the home pages fetch it once a slip has a leg.

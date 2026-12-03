@@ -33,7 +33,9 @@ async def main():
                 import glob, re as _re
                 f = os.path.join(ROOT, "build", request.url.split("/build/")[-1].split("?")[0]); src = open(f).read()
                 if strip["on"]:
-                    i, j = src.index("{"), src.rindex("}") + 1; d = json.loads(src[i:j]); g = max(d["games"], key=lambda x: x.get("ko") or 0); g.pop("fin", None); src = src[:i] + json.dumps(d, separators=(",", ":")) + src[j:]
+                    i, j = src.index("{"), src.rindex("}") + 1; d = json.loads(src[i:j])
+                    if "games" not in d: await route.fulfill(status=200, content_type="application/javascript", body=src); return      # the second data file (12/2): no games in it
+                    g = max(d["games"], key=lambda x: x.get("ko") or 0); g.pop("fin", None); src = src[:i] + json.dumps(d, separators=(",", ":")) + src[j:]
                 await route.fulfill(status=200, content_type="application/javascript", body=src)
             await ctx.route("**/build/data-*.js", data)
             pg = await ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)[:200]))

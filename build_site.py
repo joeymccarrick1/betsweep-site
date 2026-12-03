@@ -1006,12 +1006,24 @@ if os.path.exists(os.path.join(OUT, "builder.html")):
     made.append(place(os.path.join(OUT, "builder.html"), os.path.join(OUT, "img-build"), os.path.join(SITE, "build"), "/build/"))
     # owner 11/11: Ask BetSweep in the menu of every page (ask.py) answers from the week's board. The board is the builder's own data file,
     # so nothing is published twice: /b/ask.json only says where it is. A build that cannot find the file writes no pointer and fails loudly.
+    # 12/2 night: the builder's second data file (the flag sentences and defense tables its script fetches after the first draw;
+    # build_builder.py _page_split) goes beside the first under the name the page already carries. No such file -> the page was
+    # built whole and names none.
+    _more = ""
+    try:
+        _mn = open(os.path.join(OUT, "builder_more.name")).read().strip()
+        if re.fullmatch(r"data-[0-9a-f]{12}\.js", _mn) and ('"/build/' + _mn + '"') in open(os.path.join(SITE, "build", "index.html"), encoding="utf-8").read():
+            shutil.copy(os.path.join(OUT, "builder_more.js"), os.path.join(SITE, "build", _mn)); _more = "/build/" + _mn
+    except FileNotFoundError: pass
+    except Exception as _e: print("warn: the builder's second data file was not placed:", _e)
+    if not _more and '<script>window.__BSM = "/build/data-' in open(os.path.join(SITE, "build", "index.html"), encoding="utf-8").read():
+        raise SystemExit("the builder page names a second data file that is not in out/ (builder_more.js)")
     _bd = [f for f in sorted(glob.glob(os.path.join(SITE, "build", "data-*.js"))) if open(f, encoding="utf-8").read(14) == "window.__BS = "]
     if len(_bd) != 1: raise SystemExit(f"/b/ask.json: expected one builder data file in site/build/, found {len(_bd)}")
     os.makedirs(os.path.join(SITE, "b"), exist_ok=True)
     try: _bw = int(json.load(open(os.path.join(OUT, "builder_data.json")))["week"])
     except Exception: _bw = None
-    json.dump({"week": _bw, "src": "/build/" + os.path.basename(_bd[0])}, open(os.path.join(SITE, "b", "ask.json"), "w"))
+    json.dump(dict({"week": _bw, "src": "/build/" + os.path.basename(_bd[0])}, **({"more": _more} if _more else {})), open(os.path.join(SITE, "b", "ask.json"), "w"))
     print("wrote /b/ask.json ->", "/build/" + os.path.basename(_bd[0]))
     # owner 12/2 9:11 AM ("Keep it and make it lighter ... updated to moreso how everything else looks on the site"): the Game Desk
     # concept (/lab/merged/) is built here now, a page a game, from the boards' own cards and the builder's own page (desk.py). It is

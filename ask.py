@@ -119,9 +119,17 @@ JS = r"""
   // ---- the week's board: the builder's own on the Parlay Builder, otherwise its data file read as text (it sets a global other pages use for their own data)
   function board(){ var b = window.__BS; if(b && b.legs && b.games) return Promise.resolve(b);
     return fetch('/b/ask.json', {cache: 'no-store'}).then(function(r){ if(!r.ok) throw new Error('pointer'); return r.json(); })
-      .then(function(j){ if(!j || !j.src) throw new Error('pointer'); return fetch(j.src); })
-      .then(function(r){ if(!r.ok) throw new Error('board'); return r.text(); })
-      .then(function(js){ var s = js.indexOf('{'), e = js.lastIndexOf('}'); if(s < 0 || e < s) throw new Error('board'); return JSON.parse(js.slice(s, e + 1)); }); }
+      .then(function(j){ if(!j || !j.src) throw new Error('pointer');
+        // 12/2 night: the builder's data is in two files (build_builder.py _page_split) - the flag sentences and the defense tables
+        // are in the second (j.more). Ask reads sentences, so it takes both; without the second the answers only lose their detail.
+        var txt = function(u){ return fetch(u).then(function(r){ if(!r.ok) throw new Error('board'); return r.text(); }).then(function(js){ var s = js.indexOf('{'), e = js.lastIndexOf('}'); if(s < 0 || e < s) throw new Error('board'); return JSON.parse(js.slice(s, e + 1)); }); };
+        return Promise.all([txt(j.src), j.more ? txt(j.more).catch(function(){ return null; }) : null]); })
+      .then(function(r){ var b = r[0], M = r[1];
+        if(M && M.n === (b.legs || []).length && M.built === b.built){
+          b.legs.forEach(function(l, i){ var t = M.fh[i]; if(t && l.fh) l.fh.forEach(function(f, k){ if(t[k] != null) f[2] = t[k]; }); });
+          Object.keys(M.pf || {}).forEach(function(k){ var a = (b.pf || {})[k], t = M.pf[k]; if(a && t) a.forEach(function(f, x){ if(t[x] != null) f[2] = t[x]; }); });
+          if(M.def) b.def = M.def; }
+        return b; }); }
   function load(){ if(ready) return ready;
     var idx = fetch('/b/players.json', {cache: 'force-cache'}).then(function(r){ return r.ok ? r.json() : []; }).catch(function(){ return []; });
     ready = Promise.all([board(), idx]).then(function(r){ D = r[0]; games = {}; (D.games || []).forEach(function(g){ games[g.gid] = g; });
