@@ -2000,19 +2000,24 @@ BUILDER_JS = r"""
       var btn = '<button type="button" class="altbtn' + (openAlt[g.gid] ? ' on' : '') + '" data-g="' + g.gid + '">Alt game lines <small>' + alts.length + ' FanDuel alternates</small><i class="car">' + (openAlt[g.gid] ? '▴' : '▾') + '</i></button>';
       if(!openAlt[g.gid]) return btn;
       var byLn = function(x, y){ return x.ln - y.ln; };
-      var spA = alts.filter(function(l){ return l.m === 'Spread' && l.tm === g.a; }).sort(byLn), spB = alts.filter(function(l){ return l.m === 'Spread' && l.tm === g.b; }).sort(byLn);
+      var ha = sides(g), tA = ha.l.t, tB = ha.r.t;      /* left and right as the header has them */
+      var spA = alts.filter(function(l){ return l.m === 'Spread' && l.tm === tA; }).sort(byLn), spB = alts.filter(function(l){ return l.m === 'Spread' && l.tm === tB; }).sort(byLn);
       var pts = []; alts.forEach(function(l){ if(l.m === 'Total' && pts.indexOf(l.ln) < 0) pts.push(l.ln); }); pts.sort(function(x, y){ return x - y; });
       var tot = pts.map(function(pt){ var o = alts.filter(function(l){ return l.m === 'Total' && l.gl.side === 'OVER' && l.ln === pt; })[0], u = alts.filter(function(l){ return l.m === 'Total' && l.gl.side === 'UNDER' && l.ln === pt; })[0];
         return '<div class="altpair">' + cell(o, o ? 'O ' + pt : '') + cell(u, u ? 'U ' + pt : '') + '</div>'; }).join('');
       var col = function(ls, t){ return '<div class="altcol"><h4>' + esc(t) + ' alt spreads</h4>' + (ls.map(function(l){ return cell(l, (l.ln > 0 ? '+' : '') + l.ln); }).join('') || '<span class="glnote">none</span>') + '</div>'; };
-      return btn + '<div class="altpanel">' + col(spA, g.a) + '<div class="altcol mid"><h4>Alt totals</h4>' + (tot || '<span class="glnote">none</span>') + '</div>' + col(spB, g.b) + '</div>';
+      return btn + '<div class="altpanel">' + col(spA, tA) + '<div class="altcol mid"><h4>Alt totals</h4>' + (tot || '<span class="glnote">none</span>') + '</div>' + col(spB, tB) + '</div>';
     }
     var side = function(t, lr){ var sp = find('Spread', t), ml = find('Moneyline', t);
       return '<div class="glside ' + lr + '">' + cell(ml, 'ML') + cell(sp, sp ? (sp.ln > 0 ? '+' : '') + sp.ln : 'Spread') + '</div>'; };
     var ov = find('Total', 'OVER'), un = find('Total', 'UNDER');
     var anyCons = gls.some(function(l){ return l.src === 'cons'; });
-    return '<div class="glgrid">' + side(g.a, 'l') +
-      '<div class="glmid">' + cell(ov, ov ? 'O ' + ov.ln : 'Over') + cell(un, un ? 'U ' + un.ln : 'Under') + '</div>' + side(g.b, 'r') +
+    // owner 12/2 8:46 PM ("Game lines need to be on opposite side so they're under the correct logo"): the header puts the away team
+    // on the left (sides()), and this grid put g.a there whichever team that was - so a home g.a had its prices under the other
+    // logo. The grid, the alternates and the two player lists now take their left and right from sides(), as the header does.
+    var hs = sides(g);
+    return '<div class="glgrid">' + side(hs.l.t, 'l') +
+      '<div class="glmid">' + cell(ov, ov ? 'O ' + ov.ln : 'Over') + cell(un, un ? 'U ' + un.ln : 'Under') + '</div>' + side(hs.r.t, 'r') +
       '<span class="glnote">' + (anyCons ? 'market-average prices (FanDuel\'s game lines are not posted yet) · ' : '') + 'bottom number = model edge vs the price (%)</span>' + altPanel() + '</div>';
   }
   var GLK = window.__BSG || {};   /* {tr: {game: streak legs}, pv: {game: 1}} */
@@ -2048,7 +2053,7 @@ BUILDER_JS = r"""
         // cards are drawn only while it is open, and `openPos` keeps the reader's folders across re-draws.
         var PN = {QB: 'Quarterbacks', RB: 'Running backs', WR: 'Wide receivers', TE: 'Tight ends', X: 'Other'};
         var lastN = function(n){ var q = String(n).replace(/\s+(Jr\.?|Sr\.?|II|III|IV|V)$/i, '').split(' '); return (q.length > 2 && /^(St\.?|Van|De|Del|La|Le|Mc)$/i.test(q[q.length - 2]) ? q[q.length - 2] + ' ' : '') + q[q.length - 1]; };
-        var teams = [g.a, g.b]; body = '<div class="gbody cmp">' + teams.map(function(tm){
+        var teams = [hx.l.t, hx.r.t]; body = '<div class="gbody cmp">' + teams.map(function(tm){
           var rows = gl.filter(function(l){ return l.tm === tm; }).sort(function(a,b){ return (posOrd[a.pos] != null ? posOrd[a.pos] : 9) - (posOrd[b.pos] != null ? posOrd[b.pos] : 9) || b.p - a.p; });
           // owner 11/30 1:49 AM ("get rid of the position folders and just have all the players now that the cards look like this. Keep it in
           // the same order"): every player's shut card in one list per team, QB, RB, WR, TE, then the rest - each card opens on its arrow
@@ -2098,7 +2103,7 @@ BUILDER_JS = r"""
     return out.sort(function(a, b){ return ((po[a.pos] != null ? po[a.pos] : 4) - (po[b.pos] != null ? po[b.pos] : 4)) || (a.s - b.s); }); }
   function mkBody(gid){ var g = games[gid], ps = mkPlayers(gid, MKF);
     if(!ps.length) return '<div class="gbody mkb"><p class="mke">No ' + esc(mkName(MKF)) + ' lines posted for this game yet.</p></div>';
-    return '<div class="gbody cmp mkb">' + [g.a, g.b].map(function(tm){ var rs = ps.filter(function(x){ return x.tm === tm; }); if(!rs.length) return '';
+    return '<div class="gbody cmp mkb">' + [sides(g).l.t, sides(g).r.t].map(function(tm){ var rs = ps.filter(function(x){ return x.tm === tm; }); if(!rs.length) return '';
       return '<div class="gteamlist"><h3>' + badge(tm, tm === g.a ? g.ca : g.cb) + ' <span class="wm" data-wm="' + tm + '">' + (tm === g.a ? esc(g.na) : esc(g.nb)) + '</span></h3><ul class="legs">' +
         rs.map(function(x){ if(MKF === 'TD'){ var b = BOX[x.pl + '|TD']; if(!b || b.mk !== MKTD) BOX[x.pl + '|TD'] = {m: MKTD, mk: MKTD}; } return card(x.pl, gid, [MKF], x.pos, true); }).join('') + '</ul></div>'; }).join('') + '</div>'; }
   function mkRowInit(){ var grid = document.querySelector('.grid'); if(!grid) return;   // run at start-up, after the best-legs strip is in place

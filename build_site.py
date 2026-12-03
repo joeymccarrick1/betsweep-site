@@ -1143,6 +1143,11 @@ if os.path.isdir(_PD) and os.path.exists(os.path.join(_PD, "index.html")):
     if os.path.exists(os.path.join(_PD, "index.json")):
         os.makedirs(os.path.join(SITE, "b"), exist_ok=True); shutil.copy(os.path.join(_PD, "index.json"), os.path.join(SITE, "b", "players.json"))
     print(f"player pages: {_np}")
+# 12/2: /data/model-versions.json - the log of model versions (model_version.py reads the published copy back at the next build)
+try:
+    if os.path.exists(os.path.join(OUT, "model_versions.json")):
+        os.makedirs(os.path.join(SITE, "data"), exist_ok=True); shutil.copy(os.path.join(OUT, "model_versions.json"), os.path.join(SITE, "data", "model-versions.json"))
+except Exception as _e: print("warn: model-versions.json not published:", _e)
 # 11/28: /b/slip.json - the legs, tables and kickoffs the home pages' betslip bar prices a slip from (build_builder.py's out/slip_legs.json,
 # read with the builder's own slip maths: slipdrawer.slipmath_js)
 try:

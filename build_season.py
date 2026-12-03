@@ -474,6 +474,86 @@ summary = f'''<section class="card summary" id="summary">
 </section>
 {calib_block}
 {best_html}{clv_html}{gl_html}{calls_block}{conf_graded}{disagree_block}'''
+# ---- roadmap (12/2): where the projections miss - by stat, by team, by the defense faced - and the log of model versions ----
+# From the frozen legs: each priced player-week has the projection the sheet held before kickoff and what he then did (one row a
+# player, week and stat; the rungs of a ladder share both numbers). "Bias" is projected minus actual, averaged: plus = the model
+# ran high. A team is only called out when its bias is at least two standard errors from zero over twelve or more player-weeks,
+# which a handful of teams will pass by chance alone - the block says so. Only players FanDuel priced are in it.
+MISS_STATS = ("Passing Yards", "Rushing Yards", "Receiving Yards", "Receptions")
+def _miss_rows():
+    seen = {}
+    try:
+        for r in lf[1:]:
+            r = r + [""] * (28 - len(r))
+            if r[LH["Result"]].upper() not in ("HIT", "MISS") or r[LH["Market"]] not in MISS_STATS: continue
+            pj, ac = num(r[LH["Projection"]]), num(r[LH["Actual"]])
+            if pj is None or ac is None or r[LH["Actual"]] == "": continue
+            seen[(r[LH["Week"]], r[LH["Player"]], r[LH["Market"]])] = {"w": int(float(r[LH["Week"]])), "m": r[LH["Market"]], "tm": r[LH["Team"]], "opp": r[LH["Opp"]], "pj": pj, "ac": ac, "avg": num(r[LH["Season avg"]])}
+    except Exception as _e: print("warn: projection-miss rows skipped:", _e)
+    return list(seen.values())
+def _bias(xs):
+    n = len(xs); e = [x["pj"] - x["ac"] for x in xs]; b = sum(e) / n
+    sd = (sum((v - b) ** 2 for v in e) / (n - 1)) ** 0.5 if n > 1 else 0.0
+    return {"n": n, "bias": b, "mae": sum(abs(v) for v in e) / n, "se": sd / n ** 0.5 if n else 0.0, "pj": sum(x["pj"] for x in xs) / n, "ac": sum(x["ac"] for x in xs) / n}
+def miss_block():
+    P = _miss_rows()
+    if len(P) < 60: return ""
+    wk = sorted({x["w"] for x in P})
+    def li(name, st, unit, extra=""):
+        return (f'<li><span class="bl-p">{E(name)}</span><span class="bl-m">{st["n"]} player-games · projected {st["pj"]:.1f}, did {st["ac"]:.1f}{unit} · off by {st["mae"]:.1f} on average{extra}</span>'
+                f'<b class="{"neg" if abs(st["bias"]) >= 2 * st["se"] and st["n"] >= 12 else "pos"}">{st["bias"]:+.1f}</b></li>')
+    by_stat = ""
+    for m in MISS_STATS:
+        S = [x for x in P if x["m"] == m]
+        if len(S) < 12: continue
+        st = _bias(S); A = [x for x in S if x["avg"] is not None]
+        base = (sum(abs(x["avg"] - x["ac"]) for x in A) / len(A)) if len(A) >= 12 else None
+        mine = (sum(abs(x["pj"] - x["ac"]) for x in A) / len(A)) if len(A) >= 12 else None
+        by_stat += li(m, st, "", f' · his season average alone: {base:.1f}' if base is not None and mine is not None else "")
+    # teams and defenses: rushing + receiving yards together (one scale), a player-week each
+    Y = [x for x in P if x["m"] in ("Rushing Yards", "Receiving Yards")]
+    def side(key):
+        G = defaultdict(list)
+        for x in Y: G[x[key]].append(x)
+        T = [(k, _bias(v)) for k, v in G.items() if k and len(v) >= 12]
+        flag = [t for t in T if abs(t[1]["bias"]) >= 2 * t[1]["se"]]
+        hi = sorted([t for t in flag if t[1]["bias"] > 0], key=lambda t: -t[1]["bias"])[:5]; lo = sorted([t for t in flag if t[1]["bias"] < 0], key=lambda t: t[1]["bias"])[:5]
+        return T, flag, hi, lo
+    def lis(ts, none): return "".join(li(k, st, " yards") for k, st in ts) or f"<li class='none'>{none}</li>"
+    T, tf, thi, tlo = side("tm"); D, df, dhi, dlo = side("opp")
+    chance = max(1, round(0.05 * max(len(T), 1)))
+    return f"""<section class="card calib" data-bk="misses"><h2>Where the projections miss <small>frozen before kickoff · weeks {wk[0]}-{wk[-1]} · {len(P)} player-games FanDuel priced</small></h2>
+<p class="lede">The right-hand number is the bias: projected minus actual, averaged. Plus means the model ran high, minus means it ran low. It is red when it is at least two standard errors from zero over twelve or more player-games.</p>
+<div class="calgrid"><div><h3>By stat</h3><ul class="bl">{by_stat or "<li class='none'>Not enough graded weeks yet.</li>"}</ul></div>
+<div><h3>Teams the model runs high on <small>rushing + receiving yards a player-game</small></h3><ul class="bl">{lis(thi, "No team stands out.")}</ul></div>
+<div><h3>Teams the model runs low on</h3><ul class="bl">{lis(tlo, "No team stands out.")}</ul></div>
+<div><h3>Defenses: players facing them run under the projection</h3><ul class="bl">{lis(dhi, "No defense stands out.")}</ul></div>
+<div><h3>Defenses: players facing them run over it</h3><ul class="bl">{lis(dlo, "No defense stands out.")}</ul></div></div>
+<p class="fn">{len(tf)} of {len(T)} teams and {len(df)} of {len(D)} defenses pass the two-standard-error test; about {chance} of {len(T)} would by chance alone, so a team here is a place to look, not a proven fault. Nothing on this list changes a projection by itself. Players without a FanDuel price are not in it.</p></section>"""
+
+def versions_block():
+    try: V = json.load(open(os.path.join(OUT, "model_versions.json")))["versions"]
+    except Exception: return ""
+    if not V: return ""
+    def nice(d):
+        try: return datetime.datetime.strptime(d, "%Y-%m-%d").strftime("%a %-m/%-d")
+        except Exception: return d
+    rows = ""
+    for v in reversed(V[-12:]):
+        ch = v.get("changed") or []
+        what = ("First recorded. Changes before this date are in the development log, not here." if v.get("first") else
+                ("Changed: " + ", ".join(E(c.replace("sheet: ", "sheet settings - ").replace("calib: ", "calibration - ")) for c in ch[:8]) + (f" and {len(ch) - 8} more" if len(ch) > 8 else "")) if ch else "Changed.")
+        rows += (f'<li><span class="bl-p">{E(v["id"])}</span><span class="bl-m">in force from {E(nice(v.get("seen", "")))}{(" · Week " + str(v["week"])) if v.get("week") else ""} · {what}'
+                 f'{(" " + E(v["note"])) if v.get("note") else ""}</span></li>')
+    return f"""<section class="card calib" data-bk="versions"><h2>Model versions <small>when the model's numbers changed</small></h2>
+<p class="lede">A version is a fingerprint of the model's settings and its calibration constants, checked at every build. A new line appears the day any of them changes, naming what changed, so a week's results can be read against the model that made them.</p>
+<ul class="bl">{rows}</ul></section>"""
+try: miss_html = miss_block()
+except Exception as _e: miss_html = ""; print("warn: projection-miss block skipped:", _e)
+try: versions_html = versions_block()
+except Exception as _e: versions_html = ""; print("warn: model versions block skipped:", _e)
+summary += miss_html + versions_html      # no id on these two: the site script reads two cards with an id as a board of games and folds the page to scorecards
+
 stamp = datetime.datetime.now(__import__("zoneinfo").ZoneInfo("America/Chicago")).strftime("%a %-m/%-d %-I:%M %p")
 page = (open(os.path.join(HERE, "template.html")).read()
         .replace("<title>BetSweep Matchup Boards</title>", "<title>BetSweep Season Receipt</title>")

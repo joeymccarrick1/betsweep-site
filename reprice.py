@@ -88,6 +88,12 @@ BUILD = [
     ("nba stocks (preview)", "build_nba_stocks.py {clone}", "soft"),
     ("nba boards (preview)", "build_nba.py {clone}", "soft"),   # owner 11/22: /nba/, from the board the feeds-sports job writes; no board, no page
     ("sport pages (preview)", "build_sport_pages.py {clone}", "soft"),   # owner 12/1: every NFL page in each sport's version, from the boards the steps above left in out/
+    # 12/2: the log of model versions (read back from the published site, a line added the day the model's numbers change), then the
+    # season page, which lists it. The season page was built by hand on Tuesdays until now; built here it is the same page from the
+    # same tabs (checked against the published copy 12/2: only the build stamp and a pending promo differed), and it no longer goes
+    # stale between Tuesdays. Both soft: a failure leaves /season/ as the site has it.
+    ("model version log", "model_version.py {clone}", "soft"),
+    ("season page", "build_season.py", "soft"),
     ("site", "build_site.py betsweep.co {clone}/posts", "hard"),
     # 12/2 (page speed): the builder's first screen, drawn once here by the page's own script and written into the page as plain HTML,
     # so a slow phone shows the best legs and the games at 1.3 s instead of 4.7 s. Needs the build's Chromium; without it, or if the
