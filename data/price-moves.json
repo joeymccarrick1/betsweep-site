@@ -1,8 +1,8 @@
 {
  "news": [],
  "week": 13,
- "built": "Thu 12/3 12:22 PM",
- "checked": "2026-12-03T18:47:43Z",
+ "built": "Thu 12/3 1:10 PM",
+ "checked": "2026-12-03T19:12:14Z",
  "legs_checked": 1290,
  "moves": [
   {
@@ -49,7 +49,7 @@
    "built": 240,
    "now": 200.0,
    "pts": 3.9,
-   "p": 0.2306,
+   "p": 0.2309,
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
