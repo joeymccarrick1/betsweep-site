@@ -2056,6 +2056,19 @@ BUILDER_JS = r"""
       '<span class="glnote">' + (anyCons ? 'market-average prices (FanDuel\'s game lines are not posted yet) · ' : '') + 'bottom number = model edge vs the price (%)</span>' + altPanel() + '</div>';
   }
   var GLK = window.__BSG || {};   /* {tr: {game: streak legs}, pv: {game: 1}} */
+  // 12/3: a tap that opens or shuts part of ONE game card (its player legs, its game lines, its alternate lines) redraws that card alone.
+  // The whole list used to be redrawn: 14 cards, about 1,700 elements once a game is open; on a phone-speed processor (CPU 4x) the tap
+  // took 360 ms to paint, most of it laying out and restyling cards that had not changed. gOne is renderGames's own card writer, so a
+  // card drawn alone is the same markup as in a full draw; anything unusual (the market row on, the card not on the page, a card that
+  // came back as something else) falls back to the full draw.
+  var gOne = null;
+  function renderGame(gid){
+    var el = document.getElementById('g-' + gid), wrap = $('#games');
+    if(!gOne || !el || !wrap || !wrap.contains(el) || MKF){ renderGames(); return; }
+    var t = document.createElement('div'); t.innerHTML = gOne(gid); var nu = t.firstElementChild;
+    if(!nu || nu.id !== 'g-' + gid || t.children.length !== 1){ renderGames(); return; }
+    el.parentNode.replaceChild(nu, el); chipState();
+  }
   function renderGames(){
     var wrap = $('#games'); if(!wrap) return;
     var posOrd = {QB:0, RB:1, WR:2, TE:3};
@@ -2119,6 +2132,7 @@ BUILDER_JS = r"""
       return '<section class="gcard' + (open || (MKF && body) ? ' open' : '') + (MKF ? ' mkon' : '') + (showL ? '' : ' glz') + (off ? ' off' : '') + (finished(gid) ? ' done' : '') + (lv && lv.st === 'in' ? ' live' : '') + '" id="g-' + gid + '">' + head + (nB ? '<div class="gsw' + (bT || bV ? ' haslnk' : '') + (nB >= 3 ? ' g4' : '') + '">' + bL + bP + bT + bV + '</div>' : '') +
         '<div class="tick' + (lv && lv.st === 'post' ? ' final' : '') + '" id="tk-' + gid + '" aria-live="polite"' + (tk ? '' : ' hidden') + '>' + tk + '</div>' + grid + body + '</section>';
     }
+    gOne = one;
     wrap.innerHTML = up.map(one).join('') + (inp.length ? '<h3 class="ginp"><b>In progress</b> <small>' + inp.length + ' game' + (inp.length === 1 ? '' : 's') + ' already kicked off</small></h3>' + inp.map(one).join('') : '') + (dn.length ? '<details class="gdone"' + (doneOpen || !(up.length || inp.length) ? ' open' : '') + '><summary><b>' + dn.length + ' game' + (dn.length === 1 ? '' : 's') + ' already played</b> <small>finals and what the model projected</small></summary>' + dn.map(one).join('') + '</details>' : '');
     chipState();
   }
@@ -2807,17 +2821,20 @@ BUILDER_JS = r"""
     var sb = ev.target.closest('.seg button'); if(sb){ if(sb.disabled) return true; var box = sb.closest('.pb'); var pl = box.dataset.pl, m = box.dataset.m;
       if(sb.dataset.td){ BOX[pl + '|TD'] = {m: sb.dataset.td, mk: (BOX[pl + '|TD'] || {}).mk}; } else { var cur = BOX[pl + '|' + m] || {i: mainIdx(pl, m)}; BOX[pl + '|' + m] = {side: sb.dataset.side, i: sb.dataset.side === 'u' ? mainIdx(pl, m) : (cur.i != null ? cur.i : mainIdx(pl, m))}; }
       refreshBox(box); return true; }
-    var pa = ev.target.closest('.pcall'); if(pa){ var key = pa.closest('.pc').dataset.pk; if(OPENP[key]) delete OPENP[key]; else OPENP[key] = true; renderList(); return true; }
+    var pa = ev.target.closest('.pcall'); if(pa){ var pc = pa.closest('.pc'), key = pc.dataset.pk; if(OPENP[key]) delete OPENP[key]; else OPENP[key] = true;
+      // 12/3: a player's card inside a game card redraws that game alone (it redrew every game card, then the list view hidden under them)
+      var gc = pc.closest('#games > section.gcard'); if(gc && st.view === 'games' && gc.id.indexOf('g-') === 0){ renderGame(gc.id.slice(2)); return true; }
+      renderList(); return true; }
     return false;
   }
   $('#legs').addEventListener('input', cardsInput); $('#games').addEventListener('input', cardsInput);
   function legsClick(ev){
     if(cardsClick(ev)) return;
     var gb = ev.target.closest('.glb[data-i]'); if(gb){ if(!gb.disabled) toggle(+gb.dataset.i); return; }
-    var ab = ev.target.closest('.altbtn'); if(ab){ var ag = ab.dataset.g; if(openAlt[ag]) delete openAlt[ag]; else openAlt[ag] = true; renderGames(); return; }
-    var gsl = ev.target.closest('.gswb[data-gl]'); if(gsl){ var lg = gsl.dataset.gl; if(openL[lg]) delete openL[lg]; else openL[lg] = true; renderGames(); return; }
+    var ab = ev.target.closest('.altbtn'); if(ab){ var ag = ab.dataset.g; if(openAlt[ag]) delete openAlt[ag]; else openAlt[ag] = true; renderGame(ag); return; }
+    var gsl = ev.target.closest('.gswb[data-gl]'); if(gsl){ var lg = gsl.dataset.gl; if(openL[lg]) delete openL[lg]; else openL[lg] = true; renderGame(lg); return; }
     var pg = ev.target.closest('.pgb[data-pg]'); if(pg){ var pk = pg.dataset.pg; if(openPos[pk]) delete openPos[pk]; else openPos[pk] = true; renderGames(); return; }
-    var gh = ev.target.closest('.ghd, .gswb[data-gp]'); if(gh && MKF) return; if(gh){ var gid = gh.dataset.g || gh.dataset.gp; if(openG[gid]) delete openG[gid]; else openG[gid] = true; renderGames(); if(openG[gid]) $('#g-' + gid).scrollIntoView({block:'start', behavior:'smooth'}); return; }
+    var gh = ev.target.closest('.ghd, .gswb[data-gp]'); if(gh && MKF) return; if(gh){ var gid = gh.dataset.g || gh.dataset.gp; if(openG[gid]) delete openG[gid]; else openG[gid] = true; renderGame(gid); if(openG[gid]) $('#g-' + gid).scrollIntoView({block:'start', behavior:'smooth'}); return; }
     var pn = ev.target.closest('.pn.cyc'); if(pn){ var ok = pn.dataset.orig; var li = pn.closest('.lg'); var cur = legs[+li.dataset.i];
       var orig = legs.filter(function(x){ return x.pl + '|' + x.m === ok; })[0]; if(!orig) return; var cl = cycleList(orig); var j = cl.findIndex(function(x){ return x.i === cur.i; }); var nx = cl[(j + 1) % cl.length];
       if(nx.i === orig.i) delete CYC[ok]; else CYC[ok] = nx.i; var html = row(orig); var tmp = document.createElement('ul'); tmp.innerHTML = html; li.replaceWith(tmp.firstElementChild); return; }

@@ -84,7 +84,7 @@ def main():
 # publish is not held up, and a browser test can fail for its own reasons. The result is printed, written to the build's record
 # (data/build-status.json "suites") and shown on /status/, where the next session - or the owner - sees it within the hour.
 # Each suite here needs only the built site (SITE) and, for one, the sheet mirror (IN); none compares with a local build.
-SUITES_FAST = ["builder_first", "builder_sides", "builder_split", "builder_tap", "builder_mkstrip"]   # every publish: about 45 s
+SUITES_FAST = ["builder_first", "builder_sides", "builder_split", "builder_tap", "builder_mkstrip", "builder_gtap"]   # every publish: about 60 s
 SUITES_FULL = SUITES_FAST + ["builder_fold", "player_hitrate", "season_miss", "move_chip", "slip_parity", "zerostat", "freshness", "status_page"]   # a full publish: about 2 minutes
 def suites():
     if os.environ.get("GATE_SUITES", "") == "0": return
