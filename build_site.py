@@ -1815,6 +1815,8 @@ __BASE__
 <h1>Status</h1>
 <p class="lede" id="stlede">Reading the last build.</p>
 <section><h2>Right now</h2><ul id="stnow"><li><i></i><div><b>Reading</b></div><span></span></li></ul></section>
+<section><h2>How fresh the data is</h2><ul id="stfresh"></ul>
+<p class="note">The sheet's pulls are timed on your clock: amber once a daily pull has been missed, red after two. The jobs that run beside the site are timed against the build: how old their copy was when the site was built.</p></section>
 <section><h2>The last build</h2><ul id="stbuild"></ul><details><summary>Every step</summary><ul id="ststeps"></ul></details>
 <p class="note">A build goes live only after every page has been opened in a browser and none reported an error, a missing file or a broken picture. A step marked kept means that page is still the copy from the build before.</p></section>
 <section><h2>How far the data reaches</h2><ul id="stdata"></ul></section>
@@ -1826,6 +1828,7 @@ __BASE__
   function when(iso){ var d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString([], {weekday: 'short', hour: 'numeric', minute: '2-digit'}); }
   function row(cls, title, sub, right){ return '<li class="' + cls + '"><i></i><div><b>' + esc(title) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</div><span>' + esc(right || '') + '</span></li>'; }
   function lvl(ms, good, warn){ return ms <= good * 60000 ? 'ok' : ms <= warn * 60000 ? 'warn' : 'bad'; }
+  function dur(m){ return m < 120 ? m + ' min' : Math.round(m / 60) + ' hours'; }
   function get(u){ return fetch(u, {cache: 'no-store'}).then(function(r){ if(!r.ok) throw 0; return r.json(); }); }
   var now = Date.now(), $ = function(i){ return document.getElementById(i); };
   Promise.all([get('/data/build-status.json').catch(function(){ return null; }), get('/data/price-moves.json').catch(function(){ return null; })]).then(function(R){
@@ -1838,6 +1841,21 @@ __BASE__
     if(P && P.checked){ var b = now - Date.parse(P.checked), c2 = bump(lvl(b, 90, 6 * 60));
       top.push(row(c2, 'Prices checked ' + ago(b), (P.legs_checked || 0) + ' legs looked at · ' + ((P.moves || []).length) + ' moves on file', when(P.checked))); }
     else top.push(row(bump('warn'), 'No price check on record', 'data/price-moves.json did not load', ''));
+    // 12/3: how fresh each source was (freshness.py writes S.fresh). A row with "g" is graded here on the reader's clock (the sheet's
+    // pulls: when one stalls, prices stop moving and no build goes out to say so); the others carry the grade the build gave them.
+    var F = (S && S.fresh) || [], late = [], rank = {ok: 0, warn: 1, bad: 2};
+    var frows = F.map(function(f){
+      var c = f.lv || '', head = f.t, ms = f.a ? now - Date.parse(f.a) : NaN;
+      if(f.g && !isNaN(ms)){ c = lvl(ms, f.g[0], f.g[1]); head += ' · pulled ' + ago(ms); }
+      else if(f.v) head += ' · ' + f.v;
+      else if(f.l != null) head += ' · ' + (f.l < 1 ? 'current' : dur(f.l) + ' old') + ' when the site was built';
+      if(f.m && rank[f.m] > (rank[c] || 0)) c = f.m;
+      if(c === 'warn' || c === 'bad') late.push({t: f.t, c: c});
+      return row(c, head, f.d + (f.n && c !== 'ok' ? ' · ' + f.n : ''), f.a ? when(f.a) : '');
+    });
+    if(F.length){ var nbad = late.filter(function(x){ return x.c === 'bad'; }).length;
+      top.push(row(bump(nbad ? 'bad' : late.length ? 'warn' : 'ok'), late.length ? late.length + (late.length === 1 ? ' data source is ' : ' data sources are ') + (nbad ? 'stale' : 'behind') : 'All ' + F.length + ' data sources are fresh',
+        late.length ? late.map(function(x){ return x.t; }).join(', ') + ' · listed below' : 'each one is listed below with when it was last pulled', '')); }
     if(S){ var bad = (S.steps || []).filter(function(x){ return !x.ok; });
       top.push(row(bump(bad.length ? (bad.some(function(x){ return x.lv !== 'soft'; }) ? 'bad' : 'warn') : 'ok'), bad.length ? bad.length + (bad.length === 1 ? ' step' : ' steps') + ' did not finish' : 'Every step finished', bad.length ? bad.map(function(x){ return x.l; }).join(', ') : (S.steps || []).length + ' steps', ''));
       top.push(row(bump(S.checks === 'ok' ? 'ok' : 'bad'), S.checks === 'ok' ? 'The built site passed its checks' : 'The built site failed its checks', '', ''));
@@ -1855,8 +1873,9 @@ __BASE__
       row(S.mirror_age_min == null ? '' : S.mirror_age_min <= 60 ? 'ok' : S.mirror_age_min <= 180 ? 'warn' : 'bad', 'Sheet copy was ' + (S.mirror_age_min == null ? 'of unknown age' : S.mirror_age_min + ' min old'), 'the model sheet is copied every half hour; a build reads the newest copy', S.mirror ? when(S.mirror) : '') +
       row(S.warnings ? 'warn' : 'ok', (S.warnings || 0) + (S.warnings === 1 ? ' warning' : ' warnings') + ' in the build log', '', '') + (S.gen ? row('', 'Generator version ' + S.gen, '', '') : '');
     $('ststeps').innerHTML = (S.steps || []).map(function(x){ return row(x.ok ? 'ok' : x.lv === 'soft' ? 'warn' : 'bad', x.l, x.ok ? '' : x.lv === 'soft' ? 'did not finish: that page is kept from the build before' : 'did not finish', x.s + ' s'); }).join('');
+    $('stfresh').innerHTML = frows.join('') || row('', 'No freshness list on this build', 'builds from before December 3 did not write one', '');
     var D = S.data || {}, last = (S.week || 1) - 1, dr = function(v, what, sub){ return v == null ? '' : row(v >= last ? 'ok' : v >= last - 1 ? 'warn' : 'bad', what + ' through Week ' + v, sub, v >= last ? 'current' : 'behind'); };
-    $('stdata').innerHTML = (dr(D.plays_through, 'Play-by-play', 'every snap of every game played') + dr(D.charting_through, 'Weekly charting', 'blitz, box and play-calling, charted within about two days of a game') + dr(D.snaps_through, 'Snap counts', 'who was on the field')) || row('', 'No reach on record for this build', '', '');
+    $('stdata').innerHTML = (dr(D.plays_through, 'Play-by-play', 'every snap of every game played') + dr(D.charting_through, 'Weekly charting', 'blitz, box and play-calling, charted within about two days of a game') + dr(D.snaps_through, 'Snap counts', 'who was on the field') + dr(D.gamelog_through, 'Player game log', 'the sheet rows that hit rates and season averages read')) || row('', 'No reach on record for this build', '', '');
   });
 })();</script>
 """

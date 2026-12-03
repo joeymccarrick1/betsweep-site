@@ -124,7 +124,7 @@ def log(*a): print(*a, flush=True)
 # football data reaches. Names, times and counts only: no log lines, no addresses, nothing from the environment. It is written into
 # the built site's data/ folder, so it goes live with the pages it describes and the page always describes the build being served.
 STEPS = []
-def write_status(S, W, new):
+def write_status(S, W, new, clone=None):
     try:
         st = {"v": 1, "started": S.get("started"), "finished": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "week": W, "built": (new or {}).get("built"),
               "mirror": S.get("mirror"), "mirror_age_min": S.get("mirror_age_min"), "legs": S.get("legs"), "games": len((new or {}).get("games") or []),
@@ -133,6 +133,12 @@ def write_status(S, W, new):
             sc = json.load(open(os.path.join(OUT, "scheme.json"))); th = [v for v in ((sc.get("charted") or {}).get("through") or {}).values() if v]
             st["data"] = {"charting_through": min(th) if th else None, "plays_through": sc.get("pbp_through"), "snaps_through": sc.get("snaps_through"), "teams": sc.get("n")}
         except Exception: pass
+        # 12/3: how fresh each source was (freshness.py): the sheet's FanDuel tabs graded on the reader's clock, the jobs beside the
+        # build graded on how far behind they were when it started, the Leg Board against FanDuel's newest pull, the game log's week
+        try:
+            import freshness
+            st["fresh"], more = freshness.collect(IN, SITE, clone, S.get("started")); st["data"].update(more)
+        except Exception as e: log("[status] freshness not read: " + str(e)[:160])
         try:
             g = subprocess.run(["git", "-C", HERE, "rev-parse", "--short", "HEAD"], capture_output=True, text=True, timeout=10)
             if g.returncode == 0 and re.fullmatch(r"[0-9a-f]{6,12}", g.stdout.strip()): st["gen"] = g.stdout.strip()
@@ -486,7 +492,7 @@ def main():
     main = sum(1 for k, v in pn.items() if not v[1] and (k not in pl or v[0] != pl[k][0])) + sum(1 for k, v in pl.items() if not v[1] and k not in pn)
     S["legs"] = len(pn); S["prices_moved"] = moved; S["legs_added"] = added; S["legs_gone"] = gone; S["main_moves"] = main
     log(f"against the live site: {moved} legs with a new price, {added} new legs, {gone} legs gone ({len(pn)} legs now); {main} of those are player props or main game lines")
-    write_status(S, W, new)
+    write_status(S, W, new, clone)
     if a.publish == "none": finish(0, "built and checked; nothing copied (--publish none)")
     if failed["flag"]: finish(6, "a flag step failed (" + ", ".join(failed["flag"]) + "); not copied, the live flags stay")
     S["previews_changed"] = [n for n in PREVIEWS if preview_changed(clone, n)]

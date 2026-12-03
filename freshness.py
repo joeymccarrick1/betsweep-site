@@ -1,0 +1,228 @@
+"""12/3 - how fresh each source the site is built from was, for /status/ (the brief's "data freshness in one place" and "stale-data
+alarms in one place"). reprice.py calls collect() when it writes data/build-status.json, so the list always describes the build
+being served. Names, times and counts only: no addresses, no row contents, nothing from the environment.
+
+Two kinds of row:
+  "g": [ok, warn]  minutes - the page grades these against the reader's clock (now - "a"). They are the sheet's FanDuel tabs and the
+                   trade values: when one of them stalls, prices stop moving, the hourly build stops publishing, and only the reader's
+                   clock can say how old the pull has become.
+  "l" + "lv"       minutes the source was behind when this build started, graded here. They are the jobs that run beside the build
+                   (ESPN mirror, availability check, the sports boards): a row says whether the job had kept up when the site was
+                   built. The page's "Site rebuilt" line says how old that build is.
+  "v" + "lv"       a count graded here (the Leg Board against FanDuel's newest pull).
+"m" is a floor on the page's grade ("warn") and "n" the sentence that explains it.
+
+The schedules behind the limits are the sheet's own (FanDuelOdds.gs setupTrigger: a full pull daily at 6 AM Central plus the
+Sunday, Thursday and Monday windows; FanDuelGameLines.gs: every 6 hours; MarketValues.gs: daily at 5 AM), the feeds job (every
+10 minutes), the sheet copy (every 30) and the sports job (every 15; the Premier League board is kept up to 100 minutes when no
+kickoff is near, sports/epl/publish.py KEEP_MINUTES).
+
+  python3 freshness.py [clone]     prints what it would write, from ./in and ./site (and the clone's copies)
+"""
+import datetime as dt
+import json
+import os
+import re
+import subprocess
+import sys
+from zoneinfo import ZoneInfo
+
+CT = ZoneInfo("America/Chicago")
+HOUR = 60
+DAILY = [26 * HOUR, 50 * HOUR]          # a daily pull: amber once a morning's pull is missed (by 8 AM next day), red after two
+SAME_RUN = 3 * HOUR                     # tabs one FanDuel refresh writes are stamped within minutes of each other
+SPORTS = (("epl", "Premier League"), ("laliga", "La Liga"), ("seriea", "Serie A"), ("bundesliga", "Bundesliga"), ("mls", "MLS"),
+          ("nba", "NBA"), ("cfb", "College football"))
+
+
+def _ct(s):
+    """'2026-12-02 6:34' (the sheet writes Central time; a trailing ' CT' is allowed) -> an aware UTC time, else None"""
+    m = re.match(r"\s*(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{2}))?", str(s or ""))
+    if not m:
+        return None
+    y, mo, d, hh, mi = m.groups()
+    try:
+        return dt.datetime(int(y), int(mo), int(d), int(hh or 0), int(mi or 0), tzinfo=CT).astimezone(dt.timezone.utc)
+    except ValueError:
+        return None
+
+
+def _iso(s):
+    """an ISO time from a feed or board ('...Z', '+00:00', or naive = UTC) -> aware UTC, else None"""
+    try:
+        t = dt.datetime.fromisoformat(str(s).strip().replace("Z", "+00:00"))
+    except (TypeError, ValueError):
+        return None
+    return (t if t.tzinfo else t.replace(tzinfo=dt.timezone.utc)).astimezone(dt.timezone.utc)
+
+
+def _z(t):
+    return t.strftime("%Y-%m-%dT%H:%M:%SZ") if t else None
+
+
+def _tab(in_dir, name):
+    try:
+        v = json.load(open(os.path.join(in_dir, name), encoding="utf-8"))["values"]
+    except Exception:
+        return None
+    return v if v and isinstance(v[0], list) else None
+
+
+def newest(v, col):
+    """the newest Central-time stamp in one column of a mirrored sheet tab, and how many rows the tab has"""
+    if not v or col not in v[0]:
+        return None, 0
+    i = v[0].index(col)
+    ts = [t for t in (_ct(r[i]) for r in v[1:] if len(r) > i) if t]
+    return (max(ts) if ts else None), len(v) - 1
+
+
+def _norm(s):
+    return re.sub(r"[^a-z0-9 ]", "", str(s or "").lower()).strip()
+
+
+def board_match(links, board):
+    """How many of the Leg Board's priced rows carry the same price in FanDuel's newest pull (the links tab). Both come from one
+    refresh: the odds tab the Leg Board scores and the links tab are written by the same run. On 12/2 the 6:34 AM run wrote the links
+    and stopped before the odds tab, and the site ran on Tuesday's prices all day; on that board 32 receivers were priced against 93
+    in the links. Healthy, the two agree on 98% of rows (12/3: 1,360 of 1,385)."""
+    if not links or not board or "Player" not in links[0]:
+        return None
+    H = {c: i for i, c in enumerate(links[0])}
+    need = ("Player", "Market", "Alt line (X+)", "FanDuel odds")
+    if any(c not in H for c in need):
+        return None
+    L = {}
+    for r in links[1:]:
+        if len(r) > max(H[c] for c in need):
+            L[(_norm(r[H["Player"]]), str(r[H["Market"]]).strip(), str(r[H["Alt line (X+)"]]).strip())] = str(r[H["FanDuel odds"]]).strip()
+    rows = [r for r in board[1:] if len(r) > 3 and str(r[0]).strip() and str(r[3]).strip()]
+    same = sum(1 for r in rows if L.get((_norm(r[0]), str(r[1]).strip(), str(r[2]).strip())) == str(r[3]).strip())
+    return same, len(rows)
+
+
+def _lag(t, started):
+    return None if not (t and started) else max(0, round((started - t).total_seconds() / 60))
+
+
+def _grade(minutes, ok, warn):
+    return "" if minutes is None else "ok" if minutes <= ok else "warn" if minutes <= warn else "bad"
+
+
+def _git_json(clone, ref, path):
+    try:
+        r = subprocess.run(["git", "-C", clone, "show", f"{ref}:{path}"], capture_output=True, text=True, timeout=20)
+        return json.loads(r.stdout) if r.returncode == 0 else None
+    except Exception:
+        return None
+
+
+def _avail_status(s):
+    """the availability job's own outcome (.github/avail_auto.py done()), cut to words fixed here: its error text is not repeated"""
+    s = str(s or "")
+    if s.startswith("nothing to write"):
+        return ("ok", "nothing to change") if "needs Editor" not in s else ("bad", "it may not write to the sheet")
+    if s == "wrote":
+        return "ok", "wrote changes"
+    if s.startswith("stopped: the ESPN feed is stale"):
+        return "warn", "stopped: the ESPN feed was stale"
+    if s.startswith("stopped: the ESPN injury feed is short"):
+        return "warn", "stopped: the injury report looked short"
+    if s.startswith("stopped:") and "changes in one run" in s:
+        return "warn", "held: too many changes at once, left for a person"
+    if s.startswith("stopped:"):
+        return "warn", "stopped before writing"
+    if s.startswith("needs Editor"):
+        return "bad", "it may not write to the sheet"
+    if s.startswith("no service account"):
+        return "bad", "it has no sheet access"
+    return "bad", "it failed"
+
+
+def _board(site, clone, d):
+    for root in (site, clone):
+        if not root:
+            continue
+        try:
+            return json.load(open(os.path.join(root, d, "board.json"), encoding="utf-8"))
+        except Exception:
+            pass
+    return None
+
+
+def _day(s):
+    m = re.match(r"(\d{4})-(\d{2})-(\d{2})$", str(s or "").strip())
+    return dt.date(int(m[1]), int(m[2]), int(m[3])).strftime("%b %-d") if m else ""
+
+
+def collect(in_dir, site=None, clone=None, started=None, feeds_ref="origin/feeds"):
+    """(rows, data) - rows for /status/'s freshness list; data adds 'gamelog_through' to the record's 'how far the data reaches'"""
+    started = _iso(started) if isinstance(started, str) else started
+    rows, data = [], {}
+    links = _tab(in_dir, "links.json")
+    # the FanDuel refresh's tabs: one run writes them all, so each should carry the newest of their stamps
+    fd = [("props", "FanDuel player props", links, "Updated", "the full pull runs daily at 6 AM Central and again around kickoffs"),
+          ("ftd", "First touchdown prices", _tab(in_dir, "ftdodds.json"), "Pulled at (CT)", "written by the same pull as the props"),
+          ("unders", "FanDuel unders", _tab(in_dir, "unders.json"), "Pulled (CT)", "written by the same pull as the props"),
+          ("books", "DraftKings and Hard Rock prices", _tab(in_dir, "bookodds.json"), "Updated", "written by the same pull as the props")]
+    got = [(k, t, newest(v, c), d) for k, t, v, c, d in fd]
+    top = max((x[2][0] for x in got if x[2][0]), default=None)
+    for k, t, (at, n), d in got:
+        r = {"k": k, "t": t, "d": d, "a": _z(at), "g": DAILY}
+        if not at:
+            r.update(lv="warn", v="no rows in the newest sheet copy" if not n else "no time on its rows")
+            r.pop("g")
+        elif top and (top - at).total_seconds() / 60 > SAME_RUN:
+            r.update(m="warn", n="older than the newest pull (" + top.astimezone(CT).strftime("%a %-I:%M %p") + " Central): that run stopped before this tab")
+        rows.append(r)
+    bm = board_match(links, _tab(in_dir, "legboard.json"))
+    if bm:
+        same, n = bm
+        share = same / n if n else 0
+        rows.insert(1, {"k": "board", "t": "The Leg Board's prices", "v": f"{same:,} of {n:,} match FanDuel's newest pull",
+                        "d": "the Leg Board scores the sheet's odds tab; when the two part, that tab missed a pull",
+                        "lv": "ok" if n and share >= 0.85 else "warn" if share >= 0.5 else "bad"})
+    at, n = newest(_tab(in_dir, "gamelines.json"), "Pulled at (CT)")
+    rows.append({"k": "lines", "t": "FanDuel game lines", "d": "pulled every 6 hours", "a": _z(at), "g": [7 * HOUR, 13 * HOUR]} if at else
+                {"k": "lines", "t": "FanDuel game lines", "d": "pulled every 6 hours", "v": "no time on its rows", "lv": "warn"})
+    at, n = newest(_tab(in_dir, "market.json"), "Updated")
+    if at:
+        rows.append({"k": "trade", "t": "Trade values (FantasyCalc)", "d": "for the trade calculator, daily at 5 AM Central", "a": _z(at), "g": DAILY})
+    try:
+        av = json.load(open(os.path.join(in_dir, "AVAIL_AUTO.json"), encoding="utf-8"))
+        ran = _iso(av.get("ran")); lv, what = _avail_status(av.get("status")); lag = _lag(ran, started)
+        g = _grade(lag, 90, 6 * HOUR)
+        rows.append({"k": "avail", "t": "Who is in and out", "v": what, "a": _z(ran), "l": lag,
+                     "d": "the availability tab checked against ESPN's injury report with every sheet copy",
+                     "lv": max((lv, g or "ok"), key=("ok", "warn", "bad").index)})
+    except Exception:
+        pass
+    news = _git_json(clone, feeds_ref, "news.json") if clone else None
+    t = _iso((news or {}).get("mirrored"))
+    if t:
+        lag = _lag(t, started)
+        rows.append({"k": "espn", "t": "Injuries, news, depth charts and weather", "d": "ESPN and the forecast, copied every 10 minutes",
+                     "a": _z(t), "l": lag, "lv": _grade(lag, HOUR, 4 * HOUR) or "ok"})
+    for d, name in SPORTS:
+        b = _board(site, clone, d)
+        if not b:
+            continue
+        t = _iso(b.get("built")); lag = _lag(t, started); thru = _day(b.get("data_through"))
+        rows.append({"k": d, "t": name + " board", "a": _z(t), "l": lag, "lv": _grade(lag, 3 * HOUR, 12 * HOUR) or "warn",
+                     "d": ("results through " + thru + " · " if thru else "") + "the sports job rebuilds it every 15 minutes" +
+                          (" (every 100 when no kickoff is near)" if d == "epl" else "")})
+    gl = _tab(in_dir, "gamelog.json")
+    if gl and gl[0][:1] == ["Week"]:
+        wk = [int(float(r[0])) for r in gl[1:] if r and re.fullmatch(r"\d+(\.0)?", str(r[0]).strip())]
+        if wk:
+            data["gamelog_through"] = max(wk)
+    return rows, data
+
+
+if __name__ == "__main__":
+    here = os.path.dirname(os.path.abspath(__file__))
+    clone = sys.argv[1] if len(sys.argv) > 1 else None
+    rows, data = collect(os.path.join(here, "in"), os.path.join(here, "site"), clone, dt.datetime.now(dt.timezone.utc))
+    for r in rows:
+        print(json.dumps(r))
+    print(json.dumps(data))

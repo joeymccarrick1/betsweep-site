@@ -1,0 +1,70 @@
+"""freshness.py (12/3): the list /status/ reads to say how fresh each source was. Built from made-up tabs in a scratch folder, so it
+checks the rules and not today's data: the sheet's Central-time stamps become the right UTC times, a FanDuel tab the newest pull
+skipped is flagged, the Leg Board is compared with the newest pull price for price, the availability job's outcome is cut to fixed
+words, the boards are timed against the build, the game log's week is read, and nothing but names, times and counts comes out.
+Then the same on the real sheet copy and site, when they are in reach.
+python3 tests/freshness.py"""
+import datetime as dt, json, os, re, shutil, sys, tempfile
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, HERE)
+import freshness as F
+
+ok = [0, 0]
+def check(c, w): ok[0 if c else 1] += 1; print(("PASS " if c else "FAIL ") + w)
+
+tmp = tempfile.mkdtemp(); IN = os.path.join(tmp, "in"); SITE = os.path.join(tmp, "site"); os.makedirs(IN)
+def tab(name, rows): json.dump({"values": rows}, open(os.path.join(IN, name), "w"))
+started = dt.datetime(2026, 12, 3, 14, 0, tzinfo=dt.timezone.utc)                 # 8:00 AM Central, Thursday
+tab("links.json", [["Key", "Player", "Market", "Alt line (X+)", "FanDuel link", "Market ID", "Selection ID", "FanDuel odds", "Game", "Updated"]] +
+    [[f"k{i}", f"Player {i}", "Receptions", "4", "", "", "", str(-110 - i), "A @ B", "2026-12-03 6:34"] for i in range(20)] +
+    [["k99", "Old Row", "Receptions", "3", "", "", "", "-150", "C @ D", "2026-12-01 6:34"]])
+tab("ftdodds.json", [["Player", "x", "Pulled at (CT)"], ["A", "1", "2026-12-03 6:35"]])
+tab("unders.json", [["Key", "Player", "Pulled (CT)"], ["k", "A", "2026-12-02 6:34"], ["k2", "B", ""]])   # the newest pull skipped this tab
+tab("bookodds.json", [["Book", "Key", "Updated"], ["dk", "k", "2026-12-03 6:29"]])
+tab("gamelines.json", [["Game", "Pulled at (CT)"], ["A @ B", "2026-12-03 0:59"], ["C @ D", "2026-12-02 18:59"]])
+tab("market.json", [["Player", "Updated"], ["A", "2026-12-03 5:54"]])
+tab("legboard.json", [["Player", "Market", "Alt line (X+)", "FanDuel odds"]] +
+    [[f"Player {i}", "Receptions", "4", str(-110 - i if i < 14 else -999)] for i in range(20)] + [["", "", "", ""]])
+tab("gamelog.json", [["Week", "Player", "Team", "Pos"], ["11", "A", "X", "WR"], ["12", "B", "Y", "TE"], ["", "", "", ""], ["Week", "C", "", ""]])
+json.dump({"ran": "2026-12-03T13:35:14Z", "status": "stopped: 9 changes in one run is more than 6", "held": ["Somebody Out -> OUT"]}, open(os.path.join(IN, "AVAIL_AUTO.json"), "w"))
+for d, built, thru in (("epl", "2026-12-03T12:20:00Z", "2026-12-01"), ("nba", "2026-12-02T20:00:00Z", "2026-12-01"), ("cfb", None, None)):
+    os.makedirs(os.path.join(SITE, d)); json.dump({"built": built, "data_through": thru, "games": []}, open(os.path.join(SITE, d, "board.json"), "w"))
+
+rows, data = F.collect(IN, SITE, None, started)
+R = {r["k"]: r for r in rows}
+z = lambda s: dt.datetime.strptime(s, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=dt.timezone.utc)
+check(R["props"]["a"] == "2026-12-03T12:34:00Z" and R["props"]["g"] == [26 * 60, 50 * 60], f"the props pull's newest Central stamp (6:34 AM) is read as 12:34 UTC and graded as a daily pull ({R['props'].get('a')})")
+check(F._ct("2026-07-01 6:34") == dt.datetime(2026, 7, 1, 11, 34, tzinfo=dt.timezone.utc) and F._ct("2026-11-30 18:37 CT") == dt.datetime(2026, 12, 1, 0, 37, tzinfo=dt.timezone.utc) and F._ct("soon") is None,
+      "Central time follows daylight saving (5 hours in July, 6 in December) and a cell that is not a time is no time")
+check(R["unders"].get("m") == "warn" and "stopped before this tab" in R["unders"].get("n", "") and "Thu 6:35 AM" in R["unders"]["n"],
+      f"a FanDuel tab a day older than the newest pull is held at amber at least, and says which pull it missed ({R['unders'].get('n')})")
+check(not R["ftd"].get("m") and not R["books"].get("m") and not R["props"].get("m"), "tabs the newest pull wrote (minutes apart) are not flagged")
+check(R["board"]["lv"] == "warn" and R["board"]["v"] == "14 of 20 match FanDuel's newest pull" and [r["k"] for r in rows][:2] == ["props", "board"],
+      f"the Leg Board is compared with the newest pull price for price: 14 of 20 is amber, and it sits under the props ({R['board']['v']}, {R['board']['lv']})")
+check(F.board_match(*[[["Player", "Market", "Alt line (X+)", "FanDuel odds"]] + [["P", "M", "1", "100"]] * 2] * 2) == (2, 2) and F.board_match(None, [[1]]) is None, "a board that matches is whole, and no tab is no answer")
+check(R["lines"]["a"] == "2026-12-03T06:59:00Z" and R["lines"]["g"] == [7 * 60, 13 * 60], "the game lines carry the newest of their stamps and a 6-hour limit")
+check(R["avail"]["v"] == "held: too many changes at once, left for a person" and R["avail"]["lv"] == "warn" and R["avail"]["l"] == 25,
+      f"the availability job's outcome is cut to fixed words, amber when it held changes back, timed against the build ({R['avail']})")
+check(all(F._avail_status(s)[0] == lv for s, lv in (("nothing to write", "ok"), ("wrote", "ok"), ("stopped: the ESPN feed is stale", "warn"), ("needs Editor: the service account", "bad"),
+      ("nothing to write (and it could not: needs Editor)", "bad"), ("error: HTTPError https://x", "bad"), ("no service account secret", "bad"))) and "http" not in F._avail_status("error: https://x")[1],
+      "every outcome the availability job writes has a grade, and an error's own text never comes through")
+check(R["epl"]["l"] == 100 and R["epl"]["lv"] == "ok" and "Dec 1" in R["epl"]["d"] and "every 100" in R["epl"]["d"] and R["nba"]["l"] == 18 * 60 and R["nba"]["lv"] == "bad" and R["cfb"]["lv"] == "warn",
+      f"each board is timed against the build: 100 minutes is fine, 18 hours is red, a board with no time is amber ({R['epl']['l']}, {R['nba']['lv']}, {R['cfb']['lv']})")
+check(data == {"gamelog_through": 12}, f"the game log's newest week is read past blank and repeated header rows ({data})")
+blob = json.dumps(rows)
+check(not re.search(r"(?i)https?://|secret|token|password|api[_-]?key|/home/|/tmp/|Somebody|Player \d", blob) and len(blob) < 4000,
+      f"the list holds names, times and counts only: no address, path, player or held change ({len(blob)} bytes)")
+check(set().union(*[set(r) for r in rows]) <= {"k", "t", "d", "a", "g", "l", "lv", "v", "m", "n"} and all(r["t"] and r["d"] for r in rows), "every row has a name and a line saying what it is, and nothing else")
+for f in ("links.json", "unders.json"): os.remove(os.path.join(IN, f))
+rows2, _ = F.collect(IN, SITE, None, started); R2 = {r["k"]: r for r in rows2}
+check(R2["props"]["lv"] == "warn" and "no rows" in R2["props"]["v"] and "board" not in R2, "with no props tab in the copy the props row turns amber and says why, and the Leg Board is not compared with nothing")
+shutil.rmtree(tmp)
+
+# the real thing, when it is in reach: the sheet copy and the site a session works with
+sm, site = "/home/claude/work/sm/in", "/home/claude/betsweep-site"
+if os.path.isdir(sm) and os.path.isdir(site):
+    rows, data = F.collect(sm, site, site, dt.datetime.now(dt.timezone.utc)); R = {r["k"]: r for r in rows}
+    check({"props", "board", "ftd", "unders", "books", "lines"} <= set(R) and data.get("gamelog_through", 0) >= 1 and sum(1 for k in R if k in dict(F.SPORTS)) >= 5,
+          f"on the real copy: {len(rows)} rows, the game log through Week {data.get('gamelog_through')}, " + ", ".join(f"{r['k']} {r.get('lv') or r.get('a')}" for r in rows[:6]))
+else:
+    print("SKIP the real sheet copy is not in reach")
+print(f"\n{ok[0]} passed, {ok[1]} failed"); sys.exit(1 if ok[1] else 0)
