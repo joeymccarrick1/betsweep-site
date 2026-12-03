@@ -1662,7 +1662,11 @@ try:
     _bimg = base64.b64decode(BANNER); _bext = "jpg" if _bimg[:3] == b"\xff\xd8\xff" else "png"
     open(os.path.join(SITE, f"banner.{_bext}"), "wb").write(_bimg); open(os.path.join(SITE, "logo.png"), "wb").write(base64.b64decode(LOGO))
     if _bext != "jpg": open(os.path.join(SITE, "banner.jpg"), "wb").write(_bimg)   # the service-worker shell lists /banner.jpg; a 404 there would break the install
-    _reps = [(f"data:image/jpeg;base64,{BANNER}", f"/banner.{_bext}"), (f"data:image/png;base64,{BANNER}", f"/banner.{_bext}"), (f"data:image/png;base64,{LOGO}", "/logo.png")]
+    _reps = [(f"data:image/jpeg;base64,{BANNER}", f"/banner.{_bext}"), (f"data:image/png;base64,{BANNER}", f"/banner.{_bext}"), (f"data:image/png;base64,{LOGO}", "/logo.png"),
+             # 12/3: the masthead logo is hidden on phones (display:none under 700 px) and drawn 42 px wide on a desktop, yet every phone
+             # fetched its 97 KB on load, beside the page's own data on a slow line (Live: 254 -> 2,642 ms). Lazy: a hidden lazy image is
+             # never fetched, a shown one loads once it is laid out. The story renderer copies its src into a new image, fetched then.
+             ('<img src="/logo.png" alt="BetSweep">', '<img src="/logo.png" alt="BetSweep" loading="lazy" decoding="async">')]
     _np = _saved = 0
     for _d, _, _fs in os.walk(SITE):
         for _f in _fs:
@@ -1863,7 +1867,7 @@ __BASE__
       // publish before back and writes the page's name and the kind of problem here (tests/gate.py)
       // 12/2 night: the short list of test suites the gate runs on what is about to go out (tests/gate.py suites()). Reported, never held.
       if(S.suites && S.suites.n) top.push(row(bump(S.suites.failed && S.suites.failed.length ? 'warn' : 'ok'), S.suites.failed && S.suites.failed.length ? S.suites.failed.length + ' of ' + S.suites.n + ' page tests failed' : 'All ' + S.suites.n + ' page tests passed',
-        S.suites.failed && S.suites.failed.length ? S.suites.failed.slice(0, 3).map(function(f){ return f.n + ': ' + f.why; }).join(' · ') + ' · the publish was not held' : 'run on the built site before it went out · ' + S.suites.secs + ' s', ''));
+        S.suites.failed && S.suites.failed.length ? S.suites.failed.slice(0, 3).map(function(f){ return f.n + ': ' + f.why; }).join(' · ') + ' · the publish was not held' : 'run on the built site before it went out · ' + S.suites.secs + '\u00a0s', ''));
       if(S.held && S.held.length) top.push(row(bump('warn'), S.held.length === 1 ? 'A concept page was kept back' : S.held.length + ' concept pages were kept back', S.held.slice(0, 3).map(function(h){ return h.page + ': ' + h.why; }).join(' · ') + ' · the copy from the publish before stays up', '')); }
     $('stnow').innerHTML = top.join('');
     $('stlede').textContent = worst === 'ok' ? 'Everything that should have run, ran.' : worst === 'warn' ? 'Running, with something to look at.' : 'Something needs attention.';

@@ -781,7 +781,7 @@ document.addEventListener('click', function(e){
     var head = document.createElement('div'); head.className='shead';
     var logo = document.querySelector('.mast .roundel img, .mast img'); if(logo){ var im=document.createElement('img'); im.src=logo.src; head.appendChild(im); }
     var bb=document.createElement('b'); bb.textContent='BetSweep'; head.appendChild(bb);
-    var wk=document.createElement('span'); wk.textContent=(document.querySelector('.mast h1')||{}).textContent||''; head.appendChild(wk);
+    var wk=document.createElement('span'), mh=document.querySelector('.mast h1'); wk.textContent=mh?Array.prototype.map.call(mh.childNodes,function(n){ return (n.textContent||'').trim(); }).filter(Boolean).join(' '):''; head.appendChild(wk);   // 12/3: "Week 12 Receipt", not "Week 12Receipt" (the title is a <small> and a <b>)
     var clone = card.cloneNode(true); clone.removeAttribute('id'); clone.classList.add('open'); var sw=clone.querySelector('.shotwrap'); if(sw) sw.remove();
     clone.querySelectorAll('.snap').forEach(function(b){ b.remove(); });
     var foot=document.createElement('p'); foot.className='sfoot'; foot.textContent='Picks. Data. Edge. Sweep.';
