@@ -3,11 +3,18 @@
   var D = window.__BS;
   var legs = D.legs, games = {}, gorder = [];
   var PF = D.pf || {};
+  // 12/2 night (owner: "Get to work on it now" - the page ready sooner): the page's data file no longer carries the flag sentences
+  // or the defense game tables (a third of the file, read only when a card is opened). They come in a second file fetched once
+  // this script has drawn (window.__BSM names it; __bsMore below puts them in place). Until then a flag is its kind and its
+  // label - which is all the risk score, the filters and the picks ever read - with an empty sentence, and D.def is empty.
+  D.def = D.def || {};
+  function blank(a){ (a || []).forEach(function(f){ if(f.length < 3) f[2] = ''; }); }
+  Object.keys(PF).forEach(function(k){ blank(PF[k]); });
   // Games lock at kickoff: their legs leave the list and quick builds, their Add buttons lock, and slip legs from them are marked and left out of the FanDuel link.
   function started(gid){ var g = games[gid]; return !!(g && g.ko && Date.now() >= g.ko); }
   var LV = {};   // live status per game (live.py: ESPN scoreboard, with a 4.5-hours-after-kickoff fallback)
   function finished(gid){ var s = LV[gid]; if(s) return s.st === 'post'; var g = games[gid]; return !!(g && (g.fin || (g.ko && Date.now() >= g.ko + 4.5*3600e3))); }
-  legs.forEach(function(l){ var base = PF[l.pl] || []; var fh = l.fh || []; var bad = fh.filter(function(f){ return f[0] === 'bad'; }); l.fl = bad.concat(base).concat(fh.filter(function(f){ return f[0] !== 'bad'; })); });
+  legs.forEach(function(l){ var base = PF[l.pl] || []; var fh = l.fh || []; blank(fh); var bad = fh.filter(function(f){ return f[0] === 'bad'; }); l.fl = bad.concat(base).concat(fh.filter(function(f){ return f[0] !== 'bad'; })); });
   D.games.forEach(function(g){ games[g.gid] = g; gorder.push(g.gid); });
   // The slip is shared with the matchup boards: legs are stored by key (player|market|line) under one localStorage entry per week.
   var sel = {}, KEYS = 'bs_slipk_w' + D.week, extraKeys = [];
@@ -1376,6 +1383,22 @@
   (function(){ var t = window.__bsTap; window.__bsUp = 1; window.__bsTap = null; if(!t || !t.q || Date.now() - t.at > 10000) return;
     setTimeout(function(){ try { var r = document.querySelectorAll(t.z === 's' ? '#bq ' + t.q + ',#mkf ' + t.q : '#games ' + t.q), el = r[t.n] || r[0];
       if(el && !el.disabled) el.click(); } catch(e){} }, 0); })();
+  // the second data file (see the note at the top): sentences into the flags they belong to - the same array objects l.fl holds, so
+  // every list sees them - and the defense tables; then whatever is open is drawn again. It only fits the data it was built with
+  // (same build stamp, same number of legs): a Game Desk page, which carries one game's slice whole, never takes it.
+  window.__bsMore = function(M){ try {
+    if(!M || D.__more || M.n !== legs.length || M.built !== D.built) return; D.__more = 1;
+    legs.forEach(function(l, i){ var t = M.fh[i]; if(t && l.fh) l.fh.forEach(function(f, j){ if(t[j] != null) f[2] = t[j]; }); });
+    Object.keys(M.pf || {}).forEach(function(k){ var a = PF[k], t = M.pf[k]; if(a && t) a.forEach(function(f, j){ if(t[j] != null) f[2] = t[j]; }); });
+    if(M.def) D.def = M.def;
+    // every drawn leg carries its flags as a hidden block, sentences included, so what is on the page is drawn again: the view and the slip
+    try { if(st.view === 'list') renderList(); else renderGames(); } catch(e){}
+    try { renderSlip(); } catch(e){}
+  } catch(e){} };
+  (function(){ var src = window.__BSM; if(!src || D.__more) return; if(window.__BS2){ window.__bsMore(window.__BS2); return; }
+    var n = 0, go = function(){ var s = document.createElement('script'); s.src = src; s.async = true;
+      s.onerror = function(){ if(++n < 3) setTimeout(go, 3000 * n); }; document.head.appendChild(s); };
+    setTimeout(go, 0); })();
   if(ADDED){
     var msg = ADDED.ok.length ? 'Added to your slip: ' + ADDED.ok.map(function(l){ return l.pl + ' ' + (l.m === 'Anytime TD' ? 'anytime TD' : l.m === 'First TD' ? 'first TD' : lms(l) + ' ' + lnTxt(l)); }).join(', ') : '';
     if(ADDED.late.length) msg += (msg ? ' · ' : '') + 'Already kicked off, not added: ' + ADDED.late.map(function(l){ return l.pl; }).join(', ');

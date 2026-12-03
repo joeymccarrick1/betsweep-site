@@ -542,7 +542,7 @@ body.compact .card:not(.expanded) > .tick:not([hidden]){display:grid}
   <div class="mast">
     <img src="/logo.png" alt="BetSweep">
     <h1><small>Week 13</small><b>Parlay Builder</b></h1>
-    <p>Every FanDuel player prop on the Week 13 slate, priced against the model. Filter to what you like, tap legs into a slip, and see the model's fair odds for the whole parlay next to FanDuel's. Built Wed 12/2 9:18 PM CT.</p>
+    <p>Every FanDuel player prop on the Week 13 slate, priced against the model. Filter to what you like, tap legs into a slip, and see the model's fair odds for the whole parlay next to FanDuel's. Built Wed 12/2 9:55 PM CT.</p>
   </div>
   <nav class="nav" aria-label="jump to game"><a href="/boards/" class="tool">Matchup Boards</a> <a href="/trends/" class="trl">Trends</a> <a href="#g-KC-LA">KC·LA</a> <a href="#g-ATL-DET">ATL·DET</a> <a href="#g-CHI-JAX">CHI·JAX</a> <a href="#g-CIN-CLE">CIN·CLE</a> <a href="#g-GB-NO">GB·NO</a> <a href="#g-LAC-TB">LAC·TB</a> <a href="#g-NYG-SF">NYG·SF</a> <a href="#g-TEN-WAS">TEN·WAS</a> <a href="#g-ARI-PHI">ARI·PHI</a> <a href="#g-DEN-MIA">DEN·MIA</a> <a href="#g-BUF-NE">BUF·NE</a> <a href="#g-CAR-MIN">CAR·MIN</a> <a href="#g-HOU-PIT">HOU·PIT</a> <a href="#g-DAL-SEA">DAL·SEA</a></nav>
   
@@ -619,7 +619,7 @@ body.compact .card:not(.expanded) > .tick:not([hidden]){display:grid}
    <details class="more2"><summary><b>How the slip is priced</b></summary>
    <p class="note" id="bknote" style="padding-top:0"></p>
    <p class="note" style="padding-top:0">DraftKings and Hard Rock load the same legs on their betslip at their price (nearest line where they don't post ours - the note above lists any). Model, edges and grading stay against FanDuel.</p>
-   <p class="note">Model % is the model's history-adjusted hit rate for that line, blended 50/50 with FanDuel's price (see "What do the numbers mean?"); book % is what FanDuel's price implies; edge is the difference in points (positive = the price pays more than the risk deserves). "Fair" prices the whole combination: legs from different games are independent, legs from the same game are linked with the model's correlations (receptions ↔ receiving yards, QB ↔ his receivers, and so on). Odds move; this page was built Wed 12/2 9:18 PM CT. Information only, not a guarantee — 21+, please bet responsibly.</p>
+   <p class="note">Model % is the model's history-adjusted hit rate for that line, blended 50/50 with FanDuel's price (see "What do the numbers mean?"); book % is what FanDuel's price implies; edge is the difference in points (positive = the price pays more than the risk deserves). "Fair" prices the whole combination: legs from different games are independent, legs from the same game are linked with the model's correlations (receptions ↔ receiving yards, QB ↔ his receivers, and so on). Odds move; this page was built Wed 12/2 9:55 PM CT. Information only, not a guarantee — 21+, please bet responsibly.</p>
    </details>
   </section>
  </aside>
@@ -647,7 +647,8 @@ body.compact .card:not(.expanded) > .tick:not([hidden]){display:grid}
 .sdlg .asn{font-size:13px;color:var(--ink,#141a24)} .sdlg .asn b{font-weight:700} .sdlg .sdl{padding:8px 10px;border:1px solid var(--line,#d3cbb8);border-radius:9px;line-height:1.45} .sdlg .sdl[hidden]{display:none}
 .sdlg .msg{font-size:13px;margin-top:8px;min-height:1.2em}.sdlg .msg.err{color:#d7332a}
 </style>
-<script src="/build/data-52e60a5a164f.js"></script>
+<script src="/build/data-872351e8fb07.js"></script>
+<script>window.__BSM = "/build/data-54b2ce20ee91.js";</script>
 <script>window.__BSG = {"tr":{"KC-LA":29,"GB-NO":10,"BUF-NE":16,"DAL-SEA":19,"CAR-MIN":18,"CHI-JAX":11,"ATL-DET":13,"TEN-WAS":12,"HOU-PIT":19,"CIN-CLE":5,"DEN-MIA":6},"pv":{"NYG-SF":1,"TEN-WAS":1,"CIN-CLE":1,"KC-LA":1,"HOU-PIT":1,"LAC-TB":1,"DAL-SEA":1,"DEN-MIA":1,"ATL-DET":1,"GB-NO":1,"CAR-MIN":1,"ARI-PHI":1,"BUF-NE":1,"CHI-JAX":1}};</script>
 <script>
 window.BSLive = (function(){
@@ -786,11 +787,18 @@ window.BSBooks = { attach: function(btn, panel, getText){
   var D = window.__BS;
   var legs = D.legs, games = {}, gorder = [];
   var PF = D.pf || {};
+  // 12/2 night (owner: "Get to work on it now" - the page ready sooner): the page's data file no longer carries the flag sentences
+  // or the defense game tables (a third of the file, read only when a card is opened). They come in a second file fetched once
+  // this script has drawn (window.__BSM names it; __bsMore below puts them in place). Until then a flag is its kind and its
+  // label - which is all the risk score, the filters and the picks ever read - with an empty sentence, and D.def is empty.
+  D.def = D.def || {};
+  function blank(a){ (a || []).forEach(function(f){ if(f.length < 3) f[2] = ''; }); }
+  Object.keys(PF).forEach(function(k){ blank(PF[k]); });
   // Games lock at kickoff: their legs leave the list and quick builds, their Add buttons lock, and slip legs from them are marked and left out of the FanDuel link.
   function started(gid){ var g = games[gid]; return !!(g && g.ko && Date.now() >= g.ko); }
   var LV = {};   // live status per game (live.py: ESPN scoreboard, with a 4.5-hours-after-kickoff fallback)
   function finished(gid){ var s = LV[gid]; if(s) return s.st === 'post'; var g = games[gid]; return !!(g && (g.fin || (g.ko && Date.now() >= g.ko + 4.5*3600e3))); }
-  legs.forEach(function(l){ var base = PF[l.pl] || []; var fh = l.fh || []; var bad = fh.filter(function(f){ return f[0] === 'bad'; }); l.fl = bad.concat(base).concat(fh.filter(function(f){ return f[0] !== 'bad'; })); });
+  legs.forEach(function(l){ var base = PF[l.pl] || []; var fh = l.fh || []; blank(fh); var bad = fh.filter(function(f){ return f[0] === 'bad'; }); l.fl = bad.concat(base).concat(fh.filter(function(f){ return f[0] !== 'bad'; })); });
   D.games.forEach(function(g){ games[g.gid] = g; gorder.push(g.gid); });
   // The slip is shared with the matchup boards: legs are stored by key (player|market|line) under one localStorage entry per week.
   var sel = {}, KEYS = 'bs_slipk_w' + D.week, extraKeys = [];
@@ -2159,6 +2167,22 @@ window.BSBooks = { attach: function(btn, panel, getText){
   (function(){ var t = window.__bsTap; window.__bsUp = 1; window.__bsTap = null; if(!t || !t.q || Date.now() - t.at > 10000) return;
     setTimeout(function(){ try { var r = document.querySelectorAll(t.z === 's' ? '#bq ' + t.q + ',#mkf ' + t.q : '#games ' + t.q), el = r[t.n] || r[0];
       if(el && !el.disabled) el.click(); } catch(e){} }, 0); })();
+  // the second data file (see the note at the top): sentences into the flags they belong to - the same array objects l.fl holds, so
+  // every list sees them - and the defense tables; then whatever is open is drawn again. It only fits the data it was built with
+  // (same build stamp, same number of legs): a Game Desk page, which carries one game's slice whole, never takes it.
+  window.__bsMore = function(M){ try {
+    if(!M || D.__more || M.n !== legs.length || M.built !== D.built) return; D.__more = 1;
+    legs.forEach(function(l, i){ var t = M.fh[i]; if(t && l.fh) l.fh.forEach(function(f, j){ if(t[j] != null) f[2] = t[j]; }); });
+    Object.keys(M.pf || {}).forEach(function(k){ var a = PF[k], t = M.pf[k]; if(a && t) a.forEach(function(f, j){ if(t[j] != null) f[2] = t[j]; }); });
+    if(M.def) D.def = M.def;
+    // every drawn leg carries its flags as a hidden block, sentences included, so what is on the page is drawn again: the view and the slip
+    try { if(st.view === 'list') renderList(); else renderGames(); } catch(e){}
+    try { renderSlip(); } catch(e){}
+  } catch(e){} };
+  (function(){ var src = window.__BSM; if(!src || D.__more) return; if(window.__BS2){ window.__bsMore(window.__BS2); return; }
+    var n = 0, go = function(){ var s = document.createElement('script'); s.src = src; s.async = true;
+      s.onerror = function(){ if(++n < 3) setTimeout(go, 3000 * n); }; document.head.appendChild(s); };
+    setTimeout(go, 0); })();
   if(ADDED){
     var msg = ADDED.ok.length ? 'Added to your slip: ' + ADDED.ok.map(function(l){ return l.pl + ' ' + (l.m === 'Anytime TD' ? 'anytime TD' : l.m === 'First TD' ? 'first TD' : lms(l) + ' ' + lnTxt(l)); }).join(', ') : '';
     if(ADDED.late.length) msg += (msg ? ' · ' : '') + 'Already kicked off, not added: ' + ADDED.late.map(function(l){ return l.pl; }).join(', ');
@@ -2951,6 +2975,6 @@ document.addEventListener('click',go,true);document.addEventListener('keydown',g
   });
 })();</script><nav class="nx" aria-label="Where to next"><h2>Where to next</h2><div class="nxl"><a href="/sweep/"><b>Sweep my slip</b><small>A verdict before you place it</small></a><a href="/shop/"><b>Line shop</b><small>The same leg at a better price</small></a><a href="/live/"><b>Live</b><small>Track it once it kicks off</small></a></div></nav>
 <p style="max-width:1360px;margin:10px auto 40px;padding:0 16px;color:var(--mute);font-size:12px;line-height:1.5">Information and analysis only, not betting advice; no outcome is guaranteed. 21+ (18+ where permitted). Problem gambling help: 1-800-GAMBLER. BetSweep is not affiliated with FanDuel or the NFL. Follow <a href="https://x.com/bet_sweep" style="color:var(--ink)">@bet_sweep on X</a> and <a href="https://www.instagram.com/bet_sweep" style="color:var(--ink)">Instagram</a>. Questions, corrections or a leg that graded wrong: <a href="mailto:support@betsweep.co" style="color:var(--ink)">support@betsweep.co</a>. BetSweep may earn a commission when you bet through links on this site; it never changes a pick or a grade (<a href="/responsible-gambling/" style="color:var(--ink)">disclosures</a>). © 2026 BetSweep LLC. BetSweep™ is a trademark of BetSweep LLC (U.S. Serial No. 50169404). · <a href="/guide/" style="color:var(--ink)">How to read BetSweep</a> · <a href="/terms/" style="color:var(--ink)">Terms</a> · <a href="/privacy/" style="color:var(--ink)">Privacy</a> · <a href="/responsible-gambling/" style="color:var(--ink)">Responsible gambling</a>.</p><nav class="apptabs" aria-label="app tabs"><a href="/" class=""><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span>Today</span></a><a href="/boards/" class=""><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg><span>Boards</span></a><a href="/build/" class="on"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/><circle cx="12" cy="12" r="9"/></svg><span>Builder</span></a><a href="/live/" class=""><svg viewBox="0 0 24 24"><path d="M4 12h3l2-6 4 12 2-6h5"/></svg><span>Live</span></a><a href="/sports/" class="spt "><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9" ry="5.5" transform="rotate(-35 12 12)"/><path d="M9.5 14.5l5-5M10 11.5l2.5 2.5M11.8 9.7l2.5 2.5"/></svg><span>NFL</span></a></nav>
-<script src="/s/app-202a50b9fd.js" defer></script>
+<script src="/s/app-162dbebf16.js" defer></script>
 </body>
 </html>
