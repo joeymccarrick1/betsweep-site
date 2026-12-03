@@ -31,11 +31,11 @@ for f in pages:
     name = html.unescape(re.search(r"<title>(.*?) props", s).group(1)) if re.search(r"<title>(.*?) props", s) else None
     if not name: continue
     seen_names += 1
-    for fig in re.findall(r'<figure class="l10c">(.*?)</figure>', m.group(1), re.S):
+    for fig in re.findall(r'<figure class="l10c"[^>]*>(.*?)</figure>', m.group(1), re.S):
         charts += 1
         unit = re.search(r'<span class="mk">(.*?)</span>', fig).group(1); mk = UNIT.get(html.unescape(unit))
         gap = []; sgn = []
-        for li in re.findall(r'<li class="[^"]*" title="([^"]*)">(.*?)</li>', fig, re.S):
+        for li in re.findall(r'<li class="[^"]*"(?: data-v="[^"]*")? title="([^"]*)">(.*?)</li>', fig, re.S):
             title, inner = html.unescape(li[0]), li[1]; bars += 1
             wk = int(re.match(r"Week (\d+)", title).group(1)); val = float(re.search(r": (-?\d+)", title).group(1))
             want = PJ.get((PD.norm(name), wk, mk)) if mk else None
