@@ -137,7 +137,7 @@ def write_status(S, W, new, clone=None):
         # build graded on how far behind they were when it started, the Leg Board against FanDuel's newest pull, the game log's week
         try:
             import freshness
-            st["fresh"], more = freshness.collect(IN, SITE, clone, S.get("started")); st["data"].update(more)
+            st["fresh"], more = freshness.collect(IN, SITE, clone, S.get("started"), out_dir=OUT); st["data"].update(more)
         except Exception as e: log("[status] freshness not read: " + str(e)[:160])
         try:
             g = subprocess.run(["git", "-C", HERE, "rev-parse", "--short", "HEAD"], capture_output=True, text=True, timeout=10)

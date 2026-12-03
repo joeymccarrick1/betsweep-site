@@ -155,7 +155,47 @@ def _day(s):
     return dt.date(int(m[1]), int(m[2]), int(m[3])).strftime("%b %-d") if m else ""
 
 
-def collect(in_dir, site=None, clone=None, started=None, feeds_ref="origin/feeds"):
+YARD = {"Receiving Yards", "Receptions", "Rushing Yards", "Passing Yards", "Passing TDs", "Rush + Rec Yards", "Longest Reception", "Completions", "Rush Attempts"}
+
+
+def unpriced(in_dir, out_dir):
+    """Players FanDuel posts yardage or catch props for (the newest pull, within a day of it) that the builder prices no leg for: no
+    projection for a new role, or a name the model does not know. 12/3: Xavier Smith (LA, projected 0 with Puka Nacua on IR), Spencer
+    Rattler (NO) and Max Klare (LA) - the kind of gap behind the owner's 11/30 "Why can't I bet on Colby Parkinson or Tyler Higbee?".
+    Touchdown-only props are left out: FanDuel posts those for most of a roster. Returns [(name, team or "")] or None."""
+    links = _tab(in_dir, "links.json")
+    try:
+        legs = json.load(open(os.path.join(out_dir, "builder_data.json"), encoding="utf-8"))["legs"]
+    except Exception:
+        return None
+    if not links or "Player" not in links[0] or "Market" not in links[0]:
+        return None
+    H = {c: i for i, c in enumerate(links[0])}
+    top, _ = newest(links, "Updated")
+    try:
+        import plydata
+        nm_ = plydata.norm            # the site's own name match (suffixes, punctuation): "Travis Etienne Jr." is "Travis Etienne"
+    except Exception:
+        nm_ = _norm
+    have = {nm_(l.get("pl")) for l in legs if not l.get("gl")}
+    team = {}
+    for f in ("proj_qb.json", "proj_rb.json", "proj_wr.json", "proj_te.json"):
+        v = _tab(in_dir, f)
+        if v and "Player" in v[0] and "Team" in v[0]:
+            for r in v[1:]:
+                if len(r) > v[0].index("Team"): team.setdefault(nm_(r[v[0].index("Player")]), str(r[v[0].index("Team")]).strip())
+    out, seen = [], set()
+    for r in links[1:]:
+        if len(r) <= max(H["Player"], H["Market"]) or str(r[H["Market"]]).strip() not in YARD: continue
+        t = _ct(r[H["Updated"]]) if "Updated" in H and len(r) > H["Updated"] else None
+        if top and t and (top - t).total_seconds() > 26 * 3600: continue      # a row a newer pull no longer carries
+        n = nm_(r[H["Player"]])
+        if n and n not in have and n not in seen and "defense" not in str(r[H["Player"]]).lower():
+            seen.add(n); out.append((str(r[H["Player"]]).strip(), team.get(n, "")))
+    return out
+
+
+def collect(in_dir, site=None, clone=None, started=None, feeds_ref="origin/feeds", out_dir=None):
     """(rows, data) - rows for /status/'s freshness list; data adds 'gamelog_through' to the record's 'how far the data reaches'"""
     started = _iso(started) if isinstance(started, str) else started
     rows, data = [], {}
@@ -182,6 +222,12 @@ def collect(in_dir, site=None, clone=None, started=None, feeds_ref="origin/feeds
         rows.insert(1, {"k": "board", "t": "The Leg Board's prices", "v": f"{same:,} of {n:,} match FanDuel's newest pull",
                         "d": "the Leg Board scores the sheet's odds tab; when the two part, that tab missed a pull",
                         "lv": "ok" if n and share >= 0.85 else "warn" if share >= 0.5 else "bad"})
+    up = unpriced(in_dir, out_dir) if out_dir else None
+    if up is not None:
+        rows.insert(2, {"k": "unpriced", "t": "FanDuel players the site does not price",
+                        "v": (f"{len(up)} with yards or catch props: " + ", ".join(nm + (f" ({tm})" if tm else "") for nm, tm in up[:6]) + (f" and {len(up) - 6} more" if len(up) > 6 else "")) if up else "none: every player with yards or catch props is priced",
+                        "d": "FanDuel posts props for them but the model has no projection (a new role) or does not know the name; touchdown-only props left out",
+                        "lv": "warn" if up else "ok"})
     at, n = newest(_tab(in_dir, "gamelines.json"), "Pulled at (CT)")
     rows.append({"k": "lines", "t": "FanDuel game lines", "d": "pulled every 6 hours", "a": _z(at), "g": [7 * HOUR, 13 * HOUR]} if at else
                 {"k": "lines", "t": "FanDuel game lines", "d": "pulled every 6 hours", "v": "no time on its rows", "lv": "warn"})

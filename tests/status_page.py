@@ -84,6 +84,10 @@ async def main():
         d, _ = await load(patch=dict(fresh, fresh=[dict(okF[0], m="warn", n="that run stopped before this tab")])); f0 = d["fresh"][0]
         check(f0[0] == "warn" and f0[2] == "daily · that run stopped before this tab", f"a tab the newest pull skipped is held at amber however recent its own stamp, and says why ({f0})")
         d2, _ = await load(patch=dict(fresh, fresh=[dict(okF[0], n="never shown when green")])); check("never shown" not in d2["text"], "an explanation is shown only when its line is not green")
+        up = {"k": "unpriced", "t": "FanDuel players the site does not price", "d": "x", "v": "2 with yards or catch props: New Starter (NO), Rookie Tight End", "lv": "warn"}
+        d, _ = await load(patch=dict(fresh, fresh=okF[:3] + [up])); line = next((x for x in d["now"] if "not priced" in x[1]), None); sumv = next((x for x in d["now"] if "data source" in x[1]), None)
+        check(line == ["warn", "2 FanDuel players are not priced: New Starter (NO), Rookie Tight End"] and sumv == ["ok", "All 3 data sources are fresh"],
+              f"players FanDuel prices and the site cannot get an amber line of their own up top, named; the freshness line does not count them as stale ({line}, {sumv})")
         d, _ = await load(w=1280); check(d["over"] <= 0, "nothing runs off a wide screen")
         await b.close()
 asyncio.run(main())
