@@ -68,6 +68,15 @@ class Grader:
                     h, a = ALIAS.get(x["home_team"], x["home_team"]), ALIAS.get(x["away_team"], x["away_team"])
                     self.fin[h] = (_num(x["home_score"]), _num(x["away_score"]), a); self.fin[a] = (_num(x["away_score"]), _num(x["home_score"]), h)
         except Exception: pass
+        # 12/3 (owner: count a player who played and recorded nothing as a zero, not a missing grade): the week's log has no row for him,
+        # so a leg on a player with offensive snaps that week (nflverse snap counts, zerostat.py) reads a row of zeros
+        self.zero = {}
+        try:
+            import zerostat as _ZS
+            for n in _ZS.played_names(IN, self.week):
+                k = norm(n)
+                if k and k not in self.by: self.zero[k] = [["0"] * len(H)]
+        except Exception: pass
     @property
     def ready(self): return bool(self.by)
     def team(self, tok):
@@ -86,6 +95,7 @@ class Grader:
         for kk, v in self.by.items():
             w = kk.split()
             if w and len(w) == len(kw) and w[-1] == kw[-1] and w[0][:3] == kw[0][:3]: return v, None
+        if k in self.zero: return self.zero[k], None      # he played (offensive snaps) and recorded nothing: every stat is 0
         return None, "no stat row"
     def got(self, rs, cols):
         v = lambda r, c: (_num(r[self.H[c]]) or 0.0) if c in self.H and self.H[c] < len(r) else 0.0

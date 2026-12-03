@@ -72,6 +72,13 @@ def grade_line(who, market):
     return None
 
 def stat(r, c): return num(gcol(r, c)) or 0.0
+# 12/3 (owner: a player who played and recorded nothing is graded at zero, not left pending): the week's log has no row for him, so a
+# player with offensive snaps that week (nflverse snap counts, zerostat.py) reads a row of zeros
+ZERO = {}
+try:
+    import zerostat as _ZS
+    ZERO = {norm(n): [["0"] * len(glog[0])] for n in _ZS.played_names(IN, week)}
+except Exception: ZERO = {}
 def player_rows(name):
     """exact normalized match first; else same last name + same first initial + same word count (Gadsden II vs Gadsden, D.J. vs DJ)"""
     key = norm(name); kw = key.split()
@@ -80,7 +87,7 @@ def player_rows(name):
     for k, v in by_pl.items():   # suffix/initial spellings only (D.J. vs DJ, Gadsden II): same last name AND first name sharing its first 3 letters
         w = k.split()
         if w and len(w) == len(kw) and w[-1] == kw[-1] and w[0][:3] == kw[0][:3]: return v
-    return None
+    return ZERO.get(key)        # played, no stats: zeros (None when he did not play - the leg stays pending)
 
 def grade_leg(who, market):
     """returns (status, detail) with status in HIT / MISS / PENDING"""

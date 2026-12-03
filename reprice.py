@@ -44,6 +44,9 @@ DESK = [
     ("strength of schedule", "build_sos.py", "soft"),
 ]
 BUILD = [
+    # 12/3 (owner 1:44 AM: "Cool do that"): a frozen leg on a player who played and recorded nothing is graded at zero, in the build's own
+    # copies of the graded tabs, before any step reads them (zerostat.py; needs the snap counts the desk's "snap trends" step fetched)
+    ("zero-stat grades", "zerostat.py", "soft"),
     ("first TD", "build_firsttd.py", "hard"),
     ("VOICE", "", "hard"),
     ("boards", "build_boards.py", "hard"),
