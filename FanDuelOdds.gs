@@ -402,6 +402,10 @@ function refreshFanDuelOdds(opts) {
     ['Notes', notes.join(' | ')],
     ['Sample raw row', sample]
   ]);
+  if (gotX && gotX.late) {   // v2026-12-02: links, first TD, unders, book odds - after the odds tab is safely down
+    try { gotX.late(); } catch (eL) { notes.push('side tabs FAILED: ' + eL); }
+    try { sh.getRange('L5').setValue(notes.join(' | ')); } catch (eN) {}
+  }
   saveCredits_(remaining);
   marketCheckOnce_(gotX, now, stamp, sh);
   if (todayHours) { const sp = creditsSpare_(now); extraNote_(sh, stamp + " CT: today's games - " + nToday + ' of ' + nAll + ' refreshed' + (sp === null ? '' : ' · ' + sp + ' credits to spare beyond the fixed schedule')); }
@@ -605,11 +609,17 @@ function oddsApiLadders_(key, add, notes, now, until, stamp, todayHours, opts) {
   // Betslip IDs -> 'AUTO - FanDuel Links'. Written from THIS file on every refresh (it used to live in FanDuelLinks.gs and was
   // skipped silently when that file was missing); the notes cell always says what happened.
   const cy = out.carry, gamesTxt = cy ? events.length + ' of ' + allEvents.length + " (today's games only)" : events.length;
-  try { notes.push('links tab: ' + writeFanDuelLinksTab_(links, gamesTxt, failed, out.remaining, withId, stamp, cy, keepExtra, extraNames) + ' rows'); }
-  catch (e) { notes.push('links tab FAILED: ' + e); }
-  try { notes.push('first TD prices: ' + writeFirstTdTab_(firstTd, gamesTxt, failed, stamp, cy)); } catch (e) { notes.push('first TD tab: ' + e); }
-  try { notes.push('book odds: ' + writeBookOddsTab_(otherBooks, gamesTxt, failed, stamp, cy) + ' rows'); } catch (e) { notes.push('book odds tab FAILED: ' + e); }
-  try { unders.forEach(function (u) { if (u[0] in overMain) u[5] = overMain[u[0]]; }); notes.push('unders: ' + writeUndersTab_(unders, stamp, cy) + ' rows'); } catch (e) { notes.push('unders tab FAILED: ' + e); }
+  // v2026-12-02: the side tabs are written AFTER 'AUTO - FanDuel Odds' (refreshFanDuelOdds calls out.late). On Wed 12/2 the 6:34 AM
+  // run wrote the links, first TD and book odds tabs (14,580 rows) and was stopped before it reached the unders tab and the odds
+  // tab - the one the Leg Board scores - so the site ran on Tuesday's lines all day. The odds tab now goes first and the biggest
+  // write (book odds) last: a run that is cut short loses the least important tab, not the board.
+  out.late = function () {
+    try { notes.push('links tab: ' + writeFanDuelLinksTab_(links, gamesTxt, failed, out.remaining, withId, stamp, cy, keepExtra, extraNames) + ' rows'); }
+    catch (e) { notes.push('links tab FAILED: ' + e); }
+    try { notes.push('first TD prices: ' + writeFirstTdTab_(firstTd, gamesTxt, failed, stamp, cy)); } catch (e) { notes.push('first TD tab: ' + e); }
+    try { unders.forEach(function (u) { if (u[0] in overMain) u[5] = overMain[u[0]]; }); notes.push('unders: ' + writeUndersTab_(unders, stamp, cy) + ' rows'); } catch (e) { notes.push('unders tab FAILED: ' + e); }
+    try { notes.push('book odds: ' + writeBookOddsTab_(otherBooks, gamesTxt, failed, stamp, cy) + ' rows'); } catch (e) { notes.push('book odds tab FAILED: ' + e); }
+  };
   out.soon = allEvents.slice().sort(function (a, b) { return new Date(a.commence_time) - new Date(b.commence_time); })[0] || null; out.key = key;
   return out;
 }
