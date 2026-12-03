@@ -906,6 +906,10 @@ def _compact_first(rest):
     return 2 if tidy >= 4 else 1
 
 _DESK_GAMES = set()      # the games this build made a Game Desk page for (desk.py; filled once the Parlay Builder page is placed)
+# 12/3 (brief: SEO "structured data"): the home page names the site and its publisher for search engines (WebSite + Organization)
+_SITE_LD = ('<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@graph": [
+    {"@type": "WebSite", "name": "BetSweep", "url": "https://betsweep.co/", "description": "NFL props, parlays and projections: PICKS. DATA. EDGE. SWEEP."},
+    {"@type": "Organization", "name": "BetSweep", "url": "https://betsweep.co/", "logo": "https://betsweep.co/logo.png", "sameAs": ["https://x.com/bet_sweep"]}]}) + '</script>')
 def wrap(body, title, desc, path, og_img):
     body = re.sub(r"https://claude\.ai/artifact/([A-Za-z0-9]+)", lambda m: ART.get(m.group(1), m.group(0)), body)
     # 12/2: Today's game cards have linked "Game Desk" since 11/9 as /lab/merged/?g=<game>. The Desk is a page a game now: where this
@@ -943,7 +947,7 @@ def wrap(body, title, desc, path, og_img):
 <script>try{{var _t=localStorage.getItem("bs_theme");if(_t==="dark"||_t==="light")document.documentElement.setAttribute("data-theme",_t);var _b=localStorage.getItem("bs_book");if(_b==="dk"||_b==="hr")document.documentElement.setAttribute("data-book",_b)}}catch(e){{}}{_PEEK_HEAD}</script>
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="BetSweep">
-<link rel="canonical" href="{BASE}{path}">
+<link rel="canonical" href="{BASE}{path}">{_SITE_LD if path == "/" else ""}
 <meta property="og:type" content="website"><meta property="og:site_name" content="BetSweep">
 <meta property="og:title" content="{html.escape(title)}"><meta property="og:description" content="{html.escape(desc)}">
 <meta property="og:url" content="{BASE}{path}"><meta property="og:image" content="{BASE}{og_img}">

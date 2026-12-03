@@ -316,7 +316,20 @@ for g in B.get("games", []):
     fl = "".join(f'<li class="{k}">{E(t)}</li>' for k, t in flags) or '<li>No weather, defensive-injury or news flags in this build.</li>'
     sp = "".join(f'<li class="{"good" if k == "lean" else ""}">{E(t)}</li>' for k, t in spot) or '<li>No tested spot applies to this game.</li>'
     desc = f'{away} at {home}, Week {W}: how each offense has done against defenses like this one, pass rush against protection and who is on the field, where each defense leaks by position, game script, weather, injuries, news and the situational spots that actually hold up.'
-    body = (head(f'{away} @ {home} game preview · Week {W} · BetSweep', desc) +
+    # 12/3 (brief: SEO "structured data"): the game as a schema.org SportsEvent (teams, kickoff, stadium from the schedule) and the crumb
+    _FULL = dict(__import__("account").TEAMS32); _FULL.setdefault("LA", "Los Angeles Rams"); FN = lambda t: _FULL.get(t, NAMES.get(t, t))
+    _ko = g.get("ko"); _ld = {"@context": "https://schema.org", "@graph": [
+        {"@type": "SportsEvent", "name": f'{FN(away)} at {FN(home)}', "sport": "American football",
+         "url": f"https://betsweep.co/dossier/{gid}/", "description": desc,
+         "homeTeam": {"@type": "SportsTeam", "name": FN(home)}, "awayTeam": {"@type": "SportsTeam", "name": FN(away)},
+         "competitor": [{"@type": "SportsTeam", "name": FN(away)}, {"@type": "SportsTeam", "name": FN(home)}],
+         **({"startDate": __import__("datetime").datetime.fromtimestamp(_ko / 1000, __import__("datetime").timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")} if isinstance(_ko, (int, float)) and _ko > 0 else {}),
+         **({"location": {"@type": "Place", "name": sch["stadium"]}} if sch and sch.get("stadium") not in (None, "", "NA") else {}),
+         "eventStatus": "https://schema.org/EventScheduled"},
+        {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Game previews", "item": "https://betsweep.co/dossier/"},
+                                                         {"@type": "ListItem", "position": 2, "name": f"{away} @ {home}", "item": f"https://betsweep.co/dossier/{gid}/"}]}]}
+    ld = '<script type="application/ld+json">' + json.dumps(_ld).replace("</", "<\\/") + '</script>\n'
+    body = (head(f'{away} @ {home} game preview · Week {W} · BetSweep', desc) + ld +
             f'<div class="pp dsp"><p class="crumb"><a href="/dossier/">Game previews</a> › {E(away)} @ {E(home)}</p>'
             f'<header><span class="tb" style="--p:#d7332a;--s:#8f1d17">{W}</span><h1>{E(away)} @ {E(home)}</h1><div class="sub"><span>{E(g.get("kick", ""))}</span><span>Week {W} game preview</span></div>'
             f'<div class="acts"><a class="pri" href="/boards/#{E(gid)}">Matchup board</a><a href="/build/?g={E(gid)}">Parlay Builder</a><a href="/teams/{a.lower()}/">{E(a)}</a><a href="/teams/{b.lower()}/">{E(b)}</a></div></header>'

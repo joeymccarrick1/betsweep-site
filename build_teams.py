@@ -330,7 +330,13 @@ for t in TEAMS:
     # Games (results, schedule, box scores) and Leaders are one tab each; the page opens on Stats. #games / #leaders open theirs.
     _th, _tb = _FN.panels("tpTabs", [(i, lab, h) for i, lab, h in (("stats", "Stats", sheet(t) + stat_table(t) + vs_roles(t)), ("games", "Games", games_block(t)), ("leaders", "Leaders", leaders(t)),
                                                                     ("trenches", "Trenches", _SCH.team_block(SCH, t, BR.NAMES) if SCH else "")) if h], None)
-    body = (head(f'{full(t)} stats, results & box scores · BetSweep', desc) +
+    # 12/3 (brief: SEO "structured data"): the team as a schema.org SportsTeam, and the crumb
+    _ld = {"@context": "https://schema.org", "@graph": [
+        {"@type": "SportsTeam", "name": full(t), "sport": "American football", "url": f"https://betsweep.co/teams/{t.lower()}/", "description": desc,
+         "memberOf": {"@type": "SportsOrganization", "name": "National Football League"}},
+        {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Teams", "item": "https://betsweep.co/teams/"},
+                                                         {"@type": "ListItem", "position": 2, "name": full(t), "item": f"https://betsweep.co/teams/{t.lower()}/"}]}]}
+    body = (head(f'{full(t)} stats, results & box scores · BetSweep', desc) + '<script type="application/ld+json">' + json.dumps(_ld).replace("</", "<\\/") + '</script>\n' +
             f'<div class="pp tpage" data-team="{t}"><p class="crumb"><a href="/teams/">Teams</a> › {E(DIV.get(t, ""))} › {E(full(t))}</p>'
             f'<header><span class="tb" data-hm="{E(t)}" style="--p:{c1};--s:{c2}">{E(t)}</span><h1>{__import__("helmets").wm(t, full(t))}</h1><div class="sub">{sub}</div><div class="acts">{acts}</div></header>'
             + _th + _tb + '</div><script src="/teams/teams.js" defer></script>')
