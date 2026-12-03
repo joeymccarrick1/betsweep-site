@@ -1,27 +1,10 @@
 {
  "news": [],
  "week": 13,
- "built": "Thu 12/3 4:21 PM",
- "checked": "2026-12-03T22:42:18Z",
- "legs_checked": 1292,
+ "built": "Thu 12/3 5:04 PM",
+ "checked": "2026-12-03T23:12:14Z",
+ "legs_checked": 1293,
  "moves": [
-  {
-   "key": "Blake Corum|Receptions|4",
-   "pl": "Blake Corum",
-   "m": "Receptions",
-   "ln": 4.0,
-   "gid": "KC-LA",
-   "ko": 1796346900000,
-   "built": 290,
-   "now": 220.0,
-   "pts": 5.6,
-   "p": 0.168,
-   "value": false,
-   "dir": "SHORTENED",
-   "tier": "",
-   "pulled": "2026-12-03 15:35",
-   "detail": "Blake Corum rec 4+: FanDuel +290 at build -> +220 now (+5.6 implied pts toward the model)"
-  },
   {
    "key": "Josh Downs|Longest Reception|15",
    "pl": "Josh Downs",
@@ -36,8 +19,25 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-12-03 15:35",
+   "pulled": "2026-12-03 16:35",
    "detail": "Josh Downs long rec 15+: FanDuel -190 at build -> -240 now (+5.1 implied pts toward the model)"
+  },
+  {
+   "key": "Blake Corum|Receptions|4",
+   "pl": "Blake Corum",
+   "m": "Receptions",
+   "ln": 4.0,
+   "gid": "KC-LA",
+   "ko": 1796346900000,
+   "built": 290,
+   "now": 225.0,
+   "pts": 5.1,
+   "p": 0.168,
+   "value": false,
+   "dir": "SHORTENED",
+   "tier": "",
+   "pulled": "2026-12-03 16:35",
+   "detail": "Blake Corum rec 4+: FanDuel +290 at build -> +225 now (+5.1 implied pts toward the model)"
   },
   {
    "key": "Josh Downs|Receiving Yards|50",
@@ -53,7 +53,7 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-12-03 15:35",
+   "pulled": "2026-12-03 16:35",
    "detail": "Josh Downs rec yds 50+: FanDuel +188 at build -> +154 now (+4.6 implied pts toward the model)"
   },
   {
@@ -70,7 +70,7 @@
    "value": true,
    "dir": "DRIFTED",
    "tier": "",
-   "pulled": "2026-12-03 15:35",
+   "pulled": "2026-12-03 16:35",
    "detail": "CJ Daniels rec yds 15+: FanDuel +128 at build -> +154 now (-4.5 implied pts against us)"
   },
   {
@@ -87,7 +87,7 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-12-03 15:35",
+   "pulled": "2026-12-03 16:35",
    "detail": "Blake Corum rec yds 30+: FanDuel +310 at build -> +250 now (+4.2 implied pts toward the model)"
   },
   {
@@ -104,7 +104,7 @@
    "value": false,
    "dir": "DRIFTED",
    "tier": "",
-   "pulled": "2026-12-03 15:35",
+   "pulled": "2026-12-03 16:35",
    "detail": "Travis Kelce rec 4+: FanDuel -188 at build -> -158 now (-4.0 implied pts against us)"
   },
   {
@@ -121,7 +121,7 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-12-03 15:35",
+   "pulled": "2026-12-03 16:35",
    "detail": "Blake Corum anytime TD: FanDuel -115 at build -> -135 now (+4.0 implied pts toward the model)"
   },
   {
@@ -138,7 +138,7 @@
    "value": true,
    "dir": "DRIFTED",
    "tier": "plus",
-   "pulled": "2026-12-03 15:35",
+   "pulled": "2026-12-03 16:35",
    "detail": "Xavier Worthy rec 4+: FanDuel +320 at build -> +390 now (-3.4 implied pts against us)"
   },
   {
@@ -155,25 +155,8 @@
    "value": true,
    "dir": "DRIFTED",
    "tier": "",
-   "pulled": "2026-12-03 15:35",
+   "pulled": "2026-12-03 16:35",
    "detail": "CJ Daniels rec 2+: FanDuel +162 at build -> +188 now (-3.4 implied pts against us)"
-  },
-  {
-   "key": "Rashee Rice|Receptions|6",
-   "pl": "Rashee Rice",
-   "m": "Receptions",
-   "ln": 6.0,
-   "gid": "KC-LA",
-   "ko": 1796346900000,
-   "built": 280,
-   "now": 240.0,
-   "pts": 3.1,
-   "p": 0.3247,
-   "value": false,
-   "dir": "SHORTENED",
-   "tier": "plus",
-   "pulled": "2026-12-03 15:35",
-   "detail": "Rashee Rice rec 6+: FanDuel +280 at build -> +240 now (+3.1 implied pts toward the model)"
   },
   {
    "key": "Tutu Atwell|Longest Reception|15",
@@ -189,7 +172,7 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-12-03 15:35",
+   "pulled": "2026-12-03 16:35",
    "detail": "Tutu Atwell long rec 15+: FanDuel +200 at build -> +175 now (+3.0 implied pts toward the model)"
   }
  ]
