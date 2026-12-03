@@ -2,7 +2,7 @@
  "news": [],
  "week": 13,
  "built": "Thu 12/3 11:22 AM",
- "checked": "2026-12-03T17:42:15Z",
+ "checked": "2026-12-03T18:12:19Z",
  "legs_checked": 1291,
  "moves": [
   {
@@ -19,7 +19,7 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-12-03 10:35",
+   "pulled": "2026-12-03 11:35",
    "detail": "Blake Corum rec 4+: FanDuel +290 at build -> +225 now (+5.1 implied pts toward the model)"
   },
   {
@@ -36,7 +36,7 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-12-03 10:35",
+   "pulled": "2026-12-03 11:35",
    "detail": "Blake Corum rec yds 30+: FanDuel +310 at build -> +250 now (+4.2 implied pts toward the model)"
   }
  ]
