@@ -174,7 +174,22 @@ for k, p in S.players.items():
 by_team = {}
 for k, p in pages.items(): by_team.setdefault(p["team"], []).append(k)
 
-PCSS = r""".l10 .l10w{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+PCSS = r""".hrlw{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),560px));gap:12px;padding:10px 12px 4px}
+.hrl{margin:0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 12px 8px;min-width:0}
+.hrl figcaption{display:flex;flex-direction:column;gap:2px;margin-bottom:8px} .hrl .mk{font-family:var(--display);font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.hrl .ct{font-size:15px;color:var(--ink);line-height:1.3} .hrl .ct b{font-family:var(--display);font-size:19px} .hrl .ct small{display:block;color:var(--mute);font-size:12px}
+.hrl .plot{position:relative;height:176px} .hrl ol{list-style:none;margin:0;padding:0 34px 0 0;height:100%;display:flex;gap:3px;align-items:stretch;position:relative}
+.hrl li{flex:1;min-width:0;display:grid;grid-template-rows:16px 1fr 12px 16px;justify-items:center;text-align:center}
+.hrl li .v{font-size:10px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;line-height:16px;white-space:nowrap}
+.hrl li .c{position:relative;width:100%;display:flex;justify-content:center;align-items:flex-end}
+.hrl li .b{width:100%;max-width:22px;border-radius:4px 4px 0 0;background:var(--mute);opacity:.55} .hrl li.ov .b{background:var(--good);opacity:1}
+.hrl li .t{position:absolute;left:0;right:0;height:0;border-top:2px solid var(--ink);box-shadow:0 0 0 1px var(--card)}
+.hrl li .k{font-size:8px;line-height:12px;color:var(--good)} .hrl li .o{font-size:10px;color:var(--mute);line-height:16px;white-space:nowrap}
+.hrl .gr{position:absolute;left:0;right:0;border-top:1px dashed var(--line);pointer-events:none} .hrl .gr i{position:absolute;right:0;top:-7px;font-style:normal;font-size:9.5px;color:var(--mute);background:var(--card);padding-left:3px}
+.hrl .g100{top:16px} .hrl .g50{top:calc(16px + (100% - 44px) / 2)}
+.hrl .lg{display:flex;flex-wrap:wrap;gap:4px 12px;margin:8px 0 0;font-size:11px;color:var(--mute);line-height:1.4} .hrl .lg span{display:inline-flex;align-items:center;gap:5px}
+.hrl .sw{display:inline-block;font-style:normal} .hrl .sw.b{width:10px;height:10px;border-radius:2px 2px 0 0;background:var(--mute);opacity:.55} .hrl .sw.b.g{background:var(--good);opacity:1;margin-left:-3px} .hrl .sw.t{width:14px;border-top:2px solid var(--ink)} .hrl .sw.k{color:var(--good);font-size:9px}
+.l10 .l10w{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
 .l10c{margin:0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 12px 8px;min-width:0}
 .l10c figcaption{display:flex;flex-direction:column;gap:2px;margin-bottom:6px} .l10c .mk{font-family:var(--display);font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
 .l10c .ct{font-size:15px;color:var(--ink);line-height:1.3} .l10c .ct b{font-family:var(--display);font-size:19px} .l10c .ct small{color:var(--mute);font-size:12px;margin-left:4px}
@@ -466,6 +481,43 @@ def last10_block(p):
     return (f'<section class="l10"><h2>Last {len(gs_all)} games <small>oldest to newest · the line is this week\'s FanDuel number</small></h2>'
             f'<div class="l10w">{"".join(charts)}</div></section>')
 
+# ---------- roadmap (brief: "hit-rate chart per line"): his season against every line FanDuel posts in a market ----------
+# The props table already says "7/9" beside each line; a ladder of them is easier to read as a picture. One small chart a market:
+# a bar a line (lowest to highest), its height the share of his games this season that cleared it, and a tick across the bar at
+# the chance FanDuel's price implies. A bar that stands above its tick is a line he has cleared more often than it is priced; the
+# bar is then green and carries a small mark over it, so colour is not the only sign. The count sits on every bar. Nothing here is
+# a model number - the model's % stays in the table - and the caption says how few games it is.
+HRL_MIN_GAMES, HRL_MIN_RUNGS, HRL_MAX_RUNGS, HRL_GAP = 4, 3, 12, 0.05
+def _lnlab(l): return f'{jsround(l["ln"]) if float(l["ln"]).is_integer() else l["ln"]}+'
+def ladder_chart(p, m, ls, played):
+    if m.startswith("Under ") or m not in L10_UNIT and m not in ("Completions", "Rush Attempts", "Rush + Rec Yards", "Longest Reception", "Interceptions"): return ""
+    rows = []
+    for l in ls:
+        hr = cleared(l, played); bk = _imp(l.get("o"))
+        if not hr or bk is None or hr[1] < HRL_MIN_GAMES: continue
+        rows.append((l, hr[0], hr[1], bk))
+    if len(rows) < HRL_MIN_RUNGS: return ""
+    if len(rows) > HRL_MAX_RUNGS:      # a long ladder: keep the lines priced nearest even money, where the bets are
+        keep = sorted(rows, key=lambda r: abs(r[3] - 0.5))[:HRL_MAX_RUNGS]; rows = [r for r in rows if r in keep]
+    n = rows[0][2]; unit = _low(L10_UNIT.get(m) or m)
+    bars = []; said = []
+    for l, h, g, bk in rows:
+        share = h / g; over = share - bk >= HRL_GAP - 1e-9      # five points clear of the price: a hair over it in eight games says nothing
+        tip = f'{_lnlab(l)}: cleared in {h} of {g} ({100 * share:.0f}%) · FanDuel {am(l["o"])} implies {100 * bk:.0f}%'
+        bars.append(f'<li class="{"ov" if over else "un"}" title="{E(tip)}"><span class="v">{h}/{g}</span><span class="c"><span class="b" style="height:{max(1.5, 100 * share):.1f}%"></span>'
+                    f'<i class="t" style="bottom:{100 * bk:.1f}%"></i></span><span class="k">{"▲" if over else ""}</span><span class="o">{E(_lnlab(l))}</span></li>')
+        said.append(f'{_lnlab(l)} {h} of {g}, priced {100 * bk:.0f}%')
+    # the caption: the line where his season runs furthest ahead of the price (needs a real gap), else that none does
+    best = max(rows, key=lambda r: r[1] / r[2] - r[3]); gap = best[1] / best[2] - best[3]
+    if gap >= 0.10:
+        cap = (f'Cleared <b>{_lnlab(best[0])}</b> in <b>{best[1]} of {best[2]}</b> <small>{100 * best[1] / best[2]:.0f}% of his games · FanDuel {am(best[0]["o"])} prices it at {100 * best[3]:.0f}%</small>')
+    else:
+        cap = f'No line here where his season runs well ahead of FanDuel\'s price <small>{n} games this season</small>'
+    return (f'<figure class="hrl"><figcaption><span class="mk">{E(unit[:1].upper() + unit[1:])} · every line against his season</span><span class="ct">{cap}</span></figcaption>'
+            f'<div class="plot" role="img" aria-label="{E(p["name"])} {E(unit)}: games this season that cleared each FanDuel line, and the chance the price implies. {E("; ".join(said))}.">'
+            f'<span class="gr g100"><i>100%</i></span><span class="gr g50"><i>50%</i></span><ol>{"".join(bars)}</ol></div>'
+            f'<p class="lg"><span><i class="sw b"></i><i class="sw b g"></i>share of his {n} games that cleared the line</span><span><i class="sw t"></i>the chance FanDuel\'s price implies</span><span><i class="sw k">▲</i>cleared at least 5 points more often than priced</span></p></figure>')
+
 def props_block(p):
     """owner 10/30: like props grouped (Touchdowns: anytime / first / 2+ / 3+; Receiving; Rushing; Passing), each group collapsible.
     His main group (by position) opens; the rest are closed with a one-line summary: lines, best edge and where it is."""
@@ -479,7 +531,7 @@ def props_block(p):
         gname, ms = PGROUPS[gk]
         gl = [l for l in legs if l["m"] in ms]
         if not gl: continue
-        rows = []
+        rows = []; charts = []
         if gk == "td":
             l0 = gl[0]; o, d = (l0.get("or") or [None])[0], (l0.get("dr") or [None])[0]
             for m in ms:
@@ -495,16 +547,19 @@ def props_block(p):
                 for l in ls:
                     lab = ("Under " + str(l["ln"])) if m.startswith("Under ") else f'{jsround(l["ln"]) if float(l["ln"]).is_integer() else l["ln"]}+'
                     rows.append(_leg_row(p, l, m, lab, played, ko))
+                try: charts.append(ladder_chart(p, m, ls, played))
+                except Exception: pass
         best = max(gl, key=lambda l: (l.get("e") if l.get("e") is not None else -9))
         be = best.get("e") or 0
         bl = TDLAB.get(best["m"]) or (("under " + str(best["ln"])) if best["m"].startswith("Under ") else f'{jsround(best["ln"])}+ {_low(best.get("ms") or best["m"])}')
         summ = (f'<summary><b class="gt">{gname}</b><span class="gs">{len(gl)} line{"s" if len(gl) != 1 else ""} · best edge <i class="{"up" if be > 0 else "dn"}">{"+" if be >= 0 else ""}{100 * be:.1f}</i> {E(bl)}</span>{mup}</summary>')
-        blocks.append(f'<details class="pg"{" open" if first else ""}>{summ}<div class="tw"><table class="props"><thead><tr><th>Line</th><th>Bet it</th><th>Model</th><th>Book</th><th>Edge</th><th>This season</th><th>Slip</th></tr></thead><tbody>'
+        _ch = "".join(c for c in charts if c)
+        blocks.append(f'<details class="pg"{" open" if first else ""}>{summ}{("<div class=hrlw>" + _ch + "</div>") if _ch else ""}<div class="tw"><table class="props"><thead><tr><th>Line</th><th>Bet it</th><th>Model</th><th>Book</th><th>Edge</th><th>This season</th><th>Slip</th></tr></thead><tbody>'
                       + "".join(rows) + '</tbody></table></div></details>')
         first = False
     return ('<section><h2>This week\'s props <small>tap a group to open it · FanDuel price · model % (what the site shows) · book % · edge · cleared this line in his games this season</small></h2>'
             + "".join(blocks) +
-            '<p class="note">Model % is the number the whole site shows (the model blended with FanDuel\'s price). "This season" counts the games he played, before this week. DK / HR buttons show their price when they post the same line; ≈ means their nearest line.</p></section>')
+            '<p class="note">Model % is the number the whole site shows (the model blended with FanDuel\'s price). "This season" counts the games he played, before this week. The charts draw that count for every line beside the chance the price implies: it is his history over a handful of games, not the model\'s view of this week. DK / HR buttons show their price when they post the same line; ≈ means their nearest line.</p></section>')
 
 # ---- the model's record on him (owner 10/30): every leg frozen before kickoff and graded from the box score ('V2 - FanDuel Leg Snapshots',
 # in/legsnaps.json, the latest frozen copy of each leg). "Liked" = the verdict the boards show (VALUE / STRONG VALUE); units at the FanDuel price.
