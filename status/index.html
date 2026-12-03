@@ -97,19 +97,23 @@ a{color:var(--ink)}
     else top.push(row(bump('warn'), 'No price check on record', 'data/price-moves.json did not load', ''));
     // 12/3: how fresh each source was (freshness.py writes S.fresh). A row with "g" is graded here on the reader's clock (the sheet's
     // pulls: when one stalls, prices stop moving and no build goes out to say so); the others carry the grade the build gave them.
-    var F = (S && S.fresh) || [], late = [], rank = {ok: 0, warn: 1, bad: 2};
+    var F = (S && S.fresh) || [], late = [], rank = {ok: 0, warn: 1, bad: 2}, unp = null;
     var frows = F.map(function(f){
       var c = f.lv || '', head = f.t, ms = f.a ? now - Date.parse(f.a) : NaN;
       if(f.g && !isNaN(ms)){ c = lvl(ms, f.g[0], f.g[1]); head += ' · pulled ' + ago(ms); }
       else if(f.v) head += ' · ' + f.v;
       else if(f.l != null) head += ' · ' + (f.l < 1 ? 'current' : dur(f.l) + ' old') + ' when the site was built';
       if(f.m && rank[f.m] > (rank[c] || 0)) c = f.m;
-      if(c === 'warn' || c === 'bad') late.push({t: f.t, c: c});
+      if((c === 'warn' || c === 'bad') && f.k !== 'unpriced') late.push({t: f.t, c: c});
+      if(f.k === 'unpriced' && c === 'warn') unp = f;
       return row(c, head, f.d + (f.n && c !== 'ok' ? ' · ' + f.n : ''), f.a ? when(f.a) : '');
     });
     if(F.length){ var nbad = late.filter(function(x){ return x.c === 'bad'; }).length;
-      top.push(row(bump(nbad ? 'bad' : late.length ? 'warn' : 'ok'), late.length ? late.length + (late.length === 1 ? ' data source is ' : ' data sources are ') + (nbad ? 'stale' : 'behind') : 'All ' + F.length + ' data sources are fresh',
-        late.length ? late.map(function(x){ return x.t; }).join(', ') + ' · listed below' : 'each one is listed below with when it was last pulled', '')); }
+      top.push(row(bump(nbad ? 'bad' : late.length ? 'warn' : 'ok'), late.length ? late.length + (late.length === 1 ? ' data source is ' : ' data sources are ') + (nbad ? 'stale' : 'behind') : 'All ' + F.filter(function(f){ return f.k !== 'unpriced'; }).length + ' data sources are fresh',
+        late.length ? late.map(function(x){ return x.t; }).join(', ') + ' · listed below' : 'each one is listed below with when it was last pulled', ''));
+      // 12/3: players FanDuel posts yards or catch props for that the builder cannot price (no projection for a new role, or a name the
+      // model does not know) - a data check, not a stale source, so a line of its own
+      if(unp) top.push(row(bump('warn'), unp.v.replace(/^([0-9]+) with yards or catch props: /, function(m, n){ return n + (n === '1' ? ' FanDuel player is' : ' FanDuel players are') + ' not priced: '; }), 'FanDuel posts yards or catch props for them; the model has no projection or does not know the name', '')); }
     if(S){ var bad = (S.steps || []).filter(function(x){ return !x.ok; });
       top.push(row(bump(bad.length ? (bad.some(function(x){ return x.lv !== 'soft'; }) ? 'bad' : 'warn') : 'ok'), bad.length ? bad.length + (bad.length === 1 ? ' step' : ' steps') + ' did not finish' : 'Every step finished', bad.length ? bad.map(function(x){ return x.l; }).join(', ') : (S.steps || []).length + ' steps', ''));
       top.push(row(bump(S.checks === 'ok' ? 'ok' : 'bad'), S.checks === 'ok' ? 'The built site passed its checks' : 'The built site failed its checks', '', ''));
