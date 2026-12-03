@@ -2,8 +2,8 @@
  "news": [],
  "week": 13,
  "built": "Thu 12/3 12:22 PM",
- "checked": "2026-12-03T18:42:16Z",
- "legs_checked": 1292,
+ "checked": "2026-12-03T18:47:43Z",
+ "legs_checked": 1290,
  "moves": [
   {
    "key": "Blake Corum|Receptions|4",
@@ -19,8 +19,42 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-12-03 11:35",
+   "pulled": "2026-12-03 12:35",
    "detail": "Blake Corum rec 4+: FanDuel +290 at build -> +225 now (+5.1 implied pts toward the model)"
+  },
+  {
+   "key": "Travis Kelce|Receptions|4",
+   "pl": "Travis Kelce",
+   "m": "Receptions",
+   "ln": 4.0,
+   "gid": "KC-LA",
+   "ko": 1796346900000,
+   "built": -188,
+   "now": -158.0,
+   "pts": -4.0,
+   "p": 0.5652,
+   "value": false,
+   "dir": "DRIFTED",
+   "tier": "",
+   "pulled": "2026-12-03 12:35",
+   "detail": "Travis Kelce rec 4+: FanDuel -188 at build -> -158 now (-4.0 implied pts against us)"
+  },
+  {
+   "key": "Blake Corum|Longest Reception|15",
+   "pl": "Blake Corum",
+   "m": "Longest Reception",
+   "ln": 15.0,
+   "gid": "KC-LA",
+   "ko": 1796346900000,
+   "built": 240,
+   "now": 200.0,
+   "pts": 3.9,
+   "p": 0.2306,
+   "value": false,
+   "dir": "SHORTENED",
+   "tier": "",
+   "pulled": "2026-12-03 12:35",
+   "detail": "Blake Corum long rec 15+: FanDuel +240 at build -> +200 now (+3.9 implied pts toward the model)"
   },
   {
    "key": "Blake Corum|Receiving Yards|30",
@@ -30,14 +64,14 @@
    "gid": "KC-LA",
    "ko": 1796346900000,
    "built": 310,
-   "now": 250.0,
-   "pts": 4.2,
+   "now": 255.0,
+   "pts": 3.8,
    "p": 0.1963,
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-12-03 11:35",
-   "detail": "Blake Corum rec yds 30+: FanDuel +310 at build -> +250 now (+4.2 implied pts toward the model)"
+   "pulled": "2026-12-03 12:35",
+   "detail": "Blake Corum rec yds 30+: FanDuel +310 at build -> +255 now (+3.8 implied pts toward the model)"
   }
  ]
 }
