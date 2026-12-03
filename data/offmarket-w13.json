@@ -24,6 +24,66 @@
    "gap": 3.1,
    "p": 0.318,
    "seen": "2026-12-02 6:34"
+  },
+  "Tucker Kraft|Receiving Yards|40": {
+   "pl": "Tucker Kraft",
+   "m": "Receiving Yards",
+   "ln": 40.0,
+   "g": "GB-NO",
+   "fd": 116.0,
+   "dk": -103.0,
+   "hr": 100.0,
+   "gap": 3.7,
+   "p": 0.4564,
+   "seen": "2026-12-02 6:34"
+  },
+  "Dalton Kincaid|Receptions|4": {
+   "pl": "Dalton Kincaid",
+   "m": "Receptions",
+   "ln": 4.0,
+   "g": "BUF-NE",
+   "fd": 188.0,
+   "dk": 164.0,
+   "hr": 165.0,
+   "gap": 3.0,
+   "p": 0.3758,
+   "seen": "2026-12-02 6:34"
+  },
+  "Cooper Kupp|Receiving Yards|40": {
+   "pl": "Cooper Kupp",
+   "m": "Receiving Yards",
+   "ln": 40.0,
+   "g": "DAL-SEA",
+   "fd": 230.0,
+   "dk": 197.0,
+   "hr": 185.0,
+   "gap": 3.4,
+   "p": 0.3039,
+   "seen": "2026-12-02 6:34"
+  },
+  "AJ Barner|Receiving Yards|40": {
+   "pl": "AJ Barner",
+   "m": "Receiving Yards",
+   "ln": 40.0,
+   "g": "DAL-SEA",
+   "fd": 265.0,
+   "dk": 190.0,
+   "hr": 210.0,
+   "gap": 4.9,
+   "p": 0.2534,
+   "seen": "2026-12-02 6:34"
+  },
+  "Samaje Perine|Rushing Yards|40": {
+   "pl": "Samaje Perine",
+   "m": "Rushing Yards",
+   "ln": 40.0,
+   "g": "CIN-CLE",
+   "fd": 200.0,
+   "dk": 149.0,
+   "hr": 165.0,
+   "gap": 4.4,
+   "p": 0.2759,
+   "seen": "2026-12-02 6:34"
   }
  }
 }
