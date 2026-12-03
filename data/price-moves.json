@@ -2,7 +2,59 @@
  "news": [],
  "week": 13,
  "built": "Thu 12/3 10:34 AM",
- "checked": "2026-12-03T16:42:18Z",
- "legs_checked": 1294,
- "moves": []
+ "checked": "2026-12-03T17:12:17Z",
+ "legs_checked": 1288,
+ "moves": [
+  {
+   "key": "Blake Corum|Under Receptions|3",
+   "pl": "Blake Corum",
+   "m": "Under Receptions",
+   "ln": 2.5,
+   "gid": "KC-LA",
+   "ko": 1796346900000,
+   "built": -166,
+   "now": -130.0,
+   "pts": -5.9,
+   "p": 0.7161,
+   "value": true,
+   "dir": "DRIFTED",
+   "tier": "",
+   "pulled": "2026-12-03 10:35",
+   "detail": "Blake Corum under rec 2.5: FanDuel -166 at build -> -130 now (-5.9 implied pts against us)"
+  },
+  {
+   "key": "Blake Corum|Receptions|4",
+   "pl": "Blake Corum",
+   "m": "Receptions",
+   "ln": 4.0,
+   "gid": "KC-LA",
+   "ko": 1796346900000,
+   "built": 290,
+   "now": 225.0,
+   "pts": 5.1,
+   "p": 0.168,
+   "value": false,
+   "dir": "SHORTENED",
+   "tier": "",
+   "pulled": "2026-12-03 10:35",
+   "detail": "Blake Corum rec 4+: FanDuel +290 at build -> +225 now (+5.1 implied pts toward the model)"
+  },
+  {
+   "key": "Blake Corum|Receiving Yards|30",
+   "pl": "Blake Corum",
+   "m": "Receiving Yards",
+   "ln": 30.0,
+   "gid": "KC-LA",
+   "ko": 1796346900000,
+   "built": 310,
+   "now": 250.0,
+   "pts": 4.2,
+   "p": 0.1963,
+   "value": false,
+   "dir": "SHORTENED",
+   "tier": "",
+   "pulled": "2026-12-03 10:35",
+   "detail": "Blake Corum rec yds 30+: FanDuel +310 at build -> +250 now (+4.2 implied pts toward the model)"
+  }
+ ]
 }

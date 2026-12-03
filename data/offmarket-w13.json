@@ -132,6 +132,18 @@
    "gap": 3.6,
    "p": 0.2288,
    "seen": "2026-12-03 6:34"
+  },
+  "Tyler Higbee|Receiving Yards|50": {
+   "pl": "Tyler Higbee",
+   "m": "Receiving Yards",
+   "ln": 50.0,
+   "g": "KC-LA",
+   "fd": 310.0,
+   "dk": 255.0,
+   "hr": 260.0,
+   "gap": 3.4,
+   "p": 0.2256,
+   "seen": "2026-12-03 10:35"
   }
  }
 }
