@@ -123,9 +123,17 @@ RISK_JS = r"""(function(){
       document.querySelectorAll('[data-k]').forEach(function(b){ if (b.tagName !== 'BUTTON') return; var q = b.getAttribute('data-k').split('|'), v = verdict(q[0], q[1]);
         b.classList.toggle('bsrblock', !!(v && v.level === 'block')); if (v && v.level === 'block') b.title = q[0] + ': ' + v.why;
         // price moves (11/4): a chip on any leg button whose FanDuel price moved 3+ implied points since the build (data/price-moves.json)
-        var mv = MOVES[b.getAttribute('data-k')]; var host = b.closest('tr, .pb, .lg, .gdp, .sp, li') || b.parentNode; if (!host) return; var cur = host.querySelector(':scope .bsrmv');
+        // 12/2 (owner, with a picture: "I can't read that market down thing"): on a board the host was the player's whole row, so every
+        // tile's button shared one chip, and it was put after the first <b> in the row - since that morning the "vs" inside the first
+        // tile's matchup pills, where it was cut off, on a tile whose price had not moved. A board tile (.sc) is its own host: the chip
+        // goes under that tile's FanDuel line, on a line of its own that wraps. Elsewhere the anchor is never a <b> inside the pills.
+        var mv = MOVES[b.getAttribute('data-k')]; var tile = b.closest('.sc'); var host = tile || b.closest('tr, .pb, .lg, .gdp, .sp, li') || b.parentNode; if (!host) return; var cur = host.querySelector(':scope .bsrmv');
+        if (!tile && cur && cur.closest('.sc')) { cur = null; [].forEach.call(host.querySelectorAll('.bsrmv'), function(c){ if (!cur && !c.closest('.sc')) cur = c; }); }   // a row's own button never takes a tile's chip
         var html = mv && mv.news ? '<span class="bsrmv up" title="' + esc(mv.detail) + '">⚡ ' + esc(String(mv.out).split(' ').slice(-1)[0]) + ' out · price hasn\'t moved</span>' : mv ? '<span class="bsrmv ' + (mv.value ? 'up' : mv.dir === 'SHORTENED' ? 'up' : 'dn') + '" title="' + esc(mv.detail) + '">' + (mv.value ? '💰 better price now ' + (mv.now > 0 ? '+' : '') + Math.round(mv.now) : (mv.dir === 'SHORTENED' ? '📈 market moving our way ' : '📉 market drifted ') + (mv.pts > 0 ? '+' : '') + mv.pts) + '</span>' : '';
-        if (cur && cur.outerHTML === html) return; if (cur) cur.remove(); if (mv) { var anchor = host.querySelector('.who b, .pbn, b') || b; anchor.insertAdjacentHTML('afterend', ' ' + html); } });
+        if (cur && cur.outerHTML === html) return; if (cur) cur.remove();
+        if (mv) { if (tile) { tile.insertAdjacentHTML('beforeend', html); return; }
+          var anchor = null, cs = host.querySelectorAll('.who b, .pbn, b'); for (var ci = 0; ci < cs.length; ci++) if (!cs[ci].closest('.mu')) { anchor = cs[ci]; break; }
+          (anchor || b).insertAdjacentHTML('afterend', ' ' + html); } });
       // 11/17: any row that names its player with data-rk="Player|Market" (the First TD tables and lists were outside every selector
       // above: a ruled-out player kept a live "Add to slip" link). Ruled out = a chip by his name, the row marked bsr-out, and its
       // FanDuel link refuses the tap.
@@ -226,6 +234,7 @@ RISK_JS = r"""(function(){
 
 RISK_CSS = r"""
 .bsrmv{display:inline-flex;align-items:center;margin-left:6px;padding:1px 7px;border-radius:99px;font:600 11px/1.5 'IBM Plex Sans',system-ui,sans-serif;border:1px solid #2a8a4a;color:#2a8a4a;white-space:nowrap} .bsrmv.dn{border-color:#b7791f;color:#b7791f}
+.sc > .bsrmv{display:block;align-self:flex-start;max-width:100%;margin:6px 0 0;padding:2px 8px;border-radius:10px;white-space:normal;line-height:1.35;overflow-wrap:anywhere}
 .bsrzone{margin:0 0 8px;padding:7px 10px;border-radius:8px;background:color-mix(in srgb,#c98a12 16%,transparent);border:1px solid #c98a12;font-size:12.5px} .bsrdead{margin:0 0 8px;padding:8px 10px;border-radius:8px;background:color-mix(in srgb,#d7332a 18%,transparent);border:1px solid #d7332a;color:inherit;font-size:13px;font-weight:600} .bsr-dead{outline:2px solid #d7332a;outline-offset:-2px} .bsrhid{grid-column:1/-1;margin:6px 0;font-size:12.5px;color:#d7332a} .bsrc{display:inline-flex;align-items:center;gap:2px;margin-left:6px;padding:1px 7px;border-radius:99px;font:600 11px/1.5 'IBM Plex Sans',system-ui,sans-serif;letter-spacing:0;text-transform:none;vertical-align:middle;white-space:nowrap;cursor:help}
 .bsr-block{background:#b3261e;color:#fff} .bsr-warn{background:#f6e3b4;color:#6b4a00} .bsr-good{background:#dcefdc;color:#1f5d2b}
 button.bsrblock,a.bsrblock{opacity:.35;filter:grayscale(1)}
