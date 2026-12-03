@@ -79,6 +79,7 @@ BUILD = [
     ("players", "build_players.py", "soft"),
     ("player sheets", "psheet.py", "soft"),   # owner 11/27 10:34 PM: a tap on a name on a leg card opens his lines in place (/player/<slug>/sheet.json)
     ("usage", "build_usage.py", "soft"),
+    ("game scripts", "build_scripts.py", "soft"),   # 12/3: /scripts/ - after the builder (reads out/builder_data.json) and players (slugs)
     ("stock market", "build_stocks.py", "soft"),   # owner 11/22: /stocks/ - after the players step (it links the player pages)
     ("guide", "build_guide.py", "soft"),
     ("legal", "build_legal.py", "soft"),
