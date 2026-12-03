@@ -79,8 +79,8 @@ def main():
 
 
 # 12/2 night (roadmap, "the publish gate runs the page crawl only"): a short list of the test suites runs on what is about to go
-# out. On 12/2 three faults a suite now covers reached the owner's phone first (prices under the wrong logo, a strip of page above
-# the market dock, a season page folded blank). The suites are REPORTED, never a reason to hold: the owner's standing rule is that a
+# out. On 12/2 two faults reached the owner's phone before any test did (prices under the wrong logo, a strip of page above the
+# market dock); each has a suite now. The suites are REPORTED, never a reason to hold: the owner's standing rule is that a
 # publish is not held up, and a browser test can fail for its own reasons. The result is printed, written to the build's record
 # (data/build-status.json "suites") and shown on /status/, where the next session - or the owner - sees it within the hour.
 # Each suite here needs only the built site (SITE) and, for one, the sheet mirror (IN); none compares with a local build.
