@@ -69,3 +69,31 @@
   try{ var h = new URLSearchParams(location.search).get('q'); if(h){ q.value = h; } }catch(e){}
   f();
 })();
+
+(function(){
+  /* 12/3 (brief: "adjustable-threshold chart"): on each Last 10 chart, - and + move the line by a step; the bars turn green at or over it,
+     the ticks and the count follow, and a link goes back to FanDuel's line (or the average when FanDuel has none) */
+  function fmt(x){ return (Math.round(x * 10) / 10).toString(); }
+  function paint(f, ln){
+    var top = parseFloat(f.getAttribute('data-top')), base = parseFloat(f.getAttribute('data-line')), fd = f.getAttribute('data-fd') === '1', at = Math.abs(ln - base) < 1e-9;
+    var lis = f.querySelectorAll('li[data-v]'), n = lis.length, h = 0;
+    [].forEach.call(lis, function(li){ var v = parseFloat(li.getAttribute('data-v')), over = v >= ln; if(over) h++;
+      if(!fd && at){ li.className = 'na'; li.querySelector('.k').textContent = ''; } else { li.className = over ? 'ov' : 'un'; li.querySelector('.k').textContent = over ? '\u2713' : '\u2013'; } });
+    var lab = (!fd && at) ? 'avg ' + (ln >= 10 ? Math.round(ln) : fmt(ln)) : fmt(ln) + '+';
+    var el = f.querySelector('.ln'); if(el){ el.style.bottom = 'calc(34px + (100% - 52px) * ' + Math.min(1, ln / top).toFixed(4) + ')'; el.querySelector('i').textContent = lab; }
+    var ct = f.querySelector('.ct'), pj = ct.querySelector('.pjc'), pjh = pj ? pj.outerHTML : '';
+    if(at) ct.innerHTML = f.__ct0; else ct.innerHTML = 'Cleared <b>' + fmt(ln) + '+</b> in <b>' + h + ' of ' + n + '</b> <small>your line</small>' + pjh;
+    f.querySelector('.l10x').hidden = at;
+  }
+  [].forEach.call(document.querySelectorAll('figure.l10c[data-line]'), function(f){
+    f.__ct0 = f.querySelector('.ct').innerHTML; f.__ln = parseFloat(f.getAttribute('data-line'));
+    f.querySelector('.l10adj').addEventListener('click', function(ev){
+      var b = ev.target.closest('button'); if(!b) return;
+      var step = parseFloat(f.getAttribute('data-step')) || 1, top = parseFloat(f.getAttribute('data-top')) / 1.12;
+      if(b.classList.contains('l10x')) f.__ln = parseFloat(f.getAttribute('data-line'));
+      else { var d = parseInt(b.getAttribute('data-d'), 10), cur = f.__ln, nx = d > 0 ? Math.floor(cur / step + 1e-9) * step + step : Math.ceil(cur / step - 1e-9) * step - step;
+        f.__ln = Math.max(step, Math.min(Math.max(step, Math.ceil(top / step) * step), nx)); }
+      paint(f, f.__ln);
+    });
+  });
+})();
