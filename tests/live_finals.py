@@ -15,6 +15,7 @@ def check(c, what): ok[0 if c else 1] += 1; print(("PASS " if c else "FAIL ") + 
 
 _ref = re.search(r"/live/(data-[0-9a-f]+\.js)", open(os.path.join(ROOT, "live", "index.html")).read())      # the copy the page loads (a published folder keeps older ones too)
 SRC = open(os.path.join(ROOT, "live", _ref.group(1)) if _ref else glob.glob(os.path.join(ROOT, "live", "data-*.js"))[0]).read(); _m = re.match(r"\s*window\.__LV\s*=\s*", SRC); D0 = json.loads(SRC[_m.end():].rstrip().rstrip(";"))
+import lvdata as _lvd; D0.setdefault("extra", _lvd.extra(ROOT))   # 12/3: the untracked legs are in a second file
 WEEK = D0["week"]; ALL = D0["legs"] + D0.get("extra", [])
 def key(l): return f"{l['pl']}|{l['m']}|{int(math.floor((l.get('ln') or 1) + 0.5))}"
 FIRSTKEY = {}

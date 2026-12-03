@@ -100,10 +100,66 @@ def regrade(path, P):
     return done
 
 
+GL_NOTE = "PLAYED, NO STATS: nflverse snap counts"
+
+
+def snap_rows(in_dir):
+    """{(week, norm(name)): (team, opponent, offense snaps, offense pct)} for every regular-season row with offensive snaps"""
+    S = {}
+    for f in sorted(glob.glob(os.path.join(in_dir, "snap_counts_*.csv"))):
+        with open(f, newline="", encoding="utf-8") as fh:
+            for r in csv.DictReader(fh):
+                if r.get("game_type") != "REG": continue
+                try: snaps = float(r.get("offense_snaps") or 0); pct = float(r.get("offense_pct") or 0)
+                except ValueError: continue
+                if snaps > 0: S[(int(float(r["week"])), norm(r["player"]))] = (str(r.get("team") or "").upper(), str(r.get("opponent") or "").upper(), snaps, pct)
+    return S
+
+
+def fill_gamelog(in_dir, S=None):
+    """12/3 (owner: "Can we look at snap % to determine whether they played or not"): a game a player was on the field for (offensive
+    snaps in nflverse's snap counts) but recorded nothing in has no row in the sheet's 'AUTO - Player Game Log' - 609 such games by 12/2,
+    175 of them at 30%+ of the snaps. Every page that counts games from the log (hit rates, "cleared X of Y", last-5 and last-10 bars,
+    near-zero counts) skipped them, so a player looked steadier than he was. This adds a zero line for each, in the build's copy only
+    (the sheet is not written): a player already in the log this season (so blocking tight ends and fullbacks who never record a stat
+    stay out), the same team that week, weeks the log has loaded. Its Source/Notes says so and gives the snap share.
+    A re-run adds nothing twice. Returns the rows added."""
+    p = os.path.join(in_dir, "gamelog.json")
+    if not os.path.exists(p): return []
+    d = json.load(open(p, encoding="utf-8")); v = d.get("values") or []
+    if not v or v[0][:2] != ["Week", "Player"]: return []
+    H = {c: i for i, c in enumerate(v[0])}; S = S if S is not None else snap_rows(in_dir)
+    have, who, top = set(), {}, 0
+    for r in v[1:]:
+        try: w = int(float(r[0]))
+        except (ValueError, IndexError): continue
+        n = norm(r[1]); have.add((w, n)); top = max(top, w)
+        who.setdefault(n, (r[1], r[H["Pos"]] if len(r) > H["Pos"] else ""))
+    add = []
+    for (w, n), (tm, opp, snaps, pct) in sorted(S.items()):
+        if w > top or (w, n) in have or n not in who: continue
+        row = [""] * len(v[0]); name, pos = who[n]
+        for c in v[0][5:]:
+            if c not in ("Source/Notes", "Fantasy Pts", "Scoring Opp Score"): row[H[c]] = "0"
+        row[H["Week"]], row[H["Player"]], row[H["Team"]], row[H["Pos"]], row[H["Opponent"]] = str(w), name, tm, pos, opp
+        if "Fantasy Pts" in H: row[H["Fantasy Pts"]] = "0"
+        row[H["Source/Notes"]] = f"{GL_NOTE} ({snaps:.0f} offensive snaps, {pct * 100:.0f}%)"
+        add.append(row)
+    if add:
+        d["values"] = v + add; json.dump(d, open(p, "w", encoding="utf-8"), separators=(",", ":"))
+    return add
+
+
 def main():
     in_dir = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "in")
     P = played(in_dir)
     if not P: print("zero-stat grades: skipped - no snap counts in", in_dir); return
+    try:
+        gl = fill_gamelog(in_dir)
+        from collections import Counter
+        big = sum(1 for r in gl if any(c.endswith("%)") and int(c.rsplit(", ", 1)[-1].rstrip("%)")) >= 30 for c in r if GL_NOTE in c))
+        print(f"zero-stat game log: {len(gl)} games added at zero, {big} of them at 30%+ of the snaps ({dict(Counter(r[3] for r in gl))})")
+    except Exception as e: print(f"zero-stat game log: left as it was - {type(e).__name__}: {str(e)[:160]}")
     out = {}
     for f in FILES:
         p = os.path.join(in_dir, f)

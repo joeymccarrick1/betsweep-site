@@ -1037,6 +1037,15 @@ for _slug, _dir in (("terms", "terms"), ("privacy", "privacy"), ("responsible", 
         made.append(place(os.path.join(OUT, f"legal-{_slug}.html"), os.path.join(OUT, "img-none"), os.path.join(SITE, _dir), f"/{_dir}/"))
 if os.path.exists(os.path.join(OUT, "live.html")):
     made.append(place(os.path.join(OUT, "live.html"), os.path.join(OUT, "img-none"), os.path.join(SITE, "live"), "/live/"))
+    # 12/3: Live's second data file (the untracked legs; build_live.py MORE_BODY) goes beside the first under the name the page carries
+    _lvm = ""
+    try:
+        _ln = open(os.path.join(OUT, "live_more.name")).read().strip()
+        if re.fullmatch(r"data-[0-9a-f]{12}\.js", _ln) and ('"/live/' + _ln + '"') in open(os.path.join(SITE, "live", "index.html"), encoding="utf-8").read():
+            shutil.copy(os.path.join(OUT, "live_more.js"), os.path.join(SITE, "live", _ln)); _lvm = _ln
+    except FileNotFoundError: pass
+    if not _lvm and '<script>window.__LVM = "/live/data-' in open(os.path.join(SITE, "live", "index.html"), encoding="utf-8").read():
+        raise SystemExit("the live page names a second data file that is not in out/ (live_more.js)")
 if os.path.exists(os.path.join(OUT, "team.html")):
     made.append(place(os.path.join(OUT, "team.html"), os.path.join(OUT, "img-none"), os.path.join(SITE, "team"), "/team/"))
     # /fantasy/ is a second address for the same page (the page is named Fantasy; /team/ stays the canonical URL so older links keep working)

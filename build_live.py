@@ -158,7 +158,16 @@ try:
         _r = min(_nx, key=lambda r: (r["gameday"], r["gametime"])); _hh, _mm = _r["gametime"].split(":"); _ct = (int(_hh) - 1) % 24   # the schedule is in Eastern time; the site shows Central
         NEXT = {"kick": f"{datetime.date.fromisoformat(_r['gameday']).strftime('%a')} {_ct - 12 if _ct > 12 else (12 if _ct == 0 else _ct)}:{_mm} {'PM' if _ct >= 12 else 'AM'}", "a": _r["away_team"], "h": _r["home_team"], "week": WEEK + 1}
 except Exception as _e: print("note: next week's first kickoff unavailable on the live page:", _e)
-LD = {"week": WEEK, "games": games, "legs": slim, "extra": extra, "built": D["built"], "sk": sorted(SKILL), "vol": VOL, "fb": FB, "next": NEXT, "nick": {v: k for k, v in NAMES.items()}}
+LD = {"week": WEEK, "games": games, "legs": slim, "built": D["built"], "sk": sorted(SKILL), "vol": VOL, "fb": FB, "next": NEXT, "nick": {v: k for k, v in NAMES.items()}, "xn": len(extra)}
+# 12/3 (owner: "As long as the live page still functions the same then go for it"): the 2,000+ untracked legs (extra: read only to find the
+# legs of saved slips, imports, the week log and a game's drill-down) were 55% of the page's data file, and the first draw waited for all of
+# it (largest paint 2.7 s in the lab; 2.2 s without them). They now come in a second file the page fetches as it starts (window.__LVM
+# names it; window.__LV2 = {week, built, extra}). A visitor with slips or pinned legs this week waits for both files before the first
+# draw, exactly as before; everyone else gets the tracked legs drawn first and the rest merged a moment later.
+import hashlib as _hl
+MORE_BODY = "window.__LV2 = " + json.dumps({"week": WEEK, "built": D["built"], "extra": extra}, separators=(",", ":")) + ";"
+MORE_NAME = "data-" + _hl.sha1(MORE_BODY.encode()).hexdigest()[:12] + ".js"
+open(os.path.join(OUT, "live_more.js"), "w").write(MORE_BODY); open(os.path.join(OUT, "live_more.name"), "w").write(MORE_NAME)
 # 11/4 (owner: grade the live page's "from here" numbers): the tracked legs with their pregame chance go to out/live_legs.json; build_site publishes it
 # as /b/live-legs.json and the feeds workflow pins the first in-game copy of each week on the `feeds` branch, so live_grade.py can replay every
 # snapshot against the pregame numbers the page actually showed.
@@ -408,6 +417,23 @@ ul.chg{list-style:none;margin:0;padding:0} ul.chg li{display:grid;grid-template-
 
 JS = r"""
 (function(){
+  // 12/3: the second data file (build_live.py MORE_BODY). A visitor with anything saved for this week (the builder slip, slips made here,
+  // pinned legs) waits for it, so slips resolve exactly as before; anyone else starts at once and the untracked legs merge when they land.
+  var W0 = window.__LV, src = window.__LVM, started = false, mine = true;
+  if(!W0.extra) W0.extra = [];
+  try { mine = ['bs_slipk_w', 'bs_slips_w', 'bs_livestar_w'].some(function(p){ var v = JSON.parse(localStorage.getItem(p + W0.week) || '[]'); return Array.isArray(v) && v.length > 0; }); } catch(e){ mine = true; }
+  function start(){ if(started) return; started = true; lvApp(); }
+  window.__lvMore = function(M){ if(!M || W0.__more || M.week !== W0.week || M.built !== W0.built) return; W0.__more = true; W0.extra = M.extra || [];
+    if(!started) start(); else if(window.__lvMerge) window.__lvMerge(); };
+  var need = !!src && !W0.extra.length && !W0.__more;
+  if(need){ if(window.__LV2) window.__lvMore(window.__LV2);
+    else { var n = 0, go = function(){ var s = document.createElement('script'); s.src = src; s.async = true;
+        s.onload = function(){ if(window.__LV2) window.__lvMore(window.__LV2); };
+        s.onerror = function(){ if(++n < 3) setTimeout(go, 1500 * n); else start(); }; document.head.appendChild(s); };
+      go(); setTimeout(start, 6000); } }   // never a blank page: after 6 s the page starts with what it has
+  if(!need || !mine) start();
+})();
+function lvApp(){
   var D = window.__LV, legs = D.legs, games = {}, order = []; D.games.forEach(function(g){ games[g.gid] = g; order.push(g.gid); });
   var $ = function(s, r){ return (r||document).querySelector(s); };
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(ch){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]; }); }
@@ -1500,8 +1526,13 @@ JS = r"""
   document.addEventListener('bs-account', function(e){ if(e.detail && e.detail.changed){ loadSlips(); render(); } });
   window.addEventListener('storage', function(e){ if(e.key === 'bs_slipk_w' + D.week || e.key === 'bs_slipg_w' + D.week || e.key === SLKEY || e.key === SKEY || e.key === 'bs_fav'){ if(e.key === SKEY){ STARS = {}; try { (JSON.parse(e.newValue || '[]')).forEach(function(k){ STARS[k] = true; }); } catch(x){} } render(); } });
   [].forEach.call(document.querySelectorAll('#lvmode button'), function(){}); document.querySelectorAll('#lvmode button').forEach(function(b){ b.addEventListener('click', function(){ document.querySelectorAll('#lvmode button').forEach(function(x){ x.classList.remove('on'); }); b.classList.add('on'); mode = b.dataset.v; render(); }); });
+  // 12/3: the untracked legs landed after the first draw: the indexes that read them are made again and the page drawn once more
+  window.__lvMerge = function(){ LEGIDX = {}; KEYG = {}; PLAYERS = {};
+    legs.concat(D.extra || []).forEach(function(l){ var k = legKey(l); if(!(k in LEGIDX)) LEGIDX[k] = l; var m = KEYG[k] = KEYG[k] || {}; if(!(l.g in m)) m[l.g] = l; });
+    legs.concat(D.extra || []).forEach(function(l){ if(l.gl) return; var n = norm(l.pl); if(!PLAYERS[n]) PLAYERS[n] = {name: l.pl, tm: l.tm, g: l.g, legs: []}; PLAYERS[n].legs.push(l); });
+    loadSlips(); render(true); };
   render();
-})();
+}
 """
 stamp = datetime.datetime.now(__import__("zoneinfo").ZoneInfo("America/Chicago")).strftime("%a %-m/%-d %-I:%M %p")
 body = f'''<div class="lv">
@@ -1515,6 +1546,7 @@ body = f'''<div class="lv">
 
 </div>
 <script>window.__LV = {json.dumps(LD, separators=(",", ":"))};</script>
+<script>window.__LVM = {json.dumps("/live/" + MORE_NAME)};</script>
 <script>{LIVE.LIVE_JS}</script>
 <script>{__import__("wincard").js()}</script>
 <script>{JS.replace("__HMSET__", __import__("helmets").SET).replace("__HMTEAMS__", ",".join(__import__("helmets").TEAMS))}</script>'''

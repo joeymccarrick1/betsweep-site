@@ -14,6 +14,7 @@ PORT = 8898; ok = [0, 0]
 def check(c, what): ok[0 if c else 1] += 1; print(("PASS " if c else "FAIL ") + what)
 _ref = re.search(r"/live/(data-[0-9a-f]+\.js)", open(os.path.join(ROOT, "live", "index.html")).read())
 SRC = open(os.path.join(ROOT, "live", _ref.group(1)) if _ref else glob.glob(os.path.join(ROOT, "live", "data-*.js"))[0]).read(); _m = re.match(r"\s*window\.__LV\s*=\s*", SRC); D0 = json.loads(SRC[_m.end():].rstrip().rstrip(";"))
+import lvdata as _lvd; D0.setdefault("extra", _lvd.extra(ROOT))   # 12/3: the untracked legs are in a second file
 D = json.loads(json.dumps(D0)); D["fb"] = {}
 for _g in D["games"]: _g.pop("fin", None)
 BODY = "window.__LV = " + json.dumps(D, separators=(",", ":")) + ";"

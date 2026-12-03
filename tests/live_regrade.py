@@ -12,7 +12,7 @@ from playwright.async_api import async_playwright
 ROOT = os.environ.get("SITE") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "site"); PORT = 8864; ok = [0, 0]
 def check(c, what): ok[0 if c else 1] += 1; print(("PASS " if c else "FAIL ") + what)
 _ref = re.search(r"/live/(data-[0-9a-f]+\.js)", open(os.path.join(ROOT, "live", "index.html")).read())
-SRC = open(os.path.join(ROOT, "live", _ref.group(1))).read(); _m = re.match(r"\s*window\.__LV\s*=\s*", SRC); D = json.loads(SRC[_m.end():].rstrip().rstrip(";")); WEEK = int(D["week"]); PW = WEEK - 1
+SRC = open(os.path.join(ROOT, "live", _ref.group(1))).read(); _m = re.match(r"\s*window\.__LV\s*=\s*", SRC); D = json.loads(SRC[_m.end():].rstrip().rstrip(";")); __import__("sys").path.insert(0, os.path.dirname(os.path.abspath(__file__))); D.setdefault("extra", __import__("lvdata").extra(ROOT)); WEEK = int(D["week"]); PW = WEEK - 1
 BOXF = os.path.join(ROOT, "data", f"box-w{PW}.json")
 
 async def main():
