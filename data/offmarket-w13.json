@@ -144,6 +144,18 @@
    "gap": 3.4,
    "p": 0.2256,
    "seen": "2026-12-03 10:35"
+  },
+  "Josh Downs|Receiving Yards|50": {
+   "pl": "Josh Downs",
+   "m": "Receiving Yards",
+   "ln": 50.0,
+   "g": "KC-LA",
+   "fd": 178.0,
+   "dk": 155.0,
+   "hr": 150.0,
+   "gap": 3.2,
+   "p": 0.3192,
+   "seen": "2026-12-03 14:35"
   }
  }
 }
