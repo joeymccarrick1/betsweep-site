@@ -603,12 +603,12 @@
       document.body.classList.toggle('mkon', !!MKF); }
     function pick(e){ var b = e.target.closest('button'); if(!b) return; var docked = dock && dock.contains(b);
       if(b.classList.contains('mkx')) MKF = null; else if(b.hasAttribute('data-td')) MKTD = b.getAttribute('data-td'); else { var k = b.getAttribute('data-mk'); MKF = MKF === k ? null : k; }
-      paint(); if(st.view !== 'games') setView('games'); else renderGames();
+      paint(); if(window.bsBqPaint) window.bsBqPaint(); if(st.view !== 'games') setView('games'); else renderGames();
       if(docked){ var y = box.getBoundingClientRect().top + window.pageYOffset - hdb() - 6;   // from the dock: back up to the market row (its TD choices and Clear) with the first game under it
         if(y < window.pageYOffset) window.scrollTo(0, Math.max(0, y)); }
       if(dock) setTimeout(window.bsMkDock, 0); }
     box.addEventListener('click', pick); if(dock) dock.addEventListener('click', pick);
-    window.bsMarketRow = function(k, td){ if(td) MKTD = td; MKF = k || null; paint(); if(st.view !== 'games') setView('games'); else renderGames(); };   // for the tests
+    window.bsMarketRow = function(k, td){ if(td) MKTD = td; MKF = k || null; paint(); if(window.bsBqPaint) window.bsBqPaint(); if(st.view !== 'games') setView('games'); else renderGames(); };   // for the tests
   }
   // Which chips are dimmed follows the clock, and since 11/17 so does their order (it was set once, when the page was built: a page
   // built on Tuesday and opened on Sunday afternoon led with thirteen played games). Games still to come lead, in kickoff order.
@@ -971,8 +971,37 @@
        are drawn at once and the rest a batch at a time straight after (the list is aria-busy until the last batch); a batch checks the
        slip again as it lands. paint(true) draws everything in one go and keeps the scroll place - for a strip redrawn under the reader. */
     var FIRST = 6, BATCH = 24, job = 0;
-    function paint(all){ var x = ul.scrollLeft, my = ++job, list = S.map(cardHtml).filter(Boolean), n = all ? list.length : Math.min(FIRST, list.length);
-      if(!list.length){ ul.removeAttribute('aria-busy'); ul.innerHTML = '<p class="bqe">No ' + (side === 'under' ? 'under' : 'over') + (pos ? ' for a ' + pos : '') + ' near -110 clears 50% right now.</p>'; return; }
+    /* owner 12/3 12:28 AM ("When I press a prop like TD or pass yards or whatever. Can you make it so that the best legs also get
+       filtered?"): with a market picked in the "Bet by market" row the strip shows that market only. The week's own list (D.sug) holds
+       about 135 legs and few touchdowns or rushing overs, so the strip builds its list for the market from every leg in it, by the same
+       rules: one line a player, the rung priced nearest -110, the model 50% or better, the model's most likely first. A touchdown leg has
+       one price and is rarely near -110, so for TDs it is every player's leg in the chosen TD market (Anytime / First / 2+ / 3+), the
+       model's most likely scorers first, no 50% floor. Over / Under and the position buttons still apply; TDs have no unders. The
+       matchup pills are the week list's own when the leg is on it, else the leg's own season ranks (the pill the game cards show). */
+    var SUGMU = {}; S.forEach(function(r){ SUGMU[r[0]] = r[2]; });
+    function imp(o){ return o < 0 ? -o / (-o + 100) : 100 / (o + 100); }
+    function mkTarget(){ if(typeof MKF === 'undefined' || !MKF) return null; if(MKF === 'TD') return side === 'under' ? '' : MKTD; return side === 'under' ? 'Under ' + MKF : MKF; }
+    var MKLOW = false;
+    function mkList(){ MKLOW = false; var m = mkTarget(); if(m === null) return S; if(!m) return [];
+      var best = {};
+      legs.forEach(function(l){ if(l.m !== m || isGL(l) || started(l.g) || (l.gd || '').indexOf('CONFIRMED') === 0 || l.o == null || l.p == null) return;
+        var td = isTD(l); if(!td && (l.o < -250 || l.o > 200)) return;
+        var k = l.pl, cur = best[k], d = Math.abs(imp(l.o) - imp(-110));
+        if(!cur || (td ? l.p > cur.l.p : d < cur.d)) best[k] = {l: l, d: d}; });
+      var all = Object.keys(best).map(function(k){ return best[k].l; }).filter(function(l){ return (!pos || l.pos === pos) && !out(l); })
+        .sort(function(a, b){ return b.p - a.p; }), keep = all.filter(function(l){ return isTD(l) || l.p >= 0.5; });
+      // nothing in the market clears 50% (rushing overs often): the closest ones still show, and the heading says so
+      MKLOW = !keep.length && all.length > 0; if(MKLOW) keep = all.slice(0, 12);
+      return keep.slice(0, 40)
+        .map(function(l){ var key = legKey(l), mu = SUGMU[key];
+          if(!mu){ var o = l.or && l.or[0], d = l.dr && l.dr[0]; mu = (o != null && d != null) ? [[String(l.ms || l.m).toLowerCase(), o, d]] : []; }
+          return [key, l.pos, mu]; }); }
+    function head(){ var h = box.querySelector('.bqh'); if(!h) return; var m = mkTarget();
+      h.innerHTML = m === null ? '<b>Best legs near -110</b><small>the model\'s most likely first · swipe</small>'
+        : '<b>Best ' + esc(MKF === 'TD' ? MKTD : mkName(MKF)) + ' legs</b><small>' + (MKF === 'TD' ? 'the model\'s most likely scorers first' : MKLOW ? 'none near -110 clears 50% right now · the closest' : 'near -110 · the model\'s most likely first') + ' · swipe</small>'; }
+    function paint(all){ var x = ul.scrollLeft, my = ++job, list = mkList().map(cardHtml).filter(Boolean), n = all ? list.length : Math.min(FIRST, list.length); head();
+      if(!list.length){ ul.removeAttribute('aria-busy'); var mt = mkTarget();
+        ul.innerHTML = '<p class="bqe">' + (mt === '' ? 'Touchdown legs have no unders.' : 'No ' + (side === 'under' ? 'under' : 'over') + (mt ? ' in ' + esc(MKF === 'TD' ? MKTD : mkName(MKF)) : '') + (pos ? ' for a ' + pos : '') + (mt && MKF === 'TD' ? ' is priced right now.' : ' near -110 clears 50% right now.')) + '</p>'; return; }
       ul.innerHTML = list.slice(0, n).join(''); ul.scrollLeft = x;
       if(n >= list.length){ ul.removeAttribute('aria-busy'); return; }
       ul.setAttribute('aria-busy', 'true');
@@ -991,7 +1020,9 @@
         if(!l || started(l.g) || out(l)){ stale = true; return; }
         flip(c); });
       if(stale) paint(true); }
-    document.addEventListener('bs-slip', sync); paint(); })();
+    document.addEventListener('bs-slip', sync); paint();
+    window.bsBqPaint = function(){ ul.scrollLeft = 0; paint(); };   // the market row calls this when the market changes
+  })();
   function toggle(i){ if(sel[i]) delete sel[i]; else { if(started(legs[i].g)) return; if(window.BSRisk && window.BSRisk.blockAdd(legs[i].pl, legs[i].m)) return; sel[i] = true; } syncSel(i); renderSlip(); }
   // ---- owner 11/1 ("Start with 1-4"): how the quick builds and the parlay generator choose legs. Graded Weeks 6-7 (3,298 legs):
   //  - heavy favorites (-250 and shorter) are left out unless the model's own % clears the book's by 3+ pts ("price too short" legs lost
