@@ -1364,6 +1364,13 @@
   // 12/2 (page-speed baseline): the room kept for the two strips above the grid (.bqhold, written with the page) is given back now that
   // they are in place - same task, so nothing is drawn in between and the grid does not move
   (function(){ var h = document.getElementById('bqhold'); if(h && h.parentNode) h.parentNode.removeChild(h); })();
+  // 12/2 (first_screen.py): the page now arrives with its first screen already drawn - the strips' first cards and every game's folded
+  // card, as plain HTML - and this script has just drawn over it. A tap made on that first copy, before this script was in, went
+  // nowhere; the page noted the last one (which button, by its own data- attribute) and it is pressed here on the real button, if it
+  // was made in the last ten seconds. One tap only, and only a button the first copy had.
+  (function(){ var t = window.__bsTap; window.__bsUp = 1; window.__bsTap = null; if(!t || !t.q || Date.now() - t.at > 10000) return;
+    setTimeout(function(){ try { var r = document.querySelectorAll(t.z === 's' ? '#bq ' + t.q + ',#mkf ' + t.q : '#games ' + t.q), el = r[t.n] || r[0];
+      if(el && !el.disabled) el.click(); } catch(e){} }, 0); })();
   if(ADDED){
     var msg = ADDED.ok.length ? 'Added to your slip: ' + ADDED.ok.map(function(l){ return l.pl + ' ' + (l.m === 'Anytime TD' ? 'anytime TD' : l.m === 'First TD' ? 'first TD' : lms(l) + ' ' + lnTxt(l)); }).join(', ') : '';
     if(ADDED.late.length) msg += (msg ? ' · ' : '') + 'Already kicked off, not added: ' + ADDED.late.map(function(l){ return l.pl; }).join(', ');
