@@ -155,7 +155,8 @@ def _price_leg(who, market, odds):
                 pa, pb = p_script(A, idx(A)), p_script(B, idx(B)); pe = 1 - (1 - pa) * (1 - pb)
                 if A["tm"] == B["tm"]: pe -= 0.02 * min(pa, pb)
                 per.append(pe)
-            fill(A); out["_bl"] = None; out["p"] = sum(p * q for p, q in zip(per, probs)); out["worst"] = min(per); out["src"] = dict(out["src"], m="Either TD")   # either-TD is not a DraftKings / Hard Rock market
+            fill(A); out["_bl"] = None; out["fdid"] = None; out["p"] = sum(p * q for p, q in zip(per, probs)); out["worst"] = min(per); out["src"] = dict(out["src"], m="Either TD")   # either-TD is not a DraftKings / Hard Rock market
+            # 12/3: no FanDuel id either - fill(A) carried A's single anytime-TD id, so a slip with no pasted link got a betslip link with A alone in place of the pair.
             # owner 11/8-11/9: an either-or leg is judged as a pair (pairs.py). The chance comes from the legs' own per-ending chances, which
             # mix back to what the site shows for each player (the multiplier form above did not: two Lions pass-catchers came out ABOVE the
             # plain product, and two players in different games were mixed over one game's endings). Its risk is the safer player's.
