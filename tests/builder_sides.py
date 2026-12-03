@@ -46,6 +46,18 @@ async def main():
                 ck(bool(ml or sp), f"{gid}: a price to read on the {'left' if q == 'gl' else 'right'}")
             if len(x["alt"]) == 2: ck(x["alt"][0].startswith(x["l"][0] + " ") and x["alt"][1].startswith(x["r"][0] + " "), f"{gid}: alternate spreads left and right follow the header ({x['alt']})")
             if len(x["lists"]) == 2: ck(x["lists"] == [x["l"][0], x["r"][0]], f"{gid}: the player lists follow the header ({x['lists']} under {x['l'][0]}, {x['r'][0]})")
+        # the market dock under the chip row: pushed 8px low (as an iPhone leaves it for a moment while its bars slide), the strip
+        # between the two is the dock's own background, not the page showing through (owner's 12/2 8:45 PM screenshot)
+        await pg.evaluate("window.scrollTo(0, 1500)"); await pg.wait_for_timeout(900)
+        if await pg.evaluate("!!document.querySelector('.top.mkdk #mkdock')"):
+            await pg.evaluate("document.getElementById('mkdock').style.setProperty('margin-top','8px')"); await pg.wait_for_timeout(200)
+            r = await pg.evaluate("(function(){var d=document.getElementById('mkdock').getBoundingClientRect(),n=document.querySelector('nav.nav').getBoundingClientRect();return [n.bottom,d.top]})()")
+            import io
+            from PIL import Image
+            im = Image.open(io.BytesIO(await pg.screenshot(clip={"x": 0, "y": 0, "width": 390, "height": 300}))).convert("RGB")
+            gap = [im.getpixel((x, int(r[0]) + 4)) for x in range(20, 370, 10)]; own = im.getpixel((3, int(r[1]) + 3))
+            ck(r[1] - r[0] >= 6 and all(max(abs(a - c) for a, c in zip(px, own)) <= 6 for px in gap), f"a gap between the chip row and the market dock shows the dock's background, not the page ({r}, {sorted(set(gap))[:3]} vs {own})")
+        else: ck(False, "the market dock is showing after a scroll")
         await b.close()
     srv.shutdown(); print(f"builder_sides: {OK[0]} checks passed, {len(BAD)} failed"); sys.exit(1 if BAD else 0)
 asyncio.run(main())
