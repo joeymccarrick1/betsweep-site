@@ -474,7 +474,7 @@ summary = f'''<section class="card summary" id="summary">
 </section>
 {calib_block}
 {best_html}{clv_html}{gl_html}{calls_block}{conf_graded}{disagree_block}'''
-# ---- roadmap (12/2): where the projections miss - by stat, by team, by the defense faced - and the log of model versions ----
+# ---- roadmap (12/2): where the projections miss - by stat, by position (12/4), by team, by the defense faced - and the log of model versions ----
 # From the frozen legs: each priced player-week has the projection the sheet held before kickoff and what he then did (one row a
 # player, week and stat; the rungs of a ladder share both numbers). "Bias" is projected minus actual, averaged: plus = the model
 # ran high. A team is only called out when its bias is at least two standard errors from zero over twelve or more player-weeks,
@@ -488,7 +488,7 @@ def _miss_rows():
             if r[LH["Result"]].upper() not in ("HIT", "MISS") or r[LH["Market"]] not in MISS_STATS: continue
             pj, ac = num(r[LH["Projection"]]), num(r[LH["Actual"]])
             if pj is None or ac is None or r[LH["Actual"]] == "": continue
-            seen[(r[LH["Week"]], r[LH["Player"]], r[LH["Market"]])] = {"w": int(float(r[LH["Week"]])), "m": r[LH["Market"]], "tm": r[LH["Team"]], "opp": r[LH["Opp"]], "pj": pj, "ac": ac, "avg": num(r[LH["Season avg"]])}
+            seen[(r[LH["Week"]], r[LH["Player"]], r[LH["Market"]])] = {"w": int(float(r[LH["Week"]])), "m": r[LH["Market"]], "pl": r[LH["Player"]], "tm": r[LH["Team"]], "opp": r[LH["Opp"]], "pj": pj, "ac": ac, "avg": num(r[LH["Season avg"]])}
     except Exception as _e: print("warn: projection-miss rows skipped:", _e)
     return list(seen.values())
 def _bias(xs):
@@ -510,6 +510,18 @@ def miss_block():
         base = (sum(abs(x["avg"] - x["ac"]) for x in A) / len(A)) if len(A) >= 12 else None
         mine = (sum(abs(x["pj"] - x["ac"]) for x in A) / len(A)) if len(A) >= 12 else None
         by_stat += li(m, st, "", f' · his season average alone: {base:.1f}' if base is not None and mine is not None else "")
+    # 12/4 (brief #6 gap: "Error by position"): each position in the stats it is priced on, from the projection tabs' player lists
+    POS = {}
+    for _pos, _f in (("QB", "proj_qb.json"), ("RB", "proj_rb.json"), ("WR", "proj_wr.json"), ("TE", "proj_te.json")):
+        try:
+            for _r in vals(_f)[1:]:
+                if _r and _r[0] and _r[0] not in POS: POS[_r[0]] = _pos
+        except Exception: pass
+    by_pos = ""
+    for _pos, _ms in (("QB", ("Passing Yards", "Rushing Yards")), ("RB", ("Rushing Yards", "Receiving Yards", "Receptions")), ("WR", ("Receiving Yards", "Receptions")), ("TE", ("Receiving Yards", "Receptions"))):
+        for m in _ms:
+            S = [x for x in P if x["m"] == m and POS.get(x["pl"]) == _pos]
+            if len(S) >= 12: by_pos += li(f"{_pos} {m.lower()}", _bias(S), "")
     # teams and defenses: rushing + receiving yards together (one scale), a player-week each
     Y = [x for x in P if x["m"] in ("Rushing Yards", "Receiving Yards")]
     def side(key):
@@ -525,6 +537,7 @@ def miss_block():
     return f"""<section class="card calib" data-bk="misses"><h2>Where the projections miss <small>frozen before kickoff · weeks {wk[0]}-{wk[-1]} · {len(P)} player-games FanDuel priced</small></h2>
 <p class="lede">The right-hand number is the bias: projected minus actual, averaged. Plus means the model ran high, minus means it ran low. It is red when it is at least two standard errors from zero over twelve or more player-games.</p>
 <div class="calgrid"><div><h3>By stat</h3><ul class="bl">{by_stat or "<li class='none'>Not enough graded weeks yet.</li>"}</ul></div>
+<div><h3>By position <small>the stats each position is priced on</small></h3><ul class="bl">{by_pos or "<li class='none'>Not enough graded weeks yet.</li>"}</ul></div>
 <div><h3>Teams the model runs high on <small>rushing + receiving yards a player-game</small></h3><ul class="bl">{lis(thi, "No team stands out.")}</ul></div>
 <div><h3>Teams the model runs low on</h3><ul class="bl">{lis(tlo, "No team stands out.")}</ul></div>
 <div><h3>Defenses: players facing them run under the projection</h3><ul class="bl">{lis(dhi, "No defense stands out.")}</ul></div>

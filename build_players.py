@@ -25,6 +25,10 @@ from zoneinfo import ZoneInfo
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, "out"); IN = os.path.join(HERE, "in")
 E = html.escape
 S = PD.load(HERE); W = S.week
+# 12/4: how this week's main lines and projections moved, build by build (projtrail.py, written by build_builder.py)
+import projtrail as PT
+try: PTRAIL = PT.load(os.path.join(HERE, "out"), W)
+except Exception: PTRAIL = None
 try:
     import booklinks as BL
 except Exception:
@@ -247,6 +251,7 @@ PCSS = r""".hrlw{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(3
 .pp thead th{font-family:var(--display);font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:11.5px;color:var(--mute)}
 .pp tr.mk td{background:color-mix(in srgb,var(--chalk) 70%,transparent);font-family:var(--display);font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:12px;text-align:left;padding:6px 10px}
 .pp tr.mk td .mup{margin-left:8px;vertical-align:1px}
+.pp tr.mk td .mvt{font-family:var(--body);font-weight:500;letter-spacing:0;text-transform:none;color:var(--mute);font-size:12px;margin-left:4px}   /* 12/4: how the line / projection moved this week (projtrail.py) */
 .pp .e.up{color:var(--good);font-weight:700} .pp .e.dn{color:var(--bad)}
 .pp .hr{color:var(--mute)} .pp .hr b{color:var(--ink)}
 .pp .bk a{display:inline-block;font-size:12px;font-weight:700;text-decoration:none;padding:4px 9px;border-radius:6px;margin-left:4px;color:#fff;background:#1493ff}
@@ -589,7 +594,8 @@ def props_block(p):
                 ls = sorted([l for l in gl if l["m"] == m], key=lambda l: float(l.get("ln") or 0))
                 if not ls: continue
                 l0 = ls[0]; o, d = (l0.get("or") or [None])[0], (l0.get("dr") or [None])[0]
-                rows.append(f'<tr class="mk"><td colspan="8">{E(m)}{(" · proj " + str(round(l0["proj"], 1))) if isinstance(l0.get("proj"), (int, float)) else ""}{pill(p["team"], o, l0.get("opp"), d) if (o is not None or d is not None) else ""}</td></tr>')
+                _mv = PT.note(PTRAIL, f'{p["name"]}|{m}') if PTRAIL else ""   # 12/4: how the main line / projection moved this week
+                rows.append(f'<tr class="mk"><td colspan="8">{E(m)}{(" · proj " + str(round(l0["proj"], 1))) if isinstance(l0.get("proj"), (int, float)) else ""}{(' <small class="mvt">· ' + E(_mv) + '</small>') if _mv else ""}{pill(p["team"], o, l0.get("opp"), d) if (o is not None or d is not None) else ""}</td></tr>')
                 for l in ls:
                     lab = ("Under " + str(l["ln"])) if m.startswith("Under ") else f'{jsround(l["ln"]) if float(l["ln"]).is_integer() else l["ln"]}+'
                     rows.append(_leg_row(p, l, m, lab, played, ko))

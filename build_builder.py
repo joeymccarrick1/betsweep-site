@@ -3213,6 +3213,12 @@ page = page.replace('<div class="grid">', _HOLD + '<div class="grid" style="disp
 page += SOCIAL.POST_JS + SHORTL.BTN_JS
 out = os.path.join(OUT, "builder.html"); open(out, "w").write(page)
 json.dump(DATA, open(os.path.join(OUT, "builder_data.json"), "w"), separators=(",", ":"))   # for build_live.py
+# 12/4: this week's main line, price and projection per player|market, one point per build that changed them (projtrail.py)
+try:
+    import projtrail as _PT
+    _ptT, _ptn = _PT.update(OUT, DATA["week"], DATA["legs"], DATA["games"])
+    print(f"projection trail: {_ptn} new point(s), {len(_ptT['k'])} player-markets on file -> out/data/{_PT.fname(DATA['week'])}")
+except Exception as _e: print("note: projection trail not updated:", _e)
 # the second data file, and its name beside it for build_site.py (no file when the split did not happen)
 for _f in ("builder_more.js", "builder_more.name"):
     try: os.remove(os.path.join(OUT, _f))
