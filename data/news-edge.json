@@ -191,6 +191,81 @@
      "pulled": "2026-12-04 6:34"
     }
    }
+  },
+  "Deebo Samuel Sr.|2026-12-04T21:00": {
+   "pl": "Deebo Samuel Sr.",
+   "tm": "SF",
+   "pos": "WR",
+   "st": "Out",
+   "ts": "2026-12-04T21:00:14Z",
+   "legs": {
+    "Mike Evans|Receiving Yards|70": {
+     "pl": "Mike Evans",
+     "m": "Receiving Yards",
+     "ln": 70.0,
+     "built": 130,
+     "p": 0.4171,
+     "first": null,
+     "moved": null,
+     "now": 130.0,
+     "pulled": "2026-12-04 6:34"
+    },
+    "George Kittle|Receiving Yards|60": {
+     "pl": "George Kittle",
+     "m": "Receiving Yards",
+     "ln": 60.0,
+     "built": 132,
+     "p": 0.3949,
+     "first": null,
+     "moved": null,
+     "now": 132.0,
+     "pulled": "2026-12-04 6:34"
+    },
+    "George Kittle|Longest Reception|30": {
+     "pl": "George Kittle",
+     "m": "Longest Reception",
+     "ln": 30.0,
+     "built": 330,
+     "p": 0.1869,
+     "first": null,
+     "moved": null,
+     "now": 330.0,
+     "pulled": "2026-12-04 6:34"
+    },
+    "Mike Evans|Longest Reception|30": {
+     "pl": "Mike Evans",
+     "m": "Longest Reception",
+     "ln": 30.0,
+     "built": 160,
+     "p": 0.3199,
+     "first": null,
+     "moved": null,
+     "now": 160.0,
+     "pulled": "2026-12-04 6:34"
+    },
+    "Mike Evans|Receptions|5": {
+     "pl": "Mike Evans",
+     "m": "Receptions",
+     "ln": 5.0,
+     "built": -104,
+     "p": 0.4339,
+     "first": null,
+     "moved": null,
+     "now": -104.0,
+     "pulled": "2026-12-04 6:34"
+    },
+    "George Kittle|Receptions|5": {
+     "pl": "George Kittle",
+     "m": "Receptions",
+     "ln": 5.0,
+     "built": -118,
+     "p": 0.4634,
+     "first": null,
+     "moved": null,
+     "now": -118.0,
+     "pulled": "2026-12-04 6:34"
+    }
+   }
   }
  }
 }
