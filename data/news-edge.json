@@ -266,6 +266,89 @@
      "pulled": "2026-12-04 6:34"
     }
    }
+  },
+  "Brenton Strange|2026-12-04T21:30": {
+   "pl": "Brenton Strange",
+   "tm": "JAX",
+   "pos": "TE",
+   "st": "Out",
+   "ts": "2026-12-04T21:30:14Z",
+   "legs": {
+    "Josh Cameron|Longest Reception|30": {
+     "pl": "Josh Cameron",
+     "m": "Longest Reception",
+     "ln": 30.0,
+     "built": 250,
+     "p": 0.2166,
+     "first": null,
+     "moved": null,
+     "now": 250.0,
+     "pulled": "2026-12-04 6:34"
+    },
+    "Jakobi Meyers|Longest Reception|30": {
+     "pl": "Jakobi Meyers",
+     "m": "Longest Reception",
+     "ln": 30.0,
+     "built": 170,
+     "p": 0.2966,
+     "first": null,
+     "moved": null,
+     "now": 170.0,
+     "pulled": "2026-12-04 6:34"
+    },
+    "Jakobi Meyers|Receiving Yards|60": {
+     "pl": "Jakobi Meyers",
+     "m": "Receiving Yards",
+     "ln": 60.0,
+     "built": 100,
+     "p": 0.4205,
+     "first": null,
+     "moved": null,
+     "now": 100.0,
+     "pulled": "2026-12-04 6:34"
+    },
+    "Jakobi Meyers|Receptions|6": {
+     "pl": "Jakobi Meyers",
+     "m": "Receptions",
+     "ln": 6.0,
+     "built": 198,
+     "p": 0.2417,
+     "first": null,
+     "moved": null,
+     "now": 198.0,
+     "pulled": "2026-12-04 6:34"
+    },
+    "Josh Cameron|Receiving Yards|42": {
+     "pl": "Josh Cameron",
+     "m": "Receiving Yards",
+     "ln": 42.0,
+     "built": -114,
+     "p": 0.4143,
+     "first": null,
+     "moved": null,
+     "now": -114.0,
+     "pulled": "2026-12-04 6:34"
+    },
+    "Josh Cameron|Receptions|5": {
+     "pl": "Josh Cameron",
+     "m": "Receptions",
+     "ln": 5.0,
+     "built": 225,
+     "p": 0.175,
+     "first": null,
+     "moved": null,
+     "now": 225.0,
+     "pulled": "2026-12-04 6:34"
+    }
+   }
+  },
+  "Bhayshul Tuten|2026-12-04T21:30": {
+   "pl": "Bhayshul Tuten",
+   "tm": "JAX",
+   "pos": "RB",
+   "st": "Out",
+   "ts": "2026-12-04T21:30:14Z",
+   "legs": {}
   }
  }
 }
