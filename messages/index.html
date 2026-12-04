@@ -165,7 +165,7 @@ a{color:var(--ink)}
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); }
   function err(e){ var m = (e && (e.message || e.error_description)) || String(e || ''); return m.replace(/^.*?exception:?\s*/i, ''); }
   function inits(h){ return String(h || '?').replace(/[^A-Za-z0-9]/g, '').slice(0, 2).toUpperCase() || '?'; }
-  function hcol(p){ if(p && p.c != null) return p.c; var h = 0, t = String(p && p.h || ''); for(var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) % 8; return h; }
+  function hcol(p){ if(p && p.c != null) return ((+p.c | 0) % 8 + 8) % 8;   /* 12/4: a number 0-7 only - it goes into a class name */ var h = 0, t = String(p && p.h || ''); for(var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) % 8; return h; }
   function av(p, sm){ p = p || {}; return '<i class="av c' + hcol(p) + (p.e ? ' em' : '') + (sm ? ' sm' : '') + '" aria-hidden="true">' + esc(p.e || inits(p.h)) + '</i>'; }
   function ai(p){ return p && p.bot ? '<span class="ai" title="BetSweep’s AI picks account">AI</span>' : ''; }
   function ago(t){ var d = (Date.now() - new Date(t)) / 1000; if(d < 60) return 'now'; if(d < 3600) return Math.floor(d / 60) + 'm'; if(d < 86400) return Math.floor(d / 3600) + 'h';
