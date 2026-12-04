@@ -1892,7 +1892,7 @@ __BASE__
       // 12/3: players FanDuel posts yards or catch props for that the builder cannot price (no projection for a new role, or a name the
       // model does not know) - a data check, not a stale source, so a line of its own
       if(cred) top.push(row(bump(cred.c), 'Odds API credits are running low', cred.f.v, cred.f.a ? when(cred.f.a) : ''));
-      if(unp) top.push(row(bump('warn'), unp.v.replace(/^([0-9]+) with yards or catch props: /, function(m, n){ return n + (n === '1' ? ' FanDuel player is' : ' FanDuel players are') + ' not priced: '; }), 'FanDuel posts yards or catch props for them; the model has no projection or does not know the name', '')); }
+      if(unp) top.push(row(bump('warn'), unp.v.replace(/^([0-9]+) with yards or catch props: /, function(m, n){ return n + (n === '1' ? ' FanDuel player is' : ' FanDuel players are') + ' not priced: '; }), 'FanDuel posts yards or catch props for them; the model has no projection, does not know the name, or a sheet lookup misses him (markets after the team: only those are missing)', '')); }
     if(S){ var bad = (S.steps || []).filter(function(x){ return !x.ok; });
       top.push(row(bump(bad.length ? (bad.some(function(x){ return x.lv !== 'soft'; }) ? 'bad' : 'warn') : 'ok'), bad.length ? bad.length + (bad.length === 1 ? ' step' : ' steps') + ' did not finish' : 'Every step finished', bad.length ? bad.map(function(x){ return x.l; }).join(', ') : (S.steps || []).length + ' steps', ''));
       top.push(row(bump(S.checks === 'ok' ? 'ok' : 'bad'), S.checks === 'ok' ? 'The built site passed its checks' : 'The built site failed its checks', '', ''));

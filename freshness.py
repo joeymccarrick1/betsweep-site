@@ -158,11 +158,16 @@ def _day(s):
 YARD = {"Receiving Yards", "Receptions", "Rushing Yards", "Passing Yards", "Passing TDs", "Rush + Rec Yards", "Longest Reception", "Completions", "Rush Attempts"}
 
 
+CORE = ("Passing Yards", "Rushing Yards", "Receiving Yards", "Receptions")   # the Leg Board's yardage markets: a miss in any one is a gap
 def unpriced(in_dir, out_dir):
     """Players FanDuel posts yardage or catch props for (the newest pull, within a day of it) that the builder prices no leg for: no
     projection for a new role, or a name the model does not know. 12/3: Xavier Smith (LA, projected 0 with Puka Nacua on IR), Spencer
     Rattler (NO) and Max Klare (LA) - the kind of gap behind the owner's 11/30 "Why can't I bet on Colby Parkinson or Tyler Higbee?".
-    Touchdown-only props are left out: FanDuel posts those for most of a roster. Returns [(name, team or "")] or None."""
+    Touchdown-only props are left out: FanDuel posts those for most of a roster.
+    12/4: the four CORE markets are checked one by one too. A player priced for anything at all (an anytime TD) used to count as priced,
+    which hid five starting QBs for weeks - Lawrence, Darnold, DeVito, Sanders, Rattler had no passing or rushing yards because the Leg
+    Board's QB lookups stopped at row 60 of the QB tab. Returns [(name, team or "", [CORE markets missing] or [] when nothing is priced)]
+    or None."""
     links = _tab(in_dir, "links.json")
     try:
         legs = json.load(open(os.path.join(out_dir, "builder_data.json"), encoding="utf-8"))["legs"]
@@ -178,21 +183,37 @@ def unpriced(in_dir, out_dir):
     except Exception:
         nm_ = _norm
     have = {nm_(l.get("pl")) for l in legs if not l.get("gl")}
+    have_m = {(nm_(l.get("pl")), l.get("m")) for l in legs if not l.get("gl")}
     team = {}
     for f in ("proj_qb.json", "proj_rb.json", "proj_wr.json", "proj_te.json"):
         v = _tab(in_dir, f)
         if v and "Player" in v[0] and "Team" in v[0]:
             for r in v[1:]:
                 if len(r) > v[0].index("Team"): team.setdefault(nm_(r[v[0].index("Player")]), str(r[v[0].index("Team")]).strip())
-    out, seen = [], set()
+    out, seen = [], {}
     for r in links[1:]:
-        if len(r) <= max(H["Player"], H["Market"]) or str(r[H["Market"]]).strip() not in YARD: continue
+        if len(r) <= max(H["Player"], H["Market"]): continue
+        mk = str(r[H["Market"]]).strip()
+        if mk not in YARD: continue
         t = _ct(r[H["Updated"]]) if "Updated" in H and len(r) > H["Updated"] else None
         if top and t and (top - t).total_seconds() > 26 * 3600: continue      # a row a newer pull no longer carries
         n = nm_(r[H["Player"]])
-        if n and n not in have and n not in seen and "defense" not in str(r[H["Player"]]).lower():
-            seen.add(n); out.append((str(r[H["Player"]]).strip(), team.get(n, "")))
+        if not n or "defense" in str(r[H["Player"]]).lower(): continue
+        if n not in have:                                                      # nothing of his is priced
+            if n not in seen: seen[n] = len(out); out.append((str(r[H["Player"]]).strip(), team.get(n, ""), []))
+        elif mk in CORE and (n, mk) not in have_m:                             # priced, but not in this yardage market
+            if n not in seen: seen[n] = len(out); out.append((str(r[H["Player"]]).strip(), team.get(n, ""), []))
+            if mk not in out[seen[n]][2]: out[seen[n]][2].append(mk)
     return out
+
+
+def unpriced_txt(up):
+    """'Spencer Rattler (NO)' when nothing of his is priced, 'Trevor Lawrence (JAX: Passing Yards, Rushing Yards)' when some markets are"""
+    def one(x):
+        nm, tm, mk = (tuple(x) + ("", []))[:3]
+        tail = ", ".join(sorted(mk, key=CORE.index)) if mk else ""
+        return nm + (f" ({tm}: {tail})" if tm and tail else f" ({tm})" if tm else f" ({tail})" if tail else "")
+    return ", ".join(one(x) for x in up[:6]) + (f" and {len(up) - 6} more" if len(up) > 6 else "")
 
 
 # 12/4 (brief #20 gap: "errors and credits"): the odds service's credits. The soccer price job (sports/snapshot_prices.py) saves the
@@ -244,8 +265,8 @@ def collect(in_dir, site=None, clone=None, started=None, feeds_ref="origin/feeds
     up = unpriced(in_dir, out_dir) if out_dir else None
     if up is not None:
         rows.insert(2, {"k": "unpriced", "t": "FanDuel players the site does not price",
-                        "v": (f"{len(up)} with yards or catch props: " + ", ".join(nm + (f" ({tm})" if tm else "") for nm, tm in up[:6]) + (f" and {len(up) - 6} more" if len(up) > 6 else "")) if up else "none: every player with yards or catch props is priced",
-                        "d": "FanDuel posts props for them but the model has no projection (a new role) or does not know the name; touchdown-only props left out",
+                        "v": (f"{len(up)} with yards or catch props: " + unpriced_txt(up)) if up else "none: every player with yards or catch props is priced",
+                        "d": "FanDuel posts props for them that the site does not price: no projection (a new role), a name the model does not know, or a sheet lookup that misses him; markets after the team are the only ones missing; touchdown-only props left out",
                         "lv": "warn" if up else "ok"})
     cr = credits(clone)
     if cr:

@@ -56,16 +56,22 @@ check(not re.search(r"(?i)https?://|secret|token|password|api[_-]?key|/home/|/tm
 check(set().union(*[set(r) for r in rows]) <= {"k", "t", "d", "a", "g", "l", "lv", "v", "m", "n"} and all(r["t"] and r["d"] for r in rows), "every row has a name and a line saying what it is, and nothing else")
 # ---- FanDuel players the site does not price (yards or catch props only, the site's own name match, the newest pull) ----
 OUTD = os.path.join(tmp, "out"); os.makedirs(OUTD)
-json.dump({"legs": [{"pl": "Player 1"}, {"pl": "Travis Etienne"}, {"pl": "Some Team", "gl": 1}]}, open(os.path.join(OUTD, "builder_data.json"), "w"))
+json.dump({"legs": [{"pl": "Player 1", "m": "Receptions"}, {"pl": "Travis Etienne", "m": "Rushing Yards"}, {"pl": "Some Team", "gl": 1}, {"pl": "Td Only", "m": "Anytime TD"},
+                    {"pl": "Td Only", "m": "Rush + Rec Yards"}]}, open(os.path.join(OUTD, "builder_data.json"), "w"))
 tab("links.json", [["Key", "Player", "Market", "Alt line (X+)", "FanDuel link", "Market ID", "Selection ID", "FanDuel odds", "Game", "Updated"],
     ["a", "Player 1", "Receptions", "4", "", "", "", "-110", "A @ B", "2026-12-03 6:34"], ["b", "New Starter", "Passing Yards", "200", "", "", "", "-110", "A @ B", "2026-12-03 6:34"],
     ["c", "Travis Etienne Jr.", "Rushing Yards", "60", "", "", "", "-110", "A @ B", "2026-12-03 6:34"], ["d", "Depth Guy", "Anytime TD", "1", "", "", "", "900", "A @ B", "2026-12-03 6:34"],
-    ["e", "Old Row", "Receptions", "3", "", "", "", "-150", "C @ D", "2026-12-01 6:34"], ["f", "Buffalo Bills Defense", "Receptions", "1", "", "", "", "100", "A @ B", "2026-12-03 6:34"]])
-tab("proj_qb.json", [["Player", "Team"], ["New Starter", "NO"]])
+    ["e", "Old Row", "Receptions", "3", "", "", "", "-150", "C @ D", "2026-12-01 6:34"], ["f", "Buffalo Bills Defense", "Receptions", "1", "", "", "", "100", "A @ B", "2026-12-03 6:34"],
+    ["g", "Td Only", "Rushing Yards", "15", "", "", "", "-114", "A @ B", "2026-12-03 6:34"], ["h", "Td Only", "Passing Yards", "200", "", "", "", "-114", "A @ B", "2026-12-03 6:34"],
+    ["i", "Td Only", "Rush + Rec Yards", "20", "", "", "", "-114", "A @ B", "2026-12-03 6:34"], ["j", "Td Only", "Passing Yards", "225", "", "", "", "150", "A @ B", "2026-12-03 6:34"]])
+tab("proj_qb.json", [["Player", "Team"], ["New Starter", "NO"], ["Td Only", "JAX"]])
 rows3, _ = F.collect(IN, SITE, None, started, out_dir=OUTD); R3 = {r["k"]: r for r in rows3}
-check(F.unpriced(IN, OUTD) == [("New Starter", "NO")] and R3["unpriced"]["lv"] == "warn" and R3["unpriced"]["v"] == "1 with yards or catch props: New Starter (NO)",
-      f"a player FanDuel posts yards props for and the builder does not price is named with his team; touchdown-only props, a name the site matches with its suffix dropped, a row two days older than the pull and a defense are not ({R3['unpriced']['v']})")
-json.dump({"legs": [{"pl": "Player 1"}, {"pl": "Travis Etienne"}, {"pl": "New Starter"}]}, open(os.path.join(OUTD, "builder_data.json"), "w"))
+check(F.unpriced(IN, OUTD) == [("New Starter", "NO", []), ("Td Only", "JAX", ["Rushing Yards", "Passing Yards"])] and R3["unpriced"]["lv"] == "warn"
+      and R3["unpriced"]["v"] == "2 with yards or catch props: New Starter (NO), Td Only (JAX: Passing Yards, Rushing Yards)",
+      f"a player FanDuel posts yards props for and the builder does not price is named with his team; one priced for touchdowns but not his passing or rushing yards "
+      f"(12/4: five starting QBs) is named with the markets missing; touchdown-only props, a name the site matches with its suffix dropped, a row two days older than the pull and a defense are not ({R3['unpriced']['v']})")
+json.dump({"legs": [{"pl": "Player 1", "m": "Receptions"}, {"pl": "Travis Etienne", "m": "Rushing Yards"}, {"pl": "New Starter", "m": "Passing Yards"},
+                    {"pl": "Td Only", "m": "Passing Yards"}, {"pl": "Td Only", "m": "Rushing Yards"}]}, open(os.path.join(OUTD, "builder_data.json"), "w"))
 rows4, _ = F.collect(IN, SITE, None, started, out_dir=OUTD); R4 = {r["k"]: r for r in rows4}
 check(R4["unpriced"]["lv"] == "ok" and R4["unpriced"]["v"].startswith("none") and "unpriced" not in {r["k"] for r in F.collect(IN, SITE, None, started)[0]},
       "with every such player priced the line is green, and a build that names no builder data gets no such line")
