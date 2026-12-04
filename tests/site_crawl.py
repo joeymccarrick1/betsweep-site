@@ -20,6 +20,19 @@ count is recorded too (els): gate.py holds a publish for a page past its ceiling
 import asyncio, json, os, re, sys, glob
 from playwright.async_api import async_playwright
 ROOT = os.environ.get('SITE', '/home/claude/betsweep-site'); PORT = 8801; BASE = os.environ.get('BASE', f'http://127.0.0.1:{PORT}')
+
+def only_pulse(root):
+    """12/4: the hourly rebuild that moved nothing still leaves data/pulse.json in the site clone (reprice.py finish) so /status/ can show
+    it ran; when that file is the only change there is nothing new to check, so the crawl and the gate step aside (True)."""
+    try:
+        import subprocess
+        if not os.path.isdir(os.path.join(root, ".git")): return False
+        r = subprocess.run(["git", "status", "--porcelain", "--untracked-files=all"], capture_output=True, text=True, timeout=60, cwd=root)
+        ch = [l[3:].strip().strip('"') for l in r.stdout.splitlines() if l.strip()]
+        return r.returncode == 0 and bool(ch) and all(c == "data/pulse.json" for c in ch)
+    except Exception: return False
+if only_pulse(ROOT):
+    json.dump([], open(os.environ.get('CRAWL_OUT') or '/tmp/site_crawl.json', "w")); print("site_crawl: only data/pulse.json changed (a rebuild that moved nothing) - no pages to check"); sys.exit(0)
 pages = []
 for f in sorted(glob.glob(ROOT + '/**/index.html', recursive=True)):
     rel = os.path.relpath(os.path.dirname(f), ROOT); pages.append('/' if rel == '.' else '/' + rel + '/')

@@ -48,7 +48,20 @@ def name_of(path):
     return "Concept page " + " ".join(q[1:])
 
 
+def only_pulse(root):
+    """12/4: the hourly rebuild that moved nothing still leaves data/pulse.json in the site clone (reprice.py finish) so /status/ can show
+    it ran; when that file is the only change there is nothing new to check, so the crawl and the gate step aside (True)."""
+    try:
+        import subprocess
+        if not os.path.isdir(os.path.join(root, ".git")): return False
+        r = subprocess.run(["git", "status", "--porcelain", "--untracked-files=all"], capture_output=True, text=True, timeout=60, cwd=root)
+        ch = [l[3:].strip().strip('"') for l in r.stdout.splitlines() if l.strip()]
+        return r.returncode == 0 and bool(ch) and all(c == "data/pulse.json" for c in ch)
+    except Exception: return False
+
+
 def main():
+    if only_pulse(os.getcwd()): print("gate: only data/pulse.json changed (a rebuild that moved nothing) - nothing to hold"); return 0
     d = json.load(open(sys.argv[1] if len(sys.argv) > 1 else "/tmp/site_crawl.json")); bad = []; notes = []; held = []
     for r in sorted(d, key=lambda r: r["path"]):
         p = []
@@ -85,7 +98,7 @@ def main():
 # (data/build-status.json "suites") and shown on /status/, where the next session - or the owner - sees it within the hour.
 # Each suite here needs only the built site (SITE) and, for one, the sheet mirror (IN); none compares with a local build.
 SUITES_FAST = ["builder_first", "builder_sides", "builder_split", "builder_tap", "builder_mkstrip", "builder_gtap", "live_split"]   # every publish: about 90 s
-SUITES_FULL = SUITES_FAST + ["builder_fold", "player_hitrate", "season_miss", "move_chip", "slip_parity", "zerostat", "freshness", "status_page", "player_pastpj", "zerolog", "budget", "player_l10adj", "seo_ld", "scripts_page", "slip_notes", "storylines", "watchlist", "projtrail", "bp_zones", "bot_card", "playoffs_page", "social_xss", "team_scoring"]   # a full publish: about 2 minutes
+SUITES_FULL = SUITES_FAST + ["builder_fold", "player_hitrate", "season_miss", "move_chip", "slip_parity", "zerostat", "freshness", "status_page", "player_pastpj", "zerolog", "budget", "player_l10adj", "seo_ld", "scripts_page", "slip_notes", "storylines", "watchlist", "projtrail", "bp_zones", "bot_card", "playoffs_page", "social_xss", "team_scoring", "status_pulse"]   # a full publish: about 2 minutes
 def suites():
     if os.environ.get("GATE_SUITES", "") == "0": return
     if os.environ.get("GATE_SUITES", "") != "1" and not (os.path.isdir(".git") and os.path.isfile("CNAME") and os.path.isfile("sitemap.xml")): return   # only on the site clone

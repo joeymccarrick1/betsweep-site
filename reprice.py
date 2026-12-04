@@ -128,6 +128,24 @@ def log(*a): print(*a, flush=True)
 # football data reaches. Names, times and counts only: no log lines, no addresses, nothing from the environment. It is written into
 # the built site's data/ folder, so it goes live with the pages it describes and the page always describes the build being served.
 STEPS = []
+
+def write_pulse(clone, S, why, publish, min_moves):
+    """12/4 (roadmap #20, "a pulse for rebuilds that ran and left the site alone"): a scheduled rebuild publishes only when 3+ props or
+    main lines moved, so on a quiet afternoon the newest build on /status/ can be hours old with nothing wrong - and nothing showed the
+    hourly run had happened. Every run the job will publish (exit 0, not --publish none) leaves data/pulse.json in the clone: when it
+    ran and what it did. The job commits it even when nothing else changed; the crawl and the gate step aside for a run whose only
+    change is this file (tests/site_crawl.py, tests/gate.py only_pulse). /status/ shows it as "Rebuild checked ... ago"."""
+    try:
+        P = {"v": 1, "at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "started": S.get("started"), "publish": publish,
+             "week": S.get("week"), "result": why, "moved": S.get("main_moves"), "bar": min_moves, "copied": S.get("copied", 0),
+             "previews": S.get("previews_changed") or [], "gen": None}
+        g = subprocess.run(["git", "-C", HERE, "rev-parse", "--short", "HEAD"], capture_output=True, text=True, timeout=10)
+        if g.returncode == 0 and re.fullmatch(r"[0-9a-f]{6,12}", g.stdout.strip()): P["gen"] = g.stdout.strip()
+        os.makedirs(os.path.join(clone, "data"), exist_ok=True)
+        json.dump(P, open(os.path.join(clone, "data", "pulse.json"), "w"), separators=(",", ":")); log("[pulse] data/pulse.json: " + why[:120])
+        return P
+    except Exception as e: log("[pulse] not written: " + str(e)[:160])
+
 def write_status(S, W, new, clone=None):
     try:
         st = {"v": 1, "started": S.get("started"), "finished": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "week": W, "built": (new or {}).get("built"),
@@ -419,7 +437,9 @@ def main():
     ap.add_argument("--keep-in", action="store_true"); ap.add_argument("--skip-desk", action="store_true"); ap.add_argument("--min-moves", type=int, default=3)
     a = ap.parse_args(); clone = os.path.abspath(a.clone); S = {"started": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "publish": a.publish}
     def finish(code, why):
-        S["exit"] = code; S["result"] = why; log("REPRICE " + json.dumps(S, separators=(",", ":"))); sys.exit(code)
+        S["exit"] = code; S["result"] = why; log("REPRICE " + json.dumps(S, separators=(",", ":")))
+        if code == 0 and a.publish != "none": write_pulse(clone, S, why, a.publish, a.min_moves)
+        sys.exit(code)
     os.makedirs(IN, exist_ok=True); os.makedirs(OUT, exist_ok=True)
     S["base"] = fresh_base(clone); log("[base] " + S["base"])
     if not a.keep_in:
