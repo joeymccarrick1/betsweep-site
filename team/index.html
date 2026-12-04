@@ -305,7 +305,7 @@ html.lgopen{overflow:hidden}
   <div class="mast">
     <img src="/logo.png" alt="BetSweep" loading="lazy" decoding="async">
     <h1><small>Week 13</small><b>Fantasy</b></h1>
-    <p>Import your Sleeper league and the model grades it: the lineup it would start under your league's scoring, how many points you are leaving on the bench, your matchup odds, and the best free agents available. 312 players projected for Week 13. Built Fri 12/4 10:05 AM CT.</p>
+    <p>Import your Sleeper league and the model grades it: the lineup it would start under your league's scoring, how many points you are leaving on the bench, your matchup odds, and the best free agents available. 312 players projected for Week 13. Built Fri 12/4 10:18 AM CT.</p>
   </div>
   <nav class="nav" aria-label="jump to game"><a href="/boards/" class="tool">Matchup Boards</a> <a href="/team/compare/">Who should I start?</a> <a href="/trade/">Trade calculator</a> <a href="/dfs/">DFS</a></nav>
   
@@ -396,7 +396,7 @@ html.lgopen{overflow:hidden}
   </div>
  </div>
 </div>
-<script src="/team/data-603883887a87.js"></script>
+<script src="/team/data-5f81ad645d63.js"></script>
 <script>
 (function(){
   function $(s, r){ return (r || document).querySelector(s); }
@@ -524,7 +524,8 @@ html.lgopen{overflow:hidden}
     if(!p) return null;
     if(p.p === 'K' || p.p === 'DEF') return p.fp;   // kicker/defense models already produce fantasy points
     var pts = p.fp;
-    pts += (sc(s,'pass_yd',0.04) - 0.04) * p.py + (sc(s,'pass_td',4) - 4) * p.ptd + sc(s,'pass_int',-1) * p.int;
+    var Q0 = D.qb0 || {py: 0.04, ptd: 6, int: -2};   // 12/4: the sheet's own QB scoring, the base its projection is in
+    pts += (sc(s,'pass_yd',0.04) - Q0.py) * p.py + (sc(s,'pass_td',4) - Q0.ptd) * p.ptd + (sc(s,'pass_int',-1) - Q0.int) * p.int;
     pts += (sc(s,'rush_yd',0.1) - 0.1) * p.ry + (sc(s,'rush_td',6) - 6) * p.rtd;
     pts += (sc(s,'rec',1) - 1) * p.rec + (sc(s,'rec_yd',0.1) - 0.1) * p.rcy + (sc(s,'rec_td',6) - 6) * p.rctd;
     if(p.p === 'TE') pts += sc(s,'bonus_rec_te',0) * p.rec;
