@@ -1,0 +1,31 @@
+{
+ "week": 13,
+ "built": "2026-12-04T16:29:57+00:00",
+ "games": {
+  "KC-LA": "Rams without Nacua (24% of targets), 43.5 total, close-and-low the likeliest script at 36%. Play Emmett Johnson 15+ receiving yards.",
+  "ATL-DET": "54.5, the week's biggest total, under a roof that should stay closed. Lions -5.5, and DET by 10+ is the likeliest ending at 38%.",
+  "CHI-JAX": "Steady rain at Soldier Field with gusts to 22. Bears -3 at home, 44.5 total, and close-and-low is the likeliest script at 34%.",
+  "CIN-CLE": "Wind 25 gusting to 48 with rain in Cleveland, so deep balls and kicks both suffer. Bengals -7, 42.5 total, CIN by 10+ at 43%.",
+  "DEN-MIA": "Snow chance in Denver and Kyle McCord at quarterback for Miami. Broncos -16.5, and DEN by 10+ is a 70% ending on our number.",
+  "GB-NO": "Dome game, so no weather to blame. Packers -6.5 in New Orleans, and GB by 10+ is the likeliest ending at 41%.",
+  "LAC-TB": "DJ Uiagalelei starts for the Chargers. Bucs -6.5, TB by 10+ is the likeliest ending at 41%, and 41.5 is a low total.",
+  "NYG-SF": "Mac Jones starts for the 49ers. Still SF -6.5 at MetLife, and SF by 10+ leads the scripts at 41% with a 46.5 total.",
+  "TEN-WAS": "Rain all game in Nashville, gusts to 42, and the Titans are without Robinson and Spears. Commanders -3.5 with a 42.5 total.",
+  "ARI-PHI": "Backups on both sides: Joe Milton III for Philly, Josh Johnson for Arizona. 38.5 total, close-and-low the likeliest script at 40%.",
+  "BUF-NE": "Tommy DeVito starts for New England. Bills -9.5, and BUF by 10+ is a coin flip on our number at 50%.",
+  "CAR-MIN": "Kirk Cousins starts for Minnesota, indoors. Vikings -6.5, and MIN by 10+ is the likeliest ending at 41%.",
+  "HOU-PIT": "Sunday night in the rain with gusts to 39, and Mason Rudolph at quarterback for Pittsburgh. 37.5 total, close-and-low leads at 43%.",
+  "DAL-SEA": "51.5 on Monday night with a 34% rain chance in Seattle. Seahawks -6.5, and SEA by 10+ is the likeliest ending at 41%."
+ },
+ "legs": {
+  "Xavier Worthy|Receptions|3": "3+ catches at +116: done it in 7 of 11, and Chiefs catch legs are cashing above their prices. Model 53%.",
+  "Drake London|Under Receptions|5.5": "Model projects 5.1 catches and Detroit has held WR1s under their average in 5 of 8. A plus-money under at +102.",
+  "Tutu Atwell|Receiving Yards|15": "15+ yards at +104, cleared in 4 of 6. Model 54%, but Rams receiving legs keep falling short of their prices.",
+  "Ryan Flournoy|Receptions|3": "3+ catches in 7 of 11 and plus money at +116. Model 51% against 46% priced.",
+  "CJ Daniels|Receptions|3": "+280 for three catches with Nacua out. Model 32% against the 26% the price needs."
+ },
+ "picks": {},
+ "leans": {},
+ "owner_ok": [],
+ "note": "12/4 10:30 AM CT rewrite (owner 10:22 AM: 'Yes make sweep says better'): current spreads and totals, the right venues (JAX @ CHI, WAS @ TEN), this week's QB changes (Shedeur Sanders for CLE), and the kickoff forecast in every open-air game rated HIGH. No leans: an under lean left TEN-WAS and CIN-CLE with no agreeing slip, so the lines describe the weather rather than call the total. KC-LA's pick dropped (game played)."
+}

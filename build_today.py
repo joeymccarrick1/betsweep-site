@@ -104,6 +104,9 @@ def sections(IN_, OUT_, clone=None):
         SWC = json.load(open(os.path.join(OUT_, "sweepcards.json")))
         if int(SWC.get("week") or 0) != int(W): SWC = {}
     except Exception: SWC = {}
+    # 12/4: the line as the boards show it - with the kickoff forecast added when the forecast is HIGH under an open sky and the line does
+    # not talk about the weather (build_boards.py voice_line) - so a game's Sweep says reads the same on Today and on its card
+    if isinstance(SWC.get("lines"), dict): vg = dict(vg, **{g: t for g, t in SWC["lines"].items() if g in vg and t})
     swb = SWC.get("btn") or {}
     try: NEWS = json.load(open(os.path.join(IN_, "ctx_news.json")))
     except Exception: NEWS = {"players": []}

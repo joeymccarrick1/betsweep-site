@@ -67,6 +67,16 @@ if os.path.exists(P) and os.path.exists(Z):
                 k = html.unescape(k); pl, mk = k.split("|")[0], k.split("|")[1]; nlegs += 1
                 if mk in WXM or (mk == "Total" and pl.startswith("Over")): badw.append((gid, k))
         check(not badw, f"no passing / receiving over and no Over on the best parlay of an open-air game with a HIGH forecast ({len(hi)} such games, {nlegs} legs)" + (f": {badw[:4]}" if badw else ""))
+        # owner 12/4 10:22 AM ("Yes make sweep says better"): such a game's Sweep says line talks about the weather (the session's words, or
+        # the kickoff forecast the boards add when the line does not)
+        WXW = re.compile(r"\b(rain|rainy|wind|windy|gust|gusts|gusting|snow|snowy|storm|storms|weather|wet|sleet|forecast)\b", re.I); nsw, mute = 0, []
+        for gid in hi:
+            i = h.find(f'id="{gid}"'); e = h.find('<section class="card', i + 10) if i >= 0 else -1
+            sw = re.search(r'<p class="sweepsays"><i>Sweep says</i>(.*?)</p>', h[i:e if e > 0 else None], re.S) if i >= 0 else None
+            if not sw: continue
+            nsw += 1
+            if not WXW.search(html.unescape(re.sub(r"<[^>]+>", "", sw.group(1)))): mute.append(gid)
+        check(not mute, f"every Sweep says line in an open-air game with a HIGH forecast talks about the weather ({nsw} lines)" + (f": {mute}" if mute else ""))
     else: print("note: no data/scripts-w*.json - weather check skipped")
 else: print(f"note: no built boards page / zones file under {SITE} - page check skipped")
 # ---- 1b. owner 12/4 9:27 AM (GB-NO card): "These best parlay legs are a lot bigger than all the other games" - the iPhone's own text
