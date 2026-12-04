@@ -8,6 +8,81 @@
    "st": "Injured Reserve",
    "ts": "2026-12-02T20:10:12Z",
    "legs": {}
+  },
+  "Chimere Dike|2026-12-04T16:50": {
+   "pl": "Chimere Dike",
+   "tm": "TEN",
+   "pos": "WR",
+   "st": "Out",
+   "ts": "2026-12-04T16:50:12Z",
+   "legs": {
+    "Carnell Tate|Receptions|6": {
+     "pl": "Carnell Tate",
+     "m": "Receptions",
+     "ln": 6.0,
+     "built": 205,
+     "p": 0.3742,
+     "first": null,
+     "moved": null,
+     "now": 205.0,
+     "pulled": "2026-12-04 6:34"
+    },
+    "Carnell Tate|Receiving Yards|40": {
+     "pl": "Carnell Tate",
+     "m": "Receiving Yards",
+     "ln": 40.0,
+     "built": -210,
+     "p": 0.7042,
+     "first": null,
+     "moved": null,
+     "now": -210.0,
+     "pulled": "2026-12-04 6:34"
+    },
+    "Gunnar Helm|Receiving Yards|25": {
+     "pl": "Gunnar Helm",
+     "m": "Receiving Yards",
+     "ln": 25.0,
+     "built": 134,
+     "p": 0.4413,
+     "first": null,
+     "moved": null,
+     "now": 134.0,
+     "pulled": "2026-12-04 6:34"
+    },
+    "Gunnar Helm|Receptions|4": {
+     "pl": "Gunnar Helm",
+     "m": "Receptions",
+     "ln": 4.0,
+     "built": 240,
+     "p": 0.2741,
+     "first": null,
+     "moved": null,
+     "now": 240.0,
+     "pulled": "2026-12-04 6:34"
+    },
+    "Gunnar Helm|Longest Reception|20": {
+     "pl": "Gunnar Helm",
+     "m": "Longest Reception",
+     "ln": 20.0,
+     "built": 340,
+     "p": 0.1846,
+     "first": null,
+     "moved": null,
+     "now": 340.0,
+     "pulled": "2026-12-04 6:34"
+    },
+    "Carnell Tate|Longest Reception|30": {
+     "pl": "Carnell Tate",
+     "m": "Longest Reception",
+     "ln": 30.0,
+     "built": 210,
+     "p": 0.2714,
+     "first": null,
+     "moved": null,
+     "now": 210.0,
+     "pulled": "2026-12-04 6:34"
+    }
+   }
   }
  }
 }
