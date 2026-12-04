@@ -17,8 +17,13 @@ has kicked off gets no new points. At most 30 points a key (the first is kept). 
 import json, os, time, datetime
 MK = ("Passing Yards", "Passing TDs", "Rushing Yards", "Rush + Rec Yards", "Receiving Yards", "Receptions")
 def fname(week): return f"projtrail-w{int(week)}.json"
-def load(out_dir, week):
-    paths = ([os.path.join(os.environ["BS_SITE"], "data", fname(week))] if os.environ.get("BS_SITE") else []) + [os.path.join(out_dir, "data", fname(week))]
+def load(out_dir, week, built=False):
+    """update() reads the published copy (BS_SITE) first, so the trail survives every rebuild. built=True is for pages drawn AFTER the
+    builder ran in this same build (build_players.py): this build's merged copy in out/data comes first. 12/4 22:44 publish: the
+    player pages read the published copy, one point behind, and Bijan Robinson's row said 28.8 -> 28.3 under "proj 29.1"."""
+    site = [os.path.join(os.environ["BS_SITE"], "data", fname(week))] if os.environ.get("BS_SITE") else []
+    mine = [os.path.join(out_dir, "data", fname(week))]
+    paths = (mine + site) if built else (site + mine)
     for p in paths:
         try:
             d = json.load(open(p, encoding="utf-8"))

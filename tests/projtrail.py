@@ -28,6 +28,14 @@ check(n == 1 and nt.startswith("since ") and "FanDuel -112 → -125 at 50+" in n
 for i in range(40): L[1]["o"] = -100 - i; PT.update(d, 13, L, G, now=now + 60 * (i + 1))
 a = json.load(open(os.path.join(d, "data", PT.fname(13))))["k"]["P|Receiving Yards"]
 check(len(a) == 30 and a[0][2] == -112, "a key keeps 30 points, the first one among them")
+# 12/4 22:44: pages drawn after the builder must read THIS build's trail, not the published copy one point behind
+pub = tempfile.mkdtemp(); os.makedirs(os.path.join(pub, "data"))
+json.dump({"week": 13, "k": {"P|Receiving Yards": [[1, 50.0, -112, 44.0]]}}, open(os.path.join(pub, "data", PT.fname(13)), "w"))
+os.environ["BS_SITE"] = pub
+try:
+    n_pub = len(PT.load(d, 13)["k"]["P|Receiving Yards"]); n_built = len(PT.load(d, 13, built=True)["k"]["P|Receiving Yards"])
+finally: os.environ.pop("BS_SITE", None)
+check(n_pub == 1 and n_built == 30, f"update() starts from the published copy ({n_pub} point); pages read this build's copy ({n_built} points)")
 # ---- the built site
 B = os.path.join(SITE, "build", "index.html")
 W = None

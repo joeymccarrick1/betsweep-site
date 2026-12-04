@@ -27,7 +27,7 @@ E = html.escape
 S = PD.load(HERE); W = S.week
 # 12/4: how this week's main lines and projections moved, build by build (projtrail.py, written by build_builder.py)
 import projtrail as PT
-try: PTRAIL = PT.load(os.path.join(HERE, "out"), W)
+try: PTRAIL = PT.load(os.path.join(HERE, "out"), W, built=True)   # this build's trail (the builder already appended its point)
 except Exception: PTRAIL = None
 try:
     import booklinks as BL
