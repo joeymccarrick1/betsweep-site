@@ -1439,6 +1439,8 @@
     legs.forEach(function(l, i){ var t = M.fh[i]; if(t && l.fh) l.fh.forEach(function(f, j){ if(t[j] != null) f[2] = t[j]; }); });
     Object.keys(M.pf || {}).forEach(function(k){ var a = PF[k], t = M.pf[k]; if(a && t) a.forEach(function(f, j){ if(t[j] != null) f[2] = t[j]; }); });
     if(M.def) D.def = M.def;
+    // phase 2 (12/4): the other books' prices, on the same leg objects every list holds
+    if(M.bks || M.ba) legs.forEach(function(l, i){ var x = M.bks && M.bks[i], y = M.ba && M.ba[i]; if(x) l.bks = x; if(y) l.ba = y; });
     // every drawn leg carries its flags as a hidden block, sentences included, so what is on the page is drawn again: the view and the slip
     try { if(st.view === 'list') renderList(); else renderGames(); } catch(e){}
     try { renderSlip(); } catch(e){}
