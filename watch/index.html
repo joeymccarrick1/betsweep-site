@@ -62,7 +62,7 @@ a{color:var(--ink)}
 .wl .hd .x{margin-left:auto;font:inherit;font-size:20px;line-height:1;background:none;border:1px solid var(--line);border-radius:8px;min-width:40px;min-height:40px;color:var(--ink);cursor:pointer}
 .wl ul{list-style:none;margin:0;padding:0}
 .wl li{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto 44px;gap:4px 12px;align-items:center;padding:9px 14px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
-.wl li:last-child{border-bottom:0} .wl li .mk{font-weight:600;min-width:0} .wl li .px{font-family:var(--display);font-weight:700;font-size:17px}
+.wl li:last-child{border-bottom:0} .wl li .mk{font-weight:600;min-width:0} .wl li .mk small.mv{display:block;font-weight:500;font-size:12px;color:var(--mute);margin-top:2px} .wl li .px{font-family:var(--display);font-weight:700;font-size:17px}
 .wl li .pc{color:var(--mute);font-size:13px} .wl li .ed{font-size:13px;font-weight:700} .wl li .ed.up{color:var(--good)} .wl li .ed.dn{color:var(--bad)}
 .wl li .add{font:inherit;font-weight:800;font-size:18px;min-width:40px;min-height:40px;border-radius:8px;border:1.5px solid var(--red);background:none;color:var(--ink);cursor:pointer}
 .wl li .add.in{background:var(--red);border-color:var(--red);color:#fff} .wl li .add[disabled]{opacity:.45;cursor:default}
@@ -84,7 +84,13 @@ a{color:var(--ink)}
   function put(a){ try { localStorage.setItem(KEY, JSON.stringify(a)); } catch(e){} }
   var ORDER = ['Passing Yards', 'Passing TDs', 'Rushing Yards', 'Rush + Rec Yards', 'Receiving Yards', 'Receptions', 'Anytime TD', 'Longest Reception'];
   var SHORT = {'Passing Yards': 'pass yds', 'Passing TDs': 'pass TDs', 'Rushing Yards': 'rush yds', 'Rush + Rec Yards': 'rush + rec yds', 'Receiving Yards': 'rec yds', 'Receptions': 'catches', 'Longest Reception': 'longest catch'};
-  var D = null, W = 0;
+  var D = null, W = 0, TR = null;
+  function lt(v){ return v == null ? '-' : (Math.round(v) === v ? v + '+' : v + '+'); }
+  function when(t){ try { return new Date(t * 60000).toLocaleString('en-US', {weekday: 'short', hour: 'numeric', timeZone: 'America/Chicago'}).replace(',', ''); } catch(e){ return ''; } }
+  function moved(k){ var a = TR && TR[k]; if(!a || a.length < 2) return ''; var f = a[0], l = a[a.length - 1], b = [];
+    if(f[1] !== l[1]) b.push('main line ' + lt(f[1]) + ' → ' + lt(l[1])); else if(f[2] !== l[2]) b.push('FanDuel ' + am(f[2]) + ' → ' + am(l[2]));
+    if(f[3] != null && l[3] != null && Math.abs(f[3] - l[3]) >= 0.1) b.push('projection ' + f[3] + ' → ' + l[3]);
+    return b.length ? 'since ' + when(f[0]) + ': ' + b.join(', ') : ''; }
   function am(o){ return o > 0 ? '+' + o : '' + o; }
   function key(l){ return l.pl + '|' + l.m + '|' + Math.round(l.ln || 1); }
   function slip(){ try { var a = JSON.parse(localStorage.getItem('bs_slipk_w' + W) || '[]'); return Array.isArray(a) ? a : []; } catch(e){ return []; } }
@@ -101,7 +107,8 @@ a{color:var(--ink)}
       var sub = g ? (L[0].tm === g.home ? 'vs ' : '@ ') + E(opp) + ' · ' + E(g.kick || '') + (started(g) ? ' · kicked off' : '') : 'No props on this week\'s board';
       var rows = ORDER.map(function(m){ var x = L.filter(function(l){ return l.m === m; }); if(!x.length) return '';
         var b = x.reduce(function(p, l){ return Math.abs(l.o + 115) < Math.abs(p.o + 115) ? l : p; }), k = key(b), on = !!inSlip[k], e = Math.round((b.e || 0) * 1000) / 10;
-        return '<li data-rk="' + E(b.pl + '|' + b.m) + '"><span class="mk" data-rkn>' + E(rung(b)) + '</span><span class="px">' + am(b.o) + '</span><span class="pc">model ' + Math.round(b.p * 100) + '%</span>'
+        var mv = moved(b.pl + '|' + b.m);
+        return '<li data-rk="' + E(b.pl + '|' + b.m) + '"><span class="mk" data-rkn>' + E(rung(b)) + (mv ? '<small class="mv">' + E(mv) + '</small>' : '') + '</span><span class="px">' + am(b.o) + '</span><span class="pc">model ' + Math.round(b.p * 100) + '%</span>'
           + '<span class="ed ' + (e >= 0 ? 'up' : 'dn') + '">' + (e >= 0 ? '+' : '') + e.toFixed(1) + '</span><button type="button" class="add' + (on ? ' in' : '') + '" data-k="' + E(k) + '" aria-pressed="' + on + '" aria-label="' + (on ? 'In your slip: ' : 'Add to slip: ') + E(b.pl + ' ' + rung(b)) + '"' + (started(g) ? ' disabled' : '') + '>' + (on ? '✓' : '+') + '</button></li>'; }).join('');
       return '<section class="card" data-s="' + E(f.s) + '"><div class="hd"><div><a class="nm" href="/player/' + encodeURIComponent(f.s) + '/">' + E(f.n) + '</a> <small>' + E(f.t || '') + ' · ' + sub + '</small></div>'
         + '<button type="button" class="x" data-x="' + E(f.s) + '" aria-label="Take ' + E(f.n) + ' off your watchlist">★</button></div>'
@@ -121,7 +128,9 @@ a{color:var(--ink)}
   root.innerHTML = '<p class="none">Loading this week\'s lines…</p>';
   fetch('/b/ask.json', {cache: 'no-store'}).then(function(r){ if(!r.ok) throw 0; return r.json(); })
     .then(function(j){ return fetch(j.src).then(function(r){ if(!r.ok) throw 0; return r.text(); }); })
-    .then(function(js){ var s = js.indexOf('{'), e = js.lastIndexOf('}'); D = JSON.parse(js.slice(s, e + 1)); W = D.week; draw(); })
+    .then(function(js){ var s = js.indexOf('{'), e = js.lastIndexOf('}'); D = JSON.parse(js.slice(s, e + 1)); W = D.week; draw();
+      // 12/4: how each main line moved this week (projtrail.py) - drawn again when it lands; without it the rows simply have no "since" line
+      fetch('/data/projtrail-w' + W + '.json', {cache: 'no-store'}).then(function(r){ return r.ok ? r.json() : null; }).then(function(t){ if(t && t.k){ TR = t.k; draw(); } }).catch(function(){}); })
     .catch(function(){ root.innerHTML = '<p class="none">This week\'s board could not be loaded - try again in a minute.</p>'; });
 })();
 </script><nav class="nx" aria-label="Where to next"><h2>Where to next</h2><div class="nxl"><a href="/player/"><b>Players</b><small>Star more players</small></a><a href="/build/"><b>Parlay Builder</b><small>Build the slip</small></a><a href="/me/"><b>My BetSweep</b><small>Your slips and record</small></a></div></nav>
