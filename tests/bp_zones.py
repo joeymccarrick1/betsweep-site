@@ -37,6 +37,20 @@ if os.path.exists(P) and os.path.exists(Z):
     check(ncard > 0, f"the page has best-parlay cards with legs ({ncard})")
     check(not bad, f"no best-parlay leg is a losing zone in data/zones.json ({len(set(keys))} leg keys checked)" + (f": {bad[:5]}" if bad else ""))
 else: print(f"note: no built boards page / zones file under {SITE} - page check skipped")
+# ---- 1b. owner 12/4 9:27 AM (GB-NO card): "These best parlay legs are a lot bigger than all the other games" - the iPhone's own text
+# autosizing. Every page turns it off: the boards page in its own styles, the others through the shared stylesheet.
+def page_css(rel):
+    p = os.path.join(SITE, rel)
+    if not os.path.exists(p): return None
+    h = open(p, encoding="utf-8").read(); css = h
+    for href in re.findall(r'<link[^>]+rel="?stylesheet"?[^>]+href="(/[^"]+\.css)"', h) + re.findall(r'<link[^>]+href="(/[^"]+\.css)"[^>]+rel="?stylesheet"?', h):
+        f = os.path.join(SITE, href.lstrip("/").split("?")[0])
+        if os.path.exists(f): css += open(f, encoding="utf-8").read()
+    return css
+for rel in ("boards/index.html", "index.html", "build/index.html", "scripts/index.html"):
+    css = page_css(rel)
+    if css is None: print(f"note: no {rel} - skipped"); continue
+    check(bool(re.search(r'html\{[^}]*-webkit-text-size-adjust:100%', css)), f"{rel}: iPhone text autosizing is off (html -webkit-text-size-adjust:100%)")
 # ---- 2. the module against the builder's own numbers
 B = os.path.join(HERE, "out", "builder_data.json"); IN = os.path.join(HERE, "in")
 if os.path.exists(B) and os.path.exists(os.path.join(IN, "legsnaps.json")):

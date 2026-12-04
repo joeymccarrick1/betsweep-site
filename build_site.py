@@ -508,7 +508,10 @@ def _write_shared():
         if os.path.exists(src): shutil.copy(src, os.path.join(SITE, "s", "fonts", f))
     h2c = os.path.join(_ASSETS, "html2canvas.min.js")
     if os.path.exists(h2c): shutil.copy(h2c, os.path.join(SITE, "s", "html2canvas.min.js"))
-    site_css = FONT_CSS + _inner(NAV_CSS, "style") + "\n" + _inner(BRAND_CSS, "style") + "\n" + _FN.TABS_CSS + SCORE_TABS_CSS
+    # owner 12/4 9:27 AM, picture of the GB-NO card: "These best parlay legs are a lot bigger than all the other games". The iPhone enlarges
+    # text in some blocks on its own (text autosizing) - one card's Best Parlay came out about 1.4x. Turned off everywhere, so a size set in the
+    # CSS is the size on the phone (the game-confidence block already had it, 10/31).
+    site_css = "html{-webkit-text-size-adjust:100%;text-size-adjust:100%}\n" + FONT_CSS + _inner(NAV_CSS, "style") + "\n" + _inner(BRAND_CSS, "style") + "\n" + _FN.TABS_CSS + SCORE_TABS_CSS
     # team helmets (owner 11/26): the owner's 32 pictures, shipped to /s/hm/ and drawn by one shared rule per team
     import helmets as _HMS
     if os.path.isdir(os.path.join(_ASSETS, _HMS.SET)):   # only the set that is up is shipped (helmets.SET)
