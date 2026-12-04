@@ -284,4 +284,12 @@ def main():
     print(S["result"]); print("SOCIALGRADE " + json.dumps(S, separators=(",", ":")))
     return 0 if not S["result"].startswith("feed_grade refused") else 1
 
-if __name__ == "__main__": sys.exit(main())
+if __name__ == "__main__":
+    rc = main()
+    # 12/4 (owner: "How come our AI bot hasn't posted anything?"): sweeper101's own card rides this job too - the one job the database's
+    # scheduler starts every morning (9:40 AM Central), so a game day's card is queued before it goes up at 10. Never touches the grading.
+    if "--write" in sys.argv and (os.environ.get("FEED_GRADE_SECRET") or "").strip():
+        try:
+            import bot_post; bot_post.auto_queue(write=True, rest=rest)
+        except Exception as e: print("note: sweeper101's card not queued:", type(e).__name__, e)
+    sys.exit(rc)
