@@ -15,17 +15,21 @@ in/games.csv, and in/MIRROR.json = {"pulled": ISO UTC, "ranges": N, "rows": {nam
 import json, os, sys, time, base64, subprocess, urllib.request, urllib.parse
 
 SHEET = "1Tmt5vp--RhvErt6ZGm6vIje7hcrf-aFXovpRrUjENI8"
+# 12/4 (owner OK'd): growing tabs are pulled open-ended (no last row). 'AUTO - Game Day Status' had run to row 268 against a
+# 200-row pull, so Week 12's afternoon and night inactives never reached the site; 'AUTO - Book Odds' ran to 15,252 against 15,000.
+# The fixed-size tables (projections, Leg Board, boards, ranks, scripts, multipliers) keep their ranges. /status/ flags any tab that
+# fills a fixed range to its last row (freshness.py cut_off).
 RANGES = [("AUTO - QB Projections", "A1:AS300"), ("AUTO - RB Projections", "A1:BD300"), ("AUTO - WR Projections", "A1:AV300"), ("AUTO - TE Projections", "A1:AR250"),
-          ("V2 - Leg Board", "A4:R1604"), ("AUTO - First TD Odds", "A1:L1200"), ("AUTO - FanDuel Links", "A1:J6000"), ("AUTO - FanDuel Game Lines", "A1:K8000"),
-          ("2026 Matchup Boards", "A1:Q560"), ("AUTO - Defensive Stat Matchup Ranks", "A1:P68"), ("AUTO - Game Weather", "A3:P40"), ("AUTO - Weekly Availability", "A1:M300"),
-          ("V2 - Game Scripts", "A4:K20"), ("V2 - Best Legs", "A6:K60"), ("AUTO - Script Multipliers", "A1:H23"), ("AUTO - Boards Archive", "A1:F60"),
-          ("V2 - Boards Results Feed", "A1:AG1200"), ("V2 - Boards Results Feed", "AJ1:BK3000"), ("V2 - Weekly Scorecard", "A1:K200"), ("V2 - FanDuel Leg Snapshots", "A1:AB20000"),
-          ("AUTO - SGP Correlations", "A1:C80"), ("AUTO - Game Day Status", "A1:F200"), ("AUTO - Player Game Log", "A1:X6000"), ("AUTO - Kicker Projections", "A1:P100"),
-          ("AUTO - DST Projections", "A1:M50"), ("V1 - Eligible Fantasy Projections", "A1:I650"), ("AUTO - Snap Trends", "A1:J700"), ("V2 - First TD Board", "A3:P700"),
-          ("AUTO - Settings", "A1:B300"), ("AUTO - Model Calls Archive", "A1:AQ2000"), ("PROMO - Promoted Bets", "A1:N100"), ("AUTO - Book Odds", "A1:L15000"),
-          ("AUTO - Market Values", "A1:J1000"), ("AUTO - WR CB Matchups", "A1:AT2500"), ("AUTO - FanDuel Unders", "A1:L1500"), ("V2 - Model Best Picks", "A1:O20000"),
-          ("V2 - Closing Lines", "A1:J20000"), ("V2 - Unders Snapshots", "A1:L20000"), ("AUTO - Market Team Points", "A1:Z33"), ("AUTO - Confidence Archive", "A1:R3000"), ("AUTO - DK Salaries", "A1:L1500"),
-          ("ASSIST - Hunches", "A1:E200"), ("ASSIST - Slip Log", "A1:J500")]   # 12/1: the chat slip log, so the Tuesday grade (grade_assist.py) reads it from the mirror; 11/21 (owner: "Yeah add own hunches"): his own hunches for /hunches/ (hunches.py)
+          ("V2 - Leg Board", "A4:R1604"), ("AUTO - First TD Odds", "A1:L"), ("AUTO - FanDuel Links", "A1:J"), ("AUTO - FanDuel Game Lines", "A1:K"),
+          ("2026 Matchup Boards", "A1:Q560"), ("AUTO - Defensive Stat Matchup Ranks", "A1:P68"), ("AUTO - Game Weather", "A3:P40"), ("AUTO - Weekly Availability", "A1:M"),
+          ("V2 - Game Scripts", "A4:K20"), ("V2 - Best Legs", "A6:K60"), ("AUTO - Script Multipliers", "A1:H23"), ("AUTO - Boards Archive", "A1:F"),
+          ("V2 - Boards Results Feed", "A1:AG"), ("V2 - Boards Results Feed", "AJ1:BK"), ("V2 - Weekly Scorecard", "A1:K"), ("V2 - FanDuel Leg Snapshots", "A1:AB"),
+          ("AUTO - SGP Correlations", "A1:C80"), ("AUTO - Game Day Status", "A1:F"), ("AUTO - Player Game Log", "A1:X"), ("AUTO - Kicker Projections", "A1:P100"),
+          ("AUTO - DST Projections", "A1:M50"), ("V1 - Eligible Fantasy Projections", "A1:I"), ("AUTO - Snap Trends", "A1:J"), ("V2 - First TD Board", "A3:P"),
+          ("AUTO - Settings", "A1:B"), ("AUTO - Model Calls Archive", "A1:AQ"), ("PROMO - Promoted Bets", "A1:N"), ("AUTO - Book Odds", "A1:L"),
+          ("AUTO - Market Values", "A1:J"), ("AUTO - WR CB Matchups", "A1:AT"), ("AUTO - FanDuel Unders", "A1:L"), ("V2 - Model Best Picks", "A1:O"),
+          ("V2 - Closing Lines", "A1:J"), ("V2 - Unders Snapshots", "A1:L"), ("AUTO - Market Team Points", "A1:Z33"), ("AUTO - Confidence Archive", "A1:R"), ("AUTO - DK Salaries", "A1:L"),
+          ("ASSIST - Hunches", "A1:E"), ("ASSIST - Slip Log", "A1:J")]   # 12/1: the chat slip log, so the Tuesday grade (grade_assist.py) reads it from the mirror; 11/21 (owner: "Yeah add own hunches"): his own hunches for /hunches/ (hunches.py)
 BY_TITLE = {"ASSIST - Hunches": "owner_hunches.json", "ASSIST - Slip Log": "assist.json", "2026 Matchup Boards": "boards.json", "AUTO - Defensive Stat Matchup Ranks": "ranks.json", "AUTO - Game Weather": "weather.json",
             "AUTO - Weekly Availability": "avail.json", "V2 - Game Scripts": "scripts.json", "V2 - Leg Board": "legboard.json", "V2 - Best Legs": "bestlegs.json", "AUTO - Script Multipliers": "mult.json", "AUTO - Boards Archive": "archive.json", "V2 - Boards Results Feed": "results.json", "V2 - Weekly Scorecard": "scorecard.json", "V2 - FanDuel Leg Snapshots": "legsnaps.json", "AUTO - SGP Correlations": "corr.json", "AUTO - Game Day Status": "gameday.json", "AUTO - FanDuel Links": "links.json", "AUTO - FanDuel Game Lines": "gamelines.json", "AUTO - Model Calls Archive": "calls.json", "AUTO - Player Game Log": "gamelog.json", "AUTO - QB Projections": "proj_qb.json", "AUTO - RB Projections": "proj_rb.json", "AUTO - WR Projections": "proj_wr.json", "AUTO - TE Projections": "proj_te.json", "AUTO - Kicker Projections": "proj_k.json", "AUTO - DST Projections": "proj_dst.json", "V1 - Eligible Fantasy Projections": "eligible.json", "AUTO - Snap Trends": "snaps.json", "V2 - First TD Board": "firsttd.json", "AUTO - First TD Odds": "ftdodds.json", "AUTO - Settings": "settings.json", "PROMO - Promoted Bets": "promos.json", "AUTO - Market Values": "market.json", "AUTO - Book Odds": "bookodds.json", "AUTO - WR CB Matchups": "wrcb.json", "AUTO - DK Salaries": "dksal.json", "AUTO - Confidence Archive": "confarc.json", "AUTO - Market Team Points": "teammkt.json", "V2 - Closing Lines": "closing.json", "AUTO - FanDuel Unders": "unders.json", "V2 - Model Best Picks": "bestpicks.json", "V2 - Unders Snapshots": "undersnaps.json"}
 
