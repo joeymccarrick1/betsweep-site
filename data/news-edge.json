@@ -83,6 +83,114 @@
      "pulled": "2026-12-04 6:34"
     }
    }
+  },
+  "KaVontae Turpin|2026-12-04T19:30": {
+   "pl": "KaVontae Turpin",
+   "tm": "DAL",
+   "pos": "WR",
+   "st": "Out",
+   "ts": "2026-12-04T19:30:12Z",
+   "legs": {
+    "George Pickens|Receptions|6": {
+     "pl": "George Pickens",
+     "m": "Receptions",
+     "ln": 6.0,
+     "built": 124,
+     "p": 0.4198,
+     "first": null,
+     "moved": null,
+     "now": 124.0,
+     "pulled": "2026-12-04 6:34"
+    },
+    "CeeDee Lamb|Receiving Yards|83": {
+     "pl": "CeeDee Lamb",
+     "m": "Receiving Yards",
+     "ln": 83.0,
+     "built": -114,
+     "p": 0.4843,
+     "first": null,
+     "moved": null,
+     "now": -114.0,
+     "pulled": "2026-12-04 6:34"
+    },
+    "CeeDee Lamb|Receptions|8": {
+     "pl": "CeeDee Lamb",
+     "m": "Receptions",
+     "ln": 8.0,
+     "built": 110,
+     "p": 0.4231,
+     "first": null,
+     "moved": null,
+     "now": 110.0,
+     "pulled": "2026-12-04 6:34"
+    },
+    "CeeDee Lamb|Longest Reception|20": {
+     "pl": "CeeDee Lamb",
+     "m": "Longest Reception",
+     "ln": 20.0,
+     "built": -270,
+     "p": 0.6734,
+     "first": null,
+     "moved": null,
+     "now": -270.0,
+     "pulled": "2026-12-04 6:34"
+    },
+    "George Pickens|Longest Reception|30": {
+     "pl": "George Pickens",
+     "m": "Longest Reception",
+     "ln": 30.0,
+     "built": 170,
+     "p": 0.3077,
+     "first": null,
+     "moved": null,
+     "now": 170.0,
+     "pulled": "2026-12-04 6:34"
+    },
+    "George Pickens|Receiving Yards|70": {
+     "pl": "George Pickens",
+     "m": "Receiving Yards",
+     "ln": 70.0,
+     "built": 114,
+     "p": 0.3927,
+     "first": null,
+     "moved": null,
+     "now": 114.0,
+     "pulled": "2026-12-04 6:34"
+    },
+    "Ryan Flournoy|Receptions|4": {
+     "pl": "Ryan Flournoy",
+     "m": "Receptions",
+     "ln": 4.0,
+     "built": 280,
+     "p": 0.318,
+     "first": null,
+     "moved": null,
+     "now": 280.0,
+     "pulled": "2026-12-04 6:34"
+    },
+    "Ryan Flournoy|Receiving Yards|15": {
+     "pl": "Ryan Flournoy",
+     "m": "Receiving Yards",
+     "ln": 15.0,
+     "built": -230,
+     "p": 0.7213,
+     "first": null,
+     "moved": null,
+     "now": -230.0,
+     "pulled": "2026-12-04 6:34"
+    },
+    "Ryan Flournoy|Longest Reception|20": {
+     "pl": "Ryan Flournoy",
+     "m": "Longest Reception",
+     "ln": 20.0,
+     "built": 210,
+     "p": 0.2756,
+     "first": null,
+     "moved": null,
+     "now": 210.0,
+     "pulled": "2026-12-04 6:34"
+    }
+   }
   }
  }
 }
