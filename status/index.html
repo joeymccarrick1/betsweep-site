@@ -86,13 +86,21 @@ a{color:var(--ink)}
   function dur(m){ return m < 120 ? m + ' min' : Math.round(m / 60) + ' hours'; }
   function get(u){ return fetch(u, {cache: 'no-store'}).then(function(r){ if(!r.ok) throw 0; return r.json(); }); }
   var now = Date.now(), $ = function(i){ return document.getElementById(i); };
-  Promise.all([get('/data/build-status.json').catch(function(){ return null; }), get('/data/price-moves.json').catch(function(){ return null; })]).then(function(R){
-    var S = R[0], P = R[1], top = [], worst = 'ok', bump = function(c){ if(c === 'bad' || (c === 'warn' && worst === 'ok')) worst = c; return c; };
+  Promise.all([get('/data/build-status.json').catch(function(){ return null; }), get('/data/price-moves.json').catch(function(){ return null; }), get('/data/pulse.json').catch(function(){ return null; })]).then(function(R){
+    var S = R[0], P = R[1], PU = R[2], top = [], worst = 'ok', bump = function(c){ if(c === 'bad' || (c === 'warn' && worst === 'ok')) worst = c; return c; };
     // a scheduled rebuild is published only when three or more props or main lines have moved, so on a quiet day the newest published
     // build can be many hours old with nothing wrong: amber after a day, red after two. The price check below is the half-hourly pulse.
     if(S && S.finished){ var a = now - Date.parse(S.finished), c = bump(lvl(a, 24 * 60, 48 * 60));
       top.push(row(c, 'Site rebuilt ' + ago(a), 'Week ' + S.week + ' · ' + (S.legs || 0).toLocaleString() + ' legs priced · ' + (S.games || 0) + ' games · a new build goes out when prices move', when(S.finished))); }
     else top.push(row(bump('bad'), 'No build record on this copy', 'data/build-status.json did not load', ''));
+    // 12/4 (roadmap #20): the scheduled rebuild's own pulse (reprice.py data/pulse.json) - it runs hourly on game days and a few times a
+    // day otherwise, and publishes only when 3+ props or main lines moved, so this says it ran and what it found. Amber after 4 hours
+    // without one, red after 12 (the overnight gap is about 3).
+    if(PU && PU.at){ var pa = now - Date.parse(PU.at), cp = bump(lvl(pa, 4 * 60, 12 * 60)),
+        did = PU.copied ? 'published a new build' : (PU.previews && PU.previews.length ? 'refreshed ' + PU.previews.map(function(x){ return '/' + x + '/'; }).join(' and ') + ' only' : 'nothing to publish');
+      top.push(row(cp, 'Rebuild checked ' + ago(pa) + ': ' + did,
+        (PU.moved != null ? PU.moved + (PU.moved === 1 ? ' prop or main line' : ' props or main lines') + ' had moved' + (PU.copied ? '' : ' (' + (PU.bar || 3) + ' needed to publish)') : String(PU.result || '')) + (PU.publish === 'all' ? ' · a full publish was asked for' : ''),
+        when(PU.at))); }
     if(P && P.checked){ var b = now - Date.parse(P.checked), c2 = bump(lvl(b, 90, 6 * 60));
       top.push(row(c2, 'Prices checked ' + ago(b), (P.legs_checked || 0) + ' legs looked at · ' + ((P.moves || []).length) + ' moves on file', when(P.checked))); }
     else top.push(row(bump('warn'), 'No price check on record', 'data/price-moves.json did not load', ''));
