@@ -1396,6 +1396,13 @@ details.gdone>.gcard{margin:0 10px 10px}
 .tgt[hidden]{display:none}
 .take b{color:var(--good)}
 .flags{padding:8px 14px;font-size:12px;color:var(--warn);border-bottom:1px solid var(--line)}
+/* 12/4: the slip's notes in plain words, grouped - fix / fight / risk under the legs, the rest under More numbers */
+.snotes{padding:6px 14px 2px;display:grid;gap:8px} .snotes[hidden]{display:none}
+.nt{border-left:3px solid var(--warn);padding:2px 0 2px 10px} .nt b{display:block;font-size:12.5px;font-weight:800;letter-spacing:.01em;margin:0 0 2px;color:var(--ink)}
+.nt ul{margin:0;padding:0;list-style:none} .slip .nt li,.nt li{display:block;padding:0;border:0;font-size:13px;line-height:1.45;color:var(--ink);margin:3px 0}
+.nt.fix{border-left-color:var(--bad)} .nt.fix b{color:var(--bad)} .nt.info{border-left-color:var(--line)} .nt.info li{color:var(--mute)}
+.ntfix{font:inherit;font-size:12.5px;font-weight:700;display:inline-flex;align-items:center;margin:6px 0 2px;padding:4px 12px;min-height:36px;border-radius:8px;border:1px solid var(--bad);background:transparent;color:var(--bad);cursor:pointer}
+.flags .nt{margin:2px 0 8px}
 .sweepv{margin:10px 14px;padding:12px 14px;border:2px solid var(--red);border-radius:12px;background:var(--chalk)}
 .sweepv[hidden]{display:none}
 .sweepv .vh{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
@@ -2324,6 +2331,9 @@ BUILDER_JS = r"""
     box.innerHTML = h; box.hidden = false;
     box.dataset.txt = 'BetSweep on my ' + ls.length + '-leg ' + decToAm(priceDec) + ': ' + head + '. ' + pc(fair) + ' to cash, needs ' + pc(need) + '.' + (weak ? ' Weakest leg: ' + swName(weak.l) + '.' : '');
   }
+  // 12/4: a slip note's own fix ("Remove them") takes out exactly the legs it names
+  document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('#snotes .ntfix, #flags .ntfix'); if(!b) return;
+    String(b.getAttribute('data-ntdrop') || '').split(',').forEach(function(i){ if(i !== '') delete sel[+i]; }); if(st.view === 'list') renderList(); else renderGames(); renderSlip(); });
   document.addEventListener('click', function(e){
     var b = e.target.closest && e.target.closest('#sweepbtn, #sweepv button'); if(!b) return;
     if(b.id === 'sweepbtn'){ sweepOn = !sweepOn; renderSlip(); if(sweepOn){ var v = $('#sweepv'); if(v && v.scrollIntoView) v.scrollIntoView({block: 'nearest'}); } return; }
@@ -2405,7 +2415,7 @@ BUILDER_JS = r"""
     var ls = slipLegs(); var ul = $('#slipLegs');
     if(scb){ try { scb.innerHTML = ls.length ? scenBlock(ls) : ''; } catch(e){ scb.innerHTML = ''; } }
     $$('.slipbar .n').forEach(function(n){ n.textContent = ls.length; });
-    if(!ls.length){ ul.innerHTML = '<li class="empty">Tap <b>+ Add</b> on any leg. The slip prices the combination against the model, with same-game legs correlated the way the boards do it.</li>'; $('#price').innerHTML = ''; $('#take').style.display='none'; $('#flags').innerHTML=''; try { sweepBlock([], 0, 1, []); } catch(e){} $('.slipbar b').textContent = 'Your slip'; $('#tgt').hidden = true; fdButton(ls); dkButton(ls); hrButton(ls); bookNote(ls); save(); if (typeof renderSaved === 'function') renderSaved(); return; }
+    if(!ls.length){ ul.innerHTML = '<li class="empty">Tap <b>+ Add</b> on any leg. The slip prices the combination against the model, with same-game legs correlated the way the boards do it.</li>'; $('#price').innerHTML = ''; $('#take').style.display='none'; $('#flags').innerHTML=''; if($('#snotes')){ $('#snotes').innerHTML = ''; $('#snotes').hidden = true; } try { sweepBlock([], 0, 1, []); } catch(e){} $('.slipbar b').textContent = 'Your slip'; $('#tgt').hidden = true; fdButton(ls); dkButton(ls); hrButton(ls); bookNote(ls); save(); if (typeof renderSaved === 'function') renderSaved(); return; }
     ul.innerHTML = ls.map(function(l){ var lad = !isGL(l) && !isTD(l) && l.m !== 'First TD' && ladderOf(l).length > 1, tm2 = isGL(l) ? (l.side || l.tm || '') : l.tm;
       return '<li class="l2"><i class="hm"' + (tm2 ? ' data-hm="' + esc(tm2) + '" role="img" aria-label="' + esc(tm2) + '"' : '') + '></i><div class="t"><b>' + (isGL(l) ? esc(l.pl) : '<a class="pnl" href="/player/' + plSlug(l.pl) + '/">' + esc(l.pl) + '</a>') + ' ' + (isGL(l) ? '<small class="glsrc">' + esc(l.ms) + (l.src === 'fd' ? '' : ' · consensus') + '</small>' : l.m === 'First TD' ? 'first TD scorer' : isTD(l) ? 'anytime TD' : esc(lms(l)) + (lad ? '' : ' ' + lnTxt(l))) + riskTag(l) + flagMark(l) + '</b>'
         + (lad ? '<span class="ln2">' + fader(l, 'sl') + '</span>' : '')
@@ -2430,50 +2440,90 @@ BUILDER_JS = r"""
       + '<div><small>Model</small><b>' + pc(fair) + '</b><span>to hit · fair ' + toAm(fair) + ' · edge <i class="e ' + (fair-bookP>=0?'up':'dn') + '">' + (fair-bookP>=0?'+':'') + ((fair-bookP)*100).toFixed(1) + '</i></span></div>';
     var __pmb = $('#priceMore'); if(__pmb) __pmb.innerHTML = __pm;
     $('#take').style.display = ''; $('#take').innerHTML = 'Take it at <b>' + toAm(fair*0.95) + '</b> or better' + (sgp.length ? ' — it has same-game legs, so compare that number to FanDuel\'s same-game quote, not the multiplied price.' : '.');
-    var flags = [];
-    if(sgp.length) flags.push(sgp.length + ' game' + (sgp.length>1?'s':'') + ' with multiple legs (correlation priced in)');
-    var pls = {}; ls.forEach(function(l){ pls[l.pl] = (pls[l.pl]||0)+1; }); var dupe = Object.keys(pls).filter(function(p){ return pls[p] > 1; }); if(dupe.length) flags.push('same player twice: ' + dupe.join(', '));
+    // 12/4 (brief #9: "plainer conflict explanations"): every slip note is written twice. The old line stays in `flags` - the Sweep
+    // verdict and the "cannot win" banner read those words - and a plain one goes in `notes` with its kind: fix (the slip cannot win, or
+    // cannot be placed, as it stands - with a button that does the fix where there is only one), fight (legs that work against each
+    // other), risk (legs that fall together) and info (how it is priced). Fix, fight and risk notes show under the legs; info stays
+    // under "More numbers".
+    var flags = [], notes = [];
+    function note(k, raw, plain, fix){ flags.push(raw); notes.push({k: k, t: plain, fix: fix || null}); }
+    function nm(a){ return a.length <= 1 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
+    function legWord(n){ return n === 1 ? 'leg' : 'legs'; }
+    function un(a){ return a.filter(function(x, i){ return a.indexOf(x) === i; }); }   // a player named once, however many of his legs
+    if(sgp.length) note('info', sgp.length + ' game' + (sgp.length>1?'s':'') + ' with multiple legs (correlation priced in)',
+      (sgp.length > 1 ? sgp.length + ' games have' : 'One game has') + ' more than one leg. The chance above already allows for how legs from the same game rise and fall together.');
+    var pls = {}; ls.forEach(function(l){ pls[l.pl] = (pls[l.pl]||0)+1; }); var dupe = Object.keys(pls).filter(function(p){ return pls[p] > 1; });
+    if(dupe.length) note('risk', 'same player twice: ' + dupe.join(', '), nm(dupe) + (dupe.length > 1 ? ' are each' : ' is') + ' in this slip more than once. One quiet game from ' + (dupe.length > 1 ? 'either' : 'him') + ' loses every one of those legs.');
     // owner 11/15 (legs that fail together): the quarterback's passing legs and his pass catchers' receiving legs are one bet on that
     // passing game (keep in step with sweep.dependence), and the correlation matrix says how many separate bets the slip really is
     // owner 11/15 (show the real hit rate for the price): l.hp = what graded legs at this price in this market have hit, nudged by the model
     if(ls.length >= 2 && ls.every(function(l){ return l.hp || isGL(l); })){ var hj = 1, mj = 1, hs = []; ls.forEach(function(l){ var h = l.hp || l.p || 0.5; hj *= h; mj *= (l.p || h); if(!isGL(l)) hs.push(Math.round(h * 100) + '%'); });
-      if(hs.length && mj - hj >= 0.02) flags.push('reality check: legs at these prices have hit about ' + hs.join(', ') + ', so this slip is roughly ' + Math.round(hj * 100) + '% to cash before any same-game link (the model alone multiplies to ' + Math.round(mj * 100) + '%)'); }
+      if(hs.length && mj - hj >= 0.02) note('risk', 'reality check: legs at these prices have hit about ' + hs.join(', ') + ', so this slip is roughly ' + Math.round(hj * 100) + '% to cash before any same-game link (the model alone multiplies to ' + Math.round(mj * 100) + '%)',
+        'History check: legs at these prices have hit about ' + nm(hs) + ' of the time. At those rates this slip cashes about ' + Math.round(hj * 100) + '% of the time, less than the ' + Math.round(mj * 100) + '% the model\'s own numbers multiply to (before any same-game link).'); }
     var PASSM = {'Passing Yards':1, 'Receiving Yards':1, 'Receptions':1, 'Longest Reception':1, 'Passing TDs':1, 'Completions':1}, pg = {};
     ls.forEach(function(l){ if(isGL(l) || l.u || !PASSM[l.m] || !l.tm) return; (pg[l.tm] = pg[l.tm] || []).push(l); });
     Object.keys(pg).forEach(function(tm){ var x = pg[tm]; if(ls.length < 3 || x.length < 2 || !(x.length >= 3 || x.length * 2 > ls.length)) return;
       var qb = legs.filter(function(q){ return q.tm === tm && q.pos === 'QB' && q.m === 'Passing Yards'; })[0];
-      flags.push(x.length + ' of ' + ls.length + ' legs need ' + tm + '\'s passing game: one bad day from ' + (qb ? qb.pl : 'the quarterback') + ' sinks them together'); });
+      note('risk', x.length + ' of ' + ls.length + ' legs need ' + tm + '\'s passing game: one bad day from ' + (qb ? qb.pl : 'the quarterback') + ' sinks them together',
+        x.length + ' of your ' + ls.length + ' legs need ' + tm + '\'s passing game to work. If ' + (qb ? qb.pl : 'the quarterback') + ' has a bad day, they all lose at once.'); });
     if(ls.length >= 3){ var tot = 0; for(var ci = 0; ci < ls.length; ci++) for(var cj = 0; cj < ls.length; cj++) tot += ci === cj ? 1 : Math.max(0, corr(ls[ci], ls[cj]));
-      var neff = ls.length * ls.length / tot; if(neff <= ls.length - 0.8) flags.push('these ' + ls.length + ' legs move together enough to act like about ' + neff.toFixed(1) + ' separate bets, so they will tend to win or lose as a group'); }
-    var hiR = ls.filter(function(l){ return !isGL(l) && riskScore(l) >= 4; }); if(hiR.length) flags.push(hiR.length + ' high-risk leg' + (hiR.length>1?'s':'') + ' (' + hiR.map(function(l){ return l.pl; }).join(', ') + ')');
-    var warned = ls.filter(function(l){ return l.w; }); if(warned.length) flags.push(warned.length + ' leg' + (warned.length>1?'s':'') + ' carr' + (warned.length>1?'y':'ies') + ' a model warning');
+      var neff = ls.length * ls.length / tot; if(neff <= ls.length - 0.8) note('risk', 'these ' + ls.length + ' legs move together enough to act like about ' + neff.toFixed(1) + ' separate bets, so they will tend to win or lose as a group',
+        'These ' + ls.length + ' legs tend to win or lose as a group - the slip behaves more like ' + neff.toFixed(1) + ' separate bets than ' + ls.length + '.'); }
+    var hiR = ls.filter(function(l){ return !isGL(l) && riskScore(l) >= 4; });
+    if(hiR.length) note('risk', hiR.length + ' high-risk leg' + (hiR.length>1?'s':'') + ' (' + hiR.map(function(l){ return l.pl; }).join(', ') + ')',
+      nm(un(hiR.map(function(l){ return l.pl; }))) + (un(hiR.map(function(l){ return l.pl; })).length > 1 ? ' are' : ' is') + ' rated high risk - tap the leg\'s ⚠ to see why, or swap to a safer line.');
+    var warned = ls.filter(function(l){ return l.w; });
+    if(warned.length) note('info', warned.length + ' leg' + (warned.length>1?'s':'') + ' carr' + (warned.length>1?'y':'ies') + ' a model warning',
+      warned.length + ' ' + legWord(warned.length) + ' carr' + (warned.length > 1 ? 'y' : 'ies') + ' a model warning (' + nm(un(warned.map(function(l){ return l.pl; }))) + ') - tap the ⚠ beside ' + (warned.length > 1 ? 'each' : 'it') + ' to read it.');
     // owner 11/6 (parlay size): graded Weeks 6-8, legs at -130 or shorter returned about -9% each, and -8% to -23% even with a model edge -
     // a favorite adds price cost to a parlay, not safety. (owner 11/10: "I want the -300/200 slips" - the note keeps the graded fact and ends with
     // the house bar from /how/ instead of telling people off the format the site posts)
     // owner 11/6 (Ravens TNF): 2+ legs that need the same likely blowout loser to show up are one bet on that offense
     var bxt = {}; ls.forEach(function(l){ var g = games[l.g]; if(!g || !l.sc || !g.probs || (isGL(l) && l.m === 'Total')) return; var sw = g.probs.reduce(function(x, y){ return x + (+y || 0); }, 0) || 1;
       var kt = l.tm === g.a ? 3 : l.tm === g.b ? 0 : -1; if(kt < 0) return; if((+g.probs[kt] || 0) / sw >= 0.35 && l.sc[kt] <= l.p - 0.10){ var key = l.tm + '|' + l.g; (bxt[key] = bxt[key] || {tm: l.tm, opp: kt === 3 ? g.b : g.a, pr: (+g.probs[kt] || 0) / sw, n: 0}).n++; } });
-    Object.keys(bxt).forEach(function(k){ var x = bxt[k]; if(x.n >= 2) flags.push(x.n + ' legs need ' + x.tm + '\'s offense to show up, and ' + x.opp + ' wins by 10+ ' + Math.round(x.pr * 100) + '% of the time - in that game they all lose together (see "What does this slip need?")'); });
-    var fav = ls.filter(function(l){ return !isGL(l) && l.o != null && l.o <= -130; }); if(fav.length >= 2) flags.push(fav.length + ' legs at -130 or shorter: __FAV_TXT__. Keep the ones where matchup, projection and game script all agree');
-    var neg = ls.filter(function(l){ return l.e < 0; }); if(neg.length) flags.push(neg.length + ' leg' + (neg.length>1?'s':'') + ' priced worse than the model');
+    Object.keys(bxt).forEach(function(k){ var x = bxt[k]; if(x.n >= 2) note('fight', x.n + ' legs need ' + x.tm + '\'s offense to show up, and ' + x.opp + ' wins by 10+ ' + Math.round(x.pr * 100) + '% of the time - in that game they all lose together (see "What does this slip need?")',
+      x.n + ' legs need ' + x.tm + '\'s offense to show up, but the model has ' + x.opp + ' winning by 10+ in ' + Math.round(x.pr * 100) + '% of its games. In that game all ' + x.n + ' lose together.'); });
+    var fav = ls.filter(function(l){ return !isGL(l) && l.o != null && l.o <= -130; });
+    if(fav.length >= 2) note('info', fav.length + ' legs at -130 or shorter: __FAV_TXT__. Keep the ones where matchup, projection and game script all agree',
+      fav.length + ' legs are priced -130 or shorter. Short prices add cost, not safety: __FAV_TXT__. Keep the ones where matchup, projection and game script all agree.');
+    var neg = ls.filter(function(l){ return l.e < 0; });
+    if(neg.length) note('info', neg.length + ' leg' + (neg.length>1?'s':'') + ' priced worse than the model',
+      'FanDuel pays less than the model thinks ' + (neg.length > 1 ? 'these ' + neg.length + ' legs are' : 'this leg is') + ' worth: ' + nm(un(neg.map(function(l){ return l.pl; }))) + '.');
     var mixG = {}; ls.forEach(function(l){ mixG[l.g] = mixG[l.g] || {gl:0, pr:0}; mixG[l.g][isGL(l) ? 'gl' : 'pr']++; });
-    if(Object.keys(mixG).some(function(g){ return mixG[g].gl && mixG[g].pr; })) flags.push('game lines and player legs from the same game are priced together: the model uses how each stat moves with the margin and the total (e.g. QB passing yards rise with the total, RB rushing yards with a lead)');
-    ls.forEach(function(x){ if(x.m === 'Moneyline' && ls.some(function(y){ return y.m === 'Spread' && y.g === x.g && y.tm === x.tm; })) flags.push(x.pl + ' and his spread overlap (a cover usually means a win) - the model prices that, but the multiplied FanDuel price overstates the payout; the FanDuel SGP quote will be much shorter'); });
+    if(Object.keys(mixG).some(function(g){ return mixG[g].gl && mixG[g].pr; })) note('info', 'game lines and player legs from the same game are priced together: the model uses how each stat moves with the margin and the total (e.g. QB passing yards rise with the total, RB rushing yards with a lead)',
+      'A game line and player legs from the same game are priced together - a quarterback\'s yards rise with the total, a back\'s rushing yards with a lead.');
+    ls.forEach(function(x){ if(x.m === 'Moneyline' && ls.some(function(y){ return y.m === 'Spread' && y.g === x.g && y.tm === x.tm; })) note('fight', x.pl + ' and his spread overlap (a cover usually means a win) - the model prices that, but the multiplied FanDuel price overstates the payout; the FanDuel SGP quote will be much shorter',
+      x.pl + ' and the same team\'s spread nearly always win together, so they add little chance. FanDuel\'s same-game price will be much shorter than the legs multiplied.'); });
     // owner 10/26 (Javonte Williams 2+ rec on MNF: Dallas led all night, he ran 20+ times and caught nothing): backs catch fewer passes when their
     // team is ahead (2019-26 nflverse: RB1 -0.4 receptions, +2 carries when leading by 10+), so a back's receptions leg works against legs that need his team ahead
     ls.forEach(function(x){ if(x.pos !== 'RB' || (x.m !== 'Receptions' && x.m !== 'Receiving Yards')) return;
       var win = ls.filter(function(y){ return y.g === x.g && y.tm === x.tm && (y.m === 'Moneyline' || y.m === 'Spread'); });
       var rush = ls.filter(function(y){ return y.pl === x.pl && (y.m === 'Rushing Yards' || y.m === 'Rush Attempts'); });
-      if(win.length) flags.push(x.pl + ' ' + x.ms.toLowerCase() + ' works against ' + win.map(function(y){ return y.pl; }).join(' / ') + ': when ' + x.tm + ' gets ahead, backs run more and catch less - consider his rushing line instead');
-      if(rush.length) flags.push(x.pl + ' rushing and receiving legs pull in opposite directions (big rushing games come with a lead, when backs catch less) - pick one'); });
-    var gm = {}; ls.forEach(function(x){ if(x.m === 'Total'){ gm[x.g] = gm[x.g] || {}; gm[x.g][x.gl.side] = 1; } }); if(Object.keys(gm).some(function(g){ return gm[g].OVER && gm[g].UNDER; })) flags.push('over and under on the same game can never both hit');
-    var cons = ls.filter(function(l){ return l.src === 'cons'; }); if(cons.length) flags.push(cons.length + ' game line' + (cons.length>1?'s are':' is') + ' priced off the consensus market, not FanDuel, and cannot be sent to FanDuel - add ' + (cons.length>1?'them':'it') + ' by hand at FanDuel\'s number');
-    var gone = ls.filter(function(l){ return started(l.g); }); if(gone.length) flags.unshift(gone.length + ' leg' + (gone.length>1?'s are':' is') + ' from a game that already kicked off - FanDuel will not take ' + (gone.length>1?'them':'it') + ', so ' + (gone.length>1?'they are':'it is') + ' left out of the FanDuel slip; remove ' + (gone.length>1?'them':'it'));
-    var fg = {}; ls.forEach(function(l){ if(l.m === 'First TD') fg[l.g] = (fg[l.g]||0)+1; }); if(Object.keys(fg).some(function(g){ return fg[g] > 1; })) flags.push('two First TD legs in the same game can never both hit - the slip is dead as built');
-    ls.forEach(function(l){ if(l.m === 'First TD' && ls.some(function(x){ return x.m === 'Anytime TD' && x.pl === l.pl; })) flags.push(l.pl + ' first TD already implies his anytime TD - it adds nothing to the model chance and FanDuel will not pay for it, so it is left out of the price; remove it'); });
-    if(ls.some(function(l){ return l.m === 'First TD'; }) && !flags.some(function(f){ return f.indexOf('never both') >= 0; })) flags.push('First TD is a high-variance market: the model treats it as independent of the other legs except the rules above');
+      if(win.length) note('fight', x.pl + ' ' + x.ms.toLowerCase() + ' works against ' + win.map(function(y){ return y.pl; }).join(' / ') + ': when ' + x.tm + ' gets ahead, backs run more and catch less - consider his rushing line instead',
+        x.pl + '\'s ' + (x.m === 'Receptions' ? 'catches' : 'receiving yards') + ' leg works against ' + nm(un(win.map(function(y){ return y.pl; }))) + ': when ' + x.tm + ' gets ahead, backs run more and catch less. His rushing line fits this slip better.');
+      if(rush.length) note('fight', x.pl + ' rushing and receiving legs pull in opposite directions (big rushing games come with a lead, when backs catch less) - pick one',
+        x.pl + '\'s rushing and receiving legs pull against each other: his big rushing games come with a lead, when backs catch less. Keep one.'); });
+    var gm = {}; ls.forEach(function(x){ if(x.m === 'Total'){ gm[x.g] = gm[x.g] || {}; gm[x.g][x.gl.side] = 1; } });
+    if(Object.keys(gm).some(function(g){ return gm[g].OVER && gm[g].UNDER; })) note('fix', 'over and under on the same game can never both hit', 'This slip has the over and the under on the same game. Only one of them can hit, so the slip cannot win - remove one.');
+    var cons = ls.filter(function(l){ return l.src === 'cons'; });
+    if(cons.length) note('info', cons.length + ' game line' + (cons.length>1?'s are':' is') + ' priced off the consensus market, not FanDuel, and cannot be sent to FanDuel - add ' + (cons.length>1?'them':'it') + ' by hand at FanDuel\'s number',
+      nm(un(cons.map(function(l){ return l.pl; }))) + ' ' + (cons.length > 1 ? 'are' : 'is') + ' priced off the wider market, not FanDuel, so ' + (cons.length > 1 ? 'they' : 'it') + ' won\'t load into the FanDuel slip - add ' + (cons.length > 1 ? 'them' : 'it') + ' by hand.');
+    var gone = ls.filter(function(l){ return started(l.g); });
+    if(gone.length){ flags.unshift(gone.length + ' leg' + (gone.length>1?'s are':' is') + ' from a game that already kicked off - FanDuel will not take ' + (gone.length>1?'them':'it') + ', so ' + (gone.length>1?'they are':'it is') + ' left out of the FanDuel slip; remove ' + (gone.length>1?'them':'it'));
+      notes.unshift({k: 'fix', t: nm(un(gone.map(function(l){ return l.pl; }))) + (gone.length > 1 ? '\'s games have' : '\'s game has') + ' already kicked off. FanDuel won\'t take ' + (gone.length > 1 ? 'those legs' : 'that leg') + ', so ' + (gone.length > 1 ? 'they are' : 'it is') + ' left out of the FanDuel link.',
+        fix: {drop: gone.map(function(l){ return l.i; }), label: 'Remove ' + (gone.length > 1 ? 'them' : 'it')}}); }
+    var fg = {}; ls.forEach(function(l){ if(l.m === 'First TD') fg[l.g] = (fg[l.g]||0)+1; });
+    if(Object.keys(fg).some(function(g){ return fg[g] > 1; })) note('fix', 'two First TD legs in the same game can never both hit - the slip is dead as built', 'Two first-TD legs in the same game - only one player can score first, so the slip cannot win. Remove one.');
+    ls.forEach(function(l){ var a = ls.filter(function(x){ return x.m === 'Anytime TD' && x.pl === l.pl; })[0]; if(l.m === 'First TD' && a) note('fix', l.pl + ' first TD already implies his anytime TD - it adds nothing to the model chance and FanDuel will not pay for it, so it is left out of the price; remove it',
+      l.pl + '\'s first TD already means he scores, so his anytime TD adds nothing - and FanDuel won\'t pay for both.', {drop: [a.i], label: 'Remove his anytime TD'}); });
+    if(ls.some(function(l){ return l.m === 'First TD'; }) && !flags.some(function(f){ return f.indexOf('never both') >= 0; })) note('info', 'First TD is a high-variance market: the model treats it as independent of the other legs except the rules above',
+      'First TD is a long shot by nature: the model prices it on its own, apart from the other legs.');
     if(flags.some(function(f){ return f.indexOf('never both') >= 0 || f.indexOf('slip is dead') >= 0; })){ $('#take').innerHTML = '<b>This slip cannot win as built</b> - see the warning below.'; }
-    $('#flags').innerHTML = flags.map(function(f){ return '⚠ ' + esc(f); }).join('<br>');
+    var NH = {fix: 'Fix before you bet', fight: 'Legs working against each other', risk: 'Legs that fall together', info: 'Worth knowing'};
+    function noteGroups(ks){ return ks.map(function(k){ var x = notes.filter(function(n){ return n.k === k; }); if(!x.length) return '';
+      return '<div class="nt ' + k + '"><b>' + NH[k] + '</b><ul>' + x.map(function(n){ return '<li>' + esc(n.t) + (n.fix ? '<br><button type="button" class="ntfix" data-ntdrop="' + n.fix.drop.join(',') + '">' + esc(n.fix.label) + '</button>' : '') + '</li>'; }).join('') + '</ul></div>'; }).join(''); }
+    var sn = $('#snotes'); if(sn){ var top = noteGroups(['fix', 'fight', 'risk']); sn.innerHTML = top; sn.hidden = !top; }
+    $('#flags').innerHTML = noteGroups(sn ? ['info'] : ['fix', 'fight', 'risk', 'info']);
     try { sweepBlock(ls, fair, bookDec, flags); } catch(e){ var _sv = $('#sweepv'); if(_sv) _sv.hidden = true; }
     $('.slipbar b').textContent = ls.length + ' leg' + (ls.length>1?'s':'') + ' · FD ' + (sp.same && !sp.quoted ? '≈' : '') + decToAm(bookDec) + ' · fair ' + toAm(fair);
     XR = {ls: ls, dec: bookDec, fair: fair, same: sp.same && !sp.quoted};
@@ -2654,13 +2704,24 @@ BUILDER_JS = r"""
     return out;
   }
   function quick(kind){
-    var pool = legs.filter(function(l){ return !l.w && !l.alt && l.gd.indexOf('CONFIRMED') !== 0 && !started(l.g) && (st.game === 'all' || l.g === st.game) && !(l.z && l.z[0] === 'r') && !(window.BSRisk && window.BSRisk.avoid(l.pl, l.m)) && smartLeg(l); });   // owner 11/1: skip live injury / weather / owner-note risks; smartLeg = the 11/1 leg rules
+    var base, pool = base = legs.filter(function(l){ return !l.w && !l.alt && l.gd.indexOf('CONFIRMED') !== 0 && !started(l.g) && (st.game === 'all' || l.g === st.game) && !(l.z && l.z[0] === 'r') && !(window.BSRisk && window.BSRisk.avoid(l.pl, l.m)) && smartLeg(l); });   // owner 11/1: skip live injury / weather / owner-note risks; smartLeg = the 11/1 leg rules
     var bestOf = {}; pool.forEach(function(l){ var k = l.pl + '|' + l.m; if(!bestOf[k] || l.e > bestOf[k].e) bestOf[k] = l; }); pool = Object.keys(bestOf).map(function(k){ return bestOf[k]; });
     var picks = [];
     if(kind === 'anchor'){ picks = pickLegs(pool.filter(function(l){ return l.o <= -130 && l.e >= -0.005 && (l.o > -250 || l.p >= l.bk); }).sort(function(a,b){ return b.p - a.p; }), 3, {distinctGames: st.game === 'all'}); }
     if(kind === 'value'){ picks = pickLegs(pool.filter(function(l){ return l.o > -250 && l.o < 250 && l.e >= 0.015; }).sort(function(a,b){ return b.e - a.e; }), 4, {distinctGames: st.game === 'all'}); }
     if(kind === 'moon'){ picks = pickLegs(pool.filter(function(l){ return l.o >= 150 && l.e >= 0; }).sort(function(a,b){ return b.e - a.e; }), 5, {distinctGames: st.game === 'all'}); }
+    // 12/4 (brief #9, templates): the Daily Sweep, the house slip - three player overs priced -130 to -199, low risk only (the builder's
+    // own risk tag, as the owner's 11/7 rule asks), no touchdowns or game lines, one per player, and each leg holding up in the game's
+    // likeliest ending (its chance there at most 3 points under its overall chance), most likely first. In one game when a game is picked.
+    // (from every rung the filters keep, not only each player's best-edge one: that is often outside the -130 to -199 band; pickLegs then keeps
+    // each player's likeliest rung in the band)
+    if(kind === 'sweep'){ picks = pickLegs(base.filter(function(l){ var g = games[l.g]; if(isGL(l) || l.u || isTD(l) || l.o == null || l.o > -130 || l.o < -199 || l.e < 0 || riskScore(l) >= 2) return false;
+        if(g && g.probs && l.sc){ var top = g.probs.indexOf(Math.max.apply(null, g.probs)); if(l.sc[top] < l.p - 0.03) return false; } return true; })
+      .sort(function(a,b){ return b.p - a.p; }), 3, {distinctGames: st.game === 'all'}); }
     sel = {}; pick = {}; picks.forEach(function(l){ sel[l.i] = true; }); renderList(); renderSlip();
+    if(kind === 'sweep' && picks.length < 3){ var tn = document.createElement('div'); tn.className = 'addnote';
+      tn.textContent = (picks.length ? 'Only ' + picks.length + ' leg' + (picks.length > 1 ? 's meet' : ' meets') : 'No leg meets') + ' the Daily Sweep rules ' + (st.game === 'all' ? 'on the board' : 'in this game') + ' right now: a low-risk player over at -130 to -199 the model likes, that holds up in the likeliest script.';
+      document.body.appendChild(tn); setTimeout(function(){ tn.classList.add('out'); setTimeout(function(){ tn.remove(); }, 400); }, 5200); }
     if(window.innerWidth <= 900) $('.slipwrap').classList.add('open');
   }
   // ---- "Build me a +N" (owner 10/26): the most likely slip near a target price ----
@@ -3096,13 +3157,14 @@ body = f'''<div class="bld">
     <p class="hint" id="tgtHint" hidden>Moves the ‹ › faders for you: every leg with a ladder is re-picked so the slip's FanDuel price lands near the target, keeping the best model edge among the ways to get there.</p>
    </div>
    <ul id="slipLegs" class="legs2"></ul>
+   <div class="snotes" id="snotes" hidden></div>
    <div class="acts books3"><a class="fd" id="sendfd" href="#" target="_blank" rel="noopener" aria-disabled="true">Bet on FanDuel</a><a class="fd dk" id="senddk" href="#" target="_blank" rel="noopener" aria-disabled="true" style="display:none">DraftKings</a><a class="fd hr" id="sendhr" href="#" target="_blank" rel="noopener" aria-disabled="true" style="display:none">Hard Rock</a><button type="button" class="pri" id="savepin">Save</button></div>
    <p class="note" id="fdnote" style="padding-top:0"></p>
    <div class="acts tools2"><button type="button" class="pri save2" id="savesl">Save</button><button type="button" id="sweepbtn" title="A plain verdict on this slip: its chance against its price, the weakest leg and an easier swap">Sweep this slip</button><button type="button" class="social" id="postsl" title="Post this slip to BetSweep Social for others to tail and upvote">Post to Social</button><button type="button" class="pri" id="copy">Copy</button>{SHORTL.BTN_HTML}<button type="button" id="clear">Clear</button></div>
    <div class="sweepv" id="sweepv" hidden></div>
    <details class="more2" id="slipMore"><summary><b>More numbers</b><small>fair odds, edge, payout, warnings</small></summary><div class="price pm2" id="priceMore"></div><div class="take" id="take" style="display:none"></div><div class="flags" id="flags"></div></details>
    <details class="buildbox more2" id="buildBox"><summary><b>Build a slip for me</b><small>quick builds · pick a target price</small><i class="car">▾</i></summary>
-   <div class="quick"><button type="button" data-k="anchor">Anchor 3</button><button type="button" data-k="value">Value 4</button><button type="button" data-k="moon">Moonshot 5</button><span class="note" style="padding:4px 0 0;flex-basis:100%">Quick builds use clean legs (player props and game lines), one per player, one per game when "All games" is selected. Edit freely.</span></div>
+   <div class="quick"><button type="button" data-k="sweep" title="The house slip: three low-risk player overs priced -130 to -199 that hold up in the likeliest game script">Daily Sweep 3</button><button type="button" data-k="anchor">Anchor 3</button><button type="button" data-k="value">Value 4</button><button type="button" data-k="moon">Moonshot 5</button><span class="note" style="padding:4px 0 0;flex-basis:100%">Quick builds use clean legs (player props and game lines), one per player, one per game when "All games" is selected. Daily Sweep 3 is the house slip: low-risk player overs at -130 to -199 that fit the likeliest script. Edit freely.</span></div>
    <div class="gen" id="gen">
     <div class="grow"><b>Build me a</b><input id="genT" type="text" inputmode="numeric" value="+500" aria-label="target odds"><span class="presets"><button type="button" data-t="+150">+150</button><button type="button" data-t="+300">+300</button><button type="button" data-t="+500">+500</button><button type="button" data-t="+1000">+1000</button><button type="button" data-t="+5000">+5000</button></span></div>
     <div class="grow opts"><label><input id="genClean" type="checkbox" checked> clean legs</label><label><input id="genSoft" type="checkbox"> soft matchups</label><label title="Only legs with a green matchup on both sides (offense + defense)"><input id="genGreen" type="checkbox"> green matchups</label><label>legs <select id="genN"><option>3</option><option selected>4</option><option>5</option><option>6</option><option value="7">7 (long shot)</option><option value="8">8 (long shot)</option></select></label><input id="genX" type="text" placeholder="leave out a player (e.g. Walker)" aria-label="leave out players"></div>

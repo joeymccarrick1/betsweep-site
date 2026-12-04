@@ -59,9 +59,19 @@ if desk:
     if m:
         D = json.JSONDecoder().raw_decode(ds[ds.index("{", m.end() - 1):])[0]; dfl = [f for l in D["legs"] for f in (l.get("fh") or [])]
         ck(bool(dfl) and all(len(f) == 3 for f in dfl) and bool(D.get("def")), f"a Game Desk page carries its sentences and defense tables itself ({len(dfl)} flags)")
-        same = [(f'{l["pl"]}|{l["m"]}|{l.get("ln")}', l.get("w") or "") for l in D["legs"] if f'{l["pl"]}|{l["m"]}|{l.get("ln")}' in WDEC]
-        off = [k for k, w in same if WDEC[k] != w]
-        ck(len(same) >= 20 and not off, f"phase 2: every warning read back from the table is the Game Desk's own string ({len(same)} legs compared" + (f"; first off: {off[0]})" if off else ")"))
+    # phase 2: the warnings read back from the table against the Game Desk pages' own strings - only desk pages built with this builder
+    # page (a publish can keep a game's desk page from an earlier build, and its warnings are then that build's)
+    same = []
+    for dp in desk:
+        dd = sorted(glob.glob(os.path.join(os.path.dirname(dp), "data-*.js"))); ds = open(dd[0], encoding="utf-8").read() if dd else open(dp, encoding="utf-8").read()
+        m = re.search(r'window\.__BS = ', ds)
+        if not m: continue
+        D = json.JSONDecoder().raw_decode(ds[ds.index("{", m.end() - 1):])[0]
+        if D.get("built") != A.get("built"): continue
+        same += [(f'{l["pl"]}|{l["m"]}|{l.get("ln")}', l.get("w") or "") for l in D["legs"] if f'{l["pl"]}|{l["m"]}|{l.get("ln")}' in WDEC]
+    off = [k for k, w in same if WDEC[k] != w]
+    if not same: print("  (no Game Desk page from this build to read the warnings against - skipped)")
+    else: ck(not off, f"phase 2: every warning read back from the table is the Game Desk's own string ({len(same)} legs on desk pages from this build" + (f"; first off: {off[0]})" if off else ")"))
 
 SNAP = """()=>{var G=[].map.call(document.querySelectorAll('#games .gcard'),function(c){return c.id});
   var first=document.querySelector('#games .gcard');
