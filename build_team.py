@@ -194,7 +194,19 @@ try:
 except Exception as _e: print("[team] game-log recency skipped:", _e)
 
 stamp = datetime.datetime.now(__import__("zoneinfo").ZoneInfo("America/Chicago")).strftime("%a %-m/%-d %-I:%M %p")
-DATA = {"week": WEEK, "stamp": stamp, "players": PLAYERS, "all_alerts": ALL_LEAGUE_ALERTS}
+# 12/4: the sheet scores its QB projection ('Proj Fantasy Pts') with its own settings - 'AUTO - Settings' Pass Yds / FP, Pass TD FP,
+# INT FP: 25, 6 and -2 today (research/model_port/port.py fp_qb reproduces every row) - but scorePlayer() re-scored from a base of 4-point
+# passing TDs and no interceptions: in a Sleeper-default league (4 / -1) every QB came out 2 x pass TDs - 2 x INTs high (about +1.8 points),
+# and a 6-point league counted 8. The page now re-scores from the sheet's own base, read here.
+def _qb_base():
+    try:
+        st = {str(r[0]).strip(): r[1] for r in vals("settings.json") if len(r) > 1}
+        f = lambda k, d: float(str(st.get(k, d)).replace(",", "") or d)
+        return {"py": round(1 / f("Pass Yds / FP", 25), 6), "ptd": f("Pass TD FP", 6), "int": f("INT FP", -2)}
+    except Exception as e:
+        print("note: the sheet's QB scoring base was not read, using 25 yds / 6 / -2:", e); return {"py": 0.04, "ptd": 6.0, "int": -2.0}
+QB0 = _qb_base(); print(f"QB scoring base (the sheet's): {QB0}")
+DATA = {"week": WEEK, "stamp": stamp, "players": PLAYERS, "all_alerts": ALL_LEAGUE_ALERTS, "qb0": QB0}
 n_act = sum(1 for p in PLAYERS if p["act"])
 
 import fantasy_nav as _FN   # owner 11/17 evening: league bar + section tabs ("a lot of scrolling ... I have a ton of sleeper teams")
@@ -353,7 +365,8 @@ TEAM_JS = r"""
     if(!p) return null;
     if(p.p === 'K' || p.p === 'DEF') return p.fp;   // kicker/defense models already produce fantasy points
     var pts = p.fp;
-    pts += (sc(s,'pass_yd',0.04) - 0.04) * p.py + (sc(s,'pass_td',4) - 4) * p.ptd + sc(s,'pass_int',-1) * p.int;
+    var Q0 = D.qb0 || {py: 0.04, ptd: 6, int: -2};   // 12/4: the sheet's own QB scoring, the base its projection is in
+    pts += (sc(s,'pass_yd',0.04) - Q0.py) * p.py + (sc(s,'pass_td',4) - Q0.ptd) * p.ptd + (sc(s,'pass_int',-1) - Q0.int) * p.int;
     pts += (sc(s,'rush_yd',0.1) - 0.1) * p.ry + (sc(s,'rush_td',6) - 6) * p.rtd;
     pts += (sc(s,'rec',1) - 1) * p.rec + (sc(s,'rec_yd',0.1) - 0.1) * p.rcy + (sc(s,'rec_td',6) - 6) * p.rctd;
     if(p.p === 'TE') pts += sc(s,'bonus_rec_te',0) * p.rec;
