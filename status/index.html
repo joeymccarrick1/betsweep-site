@@ -106,24 +106,26 @@ a{color:var(--ink)}
     else top.push(row(bump('warn'), 'No price check on record', 'data/price-moves.json did not load', ''));
     // 12/3: how fresh each source was (freshness.py writes S.fresh). A row with "g" is graded here on the reader's clock (the sheet's
     // pulls: when one stalls, prices stop moving and no build goes out to say so); the others carry the grade the build gave them.
-    var F = (S && S.fresh) || [], late = [], rank = {ok: 0, warn: 1, bad: 2}, unp = null, cred = null;
+    var F = (S && S.fresh) || [], late = [], rank = {ok: 0, warn: 1, bad: 2}, unp = null, cred = null, gaps = [], NOTSRC = {unpriced: 1, credits: 1, lookup: 1, cut: 1};
     var frows = F.map(function(f){
       var c = f.lv || '', head = f.t, ms = f.a ? now - Date.parse(f.a) : NaN;
       if(f.g && !isNaN(ms)){ c = lvl(ms, f.g[0], f.g[1]); head += ' · pulled ' + ago(ms); }
       else if(f.v) head += ' · ' + f.v;
       else if(f.l != null) head += ' · ' + (f.l < 1 ? 'current' : dur(f.l) + ' old') + ' when the site was built';
       if(f.m && rank[f.m] > (rank[c] || 0)) c = f.m;
-      if((c === 'warn' || c === 'bad') && f.k !== 'unpriced' && f.k !== 'credits') late.push({t: f.t, c: c});
+      if((c === 'warn' || c === 'bad') && !NOTSRC[f.k]) late.push({t: f.t, c: c});
+      if((f.k === 'lookup' || f.k === 'cut') && c === 'warn') gaps.push(f);   // 12/4: a sheet lookup that misses players, a copy cut off at its range
       if(f.k === 'unpriced' && c === 'warn') unp = f;
       if(f.k === 'credits' && (c === 'warn' || c === 'bad')) cred = {f: f, c: c};   // 12/4: the odds service's credits - not a data source, a line of its own when low
       return row(c, head, f.d + (f.n && c !== 'ok' ? ' · ' + f.n : ''), f.a ? when(f.a) : '');
     });
     if(F.length){ var nbad = late.filter(function(x){ return x.c === 'bad'; }).length;
-      top.push(row(bump(nbad ? 'bad' : late.length ? 'warn' : 'ok'), late.length ? late.length + (late.length === 1 ? ' data source is ' : ' data sources are ') + (nbad ? 'stale' : 'behind') : 'All ' + F.filter(function(f){ return f.k !== 'unpriced' && f.k !== 'credits'; }).length + ' data sources are fresh',
+      top.push(row(bump(nbad ? 'bad' : late.length ? 'warn' : 'ok'), late.length ? late.length + (late.length === 1 ? ' data source is ' : ' data sources are ') + (nbad ? 'stale' : 'behind') : 'All ' + F.filter(function(f){ return !NOTSRC[f.k]; }).length + ' data sources are fresh',
         late.length ? late.map(function(x){ return x.t; }).join(', ') + ' · listed below' : 'each one is listed below with when it was last pulled', ''));
       // 12/3: players FanDuel posts yards or catch props for that the builder cannot price (no projection for a new role, or a name the
       // model does not know) - a data check, not a stale source, so a line of its own
       if(cred) top.push(row(bump(cred.c), 'Odds API credits are running low', cred.f.v, cred.f.a ? when(cred.f.a) : ''));
+      gaps.forEach(function(f){ top.push(row(bump('warn'), f.k === 'lookup' ? f.v.replace(/^([0-9]+) NOT FOUND that the projection tabs have: /, function(m, n){ return n + (n === '1' ? ' player with a projection is' : ' players with a projection are') + ' NOT FOUND on the Leg Board: '; }) : 'The sheet copy may be cut off: ' + f.v, f.d, '')); });
       if(unp) top.push(row(bump('warn'), unp.v.replace(/^([0-9]+) with yards or catch props: /, function(m, n){ return n + (n === '1' ? ' FanDuel player is' : ' FanDuel players are') + ' not priced: '; }), 'FanDuel posts yards or catch props for them; the model has no projection, does not know the name, or a sheet lookup misses him (markets after the team: only those are missing)', '')); }
     if(S){ var bad = (S.steps || []).filter(function(x){ return !x.ok; });
       top.push(row(bump(bad.length ? (bad.some(function(x){ return x.lv !== 'soft'; }) ? 'bad' : 'warn') : 'ok'), bad.length ? bad.length + (bad.length === 1 ? ' step' : ' steps') + ' did not finish' : 'Every step finished', bad.length ? bad.map(function(x){ return x.l; }).join(', ') : (S.steps || []).length + ' steps', ''));
