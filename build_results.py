@@ -155,6 +155,10 @@ def tile(big, label, sub="", cls=""):
     return f'<div class="tile {cls}"><b>{big}</b><span>{E(label)}</span>{f"<small>{sub}</small>" if sub else ""}</div>'
 def pctf(v): return "—" if v is None else f"{v*100:.0f}%"
 lh, ll, lp, lu = rec_of(L); ch, cl_, cp, cu = rec_of(clean); eh, el, ep, eu = rec_of(edge5)
+# 12/4 (brief #17 gap: "Weekly recap graphics from graded data"): the numbers the week's share image draws (RECAP_JS below), each taken
+# from the tile that shows it on this page - nothing is counted twice or differently
+RECAP = {"w": WEEK}
+if L: RECAP.update({"all": [lh, ll, round(lu, 1)], "clean": [ch, cl_, round(cu, 1)], "edge": [eh, el, round(eu, 1)]})
 mp_all, bp_all = avgp(L, "p"), avgp(L, "book")
 legs_tiles = (tile(f"{lh}–{ll}", "FanDuel legs we flagged", f"{pctf(lp)} hit · model said {pctf(mp_all)} · FanDuel's prices said {pctf(bp_all)} · {lu:+.1f}u at 1u each", "pos" if lu > 0 else "neg")
               + tile(f"{pctf(cp)}", "clean legs (no warnings)", f"{ch}–{cl_} · {cu:+.1f}u")
@@ -165,12 +169,14 @@ for m in PROPS + GL_MK:
     if not ls: continue
     h, lz, pr, u = rec_of(ls)
     rows_mk += f'<tr><td>{E(m)}</td><td>{h}–{lz}</td><td><b>{pctf(pr)}</b></td><td>{pctf(avgp(ls, "p"))}</td><td>{pctf(avgp(ls, "book"))}</td><td class="{"pos" if u >= 0 else "neg"}">{u:+.1f}u</td></tr>'
+    if h + lz >= 30 and (not RECAP.get("mkt") or u > RECAP["mkt"][3]): RECAP["mkt"] = [m, h, lz, round(u, 1)]   # the week's best market (30+ legs)
 mk_table = f'<div style="overflow-x:auto;max-width:100%"><table class="sc" style="min-width:0;width:100%;font-size:12.5px"><thead><tr><th>Market</th><th>W–L</th><th>Hit</th><th>Model</th><th>Price</th><th>Units</th></tr></thead><tbody>{rows_mk}</tbody></table></div>' if rows_mk else ""
 calls_tiles = ""
 if CS:
     for key, label in (("ml", "moneyline leans"), ("spread", "spread leans"), ("total", "over/under leans"), ("script", "game script called"), ("best_parlay", "best parlays")):
         r = crec(key)
         if not r: continue
+        if key == "best_parlay": RECAP["bp"] = [r[0], r[1]]
         sub = f"{r[0]}–{r[1]} · {CS['games']} games"
         if key == "ml" and CS.get("market_fav") and CS["market_fav"][1]:   # the honest comparison: what the closing favourites did, and how we did when we broke from them
             fv, dg = CS["market_fav"], CS.get("ml_disagree") or [0, 0]
@@ -231,6 +237,7 @@ try:
         PR.append({"title": str(r[2]).strip(), "n": nlegs, "fd": fdo, "hit": hit, "u": ((dec - 1) if hit else -1.0) if dec else (0.0 if hit else -1.0)})
     if PR:
         ph = sum(1 for x in PR if x["hit"]); pu = sum(x["u"] for x in PR)
+        RECAP["promo"] = [ph, len(PR) - ph, round(pu, 1)]
         promo_tiles = tile(f"{ph}–{len(PR)-ph}", "promoted bets we posted", f"{pu:+.1f}u at 1u each, at the posted FanDuel odds · {sum(x['n'] for x in PR)} legs across {len(PR)} slips", "pos" if pu > 0 else "neg")
         # owner 11/10: the Daily Sweep (the one house slip per game day; sweep.py) leads the block with the week's record and the season's
         try:
@@ -238,6 +245,7 @@ try:
             sw = [x for x in PR if SW.is_sweep(x["title"])]
             if sw:
                 sh = sum(1 for x in sw if x["hit"]); su = sum(x["u"] for x in sw); RS = SW.record(vals("promos.json"))
+                RECAP["sweep"] = [sh, len(sw) - sh, round(su, 1)]
                 promo_tiles = tile(f"{sh}–{len(sw)-sh}", "the Daily Sweep this week", f"{SW.fmt_u(su)} at 1u each · one house slip per game day · season {SW.record_text(RS, short=True)}", "pos" if su > 0 else "neg") + promo_tiles
         except Exception as _e: print("warn: Daily Sweep tile skipped:", _e)
         # owner 11/3 audit: core slips (under +2000) and lottery slips (+2000 and up, the Piss Missiles) are different products - show both records
@@ -280,6 +288,7 @@ try:
             d = T.setdefault(key, [0, 0, 0.0]); d[0] += 1; d[1] += int(hit); d[2] += ((o / 100) if o > 0 else (100 / -o)) if hit else -1.0
     if T.get("Model's Best, all"):
         n_, h_, u_ = T["Model's Best, all"]
+        RECAP["best"] = [h_, n_ - h_, round(u_, 1)]
         best_tiles = tile(f"{h_}–{n_-h_}", "the model's own picks (Model's Best tier)", f"{h_/n_*100:.0f}% hit · {u_:+.1f}u at 1u each · " + " · ".join(f"{k} {v[1]}–{v[0]-v[1]}" for k, v in T.items() if k != "Model's Best, all"), "pos" if u_ > 0 else "neg")
 except Exception as e: print("warn: Model's Best week record skipped:", e)
 promo_block = f'<h3>What we posted</h3><p class="exp">The slips BetSweep put out on X and Instagram that week, graded at the odds we posted. The leg pool above is everything the model priced; this is what we actually told you to bet. The last tile is the model\'s own frozen picks for the same week, so you can see whether the slips we built beat what the model would have led with.</p><div class="tiles">{promo_tiles}{best_tiles}</div>{promo_table}' if promo_tiles else ""
@@ -297,7 +306,7 @@ scorecard = f'''<section class="card scorecard expanded" id="scorecard">
   <div class="tiles">{proj_tiles}</div>{stat_table}
   <h3>Game by game</h3>{game_table}
  </div>
- <footer class="ft"><span class="brand"><img src="data:image/png;base64,{LOGO_S}" alt=""><span>BetSweep</span></span><span>Week {WEEK} receipt · frozen before kickoff, graded after</span><button class="snap" type="button" data-target="scorecard">Copy card as image</button><button class="snap story" type="button" data-target="scorecard">Story 9:16</button></footer>
+ <footer class="ft"><span class="brand"><img src="data:image/png;base64,{LOGO_S}" alt=""><span>BetSweep</span></span><span>Week {WEEK} receipt · frozen before kickoff, graded after</span><button class="snap recapbtn" type="button">Share the week</button><button class="snap" type="button" data-target="scorecard">Copy card as image</button><button class="snap story" type="button" data-target="scorecard">Story 9:16</button></footer>
 </section>'''
 summary = f'''<section class="card summary" id="summary">
  <header class="hd">{PLAYS}<div class="tm a"><b>Details</b><span>Week {WEEK} · beats, busts, markets</span></div>
@@ -343,6 +352,63 @@ try:
 </section>"""
 except FileNotFoundError: pass
 except Exception as e: print("warn: model calls section skipped:", e)
+# 12/4 (brief #17): the week's recap as a share image - drawn in the browser like the boards' Sweep says cards (same navy, chalk lines,
+# red bar, the real wordmark, the 21+ line), feed size 1080 x 1350 or story size 1080 x 1920. Every row is a tile on this page; the
+# "every leg we priced" row is always there, whatever it says, so the card cannot show only the good half of the week.
+RECAP_JS = r"""<style>.swov{position:fixed;inset:0;background:rgba(10,14,24,.86);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px}
+.swov img{max-width:min(92vw,520px);max-height:70vh;border-radius:12px}.swov .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.swov button,.swov a{font:inherit;font-weight:700;font-size:14px;padding:10px 14px;border-radius:10px;border:0;background:#f4efe3;color:#0d1626;text-decoration:none;cursor:pointer}.swov .p{background:#d7332a;color:#fff}</style>
+<script>(function(){
+  var R = window.__RECAP; if (!R) return;
+  var LOGO = new Image(); LOGO.src = '/wordmark.png';
+  function u(x){ return (x > 0 ? '+' : x < 0 ? '\u2212' : '') + Math.abs(x).toFixed(1) + 'u'; }
+  function rows(){ var o = [];
+    if (R.sweep) o.push(['The Daily Sweep', R.sweep[0] + '\u2013' + R.sweep[1], R.sweep[2]]);
+    if (R.promo) o.push(['Slips we posted', R.promo[0] + '\u2013' + R.promo[1], R.promo[2]]);
+    if (R.best) o.push(["Model's Best picks", R.best[0] + '\u2013' + R.best[1], R.best[2]]);
+    if (R.edge) o.push(['Clean legs, edge +5 or more', R.edge[0] + '\u2013' + R.edge[1], R.edge[2]]);
+    if (R.mkt) o.push(['Best market: ' + R.mkt[0], R.mkt[1] + '\u2013' + R.mkt[2], R.mkt[3]]);
+    if (R.all) o.push(['Every leg we priced', R.all[0] + '\u2013' + R.all[1], R.all[2]]);
+    if (R.bp) o.push(['Best parlays on the boards', R.bp[0] + '\u2013' + R.bp[1], null]);
+    return o; }
+  function fit(x, t, maxW, size, min, weight, fam){ var f = size; for (;;){ x.font = weight + ' ' + f + 'px ' + fam; if (x.measureText(t).width <= maxW || f <= min) break; f -= 2; }
+    if (x.measureText(t).width > maxW){ while (t.length > 4 && x.measureText(t + '\u2026').width > maxW) t = t.slice(0, -1); t += '\u2026'; } return t; }
+  var BC = '"Barlow Condensed", "Arial Narrow", Impact, sans-serif';
+  function draw(story){
+    var W = 1080, H = story ? 1920 : 1350, c = document.createElement('canvas'); c.width = W; c.height = H; var x = c.getContext('2d');
+    x.fillStyle = '#0d1626'; x.fillRect(0, 0, W, H);
+    x.strokeStyle = 'rgba(244,239,227,.06)'; x.lineWidth = 3; for (var i = -H; i < W; i += 90){ x.beginPath(); x.moveTo(i, H); x.lineTo(i + H, 0); x.stroke(); }
+    var pad = 90, top = story ? 240 : 96, inner = W - pad * 2;
+    x.fillStyle = '#d7332a'; x.fillRect(pad, top, 16, 124);
+    x.fillStyle = '#f4efe3'; var t1 = fit(x, 'WEEK ' + R.w + ' RECEIPT', inner - 40, 80, 50, 'italic 800', BC); x.fillText(t1, pad + 40, top + 72);
+    x.fillStyle = 'rgba(244,239,227,.7)'; var t2 = fit(x, 'FROZEN BEFORE KICKOFF \u00b7 GRADED AFTER', inner - 40, 38, 26, '700', BC); x.fillText(t2, pad + 40, top + 118);
+    // the footer first, so the rows know their room
+    var hasLogo = LOGO.complete && LOGO.naturalWidth > 0, lw = story ? 480 : 400, lh = hasLogo ? Math.round(lw * LOGO.naturalHeight / LOGO.naturalWidth) : 70, ty = H - (story ? 170 : 60), logoTop = ty - 40 - lh;
+    var note = 'Units at 1u a slip or leg, at the FanDuel price we froze.', noteY = logoTop - (story ? 60 : 40);
+    var rs = rows(), y0 = top + (story ? 230 : 190), room = noteY - 50 - y0, gap = story ? 22 : 14, rh = Math.max(84, Math.min(story ? 170 : 132, (room - gap * (rs.length - 1)) / rs.length));
+    rs.forEach(function(r, i){ var yT = y0 + i * (rh + gap), mid = yT + rh / 2;
+      x.fillStyle = i === rs.length - 1 && r[0].indexOf('Best parlays') < 0 ? 'rgba(244,239,227,.05)' : (i % 2 ? 'rgba(244,239,227,.05)' : 'rgba(244,239,227,.09)'); x.fillRect(pad, yT, inner, rh);
+      // right side: the record, then the units
+      var big = Math.round(Math.min(64, rh * 0.5)), ufs = Math.round(big * 0.8), right = W - pad - 28, uw = 0;
+      if (r[2] != null){ x.font = '800 ' + ufs + 'px ' + BC; x.textAlign = 'right'; x.fillStyle = r[2] > 0 ? '#5fcf93' : r[2] < 0 ? '#ef8a7e' : '#f4efe3'; x.fillText(u(r[2]), right, mid + ufs * 0.36); uw = x.measureText(u(r[2])).width + 34; }
+      x.font = '800 ' + big + 'px ' + BC; x.fillStyle = '#f4efe3'; x.textAlign = 'right'; x.fillText(r[1], right - uw, mid + big * 0.36); var rw = x.measureText(r[1]).width;
+      x.textAlign = 'left'; x.fillStyle = 'rgba(244,239,227,.82)'; var lab = fit(x, r[0], right - uw - rw - 40 - (pad + 28), Math.round(Math.min(40, rh * 0.32)), 24, '600', BC); x.fillText(lab, pad + 28, mid + 12); });
+    x.textAlign = 'left'; x.fillStyle = 'rgba(244,239,227,.62)'; fit(x, note, inner, story ? 34 : 30, 22, '600', BC); x.fillText(note, pad, noteY);
+    if (hasLogo) x.drawImage(LOGO, pad, logoTop, lw, lh); else { x.fillStyle = '#d7332a'; x.font = 'italic 900 64px ' + BC; x.fillText('BetSweep', pad, ty - 48); }
+    x.fillStyle = 'rgba(244,239,227,.75)'; x.font = '600 32px ' + BC; x.fillText('betsweep.co/receipts  \u00b7  21+  \u00b7  gamble responsibly', pad, ty);
+    return c; }
+  function show(){ var ov = document.createElement('div'); ov.className = 'swov'; document.body.appendChild(ov); var story = false;
+    function render(){ var c = draw(story); ov.innerHTML = '<img alt="Week ' + R.w + ' receipt card"><div class="row"><button type="button" class="p" data-a="share">Share image</button><button type="button" data-a="size">' + (story ? 'Feed size' : 'Story size') + '</button><button type="button" data-a="close">Close</button></div>';
+      ov.querySelector('img').src = c.toDataURL('image/png'); ov._c = c; }
+    render(); if (!(LOGO.complete && LOGO.naturalWidth > 0)) LOGO.addEventListener('load', function(){ if (ov.parentNode) render(); });
+    ov.addEventListener('click', function(ev){ var a = ev.target.getAttribute && ev.target.getAttribute('data-a'); if (ev.target === ov || a === 'close'){ ov.remove(); return; }
+      if (a === 'size'){ story = !story; render(); return; }
+      if (a === 'share'){ ov._c.toBlob(function(b){ var fn = 'betsweep-week-' + R.w + '-receipt' + (story ? '-story' : '') + '.png', file = new File([b], fn, {type: 'image/png'});
+        if (navigator.canShare && navigator.canShare({files: [file]})) navigator.share({files: [file], text: 'BetSweep Week ' + R.w + ' receipt: every leg frozen before kickoff, graded from the box score. betsweep.co/receipts'}).catch(function(){});
+        else { var l = document.createElement('a'), uu = URL.createObjectURL(b); l.href = uu; l.download = fn; document.body.appendChild(l); l.click(); l.remove(); setTimeout(function(){ URL.revokeObjectURL(uu); }, 4000); } }, 'image/png'); } }); }
+  document.addEventListener('click', function(ev){ var b = ev.target.closest && ev.target.closest('.recapbtn'); if (!b) return; ev.preventDefault(); ev.stopPropagation(); show(); }, true);
+})();</script>"""
+def recap_script():
+    return "<script>window.__RECAP = " + json.dumps(RECAP, separators=(",", ":")) + ";</script>" + RECAP_JS
 RESULTS_JS = """
 <script>
 // receipts: every scorecard opens and closes on a tap of its header (the boards use the view buttons; here there is one view)
@@ -378,7 +444,7 @@ page = (open(os.path.join(HERE, "template.html")).read().replace("</style>", CAL
         .replace("<title>BetSweep Matchup Boards</title>", f"<title>BetSweep Week {WEEK} Receipt</title>")
         .replace("<h1>Week {{WEEK}} · <b>Matchup Boards</b></h1>", f"<h1>Week {WEEK} · <b>Receipt</b></h1>")
         .replace("{{DESC}}", f"Built {stamp} CT. Every projection here was frozen before its kickoff and graded from the box score afterward; nothing was changed after the games.")
-        .replace("{{NAV}}", '<a href="#scorecard">Scorecard</a> <a href="#summary">Details</a> ' + ('<a href="#calls">Calls</a> ' if calls_html else '') + " ".join(nav)).replace("{{CARDS}}", scorecard + "\n" + summary + "\n" + calls_html + "\n" + '<button type="button" class="toggleall" id="toggleall">Open all games</button>\n' + "\n".join(cards) + RESULTS_JS)
+        .replace("{{NAV}}", '<a href="#scorecard">Scorecard</a> <a href="#summary">Details</a> ' + ('<a href="#calls">Calls</a> ' if calls_html else '') + " ".join(nav)).replace("{{CARDS}}", scorecard + "\n" + summary + "\n" + calls_html + "\n" + '<button type="button" class="toggleall" id="toggleall">Open all games</button>\n' + "\n".join(cards) + RESULTS_JS + recap_script())
         .replace("{{LOGO}}", LOGO).replace("{{BANNER}}", BANNER).replace("{{WEEK}}", str(WEEK)).replace("{{STAMP}}", stamp)
         .replace("{{ARCHIVE}}", '<nav class="archive" aria-label="back to boards"><span>Current</span><a href="https://claude.ai/artifact/RTTqiN3sdMHGgojimQ9hZv">This week\'s matchup boards →</a><a href="https://claude.ai/artifact/A7tt7rCuMgVvwSqBm9A7Pv">Season to date</a></nav>'))
 # hide the boards key (not relevant here)
