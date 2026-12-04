@@ -216,6 +216,61 @@ def unpriced_txt(up):
     return ", ".join(one(x) for x in up[:6]) + (f" and {len(up) - 6} more" if len(up) > 6 else "")
 
 
+# 12/4: two checks for gaps nothing else would show. (1) The mirror copies each tab through a fixed range (the site's
+# .github/sheets_pull.py RANGES); a copy that fills its range to the last row, with a name in that row's first cell, is probably cut
+# off: 'AUTO - Book Odds' ran to 15,252 rows against a 15,000-row pull, so about 250 Hard Rock prices (mostly WAS-TEN) never reached
+# the site. (2) A Leg Board row whose 'Model proj' says NOT FOUND for a player the projection tabs DO have is a sheet lookup that
+# misses him, not a missing projection: the Leg Board's QB lookups stopped at row 60 and five starting QBs had no yards prices.
+def pull_ranges(clone):
+    """{file: rows its pull range holds} from the clone's .github/sheets_pull.py, or {} when it cannot be read"""
+    try: src = open(os.path.join(clone, ".github", "sheets_pull.py"), encoding="utf-8").read()
+    except Exception: return {}
+    m = re.search(r"BY_TITLE\s*=\s*(\{.*?\})\s*\n", src, re.S)
+    try: by = json.loads(m.group(1)) if m else {}
+    except Exception: by = dict(re.findall(r'"([^"]+)":\s*"([A-Za-z0-9_]+\.json)"', m.group(1))) if m else {}
+    out = {}
+    for tab, c1, r1, c2, r2 in re.findall(r'\("([^"]+)",\s*"([A-Z]+)(\d+):([A-Z]+)(\d+)"\)', src):
+        f = "results_legs.json" if tab == "V2 - Boards Results Feed" and c1.startswith("AJ") else by.get(tab)
+        if f: out[f] = int(r2) - int(r1) + 1
+    return out
+
+
+CUT_MIN = 150      # tables sized to their range on purpose (32 teams, the script multipliers) are smaller than this; growing logs are not
+def cut_off(in_dir, clone):
+    """[(file, rows)] for copies that fill their whole pull range with data in the last row, or None when the ranges are unknown.
+    12/4 on the real copy: 'AUTO - Book Odds' (15,000 of 15,252 rows) and 'AUTO - Game Day Status' (200 of 268: Week 12's afternoon
+    and night inactives - Drake Maye, Brock Purdy - never reached the site, and every Week 13 row would land past the range)."""
+    rng = pull_ranges(clone) if clone else {}
+    if not rng: return None
+    out = []
+    for f, n in sorted(rng.items()):
+        if n < CUT_MIN: continue
+        v = _tab(in_dir, f)
+        if v and len(v) >= n and v[-1] and str(v[-1][0]).strip(): out.append((f, len(v)))
+    return out
+
+
+def lookup_misses(in_dir):
+    """names the Leg Board marks NOT FOUND although a projection tab has them, or None without a Leg Board"""
+    lb = _tab(in_dir, "legboard.json")
+    if not lb or "Model proj" not in lb[0]: return None
+    try:
+        import plydata
+        nm_ = plydata.norm
+    except Exception:
+        nm_ = _norm
+    known = set()
+    for f in ("proj_qb.json", "proj_rb.json", "proj_wr.json", "proj_te.json"):
+        v = _tab(in_dir, f)
+        if v and "Player" in v[0]:
+            i = v[0].index("Player"); known |= {nm_(r[i]) for r in v[1:] if len(r) > i and str(r[i]).strip()}
+    j = lb[0].index("Model proj"); out = []
+    for r in lb[1:]:
+        if len(r) <= j or str(r[j]).strip().upper() != "NOT FOUND" or "/" in str(r[0]) or "defense" in str(r[0]).lower(): continue
+        if nm_(r[0]) in known and r[0].strip() not in out: out.append(r[0].strip())
+    return out
+
+
 # 12/4 (brief #20 gap: "errors and credits"): the odds service's credits. The soccer price job (sports/snapshot_prices.py) saves the
 # account's remaining count from every answer's x-requests-remaining header in usage.json on the sport-prices branch; the NFL pulls in
 # the sheet spend from the same 20,000-a-month account (about 600 a day at full tilt: FanDuelOdds.gs CORE_PER_DAY x 1.15).
@@ -268,6 +323,18 @@ def collect(in_dir, site=None, clone=None, started=None, feeds_ref="origin/feeds
                         "v": (f"{len(up)} with yards or catch props: " + unpriced_txt(up)) if up else "none: every player with yards or catch props is priced",
                         "d": "FanDuel posts props for them that the site does not price: no projection (a new role), a name the model does not know, or a sheet lookup that misses him; markets after the team are the only ones missing; touchdown-only props left out",
                         "lv": "warn" if up else "ok"})
+    lk = lookup_misses(in_dir)
+    if lk is not None:
+        rows.insert(3, {"k": "lookup", "t": "Leg Board lookups",
+                        "v": (f"{len(lk)} NOT FOUND that the projection tabs have: " + ", ".join(lk[:6]) + (f" and {len(lk) - 6} more" if len(lk) > 6 else "")) if lk else "none: it finds every player the projection tabs have",
+                        "d": "NOT FOUND for a player with a projection is a sheet formula that misses him (12/4: the QB lookups stopped at row 60)",
+                        "lv": "warn" if lk else "ok"})
+    co = cut_off(in_dir, clone)
+    if co is not None:
+        rows.insert(4, {"k": "cut", "t": "Sheet copy ranges",
+                        "v": ("; ".join(f"{f.replace('.json', '')} fills all {n:,} rows of its range" for f, n in co[:4]) + (f" and {len(co) - 4} more" if len(co) > 4 else "")) if co else "none: every tab ends inside its range",
+                        "d": "the mirror copies each tab through a fixed range; rows past its end never reach the site",
+                        "lv": "warn" if co else "ok"})
     cr = credits(clone)
     if cr:
         rows.insert(3, {"k": "credits", "t": "Odds API credits", "a": cr["at"], "lv": cr["lv"],

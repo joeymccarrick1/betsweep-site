@@ -78,6 +78,27 @@ check(R4["unpriced"]["lv"] == "ok" and R4["unpriced"]["v"].startswith("none") an
 for f in ("links.json", "unders.json"): os.remove(os.path.join(IN, f))
 rows2, _ = F.collect(IN, SITE, None, started); R2 = {r["k"]: r for r in rows2}
 check(R2["props"]["lv"] == "warn" and "no rows" in R2["props"]["v"] and "board" not in R2, "with no props tab in the copy the props row turns amber and says why, and the Leg Board is not compared with nothing")
+# ---- 12/4: a Leg Board NOT FOUND for a player a projection tab has (a sheet lookup that misses him), and a copy that fills its range ----
+tab("legboard.json", [["Player", "Market", "Alt line (X+)", "FanDuel odds", "Team", "Opp", "Status", "Model proj"],
+    ["Td Only", "Passing Yards", "200", "-114", "", "", "ACTIVE", "NOT FOUND"], ["Td Only", "Rushing Yards", "15", "-114", "", "", "ACTIVE", "NOT FOUND"],
+    ["Ghost Guy", "Receptions", "3", "-110", "", "", "ACTIVE", "NOT FOUND"], ["Buffalo Bills Defense", "Anytime TD", "1", "500", "", "", "ACTIVE", "NOT FOUND"],
+    ["Td Only / Ghost Guy", "Anytime TD", "1", "200", "", "", "ACTIVE", "NOT FOUND"], ["New Starter", "Passing Yards", "200", "-110", "NO", "GB", "ACTIVE", "221.5"]])
+check(F.lookup_misses(IN) == ["Td Only"], f"a NOT FOUND for a player the projection tabs have is named once; a name no tab has, a defense and an either-or pair are not ({F.lookup_misses(IN)})")
+CL = os.path.join(tmp, "clone"); os.makedirs(os.path.join(CL, ".github"))
+open(os.path.join(CL, ".github", "sheets_pull.py"), "w").write(
+    'RANGES = [("AUTO - Book Odds", "A1:L200"), ("AUTO - QB Projections", "A1:B300"), ("V2 - Boards Results Feed", "A1:C200"),\n'
+    '          ("V2 - Boards Results Feed", "AJ1:AK200"), ("AUTO - Script Multipliers", "A1:H5")]\n'
+    'BY_TITLE = {"AUTO - Book Odds": "bookodds.json", "AUTO - QB Projections": "proj_qb.json",\n'
+    '            "V2 - Boards Results Feed": "results.json", "AUTO - Script Multipliers": "mult.json"}\n')
+tab("bookodds.json", [["Book", "Key", "Updated"]] + [["dk", f"k{i}", "2026-12-03 6:29"] for i in range(199)])
+tab("results_legs.json", [["Week", "Key"]] + [["13", f"x{i}"] for i in range(198)] + [["", ""]])
+tab("mult.json", [["Role|stat", "a"]] + [[f"r{i}", "1"] for i in range(4)])
+check(F.pull_ranges(CL) == {"bookodds.json": 200, "proj_qb.json": 300, "results.json": 200, "results_legs.json": 200, "mult.json": 5} and F.cut_off(IN, CL) == [("bookodds.json", 200)]
+      and F.cut_off(IN, None) is None,
+      f"a copy that fills its whole range with a name in the last row is flagged; one ending inside its range, one whose last row is blank, and a small table sized to its range are not ({F.cut_off(IN, CL)})")
+rows5, _ = F.collect(IN, SITE, CL, started, out_dir=OUTD); R5 = {r["k"]: r for r in rows5}
+check(R5["lookup"]["lv"] == "warn" and R5["lookup"]["v"] == "1 NOT FOUND that the projection tabs have: Td Only" and R5["cut"]["lv"] == "warn" and R5["cut"]["v"] == "bookodds fills all 200 rows of its range",
+      f"both show on /status/ as amber lines of their own ({R5['lookup']['v']} | {R5['cut']['v']})")
 shutil.rmtree(tmp)
 
 # the real thing, when it is in reach: the sheet copy and the site a session works with
