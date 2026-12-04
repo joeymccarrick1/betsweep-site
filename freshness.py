@@ -242,11 +242,14 @@ def cut_off(in_dir, clone):
     and night inactives - Drake Maye, Brock Purdy - never reached the site, and every Week 13 row would land past the range)."""
     rng = pull_ranges(clone) if clone else {}
     if not rng: return None
+    try: pulled = json.load(open(os.path.join(in_dir, "MIRROR.json"), encoding="utf-8")).get("rows") or {}   # counts before weekgate trims ./in
+    except Exception: pulled = {}
     out = []
     for f, n in sorted(rng.items()):
         if n < CUT_MIN: continue
         v = _tab(in_dir, f)
-        if v and len(v) >= n and v[-1] and str(v[-1][0]).strip(): out.append((f, len(v)))
+        got = max(len(v or []), int(pulled.get(f) or 0))
+        if v and got >= n and v[-1] and str(v[-1][0]).strip(): out.append((f, got))
     return out
 
 
