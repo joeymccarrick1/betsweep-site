@@ -1563,6 +1563,11 @@ for a, b, pl_all in blocks:
         else: BP_FROZEN.pop(gid, None)
     if not (_ko and float(_ko) < _BP_NOW):   # not kicked off: this build's read of the game replaces the one on file
         SC_FROZEN[gid] = {"a": a, "b": b, "pa": s[2], "pb": s[3], "probs": [s[5], s[6], s[7], s[8]], "most": s[9], "ko": _ko, "at": datetime.datetime.now(ZoneInfo("America/Chicago")).strftime("%Y-%m-%d %H:%M")}
+        # 12/4: the kickoff forecast the board showed, kept with the game's last read before kickoff - so far no forecast was kept anywhere
+        # (the feeds branch is one commit; the sheet tab is overwritten), which left a weather study with nothing to measure. A study of
+        # passing / receiving legs by wind and rain can start once a few weeks of these are on file (data/scripts-w<W>.json).
+        _wf = WX.get(frozenset([a, b]))
+        if _wf: SC_FROZEN[gid]["wx"] = {k: _wf.get(k) for k in ("roof", "temp", "wind", "gust", "ptype", "pch", "risk", "updated")}
     CONF_ROWS.append((gid, cf["grade"], cf["score"], [(k, t_) for _, k, t_ in cf["flags"]]))
     if _ko is None or _ko > datetime.datetime.now(ZoneInfo("UTC")).timestamp() * 1000:
         _m = cf["mkt"] or {}
