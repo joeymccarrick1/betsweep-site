@@ -11,7 +11,7 @@
   window.addEventListener('storage', function(e){ if(e.key === KEY) paint(); }); paint();
   /* the Players list: a row of your players above it */
   var pd = document.querySelector('.pd'), a0 = get(); if(pd && a0.length && !document.querySelector('.pmine')){ var row = document.createElement('p'); row.className = 'pmine';
-    row.innerHTML = '<b>\u2605 Your players</b>' + a0.map(function(x){ return '<a href="/player/' + encodeURIComponent(x.s) + '/">' + String(x.n).replace(/[&<>"]/g, '') + ' <small>' + String(x.t || '').replace(/[^A-Z]/g, '') + '</small></a>'; }).join('');
+    row.innerHTML = '<b>\u2605 Your players</b>' + a0.map(function(x){ return '<a href="/player/' + encodeURIComponent(x.s) + '/">' + String(x.n).replace(/[&<>"]/g, '') + ' <small>' + String(x.t || '').replace(/[^A-Z]/g, '') + '</small></a>'; }).join('') + '<a href="/watch/"><b>Watchlist \u2192</b></a>';   /* 12/4: their lines this week */
     pd.insertBefore(row, pd.firstChild); }
 })();
 (function(){
