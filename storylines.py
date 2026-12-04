@@ -5,7 +5,7 @@ Up to three one-line storylines per game, picked by weight from facts the build 
   - a stand-in quarterback (flags.Engine.backup_qb, the same check as the card's "Turnover risk" flag)
   - who is newly out with a real role (the card's "<team> missing pieces" flag: share of targets / carries)
   - a line that moved since our number (the card's "News since our number" flag)
-  - weather that matters (wind 15+ mph, or rain / snow likely, not under a roof)
+  - weather that matters (wind 15+ mph, or rain / snow likely) under an open sky - the schedule says outdoors or open
   - a rematch inside the season, and division games
   - streaks from this season's results in the nflverse schedule: straight wins or losses (3+), straight covers or misses against the
     closing spread (4+), straight overs or unders against the closing total (4+)
@@ -70,14 +70,17 @@ def lines(S, a, b, qb=(), flags=(), wx=None, fd=None, slate=(), n=3):
         if k == "News since our number":
             x = re.search(r"line moved ([\d.]+) pts? toward (\w+)", txt or "")
             if x and float(x.group(1)) >= 1.5: out.append((60 + min(20, 4 * float(x.group(1))), "move", f"The line has moved {float(x.group(1)):g} points toward {nm(x.group(2))} since our numbers were set."))
-    if wx and str(wx.get("roof") or "").lower() not in ("dome", "closed"):
+    cur = next((g for g in S["this"] if {g["away_team"], g["home_team"]} == {a, b}), None)
+    # weather only under an open sky: the schedule says outdoors or open (a retractable roof not yet decided - '' - is left out: Atlanta
+    # and Arizona close theirs for rain) and the forecast row is not a dome
+    open_sky = (cur.get("roof") in ("outdoors", "open")) if cur else str((wx or {}).get("roof") or "").lower() not in ("dome", "closed", "retractable")
+    if wx and open_sky and str(wx.get("roof") or "").lower() not in ("dome", "closed"):
         wind, gust, pt, pch = wx.get("wind") or 0, wx.get("gust") or 0, str(wx.get("ptype") or "").lower(), wx.get("pch") or 0
         bits = []
         if pt in ("rain", "snow", "sleet", "mix") and pch >= 60: bits.append(f"{pt} likely")
         if wind >= 15: bits.append(f"wind {wind:.0f} mph" + (f", gusts to {gust:.0f}" if gust and gust >= wind + 5 else ""))
         if bits: out.append((70 if (wind >= 18 or pt == "snow") else 55, "wx", "Weather game: " + " and ".join(bits) + "."))
     meet = [g for g in S["past"] if {g["away_team"], g["home_team"]} == {a, b}]
-    cur = next((g for g in S["this"] if {g["away_team"], g["home_team"]} == {a, b}), None)
     if meet:
         g = meet[-1]; m, _, _ = _row(g, a); w_, l_ = (a, b) if m > 0 else (b, a)
         hs, as_ = int(_f(g["home_score"])), int(_f(g["away_score"]))
