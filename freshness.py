@@ -195,6 +195,25 @@ def unpriced(in_dir, out_dir):
     return out
 
 
+# 12/4 (brief #20 gap: "errors and credits"): the odds service's credits. The soccer price job (sports/snapshot_prices.py) saves the
+# account's remaining count from every answer's x-requests-remaining header in usage.json on the sport-prices branch; the NFL pulls in
+# the sheet spend from the same 20,000-a-month account (about 600 a day at full tilt: FanDuelOdds.gs CORE_PER_DAY x 1.15).
+NFL_PER_DAY, SOCCER_CAP = 600, 1200
+def credits(clone, now=None):
+    """{"left", "at", "soccer", "need", "lv"} from the sport-prices branch, or None when it is out of reach"""
+    import subprocess, calendar
+    if not clone: return None
+    try:
+        subprocess.run(["git", "-C", clone, "fetch", "-q", "--depth", "1", "origin", "+sport-prices:refs/remotes/origin/sport-prices"], capture_output=True, timeout=60)
+        u = json.loads(subprocess.run(["git", "-C", clone, "show", "origin/sport-prices:usage.json"], capture_output=True, timeout=30).stdout)
+    except Exception: return None
+    left = u.get("account_left")
+    if left is None: return None
+    now = now or dt.datetime.now(dt.timezone.utc); mon = now.strftime("%Y-%m")
+    days = calendar.monthrange(now.year, now.month)[1] - now.day + 1
+    need = days * NFL_PER_DAY; spent = sum(v for v in (u.get(mon) or {}).values() if isinstance(v, (int, float)))
+    lv = "ok" if left >= need else "warn" if left >= 0.6 * need else "bad"
+    return {"left": int(left), "at": u.get("updated"), "soccer": int(spent), "need": need, "days": days, "lv": lv}
 def collect(in_dir, site=None, clone=None, started=None, feeds_ref="origin/feeds", out_dir=None):
     """(rows, data) - rows for /status/'s freshness list; data adds 'gamelog_through' to the record's 'how far the data reaches'"""
     started = _iso(started) if isinstance(started, str) else started
@@ -228,6 +247,11 @@ def collect(in_dir, site=None, clone=None, started=None, feeds_ref="origin/feeds
                         "v": (f"{len(up)} with yards or catch props: " + ", ".join(nm + (f" ({tm})" if tm else "") for nm, tm in up[:6]) + (f" and {len(up) - 6} more" if len(up) > 6 else "")) if up else "none: every player with yards or catch props is priced",
                         "d": "FanDuel posts props for them but the model has no projection (a new role) or does not know the name; touchdown-only props left out",
                         "lv": "warn" if up else "ok"})
+    cr = credits(clone)
+    if cr:
+        rows.insert(3, {"k": "credits", "t": "Odds API credits", "a": cr["at"], "lv": cr["lv"],
+                        "v": f"{cr['left']:,} left on the account · the NFL pulls need about {cr['need']:,} for the {cr['days']} days to the month's end · soccer has used {cr['soccer']:,} of its {SOCCER_CAP:,}",
+                        "d": "the odds service the sheet's FanDuel pulls and the soccer price job share (20,000 a month); the count is read from the soccer job's last answer"})
     at, n = newest(_tab(in_dir, "gamelines.json"), "Pulled at (CT)")
     rows.append({"k": "lines", "t": "FanDuel game lines", "d": "pulled every 6 hours", "a": _z(at), "g": [7 * HOUR, 13 * HOUR]} if at else
                 {"k": "lines", "t": "FanDuel game lines", "d": "pulled every 6 hours", "v": "no time on its rows", "lv": "warn"})
