@@ -654,6 +654,11 @@ try:
     for _r in _v[1:]:
         if _r and _r[0] and len(_r) > max(_is, _it) and num(_r[_is]) is not None and num(_r[_it]): FDMAIN[_r[0]] = (num(_r[_is]), num(_r[_it]))
 except Exception: pass
+# 12/4: automatic storylines (storylines.py) - this season's schedule and results, and the week's FanDuel lines for "the week's lowest total"
+import storylines as STORY
+try: STORY_S = STORY.load(IN, 2026, WEEK)
+except Exception as _e: STORY_S = {"past": [], "this": [], "week": WEEK}; print("note: storylines have no schedule:", _e)
+STORY_SLATE = [(t, v[0], v[1]) for t, v in FDMAIN.items()]
 # 2026-10-29 (owner 10/27 "do the others"): strength-of-schedule multipliers per player (build_sos.py -> out/sos_values.json ->
 # 'AUTO - SOS Adjust'; the Leg Board applies them in Model proj as z_s), so the yards / receptions chips match the legs again.
 SMULT = {}
@@ -1516,6 +1521,12 @@ for a, b, pl_all in blocks:
         if _tq:
             _windy = bool(w and (w.get("wind") or 0) >= 12 and str(w.get("roof")) != "dome")
             cf["flags"].append((2, "Turnover risk", f"{_tq['qb'] or 'A stand-in'} starts at quarterback for {_t} in place of {_tq['for']}. Since 2022 a defense facing a stand-in has scored a touchdown in 8.9% of games against 5.2% otherwise" + (f", and 11.7% with wind of 12+ mph (a small sample); the forecast has {w['wind']:.0f}" if _windy else "") + f". Be careful with {_t}'s touchdown legs."))
+    # 12/4 (brief: "Automatic storylines"): up to three one-line storylines under the kickoff line, from facts this build already has
+    try:
+        _qbs = [(_t, FE.backup_qb(_t, struggling=False)) for _t in (a, b)]
+        story_html = STORY.html_block(STORY.lines(STORY_S, a, b, qb=[x for x in _qbs if x[1]], flags=[(k, t_) for _, k, t_ in cf["flags"]],
+                                                  wx=WX.get(frozenset([a, b])), fd=FDMAIN.get(a), slate=STORY_SLATE))
+    except Exception as _e: story_html = ""; print(f"note: storylines skipped for {a}-{b}:", _e)
     _lean = sweep_lean(gid, a, b)
     # owner 11/16 (first Monday rebuild since the publish check was fixed): a game that has kicked off gets no best parlay. Its pre-game
     # prices are gone, and a slip for a finished game reads as broken (DET-NE "Under 50.5 + NE +2.5" sat on the card the morning after
@@ -1573,6 +1584,7 @@ for a, b, pl_all in blocks:
   <div class="tm b{" win" if _hr == _win else ""}">{badge(_hr)}{win_name(_hr) if _hr == _win else f'<b title="{NAMES.get(_hr, _hr)}" data-t="{_hr}">{_hr}</b>'}</div>
  </header>
  {info}
+ {story_html}
  {conf_html}
  {voice_line(gid)}
  {bp_html}
