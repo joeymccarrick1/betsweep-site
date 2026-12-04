@@ -156,6 +156,18 @@
    "gap": 3.2,
    "p": 0.3192,
    "seen": "2026-12-03 14:35"
+  },
+  "Jaylen Warren|Rushing Yards|80": {
+   "pl": "Jaylen Warren",
+   "m": "Rushing Yards",
+   "ln": 80.0,
+   "g": "HOU-PIT",
+   "fd": 188.0,
+   "dk": 162.0,
+   "hr": 155.0,
+   "gap": 3.4,
+   "p": 0.2883,
+   "seen": "2026-12-03 18:34"
   }
  }
 }
