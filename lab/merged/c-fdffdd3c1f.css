@@ -339,6 +339,13 @@ details.gdone>.gcard{margin:0 10px 10px}
 .tgt[hidden]{display:none}
 .take b{color:var(--good)}
 .flags{padding:8px 14px;font-size:12px;color:var(--warn);border-bottom:1px solid var(--line)}
+/* 12/4: the slip's notes in plain words, grouped - fix / fight / risk under the legs, the rest under More numbers */
+.snotes{padding:6px 14px 2px;display:grid;gap:8px} .snotes[hidden]{display:none}
+.nt{border-left:3px solid var(--warn);padding:2px 0 2px 10px} .nt b{display:block;font-size:12.5px;font-weight:800;letter-spacing:.01em;margin:0 0 2px;color:var(--ink)}
+.nt ul{margin:0;padding:0;list-style:none} .slip .nt li,.nt li{display:block;padding:0;border:0;font-size:13px;line-height:1.45;color:var(--ink);margin:3px 0}
+.nt.fix{border-left-color:var(--bad)} .nt.fix b{color:var(--bad)} .nt.info{border-left-color:var(--line)} .nt.info li{color:var(--mute)}
+.ntfix{font:inherit;font-size:12.5px;font-weight:700;display:inline-flex;align-items:center;margin:6px 0 2px;padding:4px 12px;min-height:36px;border-radius:8px;border:1px solid var(--bad);background:transparent;color:var(--bad);cursor:pointer}
+.flags .nt{margin:2px 0 8px}
 .sweepv{margin:10px 14px;padding:12px 14px;border:2px solid var(--red);border-radius:12px;background:var(--chalk)}
 .sweepv[hidden]{display:none}
 .sweepv .vh{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
