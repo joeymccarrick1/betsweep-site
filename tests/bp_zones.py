@@ -11,7 +11,7 @@ builder writes from its own chance; the card's picker now checks the same chance
   SITE=<built site> python3 tests/bp_zones.py
 """
 import html, json, os, re, sys
-HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, HERE)
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, "tests"))
 SITE = os.environ.get("SITE") or os.path.join(HERE, "site")
 import ratiocal as RC
 ok = [0, 0]
@@ -36,6 +36,22 @@ if os.path.exists(P) and os.path.exists(Z):
     bad = sorted({k for k in keys if (ZN.get(k) or [""])[0] == "r"})
     check(ncard > 0, f"the page has best-parlay cards with legs ({ncard})")
     check(not bad, f"no best-parlay leg is a losing zone in data/zones.json ({len(set(keys))} leg keys checked)" + (f": {bad[:5]}" if bad else ""))
+    # 12/4: a leg the builder flags for the side of the likeliest ending it is on (Losing side / Blowout script - "Some risk" or worse there)
+    # carries the card's Some risk tag too
+    try:
+        import bsdata; BD = bsdata.load(SITE)
+        FH = {f"{l['pl']}|{l['m']}|{int(float(l['ln'] or 1) + 0.5)}": {str(f[1]) for f in (l.get("fh") or []) if isinstance(f, (list, tuple)) and len(f) > 1} for l in BD["legs"] if not l.get("gl")}
+        side, miss = 0, []
+        for m in re.finditer(r'<div class="bestslip(?: [^"]*)?"', h):
+            for chunk in re.split(r'(?=<span class="bpl[ "])|(?=<span class="bpwork")', div_at(h, m.start()))[1:]:
+                km = re.search(r'class="addmini addbs" data-k="([^"]+)"', chunk)
+                if not chunk.startswith('<span class="bpl') or not km: continue
+                k = html.unescape(km.group(1)); t = FH.get(k) or set()
+                if t & {"Losing side", "Blowout script"}:
+                    side += 1
+                    if 'class="bprk"' not in chunk: miss.append(k)
+        check(not miss, f"every best-parlay leg the builder flags Losing side / Blowout script shows Some risk on the card ({side} such legs)" + (f": {miss[:4]}" if miss else ""))
+    except Exception as e: print("note: builder flags not read - side-tag check skipped:", type(e).__name__, e)
 else: print(f"note: no built boards page / zones file under {SITE} - page check skipped")
 # ---- 1b. owner 12/4 9:27 AM (GB-NO card): "These best parlay legs are a lot bigger than all the other games" - the iPhone's own text
 # autosizing. Every page turns it off: the boards page in its own styles, the others through the shared stylesheet.

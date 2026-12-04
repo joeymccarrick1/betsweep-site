@@ -1040,6 +1040,7 @@ try:
     _RCB = _RCAL.load(IN)
 except Exception as _e: print("note: graded-ratio chances unavailable on the boards:", _e); _RCB = None
 BP_ZONE_OUT = []   # legs the game-card parlay passed over because the builder (and the page's note) calls them a losing zone
+BP_SIDE_TAG = set()   # legs tagged Some risk for the side of the likeliest ending they are on (the builder's Losing side / Blowout script)
 try:
     import simdef as _SDF
     _SDD = _SDF.load(IN, WEEK)
@@ -1142,6 +1143,14 @@ def best_parlay(a, b, players, s, wts=None, lean=None, edge_min=0.08, allow_gl=F
         try:
             import sweep as _SWP
             _rsk = _SWP.risk_score({"pl": l["player"], "fh": [[f["k"], f["tag"]] for f in l.get("flags", [])]}, None)
+            # 12/4: the builder's two flags about which side of the likeliest ending a leg is on (both in sweep.HARD_RISK there, so at least
+            # "Some risk") are not among the board's own flags - so GB-NO showed Chris Olave's 50+ yards clean while the builder tagged it.
+            # Same rules here: a yardage over on the team the likeliest ending has losing by 10+ ("Losing side", owner 11/15) and a running
+            # back's catches / receiving yards when it has his own team winning by 10+ ("Blowout script", owner 11/15).
+            _most = str(s[9]) if len(s) > 9 else ""
+            if (l["market"] in ("Rushing Yards", "Receiving Yards", "Passing Yards", "Rush + Rec Yards", "Longest Reception") and _most == f"{l.get('opp')} by 10+") or \
+               (str(roles.get(l["player"], "")).startswith("RB") and l["market"] in ("Receiving Yards", "Receptions", "Longest Reception") and _most == f"{l.get('team')} by 10+"):
+                _rsk = max(_rsk, 2); BP_SIDE_TAG.add((l["player"], l["market"], l.get("line")))
             # owner 11/28 11:44 PM (option C): "Some risk" (2-3) legs may ride, shown with their tag; High risk (4+) stays out
             if _rsk >= 4: BP_RISK_OUT.append((l["player"], l["market"], l.get("line"))); continue
             l["_rsk"] = _rsk
@@ -1751,5 +1760,6 @@ except Exception as _e: print("note: sweepcards.json not written:", _e)
 out = os.path.join(OUT, "matchup-boards.html"); open(out, "w").write(page)
 print(f"best-parlay risk gate: {len(BP_RISK_OUT)} legs passed over (Some/High risk or near-zero)")
 _bpz = sorted(set(BP_ZONE_OUT), key=str)
+print(f"best-parlay side-of-the-ending tag: {len(BP_SIDE_TAG)} legs at least Some risk (the builder's Losing side / Blowout script)")
 print(f"best-parlay zone check (builder's chance): {len(_bpz)} legs passed over" + (": " + "; ".join(f"{p} {m} {ln:g}+ {int(o):+d}" for p, m, ln, o in _bpz[:8]) if _bpz else ""))
 print(f"wrote {out}: {len(cards)} games, {len(page)//1024} KB, week {WEEK}")
