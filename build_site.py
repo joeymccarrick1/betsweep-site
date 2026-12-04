@@ -159,7 +159,7 @@ NAV_GROUPS = [("/", "Today", None),
               (None, "Picks", [("/best/", "Model's Best", "The week's edges in one list"), ("/mismatches/", "Mismatch Board", "The overs that beat the price"), ("/trends/", "Trend check", "Hot streaks against the price"), ("/firsttd/", "First TD", "Who scores first"), ("/pairs/", "Either-or TDs", "Two names, one leg"), ("/hunches/", "Hunches", "Matchups, streaks, weather")]),
               (None, "Slip tools", [("/build/", "Parlay Builder", "Every prop, priced"), ("/sweep/", "Sweep my slip", "A verdict from a screenshot"), ("/shop/", "Line shop", "Same leg, better price"), ("/boost/", "Boost finder", "The best slip for a boost"), ("/teasers/", "Teaser finder", "6, 6.5 and 7 points, priced"), ("/me/#import", "Import FanDuel slips", "From screenshots, 12 at a time")]),
               (None, "Players", [("/player/", "All players", "Lines, hit rates, game logs"), ("/teams/", "Teams", "Stats, results, box scores"), ("/stocks/", "Stock Market", "Who is rising, in graphs"), ("/usage/", "Usage trends", "Rising and falling roles"), ("/benefits/", "Who benefits", "When a starter is out"), ("/watch/", "Watchlist", "Your starred players this week")]),
-              (None, "Fantasy", [("/team/", "My team", "Start / sit, Sleeper import"), ("/team/compare/", "Who should I start?", "Compare players for your flex"), ("/trade/", "Trade calculator", "Rest-of-season values"), ("/targets/", "Trade desk", "Buy low, sell high"), ("/dfs/", "DFS", "Lineup builder")]),
+              (None, "Fantasy", [("/team/", "My team", "Start / sit, Sleeper import"), ("/team/compare/", "Who should I start?", "Compare players for your flex"), ("/trade/", "Trade calculator", "Rest-of-season values"), ("/targets/", "Trade desk", "Buy low, sell high"), ("/playoffs/", "Playoff schedule", "Soft matchups, Weeks 14-18"), ("/dfs/", "DFS", "Lineup builder")]),
               (None, "Play", [("/social/", "Social", "Slips people posted this week"), ("/messages/", "Messages", "DMs, group chats, the Lounge"), ("/beat/", "Beat the model", "Your five vs its five"), ("/survivor/", "Survivor planner", "Your pick, and who to save")]),
               (None, "Results", [("/receipts/", "Receipts", "Every week, graded"), ("/season/", "Season", "The running record"), ("/badbeats/", "Missed by one", "The week's bad beats"), ("/how/", "How BetSweep picks", "The method and the record"), ("/guide/", "How to read BetSweep", "Colors, ranks, edge"), ("/all/", "Every page", "The whole site on one screen")])]
 NAV_SUM = {"Games": "Boards, previews, news, live, scripts", "Picks": "Model's Best, mismatches, trends, TD scorers, hunches", "Slip tools": "Builder, Sweep my slip, line shop, boosts", "Players": "Every player and team, stocks, usage",
@@ -201,6 +201,7 @@ NEXT = {
  "/benefits/": [("/usage/", "Usage trends", "Rising and falling roles"), ("/news/", "News desk", "Who is out, limited or back"), ("/build/", "Parlay Builder", "Price the backup's legs")],
  "/team/compare/": [("/team/", "My team", "Start / sit for the whole roster"), ("/trade/", "Trade calculator", "Rest-of-season values"), ("/targets/", "Trade desk", "Buy low, sell high")],
  "/team/": [("/team/compare/", "Who should I start?", "Two players, one call"), ("/trade/", "Trade calculator", "Rest-of-season values"), ("/dfs/", "DFS", "Lineup builder")],
+ "/playoffs/": [("/team/", "My team", "Start / sit, Sleeper import"), ("/targets/", "Trade desk", "Buy low, sell high"), ("/trade/", "Trade calculator", "Rest-of-season values")],
  "/trade/": [("/targets/", "Trade desk", "Buy low, sell high"), ("/team/", "My team", "Start / sit for the whole roster"), ("/usage/", "Usage trends", "Rising and falling roles")],
  "/targets/": [("/trade/", "Trade calculator", "Price the whole offer"), ("/usage/", "Usage trends", "Rising and falling roles"), ("/team/", "My team", "Start / sit for the whole roster")],
  "/dfs/": [("/team/", "My team", "Season-long start / sit"), ("/player/", "Players", "Lines, hit rates, game logs"), ("/boards/", "Matchup Boards", "Totals and scripts")],
@@ -1207,7 +1208,7 @@ if os.path.isdir(_TD) and os.path.exists(os.path.join(_TD, "index.html")):
     if os.path.isdir(os.path.join(_TD, "box")):
         shutil.rmtree(os.path.join(SITE, "teams", "box"), ignore_errors=True); shutil.copytree(os.path.join(_TD, "box"), os.path.join(SITE, "teams", "box"))
     print(f"team pages: {_nt}")
-for _src, _dir in (("usage.html", "usage"), ("scripts.html", "scripts"), ("watch.html", "watch"), ("benefits.html", "benefits"), ("guide.html", "guide")):
+for _src, _dir in (("usage.html", "usage"), ("scripts.html", "scripts"), ("watch.html", "watch"), ("playoffs.html", "playoffs"), ("benefits.html", "benefits"), ("guide.html", "guide")):
     if os.path.exists(os.path.join(OUT, _src)): made.append(place_plain(os.path.join(OUT, _src), os.path.join(SITE, _dir), f"/{_dir}/"))
 # owner 11/22: /stocks/ "Stock Market" (build_stocks.py) - the risers at each position as graphs, any player by search. Its data block
 # (window.__SK, every player's game log) is moved out to /stocks/data-<hash>.js the way the builder's board is, so the page stays small

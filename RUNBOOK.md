@@ -5343,3 +5343,9 @@ build_scripts.py (soft reprice step after usage) reads out/builder_data.json (ga
 - 12/4 local run: Sunday = St. Brown receiving yards ladder 70+/76+/80+ (-152/-114/+102) and a 3-leg long shot (Cook, Goff, Olave ~+850); Monday nothing passes. 7 of 13 Sunday games have HIGH/MODERATE weather; most legs fail the low-risk bar. An empty slot is left empty.
 - Turn it off: Actions > bot-post > Disable workflow stops that job's half; the grading job's half needs the `--write` hook in social_grade.py removed (or the database job unscheduled).
 - Test: tests/bot_card.py (in SUITES_FULL).
+
+## 12/4: /playoffs/ fantasy playoff schedule (brief #11 gap "playoff schedule")
+- build_playoffs.py (reprice step "playoff schedule", soft, after game scripts) -> out/playoffs.html, placed by build_site's plain-page loop; Fantasy menu "Playoff schedule" (between Trade desk and DFS); WHERE links to My team, Trade desk, Trade calculator.
+- Each cell: the opponent and how much that defense gives up to the position against an average one, from the strength-of-schedule step's opponent-adjusted factors (out/sos_debug.json "factors", b[defense]; 1.00 = average): QB pass yds; RB 60% rush yds + 40% rec yds; WR rec yds; TE rec yds; (mix - 1) x 100. Window switch Weeks 14-16 / 15-17 (default) / 16-18, position switch QB/RB/WR/TE (default RB), both kept in the address (#WR-16-17-18). Teams ranked by the window's average, a bye counted as zero; green 5%+ softer, red 5%+ tougher (by the rounded number shown). Under each team its top two at the position by this week's projection (above zero), linked to their pages. Display only - no projection moves.
+- 12/4 (factors through Week 12): RB 15-17 softest TEN +10%, JAX +8%, ARI +7%; WR 15-17 PIT +12%.
+- Test: tests/playoffs_page.py (in SUITES_FULL): schedule vs in/games.csv, numbers vs sos_debug factors, ranking, switches, address, fits 390 px, no errors.
