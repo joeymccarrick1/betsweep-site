@@ -583,7 +583,7 @@ PAGE_JS = r"""<script>(function(){
   function gfBar(){ return GF ? '<p class="gfbar">Slips with a leg in <b>' + esc(GF.replace('-', ' vs ')) + '</b> <a href="#" data-go="allgames">Show every game</a></p>' : ''; }
   var COLS = 'id,user_id,handle,title,week,legs,fd_odds,first_ko,last_ko,score,created_at', COLS3 = COLS + ',tails,rx,result,units';
   var RXK = [['fire', '🔥', 'Fire'], ['lock', '🔒', 'Lock'], ['fade', '👎', 'Fade'], ['rip', '🪦', 'RIP']];
-  function hcol(p){ var q = PROF[p.user_id]; if(q) return q.color; var h = 0, t = String(p.handle || ''); for(var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) % 8; return h; }
+  function hcol(p){ var q = PROF[p.user_id]; if(q && q.color != null) return ((+q.color | 0) % 8 + 8) % 8;   /* 12/4: a number 0-7 only - it goes into a class name (tests/social_xss.py) */ var h = 0, t = String(p.handle || ''); for(var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) % 8; return h; }
   function inits(h){ var m = String(h || '').match(/[A-Z]/g) || []; return (m.slice(0, 2).join('') || String(h || '?').slice(0, 2)).toUpperCase(); }
   // alpha 11/16 (owner: "make it so users can create their own username and avatar"): sql/social_v4.sql. V4 turns false if it has not been run.
   var V4 = true, EDIT = false, EMOJI = ['🏈','🔥','🔒','💰','🎯','🚀','🐐','👑','💎','🍀','🧠','🎲','🤠','😎','🥶','🤑'], TEAMS = [['Cardinals','🌵'],['Falcons','🍑'],['Ravens','🐦‍⬛'],['Bills','🦬'],['Panthers','🐈‍⬛'],['Bears','🐻'],['Bengals','🐯'],['Browns','🐶'],['Cowboys','⭐'],['Broncos','🐴'],['Lions','🦁'],['Packers','🧀'],['Texans','🐂'],['Colts','🐎'],['Jaguars','🐆'],['Chiefs','🏹'],['Raiders','🏴‍☠️'],['Chargers','⚡'],['Rams','🐏'],['Dolphins','🐬'],['Vikings','🪓'],['Patriots','🇺🇸'],['Saints','⚜️'],['Giants','🗽'],['Jets','✈️'],['Eagles','🦅'],['Steelers','⚒️'],['49ers','⛏️'],['Seahawks','🐦'],['Buccaneers','☠️'],['Titans','⚔️'],['Commanders','🪖']];   // 11/19 (owner: "Do more emojis. Pick an emoji for every NFL team"): sql/social_v5.sql widens the database's list
@@ -1122,7 +1122,7 @@ __READ__
     if(all) all.textContent = live.length > 3 ? 'All ' + live.length + ' slips' : 'Open Social';
     if(!live.length){ empty(); return; }
     list.innerHTML = live.slice(0, 3).map(function(p){ var ls = p.legs || [], q = prof[p.user_id] || {}, pre = ms(p.first_ko) > now;
-      return '<a class="ssp" href="/b/?p=' + p.id + '"><i class="av c' + (q.color != null ? q.color : hcol(p.handle)) + (q.emoji ? ' em' : '') + '" aria-hidden="true">' + esc(q.emoji || inits(p.handle)) + '</i>' +
+      return '<a class="ssp" href="/b/?p=' + encodeURIComponent(p.id) + '"><i class="av c' + (q.color != null ? ((+q.color | 0) % 8 + 8) % 8 : hcol(p.handle)) + (q.emoji ? ' em' : '') + '" aria-hidden="true">' + esc(q.emoji || inits(p.handle)) + '</i>' +
         '<span class="w"><b>' + esc(p.title || leg(ls[0]) + (ls.length > 1 ? ' + ' + (ls.length - 1) + ' more' : '')) + '</b><small>@' + esc(p.handle) + ' · ' + ls.length + ' leg' + (ls.length === 1 ? '' : 's') + (p.tails ? ' · ' + p.tails + ' tailing' : '') + (p._st === 'cashed' ? ' · cashed' : pre ? '' : ' · live') + '</small></span>' +
         '<span class="od">' + esc(am(p.fd_odds)) + '<small>▲ ' + (p.score || 0) + '</small></span></a>'; }).join('');
   }

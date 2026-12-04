@@ -800,7 +800,7 @@ MEP_JS = r"""
   var EMOJI = __EMOJI__, TEAMS = __TEAMS__, EDIT = false, P = null, REC = null, FANS = null, FOR = null, HOT = false;
   function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
   function inits(h){ var m = String(h || '').match(/[A-Z]/g) || []; return (m.slice(0, 2).join('') || String(h || '?').slice(0, 2)).toUpperCase(); }
-  function hcol(){ if(P.color != null) return P.color; var h = 0, t = String(P.handle || ''); for(var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) % 8; return h; }
+  function hcol(){ if(P.color != null) return ((+P.color | 0) % 8 + 8) % 8;   /* 12/4: a number 0-7 only - it goes into a class name */ var h = 0, t = String(P.handle || ''); for(var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) % 8; return h; }
   function acc(){ return window.bsAccount || null; }
   function form(){ var c = hcol();
     return '<form class="pedit" id="pedit" autocomplete="off"><label for="peh">Username</label><input id="peh" name="h" value="' + esc(P.handle) + '" maxlength="20" inputmode="text" autocapitalize="off" spellcheck="false">' +
