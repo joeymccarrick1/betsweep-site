@@ -1041,6 +1041,8 @@ try:
 except Exception as _e: print("note: graded-ratio chances unavailable on the boards:", _e); _RCB = None
 BP_ZONE_OUT = []   # legs the game-card parlay passed over because the builder (and the page's note) calls them a losing zone
 BP_SIDE_TAG = set()   # legs tagged Some risk for the side of the likeliest ending they are on (the builder's Losing side / Blowout script)
+BP_WX_M = ("Passing Yards", "Passing TDs", "Receiving Yards", "Receptions", "Longest Reception")   # 12/4: overs these markets leave out under a HIGH forecast
+BP_WX_OUT = set()
 try:
     import simdef as _SDF
     _SDD = _SDF.load(IN, WEEK)
@@ -1087,6 +1089,12 @@ def best_parlay(a, b, players, s, wts=None, lean=None, edge_min=0.08, allow_gl=F
             if _zb and _zb["z"] == "r": BP_ZONE_OUT.append((l["player"], l["market"], l.get("line"), l.get("odds"))); continue
         if any(f.get("k") == "bad" and "(hurts)" in str(f.get("tag", "")) or "(hurts)" in str(f.get("tag", "")) for f in l.get("flags", [])): continue   # owner 11/21, the matchup rule: no leg whose WR/CB or similar-defense split hurts
         if l["market"] == "Longest Reception": continue   # owner 11/1: the model's weakest market stays out of listed parlays
+        # owner 12/4 10:09 AM, "Yes use different legs" - asked whether a game whose kickoff forecast is HIGH (TEN-WAS: rain, gusts to 42)
+        # should swap its passing and receiving legs the way the card now swaps losing zones: under an open sky with a HIGH forecast, no
+        # passing / receiving over rides the card's parlay and the card moves on to the next leg. MODERATE, roofed and dome games: unchanged.
+        _wxg = WX.get(frozenset([a, b])) or {}
+        if l["market"] in BP_WX_M and _wxg.get("risk") == "HIGH" and str(_wxg.get("roof") or "").lower() not in ("dome", "closed", "retractable"):
+            BP_WX_OUT.add((f"{a}-{b}", l["player"], l["market"], l.get("line"))); continue
         if l["market"] == "Rushing Yards": continue   # 11/4 audit: rushing yards -19% at every depth, both sides (Weeks 6-8) - out of listed parlays
         # owner 11/6 (Ravens TNF, implied 15 pts): receiving-yards overs on teams the market expects under 19 points went -21% / -11% / +3% in
         # Weeks 6-8 and -79% on TNF (research/team_total_overs.py). Provisional - out of listed parlays; re-check Tuesdays.
@@ -1168,8 +1176,12 @@ def best_parlay(a, b, players, s, wts=None, lean=None, edge_min=0.08, allow_gl=F
     # owner 11/28 10:49 PM (JAX -14.5 with Parker Washington and Tuten out): the game lines' chances come from FanDuel's own spread and total,
     # so a game line is the market's coin flip, not a model view. It rides only when Sweep says calls that side or total (backs(), below), or as
     # the last resort when no card parlay can be built from player legs at any bar (allow_gl).
+    _wxg = WX.get(frozenset([a, b])) or {}; _wx_hi = _wxg.get("risk") == "HIGH" and str(_wxg.get("roof") or "").lower() not in ("dome", "closed", "retractable")
     for l in gl_legs(a, b, s):
         if l["warn"]: continue
+        # owner 12/4 10:09 AM ("Yes use different legs", weather): with the passing / receiving legs gone, these cards fell back to game lines
+        # and picked the Over (TEN-WAS, CHI-JAX, CIN-CLE, DEN-MIA) - the wrong side of a HIGH forecast. No Over rides those cards either.
+        if _wx_hi and l["market"] == "Total" and str((l.get("gl") or {}).get("side") or "").upper() == "OVER": BP_WX_OUT.add((f"{a}-{b}", l["player"], l["market"], l.get("line"))); continue
         if not allow_gl:
             _g = l.get("gl") or {}
             if not (lean and ((l["market"] == "Total" and _g.get("side") == lean.get("total")) or (l["market"] != "Total" and _g.get("side") == lean.get("side")))): continue
@@ -1579,6 +1591,14 @@ for a, b, pl_all in blocks:
     if bp_rec: BEST_PARLAYS.append(bp_rec)
     elif bp_html: pass   # 11/10: a lean with no agreeing slip explains itself
     elif _ko and float(_ko) < _BP_NOW: bp_html = ""   # 11/16: a game that has kicked off with no parlay on file shows nothing - "FanDuel has too few legs priced" is not the reason any more
+    elif any(x[0] == gid for x in BP_WX_OUT):
+        # owner 12/4 10:09 AM ("Yes use different legs"): a HIGH open-air forecast takes the passing / receiving legs and the Over off the
+        # card; when nothing else clean agrees with Sweep says, the card says so in those words (not "too few legs priced")
+        _w = WX.get(frozenset([a, b])) or {}
+        _wt = ", ".join(x for x in ((f"wind {_w['wind']:.0f} mph" + (f", gusts {_w['gust']:.0f}" if (_w.get("gust") or 0) >= 20 else "")) if _w.get("wind") is not None else "",
+                                    (f"{_w['pch']:.0f}% {_w.get('ptype') or 'rain'}" if (_w.get("pch") or 0) >= 30 and str(_w.get("ptype") or "") not in ("", "none") else "")) if x)
+        bp_html = ('<div class="bestslip none"><span class="lt">Best parlay</span><span class="bpwarn">none this run: the kickoff forecast is HIGH'
+                   + (f" ({E(_wt)})" if _wt else "") + ', so passing and receiving legs and the Over sit out, and nothing else clean agrees with Sweep says</span></div>')
     else: bp_html = '<div class="bestslip none"><span class="lt">Best parlay</span><span class="bpwarn">no build this run: FanDuel has too few clean, healthy legs priced in this game to land a -110 to +500 slip</span></div>'
     plays_html, most = script_plays(a, b, pl, s)
     kk = max(range(4), key=lambda i: (s[5:9][i] or 0))
@@ -1766,5 +1786,6 @@ out = os.path.join(OUT, "matchup-boards.html"); open(out, "w").write(page)
 print(f"best-parlay risk gate: {len(BP_RISK_OUT)} legs passed over (Some/High risk or near-zero)")
 _bpz = sorted(set(BP_ZONE_OUT), key=str)
 print(f"best-parlay side-of-the-ending tag: {len(BP_SIDE_TAG)} legs at least Some risk (the builder's Losing side / Blowout script)")
+print(f"best-parlay weather: {len(BP_WX_OUT)} passing / receiving legs and Overs passed over in {len({x[0] for x in BP_WX_OUT})} open-air games with a HIGH forecast")
 print(f"best-parlay zone check (builder's chance): {len(_bpz)} legs passed over" + (": " + "; ".join(f"{p} {m} {ln:g}+ {int(o):+d}" for p, m, ln, o in _bpz[:8]) if _bpz else ""))
 print(f"wrote {out}: {len(cards)} games, {len(page)//1024} KB, week {WEEK}")

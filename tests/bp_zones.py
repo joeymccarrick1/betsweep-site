@@ -52,6 +52,22 @@ if os.path.exists(P) and os.path.exists(Z):
                     if 'class="bprk"' not in chunk: miss.append(k)
         check(not miss, f"every best-parlay leg the builder flags Losing side / Blowout script shows Some risk on the card ({side} such legs)" + (f": {miss[:4]}" if miss else ""))
     except Exception as e: print("note: builder flags not read - side-tag check skipped:", type(e).__name__, e)
+    # owner 12/4 10:09 AM ("Yes use different legs"): a game whose kickoff forecast is HIGH under an open sky has no passing / receiving over
+    # and no Over on its best parlay (the forecast the card used is filed in data/scripts-w<W>.json with the game's pre-kickoff read)
+    import glob as _gl
+    SCF = sorted(_gl.glob(os.path.join(SITE, "data", "scripts-w*.json")), key=lambda f: int(re.search(r"w(\d+)", os.path.basename(f)).group(1)))
+    if SCF:
+        G = json.load(open(SCF[-1])).get("games") or {}
+        hi = {g for g, x in G.items() if (x.get("wx") or {}).get("risk") == "HIGH" and str((x.get("wx") or {}).get("roof") or "").lower() not in ("dome", "closed", "retractable")}
+        WXM = ("Passing Yards", "Passing TDs", "Receiving Yards", "Receptions", "Longest Reception"); badw, nlegs = [], 0
+        for gid in hi:
+            i = h.find(f'id="{gid}"'); m = re.search(r'<div class="bestslip(?: [^"]*)?"', h[i:]) if i >= 0 else None
+            if not m: continue
+            for k in re.findall(r'class="addmini addbs" data-k="([^"]+)"', div_at(h, i + m.start())):
+                k = html.unescape(k); pl, mk = k.split("|")[0], k.split("|")[1]; nlegs += 1
+                if mk in WXM or (mk == "Total" and pl.startswith("Over")): badw.append((gid, k))
+        check(not badw, f"no passing / receiving over and no Over on the best parlay of an open-air game with a HIGH forecast ({len(hi)} such games, {nlegs} legs)" + (f": {badw[:4]}" if badw else ""))
+    else: print("note: no data/scripts-w*.json - weather check skipped")
 else: print(f"note: no built boards page / zones file under {SITE} - page check skipped")
 # ---- 1b. owner 12/4 9:27 AM (GB-NO card): "These best parlay legs are a lot bigger than all the other games" - the iPhone's own text
 # autosizing. Every page turns it off: the boards page in its own styles, the others through the shared stylesheet.
