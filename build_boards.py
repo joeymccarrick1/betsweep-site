@@ -1036,6 +1036,11 @@ try:
     _EMB = _EMAPB.load(IN, WEEK)
 except Exception as _e: print("note: edge map unavailable on the boards:", _e); _EMB = None
 try:
+    import ratiocal as _RCAL   # 12/4: the builder's passing / rushing yards chance, for the losing-zone check below
+    _RCB = _RCAL.load(IN)
+except Exception as _e: print("note: graded-ratio chances unavailable on the boards:", _e); _RCB = None
+BP_ZONE_OUT = []   # legs the game-card parlay passed over because the builder (and the page's note) calls them a losing zone
+try:
     import simdef as _SDF
     _SDD = _SDF.load(IN, WEEK)
 except Exception as _e: print("note: similar defenses unavailable on the boards:", _e); _SDF = None; _SDD = {}
@@ -1073,6 +1078,12 @@ def best_parlay(a, b, players, s, wts=None, lean=None, edge_min=0.08, allow_gl=F
         _rp = l.get("raw_p"); _o = l.get("odds")
         _zz = _EMB.zone(l["market"], l.get("odds"), l.get("raw_p")) if _EMB else None
         if _zz and _zz["z"] == "r": continue   # 11/6 edge map: no listed-parlay leg from a losing zone
+        # owner 12/4 (TEN-WAS card, Daniels passing yards 175+ with "consider a swap" on it): "How about instead of saying this we just find a
+        # better leg". The page's note reads the builder's zone, and for passing / rushing yards the builder's chance comes from the graded
+        # ratios (ratiocal.py) - so the card checks that chance too and moves on to the next leg instead of showing one the page warns about.
+        if _EMB and _RCB and l["market"] in _RCAL.MARKETS:
+            _zb = _EMB.zone(l["market"], l.get("odds"), _RCB.p(l["market"], l.get("line"), l.get("proj")))
+            if _zb and _zb["z"] == "r": BP_ZONE_OUT.append((l["player"], l["market"], l.get("line"), l.get("odds"))); continue
         if any(f.get("k") == "bad" and "(hurts)" in str(f.get("tag", "")) or "(hurts)" in str(f.get("tag", "")) for f in l.get("flags", [])): continue   # owner 11/21, the matchup rule: no leg whose WR/CB or similar-defense split hurts
         if l["market"] == "Longest Reception": continue   # owner 11/1: the model's weakest market stays out of listed parlays
         if l["market"] == "Rushing Yards": continue   # 11/4 audit: rushing yards -19% at every depth, both sides (Weeks 6-8) - out of listed parlays
@@ -1739,4 +1750,6 @@ try: json.dump({"week": int(WEEK), "js": SWEEPCARD_JS, "btn": SWEEP_BTNS}, open(
 except Exception as _e: print("note: sweepcards.json not written:", _e)
 out = os.path.join(OUT, "matchup-boards.html"); open(out, "w").write(page)
 print(f"best-parlay risk gate: {len(BP_RISK_OUT)} legs passed over (Some/High risk or near-zero)")
+_bpz = sorted(set(BP_ZONE_OUT), key=str)
+print(f"best-parlay zone check (builder's chance): {len(_bpz)} legs passed over" + (": " + "; ".join(f"{p} {m} {ln:g}+ {int(o):+d}" for p, m, ln, o in _bpz[:8]) if _bpz else ""))
 print(f"wrote {out}: {len(cards)} games, {len(page)//1024} KB, week {WEEK}")
