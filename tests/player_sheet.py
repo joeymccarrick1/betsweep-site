@@ -17,7 +17,7 @@ ROOT = os.environ.get("SITE") or os.path.join(HERE, "site"); SHOTS = sys.argv[1]
 PORT = 8907; ok = [0, 0]
 def check(c, what): ok[0 if c else 1] += 1; print(("PASS " if c else "FAIL ") + what)
 bh = open(os.path.join(ROOT, "build", "index.html"), encoding="utf-8").read(); _m = re.search(r'src="(/build/data-[0-9a-f]+\.js)"', bh)
-js = open(os.path.join(ROOT, _m.group(1).lstrip("/")), encoding="utf-8").read(); BS = json.JSONDecoder().raw_decode(js[js.index("{", js.index("window.__BS = ")):])[0]
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import bsdata; BS = bsdata.load(ROOT)   # 12/4: the other books' prices are in the builder's second data file (phase 2) - read the pair
 W = BS["week"]; GL = BS.get("gl") or {}; KO = {g["gid"]: g.get("ko") or 0 for g in BS["games"]}
 try: BUILT = int(re.search(r'id="trends"[^>]*data-built="(\d+)"', open(os.path.join(ROOT, "trends", "index.html"), encoding="utf-8").read()).group(1))
 except Exception: BUILT = min([k for k in KO.values() if k] or [0]) - 3600e3

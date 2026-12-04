@@ -1552,20 +1552,37 @@ except Exception as _e: _TIER_TXT = {"even": "overs like this, Weeks 6-10: 59% h
 # when a card is opened - each flag's sentence (kind and label stay: the risk score and every filter read only those), the defense
 # game tables - and without the two link fields the script never reads (bks[book].u, fd.u; it builds links from the ids). The rest
 # goes in a second file the script fetches after it has drawn (out/builder_more.js -> /build/data-<hash>.js, build_site.py).
+# 12/4 (builder data split phase 2): leg fields the page's script never reads (checked by name against every script on the page, Ask
+# and the slip import) - they stay in out/builder_data.json for the pages that do read them, but the page's copy leaves them out.
+_PAGE_UNUSED = ("raw_p", "bnd", "dv", "trl", "nzr", "p_model", "bko", "nz", "rzs", "flat")
 def _page_split(D):
-    import copy as _cp, hashlib as _hl
-    A = dict(D); fh = []; legs = []
+    import copy as _cp, hashlib as _hl, collections as _co
+    A = dict(D); fh = []; legs = []; bks = []; ba = []
     for l in D["legs"]:
-        m = dict(l)
+        m = {k: v for k, v in l.items() if k not in _PAGE_UNUSED}
         if m.get("fh"): fh.append([f[2] if len(f) > 2 else "" for f in m["fh"]]); m["fh"] = [list(f[:2]) for f in m["fh"]]
         else: fh.append(0)
-        if isinstance(m.get("bks"), dict): m["bks"] = {b: ({k: v for k, v in x.items() if k != "u"} if isinstance(x, dict) else x) for b, x in m["bks"].items()}
+        # phase 2: the other books' prices (bks: DraftKings / Hard Rock at our rung; ba: their nearest line) go to the second file. The
+        # page reads them only to show those books' prices and to make their links - FanDuel's price, the slip, the risk tags and the
+        # order of the cards never use them - so until the file lands a card shows FanDuel only and the DK / HR buttons stay hidden.
+        x = m.pop("bks", None)
+        if isinstance(x, dict): x = {b: ({k: v for k, v in y.items() if k != "u"} if isinstance(y, dict) else y) for b, y in x.items()}
+        bks.append(x or 0); ba.append(m.pop("ba", None) or 0)
         if isinstance(m.get("fd"), dict): m["fd"] = {k: v for k, v in m["fd"].items() if k != "u"}
         legs.append(m)
+    # phase 2: each leg's warning (w, read by the filters as well as shown) stays in the page's file, written as numbers into one table of
+    # its "; "-separated parts (589 parts for 1,765 warned legs on 12/3): the inline script after the data puts the same strings back
+    # before any other script runs, and Ask does the same when it reads the file as text.
+    cnt = _co.Counter(p for m in legs if isinstance(m.get("w"), str) and m["w"] for p in m["w"].split("; "))
+    if cnt:
+        wt = [p for p, _ in cnt.most_common()]; wi = {p: i for i, p in enumerate(wt)}
+        for m in legs:
+            if isinstance(m.get("w"), str) and m["w"]: m["w"] = [wi[p] for p in m["w"].split("; ")]
+        A["wt"] = wt
     A["legs"] = legs
     pf = D.get("pf") or {}; A["pf"] = {k: [list(f[:2]) for f in v] for k, v in pf.items()}
     A.pop("def", None)
-    M = {"n": len(legs), "built": D.get("built"), "fh": fh, "pf": {k: [f[2] if len(f) > 2 else "" for f in v] for k, v in pf.items()}, "def": D.get("def") or {}}
+    M = {"n": len(legs), "built": D.get("built"), "fh": fh, "pf": {k: [f[2] if len(f) > 2 else "" for f in v] for k, v in pf.items()}, "def": D.get("def") or {}, "bks": bks, "ba": ba}
     body = "window.__BS2 = " + json.dumps(M, separators=(",", ":")) + ";if(window.__bsMore)window.__bsMore(window.__BS2);"
     return A, body, "data-" + _hl.sha1(body.encode()).hexdigest()[:12] + ".js"
 try: DATA_PAGE, MORE_BODY, MORE_NAME = _page_split(DATA)
@@ -3011,6 +3028,8 @@ BUILDER_JS = r"""
     legs.forEach(function(l, i){ var t = M.fh[i]; if(t && l.fh) l.fh.forEach(function(f, j){ if(t[j] != null) f[2] = t[j]; }); });
     Object.keys(M.pf || {}).forEach(function(k){ var a = PF[k], t = M.pf[k]; if(a && t) a.forEach(function(f, j){ if(t[j] != null) f[2] = t[j]; }); });
     if(M.def) D.def = M.def;
+    // phase 2 (12/4): the other books' prices, on the same leg objects every list holds
+    if(M.bks || M.ba) legs.forEach(function(l, i){ var x = M.bks && M.bks[i], y = M.ba && M.ba[i]; if(x) l.bks = x; if(y) l.ba = y; });
     // every drawn leg carries its flags as a hidden block, sentences included, so what is on the page is drawn again: the view and the slip
     try { if(st.view === 'list') renderList(); else renderGames(); } catch(e){}
     try { renderSlip(); } catch(e){}
@@ -3104,6 +3123,7 @@ body = f'''<div class="bld">
 </div>
 {SOCIAL.POST_HTML}<style>{SOCIAL.POST_CSS}</style>
 <script>window.__BS = {json.dumps(DATA_PAGE, separators=(",", ":"))};</script>
+<script>(function(D){{ if(!D || !D.wt) return; var T = D.wt; (D.legs || []).forEach(function(l){{ if(Array.isArray(l.w)) l.w = l.w.map(function(i){{ return T[i]; }}).join("; "); }}); }})(window.__BS);</script>
 <script>window.__BSM = {json.dumps(("/build/" + MORE_NAME) if MORE_NAME else "")};</script>
 <script>window.__BSG = /*bs:gmap*/null;</script>
 <script>{LIVE.LIVE_JS}</script>

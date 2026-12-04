@@ -356,7 +356,11 @@ BTN_JS = r"""<script>(function(){
   function flags(t){ var f = document.getElementById('flags') || document.getElementById('bslipFlags'); if(f){ f.innerHTML = t; } }
   function code(){ var a = 'abcdefghjkmnpqrstuvwxyz23456789', s = ''; var r = new Uint32Array(6); (window.crypto || {}).getRandomValues ? crypto.getRandomValues(r) : r.forEach(function(_, i){ r[i] = Math.floor(Math.random() * 1e9); }); for(var i = 0; i < 6; i++) s += a[r[i] % a.length]; return s; }
   function bk(l, b){ var x = l.bks && l.bks[b], a = l.ba && l.ba[b]; if(x && x.s) return {s: x.s, o: x.o}; if(a && a.s) return {s: a.s, o: a.o, ln: a.ln}; return null; }   // DraftKings / Hard Rock ids (owner 10/30)
-  btn.addEventListener('click', function(){
+  // 12/4: on the Parlay Builder the other books' ids arrive in its second data file (build_builder.py _page_split, phase 2). A tap made
+  // before that file is in waits for it (up to three seconds), so the short link carries the DraftKings / Hard Rock ids as before.
+  function booksIn(cb){ var B = window.__BS, n = 0; (function t(){ if(!window.__BSM || !B || B.__more || n++ >= 10) return cb(); setTimeout(t, 300); })(); }
+  btn.addEventListener('click', function(){ booksIn(go); });
+  function go(){
     var ls = window.bsSlipLegs ? window.bsSlipLegs() : []; if(!ls.length){ flags('⚠ Add some legs first.'); return; }
     var CFG = window.__BS_ACCOUNT || {}; if(!(window.supabase && CFG.url)){ flags('⚠ Short links are not available right now.'); return; }
     var sb = (window.bsAccount && window.bsAccount.client) || window.supabase.createClient(CFG.url, CFG.key);
@@ -373,7 +377,7 @@ BTN_JS = r"""<script>(function(){
       function show(copied){ flags((copied ? 'Copied: ' : 'Your link: ') + '<a href="' + url + '" target="_blank" rel="noopener" style="color:var(--ink);font-weight:700">' + url.replace('https://', '') + '</a>' + (fdl ? '' : ' (no FanDuel button - a leg has no FanDuel id)')); }
       if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(function(){ show(true); }, function(){ show(false); }); else show(false);
     });
-  });
+  }
 })();</script>"""
 
 if __name__ == "__main__":

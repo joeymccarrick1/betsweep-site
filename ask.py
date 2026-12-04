@@ -125,6 +125,9 @@ JS = r"""
         var txt = function(u){ return fetch(u).then(function(r){ if(!r.ok) throw new Error('board'); return r.text(); }).then(function(js){ var s = js.indexOf('{'), e = js.lastIndexOf('}'); if(s < 0 || e < s) throw new Error('board'); return JSON.parse(js.slice(s, e + 1)); }); };
         return Promise.all([txt(j.src), j.more ? txt(j.more).catch(function(){ return null; }) : null]); })
       .then(function(r){ var b = r[0], M = r[1];
+        // 12/4: the page's file writes each leg's warning as numbers into one table (b.wt); the Parlay Builder's inline script puts the
+        // strings back when the file runs, and a page reading it as text does the same here.
+        if(b && b.wt) (b.legs || []).forEach(function(l){ if(Array.isArray(l.w)) l.w = l.w.map(function(i){ return b.wt[i]; }).join('; '); });
         if(M && M.n === (b.legs || []).length && M.built === b.built){
           b.legs.forEach(function(l, i){ var t = M.fh[i]; if(t && l.fh) l.fh.forEach(function(f, k){ if(t[k] != null) f[2] = t[k]; }); });
           Object.keys(M.pf || {}).forEach(function(k){ var a = (b.pf || {})[k], t = M.pf[k]; if(a && t) a.forEach(function(f, x){ if(t[x] != null) f[2] = t[x]; }); });
