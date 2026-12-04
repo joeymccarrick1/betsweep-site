@@ -2715,12 +2715,14 @@ BUILDER_JS = r"""
     // likeliest ending (its chance there at most 3 points under its overall chance), most likely first. In one game when a game is picked.
     // (from every rung the filters keep, not only each player's best-edge one: that is often outside the -130 to -199 band; pickLegs then keeps
     // each player's likeliest rung in the band)
-    if(kind === 'sweep'){ picks = pickLegs(base.filter(function(l){ var g = games[l.g]; if(isGL(l) || l.u || isTD(l) || l.o == null || l.o > -130 || l.o < -199 || l.e < 0 || riskScore(l) >= 2) return false;
+    // 12/4 9 AM: "the model likes" read as the shown edge no worse than -3 points - on the 12/4 board 27 low-risk legs sat in the band
+    // and only one had a shown edge of 0 or better (the shown chance leans toward the price), so 0 left the template empty
+    if(kind === 'sweep'){ picks = pickLegs(base.filter(function(l){ var g = games[l.g]; if(isGL(l) || l.u || isTD(l) || /TD/.test(l.m) || l.o == null || l.o > -130 || l.o < -199 || l.e < -0.03 || riskScore(l) >= 2) return false;
         if(g && g.probs && l.sc){ var top = g.probs.indexOf(Math.max.apply(null, g.probs)); if(l.sc[top] < l.p - 0.03) return false; } return true; })
-      .sort(function(a,b){ return b.p - a.p; }), 3, {distinctGames: st.game === 'all'}); }
+      .sort(function(a,b){ return (b.e - a.e) || (b.p - a.p); }), 3, {distinctGames: st.game === 'all'}); }
     sel = {}; pick = {}; picks.forEach(function(l){ sel[l.i] = true; }); renderList(); renderSlip();
     if(kind === 'sweep' && picks.length < 3){ var tn = document.createElement('div'); tn.className = 'addnote';
-      tn.textContent = (picks.length ? 'Only ' + picks.length + ' leg' + (picks.length > 1 ? 's meet' : ' meets') : 'No leg meets') + ' the Daily Sweep rules ' + (st.game === 'all' ? 'on the board' : 'in this game') + ' right now: a low-risk player over at -130 to -199 the model likes, that holds up in the likeliest script.';
+      tn.textContent = (picks.length ? 'Only ' + picks.length + ' leg' + (picks.length > 1 ? 's meet' : ' meets') : 'No leg meets') + ' the Daily Sweep rules ' + (st.game === 'all' ? 'on the board' : 'in this game') + ' right now: a low-risk player over at -130 to -199, the model within 3 points of the price, that holds up in the likeliest script.';
       document.body.appendChild(tn); setTimeout(function(){ tn.classList.add('out'); setTimeout(function(){ tn.remove(); }, 400); }, 5200); }
     if(window.innerWidth <= 900) $('.slipwrap').classList.add('open');
   }

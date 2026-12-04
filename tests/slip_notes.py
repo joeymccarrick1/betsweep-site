@@ -10,7 +10,7 @@ team's moneyline, and his rushing yards too:
   - the button takes out exactly the anytime TD, and its note goes
 A leg from a game that already kicked off (when the week has one): "already kicked off", and "Remove it" takes it out.
 The Daily Sweep 3 template: up to three player overs priced -130 to -199, no touchdowns or game lines, one per player, one per game,
-each low risk by the builder's own score (sweep.risk_score, the Python copy of riskScore).
+each low risk by the builder's own score (sweep.risk_score, the Python copy of riskScore) with the model within 3 points of the price.
   SITE=<built site> python3 tests/slip_notes.py
 """
 import asyncio, functools, http.server, json, os, socket, sys, threading, time
@@ -100,7 +100,7 @@ async def main():
         rs = {x["k"]: SW.risk_score(BY[x["k"]], D) for x in got if x["k"] in BY}
         check(1 <= len(got) <= 3 and all(-199 <= x["o"] <= -130 and not x["gl"] and not x["u"] and "TD" not in x["m"] for x in got)
               and len({x["pl"] for x in got}) == len(got) and len({x["g"] for x in got}) == len(got), f"Daily Sweep 3: {len(got)} player overs at -130 to -199, no TDs or game lines, one per player and game ({[(x['pl'], x['m'], x['o']) for x in got]})")
-        check(rs and all(v < 2 for v in rs.values()), f"each is low risk by the builder's own score ({rs})")
+        check(rs and all(v < 2 for v in rs.values()) and all((BY[k].get("e") or 0) >= -0.03 for k in rs), f"each is low risk by the builder's own score, the model within 3 points of the price ({rs})")
         check(not pg._e, f"no script error ({pg._e[:2]})"); await ctx.close()
         await b.close()
     srv.shutdown()
