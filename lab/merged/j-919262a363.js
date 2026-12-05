@@ -970,20 +970,34 @@
   }
   function sliderToDec(v){ return Math.exp(Math.log(TGT.min) + (v/1000) * (Math.log(TGT.max) - Math.log(TGT.min))); }
   function decToSlider(d){ return Math.round(1000 * (Math.log(d) - Math.log(TGT.min)) / Math.max(1e-9, Math.log(TGT.max) - Math.log(TGT.min))); }
+  // 12/5 (owner 10:13 AM, a 13-leg slip: "When I adjust the slider, the betslip freezes and doesn't work"): the search tried every mix of
+  // rungs, 8 a ladder - 8^13 is 550 billion slips, so past about 8 legs the page never came back. It now takes the legs one at a time and
+  // keeps, for each price step (0.3% apart in log price), only the mix with the best edge that reaches it: at most a few hundred thousand
+  // sums at 13 legs. Every rung counts now (the 8-rung cap also kept the slider's own "longest" end out of reach). Same rule as before: the
+  // price nearest the target wins; within 8% of it, the best edge. TGT_STEP and slipSearch are window-visible for tests/target_slider.py.
+  var TGT_STEP = 0.003;
+  function slipSearch(gs, targetDec){
+    var lt = Math.log(targetDec), states = new Map(); states.set(0, {ld: 0, ev: 0, p: null});
+    gs.forEach(function(g){
+      var rungs = g.map(function(l){ return {l: l, lg: Math.log(dec(l.o)), e: l.e || 0}; }).filter(function(r){ return isFinite(r.lg); });
+      if(!rungs.length) rungs = [{l: g[0], lg: 0, e: 0}];   // a leg with no price stays in the slip and leaves the total alone
+      var nx = new Map();
+      states.forEach(function(s){ rungs.forEach(function(r){ var ld = s.ld + r.lg, ev = s.ev + r.e, b = Math.round(ld / TGT_STEP), cur = nx.get(b);
+        if(!cur || ev > cur.ev) nx.set(b, {ld: ld, ev: ev, p: {l: r.l, up: s.p}}); }); });
+      states = nx;
+    });
+    var best = null;
+    states.forEach(function(s){ var dist = Math.abs(s.ld - lt), score = (dist <= 0.08 ? 0 : dist) * 10 - s.ev;   // inside the band: pure edge; outside: distance dominates
+      if(!best || score < best.score) best = {score: score, s: s}; });
+    if(!best) return null;
+    var chosen = []; for(var p = best.s.p; p; p = p.up) chosen.unshift(p.l);
+    return {chosen: chosen, dec: Math.exp(best.s.ld), states: states.size};
+  }
+  window.__bsSlipSearch = function(t){ var gs = slipGroups(); return gs.length ? slipSearch(gs, t) : null; };
+  window.__bsSlipGroups = function(){ return slipGroups(); };
   function retarget(targetDec){
     var gs = slipGroups(); if(!gs.length) return;
-    // enumerate (ladders capped at 8 rungs; slip rarely > 6 legs): closest in log-price wins, within 8% prefer the best edge
-    var best = null, lt = Math.log(targetDec);
-    var cap = gs.map(function(g){ return g.slice(0, 8); });
-    (function walk(i, chosen, ld, ev){
-      if(i === cap.length){
-        var dist = Math.abs(ld - lt);
-        var score = (dist <= 0.08 ? 0 : dist) * 10 - ev;   // inside the band: pure edge; outside: distance dominates
-        if(!best || score < best.score) best = {score: score, chosen: chosen.slice()};
-        return;
-      }
-      cap[i].forEach(function(l){ chosen.push(l); walk(i+1, chosen, ld + Math.log(dec(l.o)), ev + (l.e || 0)); chosen.pop(); });
-    })(0, [], 0, 0);
+    var best = slipSearch(gs, targetDec);
     if(!best) return;
     sel = {}; best.chosen.forEach(function(l){ sel[l.i] = true; var g = ladderOf(l); if(g && g.length > 1) pick[l.pl + '|' + l.m] = g.indexOf(l); });
     TGT.busy = true; renderList(); renderSlip(); TGT.busy = false;
