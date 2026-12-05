@@ -39,6 +39,7 @@ NOTPRAC = r"(?!'?s? (practice|walk-?through|session))"
 RULED = re.compile(r"ruled out|will not play|won'?t play|won'?t be available|will be unavailable|will not be available|"
                    r"\bout for " + DAYS + NOTPRAC + r"|will miss " + DAYS + NOTPRAC + r"|will miss (week \d+|this week'?s? game|at least)|"
                    r"(?<!n't be )(?<!not be )(?<!to be )placed on (the )?(injured reserve|ir\b|reserve)|season[- ]ending|has been suspended", re.I)
+IR_ROW = re.compile(r"\bIR\b|injured reserve|reserve/|\bPUP\b|physically unable|non-football", re.I)   # an OUT row written for a reserve stint
 IN_GAME = re.compile(r"(rest|remainder) of (the |" + DAYS + r"'?s? )?[^.]{0,40}(game|contest|win|loss)|did(n'?t| not) return|won'?t return|will not return", re.I)
 
 def _ts(s):
@@ -104,17 +105,22 @@ def decide(week, avail, proj, injuries, scoreboard, now):
         else:
             changes.append({"row": None, "player": nm, "what": "new row OUT", "E": "OUT", "J": f"AUTO HOURLY: {head} - {cm}", "K": src, "L": today,
                             "new": [int(week), nm, ab, pos, "OUT", "", "", "", "", f"AUTO HOURLY: {head} - {cm}", src, today, ""]})
-    # 2. its own rows, when ESPN no longer has him out before kickoff
+    # 2. its own rows, when ESPN no longer has him out before kickoff - and (12/4) any OUT row that was written for a stint on injured
+    #    reserve, by a session, a model run or the news desk: those carry over week to week, and nothing took them back when the team
+    #    activated the player (12/4: RJ Harvey, Isiah Pacheco, Romeo Doubs, Jalen McMillan and Dyami Brown came back listed questionable,
+    #    and every one stayed OUT). Only ESPN's own status lifts one - Active / Questionable / Doubtful, i.e. activated - never a
+    #    comment, never an OWNER row, and only a row whose reason names the reserve stint.
     for (nm, ab, pos), (i, r) in sorted(rows.items()):
         J = str(r[9]).strip()
-        if not J.startswith("AUTO HOURLY:") or str(r[4]).strip().upper() != "OUT": continue
+        if str(r[4]).strip().upper() != "OUT": continue
+        if not (J.startswith("AUTO HOURLY:") or (not J.upper().startswith("OWNER") and IR_ROW.search(J))): continue
         e = espn.get((nm, ab)); k = ko.get(ab)
         if not e or not k or now >= k: continue           # gone from the feed is not the same as cleared
         st = (e.get("status") or "").strip(); cm = line(e)
         if is_out(st, cm, week) or st.lower().startswith("out"): continue
         newE = "QUESTIONABLE" if st.lower().startswith(("questionable", "doubtful")) else ""
         changes.append({"row": i, "player": nm, "what": f"OUT -> {newE or 'no status'} (ESPN now {st})", "E": newE,
-                        "J": f"AUTO HOURLY (lifted {stamp}): ESPN now lists him {st} - {cm} | was OUT: {J[13:160]}", "K": f"ESPN team report {_ct(_ts(e.get('date')))}; lifted by the hourly job {stamp}", "L": today})
+                        "J": f"AUTO HOURLY (lifted {stamp}): ESPN now lists him {st} - {cm} | was OUT: {(J[13:] if J.startswith('AUTO HOURLY:') else J)[:150]}", "K": f"ESPN team report {_ct(_ts(e.get('date')))}; lifted by the hourly job {stamp}", "L": today})
     return changes, notes
 
 # ---------------- the sheet ----------------
@@ -251,12 +257,18 @@ def selftest():
                         {"team": {"displayName": "Dallas Cowboys"}, "injuries": [E("In Game", "Out", "Game was ruled out for the rest of Sunday's game against the Giants with a knee injury.")]},
                         {"team": {"displayName": "Chicago Bears"}, "injuries": [E("Late News", "Out", "News has been ruled out for Thursday.")]},
                         {"team": {"displayName": "Green Bay Packers"}, "injuries": [E("Bye Guy", "Injured Reserve", "Guy was placed on injured reserve.")]}]}
+    inj["injuries"][1]["injuries"] += [E("Back Guy", "Questionable", "Guy (knee) was activated from injured reserve and is listed as questionable."),
+                                       E("Still Ir", "Injured Reserve", "Ir (knee), who was a full participant Friday, is listed as questionable for Sunday's game."),
+                                       E("Owner Ir", "Active", "Owner Ir was activated."), E("Role Out", "Active", "Out has no injury designation.")]
     proj = {"Woody Marks": [("RB", "HOU")], "David Montgomery": [("RB", "HOU")], "British Brooks": [("RB", "HOU")], "Owner Guy": [("WR", "HOU")], "Was Auto": [("TE", "HOU")], "Jordan Addison": [("WR", "MIN")],
-            "Quest Guy": [("WR", "MIN")], "In Game": [("RB", "DAL")], "Late News": [("WR", "CHI")], "Bye Guy": [("TE", "GB")]}
+            "Quest Guy": [("WR", "MIN")], "In Game": [("RB", "DAL")], "Late News": [("WR", "CHI")], "Bye Guy": [("TE", "GB")],
+            "Back Guy": [("RB", "MIN")], "Still Ir": [("RB", "MIN")], "Owner Ir": [("WR", "MIN")], "Role Out": [("WR", "MIN")]}
     hdr = ["Projection Week", "Player", "Team", "Pos", "Availability", "Role Limit", "Forced Role", "Replacement For", "Manual Opportunity Adj", "Reason / Injury", "Source", "Last Updated", "Practice Participation"]
     av = [hdr, ["10", "Woody Marks", "HOU", "RB", "QUESTIONABLE"], ["11", "British Brooks", "HOU", "RB", "IR", "", "", "", "", "official"],
           ["11", "Owner Guy", "HOU", "WR", "QUESTIONABLE", "", "", "", "", "OWNER 11/18: questionable"], ["11", "Was Auto", "HOU", "TE", "OUT", "", "", "", "", "AUTO HOURLY: Was Auto: Out - ruled out"],
-          ["11", "Quest Guy", "MIN", "WR", "QUESTIONABLE", "", "QB1", "", "", "NEWS DESK: limited", "RotoWire", "2026-11-18", "Limited"]]
+          ["11", "Quest Guy", "MIN", "WR", "QUESTIONABLE", "", "QB1", "", "", "NEWS DESK: limited", "RotoWire", "2026-11-18", "Limited"],
+          ["11", "Back Guy", "MIN", "RB", "OUT", "", "", "", "", "on IR (return Week 11 at the earliest)"], ["11", "Still Ir", "MIN", "RB", "OUT", "", "", "", "", "placed on injured reserve 10/20"],
+          ["11", "Owner Ir", "MIN", "WR", "OUT", "", "", "", "", "OWNER 11/1: keep him out (IR)"], ["11", "Role Out", "MIN", "WR", "OUT", "", "", "", "", "role loss, not an injury"]]
     ch, notes = decide(11, av, proj, inj, sb, now); by = {c["player"]: c for c in ch}
     for c, what in ((by.get("Woody Marks", {}).get("row", 0) is None and by["Woody Marks"]["new"][:5] == [11, "Woody Marks", "HOU", "RB", "OUT"] and by["Woody Marks"]["J"].startswith("AUTO HOURLY: Woody Marks: Out (Concussion) - Marks (concussion) has been ruled out"), "a ruled-out model player with no row this week gets a new OUT row (last week's row is not his row)"),
                     ("Jordan Addison" not in by, "ESPN's Out tag with no stated absence (surgery report) writes nothing"),
@@ -266,7 +278,10 @@ def selftest():
                     (by.get("Was Auto", {}).get("E") == "QUESTIONABLE" and by["Was Auto"]["row"] == 5 and "lifted" in by["Was Auto"]["J"], "its own OUT row is lifted to QUESTIONABLE when ESPN no longer has him out"),
                     ("In Game" not in by, "'ruled out for the rest of Sunday's game' is last week's exit, not a status"),
                     ("Late News" not in by, "a game that has kicked off is left alone"), ("Bye Guy" not in by and "Some Linebacker" not in by, "a team with no game this week and a player on no projection tab write nothing"),
-                    (len(ch) == 3, f"three changes in all ({', '.join(sorted(by))})"),
+                    (by.get("Back Guy", {}).get("E") == "QUESTIONABLE" and by["Back Guy"]["row"] == 7 and "was OUT: on IR (return Week 11" in by["Back Guy"]["J"], "a session's IR row is lifted when ESPN lists him activated (Questionable)"),
+                    ("Still Ir" not in by, "an IR row stays OUT while ESPN still lists him on reserve, whatever the comment says"),
+                    ("Owner Ir" not in by and "Role Out" not in by, "an OWNER row, and an OUT row that is not about a reserve stint, are never lifted"),
+                    (len(ch) == 4, f"four changes in all ({', '.join(sorted(by))})"),
                     (is_out("Out", "He will miss Sunday's game.", 11) and not is_out("Out", "He will miss practice Thursday.", 11) and not is_out("Out", "He will miss Thursday's practice.", 11) and not is_out("Questionable", "He has been ruled out.", 11) and not is_out("Out", "He has been ruled out for Week 12.", 11) and is_out("Suspension", "", 11), "the wording rule: a missed game counts, a missed practice does not; another week does not; a suspension does")):
         print(("ok   " if c else "FAIL ") + what); bad += 0 if c else 1
     # stale samples
