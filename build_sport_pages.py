@@ -1207,15 +1207,15 @@ def c_teasers(B):
                    f'Two of that kind clear it.') + '</p>')
         mine = sorted((l for l in legs if l["pts"] == pts), key=lambda l: (-(l["p"] or 0), l["kick"]))
         rows = "".join(f'<tr><td><b>{E(l["t"])}</b><small class="g">{E(l["at"])} · {E(l["kick"])} · from {E(l["from"])}</small></td>'
-                       f'<td class="r"><b>{(l["p"] or 0) * 100:.0f}%</b><small>{l["w"]:,}&ndash;{l["l"]:,}</small></td><td class="r">{E(CFB_KIND_TXT[l["k"]])}</td></tr>' for l in mine[:16])
+                       f'<td class="r"><b>{(l["p"] or 0) * 100:.0f}%</b><small>{l["w"]:,}&ndash;{l["l"]:,}</small><small>{E(CFB_KIND_TXT[l["k"]])}</small></td></tr>' for l in mine[:16])
         pair = ""
         top = [l for l in mine if l["p"]]
         if len({l["g"] for l in top}) >= 2:
             a = top[0]; b = next(l for l in top if l["g"] != a["g"]); j = a["p"] * b["p"]
             pair = (f'<p class="read">The likeliest pair from two games: <b>{E(a["t"])}</b> and <b>{E(b["t"])}</b>, about <b>{j * 100:.0f}%</b> to cash by history, '
                     f'{"above" if j >= (-price) / (-price + 100) else "below"} the {(-price) / (-price + 100) * 100:.0f}% {price} needs.</p>')
-        secs.append(f'<section class="card" id="t{int(pts * 10)}"><h2 class="brush">{pts:g} points</h2>{head}{pair}'
-                    + (f'<table class="sptbl"><thead><tr><th>Teased leg</th><th class="r">Won before</th><th class="r">Kind</th></tr></thead><tbody>{rows}</tbody></table>' if rows else
+        secs.append(f'<section class="card cfbt" id="t{int(pts * 10)}"><h2 class="brush">{pts:g} points</h2>{head}{pair}'
+                    + (f'<table class="sptbl"><thead><tr><th>Teased leg</th><th class="r">Legs like it won</th></tr></thead><tbody>{rows}</tbody></table>' if rows else
                        '<p class="none">No college game on the board has a line yet.</p>') + '</section>')
     chips = " ".join(f'<a href="#t{int(p * 10)}">{p:g} pts</a>' for p in CFB_TEASE)
     intro = (f'<p class="sppre"><b>How to read it.</b> Each leg shows how legs like it did in {H["seasons"][0]}&ndash;{H["seasons"][-1]} ({H["games"]:,} games with a book spread, '
@@ -1223,7 +1223,11 @@ def c_teasers(B):
              'College margins spread wider than the NFL\'s and land on 3 and 7 less often, which is why the NFL\'s classic teaser does much less here. '
              'Lines are the book ESPN names (DraftKings). History, not a promise.</p>')
     return shell("cfb", "teasers/", "Teaser finder", "College spreads and totals teased 6, 6.5 and 7 points, scored on three seasons of college lines: what each kind of leg has won and whether any clears the price.",
-                 intro + "\n".join(secs), chips)
+                 intro + "\n".join(secs), chips, css=CFBT_CSS)
+
+
+CFBT_CSS = (".cfbt{padding:6px 14px 12px;margin:0 0 14px} .cfbt h2.brush{margin:8px 0 2px;font-size:22px} .cfbt .read{margin:8px 0 10px;font-size:14.5px;line-height:1.5}"
+            " .cfbt .sptbl{margin:4px 0 0} @media (max-width:560px){ .cfbt .sptbl td,.cfbt .sptbl th{padding-left:4px;padding-right:4px} }")
 
 
 def c_teams(B):
