@@ -714,7 +714,7 @@ window.bsSlipLink = function(started){
 
 (function(){
   var W = +(window.__BSW || 0); if(!W) return;
-  var KEY = 'bs_slipk_w' + W, GKEY = 'bs_slipg_w' + W, SKEY = 'bs_slips_w' + W, BARS = ["/mismatches/", "/player/", "/dossier/", "/firsttd/", "/pairs/", "/hunches/", "/shop/", "/teams/", "/stocks/", "/usage/", "/benefits/", "/news/", "/slate/", "/boost/", "/teasers/", "/lab/"];
+  var KEY = 'bs_slipk_w' + W, GKEY = 'bs_slipg_w' + W, SKEY = 'bs_slips_w' + W, BARS = ["/mismatches/", "/player/", "/dossier/", "/firsttd/", "/pairs/", "/hunches/", "/shop/", "/teams/", "/stocks/", "/usage/", "/benefits/", "/news/", "/slate/", "/boost/", "/teasers/", "/lab/", "/moves/"];
   function $(q, r){ return (r || document).querySelector(q); }
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); }
   function am(o){ o = Math.round(+o); return o > 0 ? '+' + o : '−' + Math.abs(o); }

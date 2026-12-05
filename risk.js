@@ -59,6 +59,13 @@
     return out; }
   function mkt(t){ t = String(t).toLowerCase(); return /passing/.test(t) ? 'Passing Yards' : /receiving|reception|rec /.test(t) ? 'Receiving Yards' : /rushing/.test(t) ? 'Rushing Yards' : null; }
   var MOVES = {};
+  // 12/5 (with /moves/ and the one-push digest): "our way" only when the price moved toward the model's own number - a leg the model rated above
+  // FanDuel got shorter, or one it rated below got longer. A shorter price on a leg the model rates below FanDuel used to say "market moving our
+  // way" too (Market moves lists those under "Moving away from the model"). With no model number on the move, a shorter price, as before.
+  function mvImp(o){ o = +o; return o > 0 ? 100 / (o + 100) : -o / (-o + 100); }
+  function mvTow(mv){ return typeof mv.p === 'number' ? (mv.p - mvImp(mv.built)) * (mvImp(mv.now) - mvImp(mv.built)) > 0 : mv.dir === 'SHORTENED'; }
+  function mvTxt(mv){ var pts = (mv.pts > 0 ? '+' : '') + mv.pts, up = mv.dir === 'SHORTENED', tow = mvTow(mv);
+    return up ? (tow ? '📈 market moving our way ' + pts : '📈 price shorter ' + pts + ' · model disagrees') : (tow ? '📉 price longer ' + pts + ' · model agrees' : '📉 market drifted ' + pts); }
   function loadMoves(){ try { fetch('/data/price-moves.json', {cache: 'no-store'}).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){ MOVES = {}; if (j && Array.isArray(j.moves)) j.moves.forEach(function(m){ if (m.key) MOVES[m.key] = m; });
       if (j && Array.isArray(j.news)) j.news.forEach(function(n){ if (n.key) MOVES[n.key] = {news: 1, out: n.out, detail: n.detail, now: n.now}; }); decorate(); }).catch(function(){}); } catch(e){} }
   loadMoves(); setInterval(loadMoves, 10 * 60e3);
@@ -76,7 +83,7 @@
         // goes under that tile's FanDuel line, on a line of its own that wraps. Elsewhere the anchor is never a <b> inside the pills.
         var mv = MOVES[b.getAttribute('data-k')]; var tile = b.closest('.sc'); var host = tile || b.closest('tr, .pb, .lg, .gdp, .sp, li') || b.parentNode; if (!host) return; var cur = host.querySelector(':scope .bsrmv');
         if (!tile && cur && cur.closest('.sc')) { cur = null; [].forEach.call(host.querySelectorAll('.bsrmv'), function(c){ if (!cur && !c.closest('.sc')) cur = c; }); }   // a row's own button never takes a tile's chip
-        var html = mv && mv.news ? '<span class="bsrmv up" title="' + esc(mv.detail) + '">⚡ ' + esc(String(mv.out).split(' ').slice(-1)[0]) + ' out · price hasn\'t moved</span>' : mv ? '<span class="bsrmv ' + (mv.value ? 'up' : mv.dir === 'SHORTENED' ? 'up' : 'dn') + '" title="' + esc(mv.detail) + '">' + (mv.value ? '💰 better price now ' + (mv.now > 0 ? '+' : '') + Math.round(mv.now) : (mv.dir === 'SHORTENED' ? '📈 market moving our way ' : '📉 market drifted ') + (mv.pts > 0 ? '+' : '') + mv.pts) + '</span>' : '';
+        var html = mv && mv.news ? '<span class="bsrmv up" title="' + esc(mv.detail) + '">⚡ ' + esc(String(mv.out).split(' ').slice(-1)[0]) + ' out · price hasn\'t moved</span>' : mv ? '<span class="bsrmv ' + (mv.value || mvTow(mv) ? 'up' : 'dn') + '" title="' + esc(mv.detail) + '">' + (mv.value ? '💰 better price now ' + (mv.now > 0 ? '+' : '') + Math.round(mv.now) : mvTxt(mv)) + '</span>' : '';
         if (cur && cur.outerHTML === html) return; if (cur) cur.remove();
         if (mv) { if (tile) { tile.insertAdjacentHTML('beforeend', html); return; }
           var anchor = null, cs = host.querySelectorAll('.who b, .pbn, b'); for (var ci = 0; ci < cs.length; ci++) if (!cs[ci].closest('.mu')) { anchor = cs[ci]; break; }
