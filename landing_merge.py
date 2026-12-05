@@ -24,7 +24,7 @@ def _drop_section(h, sid):
     return h[:m.start()] + h[end + len("</section>"):] if end > 0 else h
 
 FOOT = ('<p class="hfoot">BetSweep™ · Picks. Data. Edge. Sweep. Information and analysis only, not betting advice; no outcome is guaranteed. 21+. '
-        'If you or someone you know has a gambling problem, call 1-800-GAMBLER. <a href="/how/">How BetSweep picks</a> · <a href="/guide/">How to read it</a> · '
+        'If you or someone you know has a gambling problem, call 1-800-GAMBLER. <a href="/how/">How BetSweep picks</a> · <a href="/guide/">How to read it</a> · <a href="/how/#data">Data sources</a> · '
         '<a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a> · <a href="/responsible-gambling/">Responsible gambling</a></p>\n')
 
 def merge(today, parts):

@@ -5399,3 +5399,15 @@ Races - what was checked:
 - Database: the check-then-write functions (username taken, reaction toggle, DM room, follow) all sit on unique keys (feed_profiles lower(handle), msg_reactions, feed_reactions, feed_follows, msg_rooms.dm_key, msg_members, push_subs, bot_queue.uk - read-only check 12/4), so a double tap or two people at once get an error, not a duplicate. The Social post and message send buttons are disabled while their request is out.
 - Found and fixed in the browser: BSLive (live.py, the score feed behind /live/, the boards and the builder) had no limit on requests in flight - a slow ESPN answer (up to the 12 s cut-off, or the second host after the first failed) could land after a newer one, put old scores back and, when the newer scores came again, fire the touchdown celebration a second time. Now one request at a time and an older answer is dropped. The messages page (inbox and room loads: timer, live channel and every send) and the live page's sweat room number their answers the same way.
 - Test: tests/cache_race.py (in SUITES_FULL) - the worker's routes run in Node with fake caches, assetver on made-up pages, every stamped reference on the built site, BSLive in Chromium with a fake fetch and clock (the old code showed ['14-10', '7-10']), the guards in messages and the sweat room.
+
+## 12/4 7 PM: Data sources section (licensing review; the owner chose only "Add a Data sources section")
+- /how/#data (how_body.html) names every outside source the site uses, what it supplies, and the license where one applies: nflverse (CC BY 4.0),
+  FTN Data via nflverse (the required line "Charting: FTN Data via nflverse (CC BY-SA 4.0)"), ESPN, the news desk's wires (RotoWire, ESPN, CBS Sports,
+  Yahoo Sports, ProFootballTalk, NFL.com), Sleeper, The Odds API, FantasyCalc, Mike Clay's WR-vs-CB chart (the pages already credit it), Open-Meteo
+  ("Weather data by Open-Meteo.com", CC BY 4.0), the National Weather Service, SportsDataverse, Fantasy Premier League and FPL-Elo-Insights (its README
+  asks for a link back). CollegeFootballData is listed in sports/cfb/data.py but nothing calls it, so it is not credited; add it the day a job uses it.
+- Links: every wrap() page's footer and the legal pages' footer ("Data sources"), the home footer (landing_merge.FOOT), and the menu line for /how/
+  ("Method, record, data sources"). Results already has six lines, the menu cap, so there is no seventh line for it.
+- A new outside source means a new line here (and a row in the licensing review doc). Do not add an affiliation or permission claim for any source.
+- Still the owner's decisions (declined for now on 12/4): quoting RotoWire and the other wires' text, publishing the ESPN/Sleeper projection tables,
+  moving the feeds branches to the private repo, deleting stale public branches.
