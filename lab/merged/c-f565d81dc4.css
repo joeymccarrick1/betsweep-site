@@ -549,6 +549,10 @@ body.compact .card:not(.expanded) > .tick:not([hidden]){display:grid}
 /* a game that has kicked off: the builder has locked its legs and taken its prices down, so the two bet views carry one line and the way to Live */
 .card.gdsk.started + .gdskb > :not(#gdskoff){display:none !important}
 .card.gdsk > .vbtns.gdskv{scroll-margin-top:120px}
+#gdskfloat{position:fixed;left:50%;transform:translateX(-50%);width:min(820px,calc(100% - 16px));z-index:40;display:flex;gap:6px;padding:8px;margin:0;background:var(--card,var(--bg));border:1px solid var(--line);border-radius:0 0 12px 12px;box-shadow:0 6px 16px rgba(0,0,0,.18)}
+#gdskfloat[hidden]{display:none}
+#gdskfloat .vbtn{flex:1 1 auto;white-space:nowrap;padding:8px 4px;font-size:12px;letter-spacing:.04em}
+#gdskfloat .vbtn[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .gdskfoot{display:flex;justify-content:flex-end;padding:4px 12px 12px}
 .gdskfoot button{font:inherit;font-size:13px;font-weight:600;color:var(--mute);background:none;border:1.5px solid var(--line);border-radius:8px;padding:7px 12px;min-height:36px;cursor:pointer}
 .gdskfoot button:hover,.gdskfoot button:focus-visible{border-color:var(--red);outline:none}
