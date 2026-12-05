@@ -65,11 +65,12 @@ REG = [
     ("build/", "Slip tools", "Parlay Builder", "Build a slip, see its chance", ALL),
     ("shop/", "Slip tools", "Line shop", "FanDuel against DraftKings", ("soccer",)),
     ("boost/", "Slip tools", "Boost finder", "The best slip for a boost", ("soccer",)),
+    ("teasers/", "Slip tools", "Teaser finder", "What teasing a college line wins", ("cfb",)),
     ("fantasy/", "Fantasy", "Fantasy", "Who to start this round", ("nba", "soccer")),
     ("beat/", "Play", "Beat the model", "Your five against its five", ("nba", "soccer")),
     ("lms/", "Play", "Last Man Standing", "One team a round, never twice", ("soccer",)),
 ]
-ORDER = ("", "previews/", "news/", "live/", "best/", "mismatches/", "trends/", "hunches/", "first/", "pairs/", "players/", "teams/", "stocks/", "usage/", "benefits/", "build/", "shop/", "boost/", "fantasy/", "beat/", "lms/", "receipts/", "season/", "badbeats/", "how/")
+ORDER = ("", "previews/", "news/", "live/", "best/", "mismatches/", "trends/", "hunches/", "first/", "pairs/", "players/", "teams/", "stocks/", "usage/", "benefits/", "build/", "shop/", "boost/", "teasers/", "fantasy/", "beat/", "lms/", "receipts/", "season/", "badbeats/", "how/")
 REG.sort(key=lambda r: ORDER.index(r[0]))
 OWN = {"", "stocks/"}           # pages other builders write
 # folders every sport shares with the NFL: the social side is one place for everyone
@@ -1154,6 +1155,75 @@ def c_previews(B):
     chips = " ".join(f'<a href="#{E(g["key"])}">{E(g["away"])}·{E(g["home"])}</a>' for g in B["games"])
     return shell("cfb", "previews/", "Game previews", "College football's games on the board: the book's spread and total, BetSweep's rating beside it, each side's form and last five.",
                  '<p class="sppre"><b>Game lines only.</b> Tennessee does not allow bets on individual college athletes, so there are no player pages for college football.</p>' + "\n".join(secs), chips)
+
+
+# Teaser finder for college football (roadmap item 9, 12/5). The NFL finder scores teased legs on the NFL's own history at the closing line;
+# college had no line history, so it waited. sports/cfb/teaser_hist.json holds three seasons (2023-2025, 2,796 games with a book spread, a
+# total and a final) tallied by the kind of move, the NFL page's kinds plus "big" for a double-digit line that passes neither 3 nor 7.
+# What it says, before a single game: a college leg teased 6 points has won about 65%, the best kind (through both 3 and 7) 71%, and a
+# two-leg teaser at -130 needs 75.2% a leg. The page lists this slate's legs with their kind's record and says plainly what clears.
+CFB_TEASE = (6.0, 6.5, 7.0)
+CFB_TEASE_PRICE = {6.0: -130, 6.5: -140, 7.0: -150}      # FanDuel's usual two-leg teaser prices, as on the NFL page
+CFB_KIND_TXT = {"k2": "through 3 and 7", "k1": "through 3 or 7", "z": "favorite teased past zero", "k0": "through neither", "big": "a double-digit line", "tot": "a total"}
+def cfb_tease_kind(lo, hi):
+    if lo * hi < 0 or lo == 0 or hi == 0: return "z"
+    a, b = sorted([abs(lo), abs(hi)])
+    if a <= 3 <= b and a <= 7 <= b: return "k2"
+    if a <= 3 <= b or a <= 7 <= b: return "k1"
+    return "big" if abs(lo) >= 10 else "k0"
+
+
+def c_teasers(B):
+    try: H = json.load(open(os.path.join(HERE, "sports", "cfb", "teaser_hist.json"), encoding="utf-8"))
+    except Exception: H = None
+    if not H: return shell("cfb", "teasers/", "Teaser finder", "College spreads and totals teased 6, 6.5 and 7 points.", '<p class="sppre">The line history is not in this build.</p>')
+    R = H["rec"]
+    rate = lambda pts, k: (lambda w, l: (w / (w + l), w, l) if w + l >= 150 else (None, w, l))(*R[str(pts)][k][:2])
+    T = B.get("teams") or {}
+    nm = lambda ab: (T.get(ab) or {}).get("short") or (T.get(ab) or {}).get("name") or ab
+    legs = []
+    for g in B["games"]:
+        L = g.get("line") or {}
+        if g.get("state") != "pre" or L.get("spread") is None: continue
+        sp, tl = float(L["spread"]), L.get("total")
+        at = f'{nm(g["away"])} at {nm(g["home"])}' if not g.get("neutral") else f'{nm(g["away"])} vs {nm(g["home"])}'
+        for pts in CFB_TEASE:
+            for team, line in ((g["home"], sp), (g["away"], -sp)):
+                k = cfb_tease_kind(line, line + pts); r = rate(pts, k)
+                legs.append({"pts": pts, "g": g["key"], "t": f'{nm(team)} {line + pts:+g}', "from": f'{line:+g}', "k": k, "p": r[0], "w": r[1], "l": r[2], "at": at, "kick": g.get("koct") or ""})
+            if tl is not None:
+                r = rate(pts, "tot")
+                for word, line in (("Over", tl - pts), ("Under", tl + pts)):
+                    legs.append({"pts": pts, "g": g["key"], "t": f'{word} {line:g}', "from": f'{tl:g}', "k": "tot", "p": r[0], "w": r[1], "l": r[2], "at": at, "kick": g.get("koct") or ""})
+    def need(price): be = (-price) / (-price + 100); return be ** 0.5
+    secs = []
+    for pts in CFB_TEASE:
+        price = CFB_TEASE_PRICE[pts]; nd = need(price)
+        best_k = max((k for k in CFB_KIND_TXT), key=lambda k: rate(pts, k)[0] or 0); bk = rate(pts, best_k)
+        allw = sum(R[str(pts)][k][0] for k in CFB_KIND_TXT); alll = sum(R[str(pts)][k][1] for k in CFB_KIND_TXT)
+        head = (f'<p class="read">At {price} a two-leg teaser needs each leg to win <b>{nd * 100:.1f}%</b>. In three seasons of college lines a leg teased {pts:g} points won '
+                f'<b>{allw / (allw + alll) * 100:.1f}%</b> ({allw:,}&ndash;{alll:,}); the best kind, {CFB_KIND_TXT[best_k]}, won <b>{bk[0] * 100:.1f}%</b> ({bk[1]:,}&ndash;{bk[2]:,}). '
+                + ("So no kind clears this price: two of the best kind cash about " + f'{bk[0] ** 2 * 100:.0f}% against the {(-price) / (-price + 100) * 100:.0f}% the price needs.' if bk[0] < nd else
+                   f'Two of that kind clear it.') + '</p>')
+        mine = sorted((l for l in legs if l["pts"] == pts), key=lambda l: (-(l["p"] or 0), l["kick"]))
+        rows = "".join(f'<tr><td><b>{E(l["t"])}</b><small class="g">{E(l["at"])} · {E(l["kick"])} · from {E(l["from"])}</small></td>'
+                       f'<td class="r"><b>{(l["p"] or 0) * 100:.0f}%</b><small>{l["w"]:,}&ndash;{l["l"]:,}</small></td><td class="r">{E(CFB_KIND_TXT[l["k"]])}</td></tr>' for l in mine[:16])
+        pair = ""
+        top = [l for l in mine if l["p"]]
+        if len({l["g"] for l in top}) >= 2:
+            a = top[0]; b = next(l for l in top if l["g"] != a["g"]); j = a["p"] * b["p"]
+            pair = (f'<p class="read">The likeliest pair from two games: <b>{E(a["t"])}</b> and <b>{E(b["t"])}</b>, about <b>{j * 100:.0f}%</b> to cash by history, '
+                    f'{"above" if j >= (-price) / (-price + 100) else "below"} the {(-price) / (-price + 100) * 100:.0f}% {price} needs.</p>')
+        secs.append(f'<section class="card" id="t{int(pts * 10)}"><h2 class="brush">{pts:g} points</h2>{head}{pair}'
+                    + (f'<table class="sptbl"><thead><tr><th>Teased leg</th><th class="r">Won before</th><th class="r">Kind</th></tr></thead><tbody>{rows}</tbody></table>' if rows else
+                       '<p class="none">No college game on the board has a line yet.</p>') + '</section>')
+    chips = " ".join(f'<a href="#t{int(p * 10)}">{p:g} pts</a>' for p in CFB_TEASE)
+    intro = (f'<p class="sppre"><b>How to read it.</b> Each leg shows how legs like it did in {H["seasons"][0]}&ndash;{H["seasons"][-1]} ({H["games"]:,} games with a book spread, '
+             'a total and a final), grouped by what the move does: through 3 and 7, through one of them, a favorite teased into an underdog, a double-digit line, or a total. '
+             'College margins spread wider than the NFL\'s and land on 3 and 7 less often, which is why the NFL\'s classic teaser does much less here. '
+             'Lines are the book ESPN names (DraftKings). History, not a promise.</p>')
+    return shell("cfb", "teasers/", "Teaser finder", "College spreads and totals teased 6, 6.5 and 7 points, scored on three seasons of college lines: what each kind of leg has won and whether any clears the price.",
+                 intro + "\n".join(secs), chips)
 
 
 def c_teams(B):
@@ -2515,7 +2585,7 @@ WRITERS = {
             "mismatches/": nba_mismatch, "first/": nba_first, "usage/": nba_usage, "benefits/": nba_benefits},
     "soccer": {"previews/": s_previews, "news/": s_news, "best/": s_best, "trends/": s_trends, "players/": s_players, "teams/": s_teams,
                "mismatches/": s_mismatch, "first/": s_first, "pairs/": s_pairs, "usage/": s_usage, "shop/": s_shop, "boost/": s_boost},
-    "cfb": {"previews/": c_previews, "teams/": c_teams},
+    "cfb": {"previews/": c_previews, "teams/": c_teams, "teasers/": c_teasers},
 }
 TCSS = HOME_CSS = ""
 
