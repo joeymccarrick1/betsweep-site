@@ -89,6 +89,81 @@ def recent_store(feeds, prev, out=None, days=21, now=None):
     return st
 
 
+ESPN_SUMMARY = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event={gid}"
+BACKFILL = 12          # finals read from ESPN's summary in one run, newest first
+RETRY_H = 6            # a game whose summary was not final (postponed, or not in yet) is asked again after this many hours
+
+
+def espn_get(url):
+    """ESPN's JSON, as the feed job reads it (.github/feeds_sports.py get): curl, the second host if the first does not answer; None if neither does"""
+    import subprocess
+    for u in [url] + ([url.replace("site.api.espn.com", "site.web.api.espn.com")] if "site.api.espn.com" in url else []):
+        try:
+            return json.loads(subprocess.check_output(["curl", "-fsS", "--max-time", "15", u], stderr=subprocess.DEVNULL, timeout=25))
+        except Exception:
+            continue
+    return None
+
+
+def box_from_summary(j):
+    """One finished game from ESPN's summary, in the store's shape - the players read exactly as the feed job's nba_box reads them
+    (.github/feeds_sports.py), the teams and score from the summary's header: {"date", "done", "teams": [{"abbr", "score", "ha"}],
+    "players": [...], "via": "summary"}. None unless ESPN calls it final, with both teams and player lines."""
+    comp = ((((j or {}).get("header") or {}).get("competitions") or [None])[0]) or {}
+    st = (comp.get("status") or {}).get("type") or {}
+    teams = []
+    for c in comp.get("competitors") or []:
+        ab, sc = (c.get("team") or {}).get("abbreviation"), c.get("score")
+        if isinstance(sc, dict): sc = sc.get("value", sc.get("displayValue"))
+        if ab and c.get("homeAway") in ("home", "away") and sc not in (None, ""): teams.append({"abbr": ab, "score": str(sc), "ha": c["homeAway"]})
+    players = []
+    for t in (((j or {}).get("boxscore") or {}).get("players") or []):
+        ab = (t.get("team") or {}).get("abbreviation")
+        for blk in t.get("statistics") or []:
+            keys = blk.get("labels") or blk.get("names") or blk.get("keys") or []
+            for a in blk.get("athletes") or []:
+                at = a.get("athlete") or {}; sx = dict(zip(keys, a.get("stats") or []))
+                players.append({"id": at.get("id"), "name": at.get("displayName"), "team": ab, "pos": (at.get("position") or {}).get("abbreviation"), "starter": bool(a.get("starter")),
+                                "dnp": bool(a.get("didNotPlay")), "reason": a.get("reason") or "", "s": {k: sx.get(k) for k in ND.BOX_KEYS}})
+    if not (st.get("completed") and len(teams) == 2 and len({t["ha"] for t in teams}) == 2 and comp.get("date") and players):
+        return None
+    return {"date": comp["date"], "done": True, "teams": teams, "players": players, "via": "summary"}
+
+
+def backfill(store, folder, out=None, prev=None, now=None, get=None, budget=BACKFILL, days=21):
+    """12/5: the played games that neither the history release nor the store holds - the feed keeps a box score 36 hours, so a game the
+    release has not reached and the feed has let go (Dec 2-3 on 12/5) stayed missing until the release caught up. Each is read from ESPN's
+    summary for that game, the same source as the feed's box scores, a few a run, newest first, and kept in the store. Only games within
+    the store's window (`days`), so nothing is read only to be pruned. A summary that is not a final is asked again after RETRY_H hours.
+    Returns (store, {"missing", "read", "added", "waiting"})."""
+    now = now or dt.datetime.now(dt.timezone.utc); get = get or espn_get
+    tried = ((_j(os.path.join(prev, "nba", "recent_box.json")) or {}).get("tried") or {}) if prev else {}
+    tried = {k: v for k, v in tried.items() if str(v) >= (now - dt.timedelta(hours=RETRY_H)).strftime("%Y-%m-%dT%H:%M:%SZ")}
+    sched = pd.read_csv(os.path.join(folder, "nba_schedule_2027.csv"), low_memory=False)
+    sched = sched[sched["season_type"] == 2] if "season_type" in sched.columns else sched
+    tip = pd.to_datetime(sched["date"], utc=True)
+    lo = max(pd.Timestamp("2026-10-01", tz="UTC"), pd.Timestamp(now) - pd.Timedelta(days=days - 1))
+    past = sched[(tip >= lo) & (tip < pd.Timestamp(now) - pd.Timedelta(hours=4))].assign(_t=tip).sort_values("_t", ascending=False)
+    hist = ND.load([2027], folder)
+    have = set(hist["game_id"].astype("int64")) | {int(k) for k in (store or {}) if str(k).isdigit()}
+    want = [int(g) for g in past["game_id"].astype("int64") if int(g) not in have]
+    store = dict(store or {}); read = added = silent = 0
+    for gid in want:
+        if read >= budget or silent >= 2: break         # two summaries in a row with no answer: ESPN is not answering this run - stop, ask again next run
+        if str(gid) in tried: continue
+        read += 1
+        j = get(ESPN_SUMMARY.format(gid=gid))
+        if j is None: silent += 1; continue
+        silent = 0
+        g = box_from_summary(j)
+        if g: store[str(gid)] = g; added += 1
+        else: tried[str(gid)] = now.strftime("%Y-%m-%dT%H:%M:%SZ")
+    if out:
+        os.makedirs(os.path.join(out, "nba"), exist_ok=True)
+        json.dump({"kept_days": days, "games": store, "tried": tried}, open(os.path.join(out, "nba", "recent_box.json"), "w"), separators=(",", ":"))
+    return store, {"missing": len(want), "read": read, "added": added, "waiting": len(want) - added}
+
+
 def build(folder, feeds=None, day=None, now=None, recent=None):
     now = now or _ct_now()
     season = 2027
@@ -258,6 +333,12 @@ def main():
     prev = a.prev or os.path.join(os.path.dirname(os.path.abspath(a.out)), "prev")
     try: recent = recent_store(a.feeds, prev, a.out)
     except Exception as e: recent = {}; print(f"note: the feed's recent box scores were not kept ({type(e).__name__}: {e})")
+    if not a.no_grade:          # in the job (it has the network): fill the store's gaps from ESPN's summaries (backfill); never costs the board
+        try:
+            recent, bf = backfill(recent, folder, a.out, prev)
+            print(f"nba backfill: {bf['missing']} played game(s) in neither the history file nor the feed's box scores; read {bf['read']} from ESPN's summaries, added {bf['added']}")
+        except Exception as e:
+            print(f"nba backfill: skipped ({type(e).__name__}: {e})")
     b = build(folder, a.feeds, a.day, recent=recent)
     os.makedirs(os.path.join(a.out, "nba"), exist_ok=True)
     json.dump(b, open(os.path.join(a.out, "nba", "board.json"), "w"), separators=(",", ":"))

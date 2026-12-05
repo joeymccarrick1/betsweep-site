@@ -5489,3 +5489,13 @@ Races - what was checked:
   board keys it "home"/"away". Fixed; it reads out/cfb_board.json, so it also gets the kickoff numbers, and a game under way or over now
   reads them in the past tense ("At kickoff the book had LIB by 11.5 ... BetSweep's rating said LIB 28-16"). tests/cfb_board.py checks
   the built previews page for both.
+
+## 12/5 2 AM CT: the NBA store fills its own gaps (owner: "Work on the other sports")
+- The board said "14 earlier games not in the data yet": Dec 2-3's finals were in neither the history release (stuck at Dec 1) nor the
+  feed's box scores (kept 36 hours, gone before the store existed on 12/5). sports/nba/publish.backfill() now reads each such game from
+  ESPN's summary for that game - the same source as the feed's box scores, read the same way (box_from_summary mirrors the feed job's
+  nba_box) - 12 a run, newest first, into nba/recent_box.json. Only games tipped 4+ hours ago, regular season, within the store's
+  21 days. A summary that is not a final is asked again after 6 hours ("tried" in the store file); two unanswered summaries in a row end
+  the run's backfill. It runs only in the job (not with --no-grade) and can never cost the board. Job log: "nba backfill: N played
+  game(s) in neither ...; read R from ESPN's summaries, added A". .github/feeds_sports.py is unchanged (owner's file).
+- tests/nba_recent.py: 17 checks (summary reading, newest first, budget, retry, ESPN silent).
