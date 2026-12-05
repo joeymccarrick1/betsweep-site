@@ -173,6 +173,7 @@ a{color:var(--ink)}
  .pp table.props tr.mk{display:block} .pp table.props tr.mk td{display:block;white-space:normal;padding:6px 12px}
  .pp table.props td{border:0;padding:0;text-align:left}
  .pp table.props td.ln{grid-area:ln;font-weight:700;font-size:15px;align-self:center} .pp table.props td.e{grid-area:e;align-self:center;font-size:14px}
+ .pp table.props td.nmr{color:var(--mute)}   /* 12/5: no model read - the dash in Model and Edge */
  .pp table.props td.ad{grid-area:ad} .pp table.props td.bk{grid-area:bk;white-space:normal} .pp table.props td.bk a:first-child{margin-left:0}
  .pp table.props td.mp{grid-area:mp} .pp table.props td.bp{grid-area:bp} .pp table.props td.hr{grid-area:hr}
  .pp table.props td[data-l]::before{content:attr(data-l) " ";color:var(--mute);font-size:11px;text-transform:uppercase;letter-spacing:.04em}
