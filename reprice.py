@@ -362,6 +362,10 @@ def copy_only(clone, names):
         for f in sorted(linked):
             if not os.path.exists(os.path.join(clone, "s", f)) and os.path.exists(os.path.join(SITE, "s", f)):
                 os.makedirs(os.path.join(clone, "s"), exist_ok=True); shutil.copy2(os.path.join(SITE, "s", f), os.path.join(clone, "s", f))
+    try:   # 12/4: the copied pages name the clone's shared scripts with the clone's stamps (assetver.py)
+        import assetver as _AV
+        n_av, seen_av = _AV.stamp(clone, done); log(f"asset stamps: {n_av} of {seen_av} pages updated in {', '.join(done) or 'nothing'}")
+    except Exception as e: log(f"asset stamps: FAILED ({e})")
     return done
 
 
@@ -403,6 +407,13 @@ def copy_into_clone(clone):
                 b = subprocess.run(["git", "-C", clone, "show", f"{h}^:s/{f}"], capture_output=True).stdout
                 if b: open(os.path.join(sdir, f), "wb").write(b); log(f"s/: restored {f} from history (still linked)")
             except Exception as e: log(f"s/: could not restore {f}: {e}")
+    # 12/4 (caching audit): /account.js, /risk.js, the player page's script and stylesheet, /teams/teams.js and /import.js have no hash in
+    # their names; every page in the clone - this build's and the older receipts - gets each one's content hash on the reference
+    # (assetver.py), so a changed file is never served from a browser's or the service worker's cache under a new page.
+    try:
+        import assetver as _AV
+        n_av, seen_av = _AV.stamp(clone); log(f"asset stamps: {n_av} of {seen_av} pages updated")
+    except Exception as e: log(f"asset stamps: FAILED ({e}) - pages keep their old references")
     return done
 
 

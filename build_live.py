@@ -808,11 +808,12 @@ function lvApp(){
   var SWC = {}, SWR = {}, SWOPEN = null, SWCH = null, SWMINE = {};
   function swCl(){ var A = window.bsAccount; return A && A.client ? A.client : null; }
   function swWeek(){ return +(D && D.week) || 0; }
-  function swLoad(){ var cl = swCl(), w = swWeek(); if(!cl || !w) return;
+  var SWSEQ = 0, SWSHOWN = 0;   // 12/4 (race audit): a timer, the account event and each reaction ask again - an older answer landing last is dropped
+  function swLoad(){ var cl = swCl(), w = swWeek(); if(!cl || !w) return; var my = ++SWSEQ;
     // audit 11/10 (privacy): counts and reactions come through two functions that never return who (sweat_counts, sweat_feed); the tables
     // themselves are readable only by a row's owner. The first draft read every row, user id included.
     Promise.all([cl.rpc('sweat_counts', {p_week: w}), cl.rpc('sweat_feed', {p_week: w})]).then(function(rs){
-      if(rs[0].error || rs[1].error) return; SWC = {}; SWMINE = {}; SWR = {};
+      if(my < SWSHOWN || rs[0].error || rs[1].error) return; SWSHOWN = my; SWC = {}; SWMINE = {}; SWR = {};
       (rs[0].data || []).forEach(function(t){ var c = SWC[t.leg] = SWC[t.leg] || {t: 0, r: 0}; c.t = +t.n || 0; if(t.mine) SWMINE[t.leg] = 1; });
       (rs[1].data || []).forEach(function(r){ var c = SWC[r.leg] = SWC[r.leg] || {t: 0, r: 0}; c.r++; (SWR[r.leg] = SWR[r.leg] || []).push(r); });
       document.querySelectorAll('.swb').forEach(function(b){ b.innerHTML = swLabel(b.getAttribute('data-k')); }); if(SWOPEN) swPaint(); }).catch(function(){}); }

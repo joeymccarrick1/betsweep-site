@@ -26,6 +26,10 @@ LIVE_JS = r"""
 window.BSLive = (function(){
   var ESPN = {WSH:'WAS', LAR:'LA'};
   var games = [], cb = null, state = {}, timer = null, lastFetch = 0, feed = {ok: null, at: 0, err: '', src: ''};
+  // 12/4 (race audit): one scoreboard request at a time, and an answer older than one already shown is dropped. Before, a slow ESPN answer
+  // (up to the 12-second cut-off, or the second host after the first failed) could land after a newer one, put the older scores back
+  // and, when the newer ones came again, fire the touchdown celebration for a score the page had already shown.
+  var seq = 0, shown = 0, inflight = 0;
   function ab(x){ return ESPN[x] || x; }
   function ymd(t){ var d = new Date(t); return d.getFullYear() + String(d.getMonth()+1).padStart(2,'0') + String(d.getDate()).padStart(2,'0'); }
   function url(){ var kos = games.map(function(g){ return g.ko; }).filter(Boolean); if(!kos.length) return null;
@@ -63,13 +67,14 @@ window.BSLive = (function(){
   function url2(){ var u = url(); return u ? u.replace('https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?', 'https://cdn.espn.com/core/nfl/scoreboard?xhr=1&') : null; }
   function fetchNow(){
     var u = url(); if(!u || !window.fetch){ cb(merged()); return; }
-    lastFetch = Date.now();
+    if(inflight && Date.now() - inflight < 12500) return;   // the request out now answers (or is cut off at 12 s) first
+    lastFetch = Date.now(); inflight = lastFetch; var my = ++seq;
     var ctl = window.AbortController ? new AbortController() : null; if(ctl) setTimeout(function(){ ctl.abort(); }, 12000);
     var get = function(addr, src){ return fetch(addr, {cache: 'no-store', signal: ctl ? ctl.signal : undefined}).then(function(r){ if(!r.ok) throw new Error(src + ' HTTP ' + r.status); return r.json(); })
       .then(function(js){ if(js && js.content && js.content.sbData) js = js.content.sbData; if(!js || !js.events) throw new Error(src + ' no events'); return {js: js, src: src}; }); };
     get(u, 'site.api').catch(function(e1){ var u2 = url2(); return u2 ? get(u2, 'cdn').catch(function(e2){ throw new Error(String(e1 && e1.message || e1) + ' | ' + String(e2 && e2.message || e2)); }) : Promise.reject(e1); })
-      .then(function(got){ var p = parse(got.js); Object.keys(p).forEach(function(k){ state[k] = p[k]; }); feed = {ok: true, at: Date.now(), err: '', src: got.src, n: Object.keys(p).length}; cb(merged()); })
-      .catch(function(e){ feed = {ok: false, at: Date.now(), err: String(e && e.message || e), src: ''}; cb(merged()); });
+      .then(function(got){ if(my === seq) inflight = 0; if(my < shown) return; shown = my; var p = parse(got.js); Object.keys(p).forEach(function(k){ state[k] = p[k]; }); feed = {ok: true, at: Date.now(), err: '', src: got.src, n: Object.keys(p).length}; cb(merged()); })
+      .catch(function(e){ if(my === seq) inflight = 0; if(my < shown) return; feed = {ok: false, at: Date.now(), err: String(e && e.message || e), src: ''}; cb(merged()); });
   }
   // owner 11/5 ("load like instantaneously in real time"): poll every 10 s while a game is on and the page is visible; nothing while hidden; refresh the moment the page comes back
   function tick(){ if(document.hidden) return; if(needFeed() && Date.now() - lastFetch >= 9e3) fetchNow(); else cb(merged()); }

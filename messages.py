@@ -189,7 +189,11 @@ JS = r"""<script>
     IPOLL = setInterval(function(){ if(!document.hidden) inbox(); }, 20000);
     window.addEventListener('popstate', function(){ var h = location.hash.match(/^#r=([0-9a-f-]{36})$/); if(h) open(h[1], true); else close(true); });
   }
-  function inbox(cb){ C.rpc('msg_inbox').then(function(r){ if(r.error){ $('#rows').innerHTML = '<li class="empty">' + esc(err(r.error)) + '</li>'; return; }
+  // 12/4 (race audit): the inbox and a room's messages are asked for by a timer, by the live channel and after every send, so two answers
+  // can be out at once; on a slow phone the older one could land last and take a message just sent off the screen. Each answer carries
+  // its number and one older than the last shown is dropped.
+  var ISEQ = 0, ISHOWN = 0, LSEQ = 0, LSHOWN = 0;
+  function inbox(cb){ var my = ++ISEQ; C.rpc('msg_inbox').then(function(r){ if(my < ISHOWN){ if(cb) cb(); return; } ISHOWN = my; if(r.error){ $('#rows').innerHTML = '<li class="empty">' + esc(err(r.error)) + '</li>'; return; }
     ROOMS = r.data || []; ROOMS.forEach(function(x){ (x.people || []).forEach(function(p){ PROF[p.id] = p; }); }); rows(); if(CUR) head(); badge(); if(cb) cb(); }); }
   function badge(){ if(window.bsMsgBadge) window.bsMsgBadge(ROOMS.reduce(function(t, m){ return t + (m.room_id === CUR ? 0 : m.state === 'request' ? Math.max(1, m.unread || 0) : (m.muted ? 0 : (m.unread || 0))); }, 0)); }
   function roomOf(id){ return ROOMS.filter(function(x){ return x.room_id === id; })[0]; }
@@ -232,8 +236,8 @@ JS = r"""<script>
       if(k) block(k.getAttribute('data-blk'), true); };
     var cmp = $('#room .cmp'); if(cmp) cmp.hidden = x.state === 'request'; }
   var COLS = 'id,room_id,user_id,body,slip,reply_to,status,created_at';
-  function load(first){ var id = CUR, q = C.from('msg_messages').select(COLS).eq('room_id', id).order('id', {ascending: false}).limit(80);
-    q.then(function(r){ if(id !== CUR) return; if(r.error){ $('#feed').innerHTML = '<div class="blank"><span>' + esc(err(r.error)) + '</span></div>'; return; }
+  function load(first){ var id = CUR, my = ++LSEQ, q = C.from('msg_messages').select(COLS).eq('room_id', id).order('id', {ascending: false}).limit(80);
+    q.then(function(r){ if(id !== CUR || my < LSHOWN) return; LSHOWN = my; if(r.error){ $('#feed').innerHTML = '<div class="blank"><span>' + esc(err(r.error)) + '</span></div>'; return; }
       var got = (r.data || []).reverse(), had = MSGS.length ? MSGS[MSGS.length - 1].id : 0, changed = got.length !== MSGS.length || got.some(function(m, i){ var o = MSGS[i]; return !o || o.id !== m.id || o.status !== m.status; });
       MSGS = got; if(!changed && !first) return posts(function(d){ if(d) paint(); }); people(got, function(){ reacts(function(){ posts(function(){ paint(first || (got.length && got[got.length - 1].id !== had)); }); }); }); }); }
   function people(list, cb){ var need = []; list.forEach(function(m){ if(m.user_id && !PROF[m.user_id] && need.indexOf(m.user_id) < 0) need.push(m.user_id); });
