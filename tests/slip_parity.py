@@ -38,7 +38,11 @@ async def main():
             for (var i = 0; i < b.length && !out; i++){ window.bsSlip.put([]); b[i].click(); var k = window.bsSlip.get()[0]; if (k && /Rush \\+ Rec Yards|^[^|]+\\|Under /.test(k)) out = k; }
             window.bsSlip.put([]); return out; }""")
         await pg.goto(B + "/epl/"); await pg.wait_for_timeout(1200)
-        epl = await pg.evaluate("() => { localStorage.removeItem('bs_xslip'); var b = document.querySelector('.grid .card .addbs[data-f]'); if (!b) return null; b.click(); var x = JSON.parse(localStorage.getItem('bs_xslip') || '[]')[0]; localStorage.removeItem('bs_xslip'); return x; }")
+        # 12/5: the first card's leg - but on a match day that match may be under way, and every slip rightly drops a leg whose game has
+        # started (the test then failed on a Saturday morning). The first leg whose match is at least ten minutes off.
+        epl = await pg.evaluate("""() => { localStorage.removeItem('bs_xslip');
+            var b = [].slice.call(document.querySelectorAll('.grid .card[data-ko] .addbs[data-f]')).filter(function(x){ return +x.closest('.card').dataset.ko > Date.now() + 600000; })[0];
+            if (!b) return null; b.click(); var x = JSON.parse(localStorage.getItem('bs_xslip') || '[]')[0]; localStorage.removeItem('bs_xslip'); return x; }""")
         check(bool(on_board and both and off_board and epl and epl.get("fd")), f"found the legs to test with: on the boards {on_board!r}, builder-only {off_board!r}, a linked Premier League leg {(epl or {}).get('id')!r}")
         if not (on_board and off_board and epl): print(f"{ok[0]} passed, {ok[1]} failed"); sys.exit(1)
         nba = {"id": "4397002|pts|15", "n": "NBA Guy", "l": "15+ points", "p": 0.6, "g": "401910074", "gk": "MIN @ POR", "ko": 4102444800000, "sp": "nba"}
