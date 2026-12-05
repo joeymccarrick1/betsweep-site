@@ -626,7 +626,28 @@ window.bsSlipMath = function(D){
   function corr(l1, l2){ var sgn = (l1.u ? -1 : 1) * (l2.u ? -1 : 1); return sgn * corr0(l1, l2); }   // unders: the opposite tail of the same stat
   function corr0(l1, l2){ if(l1.g !== l2.g) return 0; if(l1.gl && l2.gl) return glCorr(l1, l2); if(l1.gl) return glProp(l1, l2); if(l2.gl) return glProp(l2, l1); if(!l1.c || !l2.c) return 0; var rel = l1.pl === l2.pl ? 'SP' : (l1.tm === l2.tm ? 'TM' : 'OPP'); var k = [l1.c, l2.c].sort(); return D.corr[rel + '|' + k[0] + '|' + k[1]] || 0; }
   function chol(C){ var n = C.length, L = []; for(var i=0;i<n;i++){ L.push(new Array(n).fill(0)); for(var j=0;j<=i;j++){ var s=0; for(var k=0;k<j;k++) s += L[i][k]*L[j][k]; L[i][j] = (i===j) ? Math.sqrt(Math.max(C[i][i]-s, 1e-9)) : (C[i][j]-s)/L[j][j]; } } return L; }
+  var JMEMO = {}, JMEMO_N = 0;
   function joint(ls){
+    // 12/5 (after the 13-leg slider freeze): legs from different games are not correlated (corr0 is 0 across games), so the slip's chance
+    // is the product of each game's own chance. The draws used to run over every leg at once - 20,000 draws x n x n - which took about
+    // 0.4 s a tap on an 18-leg slip on a desktop (seconds on a phone). Each game now draws over its own legs only; same result, a fraction
+    // of the work, and a single-leg game is its own chance.
+    // A slip's card asks for many joints at once (the price, the fair chance, four endings for every game, the weakest-leg swap), and most
+    // of them share all but one game, so each game's own chance is kept by its legs and their chances (JMEMO, emptied past 400 entries).
+    var byG = {}, gOrd = [];
+    ls.forEach(function(l){ var k = String(l.g); if(!byG[k]){ byG[k] = []; gOrd.push(k); } byG[k].push(l); });
+    var pAll = 1;
+    for(var q = 0; q < gOrd.length && pAll > 0; q++){
+      var b = byG[gOrd[q]];
+      if(b.length === 1 && b[0].m !== 'First TD'){ pAll *= b[0].p; continue; }
+      var mk = b.map(function(l){ return (l.i != null ? l.i : l.pl + '|' + l.m + '|' + l.ln) + ':' + l.p + ':' + (l.u ? 1 : 0) + ':' + (l._sc ? 1 : 0); }).join(',');
+      var hit = JMEMO[mk];
+      if(hit == null){ if(JMEMO_N++ > 400){ JMEMO = {}; JMEMO_N = 0; } hit = JMEMO[mk] = joint1(b); }
+      pAll *= hit;
+    }
+    return pAll;
+  }
+  function joint1(ls){
     // first-TD rules: two First TD legs in the same game cannot both hit; a player's First TD implies his Anytime TD (drop the implied leg)
     var ftd = ls.filter(function(l){ return l.m === 'First TD'; });
     for(var a = 0; a < ftd.length; a++) for(var b = a + 1; b < ftd.length; b++) if(ftd[a].g === ftd[b].g) return 0;
