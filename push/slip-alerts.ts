@@ -432,8 +432,9 @@ export async function run(now = Date.now()) {
       }
     }
   }
-  // ---- line moves on YOUR legs (owner 11/5): data/price-moves.json (hourly, every board leg) x each subscriber's slip keys ----
-  // one push per leg per direction (push_sent __mv__<key>|<dir>), 3+ implied points (about 10 cents) or more, game not yet kicked off.
+  // ---- line moves on YOUR legs (owner 11/5): data/price-moves.json (every 30 minutes, every leg the Live page follows) x each subscriber's slip
+  // keys - each leg once per direction (push_sent __mv__<key>|<dir>), 3+ implied points (about 10 cents) or more, game not yet kicked off; since
+  // 12/5 all of a run's moves for one reader in a single push.
   let nmv = 0;
   try {
     const pmj: any = await (await fetch(`${SITE}/data/price-moves.json`, { headers: { "cache-control": "no-cache" } })).json().catch(() => null);
@@ -446,17 +447,32 @@ export async function run(now = Date.now()) {
         if (r.key.startsWith("bs_slipk_w") && Array.isArray(v)) for (const k of v) keys.add(String(k)); }
       if (!keys.size) continue;
       const us = subs.filter((s) => s.user_id === uid && s.live !== false); if (!us.length) continue;
+      // 12/5 (owner: "rather than 100 notifications about everything"): every leg of his that moved since the last run goes in ONE push - the
+      // single-leg wording when it is one leg, a count and the first three when it is more, with the list on the site's /moves/ page
+      const fresh: [string, any, string][] = [];
       for (const k of keys) {
         const m = MV.get(k); if (!m) continue;
         const mk = `__mv__${k}|${m.dir}`.slice(0, 300); if (done.has(`${uid}|${mk}|SENT`)) continue;
+        fresh.push([k, m, mk]);
+      }
+      if (!fresh.length) continue;
+      let msg: any;
+      if (fresh.length === 1) {
+        const [k, m] = fresh[0];
         const l = LEG.get(k); const edge = l && typeof l.p === "number" ? Math.round((l.p - imp(+m.now)) * 100) : null;
         const up = m.dir === "SHORTENED";
-        const msg = { title: `${up ? "📈" : "📉"} ${m.pl}: ${am(+m.built)} → ${am(+m.now)}`.slice(0, 90),
+        msg = { title: `${up ? "📈" : "📉"} ${m.pl}: ${am(+m.built)} → ${am(+m.now)}`.slice(0, 90),
           body: `${String(m.detail || "").replace(/^[^:]*: /, "")}${edge === null ? "" : up ? (edge > 0 ? ` Still +${edge} edge at the new price.` : ` The edge is gone at the new price (${edge}).`) : ` Model edge at the new price: ${edge > 0 ? "+" : ""}${edge}.`}`.slice(0, 300),
-          url: "/me/", tag: `bs-mv-${W}-${k}`.slice(0, 60) };
-        for (const s of us) { try { const c = await sendPush(s, msg); if (c === 404 || c === 410) gone.push(s.endpoint); else if (c < 300) nmv++; } catch (e) { console.warn("push", String(e)); } }
-        await mark(uid, W, mk, "SENT"); done.add(`${uid}|${mk}|SENT`);
+          url: "/me/", tag: `bs-mv-${W}` };
+      } else {
+        const ups = fresh.filter((x) => x[1].dir === "SHORTENED").length;
+        msg = { title: `${ups * 2 >= fresh.length ? "📈" : "📉"} ${fresh.length} legs on your slips moved`.slice(0, 90),
+          body: `${fresh.slice(0, 3).map(([, m]) => `${String(m.detail || m.pl).split(":")[0]} ${am(+m.built)} → ${am(+m.now)}`).join("; ")}${fresh.length > 3 ? ` and ${fresh.length - 3} more` : ""}. All of them on Market moves.`.slice(0, 300),
+          url: "/moves/", tag: `bs-mv-${W}` };
       }
+      for (const s of us) { try { const c = await sendPush(s, msg); if (c === 404 || c === 410) gone.push(s.endpoint); else if (c < 300) nmv++; } catch (e) { console.warn("push", String(e)); } }
+      try { await rest("push_sent", { method: "POST", headers: { Prefer: "resolution=ignore-duplicates" }, body: JSON.stringify(fresh.map(([, , mk]) => ({ user_id: uid, week: W, player: mk, status: "SENT" }))) }); } catch (e) { console.warn("mv mark", String(e).slice(0, 80)); }
+      for (const [, , mk] of fresh) done.add(`${uid}|${mk}|SENT`);
     }
   } catch (e) { console.warn("line moves", String(e).slice(0, 200)); }
   // ---- live risk list + promo watch (owner 11/1) ----
@@ -515,27 +531,40 @@ export async function run(now = Date.now()) {
         }
       }
     }
-    // price moves (owner 11/4): the price-moves workflow writes data/price-moves.json (Model's Best plus / TD legs whose FanDuel price moved 3+
-    // implied points since the build). A move TOWARD the model is the market agreeing and the leg going away - push the owner once per key.
+    // price moves (owner 11/4): the price-moves workflow writes data/price-moves.json (the legs the Live page follows whose FanDuel price moved
+    // 3+ implied points since the build). A move TOWARD the model is the market agreeing and the leg going away (12/5: one digest, below).
     try {
       const pm: any = await (await fetch(`${SITE}/data/price-moves.json`, { headers: { "cache-control": "no-cache" } })).json().catch(() => null);
-      if (owner && pm && pm.week === W && Array.isArray(pm.moves)) for (const mv of pm.moves) {
-        // owner 11/6 value alerts: a leg the model still likes whose price got LONGER is a better bet now - push those too
-        if (mv.value && mv.ko && mv.ko > now) {
-          const vk = `value|${mv.key}`;
-          if (!done.has(`${owner}|${vk}|VALUE`)) {
-            const am_ = (o: number) => (o > 0 ? "+" : "") + Math.round(o);
-            const vmsg = { title: `💰 Better price: ${mv.pl}`.slice(0, 90), body: `${mv.detail.split(":")[0]} is ${am_(mv.now)} now (was ${am_(mv.built)}); the model still has it at ${Math.round((mv.p || 0) * 100)}%.`.slice(0, 300),
-              url: `/build/?new=1&add=${encodeURIComponent(mv.key)}#slip`, tag: `bs-value-${String(mv.key).slice(0, 40)}` };
-            for (const s of osubs) { try { const c = await sendPush(s, vmsg); if (c === 404 || c === 410) gone.push(s.endpoint); else if (c < 300) npromo++; } catch (e) { console.warn("push", String(e)); } }
-            done.add(`${owner}|${vk}|VALUE`); await mark(String(owner), W, vk, "VALUE");
-          }
+      // owner 12/5 4:36 PM: "a lot of the push notifications we can scale back on are the market moving our way notifications. Maybe it'd be
+      // better as just a general notification rather than 100 notifications about everything. We could have a section about the market moving
+      // on the site." Until today it was one push per leg for every move toward the model (11/4) and every better price (11/6). Now one push:
+      // how many legs moved toward the model and how many got cheaper while the model still likes them, the biggest new ones named - at most
+      // once in each of three windows a day (Central: 6 AM-noon, noon-6 PM, 6 PM-midnight; nothing overnight) and only when a leg is new
+      // since the last one. The full list is the site's /moves/ page (build_site.py), which reads this same file on every visit.
+      if (owner && osubs.length && pm && pm.week === W && Array.isArray(pm.moves)) {
+        const imp = (o: number) => o > 0 ? 100 / (o + 100) : -o / (-o + 100);
+        // toward the model: the price moved the way the model's own number sits from the build price (a leg it rated above FanDuel got
+        // shorter, one it rated below got longer); with no model number, a shorter price
+        const toward = (mv: any) => typeof mv.p === "number" ? (mv.p - imp(+mv.built)) * (imp(+mv.now) - imp(+mv.built)) > 0 : mv.dir === "SHORTENED";
+        const open = pm.moves.filter((mv: any) => mv && mv.key && mv.ko && mv.ko > now && Math.abs(+mv.pts || 0) >= 3);
+        const ours = open.filter((mv: any) => !mv.value && toward(mv)), cheap = open.filter((mv: any) => mv.value);
+        const fresh = [...ours, ...cheap].filter((mv: any) => !done.has(`${owner}|mvd|${mv.key}|MVD`));
+        const ct = new Date(new Date(now).toLocaleString("en-US", { timeZone: "America/Chicago" })), hr = ct.getHours();
+        const win = hr < 6 ? -1 : hr < 12 ? 0 : hr < 18 ? 1 : 2;
+        const wkey = `movedigest|${ct.getFullYear()}-${ct.getMonth() + 1}-${ct.getDate()}|${win}`;
+        if (fresh.length && win >= 0 && !done.has(`${owner}|${wkey}|MVD`)) {
+          const nm = (mv: any) => String(mv.detail || mv.pl).split(":")[0];
+          const top = [...fresh].sort((x: any, y: any) => Math.abs(+y.pts) - Math.abs(+x.pts)).slice(0, 3).map(nm);
+          const n = ours.length + cheap.length;
+          const what = [ours.length ? `${ours.length} moved toward the model` : "", cheap.length ? `${cheap.length} got cheaper and the model still likes ${cheap.length > 1 ? "them" : "it"}` : ""].filter(Boolean).join(", ");
+          const msg = { title: `📈 Market moves: ${n} leg${n > 1 ? "s" : ""}`.slice(0, 90),
+            body: `${what}. New since the last alert: ${top.join("; ")}${fresh.length > 3 ? ` and ${fresh.length - 3} more` : ""}. The full list is on Market moves.`.slice(0, 300),
+            url: "/moves/", tag: `bs-moves-${W}` };
+          for (const s of osubs) { try { const c = await sendPush(s, msg); if (c === 404 || c === 410) gone.push(s.endpoint); else if (c < 300) npromo++; } catch (e) { console.warn("push", String(e)); } }
+          done.add(`${owner}|${wkey}|MVD`); await mark(String(owner), W, wkey, "MVD");
+          try { await rest("push_sent", { method: "POST", headers: { Prefer: "resolution=ignore-duplicates" }, body: JSON.stringify(fresh.map((mv: any) => ({ user_id: owner, week: W, player: `mvd|${mv.key}`.slice(0, 300), status: "MVD" }))) }); } catch (e) { console.warn("mvd", String(e).slice(0, 80)); }
+          for (const mv of fresh) done.add(`${owner}|mvd|${mv.key}|MVD`);
         }
-        if (mv.dir !== "SHORTENED" || !mv.ko || mv.ko <= now || Math.abs(mv.pts || 0) < 3) continue;
-        const key = `price|${mv.key}`; if (done.has(`${owner}|${key}|PRICE`)) continue;
-        const msg = { title: `📈 Market moving our way: ${mv.pl}`.slice(0, 90), body: `${mv.detail}. Still on the board - the price is going.`.slice(0, 300), url: `/build/?new=1&add=${encodeURIComponent(mv.key)}#slip`, tag: `bs-price-${String(mv.key).replace(/[^a-z0-9]/gi, "").slice(0, 40)}` };
-        for (const s of osubs) { try { const c = await sendPush(s, msg); if (c === 404 || c === 410) gone.push(s.endpoint); else if (c < 300) npromo++; } catch (e) { console.warn("push", String(e)); } }
-        done.add(`${owner}|${key}|PRICE`); await mark(String(owner), W, key, "PRICE");
       }
       // owner 11/6 news edge: a player ruled out after the build whose teammates' FanDuel prices have not moved since - push the owner once per out
       if (owner && pm && pm.week === W && Array.isArray(pm.news)) {

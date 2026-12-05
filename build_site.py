@@ -161,14 +161,14 @@ NAV_ITEMS = [("/", "Home"), ("/boards/", "Matchup Boards"), ("/build/", "Parlay 
 # 12/4 (licensing review; the owner chose "Add a Data sources section"): /how/#data names every outside source with its license. Results
 # already has six lines (the cap below), so the /how/ line says it holds the sources and every page's footer links straight to #data.
 NAV_GROUPS = [("/", "Today", None),
-              (None, "Games", [("/boards/", "Matchup Boards", "One board per game"), ("/dossier/", "Game previews", "The read before the bet"), ("/news/", "News desk", "Who is out, limited or back"), ("/live/", "Live", "Your legs vs the box score"), ("/scripts/", "Game scripts", "Which legs each ending helps")]),
+              (None, "Games", [("/boards/", "Matchup Boards", "One board per game"), ("/dossier/", "Game previews", "The read before the bet"), ("/news/", "News desk", "Who is out, limited or back"), ("/live/", "Live", "Your legs vs the box score"), ("/scripts/", "Game scripts", "Which legs each ending helps"), ("/moves/", "Market moves", "Prices moving since the build")]),
               (None, "Picks", [("/best/", "Model's Best", "The week's edges in one list"), ("/mismatches/", "Mismatch Board", "The overs that beat the price"), ("/trends/", "Trend check", "Hot streaks against the price"), ("/firsttd/", "First TD", "Who scores first"), ("/pairs/", "Either-or TDs", "Two names, one leg"), ("/hunches/", "Hunches", "Matchups, streaks, weather")]),
               (None, "Slip tools", [("/build/", "Parlay Builder", "Every prop, priced"), ("/sweep/", "Sweep my slip", "A verdict from a screenshot"), ("/shop/", "Line shop", "Same leg, better price"), ("/boost/", "Boost finder", "The best slip for a boost"), ("/teasers/", "Teaser finder", "6, 6.5 and 7 points, priced"), ("/me/#import", "Import FanDuel slips", "From screenshots, 12 at a time")]),
               (None, "Players", [("/player/", "All players", "Lines, hit rates, game logs"), ("/teams/", "Teams", "Stats, results, box scores"), ("/stocks/", "Stock Market", "Who is rising, in graphs"), ("/usage/", "Usage trends", "Rising and falling roles"), ("/benefits/", "Who benefits", "When a starter is out"), ("/watch/", "Watchlist", "Your starred players this week")]),
               (None, "Fantasy", [("/team/", "My team", "Start / sit, Sleeper import"), ("/team/compare/", "Who should I start?", "Compare players for your flex"), ("/trade/", "Trade calculator", "Rest-of-season values"), ("/targets/", "Trade desk", "Buy low, sell high"), ("/playoffs/", "Playoff schedule", "Soft matchups, Weeks 14-18"), ("/dfs/", "DFS", "Lineup builder")]),
               (None, "Play", [("/social/", "Social", "Slips people posted this week"), ("/messages/", "Messages", "DMs, group chats, the Lounge"), ("/beat/", "Beat the model", "Your five vs its five"), ("/survivor/", "Survivor planner", "Your pick, and who to save")]),
               (None, "Results", [("/receipts/", "Receipts", "Every week, graded"), ("/season/", "Season", "The running record"), ("/badbeats/", "Missed by one", "The week's bad beats"), ("/how/", "How BetSweep picks", "Method, record, data sources"), ("/guide/", "How to read BetSweep", "Colors, ranks, edge"), ("/all/", "Every page", "The whole site on one screen")])]
-NAV_SUM = {"Games": "Boards, previews, news, live, scripts", "Picks": "Model's Best, mismatches, trends, TD scorers, hunches", "Slip tools": "Builder, Sweep my slip, line shop, boosts", "Players": "Every player and team, stocks, usage",
+NAV_SUM = {"Games": "Boards, previews, news, live, scripts, moves", "Picks": "Model's Best, mismatches, trends, TD scorers, hunches", "Slip tools": "Builder, Sweep my slip, line shop, boosts", "Players": "Every player and team, stocks, usage",
            "Fantasy": "My team, start or sit, trades, DFS", "Play": "Social, Messages, Beat the model, Survivor", "Results": "Receipts, the season, how it works"}
 assert all(t in NAV_SUM for _p, t, k in NAV_GROUPS if k) and all(len(k) <= 6 for _p, t, k in NAV_GROUPS if k), "a menu folder has no summary line, or runs past six pages"
 
@@ -186,6 +186,7 @@ NEXT = {
  "/short/": [("/best/", "Model's Best", "More picks, with the numbers"), ("/boards/", "Matchup Boards", "The full read on each game"), ("/live/", "Live", "Track it once it kicks off")],
  "/watch/": [("/player/", "Players", "Star more players"), ("/build/", "Parlay Builder", "Build the slip"), ("/me/", "My BetSweep", "Your slips and record")],
  "/scripts/": [("/build/", "Parlay Builder", "Build the slip for that script"), ("/dossier/", "Game previews", "The read before the bet"), ("/boards/", "Matchup Boards", "One board per game")],
+ "/moves/": [("/build/", "Parlay Builder", "Price the slip"), ("/shop/", "Line shop", "The same leg at a better price"), ("/news/", "News desk", "What moved the numbers")],
  "/build/": [("/sweep/", "Sweep my slip", "A verdict before you place it"), ("/shop/", "Line shop", "The same leg at a better price"), ("/live/", "Live", "Track it once it kicks off")],
  "/sweep/": [("/build/", "Parlay Builder", "Fix it or build another"), ("/shop/", "Line shop", "The same leg at a better price"), ("/live/", "Live", "Track it once it kicks off")],
  "/firsttd/": [("/pairs/", "Either-or TDs", "Two scorers, one leg"), ("/build/", "Parlay Builder", "Add a scorer to a slip"), ("/boards/", "Matchup Boards", "The full read on each game")],
@@ -1925,6 +1926,83 @@ __BASE__
 })();</script>
 """
 os.makedirs(os.path.join(SITE, "status"), exist_ok=True); open(os.path.join(SITE, "status", "index.html"), "w").write(wrap(_status_body.replace("__BASE__", _sl).replace("__BASECSS__", _sb), "Status · BetSweep", "When BetSweep last rebuilt, how fresh its data is, and whether every step ran.", "/status/", "/og.png")); print("wrote site/status/index.html")
+# ---- 12/5: /moves/ - the market moving, on the site (owner 4:36 PM: "Maybe it'd be better as just a general notification rather than 100
+# notifications about everything. We could have a section about the market moving on the site"). The alert function now sends one push for
+# the moves (push/slip-alerts.ts) and links here. The page reads data/price-moves.json on every visit - the price check writes it straight to
+# the site every 30 minutes, so the list is as fresh as the last check, not the last build. Sections: the reader's own slip legs that moved;
+# moving toward the model's number (the market agreeing, the price going); a better price on a leg the model still likes by 4+ points; moving
+# away from the model; and players ruled out after the build whose teammates' prices have not moved. Kicked-off games drop out. Each row adds
+# its leg to the one shared slip (bs_slipk_w<W>), as every page does.
+_moves_body = """<title>Market moves · BetSweep</title>
+<meta name="description" content="FanDuel prices that moved since BetSweep's last build: toward the model, away from it, and better prices on legs the model still likes. Checked every 30 minutes.">
+__BASE__
+<style>__BASECSS__.mvp{max-width:760px;margin:16px auto 40px;padding:0 16px} .mvp h1{font-family:var(--brand);font-style:italic;font-weight:800;font-size:32px;line-height:1.1;margin:0 0 6px} .mvp .lede{color:var(--mute);font-size:14px;line-height:1.5;margin:0 0 16px}
+.mvp section{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:0 0 14px;overflow:hidden} .mvp h2{margin:0;padding:12px 14px 2px;font-family:var(--display);font-weight:700;font-size:20px;letter-spacing:.02em}
+.mvp .sub{margin:0;padding:0 14px 8px;color:var(--mute);font-size:13px;line-height:1.45;border-bottom:1px solid var(--line)}
+.mvp ul{list-style:none;margin:0;padding:0 14px} .mvp li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px;line-height:1.4} .mvp li:last-child{border-bottom:0}
+.mvp li b{font-weight:700} .mvp li a.pn{color:var(--ink);text-decoration:none;font-weight:700} .mvp li .mk{color:var(--ink)} .mvp li small{display:block;color:var(--mute);font-size:12.5px;font-variant-numeric:tabular-nums}
+.mvp li .px{font-variant-numeric:tabular-nums} .mvp li .px i{font-style:normal;font-weight:700} .mvp li .px i.up{color:var(--good)} .mvp li .px i.dn{color:var(--bad)}
+.mvp button.add{font:inherit;font-family:var(--display);font-weight:700;font-size:14px;letter-spacing:.04em;min-height:40px;min-width:76px;padding:0 12px;border-radius:10px;border:1.5px solid var(--red);background:transparent;color:var(--ink);cursor:pointer}
+.mvp button.add.in{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.mvp .none{padding:12px 14px;color:var(--mute);font-size:14px} .mvp .note{color:var(--mute);font-size:12.5px;line-height:1.5;margin:0;padding:10px 14px 12px}
+</style>
+<main class="mvp">
+<h1>Market moves</h1>
+<p class="lede" id="mvlede">Reading the last price check.</p>
+<div id="mvbody"></div>
+<section><h2>How this works</h2><p class="note">Every 30 minutes BetSweep checks FanDuel's price on every leg the Live page follows and lists the ones that moved 3 implied points (about 10 cents) or more since the site's last build. Toward the model means the price moved the way the model's own number sits from the build price: a leg it rated above FanDuel got shorter, or one it rated below got longer. A move toward the model is the market agreeing, and that price will not come back. A longer price on a leg the model still rates 4+ points above FanDuel is a better bet now than at the build. A new build resets the list, because every price is then measured from the new one.</p></section>
+</main>
+<script>(function(){
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function am(o){ o = Math.round(+o); return o > 0 ? '+' + o : '−' + Math.abs(o); }
+  function imp(o){ o = +o; return o > 0 ? 100 / (o + 100) : -o / (-o + 100); }
+  function ago(ms){ var m = Math.round(ms / 60000); if(m < 1) return 'just now'; if(m < 90) return m + ' min ago'; var h = Math.round(m / 60); return h < 36 ? h + ' hours ago' : Math.round(h / 24) + ' days ago'; }
+  function slug(n){ return String(n).replace(/\./g, '').trim().replace(/\s+(jr|sr|ii|iii|iv|v)$/i, '').replace(/\s+/g, ' ').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); }
+  var SH = {'Receiving Yards': 'rec yds', 'Rushing Yards': 'rush yds', 'Passing Yards': 'pass yds', 'Receptions': 'catches', 'Rush + Rec Yards': 'rush + rec yds', 'Longest Reception': 'longest catch', 'Passing TDs': 'pass TDs', 'Completions': 'completions', 'Interceptions': 'interceptions', 'Rush Attempts': 'carries', 'Anytime TD': 'anytime TD', 'First TD': 'first TD', '2+ TD': '2+ TDs', '3+ TD': '3+ TDs'};
+  function what(m){ var mk = String(m.m || ''), u = mk.indexOf('Under ') === 0, base = u ? mk.slice(6) : mk, s = SH[base] || base.toLowerCase();
+    if(/TD$/.test(base) && base !== 'Passing TDs') return s; return u ? 'under ' + m.ln + ' ' + s : Math.round(+m.ln || 1) + '+ ' + s; }
+  function hm(t){ var x = /(\d{1,2}):(\d\d)\s*$/.exec(String(t || '')); if(!x) return ''; var h = +x[1]; return (h % 12 || 12) + ':' + x[2] + (h >= 12 ? ' PM' : ' AM'); }
+  function kick(ko){ var d = new Date(ko); return isNaN(d) ? '' : d.toLocaleString([], {weekday: 'short', hour: 'numeric', minute: '2-digit'}); }
+  var W = 0, KEY = '';
+  function slip(){ try { var a = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(a) ? a : []; } catch(e){ return []; } }
+  function put(a){ if(window.bsSlip && window.bsSlip.key === KEY) window.bsSlip.put(a); else { try { localStorage.setItem(KEY, JSON.stringify(a)); } catch(e){} } }
+  function mine(){ var k = {}; slip().forEach(function(x){ k[x] = 1; });
+    try { var sv = JSON.parse(localStorage.getItem('bs_slips_w' + W) || '[]'); (Array.isArray(sv) ? sv : []).forEach(function(s){ (s && s.keys || []).forEach(function(x){ k[x] = 1; }); }); } catch(e){}
+    return k; }
+  function row(m){
+    var up = imp(m.now) > imp(m.built), pts = Math.abs(+m.pts || 0).toFixed(1), inS = slip().indexOf(m.key) >= 0;
+    var md = typeof m.p === 'number' ? 'Model ' + Math.round(m.p * 100) + '% · FanDuel now ' + Math.round(imp(m.now) * 100) + '% · ' + (function(e){ return (e > 0 ? '+' : '') + e; })(Math.round((m.p - imp(m.now)) * 100)) + ' edge' : '';
+    return '<li><div><a class="pn" href="/player/' + slug(m.pl) + '/">' + esc(m.pl) + '</a> <span class="mk">' + esc(what(m)) + '</span>' +
+      '<small class="px">FanDuel ' + esc(am(m.built)) + ' → ' + esc(am(m.now)) + ' · <i class="' + (up ? 'up' : 'dn') + '">' + (up ? 'shorter' : 'longer') + ' ' + pts + ' pts</i>' + (m.pulled ? ' · ' + esc(hm(m.pulled)) : '') + (m.ko ? ' · kicks off ' + esc(kick(m.ko)) : '') + '</small>' +
+      (md ? '<small>' + esc(md) + '</small>' : '') + '</div>' +
+      '<button type="button" class="add' + (inS ? ' in' : '') + '" data-k="' + esc(m.key) + '" aria-label="' + esc((inS ? 'In your slip: ' : 'Add ') + m.pl + ' ' + what(m)) + '">' + (inS ? 'In slip ✓' : '+ Add') + '</button></li>'; }
+  function sec(id, title, sub, ls){ if(!ls.length) return ''; return '<section id="' + id + '"><h2>' + esc(title) + ' <small style="font-family:var(--body);font-weight:600;font-size:14px;color:var(--mute)">' + ls.length + '</small></h2><p class="sub">' + esc(sub) + '</p><ul>' + ls.map(row).join('') + '</ul></section>'; }
+  fetch('/data/price-moves.json', {cache: 'no-store'}).then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(P){
+    var now = Date.now(), lede = document.getElementById('mvlede'), body = document.getElementById('mvbody');
+    W = +P.week || 0; KEY = 'bs_slipk_w' + W;
+    var ck = P.checked ? Date.parse(P.checked) : NaN;
+    lede.textContent = 'FanDuel prices since the site’s last build' + (P.built ? ' (' + P.built + ')' : '') + (isNaN(ck) ? '' : ', checked ' + ago(now - ck)) + '. ' + (P.legs_checked ? (+P.legs_checked).toLocaleString() + ' legs watched.' : '');
+    var open = (P.moves || []).filter(function(m){ return m && m.key && (!m.ko || m.ko > now) && Math.abs(+m.pts || 0) >= 3; });
+    var tow = function(m){ return typeof m.p === 'number' ? (m.p - imp(m.built)) * (imp(m.now) - imp(m.built)) > 0 : m.dir === 'SHORTENED'; };
+    var my = mine(), yours = open.filter(function(m){ return my[m.key]; });
+    var ours = open.filter(function(m){ return !m.value && tow(m); }), cheap = open.filter(function(m){ return m.value; }), away = open.filter(function(m){ return !m.value && !tow(m); });
+    var news = (P.news || []).filter(function(n){ return n && n.key; });
+    var h = sec('mvmine', 'On your slips', 'Legs in your slip or your saved slips whose price moved.', yours) +
+      sec('mvours', 'Moving our way', 'The price moved toward the model’s number. The market agrees, and the price is going.', ours) +
+      sec('mvcheap', 'Better price now', 'The price got longer, and the model still rates it 4+ points above FanDuel.', cheap) +
+      sec('mvaway', 'Moving away from the model', 'The market moved the other way from the model’s number.', away);
+    if(news.length) h += '<section id="mvnews"><h2>News the prices have not caught</h2><p class="sub">A player was ruled out after the build, FanDuel has re-pulled these teammates since, and their prices have not moved.</p><ul>' +
+      news.map(function(n){ return '<li><div><a class="pn" href="/player/' + slug(n.pl) + '/">' + esc(n.pl) + '</a> <span class="mk">' + esc(what(n)) + '</span><small>' + esc(n.out) + ' ' + esc(String(n.st || 'out').toLowerCase()) + ' · FanDuel ' + esc(am(n.built)) + ' → ' + esc(am(n.now)) + '</small></div>' +
+        '<button type="button" class="add' + (slip().indexOf(n.key) >= 0 ? ' in' : '') + '" data-k="' + esc(n.key) + '">' + (slip().indexOf(n.key) >= 0 ? 'In slip ✓' : '+ Add') + '</button></li>'; }).join('') + '</ul></section>';
+    body.innerHTML = h || '<section><p class="none">No leg has moved 3 points or more since the build' + (isNaN(ck) ? '' : ' (last check ' + ago(now - ck) + ')') + '. The check runs every 30 minutes.</p></section>';
+  }).catch(function(){ document.getElementById('mvlede').textContent = 'The price check did not load. Try again in a minute.'; });
+  document.addEventListener('click', function(ev){ var b = ev.target.closest && ev.target.closest('.mvp button.add'); if(!b || !KEY) return;
+    var k = b.getAttribute('data-k'), a = slip(), i = a.indexOf(k);
+    if(i >= 0) a.splice(i, 1); else a.push(k); put(a);
+    document.querySelectorAll('.mvp button.add').forEach(function(x){ if(x.getAttribute('data-k') === k){ var on = i < 0; x.classList.toggle('in', on); x.textContent = on ? 'In slip ✓' : '+ Add'; } }); });
+})();</script>
+"""
+os.makedirs(os.path.join(SITE, "moves"), exist_ok=True); open(os.path.join(SITE, "moves", "index.html"), "w").write(wrap(_moves_body.replace("__BASE__", _sl).replace("__BASECSS__", _sb), "Market moves · BetSweep", "FanDuel prices that moved since BetSweep's last build: toward the model, away from it, and better prices on legs the model still likes. Checked every 30 minutes.", "/moves/", "/og.png")); print("wrote site/moves/index.html")
 # ---- audit 11/10: /how/ ("How BetSweep picks") was a hand-stitched page in the site repo carrying a frozen copy of an old shell (old header and
 # menu, the Builder tab lit, Google Fonts). Its text lives in how_body.html here now (a <style> block, then the body) and is wrapped like
 # every other plain page, so the header, menu and tabs follow the site. Edit the wording in how_body.html.

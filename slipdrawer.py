@@ -39,7 +39,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 # pages that get the bar when they have none of their own (longest match is not needed: prefixes)
 BARS = ["/mismatches/", "/player/", "/dossier/", "/firsttd/", "/pairs/", "/hunches/", "/shop/", "/teams/", "/stocks/", "/usage/", "/benefits/", "/news/", "/slate/", "/boost/", "/teasers/",
-        "/lab/"]   # 12/2: the Game Desk's game pages (desk.py) - the builder's slip panel is in them but out of sight (data-desk), so this bar and the sheet are their slip
+        "/lab/", "/moves/"]   # 12/5: Market moves adds legs from its list; 12/2: the Game Desk's game pages (desk.py) - the builder's slip panel is in them but out of sight (data-desk), so this bar and the sheet are their slip
 
 
 def _lift(a, b, wrap):
