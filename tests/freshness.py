@@ -101,12 +101,39 @@ check(F.pull_ranges(CL) == {"bookodds.json": 200, "proj_qb.json": 300, "results.
 rows5, _ = F.collect(IN, SITE, CL, started, out_dir=OUTD); R5 = {r["k"]: r for r in rows5}
 check(R5["lookup"]["lv"] == "warn" and R5["lookup"]["v"] == "1 NOT FOUND that the projection tabs have: Td Only" and R5["cut"]["lv"] == "warn" and R5["cut"]["v"] == "bookodds fills all 200 rows of its range; firsttd fills all 200 rows of its range",
       f"both show on /status/ as amber lines of their own ({R5['lookup']['v']} | {R5['cut']['v']})")
+# 12/5: the sheet's own row limits, read off the logs' row counts and rows a week
+LIM = os.path.join(tmp, "lim"); os.makedirs(LIM)
+def tabL(name, rows): json.dump({"values": rows}, open(os.path.join(LIM, name), "w"))
+gl = [["Week", "Player"]] + [[str(w), f"p{w}-{i}"] for w in range(1, 18) for i in range(330 if w < 17 else 120)]   # 16 full weeks + a partial one
+gl += [["16", f"x{i}"] for i in range(6200 - len(gl))]
+tabL("gamelog.json", gl)
+tabL("legsnaps.json", [["Week", "Frozen At"]] + [[str(w), "t"] for w in range(6, 13) for _ in range(1700)] + [["13", "t"]] * 193)
+tabL("wrcb.json", [["Season", "Week"]] + [["2026", str(1 + i // 90)] for i in range(1999)])
+tabL("avail.json", [["Projection Week", "Player"]] + [["13", f"a{i}"] for i in range(279)])
+tabL("ftdodds.json", [["Key", "Player"]] + [[f"k{i}", "p"] for i in range(360)])
+L = F.sheet_limits(LIM); LL = {(x["file"], x["limit"]): x for x in L}
+g65, g75, ls = LL[("gamelog.json", 6500)], LL[("gamelog.json", 7500)], LL[("legsnaps.json", 30000)]
+check(g65["rows"] == 6200 and g65["rate"] == 330 and g65["lv"] == "bad" and abs(g65["weeks"] - 300 / 330) < 1e-9,
+      f"a log 300 rows short of a limit at 330 a week is red: under two weeks left ({g65['rows']}, {g65['rate']} a week, {g65['weeks']:.2f} weeks)")
+check(g75["lv"] == "warn" and 3.9 < g75["weeks"] < 4.0, f"the same log 1,300 short of the next limit is amber: under four weeks ({g75['weeks']:.2f})")
+check(ls["rate"] == 1700 and ls["lv"] == "ok", f"the rate leaves out the newest week, which may still be filling (193 rows): {ls['rate']} a week, {ls['weeks']:.1f} weeks left")
+check(LL[("wrcb.json", 2000)]["lv"] == "bad" and LL[("avail.json", 300)]["lv"] == "warn" and LL[("ftdodds.json", 1200)]["lv"] == "ok" and ("snaps.json", 700) not in LL,
+      "a tab at its limit is red, a weekly table at 90% of the rows read is amber, one at 30% is fine, and a tab not in the copy is left out")
+check([x["file"] for x in L[:2]] == ["wrcb.json", "gamelog.json"] and L[1]["limit"] == 6500, f"nearest first: the full tab, then the one under two weeks ({[(x['file'], x['limit']) for x in L[:3]]})")
+rowsL, _ = F.collect(LIM, None, None, started); RL = {r["k"]: r for r in rowsL}
+check(F.limits_ok_txt([x for x in L if x["lv"] == "ok"]) == f"nearest: V2 - FanDuel Leg Snapshots at 12,094 of 30,000 rows (about 11 weeks at 1,700 a week); fullest table: AUTO - First TD Odds at 361 of 1,200",
+      f"all clear, the line names the nearest growing log and the fullest weekly table ({F.limits_ok_txt([x for x in L if x['lv'] == 'ok'])})")
+check(RL["limits"]["lv"] == "bad" and RL["limits"]["v"].startswith("AUTO - WR CB Matchups at 2,000 of 2,000 rows - at the limit: the tab holds 2,000 rows")
+      and "AUTO - Player Game Log at 6,200 of 6,500 rows (about 1 week at 330 a week): the Leg Board's" in RL["limits"]["v"] and RL["limits"]["v"].endswith("and 1 more"),
+      f"/status/ gets a red line naming the three nearest with what sits at each limit ({RL['limits']['v'][:170]}...)")
 shutil.rmtree(tmp)
 
 # the real thing, when it is in reach: the sheet copy and the site a session works with
 sm, site = "/home/claude/work/sm/in", "/home/claude/betsweep-site"
 if os.path.isdir(sm) and os.path.isdir(site):
     rows, data = F.collect(sm, site, site, dt.datetime.now(dt.timezone.utc)); R = {r["k"]: r for r in rows}
+    lr = R.get("limits") or {}
+    check(lr.get("lv") in ("ok", "warn", "bad") and ("AUTO - " in lr.get("v", "") or "V2 - " in lr.get("v", "")), f"on the real copy, the sheet row limits: {lr.get('lv')} - {lr.get('v')}")
     check({"props", "board", "ftd", "unders", "books", "lines"} <= set(R) and data.get("gamelog_through", 0) >= 1 and sum(1 for k in R if k in dict(F.SPORTS)) >= 5,
           f"on the real copy: {len(rows)} rows, the game log through Week {data.get('gamelog_through')}, " + ", ".join(f"{r['k']} {r.get('lv') or r.get('a')}" for r in rows[:6]))
 else:

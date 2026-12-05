@@ -253,6 +253,62 @@ def cut_off(in_dir, clone):
     return out
 
 
+# 12/5 (range audit): limits INSIDE the sheet that a growing log walks into - the rows a tab holds (its grid) or the rows another tab's
+# formulas read. The mirror copies these logs whole, so their row count and their rows a week show the limit coming weeks ahead. The
+# audit found 'V2 - FanDuel Leg Snapshots' at 12,138 of its 20,000 rows (about 1,800 a week: full in Week 17) and 'AUTO - Player Game
+# Log' at 4,006 of 4,500 (about 330 a week: the Week 14 load would run past it); owner 12/5 ("Yes, all of it") had both grown (+10,000,
+# +3,000) and the snapshot reads opened up. When a limit here moves in the sheet, move it here too.
+# (mirror file, tab, limit, the column holding the week or None for a table rebuilt each week, what sits at that limit)
+SHEET_LIMITS = [
+    ("gamelog.json", "AUTO - Player Game Log", 6500, "Week", "the Leg Board's and Alt Line Checker's hit-rate history reads to row 6,500"),
+    ("gamelog.json", "AUTO - Player Game Log", 7500, "Week", "the tab holds 7,500 rows; the Tuesday stats load writes into them"),
+    ("legsnaps.json", "V2 - FanDuel Leg Snapshots", 30000, "Week", "the tab holds 30,000 rows; the Thu/Sat/Sun freezes write into them"),
+    ("wrcb.json", "AUTO - WR CB Matchups", 2000, "Week", "the tab holds 2,000 rows and the Matchup Boards read to row 2,000"),
+    ("avail.json", "AUTO - Weekly Availability", 300, None, "the projection tabs look players up in rows 2-300"),
+    ("ftdodds.json", "AUTO - First TD Odds", 1200, None, "the tab holds 1,200 rows and the First TD Board reads to row 1,200"),
+    ("snaps.json", "AUTO - Snap Trends", 700, None, "the tab holds 700 rows and the RB, WR and TE projections read to row 700"),
+]
+LIMIT_WARN_WEEKS, LIMIT_BAD_WEEKS, LIMIT_FULL = 4, 2, 0.9
+def sheet_limits(in_dir):
+    """[{tab, file, rows, limit, rate, weeks, lv, what}] for every limit whose tab is in the copy, nearest first; rows = the sheet's last
+    row (header included: each of these tabs is copied from A1), rate = rows a week (the median of the four weeks before the newest,
+    which may still be filling) or None for a table rebuilt each week"""
+    try: pulled = json.load(open(os.path.join(in_dir, "MIRROR.json"), encoding="utf-8")).get("rows") or {}
+    except Exception: pulled = {}
+    out = []
+    for f, tab, limit, wcol, what in SHEET_LIMITS:
+        v = _tab(in_dir, f)
+        if not v: continue
+        rows = max(len(v), int(pulled.get(f) or 0))
+        rate = weeks = None
+        if wcol and wcol in v[0]:
+            j = v[0].index(wcol); n = {}
+            for r in v[1:]:
+                if len(r) > j and re.fullmatch(r"\d+(\.0)?", str(r[j]).strip()): w = int(float(r[j])); n[w] = n.get(w, 0) + 1
+            past = [n[w] for w in sorted(n)[:-1][-4:]]
+            if past:
+                past.sort(); rate = past[len(past) // 2] if len(past) % 2 else (past[len(past) // 2 - 1] + past[len(past) // 2]) / 2
+        if rows >= limit: lv = "bad"
+        elif rate: weeks = (limit - rows) / rate; lv = "bad" if weeks < LIMIT_BAD_WEEKS else "warn" if weeks < LIMIT_WARN_WEEKS else "ok"
+        else: lv = "warn" if rows >= LIMIT_FULL * limit else "ok"
+        out.append({"tab": tab, "file": f, "rows": rows, "limit": limit, "rate": rate, "weeks": weeks, "lv": lv, "what": what})
+    rank = {"bad": 0, "warn": 1, "ok": 2}
+    out.sort(key=lambda x: (rank[x["lv"]], x["weeks"] if x["weeks"] is not None else (1 - x["rows"] / x["limit"]) * 20))
+    return out
+def limit_txt(x, why=False):
+    s = f"{x['tab']} at {x['rows']:,} of {x['limit']:,} rows"
+    if x["rows"] >= x["limit"]: return s + " - at the limit: " + x["what"]
+    if x["weeks"] is not None: s += f" (about {x['weeks']:.0f} week{'' if round(x['weeks']) == 1 else 's'} at {round(x['rate']):,} a week)"
+    return s + (": " + x["what"] if why else "")
+
+
+def limits_ok_txt(lim):
+    """all clear: the nearest of the growing logs, and the fullest of the tables rebuilt each week"""
+    g = [x for x in lim if x["weeks"] is not None]; t = sorted((x for x in lim if x["weeks"] is None), key=lambda x: -x["rows"] / x["limit"])
+    bits = (["nearest: " + limit_txt(g[0])] if g else []) + ([f"fullest table: {t[0]['tab']} at {t[0]['rows']:,} of {t[0]['limit']:,}"] if t else [])
+    return "; ".join(bits)
+
+
 def lookup_misses(in_dir):
     """names the Leg Board marks NOT FOUND although a projection tab has them, or None without a Leg Board"""
     lb = _tab(in_dir, "legboard.json")
@@ -338,6 +394,13 @@ def collect(in_dir, site=None, clone=None, started=None, feeds_ref="origin/feeds
                         "v": ("; ".join(f"{f.replace('.json', '')} fills all {n:,} rows of its range" for f, n in co[:4]) + (f" and {len(co) - 4} more" if len(co) > 4 else "")) if co else "none: every tab ends inside its range",
                         "d": "the mirror copies each tab through a fixed range; rows past its end never reach the site",
                         "lv": "warn" if co else "ok"})
+    lim = sheet_limits(in_dir)
+    if lim:
+        near = [x for x in lim if x["lv"] != "ok"]
+        rows.insert(5, {"k": "limits", "t": "Sheet row limits",
+                        "v": ("; ".join(limit_txt(x, True) for x in near[:3]) + (f" and {len(near) - 3} more" if len(near) > 3 else "")) if near else limits_ok_txt(lim),
+                        "d": "logs that grow every week, against the rows the sheet holds or reads; before one runs out, add rows to the tab or open up the formula that reads it",
+                        "lv": max((x["lv"] for x in lim), key=("ok", "warn", "bad").index)})
     cr = credits(clone)
     if cr:
         rows.insert(3, {"k": "credits", "t": "Odds API credits", "a": cr["at"], "lv": cr["lv"],

@@ -5565,3 +5565,33 @@ Races - what was checked:
 - First live publish (10:18 AM): the check held the rungs back (974 of 1,065): the build's zerostat.py adds a zero line to its copy of
   the game log for each game a player was on the field for and recorded nothing in, and the sheet's Leg Board never sees those lines.
   extra_rungs.py now leaves "PLAYED, NO STATS" lines out; with them in the log, 1,065 of 1,065 again.
+
+## 12/5 10:30 AM CT: sheet range audit, and "When I adjust the slider, the betslip freezes" (owner, 10:13 AM)
+- Audit: formulas in rows 1-60 of the 96 live tabs (22,024 cells) hold 163 capped references to 45 tabs; each was set against the
+  referenced tab's used rows (mirror counts where mirrored, row probes through the connector otherwise) and its grid size.
+- Fixed with the owner's OK (12/5, "Yes, all of it"):
+  - 'V2 - Game Scripts' players-by-script block (E, G, L, rows 25-248) found each team's starting QB in 'AUTO - QB Projections' rows
+    2-60 only. The QB tab runs to row 75, so KC, SEA, NE, JAX and NO had no QB row (Mahomes 62, Darnold 64, DeVito 69, Lawrence 70,
+    Shough 73). $A/$B/$M/$P/$V $60 -> $300 (2,016 references), all 28 QB1 rows read back with a name and pass yards.
+  - 'V2 - Leg Board'!AK5 (the sheet-name list for FanDuel name matching) read QB rows to 60: -> 300.
+  - 'AUTO - Player Game Log' grid 4,500 -> 7,500 rows (4,006 used, ~315 a week: the Week 14 load, Tue 12/15, would have run past it).
+  - 'V2 - FanDuel Leg Snapshots' grid 20,000 -> 30,000 (12,138 used, ~1,700-1,900 a week: full during Week 17). Its readers now run to
+    the end of the tab: 'V2 - Boards Results Feed'!AJ2 (the graded legs the receipt reads, 3 references), 'V2 - FanDuel Leg
+    Scorecard' (138 formulas, 2,001 references) and 'V2 - Health Check'!B20:C20. Values unchanged: the scorecard's E4:H29 read the same
+    before and after, the feed still ends at row 1,877, B20 still says 1,876 frozen legs for Week 12.
+- 'AUTO - IR Registry': Jonathon Brooks (row 21) and Eli Stowers (row 84) marked "ACTIVATED" with the ESPN source (AP: Brooks active
+  vs MIN; Stowers played Week 12 without a target). The Health Check skips ACTIVATED rows; it reads ALL CLEAR again.
+- Watch (not changed): 'AUTO - SOS Adjust' 583 of 700 rows (the Leg Board reads to 700); the IR Registry's 96 rows against the Health
+  Check's MAP to row 120; 'AUTO - Snap Trends' 507 of 700 (its grid and its readers); 'AUTO - TD Opportunity Model' 467 of 800; the
+  position tabs (the Health Check's "Position tabs have room" row); the Leg Board's and Alt Line Checker's hit-rate history reads the
+  game log to row 6,500 (~5,650 rows by the Week 18 projections); 'AUTO - Team Game Log' is the 2025 + 2026 schedule (1,089 rows,
+  weeks 1-18) and 'V2 - Snapshot Staging' reads it to row 1,100, so playoff rows would need room. The workbook holds 12.9 million
+  cells of Google's 20 million (doubled from 10 million in September 2026); 'AUTO - NFLverse Raw' is 3.6 million of them.
+- /status/ "Sheet row limits" (freshness.sheet_limits): the growing logs the mirror copies whole (game log, leg snapshots, WR CB chart)
+  against the limits in freshness.SHEET_LIMITS, with rows a week from their week column (the median of the four weeks before the newest,
+  which may still be filling): red under 2 weeks or at the limit, amber under 4; tables rebuilt each week (availability, first TD odds,
+  snap trends) amber at 90%. When a limit moves in the sheet, move it in SHEET_LIMITS. tests/freshness.py covers it.
+- The slider: retarget() tried every mix of rungs (8 a ladder; 8^13 = 550 billion on the owner's 13-leg slip), so past about 8 legs the
+  page never came back. slipSearch() walks the legs keeping, per 0.3% price step, the mix with the best edge that reaches it: 14 ms on
+  13 legs, every rung (the old 8-rung cap left the slider's own "longest" end out of reach), same rule (nearest price, within 8% the
+  best edge). tests/target_slider.py (fast gate) reported the old page still frozen after 8 s; published 10:31 AM, 39 suites, 0 failed.
