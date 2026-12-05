@@ -5540,6 +5540,7 @@ Races - what was checked:
 - Guards: rank_check.py recomputes the whole tab from the mirrored log (the sheet's own rule) and is a soft desk step ("defense ranks
   check" on /status/) and a fast suite (tests/rank_check.py, with the live mirror when IN is set). build_boards, build_builder and
   flags drop a last-3 block that is all one rank (rank_check.degenerate), so a broken window shows no L3 rank instead of "L3 #1".
-- Still capped elsewhere, fine today: V2 - Slip Builder reads V2 - Leg Board to row 1604 (1,591 rows used); V2 - Alt Line Checker's
-  player list (Z2) reads AUTO - QB Projections only to row 60 (QBs below row 60 - Rattler 66, McKee 68, Shough 73 - are not in that
-  list); AUTO - TD Opportunity Model reads AUTO - Weekly Availability to row 547 (its grid end). Ask before changing any of them.
+- V2 - Alt Line Checker's player list (Z2) still read AUTO - QB Projections only to row 60, which the owner's 12/4 OK (QB ranges 60 ->
+  300 in that tab) covered and the 12/4 pass missed. Widened to row 300 at 2:30 AM; Tanner McKee and Tyler Shough are in the list now.
+- Still capped elsewhere, fine today: V2 - Slip Builder reads V2 - Leg Board to row 1604 (1,591 rows used); AUTO - TD Opportunity Model
+  reads AUTO - Weekly Availability to row 547 (its grid end). Ask before changing either.
