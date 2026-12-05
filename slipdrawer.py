@@ -87,7 +87,7 @@ html.bsdropen{overflow:hidden}
 .bsdr .bsdrl em{flex:none;font-style:normal;font-family:var(--display,"Barlow Condensed",sans-serif);font-weight:700;font-size:18px;font-variant-numeric:tabular-nums;color:var(--ink)}
 .bsdr .bsdrl .rk{display:inline-block;margin-left:6px;font-family:var(--display,"Barlow Condensed",sans-serif);font-weight:700;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--line);border-radius:999px;padding:0 6px;color:var(--mute);vertical-align:1px;white-space:nowrap}
 .bsdr .bsdrl .rk.hi{border-color:var(--bad);color:var(--bad)}
-.bsdr .bsdrl .t small .wy{font-weight:600;color:var(--ink)} .bsdr .bsdrl .t small .wy.hi{color:var(--bad)}
+.bsdr .bsdrl .t small .wy{font-weight:600;color:var(--ink)} .bsdr .bsdrl .t small .wy.hi{color:var(--bad)} .bsdr .bsdrl .t small b.nmr{font-weight:600;color:var(--mute)}
 .bsdr .bsdrl li.off .t b,.bsdr .bsdrl li.off em{color:var(--mute);text-decoration:line-through} .bsdr .bsdrl li.off .t small{color:var(--bad)}
 .bsdr .bsdrl button.rm{flex:none;width:44px;height:44px;border:0;border-radius:10px;background:transparent;color:var(--mute);font:inherit;font-size:18px;line-height:1;cursor:pointer} .bsdr .bsdrl button.rm:hover{color:var(--ink);background:var(--chalk)}
 .bsdr .bsdrno{margin:0 0 10px;padding:9px 12px;border-radius:10px;background:var(--chalk);color:var(--ink);font-size:13.5px;line-height:1.4} .bsdr .bsdrno button{font:inherit;font-weight:700;color:var(--ink);background:none;border:0;padding:0;margin-left:4px;text-decoration:underline;cursor:pointer}
@@ -153,7 +153,7 @@ DRAWER_JS = r"""
       if(j && j.legs && +j.week === W && window.bsSlipLink){ BK = j.legs; LK = window.bsSlipLink(started); } return BK; }).catch(function(){ return null; })); }
   function started(g){ var ko = SD && SD.ko ? SD.ko[g] : 0; return !!(ko && Date.now() >= ko); }
   function legOf(k){ var r = SD && SD.legs[k]; if(!r) return null; var q = k.split('|');
-    return {k: k, i: r[0], p: r[1], o: r[2], bk: r[3], g: r[4], c: r[5], tm: r[6], u: r[7] ? 1 : 0, ln: r[8], gl: r[9] || null, rs: +r[10] || 0, hard: r[12] ? 1 : 0, why: r[11] ? ((SD.why || [])[r[11] - 1] || '') : '', pl: q[0], m: q[1] || '', n: q[2]}; }
+    return {k: k, i: r[0], p: r[1], o: r[2], bk: r[3], g: r[4], c: r[5], tm: r[6], u: r[7] ? 1 : 0, ln: r[8], gl: r[9] || null, rs: +r[10] || 0, hard: r[12] ? 1 : 0, nm: r[13] ? 1 : 0, why: r[11] ? ((SD.why || [])[r[11] - 1] || '') : '', pl: q[0], m: q[1] || '', n: q[2]}; }
   /* a leg's risk as the Parlay Builder shows it at this moment - its riskScore(), step for step: the build's sum of flag weights, a point
      for a price that has drifted against the leg, never under 2 with a tag that does not wash out, then the live list (ruled out 10,
      injury / weather / note 3, a good note -1). 0-1 no tag, 2-3 Some risk, 4+ High risk. The name beside the tag is the live reason when
@@ -211,7 +211,7 @@ DRAWER_JS = r"""
   function shift(k, d){ var l = legOf(k), g = ladOf(l); if(!g) return; var j = Math.max(0, Math.min(g.length - 1, g.indexOf(k) + d)); if(g[j] === k) return;
     var keys = get(); if(keys.indexOf(g[j]) >= 0) return; put(keys.map(function(x){ return x === k ? g[j] : x; })); paint(); }
   function pct(p){ return Math.round(p * 100) + '%'; }
-  function slipText(q){ return 'BetSweep slip · Week ' + W + '\n' + q.legs.map(function(l){ var w = words(l); return '• ' + w.a + (w.b ? ' ' + w.b : '') + ' (' + am(l.o) + ') — model ' + pct(l.p) + ' vs book ' + pct(l.bk); }).join('\n') + (q.price ? '\nFanDuel ' + q.price + (q.same ? ' (same-game estimate)' : '') + ' · model ' + q.chance : '') + '\nbetsweep.co'; }
+  function slipText(q){ return 'BetSweep slip · Week ' + W + '\n' + q.legs.map(function(l){ var w = words(l); return '• ' + w.a + (w.b ? ' ' + w.b : '') + ' (' + am(l.o) + ') — ' + (l.nm ? 'no model read (FanDuel ' + pct(l.bk) + ')' : 'model ' + pct(l.p) + ' vs book ' + pct(l.bk)); }).join('\n') + (q.price ? '\nFanDuel ' + q.price + (q.same ? ' (same-game estimate)' : '') + ' · model ' + q.chance : '') + '\nbetsweep.co'; }
   function xNfl(keys){ var q = quote(keys); return q ? q.legs.map(function(l){ return {k: l.k, n: l.pl || String(l.k).split('|')[0], l: String(l.k).split('|').slice(1).join(' '), p: l.p, o: l.o ? (l.o > 0 ? '+' : '') + Math.round(l.o) : null}; }) : keys.map(function(k){ return {k: k, n: String(k).split('|')[0], l: String(k).split('|').slice(1).join(' '), p: 0.5}; }); }
   function saveSlip(){ var keys = get(); if(!keys.length) return null;
     if(window.BSX && BSX.keep && BSX.count && BSX.count()) return BSX.keep({w: W, nfl: xNfl(keys)});   /* a slip with another sport's legs is saved whole in the mixed list (see place()) */
@@ -239,7 +239,7 @@ DRAWER_JS = r"""
       return '<li class="l2' + (dead ? ' off' : '') + '" data-k="' + esc(k) + '">' + (tm ? '<i class="hm" data-hm="' + esc(tm) + '" role="img" aria-label="' + esc(tm) + '"></i>' : '<i class="hm"></i>')
         + '<div class="t"><b>' + (l.gl || !l.pl ? esc(w.a) : '<a class="pnl" href="/player/' + pnSlug(l.pl) + '/">' + esc(w.a) + '</a>') + what + (rk.n ? '<span class="rk' + (rk.n > 1 ? ' hi' : '') + '">' + (rk.n > 1 ? 'High risk' : 'Some risk') + '</span>' : '') + '</b>'
         + (fd ? '<span class="ln2">' + fd + '</span>' : '')
-        + '<small>' + (dead ? 'kicked off' : (l.gl ? esc((SD.gn || {})[l.g] || l.g) : esc(l.tm) + ' vs ' + esc(opp)) + ' · model ' + pct(l.p) + ' vs book ' + pct(l.bk) + ' · <i class="e ' + (e >= 0 ? 'up' : 'dn') + '">' + (e >= 0 ? '+' : '') + e.toFixed(1) + '</i>' + (rk.n && rk.why ? ' · <span class="wy' + (rk.n > 1 ? ' hi' : '') + '">' + esc(rk.why) + '</span>' : '')) + '</small></div>'
+        + '<small>' + (dead ? 'kicked off' : (l.gl ? esc((SD.gn || {})[l.g] || l.g) : esc(l.tm) + ' vs ' + esc(opp)) + (l.nm ? ' · <b class="nmr">no model read</b> · book ' + pct(l.bk) : ' · model ' + pct(l.p) + ' vs book ' + pct(l.bk) + ' · <i class="e ' + (e >= 0 ? 'up' : 'dn') + '">' + (e >= 0 ? '+' : '') + e.toFixed(1) + '</i>') + (rk.n && rk.why ? ' · <span class="wy' + (rk.n > 1 ? ' hi' : '') + '">' + esc(rk.why) + '</span>' : '')) + '</small></div>'
         + '<em class="o2">' + esc(am(l.o)) + '</em><button type="button" class="x" aria-label="Take ' + esc(w.a + (w.b ? ' ' + w.b : '')) + ' out">✕</button></li>'; }).join('') + '</ul>';
     var L = links(q), ready = !!(BK && LK), can = !!(q && q.price);
     h += '<div class="acts books3"><a class="fd" target="_blank" rel="noopener" data-book="fd"' + (L.fd ? ' href="' + esc(L.fd) + '"' : ' href="#" aria-disabled="true"') + '>' + (can && !ready ? 'Getting the link…' : 'Bet on FanDuel') + '</a>'

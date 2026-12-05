@@ -207,6 +207,34 @@ def unpriced(in_dir, out_dir):
     return out
 
 
+def _nkeys(n):
+    """the keys a name matches on: the folded name, and last name + first three letters ("Greg Desrosiers Jr." = "Gregory Desrosiers")"""
+    try:
+        from nmlegs import fold
+    except Exception:
+        fold = _norm
+    f = fold(n); q = f.split(" ")
+    return {f} | ({q[-1] + "|" + q[0][:3]} if len(q) >= 2 else set())
+
+
+def price_only(out_dir):
+    """12/5: the players the builder shows at FanDuel's price only - builder_data.json's "nm" legs (nmlegs.py: no model read), as
+    match keys. They are still the model's gap, so /status/ keeps naming them, and says they can be bet on the site."""
+    try:
+        nm = json.load(open(os.path.join(out_dir, "builder_data.json"), encoding="utf-8")).get("nm") or []
+    except Exception:
+        return set()
+    return set().union(*[_nkeys(l.get("pl")) for l in nm if l.get("pl")]) if nm else set()
+
+
+def _po_txt(up, out_dir):
+    """' (8 of them on the builder at FanDuel's price, no model read)' - or '' when none of them is"""
+    po = price_only(out_dir)
+    k = sum(1 for x in up if _nkeys(x[0]) & po) if po else 0
+    if not k: return ""
+    return f" ({'all' if k == len(up) and k > 1 else k} of them on the builder at FanDuel's price, no model read)" if k > 1 else " (1 of them on the builder at FanDuel's price, no model read)"
+
+
 def unpriced_txt(up):
     """'Spencer Rattler (NO)' when nothing of his is priced, 'Trevor Lawrence (JAX: Passing Yards, Rushing Yards)' when some markets are"""
     def one(x):
@@ -407,7 +435,7 @@ def collect(in_dir, site=None, clone=None, started=None, feeds_ref="origin/feeds
     up = unpriced(in_dir, out_dir) if out_dir else None
     if up is not None:
         rows.insert(2, {"k": "unpriced", "t": "FanDuel players the site does not price",
-                        "v": (f"{len(up)} with yards or catch props: " + unpriced_txt(up)) if up else "none: every player with yards or catch props is priced",
+                        "v": (f"{len(up)} with yards or catch props" + _po_txt(up, out_dir) + ": " + unpriced_txt(up)) if up else "none: every player with yards or catch props is priced",
                         "d": "FanDuel posts props for them that the site does not price: no projection (a new role), a name the model does not know, or a sheet lookup that misses him; markets after the team are the only ones missing; touchdown-only props left out",
                         "lv": "warn" if up else "ok"})
     lk = lookup_misses(in_dir)

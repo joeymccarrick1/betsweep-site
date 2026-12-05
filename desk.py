@@ -190,10 +190,10 @@ def slice_data(D, gid):
     flags and game logs, the two defenses' logs; the small league-wide tables as they are. No "best legs" strip (D.sug): that is
     the whole slate's."""
     g = next(x for x in D["games"] if x["gid"] == gid)
-    legs = [dict(l) for l in D["legs"] if l.get("g") == gid]
+    legs = [dict(l) for l in D["legs"] if l.get("g") == gid] + [dict(l) for l in D.get("nm") or [] if l.get("g") == gid]   # 12/5: and its price-only legs (nmlegs.py)
     for n, l in enumerate(legs): l["i"] = n
     names = {l["pl"] for l in legs}; teams = {g.get("a"), g.get("b")}
-    out = dict(D); out["games"] = [g]; out["legs"] = legs; out["sug"] = []
+    out = dict(D); out.pop("nm", None); out["games"] = [g]; out["legs"] = legs; out["sug"] = []
     for k in ("pf", "gl"):
         if isinstance(D.get(k), dict): out[k] = {n: v for n, v in D[k].items() if n in names}
     if isinstance(D.get("def"), dict): out["def"] = {t: v for t, v in D["def"].items() if t in teams}

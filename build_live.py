@@ -37,7 +37,7 @@ for l in sorted(D["legs"], key=lambda l: -(l["e"] + (0.5 if not l["w"] else 0)))
     seen[k] = 1; keep.append(l)
 bp_keys = {(p, m, int(ln) if m not in ("Spread", "Total") else ln) for b in BP.values() for (p, m, ln, o, pr, e) in b["legs"]}
 for l in keep: l["bp"] = (l["pl"], l["m"], int(l["ln"]) if l["m"] not in ("Spread", "Total") else l["ln"]) in bp_keys
-FIELDS = ("i", "pl", "pos", "tm", "opp", "g", "m", "ms", "ln", "o", "p", "bk", "e", "w", "proj", "c", "gl", "src", "bp", "alt", "u")   # 11/6: "u" was missing, so the Live page graded unders as overs
+FIELDS = ("i", "pl", "pos", "tm", "opp", "g", "m", "ms", "ln", "o", "p", "bk", "e", "w", "proj", "c", "gl", "src", "bp", "alt", "u", "nm")   # 12/5: "nm" = a price-only leg (no model read)   # 11/6: "u" was missing, so the Live page graded unders as overs
 def _slim(l):
     o = {k: l[k] for k in FIELDS if k in l}
     if l.get("fd") and l["fd"].get("m"): o["fd"] = {"m": l["fd"]["m"], "s": l["fd"]["s"]}   # FanDuel market/selection ids: "Open in FanDuel" on a slip
@@ -45,6 +45,8 @@ def _slim(l):
 slim = [_slim(l) for l in keep]
 keep_ids = {l["i"] for l in keep}
 extra = [_slim(l) for l in D["legs"] if l["i"] not in keep_ids]
+# 12/5: the price-only legs (builder_data "nm", nmlegs.py) are tracked like any other leg once a slip holds one - never in the kept list
+extra += [_slim(l) for l in D.get("nm") or []]
 for _x in extra:   # 11/5 speed: extra legs are only tracked on slips / matched on import - no long notes, projections or sources
     for _k in ("proj", "c", "src"): _x.pop(_k, None)   # keep "ms" - the leg label uses it
     if _x.get("w"): _x["w"] = str(_x["w"])[:70]   # everything else, so a slip leg of any kind can be tracked
@@ -100,15 +102,20 @@ try:
     for _r in _v[1:]:
         _r = list(_r) + [""] * (len(_v[0]) - len(_r))
         if str(_r[_h["Latest Snapshot"]]).upper() != "TRUE" or str(_r[_h["Week"]]).split(".")[0] != str(WEEK): continue
-        try: _ln = float(_r[_h["Line (X+)"]]); _o = int(float(str(_r[_h["FanDuel odds"]]).replace("+", ""))); _p = float(_r[_h["Model % (hist-adj)"]])
+        try: _ln = float(_r[_h["Line (X+)"]]); _o = int(float(str(_r[_h["FanDuel odds"]]).replace("+", "")))
         except Exception: continue
+        try: _p = float(_r[_h["Model % (hist-adj)"]]); _nm = 0
+        except Exception: _p = None; _nm = 1   # 12/5: a price-only leg (no model read): FanDuel's price stands in, as on the builder
         _pl, _m, _tm, _op = _r[_h["Player"]], _r[_h["Market"]], _r[_h["Team"]], _r[_h["Opp"]]
         _g = "-".join(sorted([_tm, _op]))
         if _g not in _gids or (_pl, _m, round(_ln)) in _have: continue
         _have.add((_pl, _m, round(_ln)))
         try: _bk = float(_r[_h["Book implied %"]])
         except Exception: _bk = None
-        extra.append({"pl": _pl, "m": _m, "ms": _MS.get(_m, _m), "ln": _ln, "o": _o, "p": _p, "bk": _bk, "tm": _tm, "opp": _op, "g": _g, "snap": 1}); _add += 1
+        if _nm:
+            if _bk is None or "defense" in str(_pl).lower(): continue
+            _p = _bk
+        extra.append(dict({"pl": _pl, "m": _m, "ms": _MS.get(_m, _m), "ln": _ln, "o": _o, "p": _p, "bk": _bk, "tm": _tm, "opp": _op, "g": _g, "snap": 1}, **({"nm": 1, "e": 0.0} if _nm else {}))); _add += 1
     print(f"live page: {_add} legs restored from the pre-kickoff snapshots (no longer priced by FanDuel)")
 except Exception as _e:
     print("note: no leg snapshots for the live page:", _e)

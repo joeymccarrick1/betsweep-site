@@ -70,6 +70,14 @@ check(F.unpriced(IN, OUTD) == [("New Starter", "NO", []), ("Td Only", "JAX", ["R
       and R3["unpriced"]["v"] == "2 with yards or catch props: New Starter (NO), Td Only (JAX: Passing Yards, Rushing Yards)",
       f"a player FanDuel posts yards props for and the builder does not price is named with his team; one priced for touchdowns but not his passing or rushing yards "
       f"(12/4: five starting QBs) is named with the markets missing; touchdown-only props, a name the site matches with its suffix dropped, a row two days older than the pull and a defense are not ({R3['unpriced']['v']})")
+# 12/5: the players the builder shows at FanDuel's price only (builder_data "nm", nmlegs.py) are still named, and the line says they can be bet
+json.dump({"legs": [{"pl": "Player 1", "m": "Receptions"}, {"pl": "Travis Etienne", "m": "Rushing Yards"}, {"pl": "Some Team", "gl": 1}, {"pl": "Td Only", "m": "Anytime TD"},
+                    {"pl": "Td Only", "m": "Rush + Rec Yards"}], "nm": [{"pl": "New Starter", "m": "Passing Yards", "nm": 1}]}, open(os.path.join(OUTD, "builder_data.json"), "w"))
+rows5, _ = F.collect(IN, SITE, None, started, out_dir=OUTD); R5 = {r["k"]: r for r in rows5}
+check(R5["unpriced"]["lv"] == "warn" and R5["unpriced"]["v"] == "2 with yards or catch props (1 of them on the builder at FanDuel's price, no model read): New Starter (NO), Td Only (JAX: Passing Yards, Rushing Yards)",
+      f"a player shown at FanDuel's price only is still the model's gap: named, amber, with how many of them can be bet on the builder ({R5['unpriced']['v']})")
+check(F._nkeys("Greg Desrosiers Jr.") & F._nkeys("Gregory Desrosiers") and not F._nkeys("Greg Olsen") & F._nkeys("Gregory Desrosiers"),
+      "the price-only match takes a shortened first name with the same last name, and nobody else")
 json.dump({"legs": [{"pl": "Player 1", "m": "Receptions"}, {"pl": "Travis Etienne", "m": "Rushing Yards"}, {"pl": "New Starter", "m": "Passing Yards"},
                     {"pl": "Td Only", "m": "Passing Yards"}, {"pl": "Td Only", "m": "Rushing Yards"}]}, open(os.path.join(OUTD, "builder_data.json"), "w"))
 rows4, _ = F.collect(IN, SITE, None, started, out_dir=OUTD); R4 = {r["k"]: r for r in rows4}

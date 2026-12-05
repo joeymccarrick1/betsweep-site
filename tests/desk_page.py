@@ -24,7 +24,7 @@ rd = lambda *p: open(os.path.join(ROOT, *p), encoding="utf-8").read()
 gz = lambda b: len(gzip.compress(b if isinstance(b, bytes) else b.encode("utf-8"), 6))
 lkey = lambda l: f'{l["pl"]}|{l["m"]}|{int(float(l.get("ln") or 1) + 0.5)}'
 games = {g["gid"]: g for g in D["games"]}; by = {}
-for l in D["legs"]: by.setdefault(l["g"], []).append(l)
+for l in D["legs"] + (D.get("nm") or []): by.setdefault(l["g"], []).append(l)   # 12/5: a game's slice carries its price-only legs too
 pages = sorted(d for d in os.listdir(ROOT) if os.path.isfile(os.path.join(ROOT, d, "index.html")))
 slate = rd("index.html"); meta = json.loads(rd("desk.json"))
 
