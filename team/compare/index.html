@@ -59,6 +59,10 @@ a{color:var(--ink)}
 .ss .ctl{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;margin:0 0 14px}
 @media (max-width:560px){.ss .ctl{grid-template-columns:1fr}}
 .ss .ctl .grp{display:flex;flex-direction:column;gap:5px}
+.ss details.more{margin:-6px 0 14px;font-size:14px}
+.ss details.more summary{cursor:pointer;color:var(--mute);padding:4px 0;list-style-position:inside}
+.ss details.more summary b{color:var(--ink);font-weight:600}
+.ss details.more[open] summary{margin-bottom:8px}
 .ss .ctl .lab{font-family:var(--display);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:12px;color:var(--mute)}
 .ss .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:4px;background:var(--chalk,rgba(127,127,127,.12));border:1px solid var(--line);border-radius:10px}
 .ss .seg button{all:unset;box-sizing:border-box;text-align:center;font-family:var(--body);font-weight:600;font-size:14px;line-height:1.2;padding:9px 6px;border-radius:7px;color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -120,24 +124,33 @@ a{color:var(--ink)}
 <p class="sub">Search two players for your flex or last starting spot. BetSweep lays out each player's Week 13 projection, matchup, recent games and risks side by side, then makes the call and tells you why. Tap <b>+</b> to compare more.</p>
 <div class="ctl"><div class="grp"><span class="lab">Your league's scoring</span><span class="seg" id="ssc" role="group" aria-label="Scoring"><button type="button" data-v="1" class="on">Full PPR</button><button type="button" data-v="0.5">Half PPR</button><button type="button" data-v="0">Standard</button></span></div>
 <div class="grp"><span class="lab">What do you need this week?</span><span class="seg" id="smode" role="group" aria-label="What you need"><button type="button" data-v="mid" class="on">Most points</button><button type="button" data-v="floor">Safe floor</button><button type="button" data-v="ceil">Big upside</button></span></div></div>
+<details class="more" id="smore"><summary>Passing TDs and tight end premium: <b id="smsum">4 points · none</b></summary><div class="ctl">
+<div class="grp"><span class="lab">Passing touchdowns</span><span class="seg" id="sptd" role="group" aria-label="Points a passing touchdown"><button type="button" data-v="4" class="on">4 points</button><button type="button" data-v="6">6 points</button></span></div>
+<div class="grp"><span class="lab">Tight end premium</span><span class="seg" id="step" role="group" aria-label="Extra points a tight end catch"><button type="button" data-v="0" class="on">None</button><button type="button" data-v="0.5">+0.5 a catch</button><button type="button" data-v="1">+1 a catch</button></span></div>
+</div></details>
 <div class="slots" id="slots"></div>
 <div id="out"></div>
-<p class="note">Projections are the BetSweep model's for Week 13 (the same numbers as the Fantasy page). Floor and ceiling come from each player's own game-to-game swings this season around this week's projection. Quarterbacks are scored 4 points a passing TD and −1 an interception (Sleeper's default); <a href="/team/">My team</a> uses your league's exact rules. Injury chips update live. Information only - you make the call.</p>
+<p class="note">Projections are the BetSweep model's for Week 13 (the same numbers as the Fantasy page). Floor and ceiling come from each player's own game-to-game swings this season around this week's projection. Quarterbacks are scored −1 an interception and 4 points a passing TD unless you switch it to 6 above (Sleeper's default is 4); the tight end premium adds its points to every tight end catch, in the projection and the recent games alike; <a href="/team/">My team</a> uses your league's exact rules. Injury chips update live. Information only - you make the call.</p>
 </main>
 <script>
 (function(){
-  var P = [], BY = {}, sel = [null, null], REC = 1, MODE = 'mid', Q0 = {py: 0.04, ptd: 6, int: -2}, QS = {py: 0.04, ptd: 4, int: -1};
-  try { var s = JSON.parse(localStorage.getItem('bs_ss') || 'null'); if (s && Array.isArray(s.sel)) sel = s.sel.slice(0, 8); if (sel.length < 2) sel.push(null); if (s && s.rec != null) REC = s.rec; if (s && s.mode) MODE = s.mode; } catch(e) {}
+  var P = [], BY = {}, sel = [null, null], REC = 1, MODE = 'mid', Q0 = {py: 0.04, ptd: 6, int: -2}, QS = {py: 0.04, ptd: 4, int: -1}, PTD = 4, TEP = 0, G0 = 4;
+  // 12/5 (brief #11, "a pass-TD and TE-premium switch on Who should I start?"): PTD sets QS.ptd (4 or 6 a passing TD); TEP adds points to
+  // every tight end catch. G0 is the passing-TD base the recent games and the season average were scored in (the data's own qbs.ptd).
+  try { var s = JSON.parse(localStorage.getItem('bs_ss') || 'null'); if (s && Array.isArray(s.sel)) sel = s.sel.slice(0, 8); if (sel.length < 2) sel.push(null); if (s && s.rec != null) REC = s.rec; if (s && s.mode) MODE = s.mode; if (s && (s.ptd === 4 || s.ptd === 6)) PTD = s.ptd; if (s && [0, 0.5, 1].indexOf(s.tep) >= 0) TEP = s.tep; } catch(e) {}
   var q = new URLSearchParams(location.search).getAll('p'); if (q.length) { sel = q.slice(0, 8); while (sel.length < 2) sel.push(null); }
-  function save(){ try { localStorage.setItem('bs_ss', JSON.stringify({sel: sel, rec: REC, mode: MODE})); } catch(e) {} }
+  function save(){ try { localStorage.setItem('bs_ss', JSON.stringify({sel: sel, rec: REC, mode: MODE, ptd: PTD, tep: TEP})); } catch(e) {} }
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function norm(s){ return String(s || '').toLowerCase().replace(/[.']/g, '').replace(/\s+(jr|sr|ii|iii|iv|v)$/, '').replace(/\s+/g, ' ').trim(); }
   function qbAdj(p){ return p.p === 'QB' ? (QS.py - Q0.py) * (p.py || 0) + (QS.ptd - Q0.ptd) * (p.ptd || 0) + (QS.int - Q0.int) * (p.int || 0) : 0; }
-  function pts(p){ return p.fp + qbAdj(p) - (1 - REC) * (p.rec || 0); }
+  function pts(p){ return p.fp + qbAdj(p) - (1 - REC) * (p.rec || 0) + (p.p === 'TE' ? TEP * (p.rec || 0) : 0); }
+  function msum(){ var e = document.getElementById('smsum'); if (e) e.textContent = PTD + ' points · ' + (TEP ? '+' + TEP + ' a TE catch' : 'none'); }
+  function gpts(p, x){ return x.fp - (1 - REC) * (x.rec || 0) + (p.p === 'TE' ? TEP * (x.rec || 0) : 0) + (QS.ptd - G0) * (x.ptd || 0); }
+  function avgx(p){ return p.avg == null ? null : p.avg - (1 - REC) * (p.grec || 0) + (p.p === 'TE' ? TEP * (p.grec || 0) : 0) + (QS.ptd - G0) * (p.gptd || 0); }
   // owner 11/6: what his FanDuel props add up to (fdimplied.py via build_team) in this page's scoring - our stat line with each priced stat swapped in
   function fdp(p){ if (!p.fd || out(p)) return null; var f = p.fd, d = 0;
     if (f.py != null) d += QS.py * (f.py - (p.py || 0)); if (f.ptd != null) d += QS.ptd * (f.ptd - (p.ptd || 0)); if (f.int != null) d += QS.int * (f.int - (p.int || 0));
-    if (f.ry != null) d += 0.1 * (f.ry - (p.ry || 0)); if (f.rec != null) d += REC * (f.rec - (p.rec || 0)); if (f.rcy != null) d += 0.1 * (f.rcy - (p.rcy || 0));
+    if (f.ry != null) d += 0.1 * (f.ry - (p.ry || 0)); if (f.rec != null) d += (REC + (p.p === 'TE' ? TEP : 0)) * (f.rec - (p.rec || 0)); if (f.rcy != null) d += 0.1 * (f.rcy - (p.rcy || 0));
     if (f.td != null) d += 6 * (f.td - (p.rtd || 0) - (p.rctd || 0));
     return Math.max(0, pts(p) + d); }
   function band(p){ var f = pts(p), sd = p.sd; if (sd == null || p.gp < 3) sd = Math.max(3, f * 0.45); sd = Math.min(sd, Math.max(4, f * 0.8)); return [Math.max(0, f - 0.84 * sd), f + 0.84 * sd]; }
@@ -173,7 +186,8 @@ a{color:var(--ink)}
     var x = e.target.closest('.ss .slot .x'); if (x) { var j = +x.closest('.slot').dataset.i; if (sel.length > 2) sel.splice(j, 1); else sel[j] = null; save(); slotsUI(); render(); return; }
     if (e.target.id === 'addb') { sel.push(null); slotsUI(); var ins = document.querySelectorAll('.ss .slot input'); ins[ins.length - 1].focus(); return; }
     var sg = e.target.closest('.ss .seg button'); if (sg) { sg.parentNode.querySelectorAll('button').forEach(function(b){ b.classList.toggle('on', b === sg); });
-      if (sg.parentNode.id === 'ssc') REC = +sg.dataset.v; else MODE = sg.dataset.v; save(); slotsUI(); render(); return; }
+      var gid = sg.parentNode.id; if (gid === 'ssc') REC = +sg.dataset.v; else if (gid === 'sptd') { PTD = +sg.dataset.v; QS.ptd = PTD; } else if (gid === 'step') TEP = +sg.dataset.v; else MODE = sg.dataset.v;
+      save(); msum(); slotsUI(); render(); return; }
     if (!e.target.closest('.ss .slot')) document.querySelectorAll('.ss .sug').forEach(function(b){ b.hidden = true; });
   });
 
@@ -200,7 +214,7 @@ a{color:var(--ink)}
     return '<div class="card' + (isPick ? ' pick' : '') + '">' + (isPick ? '<span class="badge">Start</span>' : '') +
       '<h3><a href="/player/' + esc(p.s) + '/">' + esc(p.n) + '</a>' + st + '</h3>' +
       '<div class="meta">' + esc(p.p) + ' · ' + esc(p.t) + ' ' + (p.o === 'BYE' || p.st === 'BYE' ? '· bye week' : 'vs ' + esc(p.o) + (p.k ? ' · ' + esc(p.k) : '')) + (p.role ? ' · ' + esc(p.role) : '') + '</div>' +
-      '<div class="big"><b>' + f.toFixed(1) + '</b><span>projected pts<br>' + (p.avg != null ? 'season avg ' + p.avg.toFixed(1) + ' (' + p.gp + ' g)' : 'no games yet') + '</span></div>' +
+      '<div class="big"><b>' + f.toFixed(1) + '</b><span>projected pts<br>' + (p.avg != null ? 'season avg ' + avgx(p).toFixed(1) + ' (' + p.gp + ' g)' : 'no games yet') + '</span></div>' +
       '<div class="rng"><i style="left:' + Math.min(100, b[0] / mx * 100) + '%;width:' + Math.max(2, Math.min(100, (b[1] - b[0]) / mx * 100)) + '%"></i><em style="left:' + Math.min(99, f / mx * 100) + '%"></em></div>' +
       '<div class="rngl"><span>floor ' + b[0].toFixed(1) + '</span><span>ceiling ' + b[1].toFixed(1) + '</span></div>' +
       '<div class="kv"><span>Projection</span><b>' + esc(line(p)) + '</b>' +
@@ -210,7 +224,7 @@ a{color:var(--ink)}
       (vol(p) ? '<span>' + vol(p).lab + ' (last ' + p.g.length + ')</span><b>' + vol(p).v.toFixed(1) + '</b>' : '') +
       (snapAvg(p) != null ? '<span>Snap share (last ' + p.g.length + ')</span><b>' + Math.round(snapAvg(p) * 100) + '%</b>' : '') + '</div>' +
       (g.length ? '<table><tr><th>Wk</th><th>Opp</th><th>Pts</th><th>' + (p.p === 'QB' ? 'Att' : p.p === 'RB' ? 'Car/Rec' : 'Tgt/Rec') + '</th><th>Yds</th><th>TD</th></tr>' + g.map(function(x){
-        var ptsx = x.fp - (1 - REC) * (x.rec || 0); return '<tr><td>' + x.w + '</td><td>' + esc(x.o) + '</td><td><b>' + ptsx.toFixed(1) + '</b></td><td>' + (p.p === 'QB' ? x.att : p.p === 'RB' ? x.car + '/' + x.rec : x.tgt + '/' + x.rec) + '</td><td>' + Math.round(x.yd) + '</td><td>' + x.td + '</td></tr>'; }).join('') + '</table>' : '') +
+        var ptsx = gpts(p, x); return '<tr><td>' + x.w + '</td><td>' + esc(x.o) + '</td><td><b>' + ptsx.toFixed(1) + '</b></td><td>' + (p.p === 'QB' ? x.att : p.p === 'RB' ? x.car + '/' + x.rec : x.tgt + '/' + x.rec) + '</td><td>' + Math.round(x.yd) + '</td><td>' + x.td + '</td></tr>'; }).join('') + '</table>' : '') +
       ((p.fl.length || lv) ? '<ul class="fl">' + (lv ? '<li class="' + (lv.level === 'good' ? 'good' : lv.level === 'block' ? 'bad' : 'watch') + '"><b>' + esc(lv.label || lv.short || 'Live') + '</b>' + esc(lv.why) + '</li>' : '') +
         p.fl.slice(0, 4).map(function(x){ return '<li class="' + x[0] + '"><b>' + esc(x[1]) + '</b>' + esc(x[2]) + '</li>'; }).join('') + '</ul>' : '') + '</div>';
   }
@@ -228,8 +242,11 @@ a{color:var(--ink)}
       (gap < 0.75 ? '<p class="close">These two are within a point. Tiebreakers: ' + (MODE === 'mid' ? 'switch to <b>Safe floor</b> if you are favored this week, <b>Big upside</b> if you are the underdog.' : 'go with the later kickoff so you can pivot if news breaks.') + '</p>' : '') + '</div>';
     o.innerHTML = h + '<div class="cards">' + ranked.map(function(p, i){ return card(p, i === 0); }).join('') + '</div>';
   }
-  function boot(D){ if (D.qb0) Q0 = D.qb0; if (D.qbs) QS = D.qbs; P = D.players || []; P.forEach(function(p){ BY[norm(p.n)] = p; });
+  function boot(D){ if (D.qb0) Q0 = D.qb0; if (D.qbs) QS = D.qbs; G0 = QS.ptd; QS.ptd = PTD; P = D.players || []; P.forEach(function(p){ BY[norm(p.n)] = p; });
     document.querySelectorAll('#ssc button').forEach(function(b){ b.classList.toggle('on', +b.dataset.v === REC); });
+    document.querySelectorAll('#sptd button').forEach(function(b){ b.classList.toggle('on', +b.dataset.v === PTD); });
+    document.querySelectorAll('#step button').forEach(function(b){ b.classList.toggle('on', +b.dataset.v === TEP); });
+    msum(); if (PTD !== 4 || TEP) { var dm = document.getElementById('smore'); if (dm) dm.open = true; }
     document.querySelectorAll('#smode button').forEach(function(b){ b.classList.toggle('on', b.dataset.v === MODE); });
     slotsUI(); render(); document.addEventListener('bs-risk', render); }
   fetch('/team/compare/data.json', {cache: 'no-cache'}).then(function(r){ return r.json(); }).then(boot).catch(function(){ document.getElementById('out').innerHTML = '<p class="empty">Could not load this week\'s projections - refresh to try again.</p>'; });
