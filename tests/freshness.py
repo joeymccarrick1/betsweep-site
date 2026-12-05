@@ -141,6 +141,8 @@ RG = {r["k"]: r for r in F.collect(GLD, None, None, now5)[0]}
 check(RG["gamelines"]["lv"] == "ok" and RG["gamelines"]["v"] == "3 rows over 2 games, Sat 11:04 AM Central", f"fresh game lines read ok ({RG['gamelines']['v']})")
 RG = {r["k"]: r for r in F.collect(GLD, None, None, now5 + dt.timedelta(hours=30))[0]}
 check(RG["gamelines"]["lv"] == "warn", "game lines over 30 hours old are amber")
+RG = {r["k"]: r for r in F.collect(GLD, None, None, now5)[0]}
+check(RG["books"]["a"].startswith("2026-12-05T12:35") and "m" not in RG["books"], f"the book prices row takes its time from the prop rows, not the later game-line job ({RG['books'].get('a')})")
 # 12/5: the off-season rule - no NFL game within 8 days and none in the last 36 hours: the odds rows say so instead of turning red
 QD = os.path.join(tmp, "quiet"); os.makedirs(QD)
 open(os.path.join(QD, "games.csv"), "w").write("game_id,season,game_type,week,gameday,weekday,gametime,away_team,home_team\n"

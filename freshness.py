@@ -352,6 +352,15 @@ def credits(clone, now=None):
     need = days * NFL_PER_DAY; spent = sum(v for v in (u.get(mon) or {}).values() if isinstance(v, (int, float)))
     lv = "ok" if left >= need else "warn" if left >= 0.6 * need else "bad"
     return {"left": int(left), "at": u.get("updated"), "soccer": int(spent), "need": need, "days": days, "lv": lv}
+def _props_only(v):
+    """'AUTO - Book Odds' without its gl| game-line rows: those come from their own job (the "gamelines" row), so their stamp is not the
+    props pull's. 12/5: the owner's 11:04 AM game-line refresh made the 6:35 AM props, first-TD and unders tabs read 'older than the
+    newest pull ... that run stopped before this tab' - it had not."""
+    if not v or "Key" not in v[0]: return v
+    k = v[0].index("Key")
+    return [v[0]] + [r for r in v[1:] if not (len(r) > k and str(r[k]).startswith("gl|"))]
+
+
 def collect(in_dir, site=None, clone=None, started=None, feeds_ref="origin/feeds", out_dir=None):
     """(rows, data) - rows for /status/'s freshness list; data adds 'gamelog_through' to the record's 'how far the data reaches'"""
     started = _iso(started) if isinstance(started, str) else started
@@ -361,7 +370,7 @@ def collect(in_dir, site=None, clone=None, started=None, feeds_ref="origin/feeds
     fd = [("props", "FanDuel player props", links, "Updated", "the full pull runs daily at 6 AM Central and again around kickoffs"),
           ("ftd", "First touchdown prices", _tab(in_dir, "ftdodds.json"), "Pulled at (CT)", "written by the same pull as the props"),
           ("unders", "FanDuel unders", _tab(in_dir, "unders.json"), "Pulled (CT)", "written by the same pull as the props"),
-          ("books", "DraftKings and Hard Rock prices", _tab(in_dir, "bookodds.json"), "Updated", "written by the same pull as the props")]
+          ("books", "DraftKings and Hard Rock prices", _props_only(_tab(in_dir, "bookodds.json")), "Updated", "written by the same pull as the props")]
     got = [(k, t, newest(v, c), d) for k, t, v, c, d in fd]
     top = max((x[2][0] for x in got if x[2][0]), default=None)
     for k, t, (at, n), d in got:
