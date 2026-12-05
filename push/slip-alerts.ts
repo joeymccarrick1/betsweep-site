@@ -491,7 +491,13 @@ export async function run(now = Date.now()) {
         const w = await wxAt(stad[0], stad[1], g.ko, h.home, h.away); if (!w) continue; const bad = wxBad(w); if (!bad.length) continue; WX24.set(g.gid, bad);
         const who = [...new Set((D.legs || []).filter((l: any) => l.g === g.gid && WXLEG(String(l.m)) && ["QB", "WR", "TE"].includes(l.pos)).map((l: any) => l.pl))];
         rows.push({ id: `wx|${g.gid}`, kind: "weather", week: W, player: null, team: null, gid: g.gid, status: "WEATHER", level: "warn", detail: `${h.away} @ ${h.home} kickoff forecast: ${bad.join(", ")}`, players: who, by_owner: false, updated_at: nowIso }); } }
-    for (let i = 0; i < rows.length; i += 200) await rest("risk_feed?on_conflict=id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates" }, body: JSON.stringify(rows.slice(i, i + 200)) });
+    // 12/5 5:10 PM: a bulk write needs every row to carry the same keys (PostgREST PGRST102 "All object keys must match"). The weather rows
+    // carry `players` and the injury rows did not, so from noon CT today - the first time a Sunday game with a bad forecast came inside 24
+    // hours - every run stopped here: the live risk list stopped updating and the promo watch, the price-move and the status pushes below never
+    // ran. Every row now carries every key the others carry (null where it has none).
+    const rkeys = Array.from(new Set(rows.flatMap((r) => Object.keys(r))));
+    const rfull = rows.map((r) => Object.fromEntries(rkeys.map((k) => [k, r[k] === undefined ? null : r[k]])));
+    for (let i = 0; i < rfull.length; i += 200) await rest("risk_feed?on_conflict=id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates" }, body: JSON.stringify(rfull.slice(i, i + 200)) });
     await rest(`risk_feed?kind=in.(injury,weather)&updated_at=lt.${encodeURIComponent(new Date(now - 25 * 60e3).toISOString())}`, { method: "DELETE" });
     nrisk = rows.length;
     // promo watch: any LIVE promo leg not yet kicked off that an injury, a weather turn or an owner note now touches -> one push to the owner
