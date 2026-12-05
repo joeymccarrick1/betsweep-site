@@ -241,6 +241,10 @@ CSS = r"""
 /* a game that has kicked off: the builder has locked its legs and taken its prices down, so the two bet views carry one line and the way to Live */
 .card.gdsk.started + .gdskb > :not(#gdskoff){display:none !important}
 .card.gdsk > .vbtns.gdskv{scroll-margin-top:120px}
+#gdskfloat{position:fixed;left:50%;transform:translateX(-50%);width:min(820px,calc(100% - 16px));z-index:40;display:flex;gap:6px;padding:8px;margin:0;background:var(--card,var(--bg));border:1px solid var(--line);border-radius:0 0 12px 12px;box-shadow:0 6px 16px rgba(0,0,0,.18)}
+#gdskfloat[hidden]{display:none}
+#gdskfloat .vbtn{flex:1 1 auto;white-space:nowrap;padding:8px 4px;font-size:12px;letter-spacing:.04em}
+#gdskfloat .vbtn[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .gdskfoot{display:flex;justify-content:flex-end;padding:4px 12px 12px}
 .gdskfoot button{font:inherit;font-size:13px;font-weight:600;color:var(--mute);background:none;border:1.5px solid var(--line);border-radius:8px;padding:7px 12px;min-height:36px;cursor:pointer}
 .gdskfoot button:hover,.gdskfoot button:focus-visible{border-color:var(--red);outline:none}
@@ -281,7 +285,7 @@ JS = r"""
     try { history.replaceState(history.state, '', location.pathname + location.search + (v ? '#v=' + v : '')); } catch(e){}
     /* the chips to the other games open them on the same view */
     document.querySelectorAll('nav.nav a[data-dg]').forEach(function(a){ a.setAttribute('href', a.getAttribute('data-dg') + (v ? '#v=' + v : '')); });
-    off(); }
+    off(); float(); }
   function cur(){ return card.getAttribute('data-dv') || ''; }
   /* a game that has kicked off: the builder locks its legs and takes its prices down, so the two bet views say so. On the boards the
      card then wears a Live / Final pill and a score strip under its header (the template's applyLive); that script is not at work on
@@ -322,6 +326,18 @@ JS = r"""
       if(ex) ex.remove(); if(same) return; var nd = document.createElement('div'); nd.className = 'wfnote'; nd.setAttribute('data-for', pf.getAttribute('data-p') || '');
       var b = document.createElement('b'); b.textContent = (pf.getAttribute('data-p') || 'Flag') + ': '; nd.appendChild(b); nd.appendChild(document.createTextNode(pf.getAttribute('data-f') || pf.title || '')); box.appendChild(nd); return; }
   });
+  /* 12/5 (known problem since 12/2: "the Game Desk's four view buttons scroll away on a long list of legs"): the views live in the card
+     and the legs run on below it, so a long list left the buttons a long scroll up. Once the card's row of views has scrolled under the
+     top bars while the legs or lines are open, a copy of the row rides at the top; a tap there switches the view and brings the card back. */
+  var fl = null, flq = false;
+  function float(){ flq = false; var row = card.querySelector(':scope > .vbtns.gdskv'), body = card.nextElementSibling; if(!row) return;
+    var top = under(), on = (cur() === 'legs' || cur() === 'lines') && row.getBoundingClientRect().bottom < top && body && body.getBoundingClientRect().bottom > top + 80;
+    if(on && !fl){ fl = document.createElement('div'); fl.id = 'gdskfloat'; fl.className = 'vbtns gdskv'; fl.setAttribute('role', 'group'); fl.setAttribute('aria-label', 'What to show');
+      fl.innerHTML = row.innerHTML; document.body.appendChild(fl);
+      fl.addEventListener('click', function(ev){ var b = ev.target.closest('.vbtn[data-dv]'); if(!b) return; var v = b.getAttribute('data-dv'); show(cur() === v ? '' : v); go(card); }); }
+    if(fl){ fl.hidden = !on; if(on){ fl.style.top = top + 'px'; fl.querySelectorAll('.vbtn[data-dv]').forEach(function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-dv') === cur() ? 'true' : 'false'); }); } } }
+  window.addEventListener('scroll', function(){ if(!flq){ flq = true; requestAnimationFrame(float); } }, {passive: true});
+  window.addEventListener('resize', function(){ if(!flq){ flq = true; requestAnimationFrame(float); } });
   function player(nm){ function find(){ var hit = null; document.querySelectorAll('#g-' + GID + ' li.pc').forEach(function(li){ if(!hit && String(li.getAttribute('data-pk') || '').split('|')[0] === nm) hit = li; }); return hit; }
     var li = find(); if(!li) return; if(!li.classList.contains('open')){ var b = li.querySelector('.pcall'); if(b) b.click(); }
     setTimeout(function(){ go(find()); }, 80); }
