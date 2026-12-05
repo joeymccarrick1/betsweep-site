@@ -1,13 +1,17 @@
 // BetSweep service worker: app shell cached for instant open; pages are network-first so the data is always this build's,
-// with the last good copy served when the connection drops (stadium wifi). Version: 202612041758
-var V = 'bs-202612041758', SHELL = ['/', '/boards/', '/build/', '/live/', '/social/', '/team/', '/firsttd/', '/teasers/', '/beat/', '/teams/', '/dossier/', '/dfs/', '/receipts/', '/season/', '/player/', '/stocks/', '/usage/', '/benefits/', '/guide/', '/offline.html', '/wordmark.png', '/wordmark-ink.png', '/favicon.png', '/logo.png', '/banner.jpg', '/app/icon-192.png'];
+// with the last good copy served when the connection drops (stadium wifi). Version: 202612041826
+var V = 'bs-202612041826', SHELL = ['/', '/boards/', '/build/', '/live/', '/social/', '/team/', '/firsttd/', '/teasers/', '/beat/', '/teams/', '/dossier/', '/dfs/', '/receipts/', '/season/', '/player/', '/stocks/', '/usage/', '/benefits/', '/guide/', '/offline.html', '/wordmark.png', '/wordmark-ink.png', '/favicon.png', '/logo.png', '/banner.jpg', '/app/icon-192.png'];
 self.addEventListener('install', function(e){ e.waitUntil(caches.open(V).then(function(c){ return Promise.all(SHELL.map(function(u){ return c.add(u).catch(function(){}); })); }).then(function(){ return self.skipWaiting(); })); });
 self.addEventListener('activate', function(e){ e.waitUntil(caches.keys().then(function(ks){ return Promise.all(ks.filter(function(k){ return k !== V; }).map(function(k){ return caches.delete(k); })); }).then(function(){ return self.clients.claim(); })); });
 self.addEventListener('fetch', function(e){
   var req = e.request; if(req.method !== 'GET') return;
   var url = new URL(req.url);
   if(url.origin !== location.origin) return;   // ESPN, fonts, FanDuel links: straight to the network
-  if(url.pathname.indexOf('/data/') === 0 || req.cache === 'no-store' || req.cache === 'reload'){   // 11/5: hourly files (risk notes, price moves) must not be pinned for a whole build
+  // 11/5: hourly files (risk notes, price moves) must not be pinned for a whole build. 12/4 (caching audit): nor any build file in JSON -
+  // /b/slip.json and /b/slipbk.json (the betslip's prices and book links) were served cache-first, so a phone kept the first copy it
+  // fetched until this worker was replaced, and the page that found the new worker still drew from the old copy: fresh page, old prices.
+  // A page that asks to revalidate (no-cache) gets the network too.
+  if(url.pathname.indexOf('/data/') === 0 || /\.json$/.test(url.pathname) || req.cache === 'no-store' || req.cache === 'reload' || req.cache === 'no-cache'){
     e.respondWith(fetch(req).then(function(r){ if(r && r.ok){ var copy = r.clone(); caches.open(V).then(function(c){ c.put(req, copy); }); } return r; }).catch(function(){ return caches.match(req); })); return; }
   if(req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/')){
     e.respondWith(fetch(req).then(function(r){ if(r && r.ok){ var copy = r.clone(); caches.open(V).then(function(c){ c.put(req, copy); }); } return r; })
