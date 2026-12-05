@@ -204,6 +204,30 @@
    "gap": 3.0,
    "p": 0.453,
    "seen": "2026-12-05 6:35"
+  },
+  "DeVonta Smith|Receptions|7": {
+   "pl": "DeVonta Smith",
+   "m": "Receptions",
+   "ln": 7.0,
+   "g": "ARI-PHI",
+   "fd": 168.0,
+   "dk": 140.0,
+   "hr": 145.0,
+   "gap": 3.5,
+   "p": 0.3641,
+   "seen": "2026-12-05 6:35"
+  },
+  "Christian Watson|Receptions|6": {
+   "pl": "Christian Watson",
+   "m": "Receptions",
+   "ln": 6.0,
+   "g": "GB-NO",
+   "fd": 188.0,
+   "dk": 165.0,
+   "hr": 165.0,
+   "gap": 3.0,
+   "p": 0.2704,
+   "seen": "2026-12-05 6:35"
   }
  }
 }
