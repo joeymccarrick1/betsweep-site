@@ -5470,3 +5470,18 @@ Races - what was checked:
   "data through <day> (N game(s) from the feed's box scores)". When the release catches up, its rows win (a game it holds is never added).
 - Dec 1-2's box scores had already rolled off the feed, so those games stay missing until the release catches up. Tested on the branch's
   five box files: history through Nov 30 -> Dec 4, 127 rows. tests/nba_recent.py (in SUITES_FULL).
+- 12/5 1 AM: the board also counts the played games neither the history release nor the feed holds ("missing_games": schedule games
+  since Oct 1 before the board's day). The page's stamp says "(N earlier games not in the data yet)"; 14 on 12/5 (Dec 2-3).
+
+## 12/5 1:30 AM CT: /cfb/ finals keep the line they kicked off with (owner: "Work on the other sports")
+- Championship weekend showed two faults on /cfb/: Friday's five finals read "Final - no line yet" on the Slate, and each final's card
+  said "no line posted yet" with our rating as the score. ESPN takes a game's line off its scoreboard once it is over, and the board
+  refits our rating with every final in it, so the board's own numbers for a finished game already include that game's score.
+- build_cfb.apply_locks(): a game that has kicked off (in play or final) is drawn with the numbers sports/cfb/grade.py locked at
+  kickoff (cfb/locks/<UTC kickoff day>.json on the feeds-sports branch): the posted line, what it implied, our pre-game rating and the
+  gap. The card says "as of kickoff"; the Slate shows each final's score ("Final 27-30"). A game with no lock keeps the board's numbers;
+  a final with no line on record says "no line on record", never "no line yet". The board copy shipped at /cfb/board.json carries the
+  locked numbers too, so the page test redraws what the page shows.
+- build_cfb.order(): the 12/5 slate order (still to play first, finals newest first) is one function the page and its test share. The
+  reorder had broken tests/cfb_board.py (6 fails, it compared cards in feed order) without anyone seeing it: cfb_board and nba_board were
+  not in the publish gate. Both are in SUITES_FULL now (8 s and 19 s). Local work: build_cfb.py --board FILE --record FILE --locks a,b.

@@ -133,6 +133,23 @@ def rules():
     check("<b>6.5 points toward WAKE</b> of the spread and close to the posted total" in C.gap_line(g) and "<b>3 points toward MIA</b> of the spread and <b>4 lower</b> than the posted total" in C.gap_line(far)
           and "within a field goal of the spread" in C.gap_line(dict(g, gap={"margin": 2.9, "total": 3.9})) and all("tracked, not a pick" in C.gap_line(x) for x in (g, far)) and C.gap_line(dict(g, mkt=None)) == "",
           f"the sentence under the tiles says how far our rating sits from the line - {C.NEAR:g} points on the spread and {C.NEAR_TOTAL:g} on the total before it is called apart - and always that it is tracked, not a pick; no line, no sentence")
+    # 12/5: a game that has kicked off is drawn with what it was locked with at kickoff (ESPN drops a final's line; the board refits our
+    # rating with the final in it); the slate puts the games still to play first
+    lk = {"2026-12-04": {"day": "2026-12-04", "games": {"7": {"id": "7", "board_built": "2026-12-04T22:45:21Z", "line": {"by": "DraftKings", "details": "LIB -11.5", "spread": -11.5, "total": 50.5},
+                                                            "mkt": {"home": 31.0, "away": 19.5, "margin": 11.5, "total": 50.5, "p_home": 0.8}, "model": {"home": 27.6, "away": 16.4, "margin": 11.2, "total": 44.0, "p_home": 0.79}}}},
+          "2026-12-05": {"day": "2026-12-05", "games": {"8": {"id": "8", "missed": True, "why": "no board built before kickoff was in reach"}}}}
+    fin = dict(g, id="7", key="JXST-LIB", home="LIB", away="JXST", name="Conference USA Championship", ko="2026-12-04T23:00Z", koct="Fri 12/4 5:00 PM", neutral=True, state="post",
+               score={"home": 17, "away": 20}, line=None, mkt=None, gap=None, model={"home": 20.1, "away": 22.0, "margin": -1.9, "total": 42.1, "p_home": 0.45})
+    mis = dict(fin, id="8", key="NDSU-UNM", home="UNM", away="NDSU", ko="2026-12-05T01:00Z", score={"home": 30, "away": 27})
+    pre = dict(g, id="9", key="WAKE-MIA", name="ACC Championship", ko="2026-12-05T17:00Z", koct="Sat 12/5 11:00 AM", neutral=True, state="pre", score=None)
+    f2, m2, p2 = C.apply_locks({"games": [fin, mis, pre]}, lk)["games"]
+    sl_ = C.summary_card({"games": C.order([f2, m2, p2]), "tbd": []})
+    check(f2["mkt"] == lk["2026-12-04"]["games"]["7"]["mkt"] and f2["model"]["margin"] == 11.2 and f2["line"]["spread"] == -11.5 and f2["gap"] == {"margin": -0.3, "total": -6.5} and f2["locked"] == "2026-12-04T22:45:21Z"
+          and m2 == mis and p2 == pre and C.apply_locks({"games": [fin]}, None)["games"][0] == fin and [x["key"] for x in C.order([fin, pre, mis])] == ["WAKE-MIA", "NDSU-UNM", "JXST-LIB"]
+          and "Final 20–17" in sl_ and "LIB −11.5 <small>total 50.5</small>" in sl_ and sl_.count("no line on record") == 1 and "no line yet" not in sl_
+          and sl_.index("WAKE") < sl_.index("NDSU") < sl_.index("JXST"),
+          "a game that has kicked off is drawn with the line and our rating it was locked with at kickoff - the line ESPN drops after the final comes back, and our rating is the pre-game one, not refitted with the score; "
+          "a missed lock or none leaves the board's numbers, and a final with no line says 'no line on record', not 'no line yet'; games still to play come first, then finals newest first, each final with its score")
     B0 = {"games": [dict(g, key="WAKE-MIA", name="ACC Championship", ko="2026-12-05T17:00Z", state="pre", score=None)], "tbd": [{"name": "SEC Championship", "ko": "2026-12-05T21:00Z", "known": ["UGA"]}], "teams": {"MIA": {"rank": 7, "record": "10-1"}}}
     moved = json.loads(json.dumps(B0)); moved["games"][0]["line"]["spread"] = -3.0
     known = json.loads(json.dumps(B0)); known["tbd"][0]["known"] = ["UGA", "TEX"]
@@ -275,11 +292,12 @@ async def main():
                   gap: tx(c.querySelector('.cfgap')), info: tx(c.querySelector('.ginfo')), exp: c.classList.contains('expanded'), cols: c.querySelector('.cols').getBoundingClientRect().height}; }),
                 compact: document.body.classList.contains('compact'), over: document.documentElement.scrollWidth - innerWidth, sw: [...document.querySelectorAll('.nbsw:not(.nblg) a')].map(function(a){ return [a.textContent, a.getAttribute('href'), a.getAttribute('aria-current')]; }), lg: document.querySelectorAll('.nblg').length,
                 bg: getComputedStyle(document.querySelector('.card .hd')).backgroundImage, theme: document.documentElement.getAttribute('data-theme'), old: document.getElementById('nbold').hidden}; })()""")
-            want = [{"id": g["key"], "a": g["away"], "b": g["home"], "pts": [f1((g.get("mkt") or g["model"])["away"]), f1((g.get("mkt") or g["model"])["home"])], "name": g["name"]} for g in G]
+            GO = C.order(G)                 # 12/5: the page's order - still to play first, then finals newest first
+            want = [{"id": g["key"], "a": g["away"], "b": g["home"], "pts": [f1((g.get("mkt") or g["model"])["away"]), f1((g.get("mkt") or g["model"])["home"])], "name": g["name"]} for g in GO]
             got = [{k: c[k] for k in ("id", "a", "b", "pts", "name")} for c in st["cards"]]
             check(got == want, T_(f"a card a game, visiting side first, named for its game; the score is what the line implies (our rating where no line is posted): {[c['a'] + ' ' + '-'.join(c['pts']) + ' ' + c['b'] for c in st['cards']]}"))
             okt = True
-            for c, g in zip(st["cards"], G):
+            for c, g in zip(st["cards"], GO):
                 m = g["model"]
                 t = dict(c["tiles"])
                 if g.get("mkt"):
@@ -287,9 +305,10 @@ async def main():
                     okt &= (t.get("Spread") == C.side_line(g, fav) and t.get("Total") == C.num(g["line"]["total"]) and C.side_line(g, fav) in c["sub"] and ("total " + C.num(g["line"]["total"])).lower() in c["sub"].lower()
                             and c["gap"] == re.sub(r"<[^>]+>", "", C.gap_line(g)) and (g["line"]["by"] or "") in c["info"])
                 else:
-                    okt &= t.get("Spread") == "—" and c["gap"] is None and "no line posted yet" in c["sub"].lower()
-                okt &= t.get("Our rating") == C.by_text(m["margin"], g["home"], g["away"]) and t.get("Our total") == f1(m["total"]) and g["koct"] in c["info"]
-            check(okt, T_("each card's tiles are the posted spread and total and our rating's margin and total; the sentence under them is the board's gap in words; a game with no line shows dashes and says so"))
+                    okt &= t.get("Spread") == "—" and c["gap"] is None and ("no line on record" if g.get("state") == "post" else "no line posted yet") in c["sub"].lower()
+                okt &= t.get("Our rating") == C.by_text(m["margin"], g["home"], g["away"]) and t.get("Our total") == f1(m["total"]) and g["koct"] in c["info"] and (("as of kickoff" in c["info"]) == bool(g.get("locked")))
+            check(okt, T_(f"each card's tiles are the posted spread and total and our rating's margin and total; the sentence under them is the board's gap in words; a game with no line shows dashes and says so; "
+                          f"the {sum(1 for g in G if g.get('locked'))} games that have kicked off say their numbers are as of kickoff"))
             multi = len(G) > 1
             check(st["compact"] == multi and all(not c["exp"] for c in st["cards"]) == multi and st["over"] <= 0 and st["old"] and st["theme"] == theme,
                   T_(f"scorecards first, as on the NFL boards: {len(G)} games, {'none' if multi else 'the one'} opened, no sideways scroll"))

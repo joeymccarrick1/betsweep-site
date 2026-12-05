@@ -13,7 +13,7 @@ book's spread was closer than our rating (11.9 points off against 13.3). Our rat
 tracked; nothing on the page is a pick, and it says so. A game with no line yet shows our rating's numbers, marked as ours.
 
     python3 build_cfb.py <clone>                              (the hourly job)
-    python3 build_cfb.py --board FILE [--with nba,epl]        (local work: any age of board is drawn)
+    python3 build_cfb.py --board FILE [--with nba,epl] [--record FILE] [--locks FILE,FILE]   (local work: any age of board is drawn)
 """
 import datetime as dt
 import sport_slip as SS
@@ -56,6 +56,44 @@ def usable(B, now=None, any_age=False):
     last = max((when(x.get("ko")) for x in (B["games"] + (B.get("tbd") or [])) if when(x.get("ko"))), default=None)
     if not last or (now - last).total_seconds() > 6 * 3600: return False, "every game on the board kicked off more than six hours ago"
     return True, ""
+
+
+def order(games):
+    """12/5 (championship weekend): the feed lists games by kickoff, so Friday's finals sat above every Saturday game. Games still to be
+    played (and in play) come first, by kickoff; finals follow, most recent first. Nothing is dropped. The page and its test both use this."""
+    return sorted(games, key=lambda g: (0, g.get("ko") or "") if g.get("state") != "post" else (1, "~" + "".join(chr(255 - ord(c)) for c in (g.get("ko") or ""))))
+
+
+def locks_for(clone, B):
+    """{day: lock file} for the days of the board's games that have kicked off (sports/cfb/grade.py keeps cfb/locks/<UTC kickoff day>.json)"""
+    days = sorted({str(g.get("ko") or "")[:10] for g in B.get("games") or [] if g.get("state") in ("in", "post") and g.get("ko")})
+    out = {}
+    for d in days:
+        L = N.feed_file(clone, f"cfb/locks/{d}.json")
+        if isinstance(L, dict): out[d] = L
+    return out
+
+
+def apply_locks(B, locks):
+    """12/5: a game that has kicked off is drawn with the numbers it was locked with at kickoff - the posted line and our rating from the
+    last board built before it (sports/cfb/grade.py lock()). ESPN takes a game's line off its scoreboard once it is over, so Friday's finals
+    read "no line yet"; and the board refits our rating with every final in it, so its own numbers for a finished game already include that
+    game's score. The locked numbers are what the page showed before kickoff and what the game is graded on. A game with no lock keeps the
+    board's numbers."""
+    idx = {}
+    for L in (locks or {}).values():
+        for gid, e in ((L or {}).get("games") or {}).items() if isinstance(L, dict) else ():
+            if isinstance(e, dict) and not e.get("missed") and isinstance(e.get("model"), dict) and all(isinstance(e["model"].get(k), (int, float)) for k in ("home", "away", "margin", "total", "p_home")):
+                idx[str(gid)] = e
+    games = []
+    for g in B.get("games") or []:
+        e = idx.get(str(g.get("id")))
+        if g.get("state") in ("in", "post") and e:
+            mkt = e.get("mkt") if isinstance(e.get("mkt"), dict) and isinstance((e.get("line") or {}).get("spread"), (int, float)) else None
+            g = dict(g, model=e["model"], line=(e.get("line") if isinstance(e.get("line"), dict) else None), mkt=mkt, locked=str(e.get("board_built") or ""),
+                     gap=({"margin": round(e["model"]["margin"] - mkt["margin"], 1), "total": round(e["model"]["total"] - mkt["total"], 1)} if mkt else None))
+        games.append(g)
+    return dict(B, games=games)
 
 
 def num(x): return f"{x:.1f}".rstrip("0").rstrip(".") if isinstance(x, (int, float)) else ""
@@ -212,7 +250,9 @@ def game_card(g, B):
     h, a = g["home"], g["away"]; th, ta = B["teams"][h], B["teams"][a]
     mkt, model = g.get("mkt"), g["model"]
     src = mkt or model
-    sub = (f'{E(side_line(g, "home" if g["line"]["spread"] <= 0 else "away"))} · total {num(g["line"]["total"])}' if mkt else f'our rating: {E(by_text(model["margin"], h, a))} · no line posted yet')
+    over = g.get("state") == "post"
+    sub = (f'{E(side_line(g, "home" if g["line"]["spread"] <= 0 else "away"))} · total {num(g["line"]["total"])}' if mkt
+           else f'our rating: {E(by_text(model["margin"], h, a))} · {"no line on record" if over else "no line posted yet"}')
     score = f'<span class="pt">{src["away"]:.1f}</span><span class="dash">–</span><span class="pt">{src["home"]:.1f}</span><small>{sub}</small>'
     ko = int(when(g["ko"]).timestamp() * 1000) if when(g["ko"]) else 0
     band = ""
@@ -223,6 +263,7 @@ def game_card(g, B):
     bits = [f'<span class="gk">{E(g["koct"])} CT</span>'] + [f'<span>{E(x)}</span>' for x in ((g.get("venue") or ""), ("neutral site" if g.get("neutral") else ""), " / ".join(g.get("tv") or [])) if x]
     who = (g.get("line") or {}).get("by") or "the sportsbook ESPN shows"
     if g.get("mkt"): bits.append(f'<span class="mkt" title="{E(who)} line as shown by ESPN - not FanDuel">line: <small>{E(who)}</small></span>')
+    if g.get("locked"): bits.append('<span class="cflk" title="The line and our rating as they stood at kickoff - what this game is graded on">as of kickoff</span>')
     ginfo = '<div class="ginfo">' + "<i>·</i>".join(bits) + '</div>'
     if mkt:
         fav = "home" if g["line"]["spread"] <= 0 else "away"
@@ -250,15 +291,19 @@ def game_card(g, B):
             f'<div class="cfname">{E(g["name"])}</div>{band}{ginfo}{mk}{gap_line(g)}'
             f'<div class="vbtns"><button type="button" class="vbtn" data-view="proj">How they got here</button></div>'
             f'{mbs_block(g, B)}<div class="cols">{team_col(a, g, B)}{team_col(h, g, B)}</div>'
-            f'<footer class="nbfoot"><span>{"The score is what the posted spread and total imply each side scores" if mkt else "No line is posted yet, so the score is our own rating"}; '
+            f'<footer class="nbfoot"><span>{("The score is what the spread and total posted at kickoff implied each side would score" if g.get("locked") else "The score is what the posted spread and total imply each side scores") if mkt else ("No line is on record for this game, so the score is our own rating" if over else "No line is posted yet, so the score is our own rating")}'
+            f'{" and the rating is as it stood at kickoff" if g.get("locked") else ""}; '
             f'visiting side first. Offense and defense ranks are adjusted for the opponents each team has played.</span></footer> </section>')
 
 
 def summary_card(B):
     gl = ""
     for g in B["games"]:
-        st = "Final" if g.get("state") == "post" else ("In play" if g.get("state") == "in" else g["koct"])
-        ln = (f'{E(side_line(g, "home" if g["line"]["spread"] <= 0 else "away"))} <small>total {num(g["line"]["total"])}</small>' if g.get("mkt") else '<small>no line yet</small>')
+        sc = g.get("score") or {}
+        fin = f' {sc["away"]}–{sc["home"]}' if isinstance(sc.get("away"), int) and isinstance(sc.get("home"), int) else ""
+        st = ("Final" + fin) if g.get("state") == "post" else (("In play" + fin) if g.get("state") == "in" else g["koct"])
+        ln = (f'{E(side_line(g, "home" if g["line"]["spread"] <= 0 else "away"))} <small>total {num(g["line"]["total"])}</small>' if g.get("mkt")
+              else ('<small>no line on record</small>' if g.get("state") == "post" else '<small>no line yet</small>'))
         gl += (f'<li><span class="bl-p"><a href="#{E(g["key"])}">{E(g["away"])} {"vs" if g.get("neutral") else "at"} {E(g["home"])}</a></span><span class="bl-m">{E(g["name"])} <small>{E(st)}</small></span>'
                f'<span class="bl-n">{ln}</span></li>')
     tl = ""
@@ -276,6 +321,7 @@ CF_CSS = """
 .cfname{padding:8px 14px 0;font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
 body.compact .card:not(.expanded) > .cfname{display:block}
 .cfmk small i{font-style:normal;opacity:.8;margin-left:3px}
+.ginfo .cflk{color:var(--mute);font-size:12px}
 .cfgap{margin:8px 12px 2px;padding:8px 10px;border-left:3px solid var(--line);border-radius:0 6px 6px 0;background:color-mix(in srgb,var(--chalk) 55%,transparent);font-size:13.5px;line-height:1.4;color:var(--mute)}
 .cfgap b{color:var(--ink);font-weight:600}
 body.compact .card:not(.expanded) > .cfgap{display:block}
@@ -295,9 +341,7 @@ body.compact .card:not(.expanded) > .cfgap{display:block}
 
 def page(B, have=None, R=None):
     css = re.search(r"<style[^>]*>(.*?)</style>", open(os.path.join(HERE, "template.html"), encoding="utf-8").read(), re.S).group(1)
-    # 12/5 (championship weekend): the feed lists games by kickoff, so Friday's finals sat above every Saturday game. Games still to be
-    # played (and in play) come first, by kickoff; finals follow, most recent first. Nothing is dropped.
-    B = dict(B, games=sorted(B["games"], key=lambda g: (0, g.get("ko") or "") if g.get("state") != "post" else (1, "~" + "".join(chr(255 - ord(c)) for c in (g.get("ko") or "")))))
+    B = dict(B, games=order(B["games"]))                    # 12/5: still to play first, then finals (order())
     n = len(B["games"]); rl = round_label(B); T = B.get("test") or {}
     nav = '<a href="#summary">Slate</a> ' + " ".join(f'<a href="#{E(g["key"])}">{E(g["away"])}·{E(g["home"])}</a>' for g in B["games"])
     desc = (f"College football matchup boards, {rl.lower()}: the posted spread and total for {n} game{'s' if n != 1 else ''} and what they imply each side scores, "
@@ -375,12 +419,21 @@ def main():
             if os.path.exists(f): os.remove(f)
         print(f"cfb: no page written - {why}")
         return
+    # 12/5: games that have kicked off are drawn with the numbers locked at kickoff (apply_locks); the board shipped beside the page carries them
+    if named:
+        L = {}
+        for f in (a[a.index("--locks") + 1].split(",") if "--locks" in a else []):
+            try: L[os.path.basename(f)] = json.load(open(f, encoding="utf-8"))
+            except Exception: pass
+    else:
+        L = locks_for(clone, B)
+    B = apply_locks(B, L)
     os.makedirs(OUT, exist_ok=True)
     open(PAGE, "w", encoding="utf-8").write(page(B, have, R))
     json.dump(B, open(outs[1], "w"), separators=(",", ":"))
     rsig = f"|rec:{len(R.get('rows') or [])},{R.get('waiting') or 0},{len(R.get('missed') or {})},{len(R.get('void') or {})}" if record_block(R) else ""   # a newly graded game is news
     json.dump({"built": B.get("built"), "sig": signature(B) + rsig + "|nav:" + ",".join(sorted(have))}, open(outs[2], "w"))
-    print(f"cfb boards: {round_label(B)}, {len(B['games'])} games ({sum(1 for g in B['games'] if g.get('mkt'))} with a posted line), {len(B.get('tbd') or [])} still to be decided; "
+    print(f"cfb boards: {round_label(B)}, {len(B['games'])} games ({sum(1 for g in B['games'] if g.get('mkt'))} with a posted line, {sum(1 for g in B['games'] if g.get('locked'))} drawn as locked at kickoff), {len(B.get('tbd') or [])} still to be decided; "
           + (f"record: {len(R.get('rows') or [])} graded, {R.get('waiting') or 0} waiting; " if record_block(R) else "no grading record in reach; ")
           + f"board built {N.fmt_ct(B.get('built'))}; {os.path.getsize(PAGE) // 1024} KB -> {PAGE}")
 
