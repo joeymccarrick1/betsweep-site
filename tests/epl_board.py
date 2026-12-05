@@ -288,7 +288,7 @@ async def main():
         # list, so the check failed whenever they were on the page - the live one included. They are the shipped record's own numbers.
         fdt = ((R.get("fd") or {}).get("total") or {})
         if (fdt.get("all") or {}).get("legs"):
-            wantr += [("fd_" + k, f"{fdt[k]['model']:.3f}", f"{fdt[k]['price']:.3f}") for k in ("goal", "assist", "shots", "sot", "all") if fdt.get(k)]
+            wantr += [("fd_" + k, f"{fdt[k]['model']:.3f}", f"{fdt[k]['price']:.3f}") for k in ("goal", "assist", "ga", "shots", "sot", "all") if fdt.get(k)]     # 12/5: "ga" (to score or assist, priced from 12/2) is a row too
         if RS.get("pl"):
             wantr += [("p_" + k, f"{RS['pl'][k]['model']:.{d}f}", f"{RS['pl'][k]['base']:.{d}f}") for k, d in (("goal", 3), ("assist", 3), ("shots", 2), ("sot", 2)) if RS["pl"].get(k) and RS["pl"][k].get("model") is not None and RS["pl"][k].get("base") is not None]
         check(cells == wantr and f"{RS['matches']} match{'es' if RS['matches'] != 1 else ''}" in blk and "every match is locked at kickoff and graded against the result first" in src,

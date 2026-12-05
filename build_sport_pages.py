@@ -1033,8 +1033,10 @@ def s_best(sport, B):
         return card(E(s_name(p)), s_sub(p, T, col, M), l["word"] + (f' · FanDuel {am(o)}' if o is not None else ""), l["ch"], bars, bk=implied(o) if o is not None else None, extra=why + role_line(sport, B, p) + fd_btn(fd_leg_ids(sport, B, l), f'{s_name(p)} {l["word"].lower()}'), attrs=f' data-g="{E(p.get("match"))}"')
     gchips = "".join(f'<button type="button" data-g="{E(m["id"])}">{E(m["home"])} v {E(m["away"])}</button>' for m in s_matches(B) if m.get("state") == "pre")
     has_fd = bool(fd_prices(sport, B))
+    said = fd_said(sport) if has_fd else ""
     note = ('<p class="sppre"><b>FanDuel\'s prices are now saved for these matches</b> (started 12/1), so each card shows the price and the gap to the model. '
-            '<b>Tracked, not a lead yet:</b> nothing here has been graded against FanDuel. A big gap on a short price is more often the model missing something (a role, a line-up) than free money.</p>') if has_fd else ""
+            + (f'<b>Tracked, not a lead:</b> {E(said)} Until that turns, a gap where the model is above the price is a question to check (a role, a line-up), not an edge.</p>' if (said and float(((record_of(sport) or {}).get("fd") or {}).get("total", {}).get("all", {}).get("liked_units") or 0) < 0)
+               else f'<b>Tracked, not a lead yet:</b> {E(said) + " " if said else "nothing here has been graded against FanDuel. "}A big gap on a short price is more often the model missing something (a role, a line-up) than free money.</p>')) if has_fd else ""
     body = (note + '<p class="sppre"><b>Match lines</b> are set against the posted price (FanDuel\'s where it is saved, otherwise DraftKings\' with the margin taken out). ' +
             ('Player cards carry FanDuel\'s price where it has one. ' if has_fd else '<b>No FanDuel prices for player bets yet:</b> the scorer and shot cards are the model\'s strongest reads, not edges. ') + 'Check line-ups before a player bet.</p>'
             f'<div class="spf" id="spg"><button type="button" data-g="" class="on">All matches</button>{gchips}</div><div id="spl">'
@@ -1621,6 +1623,19 @@ def feed_json(path):
     r = subprocess.run(["git", "-C", CLONE, "show", f"origin/feeds-sports:{path}"], capture_output=True)
     try: return json.loads(r.stdout) if r.returncode == 0 else None
     except Exception: return None
+
+
+def fd_said(sport):
+    """12/5: the Premier League's player legs graded against FanDuel's saved prices (sports/epl/fd_grade.py; build_epl puts its totals in
+    out/epl_record.json as "fd"). One plain sentence on how the legs the model rated above FanDuel's price have done, for the pages that
+    show a price beside the model - or '' while nothing is graded. Before this the pages said nothing had been graded, which stopped being
+    true when the first matches were (12/2)."""
+    fd = (record_of(sport) or {}).get("fd") or {}
+    a = (fd.get("total") or {}).get("all") or {}
+    if not a.get("legs"): return ""
+    nm = len(fd.get("matches") or {}); u = float(a.get("liked_units") or 0); n = a.get("liked") or 0
+    return (f'Graded so far ({nm} {"match" if nm == 1 else "matches"}): the model rated {n:,} of {a["legs"]:,} FanDuel-priced player legs above the price; '
+            f'{a.get("liked_hit", 0)} hit, and a unit on each would have {"won" if u >= 0 else "lost"} {abs(u):.1f} units.')
 
 
 def record_of(sport):
@@ -2484,8 +2499,9 @@ def s_boost(sport, B):
             '<label>Slip total at least<select id="bztot"><option value="">any price</option><option value="100">+100</option><option value="200">+200</option><option value="300">+300</option><option value="400">+400</option><option value="500">+500</option><option value="1000">+1000</option></select></label>'
             '<label class="chk"><input type="checkbox" id="bzgl" checked> Match lines: result, double chance, both teams to score</label>'
             '<label class="chk"><input type="checkbox" id="bzpl" checked> Player legs: goals, assists, shots</label></div>'
-            f'<p class="fine">{len(legs)} FanDuel-priced legs over {len(games)} {"match" if len(games) == 1 else "matches"}. {E(NAME[sport])} legs are not graded against FanDuel\'s price yet, so a leg\'s chance here is the lower of the model\'s number '
-            'and FanDuel\'s break-even less the fee our graded NFL legs have paid (about 7 per 100). No slip shows a profit before the boost.</p></section>')
+            f'<p class="fine">{len(legs)} FanDuel-priced legs over {len(games)} {"match" if len(games) == 1 else "matches"}. '
+            + (f'{E(fd_said(sport))} So a leg\'s chance here is the lower of the model\'s number ' if fd_said(sport) else f'{E(NAME[sport])} legs are not graded against FanDuel\'s price yet, so a leg\'s chance here is the lower of the model\'s number ')
+            + 'and FanDuel\'s break-even less the fee our graded NFL legs have paid (about 7 per 100). No slip shows a profit before the boost.</p></section>')
     body = (f'<div class="bz"><p class="sub" style="margin:0 4px 14px">A boost is the one time the book gives some of its fee back. Spend it on the slip that was closest to fair to begin with.</p>{form}<div id="bzout"></div>'
             '<p class="foot">The chances are the model\'s, not guarantees. A boost has rules of its own (max stake, which markets, when it expires): read them in the app. 21+ | Gamble responsibly.</p></div>'
             f'<script>window.__BZ = {json.dumps(data, separators=(",", ":"), ensure_ascii=False)};</script>')

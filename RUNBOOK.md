@@ -5499,3 +5499,17 @@ Races - what was checked:
   the run's backfill. It runs only in the job (not with --no-grade) and can never cost the board. Job log: "nba backfill: N played
   game(s) in neither ...; read R from ESPN's summaries, added A". .github/feeds_sports.py is unchanged (owner's file).
 - tests/nba_recent.py: 17 checks (summary reading, newest first, budget, retry, ESPN silent).
+
+## 12/5 2:30 AM CT: the EPL pages say what the FanDuel grade shows
+- The Premier League's player legs have been graded against FanDuel's saved prices since 12/2 (sports/epl/fd_grade.py; 10 matches,
+  1,409 legs on 12/5). The model rated 80 legs above the price; 9 hit, -46.7 units at a unit each. The goal legs it liked were 28
+  defenders and holding midfielders at long prices, and none scored. Yet Model's Best still said "nothing here has been graded against
+  FanDuel", and the Boost finder said the legs "are not graded against FanDuel's price yet".
+- build_sport_pages.fd_said(): one sentence from out/epl_record.json "fd" (build_epl puts fd_record's totals there). Model's Best now
+  gives the record and says that, while the liked legs are behind, a gap above the price is a question to check (a role, a line-up),
+  not an edge. The Boost finder gives the record as the reason a leg's chance is the lower of the model's and FanDuel's break-even.
+  Nothing in either page's method changed.
+- tests/epl_board.py expected the record block's FanDuel rows without "ga" (to score or assist, priced since 12/2) and failed once the
+  record had such legs. It now expects that row too (102 passed) and is in SUITES_FULL (24 s).
+- For a later look (not changed): the liked legs point at the model rating low-volume players (centre backs, holding midfielders) too
+  high on goals and shots. More matches are needed before touching the soccer model's shrinkage.
