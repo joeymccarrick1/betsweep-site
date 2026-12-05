@@ -5595,3 +5595,27 @@ Races - what was checked:
   page never came back. slipSearch() walks the legs keeping, per 0.3% price step, the mix with the best edge that reaches it: 14 ms on
   13 legs, every rung (the old 8-rung cap left the slider's own "longest" end out of reach), same rule (nearest price, within 8% the
   best edge). tests/target_slider.py (fast gate) reported the old page still frozen after 8 s; published 10:31 AM, 39 suites, 0 failed.
+
+## 12/5 afternoon (owner: "Keep working on roadmap items" / "Keep working on whatever you can")
+- /cfb/teasers/ (roadmap 9): sports/cfb/teaser_hist.json = 2,796 college games 2023-2025 (the book's spread and total from the cfbfastR
+  play-by-play, finals from the ESPN schedules; research/cfb_teaser_hist.py rebuilds it, ~1.5 GB streamed). By kind of move
+  (build_sport_pages.cfb_tease_kind: k2 through 3 and 7, k1 through one, z past zero, big a double-digit line, k0 neither, tot): a 6-point
+  leg wins 65.7%, k2 71.2%; -130 needs 75.2% a leg. The page says plainly that nothing clears. tests/cfb_teasers.py (full gate).
+- FanDuelOdds.gs (repo copy; the owner pastes it): bookOddsMerge_() - the props refresh and the DK/HR game-line job take a script lock,
+  read what they keep inside it, write over the old rows, then clear the rest. A game-line run with no rows keeps the tab's. FDO_VERSION
+  stays '2026-11-19b' on purpose (it keys a ~30-credit market check). /status/ "DraftKings and Hard Rock game lines" (freshness.py):
+  red with none in the copy, amber past 30 hours.
+- Game Desk (desk.py): when the card's row of views has scrolled under the top bars with Player legs or Game lines open, #gdskfloat (a
+  copy of the row) rides under the games bar; a tap switches the view and brings the card back. tests/desk_float.py (full gate).
+- EPL model (sports/epl/model.py PARAMS def_pull_a/c/m): defenders' projected xG pulled toward the defenders' average,
+  x' = 0.925 * 0.0446 * (x / 0.0446) ** 0.55. research/epl_defenders.py: picked on 2025-26, 2026-27 log loss 0.29589 -> 0.29508, Brier
+  0.08560 -> 0.08543; defenders 0.14833 -> 0.14639. Forwards and midfielders tested the same way and left alone (no hold-out gain).
+  Why: the FanDuel-liked goal legs went 0 for 28 (fd_record 12/1-12/5), nearly all defenders at +1300 to +2500.
+- /team/compare/ (build_startsit.py): "Passing TDs and tight end premium" fold under the scoring row - 4 or 6 a passing TD, +0.5 / +1 a
+  TE catch; projection, recent games, season average and the FanDuel props line move together; kept in bs_ss. The season average now
+  follows the PPR switch too. tests/team_scoring.py covers both switches.
+- research/rank_cap_regrade.py: the defense-rank tab's row-3000 cap against the Weeks 10-12 slip legs (199 player legs): season ranks
+  wrong in 398-418 of 480 cells in Weeks 11-12, but the soft / tough call flipped on only 19 legs (10-9), and hit rates by the
+  opponent's rank third were the same shown or true (soft third 64%, tough third 57% shown / 55% true).
+- Weekly Availability: the hourly job lifts IR rows when ESPN lists a player Active (Brooks, Raheim Sanders this week). ESPN on 12/5
+  3 PM: Doubs (NE), McMillan (TB) and Dyami Brown (WAS) "expected to be activated Saturday"; RJ Harvey (DEN) questionable, full Friday.
