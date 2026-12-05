@@ -173,7 +173,7 @@ def _role(k):
 _earned = {S.players[k].get("id") for k in S.players if S.players[k].get("old") and S.players[k].get("id") and _role(k)}
 for k, p in S.players.items():
     if p.get("old"): continue
-    if p["legs"] or _role(k) or (p.get("id") and p["id"] in _earned):
+    if p["legs"] or p.get("nm") or _role(k) or (p.get("id") and p["id"] in _earned):
         pages[k] = p
 by_team = {}
 for k, p in pages.items(): by_team.setdefault(p["team"], []).append(k)
@@ -321,6 +321,7 @@ PCSS = r""".hrlw{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(3
  .pp table.props tr.mk{display:block} .pp table.props tr.mk td{display:block;white-space:normal;padding:6px 12px}
  .pp table.props td{border:0;padding:0;text-align:left}
  .pp table.props td.ln{grid-area:ln;font-weight:700;font-size:15px;align-self:center} .pp table.props td.e{grid-area:e;align-self:center;font-size:14px}
+ .pp table.props td.nmr{color:var(--mute)}   /* 12/5: no model read - the dash in Model and Edge */
  .pp table.props td.ad{grid-area:ad} .pp table.props td.bk{grid-area:bk;white-space:normal} .pp table.props td.bk a:first-child{margin-left:0}
  .pp table.props td.mp{grid-area:mp} .pp table.props td.bp{grid-area:bp} .pp table.props td.hr{grid-area:hr}
  .pp table.props td[data-l]::before{content:attr(data-l) " ";color:var(--mute);font-size:11px;text-transform:uppercase;letter-spacing:.04em}
@@ -471,16 +472,26 @@ PGROUPS = {"td": ("Touchdowns", ["Anytime TD", "First TD", "2+ TD", "3+ TD"]),
            "und": ("Unders", ["Under Passing Yards", "Under Rushing Yards", "Under Receiving Yards", "Under Receptions"])}
 PORDER = {"QB": ["pass", "rush", "td", "und"], "RB": ["rush", "rec", "td", "und"], "WR": ["rec", "td", "rush", "und"], "TE": ["rec", "td", "rush", "und"]}
 TDLAB = {"Anytime TD": "Anytime", "First TD": "First TD", "2+ TD": "2+ TDs", "3+ TD": "3+ TDs"}
+def allp(p):
+    """12/5: his model-priced legs and his price-only ones (plydata "nm": FanDuel lines the model has no projection for, nmlegs.py)"""
+    return p["legs"] + p.get("nm", [])
+
 def _leg_row(p, l, m, lab, played, ko):
     hr = cleared(l, played)
     e = l.get("e"); ecls = "up" if (e or 0) > 0 else "dn"
+    if l.get("nm"):   # 12/5: no model read - a dash where the model's chance and the edge go
+        mcell = '<td class="mp nmr" data-l="Model" title="No model read: the model has no projection for him this week">—</td>'
+        ecell = '<td class="e nmr" data-l="Edge">—</td>'
+    else:
+        mcell = f'<td class="mp" data-l="Model">{pc(l.get("p"))}</td>'
+        ecell = f'<td class="e {ecls}" data-l="Edge">{("+" if (e or 0) >= 0 else "")}{(e or 0) * 100:.1f}</td>'
     fd = (l.get("fd") or {}).get("u")
     bk = (f'<a href="{E(fd)}" target="_blank" rel="noopener" title="Open FanDuel with this leg">FD {am(l["o"])}</a>' if fd else f'<span class="hr">FD {am(l["o"])}</span>')
     if BL:
         try: bk += BL.buttons([l], price=True)
         except Exception: pass
-    return (f'<tr><td class="ln">{E(lab)}</td><td class="bk">{bk}</td><td class="mp" data-l="Model">{pc(l.get("p"))}</td><td class="bp" data-l="Book">{pc(l.get("bk"))}</td>'
-            f'<td class="e {ecls}" data-l="Edge">{("+" if (e or 0) >= 0 else "")}{(e or 0) * 100:.1f}</td>'
+    return (f'<tr><td class="ln">{E(lab)}</td><td class="bk">{bk}</td>{mcell}<td class="bp" data-l="Book">{pc(l.get("bk"))}</td>'
+            f'{ecell}'
             f'<td class="hr" data-l="Season">{("<b>" + str(hr[0]) + "</b>/" + str(hr[1])) if hr else "—"}</td>'
             f'<td class="ad"><button type="button" class="add" data-k="{E(legkey(l))}" data-ko="{ko}" aria-label="Add {E(p["name"])} {E(m)} {E(lab)} to betslip">+</button></td></tr>')
 
@@ -502,7 +513,7 @@ def last10_block(p):
         if len(gs) < 2: continue
         f = _stat(m); vals = [float(f(g) or 0) for g in gs]
         if max(vals) <= 0: continue
-        rungs = [l for l in p["legs"] if l["m"] == m and l.get("ln") is not None and _imp(l.get("o")) is not None]
+        rungs = [l for l in allp(p) if l["m"] == m and l.get("ln") is not None and _imp(l.get("o")) is not None]
         main = min(rungs, key=lambda l: abs(_imp(l["o"]) - 0.5)) if rungs else None
         line = float(jsround(main["ln"])) if main else sum(vals) / len(vals)
         pjs = [PASTPJ.get((PD.norm(p["name"]), g["w"], m)) for g in gs]          # 12/3: the model's number before each game, where it was frozen
@@ -572,7 +583,7 @@ def ladder_chart(p, m, ls, played):
 def props_block(p):
     """owner 10/30: like props grouped (Touchdowns: anytime / first / 2+ / 3+; Receiving; Rushing; Passing), each group collapsible.
     His main group (by position) opens; the rest are closed with a one-line summary: lines, best edge and where it is."""
-    legs = [l for l in p["legs"] if l["m"] in MORDER]
+    legs = [l for l in allp(p) if l["m"] in MORDER]
     if not legs: return '<section><h2>This week\'s props</h2><p class="none">No FanDuel player props for him on the board this week' + (" (his game has kicked off or he is not active)" if p["games"] else "") + '.</p></section>'
     g = S.games.get(legs[0].get("g")) or S.game_of(p["team"]); ko = (g or {}).get("ko") or 0
     played = [x for x in p["games"] if x["w"] < W] or p["games"]
@@ -601,17 +612,24 @@ def props_block(p):
                     rows.append(_leg_row(p, l, m, lab, played, ko))
                 try: charts.append(ladder_chart(p, m, ls, played))
                 except Exception: pass
-        best = max(gl, key=lambda l: (l.get("e") if l.get("e") is not None else -9))
-        be = best.get("e") or 0
-        bl = TDLAB.get(best["m"]) or (("under " + str(best["ln"])) if best["m"].startswith("Under ") else f'{jsround(best["ln"])}+ {_low(best.get("ms") or best["m"])}')
-        summ = (f'<summary><b class="gt">{gname}</b><span class="gs">{len(gl)} line{"s" if len(gl) != 1 else ""} · best edge <i class="{"up" if be > 0 else "dn"}">{"+" if be >= 0 else ""}{100 * be:.1f}</i> {E(bl)}</span>{mup}</summary>')
+        mgl = [l for l in gl if not l.get("nm")]   # 12/5: a price-only line has no edge to be the best of
+        if mgl:
+            best = max(mgl, key=lambda l: (l.get("e") if l.get("e") is not None else -9))
+            be = best.get("e") or 0
+            bl = TDLAB.get(best["m"]) or (("under " + str(best["ln"])) if best["m"].startswith("Under ") else f'{jsround(best["ln"])}+ {_low(best.get("ms") or best["m"])}')
+            gs_ = f'best edge <i class="{"up" if be > 0 else "dn"}">{"+" if be >= 0 else ""}{100 * be:.1f}</i> {E(bl)}'
+        else:
+            gs_ = 'no model read'
+        summ = (f'<summary><b class="gt">{gname}</b><span class="gs">{len(gl)} line{"s" if len(gl) != 1 else ""} · {gs_}</span>{mup}</summary>')
         _ch = "".join(c for c in charts if c)
         blocks.append(f'<details class="pg"{" open" if first else ""}>{summ}{("<div class=hrlw>" + _ch + "</div>") if _ch else ""}<div class="tw"><table class="props"><thead><tr><th>Line</th><th>Bet it</th><th>Model</th><th>Book</th><th>Edge</th><th>This season</th><th>Slip</th></tr></thead><tbody>'
                       + "".join(rows) + '</tbody></table></div></details>')
         first = False
     return ('<section><h2>This week\'s props <small>tap a group to open it · FanDuel price · model % (what the site shows) · book % · edge · cleared this line in his games this season</small></h2>'
             + "".join(blocks) +
-            '<p class="note">Model % is the number the whole site shows (the model blended with FanDuel\'s price). "This season" counts the games he played, before this week. The charts draw that count for every line beside the chance the price implies: it is his history over a handful of games, not the model\'s view of this week. DK / HR buttons show their price when they post the same line; ≈ means their nearest line.</p></section>')
+            '<p class="note">Model % is the number the whole site shows (the model blended with FanDuel\'s price). "This season" counts the games he played, before this week. The charts draw that count for every line beside the chance the price implies: it is his history over a handful of games, not the model\'s view of this week. DK / HR buttons show their price when they post the same line; ≈ means their nearest line.</p>'
+            + ('<p class="note">A dash in Model and Edge is a line with no model read: the model has no projection for him this week (a small or new role), so it is FanDuel\'s price as posted. The Parlay Builder lists those lines too, never in its own picks.</p>' if any(l.get("nm") for l in legs) else '')
+            + '</section>')
 
 # ---- the model's record on him (owner 10/30): every leg frozen before kickoff and graded from the box score ('V2 - FanDuel Leg Snapshots',
 # in/legsnaps.json, the latest frozen copy of each leg). "Liked" = the verdict the boards show (VALUE / STRONG VALUE); units at the FanDuel price.
@@ -672,11 +690,17 @@ def jsonld(p, opp):
 
 def flags_block(p):
     seen, items = set(), []
-    for l in p["legs"]:
+    # 12/5: a player whose lines are all price-only (no model read) - the reason to look at him is his opportunity, which the builder's
+    # player-level flags carry ("Steps into vacated work: out this week - Chimere Dike, Wan'Dale Robinson"), so those lead his list
+    if p.get("nm") and not p["legs"]:
+        for f in ((S.B.get("pf") or {}).get(p["nm"][0]["pl"]) or []):
+            if len(f) >= 3 and f[2] not in seen:
+                seen.add(f[2]); items.append(f'<li class="{E(f[0])}"><b>{E(f[1])}</b>{E(f[2])}</li>')
+    for l in allp(p):
         for f in (l.get("fh") or []):
             if len(f) >= 3 and f[2] not in seen:
                 seen.add(f[2]); items.append(f'<li class="{E(f[0])}"><b>{E(f[1])}</b>{E(f[2])}</li>')
-    for l in p["legs"]:
+    for l in allp(p):
         for t in str(l.get("w") or "").split(";"):
             t = t.strip()
             if t and t not in seen and not any(t in s for s in seen): seen.add(t); items.append(f'<li>{E(t)}</li>')
@@ -836,19 +860,19 @@ def page(k, p):
     # owner 11/27 8:31 PM ("I love all 8": jersey numbers as the stand-in until headshots): his number, said in the line under his name
     # and drawn large and faint behind the header, over a wash of the team's colour. No number on the roster = neither.
     _jn = __import__("helmets").num(IN, p["name"], p["team"])
-    sub = f'<b>{p["pos"]}</b>' + (f'<span class="jnum">#{E(_jn)}</span>' if _jn else "") + f'<span><a class="wma" href="/teams/{p["team"].lower()}/">{__import__("helmets").wm(p["team"], p["team"])}</a></span>'
+    sub = f'<b>{p["pos"]}</b>' + (f'<span>also {E(p["listed"])}</span>' if p.get("listed") and p["listed"] != p["pos"] else "") + (f'<span class="jnum">#{E(_jn)}</span>' if _jn else "") + f'<span><a class="wma" href="/teams/{p["team"].lower()}/">{__import__("helmets").wm(p["team"], p["team"])}</a></span>'
     if g: sub += f'<span>{"vs" if home else "@"} <a href="/teams/{opp.lower()}/">{E(opp)}</a></span><span>{kick_text(g)}</span>' + (f'<span>team total {tp:.1f} (model)</span>' if isinstance(tp, (int, float)) else "")
     nu, nsrc = news_url(p["name"])
     top = sorted([l for l in p["legs"] if l["m"] in MORDER and l.get("e") is not None], key=lambda l: -l["e"])[:1]
     desc = f'{p["name"]} ({p["pos"]}, {p["team"]}) Week {W}' + (f' vs {opp}' if opp else "") + ': props with FanDuel, DraftKings and Hard Rock prices, the BetSweep model\'s chance and edge, hit rates, matchup ranks, snap share and game log.'
-    acts = (f'<a class="pri" href="/build/?p={E(p["name"])}">Parlay Builder</a>' if p["legs"] else "") + (f'<a href="/boards/#{E(g["gid"])}">Matchup board</a>' if g else "") + f'<a href="{E(nu)}" target="_blank" rel="noopener" title="News ({nsrc})">News</a>'
+    acts = (f'<a class="pri" href="/build/?p={E(p["name"])}">Parlay Builder</a>' if allp(p) else "") + (f'<a href="/boards/#{E(g["gid"])}">Matchup board</a>' if g else "") + f'<a href="{E(nu)}" target="_blank" rel="noopener" title="News ({nsrc})">News</a>'
     # 11/17 (page pass, owner: "Okay keep working"): the page was one 6.7-screen scroll on a phone with the charts ahead of the lines.
     # This week's props open first; the charts, the model's notes with our record on him, and the stats are one tap away each.
     _l10 = last10_block(p); _n10 = min(10, len(p["games"] + p.get("prev_games", [])))
     _blocks = [(i, lab, h) for i, lab, h in (("props", "Props", props_block(p)), ("last", f"Last {_n10}", _l10), ("model", "Model", flags_block(p) + record_block(p)),
                                              ("stats", "Stats", usage_block(k, p) + log_block(p) + mates_block(k, p))) if h]
     _bandh, _band = status_band(p)
-    _th, _tb = _FN.panels("ppTabs", _blocks, None, start="props" if p["legs"] else next((i for i, _, _ in _blocks if i != "props"), "props"))
+    _th, _tb = _FN.panels("ppTabs", _blocks, None, start="props" if allp(p) else next((i for i, _, _ in _blocks if i != "props"), "props"))
     body = (head(f'{p["name"]} props, stats & matchup · Week {W} · BetSweep', desc) +
             f'<div class="pp" data-week="{W}"><p class="crumb"><a href="/player/">Players</a> › <a href="/teams/{p["team"].lower()}/">{E(p["team"])}</a> › {E(p["name"])}</p>'
             + _bandh +
@@ -863,7 +887,7 @@ slugs = {}; n_legs = 0
 for k, p in pages.items():
     body, desc = page(k, p)
     open(os.path.join(OUT, "players", p["slug"] + ".html"), "w").write(body)
-    slugs[p["name"]] = p["slug"]; n_legs += bool(p["legs"])
+    slugs[p["name"]] = p["slug"]; n_legs += bool(allp(p))
 open(os.path.join(OUT, "players", "player.css"), "w").write(__import__("account")._base_css()[1] + PCSS + _FN.TABS_CSS + PP_TABS_CSS)   # site tokens + light/dark, once for every page; the section tabs (player, team and game-preview pages all link this file)
 open(os.path.join(OUT, "players", "player.js"), "w").write(PJS)
 json.dump(slugs, open(os.path.join(OUT, "players", "slugs.json"), "w"))
@@ -871,19 +895,19 @@ json.dump({o: n for o, n in getattr(S, "moved", {}).items() if n in set(slugs.va
 # 11/4 UX: the site-wide player search (build_site APP_JS) reads /b/players.json - name, slug, team, position, this week's opponent
 def _opp(p):
     g = S.game_of(p["team"]); return ((g["b"] if g["a"] == p["team"] else g["a"]) if g else "")
-json.dump([{"n": p["name"], "s": p["slug"], "t": p.get("team", ""), "p": p.get("pos", ""), "o": _opp(p), "l": 1 if p.get("legs") else 0} for k, p in pages.items()], open(os.path.join(OUT, "players", "index.json"), "w"), separators=(",", ":"))
+json.dump([{"n": p["name"], "s": p["slug"], "t": p.get("team", ""), "p": p.get("pos", ""), "o": _opp(p), "l": 1 if allp(p) else 0} for k, p in pages.items()], open(os.path.join(OUT, "players", "index.json"), "w"), separators=(",", ":"))
 
 # directory
 def dir_item(k, p):
     c1, c2 = team_colors(p["team"]); g = S.game_of(p["team"])
     opp = (g["b"] if g["a"] == p["team"] else g["a"]) if g else ""
     top = sorted([l for l in p["legs"] if l["m"] in MORDER and l.get("e") is not None], key=lambda l: -l["e"])[:1]
-    sub = f'{p["pos"]} · {p["team"]}' + (f' vs {opp}' if opp else " · bye") + (f' · {len([1 for l in p["legs"] if l["m"] in MORDER])} props' if p["legs"] else "")
+    sub = f'{p["pos"]} · {p["team"]}' + (f' vs {opp}' if opp else " · bye") + (f' · {len([1 for l in allp(p) if l["m"] in MORDER])} props' if allp(p) else "")
     st = p["status"] and p["status"][0] in ("Out", "Doubtful", "Questionable") and p["status"][0]
     sp = f'<span class="st{"" if st in ("Out", "Doubtful") else " q"}">{E(st)}</span>' if st else ""
     s = (p["name"] + " " + p["team"] + " " + p["pos"] + " " + (opp or "")).lower()
     u = S.usage(k, [g["w"] for g in p["games"]]) if p["games"] else None
-    return (-(1 if p["legs"] else 0), -((u or {}).get("ppr") or 0)), f'<li data-pos="{p["pos"]}" data-s="{E(s)}"><a href="/player/{p["slug"]}/"><span class="tb" style="--p:{c1};--s:{c2}">{E(p["team"])}</span><span><b>{E(p["name"])}</b><small>{E(sub)}</small></span>{sp}</a></li>'
+    return (-(1 if allp(p) else 0), -((u or {}).get("ppr") or 0)), f'<li data-pos="{p["pos"]}" data-s="{E(s)}"><a href="/player/{p["slug"]}/"><span class="tb" style="--p:{c1};--s:{c2}">{E(p["team"])}</span><span><b>{E(p["name"])}</b><small>{E(sub)}</small></span>{sp}</a></li>'
 items = sorted(dir_item(k, p) for k, p in pages.items())
 idx = (head(f"NFL player props & stats · Week {W} · BetSweep", f"Every NFL player with a prop or a role this season: FanDuel, DraftKings and Hard Rock prices against the BetSweep model, hit rates, matchups, snap share and game logs. Week {W}.") +
        f'<div class="pd" data-week="{W}"><h1>Players</h1><p class="m">Every player with a prop on the board this week (listed first) or a real role this season. One page each: his lines at FanDuel, DraftKings and Hard Rock against the model, how often he has cleared them, his offense vs the defense, snap share and game log.</p>'

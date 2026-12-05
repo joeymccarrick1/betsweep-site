@@ -65,18 +65,22 @@ class Season:
             tcar[(t, w)] += _f(r["carries"]); ttgt[(t, w)] += _f(r["targets"])
         self.team_weeks = {t: sorted(v) for t, v in self.team_weeks.items()}
         self.players = {}
-        for r in rows:
-            if r["position"] not in POS: continue
-            t, w = _t(r["team"]), int(r["week"]); nm = r["player_display_name"]; k = norm(nm) + "|" + t
-            p = self.players.setdefault(k, {"name": nm, "pos": r["position"], "team": t, "games": [], "legs": [], "status": None, "id": r["player_id"]})
+        other = collections.defaultdict(list)   # 12/5: rows of players listed at another position (Travis Hunter, CB and WR) - used only for a price-only leg's player
+        def _game(r, t, w, nm):
             sp = self.snap.get((norm(nm), t, w))
-            p["games"].append({"w": w, "opp": _t(r["opponent_team"]), "snap": sp, "tgt": _f(r["targets"]), "rec": _f(r["receptions"]),
+            return {"w": w, "opp": _t(r["opponent_team"]), "snap": sp, "tgt": _f(r["targets"]), "rec": _f(r["receptions"]),
                                "recy": _f(r["receiving_yards"]), "car": _f(r["carries"]), "rush": _f(r["rushing_yards"]),
                                "pass": _f(r["passing_yards"]), "att": _f(r["attempts"]), "cmp": _f(r.get("completions")), "ptd": _f(r["passing_tds"]),
                                "td": _f(r["rushing_tds"]) + _f(r["receiving_tds"]), "int": _f(r["passing_interceptions"]),
                                "ts": _f(r["target_share"]) if r.get("target_share") not in ("", "NA", None) else (_f(r["targets"]) / ttgt[(t, w)] if ttgt[(t, w)] else 0.0),
                                "cs": (_f(r["carries"]) / tcar[(t, w)]) if tcar[(t, w)] else 0.0,
-                               "ppr": _f(r["fantasy_points_ppr"]), "long": 0.0})
+                               "ppr": _f(r["fantasy_points_ppr"]), "long": 0.0}
+        for r in rows:
+            t, w = _t(r["team"]), int(r["week"]); nm = r["player_display_name"]; k = norm(nm) + "|" + t
+            if r["position"] not in POS:
+                other[k].append(r); continue
+            p = self.players.setdefault(k, {"name": nm, "pos": r["position"], "team": t, "games": [], "legs": [], "status": None, "id": r["player_id"]})
+            p["games"].append(_game(r, t, w, nm))
         for p in self.players.values(): p["games"].sort(key=lambda g: g["w"])
         # this week's report
         self.inj = {}
@@ -114,6 +118,23 @@ class Season:
                 else:
                     self.players[k] = {"name": ls[0]["pl"], "pos": ls[0]["pos"], "team": t, "games": [], "legs": [], "status": None, "id": ""}
             self.players[k]["legs"] = ls; self.players[k]["name"] = ls[0]["pl"]; self.legname[k] = ls[0]["pl"]
+        # 12/5: this week's price-only legs (builder_data "nm", nmlegs.py: FanDuel lines the model has no projection for) ride beside the
+        # model's, under "nm" - read by the player pages only, so no page that ranks or picks legs ever sees them. A player listed at another
+        # position (Travis Hunter: CB who also plays receiver) gets his own game rows from that listing.
+        byn = collections.defaultdict(list)
+        for l in self.B.get("nm", []):
+            if l.get("pos") in POS and l.get("pl"): byn[(norm(l["pl"]), _t(l.get("tm")))].append(l)
+        for (n, t), ls in byn.items():
+            k = n + "|" + t
+            if k not in self.players:
+                cands = [kk for kk in self.players if kk.split("|")[0] == n]
+                if len(cands) == 1:
+                    old = self.players.pop(cands[0]); old["team"] = t; self.players[k] = old
+                else:
+                    orows = other.get(k) or []
+                    self.players[k] = {"name": ls[0]["pl"], "pos": ls[0]["pos"], "team": t, "games": sorted([_game(r, t, int(r["week"]), r["player_display_name"]) for r in orows], key=lambda g: g["w"]),
+                                       "legs": [], "status": None, "id": orows[0]["player_id"] if orows else "", **({"listed": orows[-1]["position"]} if orows else {})}
+            self.players[k]["nm"] = ls; self.legname.setdefault(k, ls[0]["pl"])
         for k, p in self.players.items():
             p["status"] = self.inj.get((k.split("|")[0], p["team"]))
         # slugs: name, or name-team when two PLAYERS share a name.

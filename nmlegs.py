@@ -94,6 +94,29 @@ def game_teams(game_txt, games):
     return None, None
 
 
+def two_way(in_dir, week):
+    """fold(name) -> (team, defense share, [offense shares], [offense snaps]) over his last four games before this week, for players who
+    play both ways (owner 12/5: "Hunter is a CB but is a 2 way player. He also plays wr some"): 30%+ of the defense's snaps on average
+    and some offensive snaps (nflverse snap counts)"""
+    by = {}
+    try:
+        with open(os.path.join(in_dir, "snap_counts_2026.csv"), newline="", encoding="utf-8") as f:
+            for r in csv.DictReader(f):
+                if r.get("game_type", "REG") != "REG": continue
+                try: w = int(float(r["week"]))
+                except Exception: continue
+                if w >= week: continue
+                by.setdefault(fold(r.get("player")), []).append((w, r.get("team") or "", num(r.get("offense_pct")) or 0.0, num(r.get("defense_pct")) or 0.0, int(num(r.get("offense_snaps")) or 0)))
+    except Exception:
+        return {}
+    out = {}
+    for k, v in by.items():
+        v = sorted(v)[-4:]
+        d = sum(x[3] for x in v) / len(v)
+        if d >= 0.3 and any(x[4] > 0 for x in v): out[k] = (v[-1][1], d, [x[2] for x in v], [x[4] for x in v])
+    return out
+
+
 def own_flag(f, name):
     """a flag that names the player himself as his own teammate - the sheet spells him two ways ("Audric Estime" / "Audric Estimé")"""
     txt = fold(f[2] if len(f) > 2 else "")
@@ -170,6 +193,7 @@ def build(C):
     games, gid_of, out_now = C["games"], C["gid"], C["out_now"]
     have_pl = {fold(n) for n in C["model_players"]}
     ros = roster(C["in_dir"])
+    TW = two_way(C["in_dir"], C["week"])
     seen, legs = set(), []
     lb = {}                                                               # the Leg Board's own rows: (fold name, market) -> (avg, games, status)
 
@@ -201,6 +225,10 @@ def build(C):
         pf = C["pf"]
         if name in pf: pf[name] = [f for f in pf[name] if not own_flag(f, name)]
         fh = C["line_flags"](fl, name) + [["watch", "No model read", NOTE]]
+        tw = TW.get(fold(name))
+        if tw:
+            fh.append(["info", "Two-way player", f"Plays both ways for {tw[0]}: {tw[1]:.0%} of the defense's snaps and {min(tw[2]):.0%}-{max(tw[2]):.0%} of the offense's "
+                       f"over his last {len(tw[2])} games ({', '.join(str(x) for x in tw[3])} offensive snaps), so his offensive role is part-time."])
         bad = [f[2] for f in fl if f[0] == "bad"]
         sk = C["stat_key"].get(mk, "")
         a0, n0 = (avg, n) if (avg is not None or n is not None) else (lb.get((fold(fd_name), mk)) or lb.get((fold(name), mk)) or (None, None, ""))[:2]

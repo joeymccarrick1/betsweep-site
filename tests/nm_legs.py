@@ -55,6 +55,22 @@ try:
 except FileNotFoundError:
     print("note: out/live_more.js not built here - Live check skipped")
 
+# the player pages (build_players.py): each price-only player has a page whose props show his lines with a dash for Model and Edge
+try:
+    import plydata as _PD
+    byp = {}
+    for l in NM: byp.setdefault(l["pl"], []).append(l)
+    miss = []
+    for pl, ls in byp.items():
+        f = os.path.join(ROOT, "player", _PD.slugify(pl), "index.html")
+        if not os.path.exists(f): miss.append(f"{pl}: no page"); continue
+        h = open(f, encoding="utf-8").read()
+        n_ = h.count('class="mp nmr"')
+        if n_ < len(ls): miss.append(f"{pl}: {n_} of {len(ls)} lines")
+    check(not miss, f"each price-only player's page lists his lines with no model read ({len(byp)} players; {miss[:3]})")
+except Exception as e:
+    check(False, f"player pages readable ({e})")
+
 READ = """() => { var ls = window.bsSlipLegs ? window.bsSlipLegs() : []; return {n: ls.length, nm: ls.filter(function(l){ return l.nm; }).map(function(l){ return l.pl + '|' + l.m; }),
   txt: Array.prototype.map.call(document.querySelectorAll('#slipLegs li.l2'), function(li){ return li.textContent; }),
   notes: ((document.querySelector('#snotes') || {}).textContent || '') + ((document.querySelector('#flags') || {}).textContent || '')}; }"""
