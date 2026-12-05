@@ -5453,3 +5453,10 @@ Races - what was checked:
 - avail_auto.py (main fdd8dc19e, owner OK'd): an OUT row written for a reserve stint by a session / model run / news desk is lifted once
   ESPN's own status is off reserve (activated); OWNER rows and non-reserve OUT rows never. On 12/4 RJ Harvey, Romeo Doubs, Jalen McMillan
   and Dyami Brown (questionable for Sunday) were still tagged Injured Reserve by ESPN, so nothing lifted yet - it happens on activation.
+
+## 12/5 12:15 AM CT: Joe Milton III is the Eagles' starter (owner)
+- Owner 12/4 11:59 PM: "Joe Milton looked good and will be the starter rest of season." The house rule on stand-in quarterbacks (flags.py
+  backup_qb: Backup QB on the passing game's overs, Turnover risk on TD legs) had him as a stand-in for Hurts (3 starts, PHI #28 in points).
+  flags.OWNER_STARTERS now holds the owner's word per team (quarterback, first week): that quarterback is the starter, anyone else who starts
+  for the team is still judged by the rule. tests/backup_qb.py covers both. Add a line there when the owner names another starter.
+- Sweep says for ARI-PHI (voice-w13.json) no longer calls Milton a backup.

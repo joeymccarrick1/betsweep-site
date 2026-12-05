@@ -20,7 +20,7 @@ def stub(starts, proj, out, rank, plays=True, team="AAA"):
     e.GL = {n: [{"w": w, "team": team, "pos": "QB", "Pass Att": 30} for w in ws] for n, ws in starts.items()}
     e.PROJ = {n: {"team": team, "pos": "QB", "Pass Yds": y} for n, y in proj.items()}
     e.OUT = {n: {"team": team, "pos": "QB", "why": "test"} for n in out}
-    e.PPG = {team: (18.0, rank)}; e.TOTAL = {frozenset([team, "BBB"]): 41.5} if plays else {}; e._bqb = {}
+    e.PPG = {team: (18.0, rank)}; e.TOTAL = {frozenset([team, "BBB"]): 41.5} if plays else {}; e._bqb = {}; e.WEEK = 13
     return e.backup_qb(team)
 
 r = stub({"Starter": [1, 2, 3, 4, 5, 6, 7, 8], "Standin": [9]}, {"Standin": 190}, {"Starter"}, 27)
@@ -38,6 +38,11 @@ check(r and r["qb"] is None and r["for"] == "Standin", f"nobody projected and la
 check(stub({"Starter": [1, 2, 3, 4, 5, 6, 7, 8], "Standin": [9]}, {}, {"Standin"}, 26, plays=False) is None, "the same on a bye week: nothing to flag")
 check(stub({"Starter": [1, 2, 3, 4, 5, 6, 7, 8, 9]}, {"Starter": 250}, set(), 32) is None, "the regular starter on the worst offense: no flag (the rule is about stand-ins)")
 check(stub({}, {"Rookie": 200}, set(), 32) is None, "no game log at all: no guess")
+
+# 12/5 (owner 12/4 11:59 PM: "Joe Milton looked good and will be the starter rest of season"): flags.OWNER_STARTERS
+_ms = {"Jalen Hurts": [1, 2, 3, 4, 5, 6], "Tanner McKee": [7, 8, 9], "Joe Milton III": [10, 11, 12]}
+check(stub(_ms, {"Joe Milton III": 227}, ["Jalen Hurts"], 28, team="PHI") is None, "the owner's named starter (Joe Milton III, PHI) is not a stand-in")
+check((stub(_ms, {"Tanner McKee": 210}, ["Jalen Hurts", "Joe Milton III"], 28, team="PHI") or {}).get("qb") == "Tanner McKee", "anyone else starting for that team still is")
 
 # ---- part 2: which legs carry it (real engine, one injected situation) ----
 try:

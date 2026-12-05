@@ -40,6 +40,13 @@ try:
 except Exception:
     INJN = lambda x: x; INJT = lambda x: x
 
+# The owner's own word that a quarterback who took over is now THE starter, so the house rule on stand-ins (backup_qb below: Backup QB
+# and Turnover risk) stops treating him as one. team -> (quarterback, first week it applies, what the owner said). The rule still
+# catches anyone else who starts for that team.
+OWNER_STARTERS = {
+    "PHI": ("Joe Milton III", 13, "owner 12/4 11:59 PM CT: \"Joe Milton looked good and will be the starter rest of season\""),
+}
+
 class Engine:
     def __init__(self, IN, WEEK):
         self.IN, self.WEEK = IN, int(WEEK)
@@ -287,6 +294,8 @@ class Engine:
                 last = wk[max(wk)][1]
                 now = max(proj)[1] if proj else (last if last not in self.OUT else None)
                 ppg, rank = self.PPG[team]
+                _os = OWNER_STARTERS.get(team)
+                if _os and now == _os[0] and self.WEEK >= _os[1]: now = leader = _os[0]   # the owner's starter: not a stand-in
                 if now and now != leader and len(starts.get(now, [])) <= 3 and (rank >= 21 or not struggling):
                     out = {"qb": now, "for": leader, "starts": len(starts.get(now, [])), "ppg": ppg, "rank": rank}
                 elif now is None and (rank >= 21 or not struggling) and any(team in k for k in self.TOTAL):

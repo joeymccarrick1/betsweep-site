@@ -11,7 +11,7 @@
   "LAC-TB": "DJ Uiagalelei starts for the Chargers. Bucs -6.5, TB by 10+ is the likeliest ending at 41%, and 41.5 is a low total.",
   "NYG-SF": "Mac Jones starts for the 49ers. Still SF -6.5 at MetLife, and SF by 10+ leads the scripts at 41% with a 46.5 total.",
   "TEN-WAS": "Rain all game in Nashville, gusts to 42, and the Titans are without Robinson and Spears. Commanders -3.5 with a 42.5 total.",
-  "ARI-PHI": "Backups on both sides: Joe Milton III for Philly, Josh Johnson for Arizona. 38.5 total, close-and-low the likeliest script at 40%.",
+  "ARI-PHI": "Joe Milton III, Philly's starter from here on, against Josh Johnson for Arizona. 38.5 total, and close-and-low is the likeliest script at 40%.",
   "BUF-NE": "Tommy DeVito starts for New England. Bills -9.5, and BUF by 10+ is a coin flip on our number at 50%.",
   "CAR-MIN": "Kirk Cousins starts for Minnesota, indoors. Vikings -6.5, and MIN by 10+ is the likeliest ending at 41%.",
   "HOU-PIT": "Sunday night in the rain with gusts to 39, and Mason Rudolph at quarterback for Pittsburgh. 37.5 total, close-and-low leads at 43%.",
@@ -27,5 +27,5 @@
  "picks": {},
  "leans": {},
  "owner_ok": [],
- "note": "12/4 10:30 AM CT rewrite (owner 10:22 AM: 'Yes make sweep says better'): current spreads and totals, the right venues (JAX @ CHI, WAS @ TEN), this week's QB changes (Shedeur Sanders for CLE), and the kickoff forecast in every open-air game rated HIGH. No leans: an under lean left TEN-WAS and CIN-CLE with no agreeing slip, so the lines describe the weather rather than call the total. KC-LA's pick dropped (game played)."
+ "note": "12/4 10:30 AM CT rewrite (owner 10:22 AM: 'Yes make sweep says better'): current spreads and totals, the right venues (JAX @ CHI, WAS @ TEN), this week's QB changes (Shedeur Sanders for CLE), and the kickoff forecast in every open-air game rated HIGH. No leans: an under lean left TEN-WAS and CIN-CLE with no agreeing slip, so the lines describe the weather rather than call the total. KC-LA's pick dropped (game played). | 12/5 12:10 AM CT: ARI-PHI line no longer calls Joe Milton III a backup (owner 12/4 11:59 PM: 'Joe Milton looked good and will be the starter rest of season'); flags.OWNER_STARTERS keeps the stand-in rule off him."
 }
