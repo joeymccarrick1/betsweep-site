@@ -5630,3 +5630,24 @@ Races - what was checked:
 - Unpriced FanDuel players on 12/5 (owner-side, not changed): Travis Hunter (JAX) and Greg Desrosiers Jr. (NYG; the RB tab has
   "Gregory Desrosiers") are NOT FOUND on the Leg Board; Dohnte Meyers, Elijah Moore, Xavier Restrepo, and Mitchell Evans / Charlie
   Kolar receiving yards, Audric Estime rushing yards have a 0 projection for the market ("NO MODEL % - CHECK ROLE").
+
+## 12/5 4:45 PM CT: price-only legs ("no model read") - owner 4:07 PM: "Yes we'll want them"
+- nmlegs.py builds them. Sources: Leg Board rows with a FanDuel price and no model % ("NO MODEL % - CHECK ROLE", "CHECK NAME / MARKET"), the rest of those players' FanDuel ladders from the Links tab (odds window -350..+260; anytime TD at any price), and FanDuel players with yards or catch props who have no Leg Board row and no model leg. Never included: team defenses, players ruled OUT/IR/DOUBTFUL, First TD and 2+/3+ TD, Links rows more than 26 hours older than the newest pull.
+- Team resolution: the row's team; otherwise the boards, then the projection tabs, then in/roster_2026.csv, and only a team playing in the row's game. The name the leg carries is the model's or the roster's: "Greg Desrosiers Jr." becomes "Gregory Desrosiers" (same last name, same team, same first three letters of the first name).
+- What each leg carries: p = FanDuel implied, e = 0, proj None, nm = 1, the flags engine's flags (a flag naming the player as his own teammate is dropped - the sheet spells Estime two ways), and a "No model read" watch flag. That flag is in sweep.HARD_RISK and in the page's riskScore list, so every leg is at least Some risk. Its text is also in w, so the clean filter excludes them.
+- Where they go: builder_data.json "nm" only, NOT "legs" (pickers, graders and records read legs). The page splits LEGS + NM with the nm legs numbered after the model's. They are merged into desk.py slices, build_live.py extra (with the nm flag kept; after kickoff the frozen copy comes from data/nmlegs-w<W>.json, BS_SITE first, like projtrail), slip_legs.json (element [13] = 1), slipdrawer (shows "no model read"), and ask.py ("Model: no read").
+- Page behavior: smartLeg() returns false (quick slips, the Daily Sweep, Build me a +N); excluded from mkList and from a game's "best edge"; sorted last on edge or model %; the shown rung is the one nearest -114. Cards show a dash for the model % and edge. A slip note ("No model read") says the slip's chance counts FanDuel's own price for that leg.
+- /status/ unpriced row: still names them (they are the model's gap) and adds "(N of them on the builder at FanDuel's price, no model read)".
+- Week 13: 67 legs / 9 players. tests/nm_legs.py is in the fast gate (27 checks).
+- Sheet-side name gaps for the owner (sheet is the owner's call): "Audric Estime" vs "Audric Estimé" (the sheet counts him as his own returning teammate - the likely cause of his 0 projection); "Greg Desrosiers Jr." vs "Gregory Desrosiers"; Travis Hunter NOT FOUND (nflverse lists him as a CB).
+
+## 12/5 5 PM CT: Market moves - owner 4:36 PM: "just a general notification rather than 100 notifications ... a section about the market moving on the site"
+- /moves/ is built in build_site.py; the menu entry is under Games. It reads /data/price-moves.json on every visit; the price job writes that file every 30 minutes.
+- Sections: On your slips (bs_slipk_w<W> plus bs_slips_w<W> keys); Moving our way, where toward = (p - imp(built)) * (imp(now) - imp(built)) > 0, or SHORTENED when there is no p; Better price now (value); Moving away from the model; News the prices haven't caught. Games that have kicked off drop out. + Add toggles the shared slip. The page is in slipdrawer BARS.
+- push/slip-alerts.ts (THE OWNER DEPLOYS IT; the owner_send copy matches):
+  - The owner's per-leg "Market moving our way" and "Better price" pushes are replaced by ONE digest: "📈 Market moves: N legs", the counts, the 3 biggest new legs, url /moves/, tag bs-moves-<W>.
+  - The digest goes out at most once per CT window (6-12, 12-18, 18-24; nothing midnight-6 AM), and only when a leg is new. push_sent keys: movedigest|<date>|<win> and mvd|<key> (status MVD).
+  - Readers' moved slip legs: one push per run (the single-leg wording when there is one leg, a count when there are more; url /moves/). Each leg is still dedup'd once per direction (__mv__<key>|<dir>).
+  - The news-edge pushes are unchanged.
+- risk.py move chip: "market moving our way" only when the move is toward the model's number. Otherwise "price shorter · model disagrees", "price longer · model agrees" or "market drifted". With no p it falls back to the old wording.
+- tests/moves_page.py is in the full gate (11 checks, fixture served in place of the data file).
