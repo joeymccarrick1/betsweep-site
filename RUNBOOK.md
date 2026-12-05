@@ -5460,3 +5460,13 @@ Races - what was checked:
   flags.OWNER_STARTERS now holds the owner's word per team (quarterback, first week): that quarterback is the starter, anyone else who starts
   for the team is still judged by the rule. tests/backup_qb.py covers both. Add a line there when the owner names another starter.
 - Sweep says for ARI-PHI (voice-w13.json) no longer calls Milton a backup.
+
+## 12/5 12:45 AM CT: NBA board no longer waits on the history release (owner: "Work on the other sports")
+- /status/ said "NBA board: results through Dec 1" on 12/5: SportsDataverse's player box score release had not moved since Dec 1, so every
+  NBA projection (minutes, rates, last five games) was three days stale. The feeds-sports job already kept ESPN's final box scores for a
+  day or two (nba/box-<id>.json). sports/nba/publish.recent_store() now rolls them forward three weeks in nba/recent_box.json on the job's
+  branch (prev/ -> out/), and sports/nba/data.add_recent() adds the final games the history file does not hold yet - same source (ESPN),
+  same columns, only final games with both teams known. The board says how many came from the feed ("recent_games"); the job log prints
+  "data through <day> (N game(s) from the feed's box scores)". When the release catches up, its rows win (a game it holds is never added).
+- Dec 1-2's box scores had already rolled off the feed, so those games stay missing until the release catches up. Tested on the branch's
+  five box files: history through Nov 30 -> Dec 4, 127 rows. tests/nba_recent.py (in SUITES_FULL).

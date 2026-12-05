@@ -48,3 +48,58 @@ def load(seasons, folder=None):
     d = d[keep].rename(columns={"athlete_display_name": "player", "team_abbreviation": "team", "opponent_team_abbreviation": "opp",
                                 "opponent_team_id": "opp_id"})
     return d.sort_values(["date", "game_id", "team_id", "athlete_id"], kind="stable").reset_index(drop=True)
+
+# ---- 12/5: the history release can run days behind (on 12/5 it stopped at Dec 1 while the feed held ESPN's final box scores for Dec 3
+# and 4), and every projection leans on the most recent games. The feeds-sports job keeps each finished game's box score for a day or
+# two (nba/box-<id>.json); publish.recent_store() rolls them forward for three weeks (nba/recent_box.json on the job's branch), and
+# add_recent() puts the games the history file does not hold yet into load()'s rows. Same source as the history (ESPN's box scores),
+# same columns; a game is used only when it is final and both teams are known to the history file.
+BOX_KEYS = ("MIN", "PTS", "FG", "3PT", "FT", "REB", "AST", "TO", "STL", "BLK")
+
+def _f(x):
+    try: return float(str(x).replace(",", ""))
+    except Exception: return 0.0
+
+def _ma(x):
+    """'10-16' -> (10.0, 16.0)"""
+    try:
+        a, b = str(x).split("-", 1); return _f(a), _f(b)
+    except Exception: return 0.0, 0.0
+
+def recent_rows(store, hist):
+    """load()-shaped rows for the store's final games that `hist` does not hold. store: {game_id: {"date", "done", "teams": [{"abbr",
+    "score", "ha"}], "players": [{"id", "name", "team", "pos", "starter", "dnp", "reason", "s": {MIN, PTS, FG, 3PT, FT, REB, AST, TO, STL, BLK}}]}}"""
+    if not store or hist is None or not len(hist): return hist.iloc[0:0].copy() if hist is not None else pd.DataFrame()
+    have = set(hist["game_id"].astype("int64")); season = int(hist["season"].max())
+    tid = dict(zip(hist.sort_values("date")["team"], hist.sort_values("date")["team_id"]))
+    rows = []
+    for gid, g in store.items():
+        try: gi = int(gid)
+        except Exception: continue
+        if gi in have or not g.get("done") or not g.get("date"): continue
+        teams = {t.get("abbr"): t for t in (g.get("teams") or []) if t.get("abbr")}
+        if len(teams) != 2 or any(a not in tid for a in teams): continue
+        day = pd.Timestamp(g["date"]).tz_convert("America/New_York").tz_localize(None).normalize()   # ESPN's time is UTC; the history's date is the US one
+        for pl in g.get("players") or []:
+            ab = pl.get("team")
+            if ab not in teams: continue
+            opp = next(a for a in teams if a != ab); s = pl.get("s") or {}; mn = _f(s.get("MIN")); dnp = bool(pl.get("dnp"))
+            try: aid = int(pl.get("id"))
+            except Exception: continue
+            rows.append({"season": season, "date": day, "game_id": gi, "tg": f"{gi}|{tid[ab]}", "athlete_id": aid, "player": pl.get("name") or "",
+                         "team_id": int(tid[ab]), "team": ab, "opp_id": int(tid[opp]), "opp": opp, "home": (teams[ab].get("ha") == "home"),
+                         "grp": GROUP.get(str(pl.get("pos") or "").upper(), "F"), "starter": bool(pl.get("starter")), "played": (not dnp) and mn > 0,
+                         "reason": str(pl.get("reason") or ""), "min": mn, "team_score": int(_f(teams[ab].get("score"))), "opponent_team_score": int(_f(teams[opp].get("score"))),
+                         "fga": _ma(s.get("FG"))[1], "fta": _ma(s.get("FT"))[1], "pts": _f(s.get("PTS")), "reb": _f(s.get("REB")), "ast": _f(s.get("AST")),
+                         "fg3": _ma(s.get("3PT"))[0], "stl": _f(s.get("STL")), "blk": _f(s.get("BLK")), "tov": _f(s.get("TO"))})
+    if not rows: return hist.iloc[0:0].copy()
+    r = pd.DataFrame(rows, columns=list(hist.columns))
+    for c in hist.columns: r[c] = r[c].astype(hist[c].dtype)
+    return r
+
+def add_recent(hist, store):
+    """(hist with the store's missing final games added, how many games were added)"""
+    r = recent_rows(store, hist)
+    if not len(r): return hist, 0
+    d = pd.concat([hist, r], ignore_index=True)
+    return d.sort_values(["date", "game_id", "team_id", "athlete_id"], kind="stable").reset_index(drop=True), int(r["game_id"].nunique())

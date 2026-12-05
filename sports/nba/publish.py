@@ -69,10 +69,31 @@ def _r(x, n=1):
     return None if x is None or (isinstance(x, float) and (np.isnan(x) or np.isinf(x))) else round(float(x), n)
 
 
-def build(folder, feeds=None, day=None, now=None):
+def recent_store(feeds, prev, out=None, days=21, now=None):
+    """12/5: the finished games' box scores the feed carried this run (nba/box-<id>.json, kept a day or two) on top of the store the last
+    run left (prev/nba/recent_box.json), pruned to `days` - so a history release that runs behind (it stopped at Dec 1 on 12/5) does not
+    leave the model days behind. Written to out/nba/recent_box.json for the next run; returns {game_id: game}."""
+    st = ((_j(os.path.join(prev, "nba", "recent_box.json")) or {}).get("games") or {}) if prev else {}
+    for f in sorted(glob.glob(os.path.join(feeds or "", "nba", "box-*.json"))) if feeds else []:
+        b = _j(f)
+        if not (b and b.get("done") and b.get("id") and b.get("date")): continue
+        st[str(b["id"])] = {"date": b["date"], "done": True, "teams": [{k: t.get(k) for k in ("abbr", "score", "ha")} for t in (b.get("teams") or [])],
+                            "players": [{"id": x.get("id"), "name": x.get("name"), "team": x.get("team"), "pos": x.get("pos"), "starter": bool(x.get("starter")),
+                                         "dnp": bool(x.get("dnp")), "reason": x.get("reason") or "", "s": {k: (x.get("s") or {}).get(k) for k in ND.BOX_KEYS}}
+                                        for x in (b.get("players") or [])]}
+    cut = ((now or dt.datetime.now(dt.timezone.utc)) - dt.timedelta(days=days)).strftime("%Y-%m-%d")
+    st = {k: v for k, v in st.items() if str(v.get("date") or "")[:10] >= cut}
+    if out:
+        os.makedirs(os.path.join(out, "nba"), exist_ok=True)
+        json.dump({"kept_days": days, "games": st}, open(os.path.join(out, "nba", "recent_box.json"), "w"), separators=(",", ":"))
+    return st
+
+
+def build(folder, feeds=None, day=None, now=None, recent=None):
     now = now or _ct_now()
     season = 2027
     d = ND.load([2026, 2027], folder)
+    d, n_recent = ND.add_recent(d, recent) if recent else (d, 0)   # 12/5: final games the history file does not hold yet, from the feed
     sched = pd.read_csv(os.path.join(folder, f"nba_schedule_{season}.csv"), low_memory=False)
     sched = sched[sched["season_type"] == 2] if "season_type" in sched.columns else sched
     if day is None:
@@ -212,7 +233,7 @@ def build(folder, feeds=None, day=None, now=None):
                       "pra": _r(r["proj_pra"]), "ladder": lad, "warn": warn, "recent": recent.get(r["athlete_id"], []),
                       "status": (None if line is None else {"tag": tag(line), "why": (line.get("note") or "")[:200]})})
     through = cur["date"].max()
-    return {"sport": "nba", "format": FORMAT, "built": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "day": str(day), "day_label": pd.Timestamp(day).strftime("%a %-m/%d"), "season": "2026-27",
+    return {"sport": "nba", "format": FORMAT, "recent_games": n_recent, "built": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "day": str(day), "day_label": pd.Timestamp(day).strftime("%a %-m/%d"), "season": "2026-27",
             "data_through": None if pd.isna(through) else through.strftime("%Y-%m-%d"), "injuries": bool(have_inj), "injuries_at": (inj or {}).get("mirrored"), "scoreboard_at": (sb or {}).get("mirrored"),
             "positions_at": ((depth or {}).get("mirrored") if (depth or {}).get("teams") else None),      # when ESPN's depth charts were read; None = the rows have no five-position
             "mu": {"by": pgrid["by"], "order": pgrid["order"], "last": pgrid["last"], "n": pgrid["n"]},      # how the position matchups were counted (12/2); a team's own numbers are teams[x]["pos"]
@@ -226,10 +247,13 @@ def main():
     ap.add_argument("--no-grade", action="store_true", help="write the board only: no lock, no grading (local work)")
     a = ap.parse_args()
     folder = fetch(a.data or ND.data_dir())
-    b = build(folder, a.feeds, a.day)
+    prev = a.prev or os.path.join(os.path.dirname(os.path.abspath(a.out)), "prev")
+    try: recent = recent_store(a.feeds, prev, a.out)
+    except Exception as e: recent = {}; print(f"note: the feed's recent box scores were not kept ({type(e).__name__}: {e})")
+    b = build(folder, a.feeds, a.day, recent=recent)
     os.makedirs(os.path.join(a.out, "nba"), exist_ok=True)
     json.dump(b, open(os.path.join(a.out, "nba", "board.json"), "w"), separators=(",", ":"))
-    print(f"nba board {b['day']}: {len(b['games'])} games, {len(b['players'])} players, data through {b['data_through']}, injuries {'from the mirror' if b['injuries'] else 'NOT in reach (the players of each last game)'}, "
+    print(f"nba board {b['day']}: {len(b['games'])} games, {len(b['players'])} players, data through {b['data_through']} ({b.get('recent_games', 0)} game(s) from the feed's box scores), injuries {'from the mirror' if b['injuries'] else 'NOT in reach (the players of each last game)'}, "
           f"out {sum(len(t['out']) for t in b['teams'].values())}, back {len(b['back'])}; {os.path.getsize(os.path.join(a.out, 'nba', 'board.json')) // 1024} KB")
     # ---- the nightly grading (sports/nba/grade.py): lock each game's numbers at tip, grade them when its box score is final, keep the record.
     # It can never take the board down with it: any failure is printed and the board stands, the grading files as the last run left them.
@@ -246,7 +270,7 @@ def main():
     sk_path = os.path.join(a.out, "nba", "stocks.json")
     try:
         from . import stocks as NS
-        s = NS.build(ND.load([2027], folder), depth=(_j(os.path.join(a.feeds, "nba", "depth.json")) if a.feeds else None))
+        s = NS.build(ND.add_recent(ND.load([2027], folder), recent)[0] if recent else ND.load([2027], folder), depth=(_j(os.path.join(a.feeds, "nba", "depth.json")) if a.feeds else None))
         json.dump(s, open(sk_path + ".tmp", "w"), separators=(",", ":")); os.replace(sk_path + ".tmp", sk_path)
         print(f"nba stocks: {len(s['players'])} players through {s['data_through']}, {sum(1 for p in s['players'] if p['dir'] == 'up')} rising, {sum(1 for p in s['players'] if p['dir'] == 'dn')} falling")
     except Exception as e:
