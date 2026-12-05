@@ -490,6 +490,8 @@ a.pname{color:inherit;text-decoration:none;cursor:pointer} a.pname:hover,a.pname
 
 /* owner 11/28 9:12 PM: the slip's sheet look is shared with the boards' slip - template.html (SLIP2 CSS) */
 @media (max-width:900px){ body > .slipwrap > .panel.slip{zoom:1} .slipwrap{background:var(--bg)} .slipwrap .slipbar{background:var(--bg)} .slipwrap.open .panel.slip > .acts.books3{position:sticky;bottom:0;z-index:3;background:var(--bg);padding:8px 14px;box-shadow:0 -8px 14px rgba(0,0,0,.14)} }
+/* 12/5: a price-only leg (no model read) - the dash where the model's chance and edge go, in the muted ink */
+.pbn.nmr b,.nums.nmr b,b.nmr{color:var(--mute)} .pbn.nmr small,.nums.nmr small{color:var(--mute)} .nt.read{border-left-color:var(--mute)}
 
 .tick{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-items:center;padding:8px 14px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--red) 7%,var(--card));font-size:12.5px;line-height:1.35}
 .tick[hidden]{display:none}

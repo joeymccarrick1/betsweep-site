@@ -732,7 +732,7 @@ html.bsdropen{overflow:hidden}
 .bsdr .bsdrl em{flex:none;font-style:normal;font-family:var(--display,"Barlow Condensed",sans-serif);font-weight:700;font-size:18px;font-variant-numeric:tabular-nums;color:var(--ink)}
 .bsdr .bsdrl .rk{display:inline-block;margin-left:6px;font-family:var(--display,"Barlow Condensed",sans-serif);font-weight:700;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--line);border-radius:999px;padding:0 6px;color:var(--mute);vertical-align:1px;white-space:nowrap}
 .bsdr .bsdrl .rk.hi{border-color:var(--bad);color:var(--bad)}
-.bsdr .bsdrl .t small .wy{font-weight:600;color:var(--ink)} .bsdr .bsdrl .t small .wy.hi{color:var(--bad)}
+.bsdr .bsdrl .t small .wy{font-weight:600;color:var(--ink)} .bsdr .bsdrl .t small .wy.hi{color:var(--bad)} .bsdr .bsdrl .t small b.nmr{font-weight:600;color:var(--mute)}
 .bsdr .bsdrl li.off .t b,.bsdr .bsdrl li.off em{color:var(--mute);text-decoration:line-through} .bsdr .bsdrl li.off .t small{color:var(--bad)}
 .bsdr .bsdrl button.rm{flex:none;width:44px;height:44px;border:0;border-radius:10px;background:transparent;color:var(--mute);font:inherit;font-size:18px;line-height:1;cursor:pointer} .bsdr .bsdrl button.rm:hover{color:var(--ink);background:var(--chalk)}
 .bsdr .bsdrno{margin:0 0 10px;padding:9px 12px;border-radius:10px;background:var(--chalk);color:var(--ink);font-size:13.5px;line-height:1.4} .bsdr .bsdrno button{font:inherit;font-weight:700;color:var(--ink);background:none;border:0;padding:0;margin-left:4px;text-decoration:underline;cursor:pointer}

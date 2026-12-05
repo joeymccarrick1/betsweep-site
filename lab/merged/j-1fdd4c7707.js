@@ -93,6 +93,7 @@
     var w = l.w || ''; if(/Snap share slipping|Next man up|Fill-in|Rising:/.test(w)) return false;   /* 12/1: a cold stretch no longer rules a floor leg out (home.py is_floor) */ if((l.fh || []).some(function(f){ return f[0] === 'bad'; })) return false; return true; }
   function shown(k){ var g = GROUPS[k]; if(pick[k] != null) return g[pick[k]];
     if(st.floor){ var fp = g.filter(isFloor); if(!fp.length) return null; var hb = fp[0]; fp.forEach(function(x){ if(x.p > hb.p) hb = x; }); return hb; }
+    if(g[0] && g[0].nm){ var bm = g[0]; g.forEach(function(x){ if(Math.abs(x.bk - 0.533) < Math.abs(bm.bk - 0.533)) bm = x; }); return bm; }   // 12/5: no model read - FanDuel's main line (about -114)
     var pool = st.clean ? g.filter(function(x){ return !x.w; }) : g; if(!pool.length) pool = g; var best = pool[0]; pool.forEach(function(x){ if(x.e > best.e) best = x; }); return best; }
   function fader(l, cls){
     var g = ladderOf(l); if(!g || g.length < 2 || isTD(l)) return '';
@@ -291,7 +292,7 @@
     if(st.best){ out = out.filter(function(l){ return shown(l.pl + '|' + l.m) === l || sel[l.i]; }); }
     // sort by the ladder's best rung so a row does not jump around when you fade it
     var bestE = {}, bestP = {}; legs.forEach(function(l){ var k = l.pl + '|' + l.m; if(bestE[k] == null || l.e > bestE[k]) bestE[k] = l.e; if(bestP[k] == null || l.p > bestP[k]) bestP[k] = l.p; });
-    var ke = function(l){ return st.best ? bestE[l.pl + '|' + l.m] : l.e; }, kp = function(l){ return st.best ? bestP[l.pl + '|' + l.m] : l.p; };
+    var ke = function(l){ return l.nm ? -9 : st.best ? bestE[l.pl + '|' + l.m] : l.e; }, kp = function(l){ return l.nm ? -9 : st.best ? bestP[l.pl + '|' + l.m] : l.p; };   // 12/5: price-only legs sort last on edge and on model %
     out.sort(function(a,b){ if(st.sort==='edge') return ke(b) - ke(a) || b.e - a.e; if(st.sort==='model') return kp(b) - kp(a) || b.p - a.p; if(st.sort==='odds') return b.o - a.o; if(st.sort==='kick') return (games[a.g].sort+a.g).localeCompare(games[b.g].sort+b.g) || b.e - a.e; return 0; });
     return out;
   }
@@ -310,9 +311,9 @@
     var g = games[l.g];
     return '<li class="lg' + (openPl[l.pl + '|' + l.m] ? ' open' : '') + '" data-i="' + l.i + '" data-orig="' + esc(ok) + '"><span class="pz">' + l.pos + '</span>' +
       '<span class="who"><b><a class="pname" href="/player/' + plSlug(l.pl) + '/" title="' + esc(l.pl) + ': lines at every book, hit rates, game log">' + esc(l.pl) + '</a>' + flagMark(l) + (l.gd ? ' <span class="gdo">' + esc(l.gd) + '</span>' : '') + '</b><span>' + l.tm + ' vs ' + l.opp + ' · ' + esc(g.kick) + '</span>' + ((l.dr && l.dr[0] != null) || (l.or && l.or[0] != null) ? '<span class="dprow">' + mupill(l) + '</span>' : '') + tierChip(l) + '</span>' +
-      '<span class="mk">' + (cyc.length > 1 ? '<span class="pn cyc" role="button" tabindex="0" data-orig="' + esc(ok) + '" title="Next prop for ' + esc(l.pl) + ' (' + (ci + 1) + ' of ' + cyc.length + ')"><i class="car">›</i><small>' + (ci + 1) + '/' + cyc.length + '</small></span>' : '') + '<span class="mkbtn" role="button" tabindex="0" title="Recent games and matchup">' + esc(l.ms) + l5(l) + '</span>' + (isTD(l) ? '' : isGL(l) ? '<small class="glsrc">' + (l.src === 'fd' ? 'FanDuel' : 'consensus') + '</small>' : (ladderOf(l).length > 1 && st.best ? ' ' + fader(l) : ' ' + lnTxt(l))) + ((l.dr && l.dr[0] != null) || (l.or && l.or[0] != null) ? '<span class="dprow m">' + mupill(l) + '</span>' : '') + '<small class="d">' + (l.src === 'cons' ? 'Mkt ' : 'FD ') + am(l.o) + (l.proj != null && l.m !== 'Anytime TD' ? ' · proj ' + l.proj : '') + '</small>' + bookStrip(l) + '<small class="bkl m">' + booksLine(l) + '</small><small class="mp">Model ' + pc(l.p) + ' · book ' + pc(l.bk) + (l.proj != null && l.m !== 'Anytime TD' ? ' · proj ' + l.proj : '') + ' · <b class="e ' + (l.e >= 0 ? 'up' : 'dn') + '">' + (l.e >= 0 ? '+' : '') + (l.e*100).toFixed(1) + ' edge</b></small></span>' +
-      '<span class="nums bk"><b>' + pc(l.p) + '</b><small>book ' + pc(l.bk) + '</small>' + trk(l) + scChip(l) + omChip(l) + sdChip(l) + '<span class="bar"><i style="width:' + Math.round(l.p*100) + '%"></i><em style="left:' + Math.round(l.bk*100) + '%"></em></span></span>' +
-      '<span class="nums"><b class="e ' + (l.e >= 0 ? 'up' : 'dn') + '">' + (l.e >= 0 ? '+' : '') + (l.e*100).toFixed(1) + '</b><small class="edgel" title="What is edge?">edge</small></span>' +
+      '<span class="mk">' + (cyc.length > 1 ? '<span class="pn cyc" role="button" tabindex="0" data-orig="' + esc(ok) + '" title="Next prop for ' + esc(l.pl) + ' (' + (ci + 1) + ' of ' + cyc.length + ')"><i class="car">›</i><small>' + (ci + 1) + '/' + cyc.length + '</small></span>' : '') + '<span class="mkbtn" role="button" tabindex="0" title="Recent games and matchup">' + esc(l.ms) + l5(l) + '</span>' + (isTD(l) ? '' : isGL(l) ? '<small class="glsrc">' + (l.src === 'fd' ? 'FanDuel' : 'consensus') + '</small>' : (ladderOf(l).length > 1 && st.best ? ' ' + fader(l) : ' ' + lnTxt(l))) + ((l.dr && l.dr[0] != null) || (l.or && l.or[0] != null) ? '<span class="dprow m">' + mupill(l) + '</span>' : '') + '<small class="d">' + (l.src === 'cons' ? 'Mkt ' : 'FD ') + am(l.o) + (l.proj != null && l.m !== 'Anytime TD' ? ' · proj ' + l.proj : '') + '</small>' + bookStrip(l) + '<small class="bkl m">' + booksLine(l) + '</small>' + (l.nm ? '<small class="mp">No model read · book ' + pc(l.bk) + '</small></span>' : '<small class="mp">Model ' + pc(l.p) + ' · book ' + pc(l.bk) + (l.proj != null && l.m !== 'Anytime TD' ? ' · proj ' + l.proj : '') + ' · <b class="e ' + (l.e >= 0 ? 'up' : 'dn') + '">' + (l.e >= 0 ? '+' : '') + (l.e*100).toFixed(1) + ' edge</b></small></span>') +
+      '<span class="nums bk"><b>' + (l.nm ? '—' : pc(l.p)) + '</b><small>book ' + pc(l.bk) + '</small>' + trk(l) + scChip(l) + omChip(l) + sdChip(l) + '<span class="bar"><i style="width:' + Math.round((l.nm ? 0 : l.p)*100) + '%"></i><em style="left:' + Math.round(l.bk*100) + '%"></em></span></span>' +
+      (l.nm ? '<span class="nums nmr"><b class="e">—</b><small class="edgel">no read</small></span>' : '<span class="nums"><b class="e ' + (l.e >= 0 ? 'up' : 'dn') + '">' + (l.e >= 0 ? '+' : '') + (l.e*100).toFixed(1) + '</b><small class="edgel" title="What is edge?">edge</small></span>') +
       (started(l.g) && !sel[l.i] ? '<button type="button" class="lockd" disabled>Started</button>' : '<button type="button" class="' + (sel[l.i] ? 'in' : '') + '">' + (sel[l.i] ? 'In slip' : '+ Add') + '</button>') + whyBlock(l) + histBlock(l) + altsBlock(l) + '</li>';
   }
   var openPl = {};   // player names whose "other markets" strip is open
@@ -417,7 +418,7 @@
     if(!openPl[l.pl + '|' + l.m]) return '';
     var seen = {}; seen[l.m] = true; var rows = [];
     if(isGL(l)){ rows = legs.filter(function(x){ return isGL(x) && !x.alt && x.g === l.g && x.i !== l.i; }); rows.sort(function(a,b){ return b.e - a.e; });
-      return '<div class="alts">' + rows.map(function(x){ return '<div class="ar" data-i="' + x.i + '"><span class="mk">' + esc(x.ms) + ' ' + esc(x.pl) + '<small>' + (x.src === 'cons' ? 'Mkt ' : 'FD ') + am(x.o) + ' · model ' + pc(x.p) + ' · book ' + pc(x.bk) + '</small></span><span class="nums"><b class="e ' + (x.e >= 0 ? 'up' : 'dn') + '">' + (x.e >= 0 ? '+' : '') + (x.e*100).toFixed(1) + '</b><small class="edgel">edge</small></span>' + (started(x.g) && !sel[x.i] ? '<button type="button" class="lockd" disabled>Started</button>' : '<button type="button" class="' + (sel[x.i] ? 'in' : '') + '">' + (sel[x.i] ? 'In slip' : '+ Add') + '</button>') + '</div>'; }).join('') + '</div>'; }
+      return '<div class="alts">' + rows.map(function(x){ return '<div class="ar" data-i="' + x.i + '"><span class="mk">' + esc(x.ms) + ' ' + esc(x.pl) + '<small>' + (x.src === 'cons' ? 'Mkt ' : 'FD ') + am(x.o) + (x.nm ? ' · no model read' : ' · model ' + pc(x.p)) + ' · book ' + pc(x.bk) + '</small></span>' + (x.nm ? '<span class="nums nmr"><b class="e">—</b><small class="edgel">no read</small></span>' : '<span class="nums"><b class="e ' + (x.e >= 0 ? 'up' : 'dn') + '">' + (x.e >= 0 ? '+' : '') + (x.e*100).toFixed(1) + '</b><small class="edgel">edge</small></span>') + (started(x.g) && !sel[x.i] ? '<button type="button" class="lockd" disabled>Started</button>' : '<button type="button" class="' + (sel[x.i] ? 'in' : '') + '">' + (sel[x.i] ? 'In slip' : '+ Add') + '</button>') + '</div>'; }).join('') + '</div>'; }
     Object.keys(GROUPS).forEach(function(k){ var g = GROUPS[k]; if(g[0].pl !== l.pl || seen[g[0].m]) return; seen[g[0].m] = true;
       if(g[0].gd.indexOf('CONFIRMED') === 0) return;
       var x = shown(k); if(!x) return; if(st.clean && x.w && !sel[x.i]){ var c = g.filter(function(y){ return !y.w; }); if(c.length){ var b = c[0]; c.forEach(function(y){ if(y.e > b.e) b = y; }); x = b; } }
@@ -431,8 +432,8 @@
     var snrow = snChip(l) ? '<div class="snrow">' + snChip(l) + '</div>' : '';
     if(!rows.length) return '<div class="alts">' + snrow + '<div class="none">No other FanDuel markets for ' + esc(l.pl) + ' this week.</div></div>';
     return '<div class="alts">' + snrow + rows.map(function(x){
-      return '<div class="ar" data-i="' + x.i + '"><span class="mk"><span class="mkbtn" role="button" tabindex="0" title="Recent games and matchup">' + esc(x.ms) + l5(x) + '</span>' + (isTD(x) ? '' : isGL(x) ? ' ' + esc(x.pl) : (ladderOf(x).length > 1 ? ' ' + fader(x) : ' ' + lnTxt(x))) + '<small>' + (x.src === 'cons' ? 'Mkt ' : 'FD ') + am(x.o) + (x.proj != null && x.m !== 'Anytime TD' ? ' · proj ' + x.proj : '') + ' · model ' + pc(x.p) + trk(x) + ' · book ' + pc(x.bk) + '</small>' + dpill(x) + flagMark(x) + '</span>' +
-        '<span class="nums"><b class="e ' + (x.e >= 0 ? 'up' : 'dn') + '">' + (x.e >= 0 ? '+' : '') + (x.e*100).toFixed(1) + '</b><small class="edgel" title="What is edge?">edge</small></span>' +
+      return '<div class="ar" data-i="' + x.i + '"><span class="mk"><span class="mkbtn" role="button" tabindex="0" title="Recent games and matchup">' + esc(x.ms) + l5(x) + '</span>' + (isTD(x) ? '' : isGL(x) ? ' ' + esc(x.pl) : (ladderOf(x).length > 1 ? ' ' + fader(x) : ' ' + lnTxt(x))) + '<small>' + (x.src === 'cons' ? 'Mkt ' : 'FD ') + am(x.o) + (x.proj != null && x.m !== 'Anytime TD' ? ' · proj ' + x.proj : '') + (x.nm ? ' · no model read' : ' · model ' + pc(x.p) + trk(x)) + ' · book ' + pc(x.bk) + '</small>' + dpill(x) + flagMark(x) + '</span>' +
+        (x.nm ? '<span class="nums nmr"><b class="e">—</b><small class="edgel">no read</small></span>' : '<span class="nums"><b class="e ' + (x.e >= 0 ? 'up' : 'dn') + '">' + (x.e >= 0 ? '+' : '') + (x.e*100).toFixed(1) + '</b><small class="edgel" title="What is edge?">edge</small></span>') +
         (started(x.g) && !sel[x.i] ? '<button type="button" class="lockd" disabled>Started</button>' : '<button type="button" class="' + (sel[x.i] ? 'in' : '') + '">' + (sel[x.i] ? 'In slip' : '+ Add') + '</button>') + whyBlock(x) + histBlock(x) + '</div>';
     }).join('') + '</div>';
   }
@@ -473,7 +474,7 @@
     function cell(l, top){
       if(!l) return '<span class="glb none">—</span>';
       var e = l.e*100, cls = 'glb' + (sel[l.i] ? ' in' : '') + (l.w ? ' flag' : '');
-      var tip = l.pl + ' · ' + (l.src === 'fd' ? 'FanDuel ' : 'market ') + am(l.o) + ' · model ' + pc(l.p) + ' vs book ' + pc(l.bk) + (l.w ? ' · ' + l.w : '');
+      var tip = l.pl + ' · ' + (l.src === 'fd' ? 'FanDuel ' : 'market ') + am(l.o) + (l.nm ? ' · no model read · book ' + pc(l.bk) : ' · model ' + pc(l.p) + ' vs book ' + pc(l.bk)) + (l.w ? ' · ' + l.w : '');
       return '<button type="button" class="' + cls + '" data-i="' + l.i + '" title="' + esc(tip) + '"' + (off && !sel[l.i] ? ' disabled' : '') + '>' + (top ? '<small>' + top + '</small>' : '') +
         '<b>' + am(l.o) + '</b><i class="' + (e >= 0 ? 'up' : 'dn') + '">' + (l.w ? '⚠ ' : '') + (e >= 0 ? '+' : '') + e.toFixed(1) + '</i></button>';
     }
@@ -531,7 +532,7 @@
     function one(gid){
       var g = games[gid], gl = gameLegs(gid), off = started(gid), open = !!openG[gid] && !off;
       // 11/17: the game's "best edge" names a leg worth opening - not a touchdown long shot with no role (owner on Giddens +3300: "no shot") and not a high-risk leg
-      var best = null; gl.forEach(function(l){ if(isTD(l) && !l.tdr) return; try { if(riskScore(l) >= 4) return; } catch(e){} if(!best || l.e > best.e) best = l; });
+      var best = null; gl.forEach(function(l){ if(l.nm || (isTD(l) && !l.tdr)) return; try { if(riskScore(l) >= 4) return; } catch(e){} if(!best || l.e > best.e) best = l; });
       var nAll = legs.filter(function(l){ return l.g === gid; }).length;
       var fav = g.pa >= g.pb ? g.a : g.b, mar = Math.abs(g.pa - g.pb);
       var hx = sides(g);
@@ -551,7 +552,7 @@
         var PN = {QB: 'Quarterbacks', RB: 'Running backs', WR: 'Wide receivers', TE: 'Tight ends', X: 'Other'};
         var lastN = function(n){ var q = String(n).replace(/\s+(Jr\.?|Sr\.?|II|III|IV|V)$/i, '').split(' '); return (q.length > 2 && /^(St\.?|Van|De|Del|La|Le|Mc)$/i.test(q[q.length - 2]) ? q[q.length - 2] + ' ' : '') + q[q.length - 1]; };
         var teams = [hx.l.t, hx.r.t]; body = '<div class="gbody cmp">' + teams.map(function(tm){
-          var rows = gl.filter(function(l){ return l.tm === tm; }).sort(function(a,b){ return (posOrd[a.pos] != null ? posOrd[a.pos] : 9) - (posOrd[b.pos] != null ? posOrd[b.pos] : 9) || b.p - a.p; });
+          var rows = gl.filter(function(l){ return l.tm === tm; }).sort(function(a,b){ return (posOrd[a.pos] != null ? posOrd[a.pos] : 9) - (posOrd[b.pos] != null ? posOrd[b.pos] : 9) || (a.nm ? 1 : 0) - (b.nm ? 1 : 0) || b.p - a.p; });
           // owner 11/30 1:49 AM ("get rid of the position folders and just have all the players now that the cards look like this. Keep it in
           // the same order"): every player's shut card in one list per team, QB, RB, WR, TE, then the rest - each card opens on its arrow
           var html = rows.length ? '<ul class="legs pall">' + cards(rows, true) + '</ul>' : '';
@@ -693,7 +694,7 @@
     // point. Week 9: legs that drifted hit 6 pts under their price, legs that shortened 7 over (71 and 67 legs - a lean, not proof).
     try { var mv = !l.gl && window.BSRisk && window.BSRisk.move && window.BSRisk.move(legKey(l)); if(mv && !mv.news && mv.dir === 'DRIFTED') s += 1; } catch(e){}
     // owner 11/15: these four never wash out against good flags (keep in step with sweep.HARD_RISK)
-    if((l.fl || []).some(function(f){ return f[1] === 'Losing zone' || f[1] === 'Fringe role' || f[1] === 'Blowout script' || f[1] === 'Target squeeze' || f[1] === 'Losing side' || f[1] === 'Near-zero risk' || f[1] === 'Avoid (BetSweep)'; })) s = Math.max(s, 2);
+    if((l.fl || []).some(function(f){ return f[1] === 'Losing zone' || f[1] === 'Fringe role' || f[1] === 'Blowout script' || f[1] === 'Target squeeze' || f[1] === 'Losing side' || f[1] === 'Near-zero risk' || f[1] === 'Avoid (BetSweep)' || f[1] === 'No model read'; })) s = Math.max(s, 2);
     var v = window.BSRisk && window.BSRisk.verdict(l.pl, l.m); if(v) s += v.level === 'block' ? 10 : v.level === 'warn' ? 3 : -1; return Math.max(0, s); }
   function riskTag(l){ if(isGL(l)) return ''; var s = riskScore(l); if(s < 2) return ''; var hi = s >= 4;
     return ' <span class="rsk' + (hi ? ' hi' : '') + '" title="Risk score ' + s + ': model flags plus live injury / weather / BetSweep notes">' + (hi ? 'High risk' : 'Some risk') + '</span>'; }
@@ -844,7 +845,7 @@
     ul.innerHTML = ls.map(function(l){ var lad = !isGL(l) && !isTD(l) && l.m !== 'First TD' && ladderOf(l).length > 1, tm2 = isGL(l) ? (l.side || l.tm || '') : l.tm;
       return '<li class="l2"><i class="hm"' + (tm2 ? ' data-hm="' + esc(tm2) + '" role="img" aria-label="' + esc(tm2) + '"' : '') + '></i><div class="t"><b>' + (isGL(l) ? esc(l.pl) : '<a class="pnl" href="/player/' + plSlug(l.pl) + '/">' + esc(l.pl) + '</a>') + ' ' + (isGL(l) ? '<small class="glsrc">' + esc(l.ms) + (l.src === 'fd' ? '' : ' · consensus') + '</small>' : l.m === 'First TD' ? 'first TD scorer' : isTD(l) ? 'anytime TD' : esc(lms(l)) + (lad ? '' : ' ' + lnTxt(l))) + riskTag(l) + flagMark(l) + '</b>'
         + (lad ? '<span class="ln2">' + fader(l, 'sl') + '</span>' : '')
-        + '<small>' + (started(l.g) ? '<em class="stx">Game started</em> · ' : '') + esc(l.tm) + ' vs ' + esc(l.opp) + ' · model ' + pc(l.p) + ' vs book ' + pc(l.bk) + ' · <i class="e ' + (l.e>=0?'up':'dn') + '">' + (l.e>=0?'+':'') + (l.e*100).toFixed(1) + '</i></small></div>'
+        + '<small>' + (started(l.g) ? '<em class="stx">Game started</em> · ' : '') + esc(l.tm) + ' vs ' + esc(l.opp) + (l.nm ? ' · <b class="nmr">no model read</b> · book ' + pc(l.bk) : ' · model ' + pc(l.p) + ' vs book ' + pc(l.bk) + ' · <i class="e ' + (l.e>=0?'up':'dn') + '">' + (l.e>=0?'+':'') + (l.e*100).toFixed(1) + '</i>') + '</small></div>'
         + '<em class="o2">' + (l.src === 'cons' ? 'Mkt ' : '') + am(l.o) + '</em><button class="x" type="button" data-i="' + l.i + '" aria-label="remove">✕</button>' + whyBlock(l) + '</li>'; }).join('');
     var bls = bookLegs(ls), implied = ls.length - bls.length;
     var sp = slipPrice(ls), bookDec = sp.d, bookP = 1/bookDec;
@@ -877,6 +878,9 @@
     function un(a){ return a.filter(function(x, i){ return a.indexOf(x) === i; }); }   // a player named once, however many of his legs
     if(sgp.length) note('info', sgp.length + ' game' + (sgp.length>1?'s':'') + ' with multiple legs (correlation priced in)',
       (sgp.length > 1 ? sgp.length + ' games have' : 'One game has') + ' more than one leg. The chance above already allows for how legs from the same game rise and fall together.');
+    // 12/5: a price-only leg's "chance" is FanDuel's own price, so the slip's model number says nothing for or against it
+    var nmP = un(ls.filter(function(l){ return l.nm; }).map(function(l){ return l.pl; }));
+    if(nmP.length) note('read', 'no model read: ' + nmP.join(', '), nm(nmP) + (nmP.length > 1 ? ' have' : ' has') + ' no model read, so the model chance above counts FanDuel\'s own price for ' + (nmP.length > 1 ? 'those legs' : 'that leg') + ' - it says nothing for or against ' + (nmP.length > 1 ? 'them' : 'it') + '. Play ' + (nmP.length > 1 ? 'them' : 'it') + ' on the opportunity.');
     var pls = {}; ls.forEach(function(l){ pls[l.pl] = (pls[l.pl]||0)+1; }); var dupe = Object.keys(pls).filter(function(p){ return pls[p] > 1; });
     if(dupe.length) note('risk', 'same player twice: ' + dupe.join(', '), nm(dupe) + (dupe.length > 1 ? ' are each' : ' is') + ' in this slip more than once. One quiet game from ' + (dupe.length > 1 ? 'either' : 'him') + ' loses every one of those legs.');
     // owner 11/15 (legs that fail together): the quarterback's passing legs and his pass catchers' receiving legs are one bet on that
@@ -944,11 +948,11 @@
     if(ls.some(function(l){ return l.m === 'First TD'; }) && !flags.some(function(f){ return f.indexOf('never both') >= 0; })) note('info', 'First TD is a high-variance market: the model treats it as independent of the other legs except the rules above',
       'First TD is a long shot by nature: the model prices it on its own, apart from the other legs.');
     if(flags.some(function(f){ return f.indexOf('never both') >= 0 || f.indexOf('slip is dead') >= 0; })){ $('#take').innerHTML = '<b>This slip cannot win as built</b> - see the warning below.'; }
-    var NH = {fix: 'Fix before you bet', fight: 'Legs working against each other', risk: 'Legs that fall together', info: 'Worth knowing'};
+    var NH = {fix: 'Fix before you bet', fight: 'Legs working against each other', risk: 'Legs that fall together', read: 'No model read', info: 'Worth knowing'};
     function noteGroups(ks){ return ks.map(function(k){ var x = notes.filter(function(n){ return n.k === k; }); if(!x.length) return '';
       return '<div class="nt ' + k + '"><b>' + NH[k] + '</b><ul>' + x.map(function(n){ return '<li>' + esc(n.t) + (n.fix ? '<br><button type="button" class="ntfix" data-ntdrop="' + n.fix.drop.join(',') + '">' + esc(n.fix.label) + '</button>' : '') + '</li>'; }).join('') + '</ul></div>'; }).join(''); }
-    var sn = $('#snotes'); if(sn){ var top = noteGroups(['fix', 'fight', 'risk']); sn.innerHTML = top; sn.hidden = !top; }
-    $('#flags').innerHTML = noteGroups(sn ? ['info'] : ['fix', 'fight', 'risk', 'info']);
+    var sn = $('#snotes'); if(sn){ var top = noteGroups(['fix', 'fight', 'risk', 'read']); sn.innerHTML = top; sn.hidden = !top; }
+    $('#flags').innerHTML = noteGroups(sn ? ['info'] : ['fix', 'fight', 'risk', 'read', 'info']);
     try { sweepBlock(ls, fair, bookDec, flags); } catch(e){ var _sv = $('#sweepv'); if(_sv) _sv.hidden = true; }
     $('.slipbar b').textContent = ls.length + ' leg' + (ls.length>1?'s':'') + ' · FD ' + (sp.same && !sp.quoted ? '≈' : '') + decToAm(bookDec) + ' · fair ' + toAm(fair);
     XR = {ls: ls, dec: bookDec, fair: fair, same: sp.same && !sp.quoted};
@@ -1076,7 +1080,7 @@
     var MKLOW = false;
     function mkList(){ MKLOW = false; var m = mkTarget(); if(m === null) return S; if(!m) return [];
       var best = {};
-      legs.forEach(function(l){ if(l.m !== m || isGL(l) || started(l.g) || (l.gd || '').indexOf('CONFIRMED') === 0 || l.o == null || l.p == null) return;
+      legs.forEach(function(l){ if(l.nm || l.m !== m || isGL(l) || started(l.g) || (l.gd || '').indexOf('CONFIRMED') === 0 || l.o == null || l.p == null) return;
         var td = isTD(l); if(!td && (l.o < -250 || l.o > 200)) return;
         var k = l.pl, cur = best[k], d = Math.abs(imp(l.o) - imp(-110));
         if(!cur || (td ? l.p > cur.l.p : d < cur.d)) best[k] = {l: l, d: d}; });
@@ -1125,6 +1129,7 @@
   var LADB = {}; legs.forEach(function(l){ if(!isGL(l) && !isTD(l) && !l.u && l.proj && l.ln){ var c = l.proj / l.ln - 1; if(c >= 0.10 && c < 0.25) LADB[l.pl + '|' + l.m] = 1; } });
   function smartLeg(l){
     if(isGL(l)) return true;
+    if(l.nm) return false;   // 12/5: a price-only leg (no model read) is never picked for anyone
     var pm = l.pm != null ? l.pm : l.p;
     if(l.o <= -250 && !(pm >= l.bk + 0.03)) return false;
     if(l.m === 'Longest Reception' && !(l.e >= 0.02)) return false;
@@ -1276,7 +1281,7 @@
   function addBtn(l){ return started(l.g) && !sel[l.i] ? '<button type="button" class="add lockd" disabled>Started</button>' : '<button type="button" class="add' + (sel[l.i] ? ' in' : '') + '">' + (sel[l.i] ? 'In slip ✓' : '+ Add') + '</button>'; }
   function boxBody(l){   // the parts that change with the slider / switch
     return '<div class="pbm">' + l5(l) + mupill(l) + (l.proj != null && !isTD(l) ? '<small class="proj">proj ' + l.proj + '</small>' : '') + '</div>' +
-      '<div class="pbp"><span class="pbk">' + pricesHtml(l) + '</span><span class="pbn"><b>' + pc(l.p) + '</b><small>model' + trk(l) + '</small>' + scChip(l) + omChip(l) + sdChip(l) + '</span><span class="pbn"><b>' + pc(l.bk) + '</b><small>book</small></span><span class="pbn"><b class="e ' + (l.e >= 0 ? 'up' : 'dn') + '">' + (l.e >= 0 ? '+' : '') + (l.e*100).toFixed(1) + '</b><small>edge</small></span>' + addBtn(l) + '</div>' + tierChip(l);
+      '<div class="pbp"><span class="pbk">' + pricesHtml(l) + '</span>' + (l.nm ? '<span class="pbn nmr" title="No model read: the model has no projection for him this week, so this is FanDuel\'s price as posted"><b>—</b><small>no model read</small></span><span class="pbn"><b>' + pc(l.bk) + '</b><small>book</small></span><span class="pbn nmr"><b>—</b><small>edge</small></span>' : '<span class="pbn"><b>' + pc(l.p) + '</b><small>model' + trk(l) + '</small>' + scChip(l) + omChip(l) + sdChip(l) + '</span><span class="pbn"><b>' + pc(l.bk) + '</b><small>book</small></span><span class="pbn"><b class="e ' + (l.e >= 0 ? 'up' : 'dn') + '">' + (l.e >= 0 ? '+' : '') + (l.e*100).toFixed(1) + '</b><small>edge</small></span>') + addBtn(l) + '</div>' + tierChip(l);
   }
   function statBox(pl, m, pos){
     var g = ladder(pl, m); if(!g.length) return ''; var l = boxLeg(pl, m); var s = BOX[pl + '|' + m] || {}; var u = UND[pl + '|' + m]; var under = s.side === 'u' && u;
@@ -1458,7 +1463,7 @@
   function slipText(){
     var ls = slipLegs(); if(!ls.length) return '';
     var sp = slipPrice(ls), bookDec = sp.d, fair = joint(ls);
-    return 'BetSweep slip · Week ' + D.week + '\n' + ls.map(function(l){ return '• ' + legText(l) + ' (' + am(l.o) + ') — model ' + pc(l.p) + ' vs book ' + pc(l.bk); }).join('\n') + '\nFanDuel ' + (sp.same && !sp.quoted ? 'about ' : '') + decToAm(bookDec) + (sp.quoted ? ' (FanDuel\'s same-game price)' : sp.same ? ' (same-game estimate)' : '') + ' · model fair ' + toAm(fair) + ' (' + pc(fair) + ')\nbetsweep.co';
+    return 'BetSweep slip · Week ' + D.week + '\n' + ls.map(function(l){ return '• ' + legText(l) + ' (' + am(l.o) + ') — ' + (l.nm ? 'no model read (FanDuel ' + pc(l.bk) + ')' : 'model ' + pc(l.p) + ' vs book ' + pc(l.bk)); }).join('\n') + '\nFanDuel ' + (sp.same && !sp.quoted ? 'about ' : '') + decToAm(bookDec) + (sp.quoted ? ' (FanDuel\'s same-game price)' : sp.same ? ' (same-game estimate)' : '') + ' · model fair ' + toAm(fair) + ' (' + pc(fair) + ')\nbetsweep.co';
   }
 
   $('#copy').addEventListener('click', function(){
