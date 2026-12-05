@@ -328,6 +328,9 @@ for r in ranks_raw[1:]:
     if str(r[0]).startswith("LAST 3"): block = RANKS3; continue
     if r[0] == "Defense" or r[0] == "": continue
     if len(r) > 1 and num(r[1]) is not None: block[r[0]] = [int(float(x)) if num(x) is not None else None for x in r[1:16]]
+import rank_check as _RC
+if _RC.degenerate(RANKS3):          # 12/5: every team tied at #1 over the last 3 weeks is an empty window, not a ranking - show no L3 rank
+    print("warn: the defense ranks' last-3 block is all one rank - the boards show no L3 ranks (rank_check.py)"); RANKS3.clear()
 def drank(opp, col, last3=False):
     t = (RANKS3 if last3 else RANKS).get(opp); return None if not t or col not in DCOL else t[DCOL[col]]
 def rank_color(r):

@@ -167,6 +167,10 @@ try:
         if r[0] in ("Defense", ""): continue
         if len(r) > 1 and num(r[1]) is not None: blk[r[0]] = [int(float(x)) if num(x) is not None else None for x in r[1:16]]
 except Exception: DCOL = {}
+try:                                # 12/5: a last-3 block that is all one rank (the sheet read an empty window) shows no L3 rank rather than "L3 #1"
+    import rank_check as _RC
+    if _RC.degenerate(RANKS3): print("warn: the defense ranks' last-3 block is all one rank - no L3 ranks on the builder (rank_check.py)"); RANKS3 = {}
+except ImportError: pass
 def rank_col(pos, m):
     if m == "Passing Yards": return "QB Pass Yds"
     if m == "Passing TDs" and pos == "QB": return "QB Pass TD"   # 11/19: the passing-TD legs get the matchup pill their table row already had

@@ -5522,3 +5522,24 @@ Races - what was checked:
   "—" for our rating and total and says why ("Our rating covers FBS teams only, and X is not one ... It is not graded"); the previews
   page drops the rating sentence; sports/cfb/grade.lock never locks it, so it never enters the record. A board from before the flag reads
   as rated. tests/cfb_board.py 63 passed.
+
+## 12/5 2:45 AM CT: "Every matchup is saying L3 #1" (owner) - the sheet's rank tab stopped at row 3000
+- Cause: every formula in 'AUTO - Defensive Stat Matchup Ranks' read 'AUTO - Player Game Log' rows 2-3000 only. The log had reached
+  row 4006 (Week 12); row 3000 is mid-Week 9. The last-3 block (Weeks 10-12 for Week 13) saw no games, every team tied, all #1 - since
+  the Week 13 rollover (12/1 ~11 AM CT). Quieter and older: the season ranks have left out the newest weeks since Week 10's rows went
+  past row 3000 (Week 11 boards), so the matchup ranks on boards, flags, the builder's pills and risk checks (the matchup rule) ran on
+  Weeks 1 to mid-9 for Weeks 11-13. On the full log 426 of 480 season ranks differ, 33 by 10+ spots.
+- Fix (owner 12/5 ~1:45 AM, "Yes, fix the sheet tab"): the tab's game-log ranges are open-ended ($A$2:$A ...): 6,738 range ends in the
+  480 season cells and the last-3 formula, nothing else changed. A copy of the old formulas: work/sheet_backup/defstat_ranks_formulas_2026-12-05.json
+  (local, not committed). The mirror after the fix matched an independent recomputation from the log: 480 of 480 season, 480 of 480
+  last 3 (32 different ranks). Published 12/5 2:09 AM CT; LA reads "#30 ... #32 last 3 weeks".
+- Same owner answer, second question ("Yes, widen them too"): '2026 Player Props Edge Finder' (not mirrored; the owner's own tool) had
+  the same game-log limit and read 'AUTO - WR CB Matchups' only to row 300 (Week 13's chart is rows 599-682). Both open-ended now, 1,499
+  rows. The batch API answered "service unavailable" to large find-and-replace calls: done in 300-400 row chunks, each chunk's
+  replacements in one call so no formula is left with ranges of two sizes. ('BET - WR CB Review'!...$250 in that tab: not touched.)
+- Guards: rank_check.py recomputes the whole tab from the mirrored log (the sheet's own rule) and is a soft desk step ("defense ranks
+  check" on /status/) and a fast suite (tests/rank_check.py, with the live mirror when IN is set). build_boards, build_builder and
+  flags drop a last-3 block that is all one rank (rank_check.degenerate), so a broken window shows no L3 rank instead of "L3 #1".
+- Still capped elsewhere, fine today: V2 - Slip Builder reads V2 - Leg Board to row 1604 (1,591 rows used); V2 - Alt Line Checker's
+  player list (Z2) reads AUTO - QB Projections only to row 60 (QBs below row 60 - Rattler 66, McKee 68, Shough 73 - are not in that
+  list); AUTO - TD Opportunity Model reads AUTO - Weekly Availability to row 547 (its grid end). Ask before changing any of them.

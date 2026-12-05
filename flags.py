@@ -149,6 +149,10 @@ class Engine:
                 if str(r[0]).startswith("LAST 3"): cur = self.RANKS3; continue
                 if r[0] in ("Defense", "") or len(r) < 2 or _num(r[1]) is None: continue
                 cur[r[0]] = [int(float(x)) if _num(x) is not None else None for x in r[1:16]]
+            try:                    # 12/5: a last-3 block that is all one rank (an empty window) is no ranking: no "Matchup shifting" flag from it
+                import rank_check as _RC
+                if _RC.degenerate(self.RANKS3): self.RANKS3 = {}
+            except Exception: pass
         # offense ranks (offranks.py, owner 10/29): the player's own team in the same stat, shown in every matchup flag's text. Text only -
         # the flag kinds (good / bad / info) and the rules that set them are unchanged, so no pick, filter or parlay gate moves.
         try:

@@ -42,6 +42,7 @@ DESK = [
     ("availability reach", "avail_check.py", "soft"),
     ("snap trends", "build_snaps.py", "soft"),
     ("strength of schedule", "build_sos.py", "soft"),
+    ("defense ranks check", "rank_check.py", "soft"),   # 12/5: the sheet's rank tab recomputed from the game log it reads (it had stopped at row 3000)
 ]
 BUILD = [
     # 12/3 (owner 1:44 AM: "Cool do that"): a frozen leg on a player who played and recorded nothing is graded at zero, in the build's own
