@@ -5652,3 +5652,19 @@ Races - what was checked:
 - risk.py move chip: "market moving our way" only when the move is toward the model's number. Otherwise "price shorter · model disagrees", "price longer · model agrees" or "market drifted". With no p it falls back to the old wording.
 - tests/moves_page.py is in the full gate (11 checks, fixture served in place of the data file).
 - 12/5 5:05 PM: the status alert (owner 4:07 PM: "Sure that'd be helpful") is in the same alert function. It reads data/build-status.json, data/pulse.json and data/price-moves.json and pushes the owner RED lines only: build > 48h, pulse > 12h, price check > 6h, a failed non-soft step, checks not ok, or a fresh row graded bad (graded on the clock when it carries g, as /status/ does). One push a run; push_sent status|<what>|<date> (STATUS); nothing midnight-7 AM CT; url /status/, tag bs-status. No SQL. Owner redeploys slip-alerts.ts (owner_send copy matches gp/push).
+
+## 12/5 5:20 PM CT: alert function crash, price-only lines on player pages, Travis Hunter as a two-way player
+- Alert function crash: from 18:00 UTC, every slip-alerts run logged "risk Error: risk_feed: 400 PGRST102 All object keys must match". Found with the Supabase query_logs connector (read-only).
+  - Cause: weather rows carry `players` and injury rows did not, and a bulk PostgREST insert needs the same keys on every object. The first Sunday game with a bad forecast inside 24 hours put both kinds in one batch.
+  - Effect: the throw skipped the rest of the "live risk list + promo watch" block - the risk_feed upsert and cleanup, promo watch, the price-move digest, the news edge and the status alert.
+  - Fix: rows are normalized to the union of keys (null fill) before the write. Owner redeploy needed (sent 5:12 PM).
+  - Check after the redeploy: function_logs show no PGRST102, and the run summary's "risk" is above 0.
+- Player pages (owner 5:02 PM "Yes add them there"):
+  - plydata attaches builder_data "nm" legs as p["nm"]. Only build_players reads them; build_usage, home and the others still see p["legs"] only.
+  - build_players uses allp(p) for page selection, props, the last-10 line, flags, buttons, the directory and index.json. A price-only row has class mp nmr / e nmr with a dash; the group summary says "no model read"; a note goes under the props.
+  - A player whose lines are all price-only gets the builder's PF flags at the top of "What the model sees".
+- Two-way players (owner: "Hunter is a CB but is a 2 way player. He also plays wr some"):
+  - plydata builds a price-only player's games from nflverse rows at any position (`other`), and p["listed"] (e.g. CB) shows in the header as "also CB".
+  - nmlegs.two_way() reads the snap counts: 30%+ defensive snaps on average over the last 4 games plus some offensive snaps gives an info flag "Two-way player" with the shares and snap counts.
+  - Hunter is still priced FanDuel-only: the sheet has no projection for him. Putting him in the WR projection tab is the owner's call (sheet).
+- tests/nm_legs.py: 28 checks, including each price-only player's page.
