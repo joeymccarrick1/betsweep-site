@@ -39,6 +39,14 @@ PARAMS = {                        # picked on 2025-26 by `backtest.py --tune` (l
     # Tested the same day and NOT kept (no gain on 2026-27): defence by position group, head-to-head this season, short rest
     # (league dates only), similar-defence weighting, and defence by exact role on this season's elevens (exp/epl_roles.py).
     "form_n": 8, "form_k_goal": 450.0, "form_w_goal": 0.25, "form_k_shots": 180.0, "form_w_shots": 0.5,
+    # 12/5: defenders' goal chances pulled toward the defenders' average. The goal legs where the model beat FanDuel's price went 0 for
+    # 28 (12/1-12/5), nearly all defenders at +1300 to +2500, and the backtest (research/epl_defenders.py, starts, no keepers) shows why:
+    # a defender's projection is well calibrated under 5%, but above it the model ran far high in both seasons - 2025-26 said 9.6% for
+    # 8-12% defenders (scored 6.8%) and 15.0% over 12% (scored 8.4%); 2026-27 said 14.7% over 12% (scored 7.1%). Their rate rests on a
+    # few set-piece goals, so a high one is mostly luck. x' = c * M * (x / M) ** a for defenders, a and c picked on 2025-26 by log loss,
+    # judged on 2026-27: all starts 0.29589 -> 0.29508, defenders 0.14833 -> 0.14639 (a flat x0.85 gave 0.29516 / 0.14659). Forwards and
+    # midfielders were tried the same way and did not hold on 2026-27, so they are left alone. def_pull_a = 1.0 turns it off.
+    "def_pull_a": 0.55, "def_pull_c": 0.925, "def_pull_m": 0.0446,
     "w_env": 1.0,                 # how much of the opponent/home factor reaches the player number
     "start_min_k": 1.0,           # starts of prior mixed into 'minutes when he starts'
 }
@@ -200,6 +208,10 @@ def player_projections(pm, wf_goals, wf_shots, params=None):
         fs = np.power(((90.0 * (sx + P["form_k_shots"] * p["r90_shots"] / 90.0) / (mn + P["form_k_shots"])) / p["r90_shots"].where(p["r90_shots"] > 0)).fillna(1.0).clip(0.3, 3.0), P["form_w_shots"])
     p["form_goal"], p["form_shots"] = fg, fs
     p["proj_xg"] = frac * (0.7 * p["r90_xg"] + 0.3 * p["r90_goals"]) * eg * cal * fg
+    if P.get("def_pull_a", 1.0) != 1.0 and "position" in p.columns:
+        dk = (p["position"] == "Defender") & (p["proj_xg"] > 0)
+        M = P["def_pull_m"]
+        p.loc[dk, "proj_xg"] = P.get("def_pull_c", 1.0) * M * np.power(p.loc[dk, "proj_xg"] / M, P["def_pull_a"])
     p["p_goal"] = 1.0 - np.exp(-p["proj_xg"])
     p["proj_shots"] = frac * p["r90_shots"] * es * fs
     p["proj_sot"] = frac * p["r90_sot"] * es
