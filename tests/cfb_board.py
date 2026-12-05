@@ -261,6 +261,19 @@ async def main():
     check(all(abs(g["mkt"]["home"] + g["mkt"]["away"] - g["line"]["total"]) < 0.11 and abs((g["mkt"]["home"] - g["mkt"]["away"]) + g["line"]["spread"]) < 0.11 and 20 <= g["line"]["total"] <= 95 and abs(g["line"]["spread"]) <= 60 for g in lined)
           and all(3 < g["model"]["home"] < 75 and 3 < g["model"]["away"] < 75 and 0 < g["model"]["p_home"] < 1 and g["home"] in B["teams"] and g["away"] in B["teams"] for g in G),
           "every posted line: the two implied scores add up to the total and differ by the spread; every game has our rating's points for both sides, in a football game's range")
+    # 12/5: the Game previews page (build_sport_pages.c_previews) shows each final's score - it had shown a bare dash - and reads a
+    # game that has kicked off in the past tense, from the numbers it was locked with
+    pv = os.path.join(ROOT, "cfb", "previews", "index.html")
+    if os.path.exists(pv):
+        P_ = open(pv, encoding="utf-8").read(); bad = []
+        for g in G:
+            i = P_.find(f'id="{g["key"]}"'); sec = P_[i: P_.find("</section>", i)] if i >= 0 else ""
+            m = re.search(r'<div class="mid">(.*?)</div>', sec, re.S); mid = re.sub(r"<[^>]+>", " ", m.group(1)) if m else ""
+            sc = g.get("score") or {}
+            if not sec: bad.append(f'{g["key"]}: no section')
+            elif g.get("state") in ("in", "post") and sc and f'{sc["away"]}–{sc["home"]}' not in mid: bad.append(f'{g["key"]}: mid {mid.strip()!r}')
+            elif g.get("locked") and g.get("mkt") and "At kickoff the book had" not in sec: bad.append(f'{g["key"]}: not in the past tense')
+        check(not bad, f"Game previews: a section a game; each of the {sum(1 for g in G if g.get('state') in ('in', 'post'))} games under way or over shows its score, and reads its kickoff numbers in the past tense {bad[:3]}")
     sm = open(os.path.join(ROOT, "sitemap.xml"), encoding="utf-8").read() if os.path.exists(os.path.join(ROOT, "sitemap.xml")) else ""
     linkers = [rel for rel in ("index.html", "boards/index.html", "build/index.html", "stocks/index.html", "social/index.html") if os.path.exists(os.path.join(ROOT, rel)) and re.search(r'href="/cfb/?"', open(os.path.join(ROOT, rel), encoding="utf-8", errors="ignore").read())]
     check("/cfb/" not in sm and not linkers, f"it is a preview: not in the sitemap, and no NFL page or menu links to it ({linkers})")

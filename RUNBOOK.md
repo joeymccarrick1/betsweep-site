@@ -5485,3 +5485,7 @@ Races - what was checked:
 - build_cfb.order(): the 12/5 slate order (still to play first, finals newest first) is one function the page and its test share. The
   reorder had broken tests/cfb_board.py (6 fails, it compared cards in feed order) without anyone seeing it: cfb_board and nba_board were
   not in the publish gate. Both are in SUITES_FULL now (8 s and 19 s). Local work: build_cfb.py --board FILE --record FILE --locks a,b.
+- The CFB Game previews page (build_sport_pages.c_previews) showed a bare dash for every final: it looked the score up by team code, the
+  board keys it "home"/"away". Fixed; it reads out/cfb_board.json, so it also gets the kickoff numbers, and a game under way or over now
+  reads them in the past tense ("At kickoff the book had LIB by 11.5 ... BetSweep's rating said LIB 28-16"). tests/cfb_board.py checks
+  the built previews page for both.

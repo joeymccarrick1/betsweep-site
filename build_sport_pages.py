@@ -1127,11 +1127,12 @@ def c_previews(B):
         a, h = g["away"], g["home"]; ta, th = T.get(a) or {}, T.get(h) or {}
         mk, md, L = g.get("mkt") or {}, g.get("model") or {}, g.get("line") or {}
         lead = ""
+        past = g.get("state") in ("in", "post")      # 12/5: a game under way or over is drawn with its kickoff numbers (build_cfb.apply_locks), so they read in the past tense
         if mk:
             fav = h if (mk.get("margin") or 0) >= 0 else a
-            lead = (f'The book has <b>{E(fav)} by {abs(mk.get("margin") or 0):g}</b>, {mk.get("total", 0):g} points in all: about {E(h)} {mk.get("home", 0):.0f}, {E(a)} {mk.get("away", 0):.0f}. ')
+            lead = (f'{"At kickoff the book had" if past else "The book has"} <b>{E(fav)} by {abs(mk.get("margin") or 0):g}</b>, {mk.get("total", 0):g} points in all: about {E(h)} {mk.get("home", 0):.0f}, {E(a)} {mk.get("away", 0):.0f}. ')
         if md:
-            lead += f'BetSweep\'s rating says {E(h)} {md.get("home", 0):.0f}–{md.get("away", 0):.0f} {E(a)}. '
+            lead += f'BetSweep\'s rating {"said" if past else "says"} {E(h)} {md.get("home", 0):.0f}–{md.get("away", 0):.0f} {E(a)}. '
         lead += ('<b>The book leads here:</b> in a test on 751 games this season its spread was closer than the rating, so the gap is a question to ask (an injury, a quarterback, weather), not a bet by itself.')
         def side(ab, t):
             last = "".join(f'<li><b>{E(x.get("ha", ""))} {E(x.get("opp", ""))}</b><small>{E(x.get("d", ""))[5:].replace("-", "/")}</small><span>{E(x.get("res", ""))} {x.get("pf", "")}–{x.get("pa", "")}</span></li>' for x in (t.get("last") or [])[:5])
@@ -1139,7 +1140,8 @@ def c_previews(B):
             return (f'<div><h3>{badge(ab, col(ab))} {E(t.get("name") or ab)}</h3><p class="none" style="font-size:12.5px;margin:0 0 6px">{E(t.get("record") or "")}'
                     + (f' · #{t["rank"]}' if t.get("rank") else "") + f' · {E(t.get("streak") or "")} · {t.get("ppg", "–")} scored, {t.get("papg", "–")} allowed a game · offense {rk("off")}, defense {rk("def")}</p><ul>{last}</ul></div>')
         state = g.get("state"); s = g.get("score") or {}
-        mid = (f'{E(s.get(a, ""))}–{E(s.get(h, ""))}<small style="display:block">{E(g.get("detail") or "")}</small>' if state in ("in", "post") and s else
+        sa, sh = s.get("away", s.get(a, "")), s.get("home", s.get(h, ""))      # 12/5: the board keys a score "home"/"away" - finals had shown a bare dash
+        mid = (f'{E(str(sa))}–{E(str(sh))}<small style="display:block">{E(g.get("detail") or "")}</small>' if state in ("in", "post") and s else
                f'<b>{E(L.get("details") or "–")}</b>{("O/U " + str(L.get("total"))) if L.get("total") else ""}')
         secs.append(f'<section class="spgame" id="{E(g["key"])}"><header><div class="sd">{badge(a, col(a))}<b>{E(ta.get("short") or ta.get("name") or a)}</b><small>{"Away" if not g.get("neutral") else "Neutral"}</small></div>'
                     f'<div class="mid">{mid}</div><div class="sd h">{badge(h, col(h))}<b>{E(th.get("short") or th.get("name") or h)}</b><small>{"Home" if not g.get("neutral") else "Neutral"}</small></div></header>'
