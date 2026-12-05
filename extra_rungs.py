@@ -78,8 +78,13 @@ class Ladder:
         self.b = [num(S[i - 1][1]) for i in range(244, 252)]       # 'AUTO - Settings'!B244:B251
         if any(x is None for x in self.b): raise ValueError("AUTO - Settings B244:B251 not all numbers")
         self.log = {}
-        for r in vals(os.path.join(IN, "gamelog.json"))[1:]:
+        G = vals(os.path.join(IN, "gamelog.json"))
+        sn = G[0].index("Source/Notes") if G and "Source/Notes" in G[0] else None
+        for r in G[1:]:
             r = list(r) + [""] * 17
+            # zerostat.py adds a zero line for a game a player was on the field for and recorded nothing in - to the build's copy of the
+            # log only. The sheet's Leg Board never sees those lines, so its prices are matched without them.
+            if sn is not None and len(r) > sn and str(r[sn]).startswith("PLAYED, NO STATS"): continue
             w = num(r[0])
             if w is not None and w < self.W: self.log.setdefault(r[1], []).append(r)
         self.prior = {}

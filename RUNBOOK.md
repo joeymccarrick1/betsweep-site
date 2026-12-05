@@ -5562,3 +5562,6 @@ Races - what was checked:
   12/5, 192 of 653 showed a positive edge after calibration, 37 over 3 points; most carry a bad flag (losing side / zone, backup QB).
 - tests/extra_rungs.py (in SUITES_FULL): the rounding, the board reproduced, each extra rung's provenance, a stale copy adding nothing,
   and the builder's legs with FanDuel links.
+- First live publish (10:18 AM): the check held the rungs back (974 of 1,065): the build's zerostat.py adds a zero line to its copy of
+  the game log for each game a player was on the field for and recorded nothing in, and the sheet's Leg Board never sees those lines.
+  extra_rungs.py now leaves "PLAYED, NO STATS" lines out; with them in the log, 1,065 of 1,065 again.
