@@ -580,6 +580,44 @@ export async function run(now = Date.now()) {
         }
       }
     } catch (e) { console.warn("price moves", String(e).slice(0, 200)); }
+    // ---- 12/5 (owner 4:07 PM, asked whether /status/ problems should come to his phone: "Sure that'd be helpful"): the files /status/ reads -
+    // data/build-status.json (the last build: its steps, its checks, how fresh each source was), data/pulse.json (the scheduled rebuild's own
+    // check) and data/price-moves.json (the half-hourly price check) - and the RED lines it draws, with its own thresholds: no build in 48
+    // hours, no rebuild check in 12, no price check in 6, a build step or the site's checks failed, a data source red. Never an amber line.
+    // One push a run for whatever is new, each problem at most once a day (push_sent status|<what>|<date>), nothing midnight-7 AM Central.
+    try {
+      const ctn = new Date(new Date(now).toLocaleString("en-US", { timeZone: "America/Chicago" }));
+      if (owner && osubs.length && ctn.getHours() >= 7) {
+        const getj = async (path: string) => { try { const r = await fetch(`${SITE}${path}`, { headers: { "cache-control": "no-cache" } }); return r.ok ? await r.json() : null; } catch { return null; } };
+        const [S, PU, PM]: any[] = await Promise.all([getj("/data/build-status.json"), getj("/data/pulse.json"), getj("/data/price-moves.json")]);
+        const mins = (iso: any) => { const t = Date.parse(String(iso || "")); return isNaN(t) ? null : (now - t) / 60000; };
+        const probs: [string, string][] = [];
+        const a1 = S ? mins(S.finished) : null; if (a1 !== null && a1 > 48 * 60) probs.push(["build", `no new build for ${Math.round(a1 / 60)} hours`]);
+        const a2 = PU ? mins(PU.at) : null; if (a2 !== null && a2 > 12 * 60) probs.push(["pulse", `the scheduled rebuild has not checked in for ${Math.round(a2 / 60)} hours`]);
+        const a3 = PM ? mins(PM.checked) : null; if (a3 !== null && a3 > 6 * 60) probs.push(["prices", `FanDuel prices last checked ${Math.round(a3 / 60)} hours ago`]);
+        if (S) {
+          const bad = (S.steps || []).filter((x: any) => !x.ok && x.lv !== "soft");
+          if (bad.length) probs.push(["steps", `${bad.length} build step${bad.length > 1 ? "s" : ""} failed (${bad.slice(0, 2).map((x: any) => String(x.l || "")).join(", ")})`]);
+          if (S.checks && S.checks !== "ok") probs.push(["checks", "the built site failed its checks"]);
+          const rank: Record<string, number> = { ok: 0, warn: 1, bad: 2 };
+          for (const f of (S.fresh || [])) {        // each source's grade as /status/ draws it: on this clock when it carries one (g), else the build's
+            let c = String(f.lv || ""); const m = f.g && f.a ? mins(f.a) : null;
+            if (m !== null && Array.isArray(f.g)) c = m <= f.g[0] ? "ok" : m <= f.g[1] ? "warn" : "bad";
+            if (f.m && (rank[f.m] || 0) > (rank[c] || 0)) c = f.m;
+            if (c === "bad") probs.push([`fresh:${f.k || f.t}`, String(f.t || f.k || "a data source") + (f.v ? `: ${String(f.v).slice(0, 80)}` : " is stale")]);
+          }
+        }
+        const day = `${ctn.getFullYear()}-${ctn.getMonth() + 1}-${ctn.getDate()}`;
+        const fresh = probs.filter(([k]) => !done.has(`${owner}|status|${k}|${day}|STATUS`));
+        if (fresh.length) {
+          const msg = { title: `⚠ BetSweep status: ${fresh.length === 1 ? "1 problem" : fresh.length + " problems"}`.slice(0, 90),
+            body: (fresh.map(([, t]) => t.charAt(0).toUpperCase() + t.slice(1)).join(". ") + ". Details on /status/.").slice(0, 300), url: "/status/", tag: "bs-status" };
+          for (const s of osubs) { try { const c = await sendPush(s, msg); if (c === 404 || c === 410) gone.push(s.endpoint); else if (c < 300) npromo++; } catch (e) { console.warn("push", String(e)); } }
+          try { await rest("push_sent", { method: "POST", headers: { Prefer: "resolution=ignore-duplicates" }, body: JSON.stringify(fresh.map(([k]) => ({ user_id: owner, week: W, player: `status|${k}|${day}`.slice(0, 300), status: "STATUS" }))) }); } catch (e) { console.warn("status mark", String(e).slice(0, 80)); }
+          for (const [k] of fresh) done.add(`${owner}|status|${k}|${day}|STATUS`);
+        }
+      }
+    } catch (e) { console.warn("status", String(e).slice(0, 200)); }
   } catch (e) { console.warn("risk", String(e).slice(0, 200)); }
   // ---- live slip updates (owner 10/30): during games, a note when a leg on a saved slip hits or busts, and when a slip cashes ----
   let nlive = 0;
