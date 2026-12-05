@@ -69,10 +69,18 @@ if CP and CJ:
         from playwright.async_api import async_playwright
         async with async_playwright() as pw:
             b = await pw.chromium.launch(); pg = await b.new_page()
-            r = await pg.evaluate("""([src, q0, qs, sample]) => [1, 0.5, 0].map(function(rec){ var f = new Function('Q0', 'QS', 'REC', src + '; return pts;')(q0, qs, rec);
+            r = await pg.evaluate("""([src, q0, qs, sample]) => [1, 0.5, 0].map(function(rec){ var f = new Function('Q0', 'QS', 'REC', 'TEP', src + '; return pts;')(q0, qs, rec, 0);
                 return sample.map(function(p){ return f(p); }); })""", [csrc.group(1) if csrc else "", CQ0, QS, cq + co])
-            await b.close(); return r
-    res = asyncio.run(run2())
+            # 12/5: the pass-TD switch (6 points) and the tight end premium (+0.5 a catch), full PPR
+            r2 = await pg.evaluate("""([src, q0, qs, sample]) => { var q6 = Object.assign({}, qs, {ptd: 6}); var f = new Function('Q0', 'QS', 'REC', 'TEP', src + '; return pts;')(q0, q6, 1, 0.5);
+                return sample.map(function(p){ return f(p); }); }""", [csrc.group(1) if csrc else "", CQ0, QS, cq + co])
+            await b.close(); return r, r2
+    res, res2 = asyncio.run(run2())
+    bad = []
+    for p, g in zip(cq + co, res2):
+        exp = (QS["py"] * p["py"] + 6 * p["ptd"] + QS["int"] * p["int"] + 0.1 * p["ry"] + 6 * p["rtd"]) if p["p"] == "QB" else p["fp"] + (0.5 * p["rec"] if p["p"] == "TE" else 0)
+        if g is None or abs(g - exp) > 0.06: bad.append((p["n"], round(g or 0, 2), round(exp, 2)))
+    check(not bad and any(p["p"] == "TE" for p in co), "compare page switches: 6-point passing TDs re-score QBs, +0.5 a catch lifts tight ends only" + (f" - e.g. {bad[:3]}" if bad else ""))
     for rec, got in zip((1, 0.5, 0), res):
         bad = []
         for p, g in zip(cq + co, got):
