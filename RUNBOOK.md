@@ -5411,3 +5411,19 @@ Races - what was checked:
 - A new outside source means a new line here (and a row in the licensing review doc). Do not add an affiliation or permission claim for any source.
 - Still the owner's decisions (declined for now on 12/4): quoting RotoWire and the other wires' text, publishing the ESPN/Sleeper projection tables,
   moving the feeds branches to the private repo, deleting stale public branches.
+
+## 12/4 8 PM: the alternate overs above the projection, and extreme games (brief section 5, "distribution check on alternate lines")
+- research/ladder_tail.py <legsnaps.json> - the other half of research/floor_depth.py: rungs at or above the projection, by line / projection, per
+  market, Weeks 6-12 (11,539 graded legs). Re-run it on Tuesdays next to floor_depth.py.
+- What it found: the SHOWN % holds up there (receiving yards 1.15-1.80x: shown 45/43/41 vs hit 42/38/41; receptions within 2-4 points; rushing
+  noisy both ways) and beats FanDuel's price on log loss in 16 of 20 bands. The sheet's RAW ladder ('AUTO - OU Calibration' looked up at
+  z = (line - 0.5 - proj) / sqrt(proj)) runs 5-15 points LOW on every market's upper rungs (receiving yards 1.80x+: raw 21% vs hit 35%) - its
+  tails are too thin, and the blend with FanDuel's price is what corrects it. faceoff.py already prices its ceilings with its own curve for
+  the same reason. Anything new that shows a raw upper-rung % must go through calib.shown.
+- A tail cut on the shown % (half the off-week bias per band, leave-one-week-out) was better in only 2-3 of 7 held-out weeks: NOT adopted.
+- Extreme games (one row per player-week): receiving yards reached 1.5x the projection in 26% of games and 2x in 15%; rushing 23% / 13%;
+  receptions 22% / 9%; passing 11% / 1%. Duds (0.25x or less): receiving 19%, rushing 20%, receptions 13%, passing 2%.
+- WATCH (Tuesday): plus-money legs with the shown % 5+ over FanDuel (the Model's Best pool, 90 legs, +10.7% a leg but -36% and -42% in Weeks
+  11-12): right at the projection (1.00-1.15x) they hit 32% vs a 34% price (37 legs); further out 43% vs 28% (21 legs) - samples too small to
+  act on. Quarterbacks we project lowest cleared rungs 15-50% over our number 72% of the time (39 legs) against ~50% shown and FanDuel: a
+  projection question, not the curve (passing yards' model weight is 0.1).
