@@ -279,6 +279,9 @@ def sheet_limits(in_dir):
     for f, tab, limit, wcol, what in SHEET_LIMITS:
         v = _tab(in_dir, f)
         if not v: continue
+        # the build's own copy of the game log carries zerostat.py's "PLAYED, NO STATS" lines (a player on the field with nothing to
+        # record); the sheet never holds them, so they are not its rows (12/5: 4,469 counted against the sheet's 4,006)
+        v = [v[0]] + [r for r in v[1:] if not any(str(c).startswith("PLAYED, NO STATS") for c in r)]
         rows = max(len(v), int(pulled.get(f) or 0))
         rate = weeks = None
         if wcol and wcol in v[0]:

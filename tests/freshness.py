@@ -106,7 +106,7 @@ LIM = os.path.join(tmp, "lim"); os.makedirs(LIM)
 def tabL(name, rows): json.dump({"values": rows}, open(os.path.join(LIM, name), "w"))
 gl = [["Week", "Player"]] + [[str(w), f"p{w}-{i}"] for w in range(1, 18) for i in range(330 if w < 17 else 120)]   # 16 full weeks + a partial one
 gl += [["16", f"x{i}"] for i in range(6200 - len(gl))]
-tabL("gamelog.json", gl)
+tabL("gamelog.json", gl + [["15", f"z{i}", "PLAYED, NO STATS: nflverse snap counts"] for i in range(400)])   # the build's zerostat lines: not the sheet's rows
 tabL("legsnaps.json", [["Week", "Frozen At"]] + [[str(w), "t"] for w in range(6, 13) for _ in range(1700)] + [["13", "t"]] * 193)
 tabL("wrcb.json", [["Season", "Week"]] + [["2026", str(1 + i // 90)] for i in range(1999)])
 tabL("avail.json", [["Projection Week", "Player"]] + [["13", f"a{i}"] for i in range(279)])
@@ -114,7 +114,7 @@ tabL("ftdodds.json", [["Key", "Player"]] + [[f"k{i}", "p"] for i in range(360)])
 L = F.sheet_limits(LIM); LL = {(x["file"], x["limit"]): x for x in L}
 g65, g75, ls = LL[("gamelog.json", 6500)], LL[("gamelog.json", 7500)], LL[("legsnaps.json", 30000)]
 check(g65["rows"] == 6200 and g65["rate"] == 330 and g65["lv"] == "bad" and abs(g65["weeks"] - 300 / 330) < 1e-9,
-      f"a log 300 rows short of a limit at 330 a week is red: under two weeks left ({g65['rows']}, {g65['rate']} a week, {g65['weeks']:.2f} weeks)")
+      f"a log 300 rows short of a limit at 330 a week is red: under two weeks left, and the build's 400 'PLAYED, NO STATS' lines are not counted as the sheet's ({g65['rows']}, {g65['rate']} a week, {g65['weeks']:.2f} weeks)")
 check(g75["lv"] == "warn" and 3.9 < g75["weeks"] < 4.0, f"the same log 1,300 short of the next limit is amber: under four weeks ({g75['weeks']:.2f})")
 check(ls["rate"] == 1700 and ls["lv"] == "ok", f"the rate leaves out the newest week, which may still be filling (193 rows): {ls['rate']} a week, {ls['weeks']:.1f} weeks left")
 check(LL[("wrcb.json", 2000)]["lv"] == "bad" and LL[("avail.json", 300)]["lv"] == "warn" and LL[("ftdodds.json", 1200)]["lv"] == "ok" and ("snaps.json", 700) not in LL,
