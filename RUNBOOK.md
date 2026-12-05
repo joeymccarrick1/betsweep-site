@@ -5619,3 +5619,14 @@ Races - what was checked:
   opponent's rank third were the same shown or true (soft third 64%, tough third 57% shown / 55% true).
 - Weekly Availability: the hourly job lifts IR rows when ESPN lists a player Active (Brooks, Raheim Sanders this week). ESPN on 12/5
   3 PM: Doubs (NE), McMillan (TB) and Dyami Brown (WAS) "expected to be activated Saturday"; RJ Harvey (DEN) questionable, full Friday.
+- 4:30 PM: betslip speed on big slips. joint() (SLIPMATH block, also lifted by slipdrawer) splits the legs by game and multiplies each
+  game's own chance (corr0 is 0 across games); each game's result is kept in JMEMO by its legs and chances (emptied past 400). An
+  18-leg slip: a ladder tap 0.46-0.51 s -> 0.06-0.15 s, removing five legs 1.66 s -> 0.14 s (desktop headless Chrome, live site).
+- /status/: the books row reads only the prop rows' stamp (freshness._props_only), so a DK/HR game-line run no longer makes the props,
+  first-TD and unders rows read "that run stopped before this tab". Off-season rule: freshness.nfl_quiet / quiet (no NFL game in the
+  next 8 days and none in the last 36 hours -> the NFL odds rows say "No NFL game until ...", no age check).
+- research/nba_five_pos.py: the NBA matchup step by depth-chart slot instead of G/F/C - under 0.2% either way on 2026-27; kept by group.
+- research/epl_def_shots.py: the defender pull extended to shots (0.75, 1.05, 0.549) and shots on target (0.30, 1.10, 0.164).
+- Unpriced FanDuel players on 12/5 (owner-side, not changed): Travis Hunter (JAX) and Greg Desrosiers Jr. (NYG; the RB tab has
+  "Gregory Desrosiers") are NOT FOUND on the Leg Board; Dohnte Meyers, Elijah Moore, Xavier Restrepo, and Mitchell Evans / Charlie
+  Kolar receiving yards, Audric Estime rushing yards have a 0 projection for the market ("NO MODEL % - CHECK ROLE").
