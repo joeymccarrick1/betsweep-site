@@ -20,7 +20,15 @@ def num(x):
 def slug(n):
     s = re.sub(r"\.", "", n.lower()); s = re.sub(r"\s+(jr|sr|ii|iii|iv|v)$", "", s); return re.sub(r"[^a-z0-9]+", "-", s).strip("-")
 
-def build(PLAYERS, WEEK, IN, OUT):
+# 12/4 (brief #11 "check scoring formats"): this page had three QB scorings at once. The projection (fp) came from build_team in the
+# sheet's own base (25 pass yards a point, 6 a pass TD, -2 an INT - build_team.QB0), the FanDuel swap added 4-point TDs on top of it, and
+# the last-four games, the season average and the floor / ceiling band were scored 4 / -2. A 1.6-TD quarterback's projection sat about
+# 3 points over his own recent games for no reason but the scoring, and a QB against a flex player in a superflex was ~2.5 points high
+# in a Sleeper-default league. Everything here is now one base: 4 points a pass TD and -1 an INT (Sleeper's default and My team's manual
+# default). The page re-scores fp from qb0 in the browser; My team still uses the league's exact rules.
+QBS = {"py": 0.04, "ptd": 4, "int": -1}
+def build(PLAYERS, WEEK, IN, OUT, qb0=None):
+    qb0 = qb0 or {"py": 0.04, "ptd": 6, "int": -2}
     def vals(n):
         p = os.path.join(IN, n)
         if not os.path.exists(p): return []
@@ -47,7 +55,7 @@ def build(PLAYERS, WEEK, IN, OUT):
         k = nn(p["n"]); gl = sorted(logs.get(k, []), key=lambda r: num(r[0]))
         games = []
         for r in gl:
-            fp = 0.04 * g(r, "Pass Yds") + 4 * g(r, "Pass TD") - 2 * g(r, "INT") + 0.1 * g(r, "Rush Yds") + 6 * g(r, "Rush TD") + g(r, "Receptions") + 0.1 * g(r, "Rec Yds") + 6 * g(r, "Rec TD") + 2 * g(r, "Pass 2PT")
+            fp = QBS["py"] * g(r, "Pass Yds") + QBS["ptd"] * g(r, "Pass TD") + QBS["int"] * g(r, "INT") + 0.1 * g(r, "Rush Yds") + 6 * g(r, "Rush TD") + g(r, "Receptions") + 0.1 * g(r, "Rec Yds") + 6 * g(r, "Rec TD") + 2 * g(r, "Pass 2PT")
             w = int(num(r[0]))
             games.append({"w": w, "o": r[H["Opponent"]] if "Opponent" in H else "", "fp": round(fp, 1), "rec": g(r, "Receptions"),
                           "car": g(r, "Rush Att"), "tgt": g(r, "Targets"), "att": g(r, "Pass Att"), "yd": g(r, "Pass Yds") + g(r, "Rush Yds") + g(r, "Rec Yds"),
@@ -64,7 +72,7 @@ def build(PLAYERS, WEEK, IN, OUT):
                      "avg": round(sum(fps) / len(fps), 1) if fps else None, "gp": len(fps), "sd": round(sd, 1) if sd is not None else None,
                      "g": games[-4:], "fl": fl, "s": slug(p["n"])})
     rows.sort(key=lambda r: -(r["fp"] or 0))
-    json.dump({"week": WEEK, "players": rows}, open(os.path.join(OUT, "startsit.json"), "w"), separators=(",", ":"))
+    json.dump({"week": WEEK, "qb0": qb0, "qbs": QBS, "players": rows}, open(os.path.join(OUT, "startsit.json"), "w"), separators=(",", ":"))
     open(os.path.join(OUT, "startsit.html"), "w").write(page(WEEK))
     print(f"wrote out/startsit.html + startsit.json: {len(rows)} players for week {WEEK}")
 
@@ -143,20 +151,21 @@ def page(WEEK):
 <div class="grp"><span class="lab">What do you need this week?</span><span class="seg" id="smode" role="group" aria-label="What you need"><button type="button" data-v="mid" class="on">Most points</button><button type="button" data-v="floor">Safe floor</button><button type="button" data-v="ceil">Big upside</button></span></div></div>
 <div class="slots" id="slots"></div>
 <div id="out"></div>
-<p class="note">Projections are the BetSweep model's for Week {WEEK} (the same numbers as the Fantasy page). Floor and ceiling come from each player's own game-to-game swings this season around this week's projection. Injury chips update live. Information only - you make the call.</p>
+<p class="note">Projections are the BetSweep model's for Week {WEEK} (the same numbers as the Fantasy page). Floor and ceiling come from each player's own game-to-game swings this season around this week's projection. Quarterbacks are scored 4 points a passing TD and −1 an interception (Sleeper's default); <a href="/team/">My team</a> uses your league's exact rules. Injury chips update live. Information only - you make the call.</p>
 </main>
 <script>
 (function(){{
-  var P = [], BY = {{}}, sel = [null, null], REC = 1, MODE = 'mid';
+  var P = [], BY = {{}}, sel = [null, null], REC = 1, MODE = 'mid', Q0 = {{py: 0.04, ptd: 6, int: -2}}, QS = {{py: 0.04, ptd: 4, int: -1}};
   try {{ var s = JSON.parse(localStorage.getItem('bs_ss') || 'null'); if (s && Array.isArray(s.sel)) sel = s.sel.slice(0, 8); if (sel.length < 2) sel.push(null); if (s && s.rec != null) REC = s.rec; if (s && s.mode) MODE = s.mode; }} catch(e) {{}}
   var q = new URLSearchParams(location.search).getAll('p'); if (q.length) {{ sel = q.slice(0, 8); while (sel.length < 2) sel.push(null); }}
   function save(){{ try {{ localStorage.setItem('bs_ss', JSON.stringify({{sel: sel, rec: REC, mode: MODE}})); }} catch(e) {{}} }}
   function esc(s){{ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){{ return {{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}}[c]; }}); }}
   function norm(s){{ return String(s || '').toLowerCase().replace(/[.']/g, '').replace(/\\s+(jr|sr|ii|iii|iv|v)$/, '').replace(/\\s+/g, ' ').trim(); }}
-  function pts(p){{ return p.fp - (1 - REC) * (p.rec || 0); }}
+  function qbAdj(p){{ return p.p === 'QB' ? (QS.py - Q0.py) * (p.py || 0) + (QS.ptd - Q0.ptd) * (p.ptd || 0) + (QS.int - Q0.int) * (p.int || 0) : 0; }}
+  function pts(p){{ return p.fp + qbAdj(p) - (1 - REC) * (p.rec || 0); }}
   // owner 11/6: what his FanDuel props add up to (fdimplied.py via build_team) in this page's scoring - our stat line with each priced stat swapped in
   function fdp(p){{ if (!p.fd || out(p)) return null; var f = p.fd, d = 0;
-    if (f.py != null) d += 0.04 * (f.py - (p.py || 0)); if (f.ptd != null) d += 4 * (f.ptd - (p.ptd || 0)); if (f.int != null) d -= 2 * (f.int - (p.int || 0));
+    if (f.py != null) d += QS.py * (f.py - (p.py || 0)); if (f.ptd != null) d += QS.ptd * (f.ptd - (p.ptd || 0)); if (f.int != null) d += QS.int * (f.int - (p.int || 0));
     if (f.ry != null) d += 0.1 * (f.ry - (p.ry || 0)); if (f.rec != null) d += REC * (f.rec - (p.rec || 0)); if (f.rcy != null) d += 0.1 * (f.rcy - (p.rcy || 0));
     if (f.td != null) d += 6 * (f.td - (p.rtd || 0) - (p.rctd || 0));
     return Math.max(0, pts(p) + d); }}
@@ -248,7 +257,7 @@ def page(WEEK):
       (gap < 0.75 ? '<p class="close">These two are within a point. Tiebreakers: ' + (MODE === 'mid' ? 'switch to <b>Safe floor</b> if you are favored this week, <b>Big upside</b> if you are the underdog.' : 'go with the later kickoff so you can pivot if news breaks.') + '</p>' : '') + '</div>';
     o.innerHTML = h + '<div class="cards">' + ranked.map(function(p, i){{ return card(p, i === 0); }}).join('') + '</div>';
   }}
-  function boot(D){{ P = D.players || []; P.forEach(function(p){{ BY[norm(p.n)] = p; }});
+  function boot(D){{ if (D.qb0) Q0 = D.qb0; if (D.qbs) QS = D.qbs; P = D.players || []; P.forEach(function(p){{ BY[norm(p.n)] = p; }});
     document.querySelectorAll('#ssc button').forEach(function(b){{ b.classList.toggle('on', +b.dataset.v === REC); }});
     document.querySelectorAll('#smode button').forEach(function(b){{ b.classList.toggle('on', b.dataset.v === MODE); }});
     slotsUI(); render(); document.addEventListener('bs-risk', render); }}

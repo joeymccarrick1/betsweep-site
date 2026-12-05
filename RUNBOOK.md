@@ -5428,3 +5428,14 @@ Races - what was checked:
   11-12): right at the projection (1.00-1.15x) they hit 32% vs a 34% price (37 legs); further out 43% vs 28% (21 legs) - samples too small to
   act on. Quarterbacks we project lowest cleared rungs 15-50% over our number 72% of the time (39 legs) against ~50% shown and FanDuel: a
   projection question, not the curve (passing yards' model weight is 0.1).
+
+## 12/4 8:30 PM: Who should I start? - one QB scoring (brief #11 "check scoring formats")
+- /team/compare/ showed three QB scorings at once: the projection in the sheet's base (6-pt pass TD, -2 INT; build_team.QB0), the FanDuel swap
+  in 4-pt TDs on top of it, and the last-four games / season average / floor-ceiling band at 4 / -2. A 1.6-TD QB's projection sat ~3 points over
+  his own recent games, and a QB against a flex player (superflex) ran ~2.5 points high in a Sleeper-default league.
+- Now one base, build_startsit.QBS = 4-pt pass TD, -1 INT (Sleeper's default and My team's manual default): data.json carries qb0 (the sheet's)
+  and qbs (the page's); the page re-scores fp in the browser (qbAdj); the game log is scored with QBS in Python. The page's note says so.
+  My team keeps the league's exact rules (tests/team_scoring.py part 1-2). Brock Purdy's 25.7 reads 21.6; Joe Burrow's 24.0 reads 20.4.
+- Test: tests/team_scoring.py part 3 - the page's own pts() in Chromium at full / half / no PPR against the stat line, and every QB's recent
+  games re-scored from in/gamelog.json.
+- Not done (would need UI): a 4 / 6-pt pass TD and TE-premium switch on the compare page. TE premium still only on My team and the trade page.

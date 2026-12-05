@@ -52,4 +52,55 @@ async def run():
             check(not bad, f"{name}: the page's points are the league's ({len(sample)} players)" + (f" - e.g. {bad[:3]}" if bad else ""))
         await b.close()
 asyncio.run(run())
+
+# 3. /team/compare/ ("Who should I start?", build_startsit.py), 12/4: one QB base for the projection, the FanDuel swap and the recent games
+#    (4-pt pass TD, -1 INT). It used to show the projection in the sheet's base (6 / -2) beside games scored 4 / -2.
+CP = next((p for p in (os.path.join(SITE, "team", "compare", "index.html"), os.path.join(HERE, "out", "startsit.html")) if os.path.isfile(p)), None)
+CJ = next((p for p in (os.path.join(SITE, "team", "compare", "data.json"), os.path.join(HERE, "out", "startsit.json")) if os.path.isfile(p)), None)
+if CP and CJ:
+    ch = open(CP, encoding="utf-8").read(); CD = json.load(open(CJ))
+    QS = CD.get("qbs"); check(QS == {"py": 0.04, "ptd": 4, "int": -1} and bool(CD.get("qb0")), f"the compare page's data names both QB bases (sheet {CD.get('qb0')}, page {QS})")
+    QS = QS or {"py": 0.04, "ptd": 4, "int": -1}; CQ0 = CD.get("qb0") or Q0
+    csrc = re.search(r"(  function qbAdj\(p\)\{.*?\n  function pts\(p\)\{.*?\}\n)", ch, re.S)
+    check(bool(csrc), "the compare page's scoring functions are found")
+    cq = [p for p in CD["players"] if p.get("p") == "QB" and (p.get("fp") or 0) > 3][:25]
+    co = [p for p in CD["players"] if p.get("p") in ("RB", "WR", "TE") and (p.get("fp") or 0) > 3][:40]
+    async def run2():
+        from playwright.async_api import async_playwright
+        async with async_playwright() as pw:
+            b = await pw.chromium.launch(); pg = await b.new_page()
+            r = await pg.evaluate("""([src, q0, qs, sample]) => [1, 0.5, 0].map(function(rec){ var f = new Function('Q0', 'QS', 'REC', src + '; return pts;')(q0, qs, rec);
+                return sample.map(function(p){ return f(p); }); })""", [csrc.group(1) if csrc else "", CQ0, QS, cq + co])
+            await b.close(); return r
+    res = asyncio.run(run2())
+    for rec, got in zip((1, 0.5, 0), res):
+        bad = []
+        for p, g in zip(cq + co, got):
+            exp = (QS["py"] * p["py"] + QS["ptd"] * p["ptd"] + QS["int"] * p["int"] + 0.1 * p["ry"] + 6 * p["rtd"]) if p["p"] == "QB" else p["fp"] - (1 - rec) * p["rec"]
+            if g is None or abs(g - exp) > 0.06: bad.append((p["n"], round(g or 0, 2), round(exp, 2)))
+        check(not bad, f"compare page, {rec} a catch: QBs at 4-pt TD / -1 INT from the stat line, others from the model's total ({len(cq)} QBs, {len(co)} others)" + (f" - e.g. {bad[:3]}" if bad else ""))
+    # the recent games under the same QB base, straight from the game log
+    INP = os.environ.get("IN") or os.path.join(HERE, "in"); GL = os.path.join(INP, "gamelog.json")
+    if os.path.isfile(GL):
+        G = json.load(open(GL)); G = G.get("values", G) if isinstance(G, dict) else G; GH = {k: i for i, k in enumerate(G[0])}
+        def gv(r, k):
+            try: return float(str(r[GH[k]]).replace(",", "")) if k in GH and GH[k] < len(r) and str(r[GH[k]]).strip() != "" else 0.0
+            except Exception: return 0.0
+        nm = lambda s: re.sub(r"\s+", " ", re.sub(r"\s+(jr|sr|ii|iii|iv|v)$", "", re.sub(r"\.", "", str(s)).strip(), flags=re.I)).lower().strip()
+        logs = {}
+        for r in G[1:]:
+            try: logs[(nm(r[1]), int(float(r[0])))] = r
+            except Exception: pass
+        bad = []; n = 0
+        for p in cq:
+            for x in p.get("g") or []:
+                r = logs.get((nm(p["n"]), int(x["w"])))
+                if not r: continue
+                n += 1
+                exp = (QS["py"] * gv(r, "Pass Yds") + QS["ptd"] * gv(r, "Pass TD") + QS["int"] * gv(r, "INT") + 0.1 * gv(r, "Rush Yds") + 6 * gv(r, "Rush TD")
+                       + gv(r, "Receptions") + 0.1 * gv(r, "Rec Yds") + 6 * gv(r, "Rec TD") + 2 * gv(r, "Pass 2PT"))
+                if abs(exp - x["fp"]) > 0.11: bad.append((p["n"], x["w"], x["fp"], round(exp, 1)))
+        check(n > 0 and not bad, f"compare page: QBs' recent games are scored the same way ({n} games)" + (f" - e.g. {bad[:3]}" if bad else ""))
+else:
+    print("SKIP no compare page")
 print(f"team_scoring: {ok[0]} passed, {ok[1]} failed"); sys.exit(1 if ok[1] else 0)

@@ -1030,5 +1030,5 @@ print(f"wrote {out}: {len(PLAYERS)} players ({n_act} active), week {WEEK}, {len(
 # owner 11/1: /team/compare/ "Who should I start?" (build_startsit.py) - same players and projections as this page
 try:
     import build_startsit as _BSS
-    _BSS.build(PLAYERS, WEEK, IN, OUT)
+    _BSS.build(PLAYERS, WEEK, IN, OUT, qb0=QB0)
 except Exception as _e: print("note: /team/compare/ not built:", _e)
