@@ -233,7 +233,15 @@ def build(folder, feeds=None, day=None, now=None, recent=None):
                       "pra": _r(r["proj_pra"]), "ladder": lad, "warn": warn, "recent": recent.get(r["athlete_id"], []),
                       "status": (None if line is None else {"tag": tag(line), "why": (line.get("note") or "")[:200]})})
     through = cur["date"].max()
-    return {"sport": "nba", "format": FORMAT, "recent_games": n_recent, "built": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "day": str(day), "day_label": pd.Timestamp(day).strftime("%a %-m/%d"), "season": "2026-27",
+    # 12/5: games the schedule says were played before this board's day that neither the history file nor the feed's box scores hold
+    # (the history release ran days behind, and the feed keeps a box score for a day or two before the store rolls it forward)
+    try:
+        ss = sched.copy(); ss["tip"] = pd.to_datetime(ss["date"], utc=True).dt.tz_convert("America/Chicago")
+        past = ss[(ss["tip"].dt.strftime("%Y-%m-%d") < str(day)) & (ss["tip"] >= pd.Timestamp("2026-10-01", tz="America/Chicago"))]
+        missing = sorted(set(past["game_id"].astype("int64")) - set(cur["game_id"].astype("int64")))
+    except Exception:
+        missing = []
+    return {"sport": "nba", "format": FORMAT, "recent_games": n_recent, "missing_games": len(missing), "built": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "day": str(day), "day_label": pd.Timestamp(day).strftime("%a %-m/%d"), "season": "2026-27",
             "data_through": None if pd.isna(through) else through.strftime("%Y-%m-%d"), "injuries": bool(have_inj), "injuries_at": (inj or {}).get("mirrored"), "scoreboard_at": (sb or {}).get("mirrored"),
             "positions_at": ((depth or {}).get("mirrored") if (depth or {}).get("teams") else None),      # when ESPN's depth charts were read; None = the rows have no five-position
             "mu": {"by": pgrid["by"], "order": pgrid["order"], "last": pgrid["last"], "n": pgrid["n"]},      # how the position matchups were counted (12/2); a team's own numbers are teams[x]["pos"]
@@ -253,7 +261,7 @@ def main():
     b = build(folder, a.feeds, a.day, recent=recent)
     os.makedirs(os.path.join(a.out, "nba"), exist_ok=True)
     json.dump(b, open(os.path.join(a.out, "nba", "board.json"), "w"), separators=(",", ":"))
-    print(f"nba board {b['day']}: {len(b['games'])} games, {len(b['players'])} players, data through {b['data_through']} ({b.get('recent_games', 0)} game(s) from the feed's box scores), injuries {'from the mirror' if b['injuries'] else 'NOT in reach (the players of each last game)'}, "
+    print(f"nba board {b['day']}: {len(b['games'])} games, {len(b['players'])} players, data through {b['data_through']} ({b.get('recent_games', 0)} game(s) from the feed's box scores, {b.get('missing_games', 0)} played game(s) not in yet), injuries {'from the mirror' if b['injuries'] else 'NOT in reach (the players of each last game)'}, "
           f"out {sum(len(t['out']) for t in b['teams'].values())}, back {len(b['back'])}; {os.path.getsize(os.path.join(a.out, 'nba', 'board.json')) // 1024} KB")
     # ---- the nightly grading (sports/nba/grade.py): lock each game's numbers at tip, grade them when its box score is final, keep the record.
     # It can never take the board down with it: any failure is printed and the board stands, the grading files as the last run left them.
