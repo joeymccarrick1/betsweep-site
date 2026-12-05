@@ -5416,7 +5416,8 @@ Races - what was checked:
 - research/ladder_tail.py <legsnaps.json> - the other half of research/floor_depth.py: rungs at or above the projection, by line / projection, per
   market, Weeks 6-12 (11,539 graded legs). Re-run it on Tuesdays next to floor_depth.py.
 - What it found: the SHOWN % holds up there (receiving yards 1.15-1.80x: shown 45/43/41 vs hit 42/38/41; receptions within 2-4 points; rushing
-  noisy both ways) and beats FanDuel's price on log loss in 16 of 20 bands. The sheet's RAW ladder ('AUTO - OU Calibration' looked up at
+  noisy both ways) and beats FanDuel's price on log loss in every receiving-yards and receptions band and 3 of 5 rushing bands (passing: none
+  of 4, on 52 legs or fewer above 1.15x). The sheet's RAW ladder ('AUTO - OU Calibration' looked up at
   z = (line - 0.5 - proj) / sqrt(proj)) runs 5-15 points LOW on every market's upper rungs (receiving yards 1.80x+: raw 21% vs hit 35%) - its
   tails are too thin, and the blend with FanDuel's price is what corrects it. faceoff.py already prices its ceilings with its own curve for
   the same reason. Anything new that shows a raw upper-rung % must go through calib.shown.
