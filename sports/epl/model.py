@@ -47,6 +47,11 @@ PARAMS = {                        # picked on 2025-26 by `backtest.py --tune` (l
     # judged on 2026-27: all starts 0.29589 -> 0.29508, defenders 0.14833 -> 0.14639 (a flat x0.85 gave 0.29516 / 0.14659). Forwards and
     # midfielders were tried the same way and did not hold on 2026-27, so they are left alone. def_pull_a = 1.0 turns it off.
     "def_pull_a": 0.55, "def_pull_c": 0.925, "def_pull_m": 0.0446,
+    # the same day, the same pull on defenders' shots and shots on target (research/epl_def_shots.py): the liked shots legs went 3 for 23,
+    # again mostly defenders. A defender projected 1.0+ shots took 1.07 (2025-26) and 1.02 (2026-27) against 1.22 said; one projected
+    # under 0.4 took more than said. Picked on 2025-26 by Poisson log likelihood, judged on 2026-27 (defenders): shots -1.09322 -> -1.07860,
+    # 1+ / 2+ ladder Brier 0.23814 -> 0.23522 / 0.12143 -> 0.12037; on target -0.50617 -> -0.47820, 1+ 0.12484 -> 0.12268. (a, c, M)
+    "def_pull_shots": (0.75, 1.05, 0.549), "def_pull_sot": (0.30, 1.10, 0.164),
     "w_env": 1.0,                 # how much of the opponent/home factor reaches the player number
     "start_min_k": 1.0,           # starts of prior mixed into 'minutes when he starts'
 }
@@ -215,6 +220,12 @@ def player_projections(pm, wf_goals, wf_shots, params=None):
     p["p_goal"] = 1.0 - np.exp(-p["proj_xg"])
     p["proj_shots"] = frac * p["r90_shots"] * es * fs
     p["proj_sot"] = frac * p["r90_sot"] * es
+    if "position" in p.columns:
+        for c_, key in (("proj_shots", "def_pull_shots"), ("proj_sot", "def_pull_sot")):
+            pa = P.get(key)
+            if pa and pa[0] != 1.0:
+                dk = (p["position"] == "Defender") & (p[c_] > 0)
+                p.loc[dk, c_] = pa[1] * pa[2] * np.power(p.loc[dk, c_] / pa[2], pa[0])
     p["proj_xa"] = frac * (0.7 * p["r90_xa"] + 0.3 * p["r90_assists"]) * eg
     p["p_assist"] = 1.0 - np.exp(-p["proj_xa"])
     p["base_xg"] = frac * (0.7 * p["r90_xg"] + 0.3 * p["r90_goals"])        # no matchup
