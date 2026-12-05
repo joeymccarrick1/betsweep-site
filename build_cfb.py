@@ -295,6 +295,9 @@ body.compact .card:not(.expanded) > .cfgap{display:block}
 
 def page(B, have=None, R=None):
     css = re.search(r"<style[^>]*>(.*?)</style>", open(os.path.join(HERE, "template.html"), encoding="utf-8").read(), re.S).group(1)
+    # 12/5 (championship weekend): the feed lists games by kickoff, so Friday's finals sat above every Saturday game. Games still to be
+    # played (and in play) come first, by kickoff; finals follow, most recent first. Nothing is dropped.
+    B = dict(B, games=sorted(B["games"], key=lambda g: (0, g.get("ko") or "") if g.get("state") != "post" else (1, "~" + "".join(chr(255 - ord(c)) for c in (g.get("ko") or "")))))
     n = len(B["games"]); rl = round_label(B); T = B.get("test") or {}
     nav = '<a href="#summary">Slate</a> ' + " ".join(f'<a href="#{E(g["key"])}">{E(g["away"])}·{E(g["home"])}</a>' for g in B["games"])
     desc = (f"College football matchup boards, {rl.lower()}: the posted spread and total for {n} game{'s' if n != 1 else ''} and what they imply each side scores, "
