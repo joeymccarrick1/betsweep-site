@@ -107,6 +107,17 @@ def publisher():
               and "small = last 4 games" in a_card and C.mbs_block(G["Some Bowl"], B) == "",
               "a game's Matchup by stat is those ranks, the visitors' offense first beside what the home side allows: by our rating (a defense's place turned round, so #1 allows the most) and by plain points a game "
               f"with the last-four rank under it ({cells}); it is in the card and open; a game with a team too new to rate has no table")
+        # 12/5: a game with a team our rating does not cover (an FCS side: the Celebration Bowl) shows the line alone and is not graded
+        sb = G["Some Bowl"]; c0 = C.game_card(sb, B); c1 = C.game_card(dict(sb, line={"by": "DraftKings", "details": "DEL -6.5", "spread": -6.5, "total": 48.5},
+                                                                     mkt={"home": 27.5, "away": 21.0, "margin": 6.5, "total": 48.5, "p_home": 0.68}), B)
+        from sports.cfb import grade as CG
+        done = CG.lock({}, [("the feed", dict(B, built="2026-12-19T16:00:00Z"))], dt.datetime(2026, 12, 19, 18, 0, tzinfo=dt.timezone.utc))
+        check(sb["rated"] is False and all(G[n]["rated"] is True for n in ("Made-Up Championship", "Other Championship", "Home Championship"))
+              and "Our rating covers FBS teams only, and TINY is not one" in c0 and c0.count("<small>Our rating</small><b>—</b>") == 1 and c0.count("<small>Our total</small><b>—</b>") == 1
+              and '<span class="pt">–</span><span class="dash">–</span><span class="pt">–</span>' in c0 and "our rating covers FBS teams only" in c0 and "It is tracked, not a pick" not in c0
+              and '<span class="pt">21.0</span>' in c1 and "<small>Spread</small><b>DEL −6.5</b>" in c1 and c1.count("<small>Our rating</small><b>—</b>") == 1 and "Our rating covers FBS teams only" in c1
+              and "905" not in {x[1] for x in done} and {"901", "902", "907"} <= {x[1] for x in done},
+              "a game with a team our rating does not cover is flagged unrated: its card shows the line (or dashes) and no rating, says why, and the grader never locks it, so it never enters the record")
         B1 = json.loads(json.dumps(B))
         for t_ in B1["teams"].values(): t_.pop("sc", None)
         B1.pop("mu", None); one = C.mbs_block(B1["games"][0], B1)
@@ -306,20 +317,23 @@ async def main():
                 compact: document.body.classList.contains('compact'), over: document.documentElement.scrollWidth - innerWidth, sw: [...document.querySelectorAll('.nbsw:not(.nblg) a')].map(function(a){ return [a.textContent, a.getAttribute('href'), a.getAttribute('aria-current')]; }), lg: document.querySelectorAll('.nblg').length,
                 bg: getComputedStyle(document.querySelector('.card .hd')).backgroundImage, theme: document.documentElement.getAttribute('data-theme'), old: document.getElementById('nbold').hidden}; })()""")
             GO = C.order(G)                 # 12/5: the page's order - still to play first, then finals newest first
-            want = [{"id": g["key"], "a": g["away"], "b": g["home"], "pts": [f1((g.get("mkt") or g["model"])["away"]), f1((g.get("mkt") or g["model"])["home"])], "name": g["name"]} for g in GO]
+            want = [{"id": g["key"], "a": g["away"], "b": g["home"], "name": g["name"],
+                     "pts": (["–", "–"] if (g.get("rated") is False and not g.get("mkt")) else [f1((g.get("mkt") or g["model"])["away"]), f1((g.get("mkt") or g["model"])["home"])])} for g in GO]
             got = [{k: c[k] for k in ("id", "a", "b", "pts", "name")} for c in st["cards"]]
             check(got == want, T_(f"a card a game, visiting side first, named for its game; the score is what the line implies (our rating where no line is posted): {[c['a'] + ' ' + '-'.join(c['pts']) + ' ' + c['b'] for c in st['cards']]}"))
             okt = True
             for c, g in zip(st["cards"], GO):
                 m = g["model"]
                 t = dict(c["tiles"])
+                un = g.get("rated") is False
                 if g.get("mkt"):
                     fav = "home" if g["line"]["spread"] <= 0 else "away"
                     okt &= (t.get("Spread") == C.side_line(g, fav) and t.get("Total") == C.num(g["line"]["total"]) and C.side_line(g, fav) in c["sub"] and ("total " + C.num(g["line"]["total"])).lower() in c["sub"].lower()
-                            and c["gap"] == re.sub(r"<[^>]+>", "", C.gap_line(g)) and (g["line"]["by"] or "") in c["info"])
+                            and c["gap"] == re.sub(r"<[^>]+>", "", C.unrated_line(g, B) if un else C.gap_line(g)) and (g["line"]["by"] or "") in c["info"])
                 else:
-                    okt &= t.get("Spread") == "—" and c["gap"] is None and ("no line on record" if g.get("state") == "post" else "no line posted yet") in c["sub"].lower()
-                okt &= t.get("Our rating") == C.by_text(m["margin"], g["home"], g["away"]) and t.get("Our total") == f1(m["total"]) and g["koct"] in c["info"] and (("as of kickoff" in c["info"]) == bool(g.get("locked")))
+                    okt &= t.get("Spread") == "—" and (c["gap"] == re.sub(r"<[^>]+>", "", C.unrated_line(g, B)) if un else c["gap"] is None) and ("no line on record" if g.get("state") == "post" else "no line posted yet") in c["sub"].lower()
+                okt &= ((t.get("Our rating") == "—" and t.get("Our total") == "—") if un else (t.get("Our rating") == C.by_text(m["margin"], g["home"], g["away"]) and t.get("Our total") == f1(m["total"]))) \
+                       and g["koct"] in c["info"] and (("as of kickoff" in c["info"]) == bool(g.get("locked")))
             check(okt, T_(f"each card's tiles are the posted spread and total and our rating's margin and total; the sentence under them is the board's gap in words; a game with no line shows dashes and says so; "
                           f"the {sum(1 for g in G if g.get('locked'))} games that have kicked off say their numbers are as of kickoff"))
             multi = len(G) > 1

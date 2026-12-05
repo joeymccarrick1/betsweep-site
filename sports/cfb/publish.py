@@ -240,6 +240,7 @@ def build(folder, feeds, now=None):
                 sc = None
         games.append(dict(head, key=f"{t['away']['abbr']}-{t['home']['abbr']}", home=t["home"]["abbr"], away=t["away"]["abbr"], state=e.get("state"), detail=e.get("detail"), score=sc,
                           stype=e.get("stype"), week=e.get("week"), line=line, mkt=mkt, model=model,
+                          rated=bool(hid in cur and aid in cur),       # 12/5: False when a team is not one our rating covers (an FCS side: the Celebration Bowl) - the page hides the rating and the game is not graded
                           gap=({"margin": round(model["margin"] - mkt["margin"], 1), "total": round(model["total"] - mkt["total"], 1)} if mkt else None)))
     last = cs["date"].max() if len(cs) else None
     return {"sport": "cfb", "format": FORMAT, "built": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "season": season, "data_through": str(last)[:10] if last is not None else None,

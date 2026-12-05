@@ -246,14 +246,25 @@ def record_block(R):
     return (f'<details class="nbrec" id="nbrec">{head}<div class="nbrc-b">{early}{table}{sides}{games}<p class="nbrc-notes">{" ".join(notes)}</p></div></details>')
 
 
+def unrated_line(g, B):
+    """12/5: a game with a team our rating does not cover (an FCS side - the Celebration Bowl): it says so instead of a gap sentence"""
+    out = [ab for ab in (g["away"], g["home"]) if not (B["teams"].get(ab) or {}).get("fbs")]
+    who = " and ".join(E(x) for x in out) or "one team"
+    return (f'<p class="cfgap">Our rating covers FBS teams only, and {who} {"are" if len(out) > 1 else "is"} not one, so this game has the line alone. '
+            'It is not graded.</p>')
+
+
 def game_card(g, B):
     h, a = g["home"], g["away"]; th, ta = B["teams"][h], B["teams"][a]
     mkt, model = g.get("mkt"), g["model"]
+    unrated = g.get("rated") is False             # 12/5: publish.build's flag - a team our rating does not cover
     src = mkt or model
     over = g.get("state") == "post"
     sub = (f'{E(side_line(g, "home" if g["line"]["spread"] <= 0 else "away"))} · total {num(g["line"]["total"])}' if mkt
-           else f'our rating: {E(by_text(model["margin"], h, a))} · {"no line on record" if over else "no line posted yet"}')
-    score = f'<span class="pt">{src["away"]:.1f}</span><span class="dash">–</span><span class="pt">{src["home"]:.1f}</span><small>{sub}</small>'
+           else (f'{"no line on record" if over else "no line posted yet"} · our rating covers FBS teams only' if unrated
+                 else f'our rating: {E(by_text(model["margin"], h, a))} · {"no line on record" if over else "no line posted yet"}'))
+    score = (f'<span class="pt">{src["away"]:.1f}</span><span class="dash">–</span><span class="pt">{src["home"]:.1f}</span><small>{sub}</small>' if (mkt or not unrated)
+             else f'<span class="pt">–</span><span class="dash">–</span><span class="pt">–</span><small>{sub}</small>')
     ko = int(when(g["ko"]).timestamp() * 1000) if when(g["ko"]) else 0
     band = ""
     if g.get("state") in ("in", "post") and g.get("score"):
@@ -265,14 +276,14 @@ def game_card(g, B):
     if g.get("mkt"): bits.append(f'<span class="mkt" title="{E(who)} line as shown by ESPN - not FanDuel">line: <small>{E(who)}</small></span>')
     if g.get("locked"): bits.append('<span class="cflk" title="The line and our rating as they stood at kickoff - what this game is graded on">as of kickoff</span>')
     ginfo = '<div class="ginfo">' + "<i>·</i>".join(bits) + '</div>'
+    rt = ('<span title="Our rating covers FBS teams only"><small>Our rating</small><b>—</b></span><span title="Our rating covers FBS teams only"><small>Our total</small><b>—</b></span>' if unrated
+          else f'<span><small>Our rating</small><b>{E(by_text(model["margin"], h, a))}</b></span><span><small>Our total</small><b>{model["total"]:.1f}</b></span>')
     if mkt:
         fav = "home" if g["line"]["spread"] <= 0 else "away"
         tiles = (f'<span title="{E(who)} line as shown by ESPN - not FanDuel"><small>Spread</small><b>{E(side_line(g, fav))}</b></span>'
-                 f'<span title="{E(who)} line as shown by ESPN - not FanDuel"><small>Total</small><b>{num(g["line"]["total"])}</b></span>'
-                 f'<span><small>Our rating</small><b>{E(by_text(model["margin"], h, a))}</b></span><span><small>Our total</small><b>{model["total"]:.1f}</b></span>')
+                 f'<span title="{E(who)} line as shown by ESPN - not FanDuel"><small>Total</small><b>{num(g["line"]["total"])}</b></span>' + rt)
     else:
-        tiles = (f'<span><small>Spread</small><b>—</b></span><span><small>Total</small><b>—</b></span>'
-                 f'<span><small>Our rating</small><b>{E(by_text(model["margin"], h, a))}</b></span><span><small>Our total</small><b>{model["total"]:.1f}</b></span>')
+        tiles = '<span><small>Spread</small><b>—</b></span><span><small>Total</small><b>—</b></span>' + rt
     mk = f'<div class="eplmk cfmk" aria-label="The posted line and our rating">{tiles}</div>'
     # owner 12/1 1:53 PM: add buttons on every sport's boards. Game lines only here (Tennessee: no bets on college athletes), at the
     # book's own chance - the same legs, with the same ids, as the CFB Parlay Builder (build_sport_pages.builder).
@@ -288,10 +299,10 @@ def game_card(g, B):
                    + "".join(f'<span><small>{E(ln)}</small><b>{E(nm)}</b>{SS.btn(f"{g["id"]}|{k}", ln, pr, name=nm)}</span>' for nm, ln, pr, k in adds) + '</div>')
     return (f'<section class="card" id="{E(g["key"])}" data-ko="{ko}" data-gid="{E(g["id"])}" data-gk="{E(a)} @ {E(h)}"> <header class="hd wash" style="{N.wash(ta, th, a, h)}"> <div class="tm a">{N.badge(a, ta)}<b>{E(a)}</b><span>{E(rank_name(ta))}</span></div> '
             f'<div class="score">{score}{N.SWOOSH}</div> <div class="tm b">{N.badge(h, th)}<b>{E(h)}</b><span>{E(rank_name(th))}</span></div> </header> '
-            f'<div class="cfname">{E(g["name"])}</div>{band}{ginfo}{mk}{gap_line(g)}'
+            f'<div class="cfname">{E(g["name"])}</div>{band}{ginfo}{mk}{unrated_line(g, B) if unrated else gap_line(g)}'
             f'<div class="vbtns"><button type="button" class="vbtn" data-view="proj">How they got here</button></div>'
             f'{mbs_block(g, B)}<div class="cols">{team_col(a, g, B)}{team_col(h, g, B)}</div>'
-            f'<footer class="nbfoot"><span>{("The score is what the spread and total posted at kickoff implied each side would score" if g.get("locked") else "The score is what the posted spread and total imply each side scores") if mkt else ("No line is on record for this game, so the score is our own rating" if over else "No line is posted yet, so the score is our own rating")}'
+            f'<footer class="nbfoot"><span>{("The score is what the spread and total posted at kickoff implied each side would score" if g.get("locked") else "The score is what the posted spread and total imply each side scores") if mkt else ("No line is posted yet, and our rating covers FBS teams only" if unrated else ("No line is on record for this game, so the score is our own rating" if over else "No line is posted yet, so the score is our own rating"))}'
             f'{" and the rating is as it stood at kickoff" if g.get("locked") else ""}; '
             f'visiting side first. Offense and defense ranks are adjusted for the opponents each team has played.</span></footer> </section>')
 

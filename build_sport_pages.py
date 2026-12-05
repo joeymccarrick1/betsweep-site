@@ -1127,7 +1127,7 @@ def c_previews(B):
     secs = []
     for g in B["games"]:
         a, h = g["away"], g["home"]; ta, th = T.get(a) or {}, T.get(h) or {}
-        mk, md, L = g.get("mkt") or {}, g.get("model") or {}, g.get("line") or {}
+        mk, md, L = g.get("mkt") or {}, (g.get("model") or {}) if g.get("rated") is not False else {}, g.get("line") or {}     # 12/5: no rating for a game with an FCS side
         lead = ""
         past = g.get("state") in ("in", "post")      # 12/5: a game under way or over is drawn with its kickoff numbers (build_cfb.apply_locks), so they read in the past tense
         if mk:
@@ -1135,7 +1135,8 @@ def c_previews(B):
             lead = (f'{"At kickoff the book had" if past else "The book has"} <b>{E(fav)} by {abs(mk.get("margin") or 0):g}</b>, {mk.get("total", 0):g} points in all: about {E(h)} {mk.get("home", 0):.0f}, {E(a)} {mk.get("away", 0):.0f}. ')
         if md:
             lead += f'BetSweep\'s rating {"said" if past else "says"} {E(h)} {md.get("home", 0):.0f}–{md.get("away", 0):.0f} {E(a)}. '
-        lead += ('<b>The book leads here:</b> in a test on 751 games this season its spread was closer than the rating, so the gap is a question to ask (an injury, a quarterback, weather), not a bet by itself.')
+        lead += ('<b>The book leads here:</b> in a test on 751 games this season its spread was closer than the rating, so the gap is a question to ask (an injury, a quarterback, weather), not a bet by itself.' if md
+                 else 'Our rating covers FBS teams only, so this game has the book\'s line alone.')
         def side(ab, t):
             last = "".join(f'<li><b>{E(x.get("ha", ""))} {E(x.get("opp", ""))}</b><small>{E(x.get("d", ""))[5:].replace("-", "/")}</small><span>{E(x.get("res", ""))} {x.get("pf", "")}–{x.get("pa", "")}</span></li>' for x in (t.get("last") or [])[:5])
             rk = lambda k: ordinal((t.get(k) or [None])[0]) if t.get(k) else "–"

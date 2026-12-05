@@ -5513,3 +5513,12 @@ Races - what was checked:
   record had such legs. It now expects that row too (102 passed) and is in SUITES_FULL (24 s).
 - For a later look (not changed): the liked legs point at the model rating low-volume players (centre backs, holding midfielders) too
   high on goals and shots. More matches are needed before touching the soccer model's shrinkage.
+
+## 12/5 3 AM CT: CFB games with an FCS side show the line alone
+- Our CFB rating covers FBS teams; any other side is rated as "an average lower-division side". The Celebration Bowl (12/12, MEAC v
+  SWAC) would have had two such sides: our rating "even" on the card, a gap sentence against the line, and a side taken against the
+  spread in the public record.
+- sports/cfb/publish.build marks each game "rated" (both teams FBS). A game with rated false: the card shows the line (or dashes) with
+  "—" for our rating and total and says why ("Our rating covers FBS teams only, and X is not one ... It is not graded"); the previews
+  page drops the rating sentence; sports/cfb/grade.lock never locks it, so it never enters the record. A board from before the flag reads
+  as rated. tests/cfb_board.py 63 passed.

@@ -47,7 +47,7 @@ def lock(locks, boards, now, known=()):
     have = {gid for e in locks.values() for gid in e["games"]} | set(known)
     for gid, g in sorted(seen.items(), key=lambda kv: (str(kv[1].get("ko")), kv[0])):
         ko = when(g.get("ko"))
-        if ko > now or gid in have:
+        if ko > now or gid in have or g.get("rated") is False:     # 12/5: a game our rating does not cover (an FCS side) is not graded: it would put an empty number in the record
             continue
         best = None
         for src, b in boards:
