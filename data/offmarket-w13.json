@@ -228,6 +228,54 @@
    "gap": 3.0,
    "p": 0.2704,
    "seen": "2026-12-05 6:35"
+  },
+  "Brock Purdy|Rushing Yards|25": {
+   "pl": "Brock Purdy",
+   "m": "Rushing Yards",
+   "ln": 25.0,
+   "g": "NYG-SF",
+   "fd": 280.0,
+   "dk": 212.0,
+   "hr": 240.0,
+   "gap": 3.1,
+   "p": 0.2283,
+   "seen": "2026-12-05 6:35"
+  },
+  "Courtland Sutton|Receiving Yards|40": {
+   "pl": "Courtland Sutton",
+   "m": "Receiving Yards",
+   "ln": 40.0,
+   "g": "DEN-MIA",
+   "fd": 265.0,
+   "dk": 194.0,
+   "hr": 200.0,
+   "gap": 5.9,
+   "p": 0.2992,
+   "seen": "2026-12-05 6:35"
+  },
+  "Dawson Knox|Receiving Yards|25": {
+   "pl": "Dawson Knox",
+   "m": "Receiving Yards",
+   "ln": 25.0,
+   "g": "BUF-NE",
+   "fd": 350.0,
+   "dk": 294.0,
+   "hr": 240.0,
+   "gap": 3.2,
+   "p": 0.2194,
+   "seen": "2026-12-05 6:35"
+  },
+  "Kyle Pitts|Receiving Yards|50": {
+   "pl": "Kyle Pitts",
+   "m": "Receiving Yards",
+   "ln": 50.0,
+   "g": "ATL-DET",
+   "fd": 240.0,
+   "dk": 182.0,
+   "hr": 180.0,
+   "gap": 6.0,
+   "p": 0.288,
+   "seen": "2026-12-05 6:35"
   }
  }
 }
