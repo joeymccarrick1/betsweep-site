@@ -5439,3 +5439,17 @@ Races - what was checked:
 - Test: tests/team_scoring.py part 3 - the page's own pts() in Chromium at full / half / no PPR against the stat line, and every QB's recent
   games re-scored from in/gamelog.json.
 - Not done (would need UI): a 4 / 6-pt pass TD and TE-premium switch on the compare page. TE premium still only on My team and the trade page.
+
+## 12/4 11 PM CT: Week 13 WR-CB chart loaded from screenshots; IR returns lifted by the hourly job
+- **Loaded** (owner upload 10:50 PM: three screenshots of ESPN Fantasy's "Wide Receiver Matchup Cheatsheet", served from g.espncdn.com):
+  'AUTO - WR CB Matchups' rows 599-682, 84 receivers, 28 offenses (BLT, IND, LV, NYJ on bye), 1 shadow (Denzel Boston by D.J. Turner).
+  Transcribed by hand into the PDF's own line format (/tmp/wrcb13/page1.txt, page2.txt; every matchup delta checked on both halves of the
+  page); `wrcb_load.py` now takes `<page1.txt>,<page2.txt>` in place of a PDF (column F says SCREENSHOTS, --name sets G's file name).
+  `--check` on the refreshed mirror: 84 rows, 0 mismatched cells. Sheet flags: 16 FAVORABLE, 14 DIFFICULT, 54 NEUTRAL.
+- Clay coverage edges: DJ Moore, CeeDee Lamb, Nico Collins, Josh Cameron, Malik Nabers, DeVonta Smith, Jaxon Smith-Njigba, Mike Evans.
+  Tough coverage: Jerry Jeudy, CJ Daniels, Tutu Atwell, Tai Felton, Darnell Mooney, Rashid Shaheed. (voice-w13.json "legs" still holds
+  notes for CJ Daniels and Tutu Atwell; no page prints the "legs" notes - build_today loads them and uses nothing.)
+- Source, for the licensing review: the owner's chart is ESPN's own page (g.espncdn.com), so it sits under ESPN's terms like the rest.
+- avail_auto.py (main fdd8dc19e, owner OK'd): an OUT row written for a reserve stint by a session / model run / news desk is lifted once
+  ESPN's own status is off reserve (activated); OWNER rows and non-reserve OUT rows never. On 12/4 RJ Harvey, Romeo Doubs, Jalen McMillan
+  and Dyami Brown (questionable for Sunday) were still tagged Injured Reserve by ESPN, so nothing lifted yet - it happens on activation.

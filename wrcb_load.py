@@ -3,6 +3,8 @@
 
     python3 -I wrcb_load.py <pdf> <week> <first empty row on the tab>      -> out/wrcb_load.json + a printed summary
     python3 -I wrcb_load.py <pdf> <week> --check <in/wrcb.json>            -> compares the parsed rows with that week's rows on the mirror
+    python3 -I wrcb_load.py <page1.txt>,<page2.txt> <week> ...              -> the same from a hand transcription of screenshots (12/4: Week 13
+                                                                               came as three screenshots), written in the PDF's own line format
 
 (-I because the PDF is an upload: nothing next to it may be imported.) Written 11/17 from the Week 10 and Week 11 loads; run on the
 Week 10 file it reproduces all 84 rows on the sheet cell for cell.
@@ -29,9 +31,14 @@ pct = lambda s: round(int(s.rstrip("%")) / 100, 4)
 ALL32 = "ARZ ATL BLT BUF CAR CHI CIN CLV DAL DEN DET GB HST IND JAX KC LAC LAR LV MIA MIN NE NO NYG NYJ PHI PIT SEA SF TB TEN WAS".split()
 
 def parse(pdf_path):
+    if "," in pdf_path and all(x.endswith(".txt") for x in pdf_path.split(",")):   # a transcription: page 1 and page 2 as text
+        a, b = pdf_path.split(","); return parse_text(open(a, encoding="utf-8").read(), open(b, encoding="utf-8").read(), 2)
     import pdfplumber
     with pdfplumber.open(pdf_path) as pdf:
         pages = len(pdf.pages); t1 = pdf.pages[0].extract_text() or ""; t2 = pdf.pages[1].extract_text() if pages > 1 else ""
+    return parse_text(t1, t2, pages)
+
+def parse_text(t1, t2, pages):
     rows, problems = [], []
     for line in t1.split("\n"):
         line = line.strip()
@@ -73,11 +80,11 @@ def parse(pdf_path):
             out.append(row)
     return {"pages": pages, "rows": out, "problems": problems, "shadows": sum(1 for r in rows if r["sh"]), "teams": list(by)}
 
-def formulas(a, b, week, name, byes, today):
+def formulas(a, b, week, name, byes, today, kind="FULL PDF"):
     R = lambda col: f"{col}{a}:{col}{b}"; C = f'C{a}:C{b}=""'
     return {
         f"A{a}:B{a}": [[f'=ARRAYFORMULA(IF({C},"",2026))', f'=ARRAYFORMULA(IF({C},"",{week}))']],
-        f"F{a}:G{a}": [[f'=ARRAYFORMULA(IF({C},"","FULL PDF"))', f'=ARRAYFORMULA(IF({C},"","{name} (owner upload {today}, full slate; {", ".join(byes)} on bye)"))']],
+        f"F{a}:G{a}": [[f'=ARRAYFORMULA(IF({C},"","{kind}"))', f'=ARRAYFORMULA(IF({C},"","{name} (owner upload {today}, full slate; {(", ".join(byes) + " on bye") if byes else "no byes"})"))']],
         f"T{a}": [[f'=ARRAYFORMULA(IF({C},"","ALIGNMENT CALC"))']],
         f"AH{a}:AR{a}": [[
             f'=ARRAYFORMULA(IF({C},"","Clay matchup delta: T/R "&TEXT({R("AS")},"+0%;-0%")&", F/R "&TEXT({R("AT")},"+0.00;-0.00")&"."))',
@@ -124,9 +131,10 @@ if __name__ == "__main__":
     byes = [t for t in ALL32 if t not in d["teams"]]
     out = {"tab": "AUTO - WR CB Matchups", "week": week, "first_row": a, "last_row": b, "byes": byes, "problems": d["problems"],
            "blocks": {f"C{a}:E{b}": [r[2:5] for r in rows], f"H{a}:S{b}": [r[7:19] for r in rows], f"U{a}:AG{b}": [r[20:33] for r in rows], f"AS{a}:AT{b}": [r[44:46] for r in rows]},
-           "formulas": formulas(a, b, week, os.path.basename(pdf).split("-", 1)[-1], byes, datetime.date.today().isoformat())}
+           "formulas": formulas(a, b, week, (sys.argv[sys.argv.index("--name") + 1] if "--name" in sys.argv else os.path.basename(pdf).split("-", 1)[-1]), byes,
+                                datetime.date.today().isoformat(), "SCREENSHOTS" if pdf.endswith(".txt") else "FULL PDF")}
     here = os.path.dirname(os.path.abspath(__file__)); os.makedirs(os.path.join(here, "out"), exist_ok=True)
     json.dump(out, open(os.path.join(here, "out", "wrcb_load.json"), "w"), ensure_ascii=False)
     edge = [r[2] for r in rows if r[44] >= 0.08 and r[45] >= 0.15]; tough = [r[2] for r in rows if r[44] <= -0.08 and r[45] <= -0.15]
     print(f"rows {a}-{b}; byes {', '.join(byes) or 'none'}; coverage edges: {', '.join(edge) or 'none'}; tough coverage: {', '.join(tough) or 'none'}")
-    print("wrote out/wrcb_load.json (blocks + first-row formulas). The mirror reads this tab to row 600: widen .github/sheets_pull.py and RUNBOOK call C before a block passes it.")
+    print("wrote out/wrcb_load.json (blocks + first-row formulas). The mirror reads this tab open-ended (A1:AT, since 12/4).")
