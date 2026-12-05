@@ -5651,3 +5651,4 @@ Races - what was checked:
   - The news-edge pushes are unchanged.
 - risk.py move chip: "market moving our way" only when the move is toward the model's number. Otherwise "price shorter · model disagrees", "price longer · model agrees" or "market drifted". With no p it falls back to the old wording.
 - tests/moves_page.py is in the full gate (11 checks, fixture served in place of the data file).
+- 12/5 5:05 PM: the status alert (owner 4:07 PM: "Sure that'd be helpful") is in the same alert function. It reads data/build-status.json, data/pulse.json and data/price-moves.json and pushes the owner RED lines only: build > 48h, pulse > 12h, price check > 6h, a failed non-soft step, checks not ok, or a fresh row graded bad (graded on the clock when it carries g, as /status/ does). One push a run; push_sent status|<what>|<date> (STATUS); nothing midnight-7 AM CT; url /status/, tag bs-status. No SQL. Owner redeploys slip-alerts.ts (owner_send copy matches gp/push).
