@@ -126,6 +126,21 @@ check(F.limits_ok_txt([x for x in L if x["lv"] == "ok"]) == f"nearest: V2 - FanD
 check(RL["limits"]["lv"] == "bad" and RL["limits"]["v"].startswith("AUTO - WR CB Matchups at 2,000 of 2,000 rows - at the limit: the tab holds 2,000 rows")
       and "AUTO - Player Game Log at 6,200 of 6,500 rows (about 1 week at 330 a week): the Leg Board's" in RL["limits"]["v"] and RL["limits"]["v"].endswith("and 1 more"),
       f"/status/ gets a red line naming the three nearest with what sits at each limit ({RL['limits']['v'][:170]}...)")
+# 12/5: the DK/HR game lines row
+GLD = os.path.join(tmp, "gl"); os.makedirs(GLD)
+hdr = ['Book', 'Key', 'Player', 'Market', 'Alt line (X+)', 'Odds', 'Link', 'Market SID', 'Outcome SID', 'Event ID', 'Game', 'Updated']
+prop = ['draftkings', 'a|Receptions|4', 'A', 'Receptions', '4', '-120', '', '', '', 'e1', 'X @ Y', '2026-12-05 6:35']
+json.dump({"values": [hdr, prop]}, open(os.path.join(GLD, "bookodds.json"), "w"))
+now5 = dt.datetime(2026, 12, 5, 18, 0, tzinfo=dt.timezone.utc)
+RG = {r["k"]: r for r in F.collect(GLD, None, None, now5)[0]}
+check(RG["gamelines"]["lv"] == "bad" and RG["gamelines"]["v"].startswith("none"), f"props but no gl| rows: the game lines row is red ({RG['gamelines']['v']})")
+gls = [['draftkings', f'gl|X @ Y|Spread|X|{p}', 'X', 'Spread', str(p), '-110', '', '', '', 'e1', 'X @ Y', '2026-12-05 11:04'] for p in (-3.5, -2.5)] + \
+      [['hardrockbet', 'gl|Z @ W|Total|Over|44.5', 'Over', 'Total', '44.5', '-110', '', '', '', 'e2', 'Z @ W', '2026-12-05 11:04']]
+json.dump({"values": [hdr] + gls + [prop]}, open(os.path.join(GLD, "bookodds.json"), "w"))
+RG = {r["k"]: r for r in F.collect(GLD, None, None, now5)[0]}
+check(RG["gamelines"]["lv"] == "ok" and RG["gamelines"]["v"] == "3 rows over 2 games, Sat 11:04 AM Central", f"fresh game lines read ok ({RG['gamelines']['v']})")
+RG = {r["k"]: r for r in F.collect(GLD, None, None, now5 + dt.timedelta(hours=30))[0]}
+check(RG["gamelines"]["lv"] == "warn", "game lines over 30 hours old are amber")
 shutil.rmtree(tmp)
 
 # the real thing, when it is in reach: the sheet copy and the site a session works with

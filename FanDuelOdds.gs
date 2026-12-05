@@ -51,6 +51,9 @@
  *  already come back with Over and Under at no extra credits) are written to 'AUTO - FanDuel Unders': Key | Player | Market | Line |
  *  Under odds | Over odds | Game | Kickoff | Market ID | Under selection ID | Link | Pulled. Before, every Under outcome was dropped.
  *  betsweep.co prices them from the model's ladder; the Leg Board is unchanged.)
+ * (Version 2026-12-05: 'AUTO - Book Odds' has one writer at a time. The props refresh and the DK/HR game-line job fire in the same hour as
+ *  separate executions and each rewrote the whole tab; on 12/5 the 6 AM runs left it with no game lines. Both now wait on a script lock,
+ *  write over the old rows before clearing what is left below, and a game-line run that gets no rows keeps the ones in the tab.)
  * (Version 2026-10-22: the odds refresh (writeBookOddsTab_) now KEEPS the gl| game-line rows in 'AUTO - Book Odds' and only replaces the
  *  prop rows - before, every odds refresh wiped the game lines, so spread / total / ML legs had no DraftKings or Hard Rock link. Game
  *  lines are written first in the tab.)
@@ -141,7 +144,7 @@ const CHECK_GAME_MARKETS = {
 };
 const FDO_NEW_MAIN_KEYS = ['player_pass_tds_alternate'];   // keys this version added to the main request (dropped for the pull if the feed rejects the request)
 const FDO_COVERAGE_SHEET = 'AUTO - Market Coverage';
-const FDO_VERSION = '2026-11-19b';
+const FDO_VERSION = '2026-11-19b';   // keyed to the one-time market check (about 30 credits): change only with new market keys
 const EXTRA_HOURS = 40;          // extra markets only for a game kicking off within this many hours
 const EXTRA_AGE_HOURS = 20;      // ... whose extra rows are at least this old
 const EXTRA_AGE_GAMEDAY = 5;     // ... or this old once it is inside TODAY_HOURS of kickoff
@@ -748,6 +751,24 @@ const BOOKMAKERS = 'fanduel,draftkings,hardrockbet';
 // game lines for the other books (DraftKings, Hard Rock): refreshBookGameLines() - main lines in one call, alternates per game.
 const GL_MARKETS = {h2h: 'Moneyline', spreads: 'Spread', totals: 'Total', alternate_spreads: 'Spread', alternate_totals: 'Total'};
 const BOOK_ODDS_SHEET = 'AUTO - Book Odds';
+// v2026-12-05: ONE writer at a time for 'AUTO - Book Odds'. The props refresh and the game-lines job fire in the same hour as separate
+// executions and each rewrote the whole tab (clear, then write). On 12/5 the 6 AM run left the tab with the props and NO game lines,
+// and N5 still showed the 12/4 game-line run: one job had cleared the tab while the other was reading or writing it. Now each waits for
+// the other (script lock, up to 4 minutes), reads the rows it keeps INSIDE the lock, writes over the old rows first and only then clears
+// the rows left below, so a run that stops half way never leaves the tab empty.
+function bookOddsMerge_(sh, keepOf, rows) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(240000);
+  try {
+    const last = sh.getLastRow();
+    const kept = last > 1 ? sh.getRange(2, 1, last - 1, 12).getValues().filter(function (r) { return r[0] && keepOf(r); }) : [];
+    const all = kept.concat(rows);   // the kept rows first: game lines ahead of the props, props ahead of new game lines
+    if (sh.getMaxRows() < all.length + 1) sh.insertRowsAfter(sh.getMaxRows(), all.length + 1 - sh.getMaxRows());
+    if (all.length) { sh.getRange(2, 8, all.length, 3).setNumberFormat('@'); sh.getRange(2, 1, all.length, 12).setValues(all); }
+    if (last > all.length + 1) sh.getRange(all.length + 2, 1, last - all.length - 1, 12).clearContent();
+    SpreadsheetApp.flush();
+  } finally { lock.releaseLock(); }
+}
 function writeBookOddsTab_(rows, games, failed, stamp, carry) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   let sh = ss.getSheetByName(BOOK_ODDS_SHEET);
@@ -764,15 +785,7 @@ function writeBookOddsTab_(rows, games, failed, stamp, carry) {
   const perBook = {}; rows.forEach(function (r) { perBook[r[0]] = (perBook[r[0]] || 0) + 1; });
   // v2026-10-22: keep the gl| game-line rows refreshBookGameLines() wrote - this refresh only replaces the PROP rows. (Before, every odds
   // refresh wiped the game lines, so no spread / total / ML leg could go to DraftKings or Hard Rock between game-line runs.)
-  const last = Math.max(sh.getLastRow(), 2);
-  const gl = sh.getRange(2, 1, last - 1, 12).getValues().filter(function (r) { return r[0] && String(r[1]).indexOf('gl|') === 0; });
-  const all = gl.concat(rows);   // game lines first, so a reader with a short range still sees them
-  if (sh.getMaxRows() < all.length + 1) sh.insertRowsAfter(sh.getMaxRows(), all.length + 1 - sh.getMaxRows());
-  sh.getRange(2, 1, last - 1, 12).clearContent();
-  if (all.length) {
-    sh.getRange(2, 8, all.length, 3).setNumberFormat('@');   // ids as text
-    sh.getRange(2, 1, all.length, 12).setValues(all);
-  }
+  bookOddsMerge_(sh, function (r) { return String(r[1]).indexOf('gl|') === 0; }, rows);   // keep the game lines
   sh.getRange('N1:O4').setValues([
     ['Status', 'Last refresh ' + stamp + ' CT'],
     ['Games', games + (failed ? ' (' + failed + ' failed)' : '')],
@@ -818,12 +831,8 @@ function refreshBookGameLines() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   let sh = ss.getSheetByName(BOOK_ODDS_SHEET);
   if (!sh) { sh = ss.insertSheet(BOOK_ODDS_SHEET); sh.getRange(1, 1, 1, 12).setValues([['Book', 'Key', 'Player', 'Market', 'Alt line (X+)', 'Odds', 'Link', 'Market SID', 'Outcome SID', 'Event ID', 'Game', 'Updated']]).setFontWeight('bold'); sh.setFrozenRows(1); }
-  const last = sh.getLastRow();
-  const old = last > 1 ? sh.getRange(2, 1, last - 1, 12).getValues().filter(function (r) { return r[0] && String(r[1]).indexOf('gl|') !== 0; }) : [];
-  const all = old.concat(rows);
-  if (sh.getMaxRows() < all.length + 1) sh.insertRowsAfter(sh.getMaxRows(), all.length + 1 - sh.getMaxRows());
-  if (last > 1) sh.getRange(2, 1, last - 1, 12).clearContent();
-  if (all.length) { sh.getRange(2, 8, all.length, 3).setNumberFormat('@'); sh.getRange(2, 1, all.length, 12).setValues(all); }
+  if (!rows.length) { Logger.log('game lines: the feed returned no DK/HR rows - the rows already in the tab are kept'); saveCredits_(remaining); return 0; }
+  bookOddsMerge_(sh, function (r) { return String(r[1]).indexOf('gl|') !== 0; }, rows);   // keep the prop rows
   sh.getRange('N5:O6').setValues([['Game lines', rows.length + ' DK/HR rows (ML/spread/total + alternates) · ' + events.length + ' games' + (failed ? ' (' + failed + ' alt pulls failed)' : '') + ' · ' + stamp + ' CT · credits left ' + remaining],
                                   ['Game lines note', 'Written by refreshBookGameLines() in FanDuelOdds.gs (own job, so the odds refresh stays under the 6-minute limit). Key gl|Game|Market|Side|Point; betsweep.co sends spread/total/ML legs to DraftKings and Hard Rock from these.']]);
   saveCredits_(remaining);

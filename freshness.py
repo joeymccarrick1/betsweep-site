@@ -372,6 +372,22 @@ def collect(in_dir, site=None, clone=None, started=None, feeds_ref="origin/feeds
         elif top and (top - at).total_seconds() / 60 > SAME_RUN:
             r.update(m="warn", n="older than the newest pull (" + top.astimezone(CT).strftime("%a %-I:%M %p") + " Central): that run stopped before this tab")
         rows.append(r)
+    # 12/5: the DK/HR game lines are their own job's rows in the same tab (Key gl|...). On 12/5 the 6 AM runs left the tab with none and
+    # only the build log said so ("WARNING: DK/HR game lines stale"); spread, total and moneyline legs then show FanDuel's price alone.
+    bo = _tab(in_dir, "bookodds.json")
+    if bo:
+        gl = [bo[0]] + [r for r in bo[1:] if len(r) > 1 and str(r[1]).startswith("gl|")]
+        at, n = newest(gl, "Updated")
+        games = len({r[10] for r in gl[1:] if len(r) > 10})
+        r = {"k": "gamelines", "t": "DraftKings and Hard Rock game lines",
+             "d": "their own job (the 6 AM window and the Sunday and night-game windows); without them spread, total and moneyline legs show FanDuel's price alone. Sheet: FanDuel odds > Refresh game lines (DK/HR) now"}
+        if len(gl) == 1 or not at:
+            r.update(v="none in the newest sheet copy", lv="bad")
+        else:
+            age = ((started or dt.datetime.now(dt.timezone.utc)) - at).total_seconds() / 3600
+            r.update(v=f"{len(gl) - 1:,} rows over {games} games, " + at.astimezone(CT).strftime("%a %-I:%M %p") + " Central", a=_z(at),
+                     lv="ok" if age <= 30 else "warn")
+        rows.append(r)
     bm = board_match(links, _tab(in_dir, "legboard.json"))
     if bm:
         same, n = bm
