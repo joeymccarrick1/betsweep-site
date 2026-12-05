@@ -5544,3 +5544,21 @@ Races - what was checked:
   300 in that tab) covered and the 12/4 pass missed. Widened to row 300 at 2:30 AM; Tanner McKee and Tyler Shough are in the list now.
 - Still capped elsewhere, fine today: V2 - Slip Builder reads V2 - Leg Board to row 1604 (1,591 rows used); AUTO - TD Opportunity Model
   reads AUTO - Weekly Availability to row 547 (its grid end). Ask before changing either.
+
+## 12/5 10 AM CT: "I feel like we're missing some available legs" (owner) - the rungs the Leg Board has no room for
+- Two causes. (1) Jayden Daniels rushing: FanDuel had not posted it at the 6:35 AM pull (DraftKings and Hard Rock had; every other
+  starting QB's rushing line was there). Saturday has one pull (6 AM); Sunday 6, 10, 11 AM, 1, 2, 6 PM. A manual "Refresh FanDuel odds
+  now" from the sheet menu costs ~250 credits (17,470 left on 12/5, ~1,900 beyond the fixed schedule). (2) The Leg Board scores 1,600
+  rows (FanDuelOdds.gs BOARD_ROWS), so each pull trims the deepest ladders: 12/5 6:35 AM, 687 of 2,138 yardage/catch rungs in
+  [-350, +350] never reached the site (619 plus money, 62 at -200..-350, none in -130..-199).
+- extra_rungs.py prices those rungs for the builder the Leg Board's own way: H from the board's own row for the player-market (the
+  trim never takes a ladder below two rungs), AD = 1 - 'AUTO - OU Calibration'[z] with z = ROUND((X - 0.5 - H)/SQRT(H), 1), the
+  history columns (this season's log before the projection week + 'AUTO - Prior Games 2025', shrunk with Settings!B251), K = the
+  Settings!B244:B250 logistic when AD is 0.50-0.97. The two tables the mirror lacks are copied in sheetcopy/ (read 12/5). Each build
+  prices every yardage/catch rung on the board first and compares shown % and fair odds: one off and none are added (re-copy the
+  tables). 12/5: 1,065 of 1,065; 653 rungs added (Receiving 425, Rushing 153, Passing 48, Receptions 27).
+- Builder only (build_builder.py; the boards, Best, Today and the graded tabs still read the sheet's Leg Board). Each extra leg
+  carries "xr": 1 and an info flag saying how it is priced, then runs through the same calibration and risk rules as every leg: on
+  12/5, 192 of 653 showed a positive edge after calibration, 37 over 3 points; most carry a bad flag (losing side / zone, backup QB).
+- tests/extra_rungs.py (in SUITES_FULL): the rounding, the board reproduced, each extra rung's provenance, a stale copy adding nothing,
+  and the builder's legs with FanDuel links.

@@ -26,6 +26,15 @@ try:
 except Exception as _e: print("warn: weekgate skipped:", _e)
 boards = vals("boards.json"); WEEK = int(float(boards[1][1]))
 scripts_raw = vals("scripts.json"); legs_raw = vals("legboard.json")
+# 12/5 (owner: "I feel like we're missing some available legs"): the FanDuel rungs the Leg Board has no room for (1,600 rows; 687 cut on
+# 12/5), priced the Leg Board's own way - only when this build first reproduces every yardage and catch rung already on the board
+# (extra_rungs.py). They carry "XR" in a 19th column and a line in their flags saying so.
+try:
+    import extra_rungs as _XR
+    _xr_rows, _XR_INFO = _XR.rows(IN, legs_raw)
+    legs_raw = legs_raw + _xr_rows
+    print(_XR.report(_XR_INFO))
+except Exception as _e: _XR_INFO = {"skipped": f"{type(_e).__name__}: {_e}", "added": 0}; print("warn: extra rungs skipped:", _e)
 try: CORR = {r[0]: num(r[1]) for r in vals("corr.json")[1:] if r and "|" in str(r[0])}
 except Exception: CORR = {}
 # 11/17: the four markets added 11/5 (Passing TDs, Completions, Interceptions, Rush Attempts) had no correlation code, so a
@@ -245,8 +254,11 @@ STAT_KEY = {"Passing Yards": "pass", "Rushing Yards": "rush", "Receiving Yards":
 CODE_OF = {"Passing Yards": "PASS", "Rushing Yards": "RUSH", "Receiving Yards": "RECYDS", "Receptions": "REC", "Longest Reception": "LONG", "Anytime TD": "TD", "Rush + Rec Yards": "RUSH"}   # RR shares the rush correlation code (dominant component for the RBs who get the market)
 SHORT = {"Passing Yards": "Pass yds", "Rushing Yards": "Rush yds", "Receiving Yards": "Rec yds", "Receptions": "Rec", "Longest Reception": "Long rec", "Anytime TD": "Anytime TD", "Rush + Rec Yards": "Rush+rec yds", "Passing TDs": "Pass TDs", "Interceptions": "INTs", "Completions": "Completions", "Rush Attempts": "Rush att"}
 LEGS = []
+_XR_NOTE = ["info", "Price", "FanDuel lists this rung, but the sheet's Leg Board holds 1,600 legs and trims the longest ladders to fit, so BetSweep "
+            "prices it with the Leg Board's own formula (same projection, same calibration). FanDuel price from the betslip-link pull."]
 for r in legs_raw[1:]:
     if len(r) < 17 or not r[0]: continue
+    xr = len(r) > 18 and r[18] == "XR"
     r = r + [""] * (18 - len(r))
     p, book, odds = pct(r[10]), pct(r[12]), num(r[3])
     if p is None or book is None or odds is None: continue
@@ -254,10 +266,11 @@ for r in legs_raw[1:]:
     team = r[4]; gid = GID.get(team)
     if not gid: continue
     pos = POS.get(r[0], "")
+    _fl = leg_flags(r[0], r[1], num(r[2]), team, r[5]) + ([_XR_NOTE] if xr else [])
     LEGS.append({"i": len(LEGS), "pl": r[0], "pos": pos, "tm": team, "opp": r[5], "g": gid, "m": r[1], "ms": SHORT.get(r[1], r[1]), "ln": num(r[2]), "o": int(odds),
-                 "p": round(p, 4), "bk": round(book, 4), "e": round(p - book, 4), "w": "; ".join(f[2] for f in leg_flags(r[0], r[1], num(r[2]), team, r[5]) if f[0] == "bad"), "fh": line_flags(leg_flags(r[0], r[1], num(r[2]), team, r[5]), r[0]), "proj": num(r[7]), "avg": num(r[8]), "n": num(r[9]),
+                 "p": round(p, 4), "bk": round(book, 4), "e": round(p - book, 4), "w": "; ".join(f[2] for f in _fl if f[0] == "bad"), "fh": line_flags(_fl, r[0]), "proj": num(r[7]), "avg": num(r[8]), "n": num(r[9]),
                  "c": f"{pos}_{CODE_OF.get(r[1], '')}" if pos else "", "gd": GAMEDAY.get(r[0].lower(), ""),
-                 "fd": LINKS.get(f"{normname(r[0])}|{r[1]}|{int(num(r[2]) or 1)}"), "dr": dranks(pos, r[5], r[1]), "sk": STAT_KEY.get(r[1], "")})
+                 "fd": LINKS.get(f"{normname(r[0])}|{r[1]}|{int(num(r[2]) or 1)}"), "dr": dranks(pos, r[5], r[1]), "sk": STAT_KEY.get(r[1], ""), **({"xr": 1} if xr else {})})
 # Anytime TD for every player FanDuel prices, not only the ones in the Leg Board. The odds pull that feeds the Leg Board keeps prices inside a
 # window (about -350 to +260), so most anytime TD scorers (+260 and longer) never reach it; the FanDuel Links tab carries every one with its
 # price and betslip IDs. Same model math as the Leg Board: P(anytime TD) = 1 - exp(-(projected rush TD + rec TD)) from the Matchup Boards tab.
