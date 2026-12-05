@@ -459,7 +459,43 @@ def collect(in_dir, site=None, clone=None, started=None, feeds_ref="origin/feeds
         wk = [int(float(r[0])) for r in gl[1:] if r and re.fullmatch(r"\d+(\.0)?", str(r[0]).strip())]
         if wk:
             data["gamelog_through"] = max(wk)
+    q = nfl_quiet(in_dir, started)
+    if q is not None:
+        quiet(rows, q)
     return rows, data
+
+
+# 12/5 (brief #19, "an out-of-season rule for the NFL pulls"): from the Super Bowl to the opener the sheet's FanDuel pulls have no game to
+# price, so their tabs stop moving and every NFL odds row on /status/ would turn red for seven months. With no NFL game kicking off in
+# the next 8 days and none played in the last 36 hours, those rows say why instead ("No NFL game until Thu 9/9"), without an age check.
+NFL_ODDS_ROWS = ("props", "ftd", "unders", "books", "gamelines", "lines", "board", "unpriced")
+def nfl_quiet(in_dir, now, ahead_days=8, back_hours=36):
+    """None while the NFL is on; otherwise the next kickoff (an aware datetime) or False when the schedule has none"""
+    import csv
+    now = now or dt.datetime.now(dt.timezone.utc)
+    if isinstance(now, str): now = _iso(now)
+    try: rows = list(csv.DictReader(open(os.path.join(in_dir, "games.csv"), encoding="utf-8")))
+    except Exception: return None
+    et = ZoneInfo("America/New_York"); ko = []
+    for r in rows:
+        try:
+            d = dt.datetime.strptime((r.get("gameday") or "") + " " + ((r.get("gametime") or "").strip() or "13:00"), "%Y-%m-%d %H:%M").replace(tzinfo=et)
+        except ValueError:
+            continue
+        ko.append(d.astimezone(dt.timezone.utc))
+    if not ko: return None
+    if any(now - dt.timedelta(hours=back_hours) <= k <= now + dt.timedelta(days=ahead_days) for k in ko): return None
+    nxt = [k for k in ko if k > now]
+    return min(nxt) if nxt else False
+
+
+def quiet(rows, nxt):
+    for r in rows:
+        if r.get("k") not in NFL_ODDS_ROWS: continue
+        for k in ("g", "m", "n", "a", "l"): r.pop(k, None)
+        r["lv"] = "ok"
+        r["v"] = ("No NFL game until " + nxt.astimezone(CT).strftime("%a %-m/%-d")) if nxt else "No NFL game on the schedule yet"
+        r["d"] = "off season: the sheet's FanDuel pulls have nothing to price until then"
 
 
 if __name__ == "__main__":

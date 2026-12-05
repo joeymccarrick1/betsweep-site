@@ -141,6 +141,18 @@ RG = {r["k"]: r for r in F.collect(GLD, None, None, now5)[0]}
 check(RG["gamelines"]["lv"] == "ok" and RG["gamelines"]["v"] == "3 rows over 2 games, Sat 11:04 AM Central", f"fresh game lines read ok ({RG['gamelines']['v']})")
 RG = {r["k"]: r for r in F.collect(GLD, None, None, now5 + dt.timedelta(hours=30))[0]}
 check(RG["gamelines"]["lv"] == "warn", "game lines over 30 hours old are amber")
+# 12/5: the off-season rule - no NFL game within 8 days and none in the last 36 hours: the odds rows say so instead of turning red
+QD = os.path.join(tmp, "quiet"); os.makedirs(QD)
+open(os.path.join(QD, "games.csv"), "w").write("game_id,season,game_type,week,gameday,weekday,gametime,away_team,home_team\n"
+    "2026_22_SEA_KC,2026,SB,22,2027-02-14,Sunday,18:30,SEA,KC\n2027_01_DAL_PHI,2027,REG,1,2027-09-09,Thursday,20:20,DAL,PHI\n")
+json.dump({"values": [hdr, prop]}, open(os.path.join(QD, "bookodds.json"), "w"))
+off = dt.datetime(2027, 3, 1, 15, 0, tzinfo=dt.timezone.utc)
+check(F.nfl_quiet(QD, off).astimezone(F.CT).strftime("%m/%d") == "09/09", "in March the next NFL game is the opener")
+check(F.nfl_quiet(QD, dt.datetime(2027, 2, 15, 2, 0, tzinfo=dt.timezone.utc)) is None and F.nfl_quiet(QD, dt.datetime(2027, 2, 8, 2, 0, tzinfo=dt.timezone.utc)) is None,
+      "the night of the Super Bowl and the week before it are not quiet")
+RQ = {r["k"]: r for r in F.collect(QD, None, None, off)[0]}
+check(RQ["gamelines"]["lv"] == "ok" and RQ["gamelines"]["v"] == "No NFL game until Thu 9/9" and "g" not in RQ.get("books", {"g": 1}),
+      f"off season, the odds rows say why and are not aged ({RQ['gamelines']['v']}; books: {RQ.get('books', {}).get('v')})")
 shutil.rmtree(tmp)
 
 # the real thing, when it is in reach: the sheet copy and the site a session works with
