@@ -82,6 +82,17 @@
   Object.keys(GROUPS).forEach(function(k){ GROUPS[k].sort(function(a,b){ return a.ln - b.ln; }); });
   var pick = {};   // player|market -> index into its ladder (set by the fader); default = best edge
   function ladderOf(l){ return GROUPS[l.pl + '|' + l.m]; }
+  /* owner 12/5 11:28 PM ("I should be able to change the spread with arrows"): a spread or a total has a ladder in the slip too - FanDuel's
+     alternate lines for the same side of the same game, from the easiest line to the longest (a spread's most points first, an over's lowest
+     total, an under's highest), so ‹ is always the safer line, as on a prop's ladder */
+  var GLAD = {}; legs.forEach(function(l){ if(!l.gl || (l.m !== 'Spread' && l.m !== 'Total') || l.o == null) return; var k = '#' + l.g + '|' + l.m + '|' + l.gl.side; (GLAD[k] = GLAD[k] || []).push(l); });
+  Object.keys(GLAD).forEach(function(k){ var g = GLAD[k], dn = g[0].m === 'Spread' || g[0].gl.side === 'UNDER'; g.sort(function(a, b){ return dn ? b.ln - a.ln : a.ln - b.ln; }); });
+  function gladOf(l){ if(!l || !l.gl) return null; var g = GLAD['#' + l.g + '|' + l.m + '|' + l.gl.side]; return g && g.length > 1 && g.indexOf(l) >= 0 ? g : null; }
+  function glNum(l){ var v = +l.ln; return l.m === 'Spread' ? (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v) : String(v); }
+  function glFader(l){ var g = gladOf(l); if(!g) return ''; var i = g.indexOf(l);
+    return '<span class="lad sl" data-gli="' + l.i + '"><button type="button" data-d="-1" ' + (i<=0?'disabled':'') + ' aria-label="easier line">‹</button><b>' + esc(glNum(l)) + '</b><button type="button" data-d="1" ' + (i>=g.length-1?'disabled':'') + ' aria-label="longer line">›</button><span class="dots" aria-hidden="true">' + g.map(function(_,j){ return '<i class="' + (j===i?'on':'') + '"></i>'; }).join('') + '</span></span>'; }
+  function glFade(i, d){ var l = legs[i]; if(!l || !sel[i]) return; var g = gladOf(l); if(!g) return; var j = Math.max(0, Math.min(g.length-1, g.indexOf(l) + d)); if(g[j] === l || sel[g[j].i]) return;
+    delete sel[l.i]; sel[g[j].i] = true; renderList(); renderSlip(); }
   // Floor legs: the strategy that graded clean in week 6 - a primary role's line at 30-60% of the projection, -130 to -400, model not fading it, no role risk, no cold streak (Trending down / Usage falling). Ranked by probability, not edge.
   var FLOOR_MIN = {'Receiving Yards': 40, 'Receptions': 3, 'Rushing Yards': 50, 'Rush + Rec Yards': 60};
   // two-way backs: when a player's receiving projection is 20%+ of his rush+rec total, the combined line is the steadier floor (two volume
@@ -842,9 +853,9 @@
     if(scb){ try { scb.innerHTML = ls.length ? scenBlock(ls) : ''; } catch(e){ scb.innerHTML = ''; } }
     $$('.slipbar .n').forEach(function(n){ n.textContent = ls.length; });
     if(!ls.length){ ul.innerHTML = '<li class="empty">Tap <b>+ Add</b> on any leg. The slip prices the combination against the model, with same-game legs correlated the way the boards do it.</li>'; $('#price').innerHTML = ''; $('#take').style.display='none'; $('#flags').innerHTML=''; if($('#snotes')){ $('#snotes').innerHTML = ''; $('#snotes').hidden = true; } try { sweepBlock([], 0, 1, []); } catch(e){} $('.slipbar b').textContent = 'Your slip'; $('#tgt').hidden = true; fdButton(ls); dkButton(ls); hrButton(ls); bookNote(ls); save(); if (typeof renderSaved === 'function') renderSaved(); return; }
-    ul.innerHTML = ls.map(function(l){ var lad = !isGL(l) && !isTD(l) && l.m !== 'First TD' && ladderOf(l).length > 1, tm2 = isGL(l) ? (l.side || l.tm || '') : l.tm;
-      return '<li class="l2"><i class="hm"' + (tm2 ? ' data-hm="' + esc(tm2) + '" role="img" aria-label="' + esc(tm2) + '"' : '') + '></i><div class="t"><b>' + (isGL(l) ? esc(l.pl) : '<a class="pnl" href="/player/' + plSlug(l.pl) + '/">' + esc(l.pl) + '</a>') + ' ' + (isGL(l) ? '<small class="glsrc">' + esc(l.ms) + (l.src === 'fd' ? '' : ' · consensus') + '</small>' : l.m === 'First TD' ? 'first TD scorer' : isTD(l) ? 'anytime TD' : esc(lms(l)) + (lad ? '' : ' ' + lnTxt(l))) + riskTag(l) + flagMark(l) + '</b>'
-        + (lad ? '<span class="ln2">' + fader(l, 'sl') + '</span>' : '')
+    ul.innerHTML = ls.map(function(l){ var lad = !isGL(l) && !isTD(l) && l.m !== 'First TD' && ladderOf(l).length > 1, tm2 = isGL(l) ? (l.side || l.tm || '') : l.tm, glf = isGL(l) && !started(l.g) ? glFader(l) : '', gln = glf ? (l.m === 'Spread' ? l.gl.side : (l.gl.side === 'OVER' ? 'Over' : 'Under')) : '';
+      return '<li class="l2"><i class="hm"' + (tm2 ? ' data-hm="' + esc(tm2) + '" role="img" aria-label="' + esc(tm2) + '"' : '') + '></i><div class="t"><b>' + (isGL(l) ? esc(gln || l.pl) : '<a class="pnl" href="/player/' + plSlug(l.pl) + '/">' + esc(l.pl) + '</a>') + ' ' + (isGL(l) ? '<small class="glsrc">' + esc(gln ? l.m.toLowerCase() : l.ms) + (l.src === 'fd' ? '' : ' · consensus') + '</small>' : l.m === 'First TD' ? 'first TD scorer' : isTD(l) ? 'anytime TD' : esc(lms(l)) + (lad ? '' : ' ' + lnTxt(l))) + riskTag(l) + flagMark(l) + '</b>'
+        + (lad ? '<span class="ln2">' + fader(l, 'sl') + '</span>' : glf ? '<span class="ln2">' + glf + '</span>' : '')
         + '<small>' + (started(l.g) ? '<em class="stx">Game started</em> · ' : '') + esc(l.tm) + ' vs ' + esc(l.opp) + (l.nm ? ' · <b class="nmr">no model read</b> · book ' + pc(l.bk) : ' · model ' + pc(l.p) + ' vs book ' + pc(l.bk) + ' · <i class="e ' + (l.e>=0?'up':'dn') + '">' + (l.e>=0?'+':'') + (l.e*100).toFixed(1) + '</i>') + '</small></div>'
         + '<em class="o2">' + (l.src === 'cons' ? 'Mkt ' : '') + am(l.o) + '</em><button class="x" type="button" data-i="' + l.i + '" aria-label="remove">✕</button>' + whyBlock(l) + '</li>'; }).join('');
     var bls = bookLegs(ls), implied = ls.length - bls.length;
@@ -1020,22 +1031,31 @@
   }
   window.__bsSlipSearch = function(t){ var gs = slipGroups(); return gs.length ? slipSearch(gs, t) : null; };
   window.__bsSlipGroups = function(){ return slipGroups(); };
-  function retarget(targetDec){
-    var gs = slipGroups(); if(!gs.length) return;
-    var best = slipSearch(gs, targetDec);
-    if(!best) return;
-    sel = {}; best.chosen.forEach(function(l){ sel[l.i] = true; var g = ladderOf(l); if(g && g.length > 1) pick[l.pl + '|' + l.m] = g.indexOf(l); });
-    TGT.busy = true; renderList(); renderSlip(); TGT.busy = false;
-  }
+  /* owner 12/5 11:30 PM ("the top slider should act as a teaser affecting all"): one notch moves every leg one line together - a prop along its
+     ladder, a spread or a total along FanDuel's alternate lines (gladOf), the safer way to the left and the longer way to the right; a leg at
+     the end of its ladder stays there, a leg with no ladder does not move. The notches count from the slip as it was when the slider was last
+     touched; any other change (a leg in or out, a ‹ ›) starts them again from there. Until 12/5 the slider re-picked rungs for a target price
+     (slipSearch above, kept for tests/target_slider.py's enumeration check); the owner asked for the teaser instead. */
+  function ladFor(l){ if(isTD(l) || l.m === 'First TD' || /^\d\+ TD$/.test(l.m)) return null; if(isGL(l)) return gladOf(l);
+    var g = ladderOf(l); if(!(g && g.length > 1)) return null; var c = st.clean ? g.filter(function(x){ return !x.w || sel[x.i]; }) : g; c = c.length > 1 ? c : g; return c.indexOf(l) >= 0 ? c : null; }
+  function selSig(){ return Object.keys(sel).filter(function(i){ return sel[i]; }).sort().join(','); }
+  function teaseBase(){ var t = slipLegs().map(function(l){ var g = started(l.g) ? null : ladFor(l), i = g ? g.indexOf(l) : -1; return i >= 0 ? {l: l, g: g, i: i} : {l: l, g: [l], i: 0}; });
+    var lo = 0, hi = 0; t.forEach(function(x){ lo = Math.max(lo, x.i); hi = Math.max(hi, x.g.length - 1 - x.i); }); return {legs: t, lo: -lo, hi: hi}; }
+  function teasePick(b, n){ var used = {}; return b.legs.map(function(x){ var r = x.g[Math.max(0, Math.min(x.g.length - 1, x.i + n))]; if(used[r.i]) r = x.l; used[r.i] = 1; return r; }); }
+  function teaseDec(b, n){ return teasePick(b, n).reduce(function(d, l){ return l.o != null ? d * dec(l.o) : d; }, 1); }
+  function teaseTo(n){ var b = TGT.base; if(!b) return; var ls = teasePick(b, n);
+    sel = {}; ls.forEach(function(l){ sel[l.i] = true; if(!isGL(l)){ var g = ladderOf(l); if(g && g.length > 1) pick[l.pl + '|' + l.m] = g.indexOf(l); } });
+    TGT.s = n; TGT.busy = true; renderList(); renderSlip(); TGT.busy = false; TGT.last = selSig(); }
+  window.__bsTease = function(n){ if(n == null) return TGT.base ? {lo: TGT.base.lo, hi: TGT.base.hi, s: TGT.s} : null; teaseTo(n); };   // tests/target_slider.py
   function syncTarget(ls, bookDec, same){
-    var box = $('#tgt'); if(!box) return;
-    var lab = box.querySelector('.row span'); if(lab) lab.textContent = same ? 'Target price (legs multiplied)' : 'Target FanDuel price';
-    var fadeable = ls.some(function(l){ var g = ladderOf(l); return g && g.length > 1 && l.m !== 'Anytime TD'; });
-    if(!ls.length || !fadeable){ box.hidden = true; return; }
-    box.hidden = false; var r = priceRange(); TGT.min = r[0]; TGT.max = r[1];
-    $('#tgtMin').textContent = 'safest ' + decToAm(TGT.min); $('#tgtMax').textContent = 'longest ' + decToAm(TGT.max);
+    var box = $('#tgt'), rg = $('#tgtRange'); if(!box || !rg) return;
+    if(!TGT.busy && TGT.last !== selSig()){ TGT.base = teaseBase(); TGT.s = 0; TGT.last = selSig(); }   // the slip changed some other way: the notches start again here
+    var b = TGT.base, lab = box.querySelector('.row span'); if(lab) lab.textContent = 'Teaser · every line moves together' + (same ? ' (legs multiplied)' : '');
+    if(!ls.length || !b || b.hi - b.lo < 1){ box.hidden = true; return; }
+    box.hidden = false; rg.min = String(b.lo); rg.max = String(b.hi); rg.step = '1';
+    $('#tgtMin').textContent = 'safest ' + decToAm(teaseDec(b, b.lo)); $('#tgtMax').textContent = 'longest ' + decToAm(teaseDec(b, b.hi));
     $('#tgtVal').textContent = decToAm(bookDec);
-    if(!TGT.busy) $('#tgtRange').value = decToSlider(bookDec);
+    if(!TGT.busy) rg.value = String(TGT.s);
   }
   // owner 10/29 ("everything needs to be way more fluid"): + Add / In slip no longer rebuilds the whole list (80 cards of innerHTML per tap,
   // which dropped the scroll position and stalled the tap on phones). syncSel flips just the buttons for that leg wherever it is on the page.
@@ -1383,7 +1403,7 @@
   $('#more').addEventListener('click', function(){ st.limit += 80; renderList(); });
   $('#slipLegs').addEventListener('click', function(ev){
     var w = ev.target.closest('.wf'); if(w){ toggleWhy(w); return; }
-    var f = ev.target.closest('.lad button'); if(f){ fade(f.closest('.lad').dataset.k, +f.dataset.d, true); return; }
+    var f = ev.target.closest('.lad button'); if(f){ var fl = f.closest('.lad'); if(fl.hasAttribute('data-gli')){ if(!f.disabled) glFade(+fl.getAttribute('data-gli'), +f.dataset.d); return; } fade(fl.dataset.k, +f.dataset.d, true); return; }
     var b = ev.target.closest('.x'); if(b) toggle(+b.dataset.i); });
   $('#clear').addEventListener('click', function(){ sel = {}; try { if(window.BSX) window.BSX.clear(); } catch(e){} renderList(); renderSlip(); });
   // ---- saved slips: the same bs_slips_w<W> list the Live page tracks and /me/ grades; here they are the comparison table ----
@@ -1473,7 +1493,7 @@
   });
   $$('.quick button').forEach(function(b){ b.addEventListener('click', function(){ quick(b.dataset.k); }); });
   (function(){ var t = null; var rng = $('#tgtRange');
-    rng.addEventListener('input', function(){ $('#tgtVal').textContent = decToAm(sliderToDec(+rng.value)); clearTimeout(t); t = setTimeout(function(){ retarget(sliderToDec(+rng.value)); }, 120); });
+    rng.addEventListener('input', function(){ var b = TGT.base; if(!b) return; var n = Math.round(+rng.value); $('#tgtVal').textContent = decToAm(teaseDec(b, n)); clearTimeout(t); t = setTimeout(function(){ teaseTo(n); }, 120); });   // 12/5: the teaser
   })();
   $('.slipbar').addEventListener('click', function(){ $('.slipwrap').classList.toggle('open'); });
   // 11/14: on phones the slip is a fixed bottom sheet; it lives under <body> there so the page's 1.1x phone zoom doesn't stretch it (see the CSS note)

@@ -722,13 +722,18 @@ window.bsSlipLink = function(started){
   function told(k, v){ try { window.dispatchEvent(new StorageEvent('storage', {key: k, newValue: v})); } catch(e){} }
   function put(a){ var v = JSON.stringify(a); try { localStorage.setItem(KEY, v); } catch(e){} told(KEY, v); if(window.bsSlipPaint) try { window.bsSlipPaint(); } catch(e){} }
   /* ---- the slip's numbers: the builder's maths on the builder's legs ---- */
-  var SD = null, SM = null, LK = null, BK = null, pLoad = null, pBooks = null;
+  var SD = null, SM = null, LK = null, BK = null, BKT = null, pLoad = null, pBooks = null;
   function load(){ return pLoad || (pLoad = fetch('/b/slip.json').then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
       if(j && j.legs && +j.week === W && window.bsSlipMath){ SD = j; SM = window.bsSlipMath(j); } return SD; }).catch(function(){ return null; })); }
   function books(){ return pBooks || (pBooks = fetch('/b/slipbk.json').then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
-      if(j && j.legs && +j.week === W && window.bsSlipLink){ BK = j.legs; LK = window.bsSlipLink(started); } return BK; }).catch(function(){ return null; })); }
+      if(j && j.legs && +j.week === W && window.bsSlipLink){ BK = j.legs; BKT = j.tg || null; LK = window.bsSlipLink(started); } return BK; }).catch(function(){ return null; })); }
   function started(g){ var ko = SD && SD.ko ? SD.ko[g] : 0; return !!(ko && Date.now() >= ko); }
-  function legOf(k){ var r = SD && SD.legs[k]; if(!r) return null; var q = k.split('|');
+  /* 12/5: a total's key names no game - the slip's record of its game (bs_slipg_w<W>) picks that game's total from "tg" (key@game); with a game on
+     record and no such total on the board, it is not on the board */
+  function gOf(k){ try { var gm = JSON.parse(localStorage.getItem(GKEY) || '{}'); return gm && gm[k] && gm[k][0] != null ? String(gm[k][0]) : null; } catch(e){ return null; } }
+  function rowOf(k, g){ if(!SD || typeof k !== 'string') return null; if(k.split('|')[1] === 'Total' && SD.tg){ if(g == null) g = gOf(k); if(g != null) return SD.tg[k + '@' + g] || null; } return SD.legs[k] || null; }
+  function bkOf(k, g){ if(typeof k !== 'string') return null; if(k.split('|')[1] === 'Total' && BKT){ if(g == null) g = gOf(k); if(g != null) return BKT[k + '@' + g] || null; } return BK ? BK[k] || null : null; }
+  function legOf(k, g){ var r = rowOf(k, g); if(!r) return null; var q = k.split('|');
     return {k: k, i: r[0], p: r[1], o: r[2], bk: r[3], g: r[4], c: r[5], tm: r[6], u: r[7] ? 1 : 0, ln: r[8], gl: r[9] || null, rs: +r[10] || 0, hard: r[12] ? 1 : 0, nm: r[13] ? 1 : 0, why: r[11] ? ((SD.why || [])[r[11] - 1] || '') : '', pl: q[0], m: q[1] || '', n: q[2]}; }
   /* a leg's risk as the Parlay Builder shows it at this moment - its riskScore(), step for step: the build's sum of flag weights, a point
      for a price that has drifted against the leg, never under 2 with a tag that does not wash out, then the live list (ruled out 10,
@@ -753,7 +758,8 @@ window.bsSlipLink = function(started){
      (template.html) and the pages that wear it take every leg, and the slip's price and chance, from here - leg(k) is the leg as this file
      has it, ko(g) a game's kickoff, bk(k) its book ids once books() is in, data() the whole file */
   window.bsSlip = {week: W, key: KEY, get: get, put: put, load: load, quote: quote, leg: legOf, books: books, data: function(){ return SD; },
-    bk: function(k){ return BK && BK[k] ? BK[k] : null; }, ko: function(g){ return SD && SD.ko && SD.ko[g] ? +SD.ko[g] : null; }};
+    bk: function(k, g){ return bkOf(k, g); }, ko: function(g){ return SD && SD.ko && SD.ko[g] ? +SD.ko[g] : null; },
+    ladder: function(k){ return ladOf(legOf(k)); }};   // a leg's ladder, easiest line first (spreads and totals too)
   /* ---- words ---- */
   function words(l){ var m = l.m;
     if(l.gl) return {a: l.pl, b: ''};
@@ -773,7 +779,7 @@ window.bsSlipLink = function(started){
     try { $('.bsdr', ov).focus({preventScroll: true}); } catch(e){} }
   function links(q){ /* the three book buttons, from the builder's own link makers */
     var out = {fd: null, dk: null, hr: null, dkAny: false, hrAny: false}; if(!q || !q.legs.length || q.bad.length || !BK || !LK) return out;
-    var ls = q.legs.map(function(l){ var r = BK[l.k] || [0, 0, 0, 0], x = {g: l.g, pl: l.pl, fd: r[0] && r[1] ? {m: r[0], s: r[1], u: 'https://sportsbook.fanduel.com/addToBetslip?marketId=' + encodeURIComponent(r[0]) + '&selectionId=' + encodeURIComponent(r[1])} : null, bks: {}, ba: {}};
+    var ls = q.legs.map(function(l){ var r = bkOf(l.k, l.g) || [0, 0, 0, 0], x = {g: l.g, pl: l.pl, fd: r[0] && r[1] ? {m: r[0], s: r[1], u: 'https://sportsbook.fanduel.com/addToBetslip?marketId=' + encodeURIComponent(r[0]) + '&selectionId=' + encodeURIComponent(r[1])} : null, bks: {}, ba: {}};
       [['dk', r[2]], ['hr', r[3]]].forEach(function(b){ var v = b[1]; if(!v) return; if(v.length > 2) x.ba[b[0]] = {s: v[0], o: v[1], ln: v[2]}; else x.bks[b[0]] = {s: v[0], o: v[1]}; }); return x; });
     try { out.fd = LK.fd(ls); out.dk = LK.dk(ls); out.hr = LK.hr(ls); out.dkAny = ls.some(function(l){ return LK.pick(l, 'dk'); }); out.hrAny = ls.some(function(l){ return LK.pick(l, 'hr'); }); out.fdN = ls.filter(function(l){ return l.fd; }).length; } catch(e){}
     return out; }
@@ -781,15 +787,28 @@ window.bsSlipLink = function(started){
      sheet draws the Parlay Builder's slip (template.html SLIP2, lifted into this sheet's CSS by slip2_css()): the two tiles, the leg rows with
      a line fader where the leg has other lines on the board, the book buttons on one line and one row of tools. Save, Copy and Clear work here;
      Sweep this slip, Post to Social and Short link open the Parlay Builder with this slip and run that tool there (#do=...). */
+  /* owner 12/5 11:28 PM ("I should be able to change the spread with arrows"): spreads and totals have ladders too - FanDuel's alternate lines
+     for the same side of the same game (#game|Spread|team, #game|Total|OVER). Every ladder runs from the easiest line to the longest, so ‹ is
+     always the safer line: a prop's lowest line first, a spread's most points first, an over's lowest total, an under's highest. */
   var LAD = null;
-  function ladders(){ if(LAD || !SD) return LAD || {}; LAD = {};
-    Object.keys(SD.legs).forEach(function(k){ var r = SD.legs[k], q = k.split('|'); if(r[7] || r[9] || /TD$/.test(q[1] || '') || q.length < 3) return; (LAD[q[0] + '|' + q[1]] = LAD[q[0] + '|' + q[1]] || []).push(k); });
-    Object.keys(LAD).forEach(function(g){ LAD[g].sort(function(a, b){ return (+SD.legs[a][8] || 0) - (+SD.legs[b][8] || 0); }); }); return LAD; }
-  function ladOf(l){ if(!l || l.gl || l.u || /TD$/.test(l.m)) return null; var g = ladders()[l.pl + '|' + l.m]; return g && g.length > 1 && g.indexOf(l.k) >= 0 ? g : null; }
+  function ladders(){ if(LAD || !SD) return LAD || {}; LAD = {}; var dir = {};
+    var LN = {};   // each ladder's lines, by key (a total's from its own game)
+    Object.keys(SD.legs).forEach(function(k){ var r = SD.legs[k], q = k.split('|'), gk; if(q.length < 3) return;
+      if(r[9]){ if(q[1] !== 'Spread' && !(q[1] === 'Total' && !SD.tg)) return; gk = '#' + r[4] + '|' + q[1] + '|' + r[9].side; dir[gk] = q[1] === 'Spread' || r[9].side === 'UNDER' ? -1 : 1; }
+      else { if(r[7] || /TD$/.test(q[1] || '')) return; gk = q[0] + '|' + q[1]; }
+      (LAD[gk] = LAD[gk] || []).push(k); (LN[gk] = LN[gk] || {})[k] = +r[8] || 0; });
+    Object.keys(SD.tg || {}).forEach(function(kg){ var r = SD.tg[kg], k = kg.slice(0, kg.lastIndexOf('@')), gk = '#' + r[4] + '|Total|' + r[9].side; dir[gk] = r[9].side === 'UNDER' ? -1 : 1;
+      (LAD[gk] = LAD[gk] || []).push(k); (LN[gk] = LN[gk] || {})[k] = +r[8] || 0; });
+    Object.keys(LAD).forEach(function(g){ var s = dir[g] || 1, ln = LN[g]; LAD[g].sort(function(a, b){ return s * (ln[a] - ln[b]); }); }); return LAD; }
+  function ladOf(l){ if(!l || l.u || /TD$/.test(l.m)) return null; var g = l.gl ? (l.m === 'Spread' || l.m === 'Total' ? ladders()['#' + l.g + '|' + l.m + '|' + l.gl.side] : null) : ladders()[l.pl + '|' + l.m];
+    return g && g.length > 1 && g.indexOf(l.k) >= 0 ? g : null; }
+  function glNum(l){ var v = +l.ln; return l.m === 'Spread' ? (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v) : String(v); }   // a spread's number with its sign, a total's as it is
   function fader(l){ var g = ladOf(l); if(!g) return ''; var i = g.indexOf(l.k);
-    return '<span class="lad sl" data-k="' + esc(l.k) + '"><button type="button" data-d="-1" ' + (i <= 0 ? 'disabled' : '') + ' aria-label="easier line">‹</button><b>' + esc(l.n) + '+</b><button type="button" data-d="1" ' + (i >= g.length - 1 ? 'disabled' : '') + ' aria-label="longer line">›</button><span class="dots" aria-hidden="true">' + g.map(function(_, j){ return '<i class="' + (j === i ? 'on' : '') + '"></i>'; }).join('') + '</span></span>'; }
+    return '<span class="lad sl" data-k="' + esc(l.k) + '"><button type="button" data-d="-1" ' + (i <= 0 ? 'disabled' : '') + ' aria-label="easier line">‹</button><b>' + (l.gl ? esc(glNum(l)) : esc(l.n) + '+') + '</b><button type="button" data-d="1" ' + (i >= g.length - 1 ? 'disabled' : '') + ' aria-label="longer line">›</button><span class="dots" aria-hidden="true">' + g.map(function(_, j){ return '<i class="' + (j === i ? 'on' : '') + '"></i>'; }).join('') + '</span></span>'; }
   function shift(k, d){ var l = legOf(k), g = ladOf(l); if(!g) return; var j = Math.max(0, Math.min(g.length - 1, g.indexOf(k) + d)); if(g[j] === k) return;
-    var keys = get(); if(keys.indexOf(g[j]) >= 0) return; put(keys.map(function(x){ return x === k ? g[j] : x; })); paint(); }
+    var keys = get(); if(keys.indexOf(g[j]) >= 0) return;
+    if(l.gl){ try { var gm = JSON.parse(localStorage.getItem(GKEY) || '{}') || {}; delete gm[k]; gm[g[j]] = [l.g]; localStorage.setItem(GKEY, JSON.stringify(gm)); } catch(e){} }   // a total's key names no game: the game goes on record with it
+    put(keys.map(function(x){ return x === k ? g[j] : x; })); paint(); }
   function pct(p){ return Math.round(p * 100) + '%'; }
   function slipText(q){ return 'BetSweep slip · Week ' + W + '\n' + q.legs.map(function(l){ var w = words(l); return '• ' + w.a + (w.b ? ' ' + w.b : '') + ' (' + am(l.o) + ') — ' + (l.nm ? 'no model read (FanDuel ' + pct(l.bk) + ')' : 'model ' + pct(l.p) + ' vs book ' + pct(l.bk)); }).join('\n') + (q.price ? '\nFanDuel ' + q.price + (q.same ? ' (same-game estimate)' : '') + ' · model ' + q.chance : '') + '\nbetsweep.co'; }
   function xNfl(keys){ var q = quote(keys); return q ? q.legs.map(function(l){ return {k: l.k, n: l.pl || String(l.k).split('|')[0], l: String(l.k).split('|').slice(1).join(' '), p: l.p, o: l.o ? (l.o > 0 ? '+' : '') + Math.round(l.o) : null}; }) : keys.map(function(k){ return {k: k, n: String(k).split('|')[0], l: String(k).split('|').slice(1).join(' '), p: 0.5}; }); }
@@ -815,6 +834,7 @@ window.bsSlipLink = function(started){
     h += '<ul class="legs2">' + keys.map(function(k){ var l = q ? legOf(k) : null, dead = l ? started(l.g) : !!q;
       if(!l) return '<li class="l2' + (q ? ' off' : '') + '" data-k="' + esc(k) + '"><i class="hm"></i><div class="t"><b>' + esc(plain(k)) + '</b>' + (q ? '<small>not on this week’s board</small>' : '') + '</div><button type="button" class="x" aria-label="Take ' + esc(plain(k)) + ' out">✕</button></li>';
       var w = words(l), tm = l.gl ? (l.gl.side === l.tm ? l.tm : '') : l.tm, rk = riskNow(l), fd = dead ? '' : fader(l), gs = String(l.g).split('-'), opp = gs[0] === l.tm ? gs[1] : gs[0], e = (l.p - l.bk) * 100;
+      if(fd && l.gl) w = {a: l.m === 'Spread' ? l.gl.side : (l.gl.side === 'OVER' ? 'Over' : 'Under'), b: ''};   // 12/5: "GB spread ‹ −6.5 ›", "Over total ‹ 41.5 ›"
       var what = fd ? ' ' + esc(l.m.toLowerCase().replace(/\btds\b/, 'TDs')) : (w.b ? ' ' + esc(w.b) : '');
       return '<li class="l2' + (dead ? ' off' : '') + '" data-k="' + esc(k) + '">' + (tm ? '<i class="hm" data-hm="' + esc(tm) + '" role="img" aria-label="' + esc(tm) + '"></i>' : '<i class="hm"></i>')
         + '<div class="t"><b>' + (l.gl || !l.pl ? esc(w.a) : '<a class="pnl" href="/player/' + pnSlug(l.pl) + '/">' + esc(w.a) + '</a>') + what + (rk.n ? '<span class="rk' + (rk.n > 1 ? ' hi' : '') + '">' + (rk.n > 1 ? 'High risk' : 'Some risk') + '</span>' : '') + '</b>'
