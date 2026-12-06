@@ -749,7 +749,11 @@ window.bsSlipLink = function(started){
     var out = {n: keys.length, legs: ls, bad: bad, price: '', chance: '', dec: 0, p: 0, same: false};
     if(!bad.length && ls.length){ try { var p = SM.joint(ls); if(p > 0){ var sp = SM.slipPrice(ls); out.p = p; out.dec = sp.d; out.same = !!sp.same; out.price = (sp.same ? '≈ ' : '') + SM.decToAm(sp.d); out.chance = SM.pc(p); } } catch(e){} }
     return out; }
-  window.bsSlip = {week: W, key: KEY, get: get, put: put, load: load, quote: quote};
+  /* 12/5 (owner 11:00 PM: "The same betslip should be on every single page across all sports across the whole site"): the boards' own slip
+     (template.html) and the pages that wear it take every leg, and the slip's price and chance, from here - leg(k) is the leg as this file
+     has it, ko(g) a game's kickoff, bk(k) its book ids once books() is in, data() the whole file */
+  window.bsSlip = {week: W, key: KEY, get: get, put: put, load: load, quote: quote, leg: legOf, books: books, data: function(){ return SD; },
+    bk: function(k){ return BK && BK[k] ? BK[k] : null; }, ko: function(g){ return SD && SD.ko && SD.ko[g] ? +SD.ko[g] : null; }};
   /* ---- words ---- */
   function words(l){ var m = l.m;
     if(l.gl) return {a: l.pl, b: ''};
@@ -906,7 +910,11 @@ window.bsSlipLink = function(started){
   function back(){ if(document.visibilityState && document.visibilityState !== 'visible') return; if(went()) load().then(function(){ setTimeout(askPlaced, 350); }); }
   document.addEventListener('visibilitychange', back); window.addEventListener('pageshow', back); window.addEventListener('focus', back);
   /* ---- the bar, on a page that has no slip of its own ---- */
-  var mini = null, wantsBar = !document.getElementById('hsbar') && !document.getElementById('bslipbar') && !document.querySelector('.slipwrap:not([data-desk])') && BARS.some(function(p){ return location.pathname.indexOf(p) === 0; });
+  /* 12/5 (owner 11:00 PM: "The same betslip should be on every single page across all sports across the whole site"): every page with no slip
+     of its own gets the bar once the slip holds a leg - My BetSweep, Social, Live, Messages, the guides, the watchlist - not only the pages in
+     BARS. The promo studio (the owner's tool) is the one page left out. */
+  var NOBAR = ['/studio/'];
+  var mini = null, wantsBar = !document.getElementById('hsbar') && !document.getElementById('bslipbar') && !document.querySelector('.slipwrap:not([data-desk])') && !NOBAR.some(function(p){ return location.pathname.indexOf(p) === 0; });
   function bar(){ if(!wantsBar) return; var s = get(), xn = 0; try { xn = window.BSX ? window.BSX.count() : 0; } catch(e){}
     if(!mini){ if(!s.length && !xn) return; mini = document.createElement('div'); mini.className = 'bsdbar'; mini.id = 'bsdbar'; mini.innerHTML = '<span class="t"><b></b><small hidden></small></span><button type="button">Open betslip</button>'; document.body.appendChild(mini); }
     var q = s.length ? quote(s) : null, c = s.length + (s.length === 1 ? ' leg' : ' legs');
