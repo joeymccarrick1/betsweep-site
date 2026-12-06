@@ -111,6 +111,13 @@
     var i = g.indexOf(l);
     return '<span class="lad ' + (cls||'') + '" data-k="' + esc(l.pl + '|' + l.m) + '" data-i="' + i + '"><button type="button" data-d="-1" ' + (i<=0?'disabled':'') + ' aria-label="easier line">‹</button><b>' + Math.round(l.ln) + '+</b><button type="button" data-d="1" ' + (i>=g.length-1?'disabled':'') + ' aria-label="longer line">›</button><span class="dots" aria-hidden="true">' + g.map(function(_,j){ return '<i class="' + (j===i?'on':'') + '"></i>'; }).join('') + '</span></span>';
   }
+  // owner 12/6 1:41 PM ("Sure let's try it and see how it works!"): "Ladder it" under a player prop's line fader in the slip opens the ladder
+  // sheet (slipdrawer.py, window.bsLadder): the leg as two to four singles up FanDuel's alternate lines. Shown when the leg's lines are a real
+  // step apart - the sheet's own rule (lgap there): a catch, a TD pass, 25 passing yards, else 10 yards or a fifth of the line, whichever is more.
+  var LADGAP = {'Receptions': 1, 'Passing TDs': 1, 'Passing Yards': 25};
+  function ladBtn(l){ if(isGL(l) || isTD(l) || l.m === 'First TD' || l.u || started(l.g)) return ''; var g = ladderOf(l); if(!g || g.length < 2) return '';
+    var v = g.map(function(x){ return Math.round(x.ln); }), lo = Math.min.apply(null, v), hi = Math.max.apply(null, v);
+    return hi - lo >= (LADGAP[l.m] || Math.max(10, 0.2 * lo)) - 1e-9 ? '<button type="button" class="bsldr" data-k="' + esc(legKey(l)) + '" aria-label="Ladder ' + esc(l.pl + ' ' + lms(l)) + '">🪜 Ladder it</button>' : ''; }
   function fade(k, d, fromSlip){
     var g = GROUPS[k]; if(!g) return;
     var cur = shown(k); if(!cur) return; var i = Math.max(0, Math.min(g.length-1, g.indexOf(cur) + d)); if(g[i] === cur) return;
@@ -855,7 +862,7 @@
     if(!ls.length){ ul.innerHTML = '<li class="empty">Tap <b>+ Add</b> on any leg. The slip prices the combination against the model, with same-game legs correlated the way the boards do it.</li>'; $('#price').innerHTML = ''; $('#take').style.display='none'; $('#flags').innerHTML=''; if($('#snotes')){ $('#snotes').innerHTML = ''; $('#snotes').hidden = true; } try { sweepBlock([], 0, 1, []); } catch(e){} $('.slipbar b').textContent = 'Your slip'; $('#tgt').hidden = true; fdButton(ls); dkButton(ls); hrButton(ls); bookNote(ls); save(); if (typeof renderSaved === 'function') renderSaved(); return; }
     ul.innerHTML = ls.map(function(l){ var lad = !isGL(l) && !isTD(l) && l.m !== 'First TD' && ladderOf(l).length > 1, tm2 = isGL(l) ? (l.side || l.tm || '') : l.tm, glf = isGL(l) && !started(l.g) ? glFader(l) : '', gln = glf ? (l.m === 'Spread' ? l.gl.side : (l.gl.side === 'OVER' ? 'Over' : 'Under')) : '';
       return '<li class="l2"><i class="hm"' + (tm2 ? ' data-hm="' + esc(tm2) + '" role="img" aria-label="' + esc(tm2) + '"' : '') + '></i><div class="t"><b>' + (isGL(l) ? esc(gln || l.pl) : '<a class="pnl" href="/player/' + plSlug(l.pl) + '/">' + esc(l.pl) + '</a>') + ' ' + (isGL(l) ? '<small class="glsrc">' + esc(gln ? l.m.toLowerCase() : l.ms) + (l.src === 'fd' ? '' : ' · consensus') + '</small>' : l.m === 'First TD' ? 'first TD scorer' : isTD(l) ? 'anytime TD' : esc(lms(l)) + (lad ? '' : ' ' + lnTxt(l))) + riskTag(l) + flagMark(l) + '</b>'
-        + (lad ? '<span class="ln2">' + fader(l, 'sl') + '</span>' : glf ? '<span class="ln2">' + glf + '</span>' : '')
+        + (lad ? '<span class="ln2">' + fader(l, 'sl') + '</span>' + ladBtn(l) : glf ? '<span class="ln2">' + glf + '</span>' : '')
         + '<small>' + (started(l.g) ? '<em class="stx">Game started</em> · ' : '') + esc(l.tm) + ' vs ' + esc(l.opp) + (l.nm ? ' · <b class="nmr">no model read</b> · book ' + pc(l.bk) : ' · model ' + pc(l.p) + ' vs book ' + pc(l.bk) + ' · <i class="e ' + (l.e>=0?'up':'dn') + '">' + (l.e>=0?'+':'') + (l.e*100).toFixed(1) + '</i>') + '</small></div>'
         + '<em class="o2">' + (l.src === 'cons' ? 'Mkt ' : '') + am(l.o) + '</em><button class="x" type="button" data-i="' + l.i + '" aria-label="remove">✕</button>' + whyBlock(l) + '</li>'; }).join('');
     var bls = bookLegs(ls), implied = ls.length - bls.length;

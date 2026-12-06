@@ -838,7 +838,7 @@ window.bsSlipLink = function(started){
       var what = fd ? ' ' + esc(l.m.toLowerCase().replace(/\btds\b/, 'TDs')) : (w.b ? ' ' + esc(w.b) : '');
       return '<li class="l2' + (dead ? ' off' : '') + '" data-k="' + esc(k) + '">' + (tm ? '<i class="hm" data-hm="' + esc(tm) + '" role="img" aria-label="' + esc(tm) + '"></i>' : '<i class="hm"></i>')
         + '<div class="t"><b>' + (l.gl || !l.pl ? esc(w.a) : '<a class="pnl" href="/player/' + pnSlug(l.pl) + '/">' + esc(w.a) + '</a>') + what + (rk.n ? '<span class="rk' + (rk.n > 1 ? ' hi' : '') + '">' + (rk.n > 1 ? 'High risk' : 'Some risk') + '</span>' : '') + '</b>'
-        + (fd ? '<span class="ln2">' + fd + '</span>' : '')
+        + (fd ? '<span class="ln2">' + fd + '</span>' + ladBtn(l) : '')
         + '<small>' + (dead ? 'kicked off' : (l.gl ? esc((SD.gn || {})[l.g] || l.g) : esc(l.tm) + ' vs ' + esc(opp)) + (l.nm ? ' · <b class="nmr">no model read</b> · book ' + pct(l.bk) : ' · model ' + pct(l.p) + ' vs book ' + pct(l.bk) + ' · <i class="e ' + (e >= 0 ? 'up' : 'dn') + '">' + (e >= 0 ? '+' : '') + e.toFixed(1) + '</i>') + (rk.n && rk.why ? ' · <span class="wy' + (rk.n > 1 ? ' hi' : '') + '">' + esc(rk.why) + '</span>' : '')) + '</small></div>'
         + '<em class="o2">' + esc(am(l.o)) + '</em><button type="button" class="x" aria-label="Take ' + esc(w.a + (w.b ? ' ' + w.b : '')) + ' out">✕</button></li>'; }).join('') + '</ul>';
     var L = links(q), ready = !!(BK && LK), can = !!(q && q.price);
@@ -859,6 +859,103 @@ window.bsSlipLink = function(started){
   }
   function open(opener){ mode = 'slip'; mount('Your slip', '', opener); paint(); load().then(function(){ paint(); books().then(paint); }); }
   window.bsDrawer = {open: open, close: close};
+  /* ---- the ladder (owner 12/6 1:41 PM: "Sure let's try it and see how it works!") ----
+     "Ladder it" on a player prop in a slip - this sheet's, the Parlay Builder's, a board's - turns the leg into two to four single bets up
+     FanDuel's alternate lines: a safe rung, a middle one, a top one. One stake is split across them, the most on the safe rung; a slider for
+     what he finishes with lights the rungs that cash and says what comes back; each rung has its own FanDuel button, and one button puts them
+     all on FanDuel's betslip, to be bet as singles. The slip itself is not changed.
+     The rungs are picked the way sweeper101 picks its ladders (bot_make.ladders): the reader's own line is the safe rung; each rung is a real
+     step above the last - a catch, a TD pass, 25 passing yards, else 10 yards or a fifth of the line, whichever is more; the top rung is the
+     longest no further out than +650; the middle one is the rung between them nearest even money. With nothing a step above the reader's
+     line, that line is the top rung and the safe one is picked below it (nearest -150). The reader can pick other rungs, two to four. */
+  var LGAP = {'Receptions': 1, 'Passing TDs': 1, 'Passing Yards': 25};
+  function lgap(m, n){ return LGAP[m] || Math.max(10, 0.2 * (+n || 0)); }
+  function lfits(m, lines){ var v = (lines || []).map(Number).filter(function(x){ return !isNaN(x); }); if(v.length < 2) return false;
+    var lo = Math.min.apply(null, v), hi = Math.max.apply(null, v); return hi - lo >= lgap(m, lo) - 1e-9; }
+  var LUNIT = {'Receiving Yards': ['receiving yards', 'rec yds', 'If he finishes with ', ' receiving yards'], 'Receptions': ['catches', 'catches', 'If he finishes with ', ' catches'],
+    'Rushing Yards': ['rushing yards', 'rush yds', 'If he finishes with ', ' rushing yards'], 'Rush + Rec Yards': ['rushing + receiving yards', 'rush + rec', 'If he finishes with ', ' rushing + receiving yards'],
+    'Passing Yards': ['passing yards', 'pass yds', 'If he throws for ', ' yards'], 'Passing TDs': ['TD passes', 'TD passes', 'If he throws ', ' TD passes'],
+    'Longest Reception': ['longest catch', 'yd catch', 'If his longest catch goes ', ' yards']};
+  function lunit(m){ var lm = String(m || '').toLowerCase(); return LUNIT[m] || [lm, lm, 'If he finishes with ', ' ' + lm]; }
+  function ldec(o){ o = +o; return o > 0 ? 1 + o / 100 : 1 + 100 / -o; }
+  function lmoney(v){ var r = Math.round(Math.abs(v) * 100) / 100; return '$' + (Math.abs(r - Math.round(r)) < 0.005 ? String(Math.round(r)) : r.toFixed(2)); }
+  var LSPLIT = {2: [0.6, 0.4], 3: [0.5, 0.3, 0.2], 4: [0.4, 0.3, 0.2, 0.1]}, LSTEPS = [1, 2, 5, 10, 15, 20, 25, 30, 40, 50, 75, 100, 150, 200, 250, 500, 1000];
+  function lsplit(n, total){ var w = LSPLIT[n] || [1], c = Math.round(total * 100), left = c;   /* cents, the last rung taking what rounding leaves */
+    return w.map(function(x, i){ var v = i === w.length - 1 ? left : Math.round(c * x); left -= v; return v / 100; }); }
+  function lstep(v, d){ var s = d > 0 ? LSTEPS.filter(function(x){ return x > v + 1e-9; })[0] : LSTEPS.filter(function(x){ return x < v - 1e-9; }).pop(); return s || v; }
+  function lstakeTxt(v){ return Math.abs(v - Math.round(v)) < 0.005 ? String(Math.round(v)) : v.toFixed(2); }
+  function lfdUrl(ks){ var ids = ks.map(function(k){ return bkOf(k); }).filter(function(r){ return r && r[0] && r[1]; }); if(!ids.length) return null;   /* the builder's own link formats (fdUrl) */
+    if(ids.length === 1) return 'https://sportsbook.fanduel.com/addToBetslip?marketId=' + encodeURIComponent(ids[0][0]) + '&selectionId=' + encodeURIComponent(ids[0][1]);
+    return 'https://sportsbook.fanduel.com/addToBetslip?' + ids.map(function(r, i){ return 'marketId[' + i + ']=' + encodeURIComponent(r[0]) + '&selectionId[' + i + ']=' + encodeURIComponent(r[1]); }).join('&'); }
+  function lnum(x){ return +x.n; }
+  function lhasFd(k){ var r = bkOf(k); return !BK || !!(r && r[0] && r[1]); }
+  function autoRungs(g, k){ var L = g.map(function(x){ return legOf(x); }), i0 = g.indexOf(k), j; if(i0 < 0 || !L[i0]) return [];
+    var m = L[i0].m, base = i0, top = -1, gp = lgap(m, lnum(L[i0])), up = [];
+    for(j = i0 + 1; j < g.length; j++) if(L[j] && lnum(L[j]) >= lnum(L[i0]) + gp - 1e-9 && L[j].o <= 650 && lhasFd(g[j])) up.push(j);
+    if(up.length) top = up[up.length - 1];
+    else { var dn = []; for(j = 0; j < i0; j++) if(L[j] && lnum(L[i0]) >= lnum(L[j]) + lgap(m, lnum(L[j])) - 1e-9 && lhasFd(g[j])) dn.push(j);
+      if(!dn.length) return [i0];
+      top = i0; base = dn.reduce(function(a, b){ return Math.abs(L[b].o + 150) < Math.abs(L[a].o + 150) ? b : a; }); gp = lgap(m, lnum(L[base])); }
+    var mid = []; for(j = base + 1; j < top; j++) if(L[j] && lnum(L[j]) >= lnum(L[base]) + gp - 1e-9 && lnum(L[j]) <= lnum(L[top]) - gp + 1e-9 && lhasFd(g[j])) mid.push(j);
+    var m2 = mid.filter(function(x){ return L[x].o >= -135 && L[x].o <= 180; }); if(!m2.length) m2 = mid;
+    var mi = m2.length ? m2.reduce(function(a, b){ return Math.abs(L[b].o) < Math.abs(L[a].o) ? b : a; }) : -1;
+    return [base].concat(mi >= 0 ? [mi] : [], [top]); }
+  function lname(i, n, o){ return i === 0 ? 'Safe' : i === n - 1 ? (o >= 200 ? 'Moonshot' : 'Top') : (n === 4 && i === 2 ? 'Higher' : 'Middle'); }
+  function lmax(m, L, on){ var top = lnum(L[on[on.length - 1]]), all = lnum(L[L.length - 1]);
+    if(m === 'Receptions' || m === 'Passing TDs') return Math.max(top + 2, all + 1);
+    return Math.ceil(Math.max(top * 1.25, top + 2 * lgap(m, top), all + lgap(m, all))); }
+  function ladBtn(l){ if(!l || l.gl || l.u || /TD$/.test(l.m) || started(l.g)) return ''; var g = ladOf(l);
+    if(!g || !lfits(l.m, g.map(function(x){ return +String(x).split('|')[2]; }))) return '';
+    return '<button type="button" class="bsldr" data-k="' + esc(l.k) + '" aria-label="Ladder ' + esc(l.pl + ' ' + lunit(l.m)[0]) + '">🪜 Ladder it</button>'; }
+  var LS = null;   /* the open ladder: {k: the slip's leg, back: opened from this sheet's slip, g: the leg's ladder (easiest first), on: the rungs chosen (indexes into g), stake, v: the slider} */
+  function ladOpen(k, opener){ var back = !!(ov && mode === 'slip'); mount('Ladder it', '', opener); mode = 'ladder'; var me = LS = {k: String(k || ''), back: back, g: null, on: [], stake: 10, v: null};
+    $('.bsdrin', ov).innerHTML = '<p class="bsdre">Building the ladder…</p>';
+    load().then(function(){ return books(); }).then(function(){ if(LS !== me || !ov || mode !== 'ladder') return;
+      var l0 = legOf(me.k); me.g = l0 && !l0.gl && !l0.u ? ladOf(l0) : null; me.on = me.g ? autoRungs(me.g, me.k) : []; ladPaint(); }); }
+  function ladPaint(){ if(!ov || mode !== 'ladder' || !LS) return; var box = $('.bsdrin', ov), l0 = legOf(LS.k), g = LS.g;
+    var foot = '<div class="bsdrf">' + (LS.back ? '<button type="button" class="bslbk">Back to slip</button>' : '<button type="button" class="bsdrnot">Done</button>') + '</div>';
+    $('.bsdrn', ov).textContent = l0 ? l0.pl : '';
+    if(!SD){ box.innerHTML = '<p class="bsdre">The week’s lines did not load. Close this and try again in a moment.</p>' + foot; return; }
+    if(!l0){ box.innerHTML = '<p class="bsdre">' + esc(plain(LS.k)) + ' is not on this week’s board any more.</p>' + foot; return; }
+    if(started(l0.g)){ box.innerHTML = '<p class="bsdre">' + esc(l0.pl) + '’s game has kicked off, so there is no ladder to build now.</p>' + foot; return; }
+    var U = lunit(l0.m);
+    if(!g || LS.on.length < 2){ box.innerHTML = '<p class="bsdre">FanDuel has no lines far enough apart on ' + esc(l0.pl) + '’s ' + esc(U[0]) + ' to build a ladder.</p>' + foot; return; }
+    var L = g.map(function(x){ return legOf(x); }), on = LS.on = LS.on.slice().sort(function(a, b){ return a - b; }), n = on.length, mx = lmax(l0.m, L, on);
+    if(LS.v == null){ var v = null; L.forEach(function(x){ if(x && !x.nm && x.p >= 0.5) v = lnum(x); }); LS.v = v != null ? v : Math.max(0, lnum(L[on[0]]) - 1); }   /* where the model has him: the longest line it gives 50% or better */
+    LS.v = Math.max(0, Math.min(LS.v, mx));
+    var ks = on.map(function(j){ return g[j]; }), all = lfdUrl(ks), nl = ks.filter(function(k){ var r = bkOf(k); return r && r[0] && r[1]; }).length;
+    var h = '<p class="bslin"><b>' + esc(l0.pl) + '’s ' + esc(U[0]) + '</b> as ' + ['', '', 'two', 'three', 'four'][n] + ' bets up FanDuel’s ladder. The safe rung cashes most often; the top one pays the most.</p>';
+    h += '<ol class="bslr" aria-label="The ladder, top rung first">' + on.map(function(j, i){ var x = L[j], url = lfdUrl([g[j]]);
+        return '<li class="bslg" data-j="' + j + '"><span class="bslt"><small>' + lname(i, n, x.o) + '</small><b>' + esc(x.n) + '+</b><i>' + esc(U[1]) + '</i></span>'
+          + '<span class="bslo"><b>' + esc(am(x.o)) + '</b><small>' + (x.nm ? 'no model read' : 'model ' + pct(x.p)) + '</small><small>FanDuel ' + pct(x.bk) + '</small></span>'
+          + '<span class="bsls"><b data-ls="' + i + '"></b><small data-lw="' + i + '"></small></span>'
+          + (url ? '<a class="bslfd" target="_blank" rel="noopener" href="' + esc(url) + '" aria-label="Bet ' + esc(x.n) + '+ ' + esc(U[0]) + ' on FanDuel">FanDuel</a>' : '<span class="bslfd">No link</span>') + '</li>'; }).reverse().join('') + '</ol>';
+    h += '<div class="bslc"><p class="bslcl">Rungs<small>tap to pick two to four</small></p><div class="bslcs">' + L.map(function(x, j){ if(!x) return ''; var o = on.indexOf(j) >= 0, ok = lhasFd(g[j]);
+        return '<button type="button" class="bslch' + (o ? ' on' : '') + '" data-j="' + j + '" aria-pressed="' + (o ? 'true' : 'false') + '"' + (!o && !ok ? ' disabled title="FanDuel has no link for this line"' : '') + '><b>' + esc(x.n) + '+</b><small>' + esc(am(x.o)) + '</small></button>'; }).join('') + '</div><p class="bslcn" role="status"></p></div>';
+    h += '<div class="bslk"><span class="bslkl">Total stake<small>split ' + LSPLIT[n].map(function(x){ return Math.round(x * 100); }).join(' / ') + ', the most on the safe rung</small></span><span class="f"><button type="button" class="bslkd" data-d="-1" aria-label="Less">−</button><i>$</i><input type="text" inputmode="decimal" autocomplete="off" maxlength="7" class="bslst" value="' + lstakeTxt(LS.stake) + '" aria-label="Total stake in dollars"><button type="button" class="bslkd" data-d="1" aria-label="More">+</button></span></div>';
+    h += '<div class="bslv"><label for="bsldv">' + esc(U[2]) + '<b class="bslvn">' + LS.v + '</b>' + esc(U[3]) + '</label><input type="range" id="bsldv" class="bsldv" min="0" max="' + mx + '" step="1" value="' + LS.v + '">'
+       + '<div class="bslsc" aria-hidden="true">' + on.map(function(j){ return '<span style="left:' + (100 * lnum(L[j]) / mx).toFixed(2) + '%">' + esc(L[j].n) + '</span>'; }).join('') + '</div><p class="bslres" role="status"></p></div>';
+    h += '<p class="bslm"></p><div class="bsdra"><a class="bslall" target="_blank" rel="noopener"' + (all ? ' href="' + esc(all) + '"' : ' href="#" aria-disabled="true"') + '>' + (nl > 1 ? 'Open all ' + nl + ' on FanDuel' : nl === 1 ? 'Open it on FanDuel' : 'No FanDuel link') + '</a></div>'
+       + '<p class="bsdrsub">Each rung is its own bet: on FanDuel’s betslip, put the stakes in the singles, not the parlay.' + (BK && nl < n ? ' ' + (n - nl) + ' of the rungs ' + (n - nl === 1 ? 'has' : 'have') + ' no FanDuel link: add ' + (n - nl === 1 ? 'it' : 'them') + ' by hand.' : '') + ' Your slip stays as it is.</p>'
+       + '<div class="bsdrf"><button type="button" class="bslcp">Copy ladder</button>' + (LS.back ? '<button type="button" class="bslbk">Back to slip</button>' : '<button type="button" class="bsdrnot">Done</button>') + '</div>';
+    box.innerHTML = h; ladNums(); }
+  function ladNums(){ if(!ov || mode !== 'ladder' || !LS || !LS.g || LS.on.length < 2) return; var g = LS.g, on = LS.on, n = on.length, st = lsplit(n, LS.stake), back = 0, hit = 0, tot = 0, avg = 0, nm = false;
+    on.forEach(function(j, i){ var x = legOf(g[j]); if(!x) return; var d = ldec(x.o), s = st[i], c = LS.v >= lnum(x), b = $('[data-ls="' + i + '"]', ov), w = $('[data-lw="' + i + '"]', ov), li = $('.bslg[data-j="' + j + '"]', ov);
+      tot += s; if(c){ back += s * d; hit++; } if(x.nm) nm = true; else avg += s * (x.p * d - 1);
+      if(b) b.textContent = lmoney(s); if(w) w.textContent = 'wins ' + lmoney(s * (d - 1)); if(li){ li.classList.toggle('hit', c); li.classList.toggle('miss', !c); } });
+    var vn = $('.bslvn', ov), res = $('.bslres', ov), mm = $('.bslm', ov), net = back - tot, lo = legOf(g[on[0]]), hi = legOf(g[on[n - 1]]);
+    if(vn) vn.textContent = LS.v;
+    if(res) res.innerHTML = !hit ? 'No rung cashes: the ' + esc(lmoney(tot)) + ' is lost.'
+      : (hit === n ? (n === 2 ? 'Both rungs cash' : 'All ' + n + ' rungs cash') : hit + ' of ' + n + ' rungs cash' + (hit === 1 ? 'es' : '')) + ': ' + esc(lmoney(back)) + ' back on ' + esc(lmoney(tot)) + ', <b class="' + (net >= 0 ? 'up' : 'dn') + '">' + (net >= 0 ? 'up ' : 'down ') + esc(lmoney(net)) + '</b>.';
+    if(mm) mm.textContent = nm || !lo || !hi ? 'The model has no read on some of these lines.' : 'Model: the safe rung cashes ' + pct(lo.p) + ' of the time and ' + (n === 2 ? 'both rungs ' : 'all ' + ['', '', 'two', 'three', 'four'][n] + ' ') + pct(hi.p) + '. Played many times, ' + lmoney(tot) + ' on this ladder ' + (Math.abs(avg) < 0.005 ? 'about breaks even.' : avg > 0 ? 'averages a profit of ' + lmoney(avg) + '.' : 'averages a loss of ' + lmoney(avg) + ': FanDuel’s prices carry its cut.'); }
+  function ladPick(j){ var i = LS.on.indexOf(j), cn = $('.bslcn', ov);
+    if(i >= 0){ if(LS.on.length <= 2){ if(cn) cn.textContent = 'A ladder needs two rungs at least.'; return; } LS.on.splice(i, 1); }
+    else { if(LS.on.length >= 4){ if(cn) cn.textContent = 'Four rungs at most: take one off first.'; return; } LS.on.push(j); }
+    var bx = $('.bsdrin', ov), sc = bx ? bx.scrollTop : 0; ladPaint(); bx = $('.bsdrin', ov); if(bx) bx.scrollTop = sc; }
+  function ladText(){ var g = LS.g, on = LS.on, n = on.length, st = lsplit(n, LS.stake), L = on.map(function(j){ return legOf(g[j]); }), U = lunit(L[0].m);
+    return 'BetSweep ladder · Week ' + W + '\n' + L[0].pl + '’s ' + U[0] + ', ' + n + ' singles\n' + L.map(function(x, i){ return '• ' + x.n + '+ at ' + am(x.o) + ': ' + lmoney(st[i]) + ' to win ' + lmoney(st[i] * (ldec(x.o) - 1)); }).reverse().join('\n')
+      + (L.some(function(x){ return x.nm; }) ? '' : '\nModel: safe rung ' + pct(L[0].p) + ', ' + (n === 2 ? 'both ' : 'all ' + ['', '', 'two', 'three', 'four'][n] + ' ') + pct(L[n - 1].p)) + '\nbetsweep.co'; }
+  window.bsLadder = {open: function(k, opener){ ladOpen(k, opener || null); }, fits: lfits, gap: lgap};
   /* ---- "Did you place it?" ---- */
   function went(){ try { var w = JSON.parse(sessionStorage.getItem('bs_went') || 'null'); return w && w.w === W && Array.isArray(w.keys) ? w : null; } catch(e){ return null; } }
   function setWent(w){ try { if(w) sessionStorage.setItem('bs_went', JSON.stringify(w)); else sessionStorage.removeItem('bs_went'); } catch(e){} }
@@ -901,6 +998,13 @@ window.bsSlipLink = function(started){
   document.addEventListener('click', function(ev){ var t = ev.target; if(!t || !t.closest) return; var plainTap = !(ev.button || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey);
     if(ov){
       if(t === ov || t.closest('.bsdrx') || t.closest('.bsdrnot')){ ev.preventDefault(); close(); return; }
+      if(mode === 'ladder' && LS){
+        var lch = t.closest('.bslch'); if(lch){ if(!lch.disabled) ladPick(+lch.getAttribute('data-j')); return; }
+        var lkd = t.closest('.bslkd'); if(lkd){ LS.stake = lstep(LS.stake, +lkd.getAttribute('data-d')); var lsi = $('.bslst', ov); if(lsi) lsi.value = lstakeTxt(LS.stake); ladNums(); return; }
+        if(t.closest('.bslbk')){ open(null); return; }
+        var lcp = t.closest('.bslcp'); if(lcp){ var ltx = ladText(), ldn = function(ok){ lcp.textContent = ok ? 'Copied' : 'Copy failed'; setTimeout(function(){ if(lcp.isConnected) lcp.textContent = 'Copy ladder'; }, 1800); };
+          if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ltx).then(function(){ ldn(true); }, function(){ ldn(false); }); else ldn(false); return; } }
+      var ldb = t.closest('.bsdr2 button.bsldr'); if(ldb){ ladOpen(ldb.getAttribute('data-k'), null); return; }   /* the ladder takes the slip's place in this sheet; "Back to slip" brings it back */
       var rm = t.closest('.bsdr2 li.l2 button.x'); if(rm){ var k = rm.closest('li').getAttribute('data-k'); put(get().filter(function(x){ return x !== k; })); paint(); return; }
       var lb = t.closest('.bsdr2 .lad button'); if(lb){ if(!lb.disabled) shift(lb.closest('.lad').getAttribute('data-k'), +lb.getAttribute('data-d')); return; }
       var sv = t.closest('.bsdrsave'); if(sv){ if(sv.disabled) return; var rec = saveSlip(); sv.textContent = rec ? 'Saved ✓' : 'Save'; if(rec) setTimeout(function(){ if(sv.isConnected) sv.textContent = 'Save'; }, 1800); return; }
@@ -922,9 +1026,16 @@ window.bsSlipLink = function(started){
     /* Ask BetSweep's own "Open betslip (2)" under an answer: the same sheet, the menu put away - except on the builder, where the slip is the page's */
     var ab = t.closest('.navask a.naslip'); if(ab && plainTap && location.pathname.indexOf('/build') !== 0){ ev.preventDefault(); var nv = document.getElementById('sitenav'); if(nv) nv.classList.remove('open'); open(ab); return; }
     var mb = t.closest('.bsdbar button'); if(mb){ open(mb); return; }
+    /* "Ladder it" on the Parlay Builder's slip or a board's: the ladder opens over the page */
+    var lbo = t.closest('button.bsldr'); if(lbo){ ev.preventDefault(); ladOpen(lbo.getAttribute('data-k'), lbo); return; }
     /* a book button on the Parlay Builder's slip or a board's: remembered, so the question can be asked on the way back */
     var sb = t.closest('#sendfd, #senddk, #sendhr, #bslipSend, #bslipDK, #bslipHR'); if(sb && sb.getAttribute('aria-disabled') !== 'true' && sb.getAttribute('href') && sb.getAttribute('href') !== '#' && !sb.getAttribute('data-whole')){   /* data-whole (12/1): that tap opens the whole slip in the builder, it does not go to the book */ var id = sb.id, t0 = Date.now(); load().then(function(){ leave(/dk$/i.test(id) ? 'dk' : /hr$/i.test(id) ? 'hr' : 'fd', t0); back(); }); }   /* the legs file may arrive only once the reader is back from the book: the tap's own time is kept, and the question is put then */
   });
+  /* the ladder's slider and its typed stake: the numbers follow without drawing the sheet again (a drag keeps its hold) */
+  document.addEventListener('input', function(e){ var t = e.target; if(!ov || mode !== 'ladder' || !LS || !t || !t.classList) return;
+    if(t.classList.contains('bsldv')){ LS.v = +t.value; ladNums(); return; }
+    if(t.classList.contains('bslst')){ var v = parseFloat(String(t.value).replace(/[^0-9.]/g, '')); if(v >= 1 && v <= 10000){ LS.stake = Math.round(v * 100) / 100; ladNums(); } } });
+  document.addEventListener('change', function(e){ var t = e.target; if(ov && mode === 'ladder' && LS && t && t.classList && t.classList.contains('bslst')) t.value = lstakeTxt(LS.stake); });
   window.addEventListener('popstate', function(){ if(ov) closeDom(); });
   document.addEventListener('keydown', function(e){ if(ov && e.key === 'Escape'){ e.preventDefault(); close(); } });
   window.addEventListener('storage', function(e){ if(!e.key || e.key === KEY){ paint(); bar(); } });

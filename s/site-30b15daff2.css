@@ -760,6 +760,41 @@ html[data-book="dk"] .bsdr .bsdra a.dk,html[data-book="hr"] .bsdr .bsdra a.hr{or
   font-family:var(--body,"IBM Plex Sans",system-ui,sans-serif);font-size:13px;font-weight:600;line-height:1.3;white-space:nowrap}
 .bsdbar.on{display:flex} html:has([data-nobar]) .bsdbar.on{display:none} .bsdbar .t{display:grid;gap:1px;min-width:0} .bsdbar .t small{font-size:12px;line-height:1.2;opacity:.8;font-weight:500} .bsdbar .t small[hidden]{display:none}
 .bsdbar button{font:inherit;font-weight:700;background:var(--red);color:#fff;border:0;border-radius:999px;padding:6px 12px;cursor:pointer;white-space:nowrap}
+/* owner 12/6 1:41 PM: "Ladder it" - the button under a slip leg's line fader (drawn here, by the Parlay Builder and by the boards' slip), and
+   the ladder sheet. The rungs hang between two rails; a rung that cashes at the slider's number turns green, rail to rail. */
+button.bsldr{display:inline-flex;align-self:flex-start;align-items:center;gap:5px;height:30px;margin:2px 0 3px;padding:0 10px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--ink);font:inherit;font-family:var(--display,"Barlow Condensed",sans-serif);font-weight:700;font-size:13px;letter-spacing:.04em;text-transform:uppercase;line-height:1;cursor:pointer;vertical-align:middle;white-space:nowrap}
+button.bsldr:hover{border-color:var(--ink)}
+.bsdr .bslin{margin:0 0 12px;color:var(--mute);font-size:14px;line-height:1.45} .bsdr .bslin b{color:var(--ink);font-weight:600}
+.bsdr ol.bslr{position:relative;z-index:0;list-style:none;margin:0 0 12px;padding:12px;display:flex;flex-direction:column;gap:12px;border-left:5px solid var(--line);border-right:5px solid var(--line);border-radius:3px}
+.bsdr ol.bslr > li{position:relative;display:grid;grid-template-columns:64px minmax(0,1fr) auto auto;align-items:center;gap:8px;padding:8px 8px 8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);transition:background-color .15s,border-color .15s}
+.bsdr ol.bslr > li::before{content:"";position:absolute;left:-19px;right:-19px;top:50%;height:4px;margin-top:-2px;background:var(--line);z-index:-1}
+.bsdr ol.bslr > li.hit{border-color:var(--good);background:color-mix(in srgb,var(--good) 16%,var(--card))} .bsdr ol.bslr > li.hit::before{background:var(--good)}
+.bsdr ol.bslr > li.miss .bslt b,.bsdr ol.bslr > li.miss .bsls b{color:var(--mute)}
+.bsdr .bslt{display:flex;flex-direction:column;line-height:1.1;min-width:0} .bsdr .bslt small{font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--mute)}
+.bsdr .bslt b{font-family:var(--display,"Barlow Condensed",sans-serif);font-weight:800;font-size:24px;font-variant-numeric:tabular-nums;color:var(--ink)} .bsdr .bslt i{font-style:normal;font-size:11.5px;color:var(--mute);white-space:nowrap}
+.bsdr .bslo{display:flex;flex-direction:column;min-width:0;line-height:1.25} .bsdr .bslo b{font-family:var(--display,"Barlow Condensed",sans-serif);font-weight:700;font-size:18px;font-variant-numeric:tabular-nums;color:var(--ink)} .bsdr .bslo small{font-size:11.5px;color:var(--mute);white-space:nowrap}
+.bsdr .bsls{display:flex;flex-direction:column;align-items:flex-end;line-height:1.25} .bsdr .bsls b{font-family:var(--display,"Barlow Condensed",sans-serif);font-weight:700;font-size:18px;font-variant-numeric:tabular-nums;color:var(--ink)} .bsdr .bsls small{font-size:11.5px;color:var(--mute);white-space:nowrap}
+.bsdr a.bslfd{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 9px;border-radius:9px;background:#1493ff;color:#0b0f15;text-decoration:none;font-family:var(--display,"Barlow Condensed",sans-serif);font-weight:700;font-size:13px;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+.bsdr span.bslfd{font-size:11.5px;color:var(--mute);white-space:nowrap}
+.bsdr .bslc{margin:0 0 14px} .bsdr .bslcl{margin:0 0 6px;font-size:14px;font-weight:600;color:var(--ink)} .bsdr .bslcl small{margin-left:6px;font-size:12px;font-weight:400;color:var(--mute)}
+.bsdr .bslcs{display:flex;flex-wrap:wrap;gap:6px}
+.bsdr button.bslch{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:54px;min-height:44px;padding:2px 8px;border:1.5px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);font:inherit;line-height:1.1;cursor:pointer}
+.bsdr button.bslch b{font-family:var(--display,"Barlow Condensed",sans-serif);font-weight:800;font-size:16px;font-variant-numeric:tabular-nums} .bsdr button.bslch small{font-size:11px;color:var(--mute);font-variant-numeric:tabular-nums}
+.bsdr button.bslch.on{background:var(--ink);border-color:var(--ink);color:var(--bg)} .bsdr button.bslch.on small{color:inherit;opacity:.8} .bsdr button.bslch:disabled{opacity:.35;cursor:default}
+.bsdr .bslcn{margin:6px 0 0;font-size:12.5px;color:var(--bad)} .bsdr .bslcn:empty{display:none}
+.bsdr .bslk{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px}
+.bsdr .bslkl{display:flex;flex-direction:column;font-size:14px;font-weight:600;color:var(--ink)} .bsdr .bslkl small{font-size:12px;font-weight:400;color:var(--mute)}
+.bsdr .bslk .f{flex:none;display:flex;align-items:stretch;height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);overflow:hidden}
+.bsdr .bslk .f button{width:40px;border:0;background:var(--chalk);color:var(--ink);font:inherit;font-family:var(--display,"Barlow Condensed",sans-serif);font-weight:700;font-size:20px;cursor:pointer}
+.bsdr .bslk .f i{display:inline-flex;align-items:center;padding-left:8px;font-style:normal;font-family:var(--display,"Barlow Condensed",sans-serif);font-weight:700;font-size:18px;color:var(--mute)}
+.bsdr .bslk .f input{width:60px;border:0;background:transparent;color:var(--ink);font:inherit;font-family:var(--display,"Barlow Condensed",sans-serif);font-weight:700;font-size:20px;padding:0 4px;outline:none;-webkit-appearance:none;appearance:none}
+.bsdr .bslv{margin:0 0 12px;padding:10px 12px 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.bsdr .bslv label{display:block;margin:0;font-size:14px;color:var(--ink)} .bsdr .bslv label b{margin:0 3px;font-family:var(--display,"Barlow Condensed",sans-serif);font-weight:800;font-size:22px;font-variant-numeric:tabular-nums}
+.bsdr input.bsldv{display:block;width:100%;height:36px;margin:2px 0 0;accent-color:var(--red);cursor:pointer}
+.bsdr .bslsc{position:relative;height:16px;margin:0 8px 6px} .bsdr .bslsc span{position:absolute;top:0;transform:translateX(-50%);font-size:11px;font-weight:700;color:var(--mute);font-variant-numeric:tabular-nums}
+.bsdr .bslres{margin:0;font-size:14px;line-height:1.4;color:var(--ink)} .bsdr .bslres b.up{color:var(--good)} .bsdr .bslres b.dn{color:var(--bad)}
+.bsdr .bslm{margin:0 0 12px;font-size:13px;line-height:1.45;color:var(--mute)}
+.bsdr .bsdra a.bslall{flex-grow:2;border:0;background:#1493ff;color:#0b0f15}
 /*SLIP2*/ /* ---- owner 11/28 9:12 PM: the slip looks like the betslip sheet on every page (slipdrawer.py's look), and the extras fold away ---- */
 .bsdr .bsdr2{background:var(--bg);border-color:var(--line)} aside.bslip > .slipbar{background:var(--bg)}
 .bsdr .bsdr2 > h2{border-bottom:0;display:flex;align-items:center;gap:10px;padding:12px 14px 10px;font-family:var(--brand,"Barlow",sans-serif);font-style:italic;font-weight:800;font-size:22px;letter-spacing:-.01em;text-transform:none;color:var(--ink)}
