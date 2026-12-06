@@ -480,6 +480,30 @@
    "gap": 3.3,
    "p": 0.1646,
    "seen": "2026-12-06 10:48"
+  },
+  "KC Concepcion|Receptions|5": {
+   "pl": "KC Concepcion",
+   "m": "Receptions",
+   "ln": 5.0,
+   "g": "CIN-CLE",
+   "fd": 220.0,
+   "dk": 177.0,
+   "hr": 190.0,
+   "gap": 3.2,
+   "p": 0.3003,
+   "seen": "2026-12-06 10:48"
+  },
+  "Woody Marks|Receptions|3": {
+   "pl": "Woody Marks",
+   "m": "Receptions",
+   "ln": 3.0,
+   "g": "HOU-PIT",
+   "fd": 178.0,
+   "dk": 143.0,
+   "hr": 145.0,
+   "gap": 4.8,
+   "p": 0.311,
+   "seen": "2026-12-06 10:48"
   }
  }
 }
