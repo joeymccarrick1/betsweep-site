@@ -745,7 +745,7 @@ html[data-book="dk"] .bsdr .bsdra a.dk,html[data-book="hr"] .bsdr .bsdra a.hr{or
 .bsdr .bsdrf{display:flex;align-items:center;gap:8px}
 .bsdr .bsdrf a,.bsdr .bsdrf button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:var(--ink);text-decoration:none;font:inherit;font-family:var(--display,"Barlow Condensed",sans-serif);font-weight:700;font-size:13.5px;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;white-space:nowrap}
 .bsdr .bsdrf a{flex:1} .bsdr .bsdrf button.go{flex:1;background:var(--ink);border-color:var(--ink);color:var(--bg)}
-.bsdr .bsdrf.bsdrsoc{margin:0 0 10px} .bsdr .bsdrf.bsdrsoc a.go{background:var(--red);border-color:var(--red);color:#fff;min-height:48px}   /* 12/5: Post it to Social after a slip is placed */
+.bsdr .bsdrf.bsdrsoc{margin:0 0 10px} .bsdr .bsdrf.bsdrsoc a.go{background:var(--red);border-color:var(--red);color:#fff;min-height:48px}   /* 12/5: Post it to Tailgate after a slip is placed */
 .bsdr .bsdre{margin:6px 0 12px;color:var(--mute);font-size:14px;line-height:1.45}
 /* "Did you place it?" */
 .bsdr .bsdrp{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end;margin:0 0 12px}

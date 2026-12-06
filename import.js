@@ -167,7 +167,7 @@
           (many ? '<details' + (odd || x.open || (x.un && Object.keys(x.un).length) ? ' open' : '') + '><summary>Check the legs</summary>' : '') + '<ul>' + legs.map(function(l, i){ return legRow(l, i, x.un && x.un[i]); }).join('') + '</ul>' + (many ? '</details>' : '') +
           '<div class="row"><input type="text" class="impname"' + (many ? '' : ' id="impname"') + ' maxlength="60" aria-label="Slip name" value="' + esc(x.nm != null ? x.nm : dn) + '"><input type="text" class="impodds"' + (many ? '' : ' id="impodds"') + ' inputmode="text" maxlength="9" aria-label="FanDuel odds" style="flex:0 0 110px;min-width:0" placeholder="Odds +650" value="' + esc(x.od != null ? x.od : (x.R.odds ? am(x.R.odds) : '')) + '"></div>' +
           '<div class="row"><input type="url" class="implink"' + (many ? '' : ' id="implink"') + ' inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" maxlength="200" aria-label="FanDuel share link (optional)" placeholder="FanDuel share link (optional)" value="' + esc(x.lk || '') + '"></div>' +
-          '<small class="implh">Paste the link from the Share button on your FanDuel slip. If you post this slip to Social, people open your exact slip on FanDuel.</small></div>'; });
+          '<small class="implh">Paste the link from the Share button on your FanDuel slip. If you post this slip to Tailgate, people open your exact slip on FanDuel.</small></div>'; });
       var full = PEND.length >= MAXB;
       h += '<p class="st impnote" aria-live="polite">' + (msg || '') + '</p><div class="row impact">' +
         (many ? '<button type="button" class="cta" id="impsaveall">Save slips</button>' : '<button type="button" class="cta" id="impsave">Save slip</button><button type="button" class="impsec" id="impload">Load into betslip</button>') +
@@ -192,7 +192,7 @@
       PEND = []; DONE = {}; DONEBS = BS; saved.forEach(function(e){ DONE[e.id] = e; });
       var one = saved.length === 1;
       out.innerHTML = '<p class="st"><span class="ok">Saved ' + (one ? '"' + esc(saved[0].name) + '" with ' + saved[0].keys.length + ' legs' : saved.length + ' slips') + '.</span> ' + (one ? 'It is' : 'They are') + ' in your list below, graded after the games, and your slip alerts now watch ' + (one ? 'it' : 'them') + '.</p><ul class="impdone">' +
-        saved.map(function(e){ return '<li><span><b>' + esc(e.name) + '</b><small>' + e.keys.length + ' leg' + (e.keys.length === 1 ? '' : 's') + (e.odds ? ' · ' + am(e.odds) : '') + '</small></span><span class="impdo"><button type="button" class="impsec" data-load="' + esc(e.id) + '">Load into betslip</button><button type="button" class="cta" data-psb data-w="' + W + '" data-id="' + esc(e.id) + '">Post to Social</button></span></li>'; }).join('') + '</ul>';
+        saved.map(function(e){ return '<li><span><b>' + esc(e.name) + '</b><small>' + e.keys.length + ' leg' + (e.keys.length === 1 ? '' : 's') + (e.odds ? ' · ' + am(e.odds) : '') + '</small></span><span class="impdo"><button type="button" class="impsec" data-load="' + esc(e.id) + '">Load into betslip</button><button type="button" class="cta" data-psb data-w="' + W + '" data-id="' + esc(e.id) + '">Post to Tailgate</button></span></li>'; }).join('') + '</ul>';
       document.dispatchEvent(new CustomEvent('bs-account', {detail: {imported: true}})); }
     out.addEventListener('change', function(e){ if (e.target && e.target.type === 'checkbox') count(); });
     out.addEventListener('click', function(e){ var t = e.target.closest && e.target.closest('button'); if (!t) return;
