@@ -2,7 +2,59 @@
  "news": [],
  "week": 13,
  "built": "Sun 12/6 11:21 AM",
- "checked": "2026-12-06T17:50:00Z",
- "legs_checked": 1559,
- "moves": []
+ "checked": "2026-12-06T18:12:18Z",
+ "legs_checked": 730,
+ "moves": [
+  {
+   "key": "Kyle McCord|Passing Yards|125",
+   "pl": "Kyle McCord",
+   "m": "Passing Yards",
+   "ln": 125.0,
+   "gid": "DEN-MIA",
+   "ko": 1796591100000,
+   "built": -174,
+   "now": -215.0,
+   "pts": 4.8,
+   "p": 0.6242,
+   "value": false,
+   "dir": "SHORTENED",
+   "tier": "",
+   "pulled": "2026-12-06 11:48",
+   "detail": "Kyle McCord pass yds 125+: FanDuel -174 at build -> -215 now (+4.8 implied pts toward the model)"
+  },
+  {
+   "key": "Tommy DeVito|Passing Yards|150",
+   "pl": "Tommy DeVito",
+   "m": "Passing Yards",
+   "ln": 150.0,
+   "gid": "BUF-NE",
+   "ko": 1796592300000,
+   "built": -192,
+   "now": -230.0,
+   "pts": 3.9,
+   "p": 0.6463,
+   "value": false,
+   "dir": "SHORTENED",
+   "tier": "",
+   "pulled": "2026-12-06 11:48",
+   "detail": "Tommy DeVito pass yds 150+: FanDuel -192 at build -> -230 now (+3.9 implied pts toward the model)"
+  },
+  {
+   "key": "Kedon Slovis|Rushing Yards|15",
+   "pl": "Kedon Slovis",
+   "m": "Rushing Yards",
+   "ln": 15.0,
+   "gid": "ARI-PHI",
+   "ko": 1796591100000,
+   "built": 320,
+   "now": 270.0,
+   "pts": 3.2,
+   "p": 0.1998,
+   "value": false,
+   "dir": "SHORTENED",
+   "tier": "",
+   "pulled": "2026-12-06 11:48",
+   "detail": "Kedon Slovis rush yds 15+: FanDuel +320 at build -> +270 now (+3.2 implied pts toward the model)"
+  }
+ ]
 }
