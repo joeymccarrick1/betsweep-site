@@ -832,6 +832,9 @@ body > .bspkov{zoom:1 !important}
 /* this page, shown inside that sheet: the site's furniture steps aside (the sheet has the title and the way out) */
 html.bsembed .sitenav,html.bsembed .apptabs,html.bsembed .installbar,html.bsembed .wk > .wkh,html.bsembed nav.nx{display:none !important}
 html.bsembed{--bs-tabs:0px !important} html.bsembed body{padding-bottom:0 !important} html.bsembed .fxtabs{top:0 !important}
+/* vvfix.py: iOS keyboard bug - bottom bars pushed back to the bottom of the screen while WebKit's viewport is stuck */
+html.bsvvfix .apptabs,html.bsvvfix .bsdbar,html.bsvvfix .slipwrap,html.bsvvfix .bslip,html.bsvvfix .addnote,html.bsvvfix .soctoast{translate:0 var(--bs-vvfix,0px)}
+html.bsvvfix .bsdrov,html.bsvvfix .bspkov,html.bsvvfix .pshov,html.bsvvfix .sdlg,html.bsvvfix .bssrch,html.bsvvfix .svpop{bottom:calc(0px - var(--bs-vvfix,0px))}
 
 /* owner 12/1 2:16 PM: "a little more emphasis on the sports selector button on our footer ... to make separation between the other
    buttons" - a hairline before it, its icon in a ringed chip, and a small caret: it opens a picker, the other four go to a page */

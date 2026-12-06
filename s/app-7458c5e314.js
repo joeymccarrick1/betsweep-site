@@ -969,6 +969,41 @@ window.bsSlipLink = function(started){
 })();
 
 
+/* vvfix.py (12/5): bottom bars back at the bottom when iOS keeps the keyboard's viewport after the keyboard closes */
+(function(){
+  var vv = window.visualViewport; if(!vv || window.__bsVV) return; window.__bsVV = 1;
+  var root = document.documentElement, fix = 0, nudged = 0, t = 0;
+  function typing(){ var a = document.activeElement; if(!a || a === document.body) return false;
+    if(a.isContentEditable || a.tagName === 'TEXTAREA' || a.tagName === 'SELECT') return true;
+    return a.tagName === 'INPUT' && !/^(button|checkbox|radio|range|submit|reset|file|color|image|hidden)$/i.test(a.type || 'text'); }
+  function set(px){ px = Math.max(0, Math.round(px)); if(px === fix) return; fix = px;
+    if(px){ root.style.setProperty('--bs-vvfix', px + 'px'); root.classList.add('bsvvfix'); } else { root.classList.remove('bsvvfix'); root.style.removeProperty('--bs-vvfix'); } }
+  function check(){
+    t = 0;
+    if(typing() || Math.abs((vv.scale || 1) - 1) > 0.02) return;                 // the keyboard is up, or the reader zoomed in: leave it
+    var bar = document.querySelector('.apptabs'); if(!bar) return;
+    var cs = getComputedStyle(bar); if(cs.display === 'none' || cs.position !== 'fixed'){ set(0); return; }
+    var inner = window.innerHeight, raw = bar.getBoundingClientRect().bottom - fix;  // where the bar's box ends without the push
+    var gap = inner - raw, short = inner - (vv.offsetTop + vv.height);              // how far up it sits; how short WebKit's viewport is
+    if(gap > 24 && Math.abs(gap - short) < 24){
+      if(!nudged){ nudged = 1; var y = window.scrollY; window.scrollTo(window.scrollX, y + 1); window.scrollTo(window.scrollX, y);
+        requestAnimationFrame(function(){ requestAnimationFrame(check); }); return; }
+      set(gap);
+    } else set(0);
+  }
+  function soon(ms){ if(t) clearTimeout(t); t = setTimeout(check, ms == null ? 160 : ms); }
+  vv.addEventListener('resize', function(){ soon(); }); vv.addEventListener('scroll', function(){ soon(); });
+  window.addEventListener('scroll', function(){ soon(); }, {passive: true});
+  window.addEventListener('resize', function(){ soon(); });
+  window.addEventListener('orientationchange', function(){ soon(500); });
+  window.addEventListener('pageshow', function(){ nudged = 0; soon(300); });
+  document.addEventListener('visibilitychange', function(){ if(!document.hidden){ nudged = 0; soon(300); } });
+  document.addEventListener('focusout', function(){ nudged = 0; soon(450); }, true);   // after the keyboard's closing slide
+  window.__bsVVcheck = check;                                                           // tests/vv_fix.py
+  soon(600);
+})();
+
+
 /* sport switch (sports_switch.py, owner 12/1) */
 (function(){ try{
   var L = [{"k":"nfl","n":"NFL","s":"NFL","p":"/boards/","g":"nfl","on":true},{"k":"nba","n":"NBA","s":"NBA","p":"/nba/","g":"nba","on":true},{"k":"cfb","n":"College Football","s":"CFB","p":"/cfb/","g":"cfb","on":true},{"k":"epl","n":"Premier League","s":"EPL","p":"/epl/","g":"soccer","on":true},{"k":"bundesliga","n":"Bundesliga","s":"BUN","p":"/bundesliga/","g":"soccer","on":true},{"k":"laliga","n":"La Liga","s":"LIGA","p":"/laliga/","g":"soccer","on":true},{"k":"seriea","n":"Serie A","s":"SERIE A","p":"/seriea/","g":"soccer","on":true},{"k":"mls","n":"MLS","s":"MLS","p":"/mls/","g":"soccer","on":true}], by = {}; L.forEach(function(x){ by[x.k] = x; });
