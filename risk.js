@@ -81,12 +81,19 @@
         // tile's button shared one chip, and it was put after the first <b> in the row - since that morning the "vs" inside the first
         // tile's matchup pills, where it was cut off, on a tile whose price had not moved. A board tile (.sc) is its own host: the chip
         // goes under that tile's FanDuel line, on a line of its own that wraps. Elsewhere the anchor is never a <b> inside the pills.
-        var mv = MOVES[b.getAttribute('data-k')]; var tile = b.closest('.sc'); var host = tile || b.closest('tr, .pb, .lg, .gdp, .sp, li') || b.parentNode; if (!host) return; var cur = host.querySelector(':scope .bsrmv');
+        // 12/6: a board row can also carry its headline leg as a row-level button (the same key as its first tile). That button used to
+        // anchor its chip after the first <b> in the row - inside the tile - and, finding no row-level chip next time, add another on
+        // every pass (a tile showed 11 copies of one teammate-out chip). The tile that holds the leg carries its chip; the row button
+        // adds none, never anchors inside a tile, and a tile keeps one chip.
+        var mk = b.getAttribute('data-k'), mv = MOVES[mk]; var tile = b.closest('.sc'); var host = tile || b.closest('tr, .pb, .lg, .gdp, .sp, li') || b.parentNode; if (!host) return;
+        if (tile) [].slice.call(tile.querySelectorAll('.bsrmv')).slice(1).forEach(function(c){ c.remove(); });
+        else if ([].some.call(host.querySelectorAll('.sc button[data-k]'), function(x){ return x.getAttribute('data-k') === mk; })) return;
+        var cur = host.querySelector(':scope .bsrmv');
         if (!tile && cur && cur.closest('.sc')) { cur = null; [].forEach.call(host.querySelectorAll('.bsrmv'), function(c){ if (!cur && !c.closest('.sc')) cur = c; }); }   // a row's own button never takes a tile's chip
         var html = mv && mv.news ? '<span class="bsrmv up" title="' + esc(mv.detail) + '">⚡ ' + esc(String(mv.out).split(' ').slice(-1)[0]) + ' out · price hasn\'t moved</span>' : mv ? '<span class="bsrmv ' + (mv.value || mvTow(mv) ? 'up' : 'dn') + '" title="' + esc(mv.detail) + '">' + (mv.value ? '💰 better price now ' + (mv.now > 0 ? '+' : '') + Math.round(mv.now) : mvTxt(mv)) + '</span>' : '';
         if (cur && cur.outerHTML === html) return; if (cur) cur.remove();
         if (mv) { if (tile) { tile.insertAdjacentHTML('beforeend', html); return; }
-          var anchor = null, cs = host.querySelectorAll('.who b, .pbn, b'); for (var ci = 0; ci < cs.length; ci++) if (!cs[ci].closest('.mu')) { anchor = cs[ci]; break; }
+          var anchor = null, cs = host.querySelectorAll('.who b, .pbn, b'); for (var ci = 0; ci < cs.length; ci++) if (!cs[ci].closest('.mu') && !cs[ci].closest('.sc')) { anchor = cs[ci]; break; }
           (anchor || b).insertAdjacentHTML('afterend', ' ' + html); } });
       // 11/17: any row that names its player with data-rk="Player|Market" (the First TD tables and lists were outside every selector
       // above: a ruled-out player kept a live "Add to slip" link). Ruled out = a chip by his name, the row marked bsr-out, and its
