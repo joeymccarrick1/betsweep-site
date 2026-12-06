@@ -516,6 +516,18 @@
    "gap": 3.2,
    "p": 0.3123,
    "seen": "2026-12-06 11:48"
+  },
+  "Mack Hollins|Receptions|4": {
+   "pl": "Mack Hollins",
+   "m": "Receptions",
+   "ln": 4.0,
+   "g": "BUF-NE",
+   "fd": 188.0,
+   "dk": 165.0,
+   "hr": 165.0,
+   "gap": 3.0,
+   "p": 0.3593,
+   "seen": "2026-12-06 13:48"
   }
  }
 }
