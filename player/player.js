@@ -23,10 +23,10 @@
     var h = '';
     D.w.forEach(function(w, i){ var v = S.v[i], hh = v == null ? 0 : Math.max(2, Math.round(v / top * 100));
       var o = (D.o || [])[i], g = !!(D.d || [])[i];
-      h += '<button type="button" class="ubar" data-i="' + i + '" aria-pressed="' + (SEL === i) + '"' + (g ? '' : ' disabled') + ' title="Week ' + w + (o ? ' vs ' + o : '') + ': ' + (v == null ? (o ? 'no data' : 'did not play') : v + (S.pct ? '%' : '')) + '"><b class="bv">' + (v == null ? '' : (S.pct ? Math.round(v) + '%' : (Math.round(v * 10) / 10))) + '</b><em class="pl"><i style="height:' + hh + '%"></i></em><span>' + (o ? 'W' + w : 'out') + '</span><small class="uo">' + (o || '') + '</small></button>'; });
+      h += '<button type="button" class="ubar" data-i="' + i + '" aria-pressed="' + (SEL === i) + '"' + (g ? '' : ' disabled') + ' title="Week ' + w + (o ? ' vs ' + o : '') + ': ' + (v == null ? (o ? 'no data' : 'did not play') : v + (S.pct ? '%' : '')) + '"><b class="bv">' + (v == null ? '' : S.yn ? (v > 0 ? 'TD' : '\u2013') : (S.pct ? Math.round(v) + '%' : (Math.round(v * 10) / 10))) + '</b><em class="pl"><i style="height:' + hh + '%"></i></em><span>' + (o ? 'W' + w : 'out') + '</span><small class="uo">' + (o || '') + '</small></button>'; });
     if(S.p != null) h += '<p class="pjl" style="bottom:calc(4px + 33px + 80px * ' + Math.min(1, S.p / top) + ')"></p>';
     bx.innerHTML = h; bx.setAttribute('aria-label', S.l + ' by week');
-    if(cap) cap.innerHTML = '<b>' + S.l + '</b> by week' + (S.p != null ? ' \u00b7 dashed line: Week ' + D.W + ' projection, <b>' + S.p + '</b>' : '');
+    if(cap) cap.innerHTML = '<b>' + S.l + '</b> by week' + (S.p != null ? ' \u00b7 dashed line: Week ' + D.W + (S.yn ? ', the model\'s chance he scores, <b>' + Math.round(S.p) + '%</b>' : ' projection, <b>' + S.p + '</b>') : '');   // 12/5: a yes / no series (scored a TD)
     [].forEach.call(document.querySelectorAll('.use button.ucell'), function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-s') === key ? 'true' : 'false'); }); }
   var SEL = -1, gp = document.getElementById('ugame');
   function game(i){ SEL = SEL === i ? -1 : i;   // owner 11/29: tap a bar for that game's full line; tap it again to close
