@@ -1,0 +1,113 @@
+{
+ "mirrored": "2026-12-06T00:56:32Z",
+ "carried": 63,
+ "files": {
+  "nba/scoreboard.json": {
+   "ok": true,
+   "n": 11,
+   "how": "one request a day (3 of 3 days answered)"
+  },
+  "nba/injuries.json": {
+   "ok": true,
+   "n": 94
+  },
+  "nba/box-401909450.json": {
+   "ok": true,
+   "stale": true,
+   "why": "final, kept from the last run"
+  },
+  "nba/box-401909451.json": {
+   "ok": true,
+   "stale": true,
+   "why": "final, kept from the last run"
+  },
+  "nba/box-401909452.json": {
+   "ok": true,
+   "n": null
+  },
+  "nba/depth.json": {
+   "ok": true,
+   "stale": true,
+   "why": "read every 6 hours"
+  },
+  "epl/scoreboard.json": {
+   "ok": true,
+   "n": 29,
+   "how": "one request a day (14 of 14 days answered)"
+  },
+  "epl/lineups.json": {
+   "ok": true,
+   "n": 7
+  },
+  "epl/fpl.json": {
+   "ok": true,
+   "n": 679
+  },
+  "cfb/scoreboard.json": {
+   "ok": true,
+   "n": 23,
+   "how": "one request a day (19 of 19 days answered)"
+  },
+  "bun/scoreboard.json": {
+   "ok": true,
+   "n": 18,
+   "how": "one request a day (14 of 14 days answered)"
+  },
+  "bun/lineups.json": {
+   "ok": true,
+   "n": 6
+  },
+  "bun/season.json": {
+   "ok": true,
+   "n": 106,
+   "with_players": 106
+  },
+  "lal/scoreboard.json": {
+   "ok": true,
+   "n": 23,
+   "how": "one request a day (14 of 14 days answered)"
+  },
+  "lal/lineups.json": {
+   "ok": true,
+   "n": 4
+  },
+  "lal/season.json": {
+   "ok": true,
+   "n": 146,
+   "with_players": 146
+  },
+  "sea/scoreboard.json": {
+   "ok": true,
+   "n": 20,
+   "how": "one request a day (14 of 14 days answered)"
+  },
+  "sea/lineups.json": {
+   "ok": true,
+   "n": 3
+  },
+  "sea/season.json": {
+   "ok": true,
+   "n": 134,
+   "with_players": 134
+  },
+  "mls/scoreboard.json": {
+   "ok": true,
+   "n": 7,
+   "how": "one request a day (14 of 14 days answered)"
+  },
+  "mls/lineups.json": {
+   "ok": true,
+   "n": 1
+  },
+  "mls/season.json": {
+   "ok": true,
+   "n": 531,
+   "with_players": 531
+  },
+  "epl/season.json": {
+   "ok": true,
+   "n": 137,
+   "with_players": 137
+  }
+ }
+}
