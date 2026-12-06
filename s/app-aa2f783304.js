@@ -874,7 +874,9 @@ window.bsSlipLink = function(started){
     all.push(rec); var v = JSON.stringify(all); try { localStorage.setItem(SKEY, v); } catch(e){} told(SKEY, v);
     try { localStorage.removeItem(GKEY); } catch(e){} put([]); setWent(null); ask = null; mode = 'done';
     $('.bsdr h2', ov).textContent = 'Tracking it'; $('.bsdrn', ov).textContent = '';
-    $('.bsdrin', ov).innerHTML = '<p class="bsdrok"><i aria-hidden="true">✓</i><span>Saved as <b>' + esc(rec.name) + '</b>' + (rec.wager ? ', $' + rec.wager.toFixed(2) + ' on it' : '') + '. Live follows it leg by leg; My BetSweep grades it from the box score.</span></p><div class="bsdrf"><a href="/live/">See it on Live</a><a href="/me/">My BetSweep</a><button type="button" class="bsdrnot">Done</button></div>'; }
+    /* owner 12/5 11:38 PM ("Should be able to post to social from here"): the placed slip goes up from here - the Social page opens its post form
+       for this saved slip (#post=<id>, social.py SAVED_JS), with the price typed here */
+    $('.bsdrin', ov).innerHTML = '<p class="bsdrok"><i aria-hidden="true">✓</i><span>Saved as <b>' + esc(rec.name) + '</b>' + (rec.wager ? ', $' + rec.wager.toFixed(2) + ' on it' : '') + '. Live follows it leg by leg; My BetSweep grades it from the box score.</span></p><div class="bsdrf bsdrsoc"><a class="go" href="/social/#post=' + encodeURIComponent(rec.id) + '">Post it to Social</a></div><div class="bsdrf"><a href="/live/">See it on Live</a><a href="/me/">My BetSweep</a><button type="button" class="bsdrnot">Done</button></div>'; }
   /* ---- taps ---- */
   document.addEventListener('click', function(ev){ var t = ev.target; if(!t || !t.closest) return; var plainTap = !(ev.button || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey);
     if(ov){
