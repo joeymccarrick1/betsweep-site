@@ -402,6 +402,297 @@
      "pulled": "2026-12-05 6:35"
     }
    }
+  },
+  "Tee Higgins|2026-12-06T16:40": {
+   "pl": "Tee Higgins",
+   "tm": "CIN",
+   "pos": "WR",
+   "st": "Out",
+   "ts": "2026-12-06T16:40:17Z",
+   "legs": {
+    "Andrei Iosivas|Receiving Yards|25": {
+     "pl": "Andrei Iosivas",
+     "m": "Receiving Yards",
+     "ln": 25.0,
+     "built": 235,
+     "p": 0.3265,
+     "first": null,
+     "moved": null,
+     "now": 235.0,
+     "pulled": "2026-12-06 6:48"
+    },
+    "Andrei Iosivas|Receptions|2": {
+     "pl": "Andrei Iosivas",
+     "m": "Receptions",
+     "ln": 2.0,
+     "built": 124,
+     "p": 0.472,
+     "first": null,
+     "moved": null,
+     "now": 124.0,
+     "pulled": "2026-12-06 6:48"
+    },
+    "Mike Gesicki|Receiving Yards|40": {
+     "pl": "Mike Gesicki",
+     "m": "Receiving Yards",
+     "ln": 40.0,
+     "built": 350,
+     "p": 0.2379,
+     "first": null,
+     "moved": null,
+     "now": 350.0,
+     "pulled": "2026-12-06 6:48"
+    },
+    "Jack Endries|Receptions|3": {
+     "pl": "Jack Endries",
+     "m": "Receptions",
+     "ln": 3.0,
+     "built": 270,
+     "p": 0.278,
+     "first": null,
+     "moved": null,
+     "now": 270.0,
+     "pulled": "2026-12-06 6:48"
+    },
+    "Mike Gesicki|Receptions|4": {
+     "pl": "Mike Gesicki",
+     "m": "Receptions",
+     "ln": 4.0,
+     "built": 350,
+     "p": 0.2284,
+     "first": null,
+     "moved": null,
+     "now": 350.0,
+     "pulled": "2026-12-06 6:48"
+    },
+    "Ja'Marr Chase|Receiving Yards|100": {
+     "pl": "Ja'Marr Chase",
+     "m": "Receiving Yards",
+     "ln": 100.0,
+     "built": 265,
+     "p": 0.2684,
+     "first": null,
+     "moved": null,
+     "now": 265.0,
+     "pulled": "2026-12-06 6:48"
+    },
+    "Jack Endries|Receiving Yards|25": {
+     "pl": "Jack Endries",
+     "m": "Receiving Yards",
+     "ln": 25.0,
+     "built": 300,
+     "p": 0.236,
+     "first": null,
+     "moved": null,
+     "now": 300.0,
+     "pulled": "2026-12-06 6:48"
+    },
+    "Jack Endries|Longest Reception|15": {
+     "pl": "Jack Endries",
+     "m": "Longest Reception",
+     "ln": 15.0,
+     "built": 260,
+     "p": 0.2295,
+     "first": null,
+     "moved": null,
+     "now": 260.0,
+     "pulled": "2026-12-06 6:48"
+    },
+    "Andrei Iosivas|Longest Reception|15": {
+     "pl": "Andrei Iosivas",
+     "m": "Longest Reception",
+     "ln": 15.0,
+     "built": 180,
+     "p": 0.3074,
+     "first": null,
+     "moved": null,
+     "now": 180.0,
+     "pulled": "2026-12-06 6:48"
+    },
+    "Ja'Marr Chase|Longest Reception|30": {
+     "pl": "Ja'Marr Chase",
+     "m": "Longest Reception",
+     "ln": 30.0,
+     "built": 200,
+     "p": 0.2826,
+     "first": null,
+     "moved": null,
+     "now": 200.0,
+     "pulled": "2026-12-06 6:48"
+    },
+    "Ja'Marr Chase|Receptions|9": {
+     "pl": "Ja'Marr Chase",
+     "m": "Receptions",
+     "ln": 9.0,
+     "built": 280,
+     "p": 0.2116,
+     "first": null,
+     "moved": null,
+     "now": 280.0,
+     "pulled": "2026-12-06 6:48"
+    },
+    "Mike Gesicki|Longest Reception|10": {
+     "pl": "Mike Gesicki",
+     "m": "Longest Reception",
+     "ln": 10.0,
+     "built": -210,
+     "p": 0.619,
+     "first": null,
+     "moved": null,
+     "now": -210.0,
+     "pulled": "2026-12-06 6:48"
+    }
+   }
+  },
+  "Justin Jefferson|2026-12-06T16:40": {
+   "pl": "Justin Jefferson",
+   "tm": "MIN",
+   "pos": "WR",
+   "st": "Inactive",
+   "ts": "2026-12-06T16:40:17Z",
+   "legs": {
+    "Jordan Addison|Receiving Yards|70": {
+     "pl": "Jordan Addison",
+     "m": "Receiving Yards",
+     "ln": 70.0,
+     "built": 240,
+     "p": 0.2752,
+     "first": null,
+     "moved": null,
+     "now": 240.0,
+     "pulled": "2026-12-06 6:48"
+    },
+    "Tai Felton|Longest Reception|15": {
+     "pl": "Tai Felton",
+     "m": "Longest Reception",
+     "ln": 15.0,
+     "built": 200,
+     "p": 0.2835,
+     "first": null,
+     "moved": null,
+     "now": 200.0,
+     "pulled": "2026-12-06 6:48"
+    },
+    "Jordan Addison|Longest Reception|15": {
+     "pl": "Jordan Addison",
+     "m": "Longest Reception",
+     "ln": 15.0,
+     "built": -340,
+     "p": 0.71,
+     "first": null,
+     "moved": null,
+     "now": -340.0,
+     "pulled": "2026-12-06 6:48"
+    },
+    "Jordan Addison|Receptions|5": {
+     "pl": "Jordan Addison",
+     "m": "Receptions",
+     "ln": 5.0,
+     "built": 210,
+     "p": 0.2424,
+     "first": null,
+     "moved": null,
+     "now": 210.0,
+     "pulled": "2026-12-06 6:48"
+    }
+   }
+  },
+  "Jaleel McLaughlin|2026-12-06T16:40": {
+   "pl": "Jaleel McLaughlin",
+   "tm": "CLE",
+   "pos": "RB",
+   "st": "Inactive",
+   "ts": "2026-12-06T16:40:17Z",
+   "legs": {
+    "Quinshon Judkins|Receptions|3": {
+     "pl": "Quinshon Judkins",
+     "m": "Receptions",
+     "ln": 3.0,
+     "built": 310,
+     "p": 0.294,
+     "first": null,
+     "moved": null,
+     "now": 310.0,
+     "pulled": "2026-12-06 6:48"
+    },
+    "Quinshon Judkins|Receiving Yards|15": {
+     "pl": "Quinshon Judkins",
+     "m": "Receiving Yards",
+     "ln": 15.0,
+     "built": 200,
+     "p": 0.3632,
+     "first": null,
+     "moved": null,
+     "now": 200.0,
+     "pulled": "2026-12-06 6:48"
+    },
+    "Quinshon Judkins|Rush + Rec Yards|58": {
+     "pl": "Quinshon Judkins",
+     "m": "Rush + Rec Yards",
+     "ln": 58.0,
+     "built": -111,
+     "p": 0.5242,
+     "first": null,
+     "moved": null,
+     "now": -111.0,
+     "pulled": "2026-12-06 6:48"
+    },
+    "Quinshon Judkins|Rushing Yards|70": {
+     "pl": "Quinshon Judkins",
+     "m": "Rushing Yards",
+     "ln": 70.0,
+     "built": 300,
+     "p": 0.2178,
+     "first": null,
+     "moved": null,
+     "now": 300.0,
+     "pulled": "2026-12-06 6:48"
+    },
+    "Dylan Sampson|Receiving Yards|40": {
+     "pl": "Dylan Sampson",
+     "m": "Receiving Yards",
+     "ln": 40.0,
+     "built": 270,
+     "p": 0.2291,
+     "first": null,
+     "moved": null,
+     "now": 270.0,
+     "pulled": "2026-12-06 6:48"
+    },
+    "Dylan Sampson|Rushing Yards|25": {
+     "pl": "Dylan Sampson",
+     "m": "Rushing Yards",
+     "ln": 25.0,
+     "built": 240,
+     "p": 0.2381,
+     "first": null,
+     "moved": null,
+     "now": 240.0,
+     "pulled": "2026-12-06 6:48"
+    },
+    "Dylan Sampson|Receptions|5": {
+     "pl": "Dylan Sampson",
+     "m": "Receptions",
+     "ln": 5.0,
+     "built": 280,
+     "p": 0.176,
+     "first": null,
+     "moved": null,
+     "now": 280.0,
+     "pulled": "2026-12-06 6:48"
+    },
+    "Dylan Sampson|Rush + Rec Yards|40": {
+     "pl": "Dylan Sampson",
+     "m": "Rush + Rec Yards",
+     "ln": 40.0,
+     "built": -115,
+     "p": 0.4461,
+     "first": null,
+     "moved": null,
+     "now": -115.0,
+     "pulled": "2026-12-06 6:48"
+    }
+   }
   }
  }
 }
