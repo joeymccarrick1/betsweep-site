@@ -408,6 +408,78 @@
    "gap": 4.5,
    "p": 0.2532,
    "seen": "2026-12-06 6:48"
+  },
+  "Romeo Doubs|Receptions|3": {
+   "pl": "Romeo Doubs",
+   "m": "Receptions",
+   "ln": 3.0,
+   "g": "BUF-NE",
+   "fd": 178.0,
+   "dk": 141.0,
+   "hr": 145.0,
+   "gap": 4.8,
+   "p": 0.4121,
+   "seen": "2026-12-06 10:48"
+  },
+  "Kaleb Johnson|Anytime TD|1": {
+   "pl": "Kaleb Johnson",
+   "m": "Anytime TD",
+   "ln": 1.0,
+   "g": "GB-NO",
+   "fd": 650.0,
+   "dk": 390.0,
+   "hr": 475.0,
+   "gap": 4.1,
+   "p": 0.2068,
+   "seen": "2026-12-06 10:48"
+  },
+  "Olamide Zaccheaus|Anytime TD|1": {
+   "pl": "Olamide Zaccheaus",
+   "m": "Anytime TD",
+   "ln": 1.0,
+   "g": "ATL-DET",
+   "fd": 800.0,
+   "dk": 550.0,
+   "hr": 575.0,
+   "gap": 3.7,
+   "p": 0.1562,
+   "seen": "2026-12-06 10:48"
+  },
+  "Jack Endries|Receiving Yards|25": {
+   "pl": "Jack Endries",
+   "m": "Receiving Yards",
+   "ln": 25.0,
+   "g": "CIN-CLE",
+   "fd": 270.0,
+   "dk": 212.0,
+   "hr": 200.0,
+   "gap": 5.0,
+   "p": 0.236,
+   "seen": "2026-12-06 10:48"
+  },
+  "Zachariah Branch|Anytime TD|1": {
+   "pl": "Zachariah Branch",
+   "m": "Anytime TD",
+   "ln": 1.0,
+   "g": "ATL-DET",
+   "fd": 800.0,
+   "dk": 500.0,
+   "hr": 550.0,
+   "gap": 4.3,
+   "p": 0.1314,
+   "seen": "2026-12-06 10:48"
+  },
+  "Kyle Pitts|Receptions|6": {
+   "pl": "Kyle Pitts",
+   "m": "Receptions",
+   "ln": 6.0,
+   "g": "ATL-DET",
+   "fd": 360.0,
+   "dk": 298.0,
+   "hr": 300.0,
+   "gap": 3.3,
+   "p": 0.1646,
+   "seen": "2026-12-06 10:48"
   }
  }
 }

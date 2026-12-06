@@ -693,6 +693,352 @@
      "pulled": "2026-12-06 6:48"
     }
    }
+  },
+  "Theo Johnson|2026-12-06T16:48": {
+   "pl": "Theo Johnson",
+   "tm": "NYG",
+   "pos": "TE",
+   "st": "Inactive",
+   "ts": "2026-12-06T16:48:13Z",
+   "legs": {
+    "Isaiah Likely|Receiving Yards|80": {
+     "pl": "Isaiah Likely",
+     "m": "Receiving Yards",
+     "ln": 80.0,
+     "built": 320,
+     "p": 0.2344,
+     "first": null,
+     "moved": null,
+     "now": 350.0,
+     "pulled": "2026-12-06 10:48"
+    },
+    "Malik Nabers|Receiving Yards|90": {
+     "pl": "Malik Nabers",
+     "m": "Receiving Yards",
+     "ln": 90.0,
+     "built": 280,
+     "p": 0.2538,
+     "first": null,
+     "moved": null,
+     "now": 290.0,
+     "pulled": "2026-12-06 10:48"
+    },
+    "Darnell Mooney|Receiving Yards|20": {
+     "pl": "Darnell Mooney",
+     "m": "Receiving Yards",
+     "ln": 20.0,
+     "built": -113,
+     "p": 0.5043,
+     "first": null,
+     "moved": null,
+     "now": -113.0,
+     "pulled": "2026-12-06 10:48"
+    },
+    "Malachi Fields|Receiving Yards|80": {
+     "pl": "Malachi Fields",
+     "m": "Receiving Yards",
+     "ln": 80.0,
+     "built": 300,
+     "p": 0.2098,
+     "first": null,
+     "moved": null,
+     "now": 360.0,
+     "pulled": "2026-12-06 10:48"
+    },
+    "Malik Nabers|Receptions|7": {
+     "pl": "Malik Nabers",
+     "m": "Receptions",
+     "ln": 7.0,
+     "built": 198,
+     "p": 0.2876,
+     "first": null,
+     "moved": null,
+     "now": 220.0,
+     "pulled": "2026-12-06 10:48"
+    },
+    "Malik Nabers|Longest Reception|30": {
+     "pl": "Malik Nabers",
+     "m": "Longest Reception",
+     "ln": 30.0,
+     "built": 220,
+     "p": 0.2597,
+     "first": null,
+     "moved": null,
+     "now": 220.0,
+     "pulled": "2026-12-06 10:48"
+    },
+    "Darnell Mooney|Receptions|3": {
+     "pl": "Darnell Mooney",
+     "m": "Receptions",
+     "ln": 3.0,
+     "built": 194,
+     "p": 0.278,
+     "first": null,
+     "moved": null,
+     "now": 194.0,
+     "pulled": "2026-12-06 10:48"
+    },
+    "Isaiah Likely|Receptions|7": {
+     "pl": "Isaiah Likely",
+     "m": "Receptions",
+     "ln": 7.0,
+     "built": 230,
+     "p": 0.2379,
+     "first": null,
+     "moved": null,
+     "now": 300.0,
+     "pulled": "2026-12-06 10:48"
+    },
+    "Isaiah Likely|Longest Reception|15": {
+     "pl": "Isaiah Likely",
+     "m": "Longest Reception",
+     "ln": 15.0,
+     "built": -290,
+     "p": 0.6765,
+     "first": null,
+     "moved": null,
+     "now": -270.0,
+     "pulled": "2026-12-06 10:48"
+    },
+    "Darnell Mooney|Longest Reception|20": {
+     "pl": "Darnell Mooney",
+     "m": "Longest Reception",
+     "ln": 20.0,
+     "built": 185,
+     "p": 0.2826,
+     "first": null,
+     "moved": null,
+     "now": 180.0,
+     "pulled": "2026-12-06 10:48"
+    },
+    "Malachi Fields|Receptions|5": {
+     "pl": "Malachi Fields",
+     "m": "Receptions",
+     "ln": 5.0,
+     "built": 235,
+     "p": 0.2173,
+     "first": null,
+     "moved": null,
+     "now": 280.0,
+     "pulled": "2026-12-06 10:48"
+    }
+   }
+  },
+  "Jaleel McLaughlin|2026-12-06T16:48": {
+   "pl": "Jaleel McLaughlin",
+   "tm": "CLE",
+   "pos": "RB",
+   "st": "Inactive",
+   "ts": "2026-12-06T16:48:13Z",
+   "legs": {
+    "Quinshon Judkins|Receptions|3": {
+     "pl": "Quinshon Judkins",
+     "m": "Receptions",
+     "ln": 3.0,
+     "built": 310,
+     "p": 0.294,
+     "first": null,
+     "moved": null,
+     "now": 320.0,
+     "pulled": "2026-12-06 10:48"
+    },
+    "Quinshon Judkins|Receiving Yards|15": {
+     "pl": "Quinshon Judkins",
+     "m": "Receiving Yards",
+     "ln": 15.0,
+     "built": 200,
+     "p": 0.3632,
+     "first": null,
+     "moved": null,
+     "now": 205.0,
+     "pulled": "2026-12-06 10:48"
+    },
+    "Quinshon Judkins|Rush + Rec Yards|58": {
+     "pl": "Quinshon Judkins",
+     "m": "Rush + Rec Yards",
+     "ln": 58.0,
+     "built": -111,
+     "p": 0.5242,
+     "first": null,
+     "moved": null,
+     "now": -115.0,
+     "pulled": "2026-12-06 10:48"
+    },
+    "Quinshon Judkins|Rushing Yards|70": {
+     "pl": "Quinshon Judkins",
+     "m": "Rushing Yards",
+     "ln": 70.0,
+     "built": 300,
+     "p": 0.2178,
+     "first": null,
+     "moved": null,
+     "now": 280.0,
+     "pulled": "2026-12-06 10:48"
+    },
+    "Dylan Sampson|Receiving Yards|40": {
+     "pl": "Dylan Sampson",
+     "m": "Receiving Yards",
+     "ln": 40.0,
+     "built": 270,
+     "p": 0.2291,
+     "first": null,
+     "moved": null,
+     "now": 320.0,
+     "pulled": "2026-12-06 10:48"
+    },
+    "Dylan Sampson|Rushing Yards|25": {
+     "pl": "Dylan Sampson",
+     "m": "Rushing Yards",
+     "ln": 25.0,
+     "built": 240,
+     "p": 0.2381,
+     "first": null,
+     "moved": null,
+     "now": 240.0,
+     "pulled": "2026-12-06 10:48"
+    },
+    "Dylan Sampson|Receptions|5": {
+     "pl": "Dylan Sampson",
+     "m": "Receptions",
+     "ln": 5.0,
+     "built": 280,
+     "p": 0.176,
+     "first": null,
+     "moved": null,
+     "now": 265.0,
+     "pulled": "2026-12-06 10:48"
+    }
+   }
+  },
+  "Theo Johnson|2026-12-06T16:51": {
+   "pl": "Theo Johnson",
+   "tm": "NYG",
+   "pos": "TE",
+   "st": "Out",
+   "ts": "2026-12-06T16:51:12Z",
+   "legs": {
+    "Isaiah Likely|Receiving Yards|80": {
+     "pl": "Isaiah Likely",
+     "m": "Receiving Yards",
+     "ln": 80.0,
+     "built": 320,
+     "p": 0.2344,
+     "first": null,
+     "moved": null,
+     "now": 350.0,
+     "pulled": "2026-12-06 10:48"
+    },
+    "Malik Nabers|Receiving Yards|90": {
+     "pl": "Malik Nabers",
+     "m": "Receiving Yards",
+     "ln": 90.0,
+     "built": 280,
+     "p": 0.2538,
+     "first": null,
+     "moved": null,
+     "now": 290.0,
+     "pulled": "2026-12-06 10:48"
+    },
+    "Darnell Mooney|Receiving Yards|20": {
+     "pl": "Darnell Mooney",
+     "m": "Receiving Yards",
+     "ln": 20.0,
+     "built": -113,
+     "p": 0.5043,
+     "first": null,
+     "moved": null,
+     "now": -113.0,
+     "pulled": "2026-12-06 10:48"
+    },
+    "Malachi Fields|Receiving Yards|80": {
+     "pl": "Malachi Fields",
+     "m": "Receiving Yards",
+     "ln": 80.0,
+     "built": 300,
+     "p": 0.2098,
+     "first": null,
+     "moved": null,
+     "now": 360.0,
+     "pulled": "2026-12-06 10:48"
+    },
+    "Malik Nabers|Receptions|7": {
+     "pl": "Malik Nabers",
+     "m": "Receptions",
+     "ln": 7.0,
+     "built": 198,
+     "p": 0.2876,
+     "first": null,
+     "moved": null,
+     "now": 220.0,
+     "pulled": "2026-12-06 10:48"
+    },
+    "Malik Nabers|Longest Reception|30": {
+     "pl": "Malik Nabers",
+     "m": "Longest Reception",
+     "ln": 30.0,
+     "built": 220,
+     "p": 0.2597,
+     "first": null,
+     "moved": null,
+     "now": 220.0,
+     "pulled": "2026-12-06 10:48"
+    },
+    "Darnell Mooney|Receptions|3": {
+     "pl": "Darnell Mooney",
+     "m": "Receptions",
+     "ln": 3.0,
+     "built": 194,
+     "p": 0.278,
+     "first": null,
+     "moved": null,
+     "now": 194.0,
+     "pulled": "2026-12-06 10:48"
+    },
+    "Isaiah Likely|Receptions|7": {
+     "pl": "Isaiah Likely",
+     "m": "Receptions",
+     "ln": 7.0,
+     "built": 230,
+     "p": 0.2379,
+     "first": null,
+     "moved": null,
+     "now": 300.0,
+     "pulled": "2026-12-06 10:48"
+    },
+    "Isaiah Likely|Longest Reception|15": {
+     "pl": "Isaiah Likely",
+     "m": "Longest Reception",
+     "ln": 15.0,
+     "built": -290,
+     "p": 0.6765,
+     "first": null,
+     "moved": null,
+     "now": -270.0,
+     "pulled": "2026-12-06 10:48"
+    },
+    "Darnell Mooney|Longest Reception|20": {
+     "pl": "Darnell Mooney",
+     "m": "Longest Reception",
+     "ln": 20.0,
+     "built": 185,
+     "p": 0.2826,
+     "first": null,
+     "moved": null,
+     "now": 180.0,
+     "pulled": "2026-12-06 10:48"
+    },
+    "Malachi Fields|Receptions|5": {
+     "pl": "Malachi Fields",
+     "m": "Receptions",
+     "ln": 5.0,
+     "built": 235,
+     "p": 0.2173,
+     "first": null,
+     "moved": null,
+     "now": 280.0,
+     "pulled": "2026-12-06 10:48"
+    }
+   }
   }
  }
 }
