@@ -779,9 +779,18 @@ a{color:var(--ink)}
   // someone's name is worse than a leg left out.
   // owner 11/29 12:56 AM (Dulcich 2+ catches): a leg BetSweep has no line for still posts - its game, team and kickoff come from any line
   // the same player has on this week's board; it carries no model price and is graded from the box score like every other leg
-  function offBoard(k, BS, odds){ var q = String(k).split('|'), pl = q[0], m = q[1] || '', n = +q[2] || 1; if(!pl || !m || /Either TD|First TD/.test(m)) return null;
-    var o = (BS.legs || []).filter(function(l){ return l && l.pl === pl && !l.gl && l.g; })[0]; if(!o) return null;
-    return {pl: pl, m: m, ms: m, ln: n, o: odds != null && Math.abs(+odds) >= 100 ? +odds : null, g: o.g, tm: o.tm, opp: o.opp, pos: o.pos, fd: null, gl: null, ob: 1}; }
+  // owner 12/5 10:50 PM (a screenshot with "Travis Etienne or Chris Olave anytime TD" refused): "I should be able to import it all and you should
+  // just not post the info when you send to Fanduel. Make that leg a Green leg if olave or Etienne score from the box score. When I put in the
+  // Fanduel share link it should be what we follow instead." An either-player touchdown posts too - its game from either name's line on this
+  // week's board (FanDuel's either-player market is one game), graded hit when either one scores (gradeLeg here, social_grade.py, account.py) -
+  // and so does a first touchdown. Neither has FanDuel ids, so the leg-by-leg FanDuel link leaves it out; a share link carries the whole slip.
+  function offBoard(k, BS, odds){ var q = String(k).split('|'), pl = q[0], m = q[1] || '', n = +q[2] || 1; if(!pl || !m) return null;
+    var on = function(name){ return (BS.legs || []).filter(function(l){ return l && l.pl === name && !l.gl && l.g; })[0]; };
+    if(m === 'Either TD'){ var nm2 = pl.split(/\s+or\s+/), a = on(nm2[0] || ''), b = on(nm2[1] || ''), o2 = a || b; if(!o2 || (a && b && a.g !== b.g)) return null;
+      var one = !(a && b) || a.tm === b.tm;
+      return {pl: pl, m: m, ms: m, ln: 1, o: odds != null && Math.abs(+odds) >= 100 ? +odds : null, g: o2.g, tm: one ? o2.tm : '', opp: one ? o2.opp : '', pos: '', fd: null, gl: null, ob: 1}; }
+    var o = on(pl); if(!o) return null;
+    return {pl: pl, m: m, ms: m, ln: m === 'First TD' ? 1 : n, o: odds != null && Math.abs(+odds) >= 100 ? +odds : null, g: o.g, tm: o.tm, opp: o.opp, pos: o.pos, fd: null, gl: null, ob: 1}; }
   function check(w, id){
     if(!window.BSImport || !window.BSImport.data) return Promise.reject(new Error('no reader'));
     return window.BSImport.data().then(function(BS){
@@ -793,7 +802,7 @@ a{color:var(--ink)}
       (s.keys || []).forEach(function(k){ var m = by[k] || {}, all = Object.keys(m), gs = all.filter(function(g){ return !used[k + '@' + g]; }), n = seen[k] = (seen[k] || 0) + 1, want = s.g && s.g[k] ? s.g[k][n - 1] : null;
         var g = want != null ? (gs.indexOf(want) >= 0 ? want : null) : (gs.length === 1 ? gs[0] : null);
         if(g == null && !all.length){ var ob = offBoard(k, BS, null), oko = ob && G[ob.g] && G[ob.g].ko; if(ob && !(oko && now >= +oko)){ ok.push(ob); return; } }
-        if(g == null){ no.push({k: k, why: !all.length ? (/\|Either TD\|/.test(k) ? 'either-player touchdowns are not posted' : 'not on this week’s board') : want != null ? 'that game’s line has come off the board' : 'the same line is in more than one game'}); return; }
+        if(g == null){ no.push({k: k, why: !all.length ? (/\|Either TD\|/.test(k) ? 'neither player has a line on this week’s board' : 'not on this week’s board') : want != null ? 'that game’s line has come off the board' : 'the same line is in more than one game'}); return; }
         var ko = G[g] && G[g].ko; if(ko && now >= +ko){ no.push({k: k, why: 'that game has already kicked off'}); return; }
         used[k + '@' + g] = 1; ok.push(m[g]); });
       return {w: +w, s: s, G: G, ok: ok, no: no}; });

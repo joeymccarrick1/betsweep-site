@@ -758,15 +758,27 @@ a{color:var(--ink)}
   btn.addEventListener('click', function(){ open(box.hidden); }); $('shotx').addEventListener('click', function(){ open(false); out.innerHTML = ''; });
   // owner 11/29 12:56 AM (Dulcich 2+ catches): a leg BetSweep has no line for still posts - its game, team and kickoff come from any line
   // the same player has on this week's board; it carries no model price and is graded from the box score like every other leg
-  function offBoard(k, BS, odds){ var q = String(k).split('|'), pl = q[0], m = q[1] || '', n = +q[2] || 1; if(!pl || !m || /Either TD|First TD/.test(m)) return null;
-    var o = (BS.legs || []).filter(function(l){ return l && l.pl === pl && !l.gl && l.g; })[0]; if(!o) return null;
-    return {pl: pl, m: m, ms: m, ln: n, o: odds != null && Math.abs(+odds) >= 100 ? +odds : null, g: o.g, tm: o.tm, opp: o.opp, pos: o.pos, fd: null, gl: null, ob: 1}; }
+  // owner 12/5 10:50 PM (a screenshot with "Travis Etienne or Chris Olave anytime TD" refused): "I should be able to import it all and you should
+  // just not post the info when you send to Fanduel. Make that leg a Green leg if olave or Etienne score from the box score. When I put in the
+  // Fanduel share link it should be what we follow instead." An either-player touchdown posts too - its game from either name's line on this
+  // week's board (FanDuel's either-player market is one game), graded hit when either one scores (gradeLeg here, social_grade.py, account.py) -
+  // and so does a first touchdown. Neither has FanDuel ids, so the leg-by-leg FanDuel link leaves it out; a share link carries the whole slip.
+  function offBoard(k, BS, odds){ var q = String(k).split('|'), pl = q[0], m = q[1] || '', n = +q[2] || 1; if(!pl || !m) return null;
+    var on = function(name){ return (BS.legs || []).filter(function(l){ return l && l.pl === name && !l.gl && l.g; })[0]; };
+    if(m === 'Either TD'){ var nm2 = pl.split(/\s+or\s+/), a = on(nm2[0] || ''), b = on(nm2[1] || ''), o2 = a || b; if(!o2 || (a && b && a.g !== b.g)) return null;
+      var one = !(a && b) || a.tm === b.tm;
+      return {pl: pl, m: m, ms: m, ln: 1, o: odds != null && Math.abs(+odds) >= 100 ? +odds : null, g: o2.g, tm: one ? o2.tm : '', opp: one ? o2.opp : '', pos: '', fd: null, gl: null, ob: 1}; }
+    var o = on(pl); if(!o) return null;
+    return {pl: pl, m: m, ms: m, ln: m === 'First TD' ? 1 : n, o: odds != null && Math.abs(+odds) >= 100 ? +odds : null, g: o.g, tm: o.tm, opp: o.opp, pos: o.pos, fd: null, gl: null, ob: 1}; }
   function show(R, BS){
     var now = Date.now(), G = {}; (BS.games || []).forEach(function(g){ if(g && g.gid) G[g.gid] = g; });   // 11/22: the board ships games as a list - read as a map it never found a kickoff, so a started game's leg got as far as the builder
     var rows = (R.legs || []).map(function(l){
       if(!l.ok) return {no: 1, text: l.raw, why: l.why || 'not a market BetSweep prices'};
       var g = l.leg && l.leg.g, ko = g && G[g] && G[g].ko;
-      if((l.unpriced || !l.leg) && l.key){ var ob2 = offBoard(l.key, BS, l.odds), k2 = ob2 && G[ob2.g] && G[ob2.g].ko; if(ob2 && !(k2 && now >= k2)) return {l: {leg: ob2, key: l.key, label: l.label, odds: l.odds}, text: l.label}; }
+      if((l.unpriced || !l.leg) && l.key){ var ob2 = offBoard(l.key, BS, l.odds), k2 = ob2 && G[ob2.g] && G[ob2.g].ko;
+        if(ob2 && k2 && now >= k2) return {no: 1, text: l.label, why: 'that game has already kicked off'};
+        if(ob2) return {l: {leg: ob2, key: l.key, label: l.label, odds: l.odds}, text: l.label};
+        if(/\|Either TD\|/.test(l.key)) return {no: 1, text: l.label, why: 'BetSweep could not place these two players in one game this week, so it cannot be posted'}; }
       if(l.unpriced || !l.leg) return {no: 1, text: l.label, why: "not on this week's board at that exact line, so it cannot be posted"};
       if(ko && now >= ko) return {no: 1, text: l.label, why: 'that game has already kicked off'};
       return {l: l, text: l.label}; });
@@ -776,7 +788,11 @@ a{color:var(--ink)}
       return r.no ? '<li class="no">✗ ' + esc(r.text) + '<small>' + esc(r.why) + '</small></li>' : '<li>✓ ' + esc(r.text) + (r.l.odds ? '<b>' + am(r.l.odds) + '</b>' : '') + '</li>'; }).join('') + '</ul>';
     if(!good.length){ out.innerHTML = h; return; }
     var part = good.length < rows.length;
-    out.innerHTML = h + (part && R.odds ? '<p class="st">The ' + am(R.odds) + ' on the picture is for the whole slip, so it is left off a post with fewer legs.</p>' : '') + '<div class="row"><button type="button" class="go" id="shotgo">Post ' + (good.length === 1 ? 'this leg' : 'these ' + good.length + ' legs') + '</button></div>';
+    // 12/5: a leg BetSweep has no FanDuel ids for (an either-player touchdown, a line off our board) is left out of the leg-by-leg FanDuel
+    // link on the card, so the panel says so and points at the share-link box in the post form - with a share link the card opens the whole slip
+    var FM = window.__BS_FDMAP || {}, nofd = good.filter(function(r){ var x = r.l.leg; return x && x.ob && !(FM[r.l.key + '@' + x.g] || FM[r.l.key]); }).map(function(r){ return r.text; });
+    var fdn = nofd.length ? '<p class="st">' + esc(nofd.length === 1 ? nofd[0] + ' has' : nofd.length + ' of these legs have') + ' no FanDuel link from BetSweep. Paste FanDuel\'s share link in the next step and Tail on FanDuel opens your exact slip.</p>' : '';
+    out.innerHTML = h + (part && R.odds ? '<p class="st">The ' + am(R.odds) + ' on the picture is for the whole slip, so it is left off a post with fewer legs.</p>' : '') + fdn + '<div class="row"><button type="button" class="go" id="shotgo">Post ' + (good.length === 1 ? 'this leg' : 'these ' + good.length + ' legs') + '</button></div>';
     $('shotgo').addEventListener('click', function(){ var ls = good.map(function(r){ return r.l; }), keys = ls.map(function(x){ return x.key; });
       if(ls.some(function(x){ return x.leg && x.leg.ob; }) && window.BSPostLegs){   // a leg off our board cannot ride through the builder: post the legs as read
         window.BSPostLegs(ls.map(function(x){ return x.leg; }), {week: +BS.week, ko: function(g){ return G[g] && G[g].ko ? +G[g].ko : null; }, odds: part ? null : (R.odds || null), say: function(t){ say(esc(t), 1); }, done: function(pid){ say('<span class="ok">Posted to Social.</span>'); }}); return; }
@@ -888,9 +904,18 @@ a{color:var(--ink)}
   // someone's name is worse than a leg left out.
   // owner 11/29 12:56 AM (Dulcich 2+ catches): a leg BetSweep has no line for still posts - its game, team and kickoff come from any line
   // the same player has on this week's board; it carries no model price and is graded from the box score like every other leg
-  function offBoard(k, BS, odds){ var q = String(k).split('|'), pl = q[0], m = q[1] || '', n = +q[2] || 1; if(!pl || !m || /Either TD|First TD/.test(m)) return null;
-    var o = (BS.legs || []).filter(function(l){ return l && l.pl === pl && !l.gl && l.g; })[0]; if(!o) return null;
-    return {pl: pl, m: m, ms: m, ln: n, o: odds != null && Math.abs(+odds) >= 100 ? +odds : null, g: o.g, tm: o.tm, opp: o.opp, pos: o.pos, fd: null, gl: null, ob: 1}; }
+  // owner 12/5 10:50 PM (a screenshot with "Travis Etienne or Chris Olave anytime TD" refused): "I should be able to import it all and you should
+  // just not post the info when you send to Fanduel. Make that leg a Green leg if olave or Etienne score from the box score. When I put in the
+  // Fanduel share link it should be what we follow instead." An either-player touchdown posts too - its game from either name's line on this
+  // week's board (FanDuel's either-player market is one game), graded hit when either one scores (gradeLeg here, social_grade.py, account.py) -
+  // and so does a first touchdown. Neither has FanDuel ids, so the leg-by-leg FanDuel link leaves it out; a share link carries the whole slip.
+  function offBoard(k, BS, odds){ var q = String(k).split('|'), pl = q[0], m = q[1] || '', n = +q[2] || 1; if(!pl || !m) return null;
+    var on = function(name){ return (BS.legs || []).filter(function(l){ return l && l.pl === name && !l.gl && l.g; })[0]; };
+    if(m === 'Either TD'){ var nm2 = pl.split(/\s+or\s+/), a = on(nm2[0] || ''), b = on(nm2[1] || ''), o2 = a || b; if(!o2 || (a && b && a.g !== b.g)) return null;
+      var one = !(a && b) || a.tm === b.tm;
+      return {pl: pl, m: m, ms: m, ln: 1, o: odds != null && Math.abs(+odds) >= 100 ? +odds : null, g: o2.g, tm: one ? o2.tm : '', opp: one ? o2.opp : '', pos: '', fd: null, gl: null, ob: 1}; }
+    var o = on(pl); if(!o) return null;
+    return {pl: pl, m: m, ms: m, ln: m === 'First TD' ? 1 : n, o: odds != null && Math.abs(+odds) >= 100 ? +odds : null, g: o.g, tm: o.tm, opp: o.opp, pos: o.pos, fd: null, gl: null, ob: 1}; }
   function check(w, id){
     if(!window.BSImport || !window.BSImport.data) return Promise.reject(new Error('no reader'));
     return window.BSImport.data().then(function(BS){
@@ -902,7 +927,7 @@ a{color:var(--ink)}
       (s.keys || []).forEach(function(k){ var m = by[k] || {}, all = Object.keys(m), gs = all.filter(function(g){ return !used[k + '@' + g]; }), n = seen[k] = (seen[k] || 0) + 1, want = s.g && s.g[k] ? s.g[k][n - 1] : null;
         var g = want != null ? (gs.indexOf(want) >= 0 ? want : null) : (gs.length === 1 ? gs[0] : null);
         if(g == null && !all.length){ var ob = offBoard(k, BS, null), oko = ob && G[ob.g] && G[ob.g].ko; if(ob && !(oko && now >= +oko)){ ok.push(ob); return; } }
-        if(g == null){ no.push({k: k, why: !all.length ? (/\|Either TD\|/.test(k) ? 'either-player touchdowns are not posted' : 'not on this week’s board') : want != null ? 'that game’s line has come off the board' : 'the same line is in more than one game'}); return; }
+        if(g == null){ no.push({k: k, why: !all.length ? (/\|Either TD\|/.test(k) ? 'neither player has a line on this week’s board' : 'not on this week’s board') : want != null ? 'that game’s line has come off the board' : 'the same line is in more than one game'}); return; }
         var ko = G[g] && G[g].ko; if(ko && now >= +ko){ no.push({k: k, why: 'that game has already kicked off'}); return; }
         used[k + '@' + g] = 1; ok.push(m[g]); });
       return {w: +w, s: s, G: G, ok: ok, no: no}; });
