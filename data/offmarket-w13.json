@@ -504,6 +504,18 @@
    "gap": 4.8,
    "p": 0.311,
    "seen": "2026-12-06 10:48"
+  },
+  "Dalton Schultz|Receiving Yards|40": {
+   "pl": "Dalton Schultz",
+   "m": "Receiving Yards",
+   "ln": 40.0,
+   "g": "HOU-PIT",
+   "fd": 270.0,
+   "dk": 231.0,
+   "hr": 220.0,
+   "gap": 3.2,
+   "p": 0.3123,
+   "seen": "2026-12-06 11:48"
   }
  }
 }
