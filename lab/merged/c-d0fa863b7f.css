@@ -87,6 +87,30 @@ body.compact details.bdone>.bdgrid{grid-template-columns:repeat(auto-fill,minmax
 .stdk .sdkd button i{width:7px;height:7px;border-radius:50%;background:var(--line)} .stdk .sdkd button[aria-current="true"] i{background:var(--ink)}
 .stdk .sdke{padding:14px 12px;font-size:13px;color:var(--mute)}
 
+/* 12/7: the deck over the board (a sheet), its tabs and the every-line page */
+html.stshon{overflow:hidden}
+.stsh{position:fixed;inset:0;z-index:75;display:flex;flex-direction:column;justify-content:flex-end}
+.stsh .stshb{position:absolute;inset:0;background:rgba(5,8,12,.55)}
+.stsh .stdk.big{position:relative;width:100%;max-width:640px;margin:0 auto;border-radius:18px 18px 0 0;border-bottom:0;max-height:88vh;max-height:88dvh;overflow-y:auto;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 6px);box-shadow:0 -12px 40px rgba(0,0,0,.35);animation:stshup .2s ease-out;box-sizing:border-box}
+@keyframes stshup{from{transform:translateY(28px);opacity:.5}to{transform:none;opacity:1}}
+.stdk.big .stgrab{display:block;width:40px;height:4px;border-radius:2px;background:var(--line);margin:8px auto 0}
+.stdk.big .sdkh{padding:6px 10px 6px 16px} .stdk.big .sdkh b{font-size:17px;white-space:normal} .stdk.big .sdkh b small{display:block;margin:2px 0 0;font-size:12.5px}
+.stdk .sdkup{flex:none;width:36px;height:36px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer;display:grid;place-items:center;padding:0}
+.stdk .sdkt{display:flex;gap:6px;padding:2px 14px 10px;overflow-x:auto;scrollbar-width:none} .stdk .sdkt::-webkit-scrollbar{display:none}
+.stdk .sdkt button{flex:none;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
+.stdk .sdkt button[aria-current="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.stdk.big .sdkg{padding:2px 16px 12px}
+.stdk .sdkrh,.stdk .sdkri .sdkrs{display:grid;grid-template-columns:46px 54px minmax(0,1fr) 42px 48px;gap:6px;align-items:center;font-variant-numeric:tabular-nums;min-width:0}
+.stdk .sdkrh{grid-template-columns:46px 54px minmax(0,1fr) 42px 48px 38px;font-size:11px;color:var(--mute);padding:0 2px 6px;border-bottom:1px solid var(--line)}
+.stdk .sdkr{display:grid} .stdk .sdkri{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line)}
+.stdk .sdkri .sdkrs{flex:1;min-width:0;min-height:44px;border:0;background:none;color:var(--ink);font:inherit;font-size:14px;text-align:left;padding:0 2px;cursor:pointer}
+.stdk .sdkri.on{background:color-mix(in srgb,var(--ink) 8%,transparent);border-radius:8px}
+.stdk .sdkri .rsk{display:block;font-style:normal;font-size:10px;font-weight:700;line-height:1.1;color:var(--warn)} .stdk .sdkri .rsk.hi{color:var(--bad)} .stdk .sdkri .sdkrs>span{min-width:0}
+.stdk .sdkri .sdkra{flex:none;width:38px;height:34px;border-radius:999px;border:1px solid var(--red,#d33);background:none;color:var(--ink);font:inherit;font-weight:700;font-size:16px;cursor:pointer}
+.stdk .sdkri .sdkra.on{background:var(--red,#d33);color:#fff}
+.stsh button:focus-visible,.stdk .sdkup:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media (prefers-reduced-motion: reduce){ .stsh .stdk.big{animation:none} }
+
 .mkf{margin:4px 0 14px} .mkf .mkr{display:flex;gap:6px;overflow-x:auto;margin:8px 0;scrollbar-width:none} .mkf .mkr::-webkit-scrollbar{display:none} .mkf .mkr button,.mkf .mkx{flex:none;font:inherit;font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.05em;text-transform:uppercase;min-height:38px;padding:0 13px;border-radius:999px;border:1.5px solid var(--line);background:none;color:var(--ink);cursor:pointer} .mkf .mkr button.on{background:var(--ink);border-color:var(--ink);color:var(--bg)} .mkf .mktd button.on{background:var(--red);border-color:var(--red);color:#fff} .mkf .mkx{border-style:dashed;color:var(--mute);font-size:12px} .mkf .mkr[hidden],.mkf .mkx[hidden]{display:none}
 .mkdock{display:none;position:fixed;z-index:5;left:0;right:0;top:0;background:var(--bg);border-bottom:1px solid var(--line);padding:6px 14px 8px;box-shadow:0 8px 14px rgba(0,0,0,.18)} .top.mkdk .mkdock{display:block}
 /* owner's phone, 12/2 8:45 PM screenshot: a strip of the page showed between the chip row and this dock. The dock is fixed and placed

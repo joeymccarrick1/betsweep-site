@@ -72,8 +72,13 @@
   // with useful info ... some way of adjusting the prop line"). A tile with data-st (build_boards.deck_attrs) opens a panel under its row:
   // page 1, the last five games as bars against the line (hit bars green) with the line's own ‹ › walking FanDuel's rungs (price, the model's
   // chance, the risk tag the builder gives it, Add); page 2, the matchup and the season. Games: /b/last5.json, fetched on the first tap.
-  // Rungs: the shared legs file (window.bsSlip), the same numbers as the Parlay Builder and the betslip. ----
+  // Rungs: the shared legs file (window.bsSlip), the same numbers as the Parlay Builder and the betslip.
+  // 12/7 (owner 7:38 AM: "Maybe I can see what you're thinking with opening over the board"): the same deck as a sheet over the board -
+  // a bigger chart, a third page with every FanDuel rung side by side (price, model, last 5, season, risk, Add) and tabs. The card deck's
+  // expand button opens it; ?deck=over makes a tap open it straight away on this device (?deck=card goes back). ----
   (function(){
+    var MODE = (function(){ try { var q = new URLSearchParams(location.search).get('deck'); if(q === 'over' || q === 'card'){ localStorage.setItem('bs_deck', q); return q; } return localStorage.getItem('bs_deck') === 'over' ? 'over' : 'card'; } catch(e){ return 'card'; } })();
+    var UP = '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M9.5 2.5h4v4M13.5 2.5 9 7M6.5 13.5h-4v-4M2.5 13.5 7 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     var L5 = null, L5P = null;
     function games(){ if(!L5P) L5P = fetch('/b/last5.json', {cache: 'no-cache'}).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }).then(function(d){ L5 = (d && d.p) || {}; return L5; }); return L5P; }
     function esc(t){ return String(t == null ? '' : t).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
@@ -84,18 +89,36 @@
     function cols(sl){ try { var cs = getComputedStyle(sl); return cs.display === 'grid' ? cs.gridTemplateColumns.split(' ').filter(Boolean).length : 1; } catch(e){ return 1; } }
     function place(dk, tile){ var sl = tile.parentNode, ts = [].filter.call(sl.children, function(c){ return c.classList && c.classList.contains('sc'); }), n = cols(sl), i = ts.indexOf(tile);
       var last = ts[Math.min(ts.length - 1, (Math.floor(i / n) + 1) * n - 1)] || tile; last.insertAdjacentElement('afterend', dk); }
-    function closeDk(dk){ if(!dk) return; var t = dk.__t; if(t) t.setAttribute('aria-expanded', 'false'); dk.remove(); }
+    function closeDk(dk, fromPop){ if(!dk) return; var t = dk.__t; if(t) t.setAttribute('aria-expanded', 'false');
+      if(dk.classList.contains('big')){ var ov = dk.closest('.stsh'); if(ov) ov.remove(); document.documentElement.classList.remove('stshon');
+        if(!fromPop){ var mine = false; try { mine = !!(history.state && history.state.stdk); } catch(e){} if(mine) try { history.back(); } catch(e){} }
+        if(t) setTimeout(function(){ try { t.focus({preventScroll: true}); } catch(e){} }, 0);   // after Back the browser settles first
+        return; }
+      dk.remove(); }
+    function load(dk, d){
+      games().then(function(){ if(!dk.isConnected) return; var p = L5[d.pl]; dk.__s.g = p && p[d.st] ? p[d.st] : {l5: [], all: []}; paint(dk); });
+      var B = shared(); if(B && d.k) B.load().then(function(){ if(!dk.isConnected) return; var ks = null; try { ks = B.ladder(d.k); } catch(e){ ks = null; } if(ks && ks.length > 1 && dk.__s.ks.length < 2){ var cur = dk.__s.ks[dk.__s.i] || d.k; dk.__s.ks = ks; dk.__s.i = Math.max(0, ks.indexOf(cur)); } paint(dk); }).catch(function(){}); }
+    function openSheet(tile, carry){
+      var old = document.querySelector('.stsh .stdk'); if(old) closeDk(old, true);
+      var d = tile.dataset, ov = document.createElement('div'); ov.className = 'stsh';
+      ov.innerHTML = '<div class="stshb"></div>';
+      var dk = document.createElement('div'); dk.className = 'stdk big'; dk.__t = tile; dk.setAttribute('role', 'dialog'); dk.setAttribute('aria-modal', 'true'); dk.setAttribute('aria-label', d.pl + ' ' + d.st);
+      dk.__s = carry ? {pl: carry.pl, st: carry.st, k: carry.k, ks: carry.ks.slice(), i: carry.i, g: carry.g} : {pl: d.pl, st: d.st, k: d.k || '', ks: d.k ? [d.k] : [], i: 0, g: null};
+      ov.appendChild(dk); document.body.appendChild(ov); document.documentElement.classList.add('stshon'); tile.setAttribute('aria-expanded', 'true');
+      try { history.pushState({stdk: 1}, ''); } catch(e){}
+      paint(dk); if(!carry || !carry.g || carry.ks.length < 2) load(dk, d);
+      try { dk.querySelector('.sdkx').focus({preventScroll: true}); } catch(e){}
+    }
     function open(tile){
+      if(MODE === 'over') return openSheet(tile);
       var sl = tile.parentNode, old = sl.querySelector(':scope > .stdk'), same = old && old.__t === tile; closeDk(old); if(same){ tile.focus({preventScroll: true}); return; }
       var dk = document.createElement('div'); dk.className = 'stdk'; dk.__t = tile; dk.setAttribute('role', 'region');
       var d = tile.dataset; dk.__s = {pl: d.pl, st: d.st, k: d.k || '', ks: d.k ? [d.k] : [], i: 0, g: null};
       dk.setAttribute('aria-label', d.pl + ' ' + d.st);
-      tile.setAttribute('aria-expanded', 'true'); place(dk, tile); paint(dk);
-      games().then(function(){ if(!dk.isConnected) return; var p = L5[d.pl]; dk.__s.g = p && p[d.st] ? p[d.st] : {l5: [], all: []}; paint(dk); });
-      var B = shared(); if(B && d.k) B.load().then(function(){ if(!dk.isConnected) return; var ks = null; try { ks = B.ladder(d.k); } catch(e){ ks = null; } if(ks && ks.length > 1){ dk.__s.ks = ks; dk.__s.i = Math.max(0, ks.indexOf(d.k)); } paint(dk); }).catch(function(){});
+      tile.setAttribute('aria-expanded', 'true'); place(dk, tile); paint(dk); load(dk, d);
     }
-    function chart(S, ln){
-      var g = (S.g && S.g.l5) || [], W = 320, H = 132, top = 18, bot = 24, n = g.length;
+    function chart(S, ln, big){
+      var g = (S.g && S.g.l5) || [], W = 320, H = big ? 176 : 132, top = 18, bot = 24, n = g.length;
       if(!n) return '<p class="sdke">' + (S.g ? 'No games logged for him yet this season.' : 'Reading his games…') + '</p>';
       var vals = g.map(function(x){ return x[2] == null ? 0 : +x[2]; }), mx = Math.max.apply(null, vals.concat([ln != null ? ln * 1.2 : 1, 1])), sc = function(v){ return (H - top - bot) * v / mx; };
       var bw = Math.min(46, (W - 40) / n - 12), gap = (W - 40 - bw * n) / Math.max(1, n), out = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Last ' + n + ' games">';
@@ -106,9 +129,20 @@
       if(ln != null){ var y = (H - bot - sc(ln)).toFixed(1); out += '<line class="ln" x1="0" x2="' + (W - 30) + '" y1="' + y + '" y2="' + y + '"/><text class="lt" x="' + (W - 2) + '" y="' + (+y + 4) + '" text-anchor="end">' + esc(fmt(ln)) + '+</text>'; }
       return out + '</svg>'; }
     function fmt(v){ return (Math.round(v * 10) / 10).toString(); }
+    function ladder(S, td, B){
+      if(!S.ks.length) return '<p class="sdke">FanDuel has no line on this for him this week.</p>';
+      var inSlip = []; try { inSlip = JSON.parse(localStorage.getItem('bs_slipk_w' + ((window.__BSL || {}).week || '')) || '[]') || []; } catch(e){}
+      var rows = S.ks.map(function(k, j){ var L = null, rk = null; if(B){ try { L = B.leg(k); rk = B.risk ? B.risk(k) : null; } catch(e){} }
+        if(!L){ var own = ((window.__BSL || {}).legs || []).filter(function(x){ return x.k === k; })[0]; if(own) L = {o: own.o, p: own.p}; }
+        var ln = lineOf(k), c5 = S.g ? count((S.g.l5 || []).map(function(x){ return x[2]; }), ln) : null, cs = S.g ? count(S.g.all, ln) : null, on = inSlip.indexOf(k) >= 0;
+        var rt = rk && rk.n >= 4 ? '<i class="rsk hi">High</i>' : rk && rk.n >= 2 ? '<i class="rsk">Some</i>' : '';
+        return '<div class="sdkri' + (j === S.i ? ' on' : '') + '" role="listitem"><button type="button" class="sdkrs" data-ri="' + j + '" aria-pressed="' + (j === S.i) + '"><b>' + (td && ln === 1 ? 'TD' : esc(fmt(ln)) + '+') + '</b><span>' + (L ? esc(am(L.o)) : '–') + '</span><span>' + (L && L.p ? Math.round(L.p * 100) + '%' : '–') + rt + '</span><span>' + (c5 && c5.n ? c5.h + '/' + c5.n : '–') + '</span><span>' + (cs && cs.n ? cs.h + '/' + cs.n : '–') + '</span></button>'
+          + '<button type="button" class="addbs sdkra' + (on ? ' on' : '') + '" data-k="' + esc(k) + '" aria-pressed="' + on + '" aria-label="' + (on ? 'In your slip: ' : 'Add to your slip: ') + esc(S.pl) + ' ' + (td && ln === 1 ? 'anytime TD' : esc(fmt(ln)) + '+') + '">' + (on ? '✓' : '+') + '</button></div>'; }).join('');
+      return '<div class="sdkrh" aria-hidden="true"><span>Line</span><span>FanDuel</span><span>Model</span><span>Last 5</span><span>Season</span><span></span></div><div class="sdkr" role="list">' + rows + '</div>'
+        + '<p class="sdkn">Tap a line to see it on the chart. Model is our chance; Last 5 and Season count the games at or over the line.</p>'; }
     function count(arr, ln){ var a = (arr || []).filter(function(v){ return v != null; }); return {h: a.filter(function(v){ return v >= ln; }).length, n: a.length}; }
     function paint(dk){
-      var S = dk.__s, t = dk.__t, d = t.dataset, td = !!TDS[S.st], B = shared(), k = S.ks[S.i] || '', L = null, rk = null;
+      var S = dk.__s, t = dk.__t, d = t.dataset, td = !!TDS[S.st], B = shared(), k = S.ks[S.i] || '', L = null, rk = null, big = dk.classList.contains('big');
       if(B && k){ try { L = B.leg(k); rk = B.risk ? B.risk(k) : null; } catch(e){ L = null; } }
       if(!L && k){ var own = ((window.__BSL || {}).legs || []).filter(function(x){ return x.k === k; })[0]; if(own) L = {o: own.o, p: own.p}; }   // before the legs file is in: the page's own leg
       var ln = k ? lineOf(k) : (td ? 1 : null), cur = dk.querySelector('.sdkp'), sx = cur ? cur.scrollLeft : 0;
@@ -127,17 +161,27 @@
         + (S.g && S.g.all && S.g.all.length ? (function(){ var a = S.g.all.filter(function(v){ return v != null; }); if(!a.length) return ''; var av = a.reduce(function(x, y){ return x + y; }, 0) / a.length;
             return '<div><span>This season (' + a.length + ' game' + (a.length === 1 ? '' : 's') + ')</span><b>avg ' + esc(fmt(av)) + ' · high ' + esc(fmt(Math.max.apply(null, a))) + ' · low ' + esc(fmt(Math.min.apply(null, a))) + '</b></div>'; })() : '')
         + '</div>' + (d.r || d.o ? '<p class="sdkn">Ranks: 1 = produces or allows the most, so a low defense number is a soft matchup.</p>' : '');
-      dk.innerHTML = '<div class="sdkh"><b>' + esc(S.pl) + '<small>' + esc(td ? 'touchdowns' : STN[S.st] || S.st) + '</small></b><button type="button" class="sdkx" aria-label="Close">✕</button></div>'
-        + '<div class="sdkp" tabindex="0"><section class="sdkg" aria-label="Last games and the line">' + chart(S, ln) + note + add + '</section><section class="sdkg" aria-label="Matchup and season">' + mk + '</section></div>'
-        + '<div class="sdkd"><button type="button" data-pg="0" aria-label="Last games and the line" aria-current="true"><i></i></button><button type="button" data-pg="1" aria-label="Matchup and season"><i></i></button></div>';
+      var lad = big ? ladder(S, td, B) : '';
+      var pages = [['Last 5', '<section class="sdkg" aria-label="Last games and the line">' + chart(S, ln, big) + note + add + '</section>']];
+      if(big) pages.push(['Every line', '<section class="sdkg" aria-label="Every FanDuel line">' + lad + '</section>']);
+      pages.push(['Matchup', '<section class="sdkg" aria-label="Matchup and season">' + mk + '</section>']);
+      var sub = esc(td ? 'touchdowns' : STN[S.st] || S.st) + (big && d.opp ? ' · ' + (d.tm ? esc(d.tm) + ' ' : '') + 'vs ' + esc(d.opp) : '');
+      dk.innerHTML = (big ? '<span class="stgrab" aria-hidden="true"></span>' : '') + '<div class="sdkh"><b>' + esc(S.pl) + '<small>' + sub + '</small></b>' + (big ? '' : '<button type="button" class="sdkup" aria-label="Open over the board">' + UP + '</button>') + '<button type="button" class="sdkx" aria-label="Close">✕</button></div>'
+        + (big ? '<div class="sdkt" role="tablist">' + pages.map(function(pg, j){ return '<button type="button" role="tab" data-pg="' + j + '" aria-current="' + (j === 0) + '">' + pg[0] + '</button>'; }).join('') + '</div>' : '')
+        + '<div class="sdkp" tabindex="0">' + pages.map(function(pg){ return pg[1]; }).join('') + '</div>'
+        + (big ? '' : '<div class="sdkd">' + pages.map(function(pg, j){ return '<button type="button" data-pg="' + j + '" aria-label="' + pg[0] + '" aria-current="' + (j === 0) + '"><i></i></button>'; }).join('') + '</div>');
       var p = dk.querySelector('.sdkp'); if(sx) p.scrollLeft = sx;
-      p.addEventListener('scroll', function(){ var pg = Math.round(p.scrollLeft / Math.max(1, p.clientWidth)); dk.querySelectorAll('.sdkd button').forEach(function(b){ b.setAttribute('aria-current', +b.dataset.pg === pg ? 'true' : 'false'); }); }, {passive: true});
+      var mark = function(){ var pg = Math.round(p.scrollLeft / Math.max(1, p.clientWidth)); dk.querySelectorAll('[data-pg]').forEach(function(b){ b.setAttribute('aria-current', +b.dataset.pg === pg ? 'true' : 'false'); }); };
+      if(sx) mark(); p.addEventListener('scroll', mark, {passive: true});
     }
     document.addEventListener('click', function(ev){
       var t = ev.target; if(!t.closest) return;
+      if(t.classList && t.classList.contains('stshb')){ closeDk(document.querySelector('.stsh .stdk')); return; }
       var dk = t.closest('.stdk');
       if(dk){ if(t.closest('.sdkx')){ var tl = dk.__t; closeDk(dk); if(tl) try { tl.focus({preventScroll: true}); } catch(e){} return; }
         var st = t.closest('[data-dd]'); if(st && !st.disabled){ var S = dk.__s; S.i = Math.max(0, Math.min(S.ks.length - 1, S.i + (+st.dataset.dd))); paint(dk); var nb = dk.querySelector('[data-dd="' + st.dataset.dd + '"]'); if(nb && !nb.disabled) nb.focus({preventScroll: true}); return; }
+        if(t.closest('.sdkup')){ var tl2 = dk.__t, S2 = dk.__s; closeDk(dk); openSheet(tl2, S2); return; }
+        var ri = t.closest('[data-ri]'); if(ri){ dk.__s.i = +ri.dataset.ri; paint(dk); var b2 = dk.querySelector('[data-ri="' + ri.dataset.ri + '"]'); if(b2) b2.focus({preventScroll: true}); return; }
         var pg = t.closest('[data-pg]'); if(pg){ var p = dk.querySelector('.sdkp'); p.scrollTo({left: +pg.dataset.pg * p.clientWidth, behavior: 'smooth'}); return; }
         if(t.closest('.addbs')) setTimeout(function(){ if(dk.isConnected) paint(dk); }, 0);   // the page's own handler adds it; then the button says so
         return; }
@@ -146,7 +190,8 @@
     });
     document.addEventListener('keydown', function(ev){ var t = ev.target; if(!t || !t.matches) return;
       if(t.matches('.pdetail .sl .sc[data-st]') && (ev.key === 'Enter' || ev.key === ' ')){ ev.preventDefault(); open(t); return; }
-      if(ev.key === 'Escape'){ var dk = t.closest && t.closest('.stdk'); if(dk){ var tl = dk.__t; closeDk(dk); if(tl) try { tl.focus({preventScroll: true}); } catch(e){} } } });
+      if(ev.key === 'Escape'){ var dk = (t.closest && t.closest('.stdk')) || document.querySelector('.stsh .stdk'); if(dk){ var tl = dk.__t; closeDk(dk); if(tl) try { tl.focus({preventScroll: true}); } catch(e){} } } });
+    window.addEventListener('popstate', function(){ var dk = document.querySelector('.stsh .stdk'); if(dk) closeDk(dk, true); });
   })();
   // owner 12/6 10:28 PM: the weather chip opens and closes the card's rain-by-hour panel (wx_hours.py), so the card keeps its size until asked
   document.addEventListener('click', function(ev){ var w = ev.target.closest && ev.target.closest('.wx[data-wxh]'); if(!w) return; var p = document.getElementById(w.getAttribute('data-wxh')); if(!p) return;

@@ -111,6 +111,30 @@ body.compact details.bdone>.bdgrid{grid-template-columns:repeat(auto-fill,minmax
 .stdk .sdkd button i{width:7px;height:7px;border-radius:50%;background:var(--line)} .stdk .sdkd button[aria-current="true"] i{background:var(--ink)}
 .stdk .sdke{padding:14px 12px;font-size:13px;color:var(--mute)}
 
+/* 12/7: the deck over the board (a sheet), its tabs and the every-line page */
+html.stshon{overflow:hidden}
+.stsh{position:fixed;inset:0;z-index:75;display:flex;flex-direction:column;justify-content:flex-end}
+.stsh .stshb{position:absolute;inset:0;background:rgba(5,8,12,.55)}
+.stsh .stdk.big{position:relative;width:100%;max-width:640px;margin:0 auto;border-radius:18px 18px 0 0;border-bottom:0;max-height:88vh;max-height:88dvh;overflow-y:auto;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 6px);box-shadow:0 -12px 40px rgba(0,0,0,.35);animation:stshup .2s ease-out;box-sizing:border-box}
+@keyframes stshup{from{transform:translateY(28px);opacity:.5}to{transform:none;opacity:1}}
+.stdk.big .stgrab{display:block;width:40px;height:4px;border-radius:2px;background:var(--line);margin:8px auto 0}
+.stdk.big .sdkh{padding:6px 10px 6px 16px} .stdk.big .sdkh b{font-size:17px;white-space:normal} .stdk.big .sdkh b small{display:block;margin:2px 0 0;font-size:12.5px}
+.stdk .sdkup{flex:none;width:36px;height:36px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer;display:grid;place-items:center;padding:0}
+.stdk .sdkt{display:flex;gap:6px;padding:2px 14px 10px;overflow-x:auto;scrollbar-width:none} .stdk .sdkt::-webkit-scrollbar{display:none}
+.stdk .sdkt button{flex:none;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
+.stdk .sdkt button[aria-current="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.stdk.big .sdkg{padding:2px 16px 12px}
+.stdk .sdkrh,.stdk .sdkri .sdkrs{display:grid;grid-template-columns:46px 54px minmax(0,1fr) 42px 48px;gap:6px;align-items:center;font-variant-numeric:tabular-nums;min-width:0}
+.stdk .sdkrh{grid-template-columns:46px 54px minmax(0,1fr) 42px 48px 38px;font-size:11px;color:var(--mute);padding:0 2px 6px;border-bottom:1px solid var(--line)}
+.stdk .sdkr{display:grid} .stdk .sdkri{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line)}
+.stdk .sdkri .sdkrs{flex:1;min-width:0;min-height:44px;border:0;background:none;color:var(--ink);font:inherit;font-size:14px;text-align:left;padding:0 2px;cursor:pointer}
+.stdk .sdkri.on{background:color-mix(in srgb,var(--ink) 8%,transparent);border-radius:8px}
+.stdk .sdkri .rsk{display:block;font-style:normal;font-size:10px;font-weight:700;line-height:1.1;color:var(--warn)} .stdk .sdkri .rsk.hi{color:var(--bad)} .stdk .sdkri .sdkrs>span{min-width:0}
+.stdk .sdkri .sdkra{flex:none;width:38px;height:34px;border-radius:999px;border:1px solid var(--red,#d33);background:none;color:var(--ink);font:inherit;font-weight:700;font-size:16px;cursor:pointer}
+.stdk .sdkri .sdkra.on{background:var(--red,#d33);color:#fff}
+.stsh button:focus-visible,.stdk .sdkup:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media (prefers-reduced-motion: reduce){ .stsh .stdk.big{animation:none} }
+
 .tc{max-width:1180px;margin:0 auto}
 .tc .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:14px}
 .tc .opts{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:13px}
@@ -360,7 +384,7 @@ html.lgopen{overflow:hidden}
 
 </style>
 
-<link rel="stylesheet" href="/s/site-375ce3cef0.css"></head>
+<link rel="stylesheet" href="/s/site-63b5536078.css"></head>
 <body>
 <nav class="sitenav" id="sitenav"><div class="in"><a class="brand" href="/" aria-label="BetSweep home"><img class="cream" src="/wordmark.png" alt="BetSweep"><img class="ink" src="/wordmark-ink.png" alt="BetSweep"></a><button class="srch" type="button" id="bssrchbtn" aria-label="Find a player" title="Find a player"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button><a class="srch msgb" id="bsmsgbtn" href="/messages/" aria-label="Chats and feed" title="Chats and feed"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><b class="mbd" id="bsmsgn" hidden></b></a><button class="menu" type="button" aria-expanded="false" onclick="var n=document.getElementById('sitenav');n.classList.toggle('open');this.setAttribute('aria-expanded',n.classList.contains('open'))">Menu <span aria-hidden="true">☰</span></button><div class="acct" id="bsacct"></div><div class="tabs"><div class="navask" id="navask" data-eg="Tory Horton 10+ rec yds" data-team="Seahawks"><form id="navaskf" role="search" action="/build/" method="get"><label for="navaskq">Ask BetSweep</label><div class="navaskr"><input type="search" id="navaskq" name="ask" maxlength="400" placeholder="Ask BetSweep" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button type="submit">Ask</button></div><p class="navaskh">Try <b>Tory Horton 10+ rec yds</b>, <b>Seahawks</b> or <b>best td</b>.</p></form><div class="navaskout" id="navaskout" hidden aria-live="polite"></div></div><a href="/" class="">Today</a><a href="/me/" class="mme">My BetSweep</a><div class="dd"><button type="button" class="ddb" aria-expanded="false" aria-haspopup="true"><span class="ddl"><b>Games</b><small class="dds">Boards, previews, news, live, scripts, moves</small></span> <i aria-hidden="true">▾</i></button><span class="ddh">Games</span><div class="ddm"><a href="/boards/" class="">Matchup Boards<small>One board per game</small></a><a href="/dossier/" class="">Game previews<small>The read before the bet</small></a><a href="/news/" class="">News desk<small>Who is out, limited or back</small></a><a href="/live/" class="">Live<small>Your legs vs the box score</small></a><a href="/scripts/" class="">Game scripts<small>Which legs each ending helps</small></a><a href="/moves/" class="">Market moves<small>Prices moving since the build</small></a></div></div><div class="dd"><button type="button" class="ddb" aria-expanded="false" aria-haspopup="true"><span class="ddl"><b>Picks</b><small class="dds">Model&#x27;s Best, mismatches, trends, TD scorers, hunches</small></span> <i aria-hidden="true">▾</i></button><span class="ddh">Picks</span><div class="ddm"><a href="/best/" class="">Model's Best<small>The week's edges in one list</small></a><a href="/mismatches/" class="">Mismatch Board<small>The overs that beat the price</small></a><a href="/trends/" class="">Trend check<small>Hot streaks against the price</small></a><a href="/firsttd/" class="">First TD<small>Who scores first</small></a><a href="/pairs/" class="">Either-or TDs<small>Two names, one leg</small></a><a href="/hunches/" class="">Hunches<small>Matchups, streaks, weather</small></a></div></div><div class="dd"><button type="button" class="ddb" aria-expanded="false" aria-haspopup="true"><span class="ddl"><b>Slip tools</b><small class="dds">Builder, Sweep my slip, line shop, boosts</small></span> <i aria-hidden="true">▾</i></button><span class="ddh">Slip tools</span><div class="ddm"><a href="/build/" class="">Parlay Builder<small>Every prop, priced</small></a><a href="/sweep/" class="">Sweep my slip<small>A verdict from a screenshot</small></a><a href="/shop/" class="">Line shop<small>Same leg, better price</small></a><a href="/boost/" class="">Boost finder<small>The best slip for a boost</small></a><a href="/teasers/" class="">Teaser finder<small>6, 6.5 and 7 points, priced</small></a><a href="/me/#import" class="">Import FanDuel slips<small>From screenshots, 12 at a time</small></a></div></div><div class="dd"><button type="button" class="ddb" aria-expanded="false" aria-haspopup="true"><span class="ddl"><b>Players</b><small class="dds">Every player and team, stocks, usage</small></span> <i aria-hidden="true">▾</i></button><span class="ddh">Players</span><div class="ddm"><a href="/player/" class="">All players<small>Lines, hit rates, game logs</small></a><a href="/teams/" class="">Teams<small>Stats, results, box scores</small></a><a href="/stocks/" class="">Stock Market<small>Who is rising, in graphs</small></a><a href="/usage/" class="">Usage trends<small>Rising and falling roles</small></a><a href="/benefits/" class="">Who benefits<small>When a starter is out</small></a><a href="/watch/" class="">Watchlist<small>Your starred players this week</small></a></div></div><div class="dd on"><button type="button" class="ddb" aria-expanded="false" aria-haspopup="true"><span class="ddl"><b>Fantasy</b><small class="dds">My team, start or sit, trades, DFS</small></span> <i aria-hidden="true">▾</i></button><span class="ddh">Fantasy</span><div class="ddm"><a href="/team/" class="">My team<small>Start / sit, Sleeper import</small></a><a href="/team/compare/" class="">Who should I start?<small>Compare players for your flex</small></a><a href="/trade/" class="on">Trade calculator<small>Rest-of-season values</small></a><a href="/targets/" class="">Trade desk<small>Buy low, sell high</small></a><a href="/playoffs/" class="">Playoff schedule<small>Soft matchups, Weeks 14-18</small></a><a href="/dfs/" class="">DFS<small>Lineup builder</small></a></div></div><div class="dd"><button type="button" class="ddb" aria-expanded="false" aria-haspopup="true"><span class="ddl"><b>Play</b><small class="dds">Tailgate, Messages, Beat the model, Survivor</small></span> <i aria-hidden="true">▾</i></button><span class="ddh">Play</span><div class="ddm"><a href="/social/" class="">Tailgate<small>Slips people posted this week</small></a><a href="/messages/" class="">Messages<small>DMs, group chats, the Lounge</small></a><a href="/beat/" class="">Beat the model<small>Your five vs its five</small></a><a href="/survivor/" class="">Survivor planner<small>Your pick, and who to save</small></a></div></div><div class="dd"><button type="button" class="ddb" aria-expanded="false" aria-haspopup="true"><span class="ddl"><b>Results</b><small class="dds">Receipts, the season, how it works</small></span> <i aria-hidden="true">▾</i></button><span class="ddh">Results</span><div class="ddm"><a href="/receipts/" class="">Receipts<small>Every week, graded</small></a><a href="/season/" class="">Season<small>The running record</small></a><a href="/badbeats/" class="">Missed by one<small>The week's bad beats</small></a><a href="/how/" class="">How BetSweep picks<small>Method, record, data sources</small></a><a href="/guide/" class="">How to read BetSweep<small>Colors, ranks, edge</small></a><a href="/all/" class="">Every page<small>The whole site on one screen</small></a></div></div></div></div></nav>
 <script>(function(){var n=document.getElementById("sitenav");if(window.matchMedia("(max-width:1240px)").matches){var c=n.querySelector(".dd.on");if(c)c.classList.add("open");}n.querySelectorAll(".ddb").forEach(function(b){b.addEventListener("click",function(e){e.stopPropagation();var dd=b.parentNode,o=!dd.classList.contains("open");n.querySelectorAll(".dd.open").forEach(function(x){x.classList.remove("open");x.querySelector(".ddb").setAttribute("aria-expanded","false");});if(o){dd.classList.add("open");b.setAttribute("aria-expanded","true");}});});document.addEventListener("click",function(e){if(e.target.closest&&(e.target.closest("#sitenav .tabs")||e.target.closest("#sitenav .menu")))return;n.querySelectorAll(".dd.open").forEach(function(x){x.classList.remove("open");});});document.addEventListener("keydown",function(e){if(e.key==="Escape")n.querySelectorAll(".dd.open").forEach(function(x){x.classList.remove("open");});});})();</script>
@@ -442,11 +466,11 @@ html.lgopen{overflow:hidden}
   <b>How the value is built.</b> Every number starts from this season's game log, games the player actually played and finished (a missed week is not a zero, and a game he left early - under 35% of his normal touches - is dropped rather than counted as a bad game). Per-game averages become fantasy points under the scoring you pick, are blended with the last two seasons' per-game lines (2025 counting double, each aged to this season on the position curve, together weighted like six games - so a star who has missed most of this season is still priced as the player he was, and a hot month does not rewrite him); a player with no history at all (a rookie, a first-year starter) is pulled down toward the average starter when a short sample is running hot - three pseudo-games' worth, because five good games is not yet a career - and left alone otherwise; then multiplied by the games left: regular-season weeks through Week 17, minus the bye, minus the weeks the injury report says he misses (IR "through Week N" and "out for the season" are read from our availability table; an unlisted timeline assumes four weeks). Nobody who plays is a zero: a quarter of a player's own points rides along under the above-baseline term, so bench bodies keep a small value and the table fades to nothing only at the practice-squad end. Value is points above a bench-depth baseline for your format (the 18th QB, 45th RB, 54th WR, 18th TE in a 12-team league - 1.5x the starters, so a fringe starter is worth something); with superflex on, the baseline is the 30th QB instead of the 18th, which is why quarterbacks jump - raised to a power and scaled so the best player is 9,999. The curve is deliberate - one star is worth more than two average starters, which is how real trade markets behave - and its steepness is fitted to the market's own shape when market values are on, so a "vs market" gap is a disagreement about a player, not about scale. With TE premium on, the bonus is added on top of a baseline measured in base scoring, so every tight end goes up and the high-catch ones go up most. Superflex, TE premium, scoring and league size recompute everything on the page.<br><br>
   <b>Dynasty.</b> With the toggle on, value is this season's remainder plus the next two seasons: next year's points per game is this year's times the position's age curve (from every 2012-2025 pair of seasons with 8+ games both years: running backs lose about 11% a year from 25 and 21% a year from 30; receivers hold until 24 then lose 6% at 25 and 15% a year at 30; tight ends peak at 24; quarterbacks are flat to 30), times the chance he is still a relevant player the following year (about 80% in the mid-20s, 60% for a 30-year-old back), above the same replacement starter, discounted 20% a year. Rookie picks are priced from what drafted players actually produced in their first three seasons, busts counted as zero (early firsts about 16.5 ppg at their best, mid firsts 13.4, late firsts 11.2, seconds 10.2, thirds 8.2; NFL round-one pick buckets stand in for early/mid/late fantasy firsts, which is an approximation) priced like any player here: his first three seasons from the draft year (70% of that number as a rookie, then 100%), above the flex baseline, discounted 20% a year from today, then blended 30% with the market's pick prices when they are on. Firsts and seconds land within about 15% of the market; thirds run below it because busts count as zero here and the market prices hope. A player with no birth date on file is treated as 26 and says so. The research, tables and sample sizes are published in the generator bundle (gen/research/dynasty/RESEARCH.md). It is a projection-model view of dynasty value, deliberately blind to hype; contracts and depth charts beyond this season are not in it yet.<br><br>
   <b>Market blend.</b> The value shown is 70% the market and 30% ours. The market is FantasyCalc's values, which come from real trades, for the matching format (redraft or dynasty, 1QB or superflex), each on the 0-9,999 scale. We lean on the market until our own numbers beat it on a weekly check; until 11/17 the mix was the other way round. So far the market has ranked the weeks that followed better in 3 of 3 weekly builds (through Week 10). The chip on each player shows how far our number sits from the market's - that gap is where the model disagrees with the crowd, and it is the part worth reading.<br><br>
-  Built Mon 12/7 7:21 AM CT from data through Week 12; ages on file for 526 of 528 players, prior-season lines for 400, market values for 356. Information only.
+  Built Mon 12/7 7:52 AM CT from data through Week 12; ages on file for 526 of 528 players, prior-season lines for 400, market values for 356. Information only.
  </details>
  </div>
 </div>
-<script src="/trade/data-ea60f05346ac.js"></script>
+<script src="/trade/data-87be6e547262.js"></script>
 <script>
 (function(){
   function $(s, r){ return (r || document).querySelector(s); }
@@ -1320,8 +1344,13 @@ document.addEventListener('click', function(e){
   // with useful info ... some way of adjusting the prop line"). A tile with data-st (build_boards.deck_attrs) opens a panel under its row:
   // page 1, the last five games as bars against the line (hit bars green) with the line's own ‹ › walking FanDuel's rungs (price, the model's
   // chance, the risk tag the builder gives it, Add); page 2, the matchup and the season. Games: /b/last5.json, fetched on the first tap.
-  // Rungs: the shared legs file (window.bsSlip), the same numbers as the Parlay Builder and the betslip. ----
+  // Rungs: the shared legs file (window.bsSlip), the same numbers as the Parlay Builder and the betslip.
+  // 12/7 (owner 7:38 AM: "Maybe I can see what you're thinking with opening over the board"): the same deck as a sheet over the board -
+  // a bigger chart, a third page with every FanDuel rung side by side (price, model, last 5, season, risk, Add) and tabs. The card deck's
+  // expand button opens it; ?deck=over makes a tap open it straight away on this device (?deck=card goes back). ----
   (function(){
+    var MODE = (function(){ try { var q = new URLSearchParams(location.search).get('deck'); if(q === 'over' || q === 'card'){ localStorage.setItem('bs_deck', q); return q; } return localStorage.getItem('bs_deck') === 'over' ? 'over' : 'card'; } catch(e){ return 'card'; } })();
+    var UP = '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M9.5 2.5h4v4M13.5 2.5 9 7M6.5 13.5h-4v-4M2.5 13.5 7 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     var L5 = null, L5P = null;
     function games(){ if(!L5P) L5P = fetch('/b/last5.json', {cache: 'no-cache'}).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }).then(function(d){ L5 = (d && d.p) || {}; return L5; }); return L5P; }
     function esc(t){ return String(t == null ? '' : t).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
@@ -1332,18 +1361,36 @@ document.addEventListener('click', function(e){
     function cols(sl){ try { var cs = getComputedStyle(sl); return cs.display === 'grid' ? cs.gridTemplateColumns.split(' ').filter(Boolean).length : 1; } catch(e){ return 1; } }
     function place(dk, tile){ var sl = tile.parentNode, ts = [].filter.call(sl.children, function(c){ return c.classList && c.classList.contains('sc'); }), n = cols(sl), i = ts.indexOf(tile);
       var last = ts[Math.min(ts.length - 1, (Math.floor(i / n) + 1) * n - 1)] || tile; last.insertAdjacentElement('afterend', dk); }
-    function closeDk(dk){ if(!dk) return; var t = dk.__t; if(t) t.setAttribute('aria-expanded', 'false'); dk.remove(); }
+    function closeDk(dk, fromPop){ if(!dk) return; var t = dk.__t; if(t) t.setAttribute('aria-expanded', 'false');
+      if(dk.classList.contains('big')){ var ov = dk.closest('.stsh'); if(ov) ov.remove(); document.documentElement.classList.remove('stshon');
+        if(!fromPop){ var mine = false; try { mine = !!(history.state && history.state.stdk); } catch(e){} if(mine) try { history.back(); } catch(e){} }
+        if(t) setTimeout(function(){ try { t.focus({preventScroll: true}); } catch(e){} }, 0);   // after Back the browser settles first
+        return; }
+      dk.remove(); }
+    function load(dk, d){
+      games().then(function(){ if(!dk.isConnected) return; var p = L5[d.pl]; dk.__s.g = p && p[d.st] ? p[d.st] : {l5: [], all: []}; paint(dk); });
+      var B = shared(); if(B && d.k) B.load().then(function(){ if(!dk.isConnected) return; var ks = null; try { ks = B.ladder(d.k); } catch(e){ ks = null; } if(ks && ks.length > 1 && dk.__s.ks.length < 2){ var cur = dk.__s.ks[dk.__s.i] || d.k; dk.__s.ks = ks; dk.__s.i = Math.max(0, ks.indexOf(cur)); } paint(dk); }).catch(function(){}); }
+    function openSheet(tile, carry){
+      var old = document.querySelector('.stsh .stdk'); if(old) closeDk(old, true);
+      var d = tile.dataset, ov = document.createElement('div'); ov.className = 'stsh';
+      ov.innerHTML = '<div class="stshb"></div>';
+      var dk = document.createElement('div'); dk.className = 'stdk big'; dk.__t = tile; dk.setAttribute('role', 'dialog'); dk.setAttribute('aria-modal', 'true'); dk.setAttribute('aria-label', d.pl + ' ' + d.st);
+      dk.__s = carry ? {pl: carry.pl, st: carry.st, k: carry.k, ks: carry.ks.slice(), i: carry.i, g: carry.g} : {pl: d.pl, st: d.st, k: d.k || '', ks: d.k ? [d.k] : [], i: 0, g: null};
+      ov.appendChild(dk); document.body.appendChild(ov); document.documentElement.classList.add('stshon'); tile.setAttribute('aria-expanded', 'true');
+      try { history.pushState({stdk: 1}, ''); } catch(e){}
+      paint(dk); if(!carry || !carry.g || carry.ks.length < 2) load(dk, d);
+      try { dk.querySelector('.sdkx').focus({preventScroll: true}); } catch(e){}
+    }
     function open(tile){
+      if(MODE === 'over') return openSheet(tile);
       var sl = tile.parentNode, old = sl.querySelector(':scope > .stdk'), same = old && old.__t === tile; closeDk(old); if(same){ tile.focus({preventScroll: true}); return; }
       var dk = document.createElement('div'); dk.className = 'stdk'; dk.__t = tile; dk.setAttribute('role', 'region');
       var d = tile.dataset; dk.__s = {pl: d.pl, st: d.st, k: d.k || '', ks: d.k ? [d.k] : [], i: 0, g: null};
       dk.setAttribute('aria-label', d.pl + ' ' + d.st);
-      tile.setAttribute('aria-expanded', 'true'); place(dk, tile); paint(dk);
-      games().then(function(){ if(!dk.isConnected) return; var p = L5[d.pl]; dk.__s.g = p && p[d.st] ? p[d.st] : {l5: [], all: []}; paint(dk); });
-      var B = shared(); if(B && d.k) B.load().then(function(){ if(!dk.isConnected) return; var ks = null; try { ks = B.ladder(d.k); } catch(e){ ks = null; } if(ks && ks.length > 1){ dk.__s.ks = ks; dk.__s.i = Math.max(0, ks.indexOf(d.k)); } paint(dk); }).catch(function(){});
+      tile.setAttribute('aria-expanded', 'true'); place(dk, tile); paint(dk); load(dk, d);
     }
-    function chart(S, ln){
-      var g = (S.g && S.g.l5) || [], W = 320, H = 132, top = 18, bot = 24, n = g.length;
+    function chart(S, ln, big){
+      var g = (S.g && S.g.l5) || [], W = 320, H = big ? 176 : 132, top = 18, bot = 24, n = g.length;
       if(!n) return '<p class="sdke">' + (S.g ? 'No games logged for him yet this season.' : 'Reading his games…') + '</p>';
       var vals = g.map(function(x){ return x[2] == null ? 0 : +x[2]; }), mx = Math.max.apply(null, vals.concat([ln != null ? ln * 1.2 : 1, 1])), sc = function(v){ return (H - top - bot) * v / mx; };
       var bw = Math.min(46, (W - 40) / n - 12), gap = (W - 40 - bw * n) / Math.max(1, n), out = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Last ' + n + ' games">';
@@ -1354,9 +1401,20 @@ document.addEventListener('click', function(e){
       if(ln != null){ var y = (H - bot - sc(ln)).toFixed(1); out += '<line class="ln" x1="0" x2="' + (W - 30) + '" y1="' + y + '" y2="' + y + '"/><text class="lt" x="' + (W - 2) + '" y="' + (+y + 4) + '" text-anchor="end">' + esc(fmt(ln)) + '+</text>'; }
       return out + '</svg>'; }
     function fmt(v){ return (Math.round(v * 10) / 10).toString(); }
+    function ladder(S, td, B){
+      if(!S.ks.length) return '<p class="sdke">FanDuel has no line on this for him this week.</p>';
+      var inSlip = []; try { inSlip = JSON.parse(localStorage.getItem('bs_slipk_w' + ((window.__BSL || {}).week || '')) || '[]') || []; } catch(e){}
+      var rows = S.ks.map(function(k, j){ var L = null, rk = null; if(B){ try { L = B.leg(k); rk = B.risk ? B.risk(k) : null; } catch(e){} }
+        if(!L){ var own = ((window.__BSL || {}).legs || []).filter(function(x){ return x.k === k; })[0]; if(own) L = {o: own.o, p: own.p}; }
+        var ln = lineOf(k), c5 = S.g ? count((S.g.l5 || []).map(function(x){ return x[2]; }), ln) : null, cs = S.g ? count(S.g.all, ln) : null, on = inSlip.indexOf(k) >= 0;
+        var rt = rk && rk.n >= 4 ? '<i class="rsk hi">High</i>' : rk && rk.n >= 2 ? '<i class="rsk">Some</i>' : '';
+        return '<div class="sdkri' + (j === S.i ? ' on' : '') + '" role="listitem"><button type="button" class="sdkrs" data-ri="' + j + '" aria-pressed="' + (j === S.i) + '"><b>' + (td && ln === 1 ? 'TD' : esc(fmt(ln)) + '+') + '</b><span>' + (L ? esc(am(L.o)) : '–') + '</span><span>' + (L && L.p ? Math.round(L.p * 100) + '%' : '–') + rt + '</span><span>' + (c5 && c5.n ? c5.h + '/' + c5.n : '–') + '</span><span>' + (cs && cs.n ? cs.h + '/' + cs.n : '–') + '</span></button>'
+          + '<button type="button" class="addbs sdkra' + (on ? ' on' : '') + '" data-k="' + esc(k) + '" aria-pressed="' + on + '" aria-label="' + (on ? 'In your slip: ' : 'Add to your slip: ') + esc(S.pl) + ' ' + (td && ln === 1 ? 'anytime TD' : esc(fmt(ln)) + '+') + '">' + (on ? '✓' : '+') + '</button></div>'; }).join('');
+      return '<div class="sdkrh" aria-hidden="true"><span>Line</span><span>FanDuel</span><span>Model</span><span>Last 5</span><span>Season</span><span></span></div><div class="sdkr" role="list">' + rows + '</div>'
+        + '<p class="sdkn">Tap a line to see it on the chart. Model is our chance; Last 5 and Season count the games at or over the line.</p>'; }
     function count(arr, ln){ var a = (arr || []).filter(function(v){ return v != null; }); return {h: a.filter(function(v){ return v >= ln; }).length, n: a.length}; }
     function paint(dk){
-      var S = dk.__s, t = dk.__t, d = t.dataset, td = !!TDS[S.st], B = shared(), k = S.ks[S.i] || '', L = null, rk = null;
+      var S = dk.__s, t = dk.__t, d = t.dataset, td = !!TDS[S.st], B = shared(), k = S.ks[S.i] || '', L = null, rk = null, big = dk.classList.contains('big');
       if(B && k){ try { L = B.leg(k); rk = B.risk ? B.risk(k) : null; } catch(e){ L = null; } }
       if(!L && k){ var own = ((window.__BSL || {}).legs || []).filter(function(x){ return x.k === k; })[0]; if(own) L = {o: own.o, p: own.p}; }   // before the legs file is in: the page's own leg
       var ln = k ? lineOf(k) : (td ? 1 : null), cur = dk.querySelector('.sdkp'), sx = cur ? cur.scrollLeft : 0;
@@ -1375,17 +1433,27 @@ document.addEventListener('click', function(e){
         + (S.g && S.g.all && S.g.all.length ? (function(){ var a = S.g.all.filter(function(v){ return v != null; }); if(!a.length) return ''; var av = a.reduce(function(x, y){ return x + y; }, 0) / a.length;
             return '<div><span>This season (' + a.length + ' game' + (a.length === 1 ? '' : 's') + ')</span><b>avg ' + esc(fmt(av)) + ' · high ' + esc(fmt(Math.max.apply(null, a))) + ' · low ' + esc(fmt(Math.min.apply(null, a))) + '</b></div>'; })() : '')
         + '</div>' + (d.r || d.o ? '<p class="sdkn">Ranks: 1 = produces or allows the most, so a low defense number is a soft matchup.</p>' : '');
-      dk.innerHTML = '<div class="sdkh"><b>' + esc(S.pl) + '<small>' + esc(td ? 'touchdowns' : STN[S.st] || S.st) + '</small></b><button type="button" class="sdkx" aria-label="Close">✕</button></div>'
-        + '<div class="sdkp" tabindex="0"><section class="sdkg" aria-label="Last games and the line">' + chart(S, ln) + note + add + '</section><section class="sdkg" aria-label="Matchup and season">' + mk + '</section></div>'
-        + '<div class="sdkd"><button type="button" data-pg="0" aria-label="Last games and the line" aria-current="true"><i></i></button><button type="button" data-pg="1" aria-label="Matchup and season"><i></i></button></div>';
+      var lad = big ? ladder(S, td, B) : '';
+      var pages = [['Last 5', '<section class="sdkg" aria-label="Last games and the line">' + chart(S, ln, big) + note + add + '</section>']];
+      if(big) pages.push(['Every line', '<section class="sdkg" aria-label="Every FanDuel line">' + lad + '</section>']);
+      pages.push(['Matchup', '<section class="sdkg" aria-label="Matchup and season">' + mk + '</section>']);
+      var sub = esc(td ? 'touchdowns' : STN[S.st] || S.st) + (big && d.opp ? ' · ' + (d.tm ? esc(d.tm) + ' ' : '') + 'vs ' + esc(d.opp) : '');
+      dk.innerHTML = (big ? '<span class="stgrab" aria-hidden="true"></span>' : '') + '<div class="sdkh"><b>' + esc(S.pl) + '<small>' + sub + '</small></b>' + (big ? '' : '<button type="button" class="sdkup" aria-label="Open over the board">' + UP + '</button>') + '<button type="button" class="sdkx" aria-label="Close">✕</button></div>'
+        + (big ? '<div class="sdkt" role="tablist">' + pages.map(function(pg, j){ return '<button type="button" role="tab" data-pg="' + j + '" aria-current="' + (j === 0) + '">' + pg[0] + '</button>'; }).join('') + '</div>' : '')
+        + '<div class="sdkp" tabindex="0">' + pages.map(function(pg){ return pg[1]; }).join('') + '</div>'
+        + (big ? '' : '<div class="sdkd">' + pages.map(function(pg, j){ return '<button type="button" data-pg="' + j + '" aria-label="' + pg[0] + '" aria-current="' + (j === 0) + '"><i></i></button>'; }).join('') + '</div>');
       var p = dk.querySelector('.sdkp'); if(sx) p.scrollLeft = sx;
-      p.addEventListener('scroll', function(){ var pg = Math.round(p.scrollLeft / Math.max(1, p.clientWidth)); dk.querySelectorAll('.sdkd button').forEach(function(b){ b.setAttribute('aria-current', +b.dataset.pg === pg ? 'true' : 'false'); }); }, {passive: true});
+      var mark = function(){ var pg = Math.round(p.scrollLeft / Math.max(1, p.clientWidth)); dk.querySelectorAll('[data-pg]').forEach(function(b){ b.setAttribute('aria-current', +b.dataset.pg === pg ? 'true' : 'false'); }); };
+      if(sx) mark(); p.addEventListener('scroll', mark, {passive: true});
     }
     document.addEventListener('click', function(ev){
       var t = ev.target; if(!t.closest) return;
+      if(t.classList && t.classList.contains('stshb')){ closeDk(document.querySelector('.stsh .stdk')); return; }
       var dk = t.closest('.stdk');
       if(dk){ if(t.closest('.sdkx')){ var tl = dk.__t; closeDk(dk); if(tl) try { tl.focus({preventScroll: true}); } catch(e){} return; }
         var st = t.closest('[data-dd]'); if(st && !st.disabled){ var S = dk.__s; S.i = Math.max(0, Math.min(S.ks.length - 1, S.i + (+st.dataset.dd))); paint(dk); var nb = dk.querySelector('[data-dd="' + st.dataset.dd + '"]'); if(nb && !nb.disabled) nb.focus({preventScroll: true}); return; }
+        if(t.closest('.sdkup')){ var tl2 = dk.__t, S2 = dk.__s; closeDk(dk); openSheet(tl2, S2); return; }
+        var ri = t.closest('[data-ri]'); if(ri){ dk.__s.i = +ri.dataset.ri; paint(dk); var b2 = dk.querySelector('[data-ri="' + ri.dataset.ri + '"]'); if(b2) b2.focus({preventScroll: true}); return; }
         var pg = t.closest('[data-pg]'); if(pg){ var p = dk.querySelector('.sdkp'); p.scrollTo({left: +pg.dataset.pg * p.clientWidth, behavior: 'smooth'}); return; }
         if(t.closest('.addbs')) setTimeout(function(){ if(dk.isConnected) paint(dk); }, 0);   // the page's own handler adds it; then the button says so
         return; }
@@ -1394,7 +1462,8 @@ document.addEventListener('click', function(e){
     });
     document.addEventListener('keydown', function(ev){ var t = ev.target; if(!t || !t.matches) return;
       if(t.matches('.pdetail .sl .sc[data-st]') && (ev.key === 'Enter' || ev.key === ' ')){ ev.preventDefault(); open(t); return; }
-      if(ev.key === 'Escape'){ var dk = t.closest && t.closest('.stdk'); if(dk){ var tl = dk.__t; closeDk(dk); if(tl) try { tl.focus({preventScroll: true}); } catch(e){} } } });
+      if(ev.key === 'Escape'){ var dk = (t.closest && t.closest('.stdk')) || document.querySelector('.stsh .stdk'); if(dk){ var tl = dk.__t; closeDk(dk); if(tl) try { tl.focus({preventScroll: true}); } catch(e){} } } });
+    window.addEventListener('popstate', function(){ var dk = document.querySelector('.stsh .stdk'); if(dk) closeDk(dk, true); });
   })();
   // owner 12/6 10:28 PM: the weather chip opens and closes the card's rain-by-hour panel (wx_hours.py), so the card keeps its size until asked
   document.addEventListener('click', function(ev){ var w = ev.target.closest && ev.target.closest('.wx[data-wxh]'); if(!w) return; var p = document.getElementById(w.getAttribute('data-wxh')); if(!p) return;
