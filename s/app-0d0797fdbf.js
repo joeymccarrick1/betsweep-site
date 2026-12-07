@@ -759,7 +759,8 @@ window.bsSlipLink = function(started){
      has it, ko(g) a game's kickoff, bk(k) its book ids once books() is in, data() the whole file */
   window.bsSlip = {week: W, key: KEY, get: get, put: put, load: load, quote: quote, leg: legOf, books: books, data: function(){ return SD; },
     bk: function(k, g){ return bkOf(k, g); }, ko: function(g){ return SD && SD.ko && SD.ko[g] ? +SD.ko[g] : null; },
-    ladder: function(k){ return ladOf(legOf(k)); }};   // a leg's ladder, easiest line first (spreads and totals too)
+    ladder: function(k){ return ladOf(legOf(k)); },   // a leg's ladder, easiest line first (spreads and totals too)
+    risk: function(k){ var l = legOf(k); return l ? riskNow(l) : null; }};   // 12/6: the builder's risk score for a leg now ({n, why}; 2+ Some, 4+ High) - the boards' stat deck shows it
   /* ---- words ---- */
   function words(l){ var m = l.m;
     if(l.gl) return {a: l.pl, b: ''};

@@ -80,6 +80,37 @@ body.compact details.bdone>.bdgrid{grid-template-columns:repeat(auto-fill,minmax
 :is(.slipwrap .panel.slip,aside.bslip) > *{box-sizing:border-box;align-self:stretch;justify-self:stretch;flex:1 1 100%;min-width:0} :is(.slipwrap .panel.slip,aside.bslip) > .tgt,:is(.slipwrap .panel.slip,aside.bslip) > details.more2{display:block;width:auto} :is(.slipwrap .panel.slip,aside.bslip) > h2 > .n{display:none} :is(.slipwrap .panel.slip,aside.bslip) > .tgt .ends span:nth-child(2){display:none} @media (max-width:900px){ .slipwrap.open .panel.slip > .acts.books3{flex-wrap:wrap} .slipwrap.open .panel.slip > .acts.books3 #savepin{display:flex !important;align-items:center;justify-content:center;flex:1 1 100%;min-height:44px;border-radius:10px;background:var(--ink);border:0;color:var(--bg);font-family:var(--display);font-weight:700;font-size:14px;letter-spacing:.06em;text-transform:uppercase} .slipwrap .panel.slip > .acts.tools2 > #savesl{display:none} }   /* owner 11/14: Save on screen beside FanDuel on a phone (tests/builder_save_pop.py): the pinned one, not a second one in the tools row */
 
 
+/* owner 12/6 10:42 PM: a stat tile opens its deck under the tile's row - last five games against the line, the line itself (FanDuel's rungs,
+   price, the model's chance, Add) and the matchup; two pages side by side, swiped or picked by the dots */
+.pl .pdetail .sc[data-st]{cursor:pointer} .pl .pdetail .sc[data-st]:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.pl .pdetail .sc[data-st][aria-expanded="true"]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset}
+.pl .pdetail .sc[data-st] .sch small::after{content:"\203A";display:inline-block;margin-left:4px;opacity:.55;transition:transform .15s} .pl .pdetail .sc[data-st][aria-expanded="true"] .sch small::after{transform:rotate(90deg)}
+.sl > .stdk{flex:0 0 100%}
+@media (prefers-reduced-motion: reduce){ .pl .pdetail .sc[data-st] .sch small::after{transition:none} }
+.stdk{grid-column:1/-1;border:1px solid var(--line);border-radius:12px;background:var(--card,var(--bg));overflow:hidden;min-width:0}
+.stdk .sdkh{display:flex;align-items:center;gap:8px;padding:8px 8px 4px 12px} .stdk .sdkh b{flex:1;min-width:0;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stdk .sdkh b small{font-weight:500;color:var(--mute);font-size:12px;margin-left:4px}
+.stdk .sdkx{flex:none;width:36px;height:36px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:16px;line-height:1;cursor:pointer}
+.stdk .sdkp{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch} .stdk .sdkp::-webkit-scrollbar{display:none}
+.stdk .sdkg{flex:0 0 100%;min-width:0;scroll-snap-align:start;padding:2px 12px 10px;box-sizing:border-box}
+.stdk svg{display:block;width:100%;height:auto;overflow:visible}
+.stdk svg .sdkb{fill:color-mix(in srgb,var(--mute) 38%,transparent)} .stdk svg .sdkb.hit{fill:var(--good)}
+.stdk svg .ln{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:5 4} .stdk svg text{fill:var(--ink);font-size:11px;font-family:inherit} .stdk svg text.x{fill:var(--mute);font-size:10px} .stdk svg text.lt{font-weight:700;font-size:10.5px}
+.stdk .sdkn{margin:4px 0 8px;font-size:12.5px;color:var(--mute)} .stdk .sdkn b{color:var(--ink)}
+.stdk .sdkl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.stdk .sdkl .lad{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.stdk .sdkl .lad button{width:34px;height:36px;border:0;background:none;color:var(--ink);font:inherit;font-size:18px;cursor:pointer} .stdk .sdkl .lad button:disabled{opacity:.3;cursor:default}
+.stdk .sdkl .lad b{min-width:46px;text-align:center;font-variant-numeric:tabular-nums;font-size:15px}
+.stdk .sdkl .px{display:grid;line-height:1.2;font-variant-numeric:tabular-nums} .stdk .sdkl .px b{font-size:15px} .stdk .sdkl .px small{font-size:11.5px;color:var(--mute)}
+.stdk .sdkl .px small .rsk{margin-left:4px;font-weight:700;color:var(--warn)} .stdk .sdkl .px small .rsk.hi{color:var(--bad)}
+.stdk .sdkl .addbs.sdka{margin-left:auto;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--red,#d33);background:none;color:var(--ink);font:inherit;font-weight:700;font-size:13.5px;cursor:pointer}
+.stdk .sdkl .addbs.sdka.on{background:var(--red,#d33);color:#fff}
+.stdk .sdkm{display:grid;gap:8px;margin:2px 0 6px} .stdk .sdkm div{display:flex;justify-content:space-between;gap:10px;font-size:13px;border-bottom:1px solid var(--line);padding-bottom:6px} .stdk .sdkm div:last-child{border-bottom:0}
+.stdk .sdkm div span{color:var(--mute)} .stdk .sdkm div b{text-align:right;font-variant-numeric:tabular-nums}
+.stdk .sdkd{display:flex;justify-content:center;gap:6px;padding:0 0 9px} .stdk .sdkd button{width:22px;height:22px;border:0;background:none;padding:0;cursor:pointer;display:grid;place-items:center}
+.stdk .sdkd button i{width:7px;height:7px;border-radius:50%;background:var(--line)} .stdk .sdkd button[aria-current="true"] i{background:var(--ink)}
+.stdk .sdke{padding:14px 12px;font-size:13px;color:var(--mute)}
+
 .dfs{max-width:1360px;margin:0 auto;display:grid;gap:14px}
 .dfs .panel{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .dfs h2{font-family:var(--display);font-weight:700;letter-spacing:.1em;text-transform:uppercase;font-size:13px;margin:0;padding:10px 14px;border-bottom:1px solid var(--line);color:var(--mute);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -179,7 +210,7 @@ body.compact details.bdone>.bdgrid{grid-template-columns:repeat(auto-fill,minmax
 
 </style>
 
-<link rel="stylesheet" href="/s/site-10e4d1009f.css"></head>
+<link rel="stylesheet" href="/s/site-375ce3cef0.css"></head>
 <body>
 <nav class="sitenav" id="sitenav"><div class="in"><a class="brand" href="/" aria-label="BetSweep home"><img class="cream" src="/wordmark.png" alt="BetSweep"><img class="ink" src="/wordmark-ink.png" alt="BetSweep"></a><button class="srch" type="button" id="bssrchbtn" aria-label="Find a player" title="Find a player"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button><a class="srch msgb" id="bsmsgbtn" href="/messages/" aria-label="Chats and feed" title="Chats and feed"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><b class="mbd" id="bsmsgn" hidden></b></a><button class="menu" type="button" aria-expanded="false" onclick="var n=document.getElementById('sitenav');n.classList.toggle('open');this.setAttribute('aria-expanded',n.classList.contains('open'))">Menu <span aria-hidden="true">☰</span></button><div class="acct" id="bsacct"></div><div class="tabs"><div class="navask" id="navask" data-eg="Tory Horton 10+ rec yds" data-team="Seahawks"><form id="navaskf" role="search" action="/build/" method="get"><label for="navaskq">Ask BetSweep</label><div class="navaskr"><input type="search" id="navaskq" name="ask" maxlength="400" placeholder="Ask BetSweep" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button type="submit">Ask</button></div><p class="navaskh">Try <b>Tory Horton 10+ rec yds</b>, <b>Seahawks</b> or <b>best td</b>.</p></form><div class="navaskout" id="navaskout" hidden aria-live="polite"></div></div><a href="/" class="">Today</a><a href="/me/" class="mme">My BetSweep</a><div class="dd"><button type="button" class="ddb" aria-expanded="false" aria-haspopup="true"><span class="ddl"><b>Games</b><small class="dds">Boards, previews, news, live, scripts, moves</small></span> <i aria-hidden="true">▾</i></button><span class="ddh">Games</span><div class="ddm"><a href="/boards/" class="">Matchup Boards<small>One board per game</small></a><a href="/dossier/" class="">Game previews<small>The read before the bet</small></a><a href="/news/" class="">News desk<small>Who is out, limited or back</small></a><a href="/live/" class="">Live<small>Your legs vs the box score</small></a><a href="/scripts/" class="">Game scripts<small>Which legs each ending helps</small></a><a href="/moves/" class="">Market moves<small>Prices moving since the build</small></a></div></div><div class="dd"><button type="button" class="ddb" aria-expanded="false" aria-haspopup="true"><span class="ddl"><b>Picks</b><small class="dds">Model&#x27;s Best, mismatches, trends, TD scorers, hunches</small></span> <i aria-hidden="true">▾</i></button><span class="ddh">Picks</span><div class="ddm"><a href="/best/" class="">Model's Best<small>The week's edges in one list</small></a><a href="/mismatches/" class="">Mismatch Board<small>The overs that beat the price</small></a><a href="/trends/" class="">Trend check<small>Hot streaks against the price</small></a><a href="/firsttd/" class="">First TD<small>Who scores first</small></a><a href="/pairs/" class="">Either-or TDs<small>Two names, one leg</small></a><a href="/hunches/" class="">Hunches<small>Matchups, streaks, weather</small></a></div></div><div class="dd"><button type="button" class="ddb" aria-expanded="false" aria-haspopup="true"><span class="ddl"><b>Slip tools</b><small class="dds">Builder, Sweep my slip, line shop, boosts</small></span> <i aria-hidden="true">▾</i></button><span class="ddh">Slip tools</span><div class="ddm"><a href="/build/" class="">Parlay Builder<small>Every prop, priced</small></a><a href="/sweep/" class="">Sweep my slip<small>A verdict from a screenshot</small></a><a href="/shop/" class="">Line shop<small>Same leg, better price</small></a><a href="/boost/" class="">Boost finder<small>The best slip for a boost</small></a><a href="/teasers/" class="">Teaser finder<small>6, 6.5 and 7 points, priced</small></a><a href="/me/#import" class="">Import FanDuel slips<small>From screenshots, 12 at a time</small></a></div></div><div class="dd"><button type="button" class="ddb" aria-expanded="false" aria-haspopup="true"><span class="ddl"><b>Players</b><small class="dds">Every player and team, stocks, usage</small></span> <i aria-hidden="true">▾</i></button><span class="ddh">Players</span><div class="ddm"><a href="/player/" class="">All players<small>Lines, hit rates, game logs</small></a><a href="/teams/" class="">Teams<small>Stats, results, box scores</small></a><a href="/stocks/" class="">Stock Market<small>Who is rising, in graphs</small></a><a href="/usage/" class="">Usage trends<small>Rising and falling roles</small></a><a href="/benefits/" class="">Who benefits<small>When a starter is out</small></a><a href="/watch/" class="">Watchlist<small>Your starred players this week</small></a></div></div><div class="dd on"><button type="button" class="ddb" aria-expanded="false" aria-haspopup="true"><span class="ddl"><b>Fantasy</b><small class="dds">My team, start or sit, trades, DFS</small></span> <i aria-hidden="true">▾</i></button><span class="ddh">Fantasy</span><div class="ddm"><a href="/team/" class="">My team<small>Start / sit, Sleeper import</small></a><a href="/team/compare/" class="">Who should I start?<small>Compare players for your flex</small></a><a href="/trade/" class="">Trade calculator<small>Rest-of-season values</small></a><a href="/targets/" class="">Trade desk<small>Buy low, sell high</small></a><a href="/playoffs/" class="">Playoff schedule<small>Soft matchups, Weeks 14-18</small></a><a href="/dfs/" class="on">DFS<small>Lineup builder</small></a></div></div><div class="dd"><button type="button" class="ddb" aria-expanded="false" aria-haspopup="true"><span class="ddl"><b>Play</b><small class="dds">Tailgate, Messages, Beat the model, Survivor</small></span> <i aria-hidden="true">▾</i></button><span class="ddh">Play</span><div class="ddm"><a href="/social/" class="">Tailgate<small>Slips people posted this week</small></a><a href="/messages/" class="">Messages<small>DMs, group chats, the Lounge</small></a><a href="/beat/" class="">Beat the model<small>Your five vs its five</small></a><a href="/survivor/" class="">Survivor planner<small>Your pick, and who to save</small></a></div></div><div class="dd"><button type="button" class="ddb" aria-expanded="false" aria-haspopup="true"><span class="ddl"><b>Results</b><small class="dds">Receipts, the season, how it works</small></span> <i aria-hidden="true">▾</i></button><span class="ddh">Results</span><div class="ddm"><a href="/receipts/" class="">Receipts<small>Every week, graded</small></a><a href="/season/" class="">Season<small>The running record</small></a><a href="/badbeats/" class="">Missed by one<small>The week's bad beats</small></a><a href="/how/" class="">How BetSweep picks<small>Method, record, data sources</small></a><a href="/guide/" class="">How to read BetSweep<small>Colors, ranks, edge</small></a><a href="/all/" class="">Every page<small>The whole site on one screen</small></a></div></div></div></div></nav>
 <script>(function(){var n=document.getElementById("sitenav");if(window.matchMedia("(max-width:1240px)").matches){var c=n.querySelector(".dd.on");if(c)c.classList.add("open");}n.querySelectorAll(".ddb").forEach(function(b){b.addEventListener("click",function(e){e.stopPropagation();var dd=b.parentNode,o=!dd.classList.contains("open");n.querySelectorAll(".dd.open").forEach(function(x){x.classList.remove("open");x.querySelector(".ddb").setAttribute("aria-expanded","false");});if(o){dd.classList.add("open");b.setAttribute("aria-expanded","true");}});});document.addEventListener("click",function(e){if(e.target.closest&&(e.target.closest("#sitenav .tabs")||e.target.closest("#sitenav .menu")))return;n.querySelectorAll(".dd.open").forEach(function(x){x.classList.remove("open");});});document.addEventListener("keydown",function(e){if(e.key==="Escape")n.querySelectorAll(".dd.open").forEach(function(x){x.classList.remove("open");});});})();</script>
@@ -188,7 +219,7 @@ body.compact details.bdone>.bdgrid{grid-template-columns:repeat(auto-fill,minmax
   <div class="mast">
     <img src="/logo.png" alt="BetSweep" loading="lazy" decoding="async">
     <h1><small>Week 13</small><b>DFS Lineup Builder</b></h1>
-    <p>Build DraftKings and FanDuel lineups against the BetSweep model - classic, or single game with an MVP / Captain at 1.5x: load the site's player list, see every player's projection in that site's scoring and his points per $1K, tap players in or let the optimizer fill the lineup under the cap, then download the upload file. Built Sun 12/6 11:40 PM CT.</p>
+    <p>Build DraftKings and FanDuel lineups against the BetSweep model - classic, or single game with an MVP / Captain at 1.5x: load the site's player list, see every player's projection in that site's scoring and his points per $1K, tap players in or let the optimizer fill the lineup under the cap, then download the upload file. Built Mon 12/7 12:07 AM CT.</p>
   </div>
   <nav class="nav" aria-label="jump to game"></nav>
   
@@ -208,7 +239,7 @@ body.compact details.bdone>.bdgrid{grid-template-columns:repeat(auto-fill,minmax
    <div class="msg" id="srcMsg" hidden></div>
   </div>
   </details>
-  <div class="status"><span id="srcStat"></span><span>Week 13 model · 303 active players · built Sun 12/6 11:40 PM CT</span></div>
+  <div class="status"><span id="srcStat"></span><span>Week 13 model · 303 active players · built Mon 12/7 12:07 AM CT</span></div>
  </section>
  <div id="dfTabs"></div>
  <div class="grid2">
@@ -259,7 +290,7 @@ body.compact details.bdone>.bdgrid{grid-template-columns:repeat(auto-fill,minmax
   <dl><dt>Proj</dt><dd>projected fantasy points in the site's rules</dd><dt>Pts / $1K</dt><dd>projected points per $1,000 of salary - the value column; sort by it to find the cheap plays the model likes</dd><dt>Lock</dt><dd>keep this player when you re-optimize</dd><dt>✕</dt><dd>exclude from the optimizer (he stays in the list)</dd><dt>Single game (MVP)</dt><dd>for Showdown / single-game contests: pick the game, and the lineup is one MVP (Captain on DraftKings) plus FLEX slots, any position including K and D/ST. The MVP scores 1.5x and costs 1.5x salary on both sites (read straight from the player list when it has the MVP / Captain salary). The optimizer tries every realistic MVP, fills the rest exactly under the cap, and keeps at least one player from each team. A DraftKings Showdown file switches this on by itself. ★ on a FLEX row makes that player the MVP.</dd><dt>Upload file</dt><dd>a one-lineup CSV in the site's import format, built from the IDs in the list you loaded - import it on the contest's upload page instead of clicking nine players</dd></dl>
  </div></section>
 </div>
-<script src="/dfs/data-afaa56c0254b.js"></script>
+<script src="/dfs/data-0a659bab5e75.js"></script>
 <script>
 (function(){
   function $(s, r){ return (r || document).querySelector(s); }
@@ -816,6 +847,86 @@ document.addEventListener('click', function(e){
     });
     window.addEventListener('hashchange', expandHash); expandHash();
   }
+  // ---- owner 12/6 10:42 PM: the stat deck ("a little graph of the last 5 games when I click on a stats card ... a deck that has multiple pages
+  // with useful info ... some way of adjusting the prop line"). A tile with data-st (build_boards.deck_attrs) opens a panel under its row:
+  // page 1, the last five games as bars against the line (hit bars green) with the line's own ‹ › walking FanDuel's rungs (price, the model's
+  // chance, the risk tag the builder gives it, Add); page 2, the matchup and the season. Games: /b/last5.json, fetched on the first tap.
+  // Rungs: the shared legs file (window.bsSlip), the same numbers as the Parlay Builder and the betslip. ----
+  (function(){
+    var L5 = null, L5P = null;
+    function games(){ if(!L5P) L5P = fetch('/b/last5.json', {cache: 'no-cache'}).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }).then(function(d){ L5 = (d && d.p) || {}; return L5; }); return L5P; }
+    function esc(t){ return String(t == null ? '' : t).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+    function am(o){ o = Math.round(+o); return isNaN(o) ? '' : (o > 0 ? '+' + o : '−' + Math.abs(o)); }
+    var TDS = {'TD': 1, 'rush TD': 1, 'rec TD': 1, 'pass TD': 1}, STN = {'pass yds': 'passing yards', 'pass TD': 'passing TDs', 'rush yds': 'rushing yards', 'rec yds': 'receiving yards', 'rec': 'catches', 'TD': 'touchdowns', 'rush TD': 'touchdowns', 'rec TD': 'receiving TDs'};
+    function shared(){ var B = window.bsSlip; return B && B.load && B.leg && B.ladder ? B : null; }
+    function lineOf(k){ var q = String(k || '').split('|'); return q.length > 2 ? +q[2] : null; }
+    function cols(sl){ try { var cs = getComputedStyle(sl); return cs.display === 'grid' ? cs.gridTemplateColumns.split(' ').filter(Boolean).length : 1; } catch(e){ return 1; } }
+    function place(dk, tile){ var sl = tile.parentNode, ts = [].filter.call(sl.children, function(c){ return c.classList && c.classList.contains('sc'); }), n = cols(sl), i = ts.indexOf(tile);
+      var last = ts[Math.min(ts.length - 1, (Math.floor(i / n) + 1) * n - 1)] || tile; last.insertAdjacentElement('afterend', dk); }
+    function closeDk(dk){ if(!dk) return; var t = dk.__t; if(t) t.setAttribute('aria-expanded', 'false'); dk.remove(); }
+    function open(tile){
+      var sl = tile.parentNode, old = sl.querySelector(':scope > .stdk'), same = old && old.__t === tile; closeDk(old); if(same){ tile.focus({preventScroll: true}); return; }
+      var dk = document.createElement('div'); dk.className = 'stdk'; dk.__t = tile; dk.setAttribute('role', 'region');
+      var d = tile.dataset; dk.__s = {pl: d.pl, st: d.st, k: d.k || '', ks: d.k ? [d.k] : [], i: 0, g: null};
+      dk.setAttribute('aria-label', d.pl + ' ' + d.st);
+      tile.setAttribute('aria-expanded', 'true'); place(dk, tile); paint(dk);
+      games().then(function(){ if(!dk.isConnected) return; var p = L5[d.pl]; dk.__s.g = p && p[d.st] ? p[d.st] : {l5: [], all: []}; paint(dk); });
+      var B = shared(); if(B && d.k) B.load().then(function(){ if(!dk.isConnected) return; var ks = null; try { ks = B.ladder(d.k); } catch(e){ ks = null; } if(ks && ks.length > 1){ dk.__s.ks = ks; dk.__s.i = Math.max(0, ks.indexOf(d.k)); } paint(dk); }).catch(function(){});
+    }
+    function chart(S, ln){
+      var g = (S.g && S.g.l5) || [], W = 320, H = 132, top = 18, bot = 24, n = g.length;
+      if(!n) return '<p class="sdke">' + (S.g ? 'No games logged for him yet this season.' : 'Reading his games…') + '</p>';
+      var vals = g.map(function(x){ return x[2] == null ? 0 : +x[2]; }), mx = Math.max.apply(null, vals.concat([ln != null ? ln * 1.2 : 1, 1])), sc = function(v){ return (H - top - bot) * v / mx; };
+      var bw = Math.min(46, (W - 40) / n - 12), gap = (W - 40 - bw * n) / Math.max(1, n), out = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Last ' + n + ' games">';
+      g.forEach(function(x, j){ var v = x[2] == null ? null : +x[2], h = v == null ? 0 : Math.max(2, sc(v)), X = 4 + gap / 2 + j * (bw + gap), Y = H - bot - h, hit = v != null && ln != null && v >= ln;
+        out += '<rect class="sdkb' + (hit ? ' hit' : '') + '" x="' + X.toFixed(1) + '" y="' + Y.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="4"/>'
+          + '<text x="' + (X + bw / 2).toFixed(1) + '" y="' + (Y - 5).toFixed(1) + '" text-anchor="middle">' + (v == null ? '–' : esc(v)) + '</text>'
+          + '<text class="x" x="' + (X + bw / 2).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle">W' + esc(x[0]) + ' ' + esc(x[1]) + '</text>'; });
+      if(ln != null){ var y = (H - bot - sc(ln)).toFixed(1); out += '<line class="ln" x1="0" x2="' + (W - 30) + '" y1="' + y + '" y2="' + y + '"/><text class="lt" x="' + (W - 2) + '" y="' + (+y + 4) + '" text-anchor="end">' + esc(fmt(ln)) + '+</text>'; }
+      return out + '</svg>'; }
+    function fmt(v){ return (Math.round(v * 10) / 10).toString(); }
+    function count(arr, ln){ var a = (arr || []).filter(function(v){ return v != null; }); return {h: a.filter(function(v){ return v >= ln; }).length, n: a.length}; }
+    function paint(dk){
+      var S = dk.__s, t = dk.__t, d = t.dataset, td = !!TDS[S.st], B = shared(), k = S.ks[S.i] || '', L = null, rk = null;
+      if(B && k){ try { L = B.leg(k); rk = B.risk ? B.risk(k) : null; } catch(e){ L = null; } }
+      if(!L && k){ var own = ((window.__BSL || {}).legs || []).filter(function(x){ return x.k === k; })[0]; if(own) L = {o: own.o, p: own.p}; }   // before the legs file is in: the page's own leg
+      var ln = k ? lineOf(k) : (td ? 1 : null), cur = dk.querySelector('.sdkp'), sx = cur ? cur.scrollLeft : 0;
+      var c5 = ln != null && S.g ? count((S.g.l5 || []).map(function(x){ return x[2]; }), ln) : null, cs = ln != null && S.g ? count(S.g.all, ln) : null;
+      var note = c5 && c5.n ? '<p class="sdkn">' + (ln != null ? '<b>' + c5.h + ' of ' + c5.n + '</b> ' + (td && ln === 1 ? 'games with a TD' : 'over ' + esc(fmt(ln)) + '+') + ' in his last ' + c5.n + (cs && cs.n > c5.n ? ' · ' + cs.h + ' of ' + cs.n + ' this season' : '') : '') + '</p>' : '';
+      var add = '';
+      if(k){ var on = false; try { on = (JSON.parse(localStorage.getItem('bs_slipk_w' + ((window.__BSL || {}).week || '')) || '[]') || []).indexOf(k) >= 0; } catch(e){}
+        var risk = rk && rk.n >= 2 ? '<span class="rsk' + (rk.n >= 4 ? ' hi' : '') + '">' + (rk.n >= 4 ? 'High risk' : 'Some risk') + '</span>' : '';
+        add = '<div class="sdkl">' + (S.ks.length > 1 ? '<span class="lad"><button type="button" data-dd="-1"' + (S.i <= 0 ? ' disabled' : '') + ' aria-label="Easier line">‹</button><b>' + esc(fmt(ln)) + '+</b><button type="button" data-dd="1"' + (S.i >= S.ks.length - 1 ? ' disabled' : '') + ' aria-label="Longer line">›</button></span>' : '')
+          + '<span class="px"><b>' + (L ? 'FanDuel ' + am(L.o) : (S.ks.length > 1 || !B ? 'FanDuel' : '')) + '</b><small>' + (L && L.p ? 'model ' + Math.round(L.p * 100) + '%' : (L && L.nm ? 'no model read' : '')) + risk + '</small></span>'
+          + '<button type="button" class="addbs sdka' + (on ? ' on' : '') + '" data-k="' + esc(k) + '" aria-pressed="' + on + '" aria-label="' + (on ? 'In your slip: ' : 'Add to your slip: ') + esc(S.pl) + ' ' + (td && ln === 1 ? 'anytime TD' : esc(fmt(ln)) + '+ ' + esc(STN[S.st] || S.st)) + '">' + (on ? 'In slip ✓' : '+ Add') + '</button></div>'; }
+      var pj = d.pj, mk = '<div class="sdkm">'
+        + (d.tm && d.o ? '<div><span>' + esc(d.tm) + ' offense, ' + esc(STN[S.st] || S.st) + '</span><b>#' + esc(d.o) + (d.o3 ? ' · last 3 #' + esc(d.o3) : '') + '</b></div>' : '')
+        + (d.opp && d.r ? '<div><span>' + esc(d.opp) + ' defense allows</span><b>#' + esc(d.r) + (d.r3 ? ' · last 3 #' + esc(d.r3) : '') + '</b></div>' : '')
+        + '<div><span>Our projection</span><b>' + esc(pj) + (ln != null && !td ? ' · line ' + esc(fmt(ln)) + '+' : '') + '</b></div>'
+        + (S.g && S.g.all && S.g.all.length ? (function(){ var a = S.g.all.filter(function(v){ return v != null; }); if(!a.length) return ''; var av = a.reduce(function(x, y){ return x + y; }, 0) / a.length;
+            return '<div><span>This season (' + a.length + ' game' + (a.length === 1 ? '' : 's') + ')</span><b>avg ' + esc(fmt(av)) + ' · high ' + esc(fmt(Math.max.apply(null, a))) + ' · low ' + esc(fmt(Math.min.apply(null, a))) + '</b></div>'; })() : '')
+        + '</div>' + (d.r || d.o ? '<p class="sdkn">Ranks: 1 = produces or allows the most, so a low defense number is a soft matchup.</p>' : '');
+      dk.innerHTML = '<div class="sdkh"><b>' + esc(S.pl) + '<small>' + esc(td ? 'touchdowns' : STN[S.st] || S.st) + '</small></b><button type="button" class="sdkx" aria-label="Close">✕</button></div>'
+        + '<div class="sdkp" tabindex="0"><section class="sdkg" aria-label="Last games and the line">' + chart(S, ln) + note + add + '</section><section class="sdkg" aria-label="Matchup and season">' + mk + '</section></div>'
+        + '<div class="sdkd"><button type="button" data-pg="0" aria-label="Last games and the line" aria-current="true"><i></i></button><button type="button" data-pg="1" aria-label="Matchup and season"><i></i></button></div>';
+      var p = dk.querySelector('.sdkp'); if(sx) p.scrollLeft = sx;
+      p.addEventListener('scroll', function(){ var pg = Math.round(p.scrollLeft / Math.max(1, p.clientWidth)); dk.querySelectorAll('.sdkd button').forEach(function(b){ b.setAttribute('aria-current', +b.dataset.pg === pg ? 'true' : 'false'); }); }, {passive: true});
+    }
+    document.addEventListener('click', function(ev){
+      var t = ev.target; if(!t.closest) return;
+      var dk = t.closest('.stdk');
+      if(dk){ if(t.closest('.sdkx')){ var tl = dk.__t; closeDk(dk); if(tl) try { tl.focus({preventScroll: true}); } catch(e){} return; }
+        var st = t.closest('[data-dd]'); if(st && !st.disabled){ var S = dk.__s; S.i = Math.max(0, Math.min(S.ks.length - 1, S.i + (+st.dataset.dd))); paint(dk); var nb = dk.querySelector('[data-dd="' + st.dataset.dd + '"]'); if(nb && !nb.disabled) nb.focus({preventScroll: true}); return; }
+        var pg = t.closest('[data-pg]'); if(pg){ var p = dk.querySelector('.sdkp'); p.scrollTo({left: +pg.dataset.pg * p.clientWidth, behavior: 'smooth'}); return; }
+        if(t.closest('.addbs')) setTimeout(function(){ if(dk.isConnected) paint(dk); }, 0);   // the page's own handler adds it; then the button says so
+        return; }
+      var tile = t.closest('.pdetail .sl .sc[data-st]'); if(!tile || t.closest('.addbs, a, button')) return;
+      ev.preventDefault(); open(tile);
+    });
+    document.addEventListener('keydown', function(ev){ var t = ev.target; if(!t || !t.matches) return;
+      if(t.matches('.pdetail .sl .sc[data-st]') && (ev.key === 'Enter' || ev.key === ' ')){ ev.preventDefault(); open(t); return; }
+      if(ev.key === 'Escape'){ var dk = t.closest && t.closest('.stdk'); if(dk){ var tl = dk.__t; closeDk(dk); if(tl) try { tl.focus({preventScroll: true}); } catch(e){} } } });
+  })();
   // owner 12/6 10:28 PM: the weather chip opens and closes the card's rain-by-hour panel (wx_hours.py), so the card keeps its size until asked
   document.addEventListener('click', function(ev){ var w = ev.target.closest && ev.target.closest('.wx[data-wxh]'); if(!w) return; var p = document.getElementById(w.getAttribute('data-wxh')); if(!p) return;
     var o = !p.classList.contains('open'), b = w.querySelector('button.wxv'); p.classList.toggle('open', o); if(b) b.setAttribute('aria-expanded', o ? 'true' : 'false'); });
@@ -1557,6 +1668,6 @@ document.addEventListener('click',go,true);document.addEventListener('keydown',g
   }
 })();</script><nav class="nx" aria-label="Where to next"><h2>Where to next</h2><div class="nxl"><a href="/team/"><b>My team</b><small>Season-long start / sit</small></a><a href="/player/"><b>Players</b><small>Lines, hit rates, game logs</small></a><a href="/boards/"><b>Matchup Boards</b><small>Totals and scripts</small></a></div></nav>
 <p style="max-width:1360px;margin:10px auto 40px;padding:0 16px;color:var(--mute);font-size:12px;line-height:1.5">Information and analysis only, not betting advice; no outcome is guaranteed. 21+ (18+ where permitted). Problem gambling help: 1-800-GAMBLER. BetSweep is not affiliated with FanDuel or the NFL. Follow <a href="https://x.com/bet_sweep" style="color:var(--ink)">@bet_sweep on X</a> and <a href="https://www.instagram.com/bet_sweep" style="color:var(--ink)">Instagram</a>. Questions, corrections or a leg that graded wrong: <a href="mailto:support@betsweep.co" style="color:var(--ink)">support@betsweep.co</a>. BetSweep may earn a commission when you bet through links on this site; it never changes a pick or a grade (<a href="/responsible-gambling/" style="color:var(--ink)">disclosures</a>). © 2026 BetSweep LLC. BetSweep™ is a trademark of BetSweep LLC (U.S. Serial No. 50169404). · <a href="/guide/" style="color:var(--ink)">How to read BetSweep</a> · <a href="/how/#data" style="color:var(--ink)">Data sources</a> · <a href="/terms/" style="color:var(--ink)">Terms</a> · <a href="/privacy/" style="color:var(--ink)">Privacy</a> · <a href="/responsible-gambling/" style="color:var(--ink)">Responsible gambling</a>.</p><nav class="apptabs" aria-label="app tabs"><a href="/" class=""><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span>Today</span></a><a href="/boards/" class=""><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg><span>Boards</span></a><a href="/build/" class=""><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/><circle cx="12" cy="12" r="9"/></svg><span>Builder</span></a><a href="/live/" class=""><svg viewBox="0 0 24 24"><path d="M4 12h3l2-6 4 12 2-6h5"/></svg><span>Live</span></a><a href="/sports/" class="spt "><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9" ry="5.5" transform="rotate(-35 12 12)"/><path d="M9.5 14.5l5-5M10 11.5l2.5 2.5M11.8 9.7l2.5 2.5"/></svg><span>NFL</span></a></nav>
-<script src="/s/app-d1e799f4f8.js" defer></script>
+<script src="/s/app-0d0797fdbf.js" defer></script>
 </body>
 </html>

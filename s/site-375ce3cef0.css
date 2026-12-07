@@ -840,6 +840,37 @@ button.bsldr:hover{border-color:var(--ink)}
 .bsdr .bsdr2 > *{box-sizing:border-box;align-self:stretch;justify-self:stretch;flex:1 1 100%;min-width:0} .bsdr .bsdr2 > .tgt,.bsdr .bsdr2 > details.more2{display:block;width:auto} .bsdr .bsdr2 > h2 > .n{display:none} .bsdr .bsdr2 > .tgt .ends span:nth-child(2){display:none}    /* owner 11/14: Save on screen beside FanDuel on a phone (tests/builder_save_pop.py): the pinned one, not a second one in the tools row */
 
 
+/* owner 12/6 10:42 PM: a stat tile opens its deck under the tile's row - last five games against the line, the line itself (FanDuel's rungs,
+   price, the model's chance, Add) and the matchup; two pages side by side, swiped or picked by the dots */
+.pl .pdetail .sc[data-st]{cursor:pointer} .pl .pdetail .sc[data-st]:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.pl .pdetail .sc[data-st][aria-expanded="true"]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset}
+.pl .pdetail .sc[data-st] .sch small::after{content:"\203A";display:inline-block;margin-left:4px;opacity:.55;transition:transform .15s} .pl .pdetail .sc[data-st][aria-expanded="true"] .sch small::after{transform:rotate(90deg)}
+.sl > .stdk{flex:0 0 100%}
+
+.stdk{grid-column:1/-1;border:1px solid var(--line);border-radius:12px;background:var(--card,var(--bg));overflow:hidden;min-width:0}
+.stdk .sdkh{display:flex;align-items:center;gap:8px;padding:8px 8px 4px 12px} .stdk .sdkh b{flex:1;min-width:0;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stdk .sdkh b small{font-weight:500;color:var(--mute);font-size:12px;margin-left:4px}
+.stdk .sdkx{flex:none;width:36px;height:36px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:16px;line-height:1;cursor:pointer}
+.stdk .sdkp{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch} .stdk .sdkp::-webkit-scrollbar{display:none}
+.stdk .sdkg{flex:0 0 100%;min-width:0;scroll-snap-align:start;padding:2px 12px 10px;box-sizing:border-box}
+.stdk svg{display:block;width:100%;height:auto;overflow:visible}
+.stdk svg .sdkb{fill:color-mix(in srgb,var(--mute) 38%,transparent)} .stdk svg .sdkb.hit{fill:var(--good)}
+.stdk svg .ln{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:5 4} .stdk svg text{fill:var(--ink);font-size:11px;font-family:inherit} .stdk svg text.x{fill:var(--mute);font-size:10px} .stdk svg text.lt{font-weight:700;font-size:10.5px}
+.stdk .sdkn{margin:4px 0 8px;font-size:12.5px;color:var(--mute)} .stdk .sdkn b{color:var(--ink)}
+.stdk .sdkl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.stdk .sdkl .lad{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.stdk .sdkl .lad button{width:34px;height:36px;border:0;background:none;color:var(--ink);font:inherit;font-size:18px;cursor:pointer} .stdk .sdkl .lad button:disabled{opacity:.3;cursor:default}
+.stdk .sdkl .lad b{min-width:46px;text-align:center;font-variant-numeric:tabular-nums;font-size:15px}
+.stdk .sdkl .px{display:grid;line-height:1.2;font-variant-numeric:tabular-nums} .stdk .sdkl .px b{font-size:15px} .stdk .sdkl .px small{font-size:11.5px;color:var(--mute)}
+.stdk .sdkl .px small .rsk{margin-left:4px;font-weight:700;color:var(--warn)} .stdk .sdkl .px small .rsk.hi{color:var(--bad)}
+.stdk .sdkl .addbs.sdka{margin-left:auto;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--red,#d33);background:none;color:var(--ink);font:inherit;font-weight:700;font-size:13.5px;cursor:pointer}
+.stdk .sdkl .addbs.sdka.on{background:var(--red,#d33);color:#fff}
+.stdk .sdkm{display:grid;gap:8px;margin:2px 0 6px} .stdk .sdkm div{display:flex;justify-content:space-between;gap:10px;font-size:13px;border-bottom:1px solid var(--line);padding-bottom:6px} .stdk .sdkm div:last-child{border-bottom:0}
+.stdk .sdkm div span{color:var(--mute)} .stdk .sdkm div b{text-align:right;font-variant-numeric:tabular-nums}
+.stdk .sdkd{display:flex;justify-content:center;gap:6px;padding:0 0 9px} .stdk .sdkd button{width:22px;height:22px;border:0;background:none;padding:0;cursor:pointer;display:grid;place-items:center}
+.stdk .sdkd button i{width:7px;height:7px;border-radius:50%;background:var(--line)} .stdk .sdkd button[aria-current="true"] i{background:var(--ink)}
+.stdk .sdke{padding:14px 12px;font-size:13px;color:var(--mute)}
+
 .bsdr .bsdr2{display:block} .bsdr .bsdrin .bsdr2 > ul.legs2{list-style:none;padding:0} .bsdr .bsdrin .bsdr2 > ul.legs2 > li.l2 > .t > .ln2{flex-wrap:wrap} .bsdr .bsdrin .bsdr2 > .price,.bsdr .bsdrin .bsdr2 > ul.legs2,.bsdr .bsdrin .bsdr2 > .bsdrno{margin-left:0;margin-right:0} .bsdr .bsdrin .bsdr2 > .acts.books3,.bsdr .bsdrin .bsdr2 > .acts.tools2,.bsdr .bsdrin .bsdr2 > .note{padding-left:0;padding-right:0}
 .bsdr .bsdr2 > .acts.tools2 > button:disabled{opacity:.45;cursor:default} .bsdr .bsdr2 > .acts.tools2 > .bsdrpost{border-color:var(--red)} .bsdr .bsdr2 > .bsdrf{margin-top:2px}
 .bsdr .bsdr2 > ul.legs2 > li.l2.off > .t > b,.bsdr .bsdr2 > ul.legs2 > li.l2.off > em.o2{color:var(--mute);text-decoration:line-through} .bsdr .bsdr2 > ul.legs2 > li.l2.off > .t > small{color:var(--bad)}

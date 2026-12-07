@@ -68,6 +68,86 @@
     });
     window.addEventListener('hashchange', expandHash); expandHash();
   }
+  // ---- owner 12/6 10:42 PM: the stat deck ("a little graph of the last 5 games when I click on a stats card ... a deck that has multiple pages
+  // with useful info ... some way of adjusting the prop line"). A tile with data-st (build_boards.deck_attrs) opens a panel under its row:
+  // page 1, the last five games as bars against the line (hit bars green) with the line's own ‹ › walking FanDuel's rungs (price, the model's
+  // chance, the risk tag the builder gives it, Add); page 2, the matchup and the season. Games: /b/last5.json, fetched on the first tap.
+  // Rungs: the shared legs file (window.bsSlip), the same numbers as the Parlay Builder and the betslip. ----
+  (function(){
+    var L5 = null, L5P = null;
+    function games(){ if(!L5P) L5P = fetch('/b/last5.json', {cache: 'no-cache'}).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }).then(function(d){ L5 = (d && d.p) || {}; return L5; }); return L5P; }
+    function esc(t){ return String(t == null ? '' : t).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+    function am(o){ o = Math.round(+o); return isNaN(o) ? '' : (o > 0 ? '+' + o : '−' + Math.abs(o)); }
+    var TDS = {'TD': 1, 'rush TD': 1, 'rec TD': 1, 'pass TD': 1}, STN = {'pass yds': 'passing yards', 'pass TD': 'passing TDs', 'rush yds': 'rushing yards', 'rec yds': 'receiving yards', 'rec': 'catches', 'TD': 'touchdowns', 'rush TD': 'touchdowns', 'rec TD': 'receiving TDs'};
+    function shared(){ var B = window.bsSlip; return B && B.load && B.leg && B.ladder ? B : null; }
+    function lineOf(k){ var q = String(k || '').split('|'); return q.length > 2 ? +q[2] : null; }
+    function cols(sl){ try { var cs = getComputedStyle(sl); return cs.display === 'grid' ? cs.gridTemplateColumns.split(' ').filter(Boolean).length : 1; } catch(e){ return 1; } }
+    function place(dk, tile){ var sl = tile.parentNode, ts = [].filter.call(sl.children, function(c){ return c.classList && c.classList.contains('sc'); }), n = cols(sl), i = ts.indexOf(tile);
+      var last = ts[Math.min(ts.length - 1, (Math.floor(i / n) + 1) * n - 1)] || tile; last.insertAdjacentElement('afterend', dk); }
+    function closeDk(dk){ if(!dk) return; var t = dk.__t; if(t) t.setAttribute('aria-expanded', 'false'); dk.remove(); }
+    function open(tile){
+      var sl = tile.parentNode, old = sl.querySelector(':scope > .stdk'), same = old && old.__t === tile; closeDk(old); if(same){ tile.focus({preventScroll: true}); return; }
+      var dk = document.createElement('div'); dk.className = 'stdk'; dk.__t = tile; dk.setAttribute('role', 'region');
+      var d = tile.dataset; dk.__s = {pl: d.pl, st: d.st, k: d.k || '', ks: d.k ? [d.k] : [], i: 0, g: null};
+      dk.setAttribute('aria-label', d.pl + ' ' + d.st);
+      tile.setAttribute('aria-expanded', 'true'); place(dk, tile); paint(dk);
+      games().then(function(){ if(!dk.isConnected) return; var p = L5[d.pl]; dk.__s.g = p && p[d.st] ? p[d.st] : {l5: [], all: []}; paint(dk); });
+      var B = shared(); if(B && d.k) B.load().then(function(){ if(!dk.isConnected) return; var ks = null; try { ks = B.ladder(d.k); } catch(e){ ks = null; } if(ks && ks.length > 1){ dk.__s.ks = ks; dk.__s.i = Math.max(0, ks.indexOf(d.k)); } paint(dk); }).catch(function(){});
+    }
+    function chart(S, ln){
+      var g = (S.g && S.g.l5) || [], W = 320, H = 132, top = 18, bot = 24, n = g.length;
+      if(!n) return '<p class="sdke">' + (S.g ? 'No games logged for him yet this season.' : 'Reading his games…') + '</p>';
+      var vals = g.map(function(x){ return x[2] == null ? 0 : +x[2]; }), mx = Math.max.apply(null, vals.concat([ln != null ? ln * 1.2 : 1, 1])), sc = function(v){ return (H - top - bot) * v / mx; };
+      var bw = Math.min(46, (W - 40) / n - 12), gap = (W - 40 - bw * n) / Math.max(1, n), out = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Last ' + n + ' games">';
+      g.forEach(function(x, j){ var v = x[2] == null ? null : +x[2], h = v == null ? 0 : Math.max(2, sc(v)), X = 4 + gap / 2 + j * (bw + gap), Y = H - bot - h, hit = v != null && ln != null && v >= ln;
+        out += '<rect class="sdkb' + (hit ? ' hit' : '') + '" x="' + X.toFixed(1) + '" y="' + Y.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="4"/>'
+          + '<text x="' + (X + bw / 2).toFixed(1) + '" y="' + (Y - 5).toFixed(1) + '" text-anchor="middle">' + (v == null ? '–' : esc(v)) + '</text>'
+          + '<text class="x" x="' + (X + bw / 2).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle">W' + esc(x[0]) + ' ' + esc(x[1]) + '</text>'; });
+      if(ln != null){ var y = (H - bot - sc(ln)).toFixed(1); out += '<line class="ln" x1="0" x2="' + (W - 30) + '" y1="' + y + '" y2="' + y + '"/><text class="lt" x="' + (W - 2) + '" y="' + (+y + 4) + '" text-anchor="end">' + esc(fmt(ln)) + '+</text>'; }
+      return out + '</svg>'; }
+    function fmt(v){ return (Math.round(v * 10) / 10).toString(); }
+    function count(arr, ln){ var a = (arr || []).filter(function(v){ return v != null; }); return {h: a.filter(function(v){ return v >= ln; }).length, n: a.length}; }
+    function paint(dk){
+      var S = dk.__s, t = dk.__t, d = t.dataset, td = !!TDS[S.st], B = shared(), k = S.ks[S.i] || '', L = null, rk = null;
+      if(B && k){ try { L = B.leg(k); rk = B.risk ? B.risk(k) : null; } catch(e){ L = null; } }
+      if(!L && k){ var own = ((window.__BSL || {}).legs || []).filter(function(x){ return x.k === k; })[0]; if(own) L = {o: own.o, p: own.p}; }   // before the legs file is in: the page's own leg
+      var ln = k ? lineOf(k) : (td ? 1 : null), cur = dk.querySelector('.sdkp'), sx = cur ? cur.scrollLeft : 0;
+      var c5 = ln != null && S.g ? count((S.g.l5 || []).map(function(x){ return x[2]; }), ln) : null, cs = ln != null && S.g ? count(S.g.all, ln) : null;
+      var note = c5 && c5.n ? '<p class="sdkn">' + (ln != null ? '<b>' + c5.h + ' of ' + c5.n + '</b> ' + (td && ln === 1 ? 'games with a TD' : 'over ' + esc(fmt(ln)) + '+') + ' in his last ' + c5.n + (cs && cs.n > c5.n ? ' · ' + cs.h + ' of ' + cs.n + ' this season' : '') : '') + '</p>' : '';
+      var add = '';
+      if(k){ var on = false; try { on = (JSON.parse(localStorage.getItem('bs_slipk_w' + ((window.__BSL || {}).week || '')) || '[]') || []).indexOf(k) >= 0; } catch(e){}
+        var risk = rk && rk.n >= 2 ? '<span class="rsk' + (rk.n >= 4 ? ' hi' : '') + '">' + (rk.n >= 4 ? 'High risk' : 'Some risk') + '</span>' : '';
+        add = '<div class="sdkl">' + (S.ks.length > 1 ? '<span class="lad"><button type="button" data-dd="-1"' + (S.i <= 0 ? ' disabled' : '') + ' aria-label="Easier line">‹</button><b>' + esc(fmt(ln)) + '+</b><button type="button" data-dd="1"' + (S.i >= S.ks.length - 1 ? ' disabled' : '') + ' aria-label="Longer line">›</button></span>' : '')
+          + '<span class="px"><b>' + (L ? 'FanDuel ' + am(L.o) : (S.ks.length > 1 || !B ? 'FanDuel' : '')) + '</b><small>' + (L && L.p ? 'model ' + Math.round(L.p * 100) + '%' : (L && L.nm ? 'no model read' : '')) + risk + '</small></span>'
+          + '<button type="button" class="addbs sdka' + (on ? ' on' : '') + '" data-k="' + esc(k) + '" aria-pressed="' + on + '" aria-label="' + (on ? 'In your slip: ' : 'Add to your slip: ') + esc(S.pl) + ' ' + (td && ln === 1 ? 'anytime TD' : esc(fmt(ln)) + '+ ' + esc(STN[S.st] || S.st)) + '">' + (on ? 'In slip ✓' : '+ Add') + '</button></div>'; }
+      var pj = d.pj, mk = '<div class="sdkm">'
+        + (d.tm && d.o ? '<div><span>' + esc(d.tm) + ' offense, ' + esc(STN[S.st] || S.st) + '</span><b>#' + esc(d.o) + (d.o3 ? ' · last 3 #' + esc(d.o3) : '') + '</b></div>' : '')
+        + (d.opp && d.r ? '<div><span>' + esc(d.opp) + ' defense allows</span><b>#' + esc(d.r) + (d.r3 ? ' · last 3 #' + esc(d.r3) : '') + '</b></div>' : '')
+        + '<div><span>Our projection</span><b>' + esc(pj) + (ln != null && !td ? ' · line ' + esc(fmt(ln)) + '+' : '') + '</b></div>'
+        + (S.g && S.g.all && S.g.all.length ? (function(){ var a = S.g.all.filter(function(v){ return v != null; }); if(!a.length) return ''; var av = a.reduce(function(x, y){ return x + y; }, 0) / a.length;
+            return '<div><span>This season (' + a.length + ' game' + (a.length === 1 ? '' : 's') + ')</span><b>avg ' + esc(fmt(av)) + ' · high ' + esc(fmt(Math.max.apply(null, a))) + ' · low ' + esc(fmt(Math.min.apply(null, a))) + '</b></div>'; })() : '')
+        + '</div>' + (d.r || d.o ? '<p class="sdkn">Ranks: 1 = produces or allows the most, so a low defense number is a soft matchup.</p>' : '');
+      dk.innerHTML = '<div class="sdkh"><b>' + esc(S.pl) + '<small>' + esc(td ? 'touchdowns' : STN[S.st] || S.st) + '</small></b><button type="button" class="sdkx" aria-label="Close">✕</button></div>'
+        + '<div class="sdkp" tabindex="0"><section class="sdkg" aria-label="Last games and the line">' + chart(S, ln) + note + add + '</section><section class="sdkg" aria-label="Matchup and season">' + mk + '</section></div>'
+        + '<div class="sdkd"><button type="button" data-pg="0" aria-label="Last games and the line" aria-current="true"><i></i></button><button type="button" data-pg="1" aria-label="Matchup and season"><i></i></button></div>';
+      var p = dk.querySelector('.sdkp'); if(sx) p.scrollLeft = sx;
+      p.addEventListener('scroll', function(){ var pg = Math.round(p.scrollLeft / Math.max(1, p.clientWidth)); dk.querySelectorAll('.sdkd button').forEach(function(b){ b.setAttribute('aria-current', +b.dataset.pg === pg ? 'true' : 'false'); }); }, {passive: true});
+    }
+    document.addEventListener('click', function(ev){
+      var t = ev.target; if(!t.closest) return;
+      var dk = t.closest('.stdk');
+      if(dk){ if(t.closest('.sdkx')){ var tl = dk.__t; closeDk(dk); if(tl) try { tl.focus({preventScroll: true}); } catch(e){} return; }
+        var st = t.closest('[data-dd]'); if(st && !st.disabled){ var S = dk.__s; S.i = Math.max(0, Math.min(S.ks.length - 1, S.i + (+st.dataset.dd))); paint(dk); var nb = dk.querySelector('[data-dd="' + st.dataset.dd + '"]'); if(nb && !nb.disabled) nb.focus({preventScroll: true}); return; }
+        var pg = t.closest('[data-pg]'); if(pg){ var p = dk.querySelector('.sdkp'); p.scrollTo({left: +pg.dataset.pg * p.clientWidth, behavior: 'smooth'}); return; }
+        if(t.closest('.addbs')) setTimeout(function(){ if(dk.isConnected) paint(dk); }, 0);   // the page's own handler adds it; then the button says so
+        return; }
+      var tile = t.closest('.pdetail .sl .sc[data-st]'); if(!tile || t.closest('.addbs, a, button')) return;
+      ev.preventDefault(); open(tile);
+    });
+    document.addEventListener('keydown', function(ev){ var t = ev.target; if(!t || !t.matches) return;
+      if(t.matches('.pdetail .sl .sc[data-st]') && (ev.key === 'Enter' || ev.key === ' ')){ ev.preventDefault(); open(t); return; }
+      if(ev.key === 'Escape'){ var dk = t.closest && t.closest('.stdk'); if(dk){ var tl = dk.__t; closeDk(dk); if(tl) try { tl.focus({preventScroll: true}); } catch(e){} } } });
+  })();
   // owner 12/6 10:28 PM: the weather chip opens and closes the card's rain-by-hour panel (wx_hours.py), so the card keeps its size until asked
   document.addEventListener('click', function(ev){ var w = ev.target.closest && ev.target.closest('.wx[data-wxh]'); if(!w) return; var p = document.getElementById(w.getAttribute('data-wxh')); if(!p) return;
     var o = !p.classList.contains('open'), b = w.querySelector('button.wxv'); p.classList.toggle('open', o); if(b) b.setAttribute('aria-expanded', o ? 'true' : 'false'); });
