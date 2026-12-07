@@ -71,7 +71,7 @@ a{color:var(--ink)}
 @media (max-width:860px){ .msg .wrap{grid-template-columns:1fr} .msg .inbox{position:static;max-height:none} .msg.inroom .inbox{display:none} .msg:not(.inroom) .room{display:none} .msg.inroom h1,.msg.inroom .lede{display:none} }
 .msg .ibh{display:flex;gap:6px;padding:10px;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .msg .ibh .tabs{display:flex;gap:4px;flex:1 1 auto} .msg .ibh .tabs button{min-height:36px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line);background:none;color:var(--ink);font-family:var(--display);font-weight:700;font-size:14px;letter-spacing:.04em;text-transform:uppercase}
-.msg .ibh .tabs button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)} .msg .ibh .tabs b{display:inline-block;min-width:18px;margin-left:5px;padding:0 5px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;line-height:18px}
+.msg .ibh .tabs button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)} .msg .ibh .tabs b{display:inline-block;min-width:18px;margin-left:5px;padding:0 5px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;line-height:18px} .msg .ibh .tabs b[hidden]{display:none}   /* 12/7: a 0 showed on Requests */
 .msg .ibh .nw{display:flex;gap:6px} .msg .ibh .nw button{min-height:36px;padding:0 11px;border-radius:999px;border:0;background:var(--red);color:#fff;font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.04em;text-transform:uppercase}
 .msg .ibh .nw button.g{background:var(--chalk);color:var(--ink)} .msg .ibh .nw button.set{width:36px;height:36px;padding:0;border-radius:50%;border:1.5px solid var(--line);background:none;color:var(--ink);font-size:16px}
 .msg .rows{list-style:none;margin:0;padding:4px;overflow-y:auto}
@@ -140,6 +140,16 @@ a{color:var(--ink)}
 .msgdlg .menu{list-style:none;margin:0;padding:0} .msgdlg .menu li button{width:100%;text-align:left;min-height:48px;padding:0 6px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font-size:16px}
 .msgdlg .menu li button.bad{color:var(--bad)} .msgdlg .radio label{display:flex;gap:10px;align-items:center;text-transform:none;letter-spacing:0;font-size:15px;color:var(--ink);margin:0;padding:10px 0;border-bottom:1px solid var(--line)}
 .msgdlg .note{font-size:13px;color:var(--mute);line-height:1.45;margin:10px 0 0} .msgdlg .ok{color:var(--good)}
+/* 12/7: the Inner Circle - one warm accent, used only for it */
+.msg .rows li.ic button{background:linear-gradient(90deg,color-mix(in srgb,#c9a227 20%,transparent),transparent 70%)}
+.msg .icb,.msg .hb{display:inline-block;margin-left:6px;padding:0 6px;border-radius:5px;background:#c9a227;color:#141a24;font-family:var(--display);font-weight:800;font-size:11px;letter-spacing:.06em;line-height:17px;vertical-align:2px;text-transform:uppercase}
+.msg .icbar{display:flex;gap:6px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line)}
+.msg .icbar .icf{display:flex;gap:4px;flex:1 1 auto;min-width:0} .msg .icbar .icp{flex:none}
+.msg .icbar button{min-height:34px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line);background:none;color:var(--ink);font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.msg .icbar .icf button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)} .msg .icbar .icp[aria-pressed=true]{background:#c9a227;border-color:#c9a227;color:#141a24}
+.msg .cmp .bell{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:none;font-size:18px;flex:none;filter:grayscale(1);opacity:.6}
+@media (max-width:430px){ .msg .cmp .row:has(.bell) .sl{font-size:0;padding:0 11px} .msg .cmp .row:has(.bell) .sl::before{content:"🎟️";font-size:18px} }
+.msg .cmp .bell[aria-pressed=true]{border-color:#c9a227;background:color-mix(in srgb,#c9a227 22%,transparent);filter:none;opacity:1}
 .sctabs{display:flex;gap:6px;box-sizing:border-box;width:calc(100% - 28px);max-width:420px;margin:12px auto 10px;padding:4px;border-radius:12px;background:color-mix(in srgb,var(--ink) 7%,transparent)}
 .sctabs a{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;border-radius:9px;font-family:var(--display);font-weight:800;font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);text-decoration:none}
 .sctabs a.on{background:var(--card,var(--bg));color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.18)}
@@ -156,11 +166,12 @@ a{color:var(--ink)}
  <p class="lede">DMs, group chats and the Lounge. Drop a slip in a chat and everyone can tail it in one tap.</p>
  <div id="mstage"><div class="card0"><p>Loading…</p></div></div>
 </div>
-<script>window.__MSGCFG = {"emoji": ["🏈", "🔥", "🔒", "💰", "🎯", "🚀", "🐐", "👑", "💎", "🍀", "⚡", "🎲"], "reacts": ["🔥", "🔒", "💰", "😬", "🫡", "😂"], "week": 13};</script>
+<script>window.__MSGCFG = {"emoji": ["🏈", "🔥", "🔒", "💰", "🎯", "🚀", "🐐", "👑", "💎", "🍀", "⚡", "🎲"], "reacts": ["🔥", "🔒", "💰", "😬", "🫡", "😂"], "week": 13, "pings": false};</script>
 <script>
 (function(){
   var CFG = window.__MSGCFG || {}, W = CFG.week || +(window.__BSW || 0), root = document.getElementById('msg'), stage = document.getElementById('mstage');
   var A = null, C = null, ME = null, PROF = {}, ROOMS = [], TAB = 'chats', CUR = null, MSGS = [], RX = {}, REPLY = null, ATT = null, CH = null, POLL = null, IPOLL = null, SAFE = {};
+  var IC = null, ICK = null, PING = false, HONLY = false, BELL = true;   // 12/7: the Inner Circle {id, host}, my ping switch, "@host only", the host's 🔔
   function $(q, r){ return (r || document).querySelector(q); }
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); }
   function err(e){ var m = (e && (e.message || e.error_description)) || String(e || ''); return m.replace(/^.*?exception:?\s*/i, ''); }
@@ -229,49 +240,103 @@ a{color:var(--ink)}
   // its number and one older than the last shown is dropped.
   var ISEQ = 0, ISHOWN = 0, LSEQ = 0, LSHOWN = 0;
   function inbox(cb){ var my = ++ISEQ; C.rpc('msg_inbox').then(function(r){ if(my < ISHOWN){ if(cb) cb(); return; } ISHOWN = my; if(r.error){ $('#rows').innerHTML = '<li class="empty">' + esc(err(r.error)) + '</li>'; return; }
-    ROOMS = r.data || []; ROOMS.forEach(function(x){ (x.people || []).forEach(function(p){ PROF[p.id] = p; }); }); rows(); if(CUR) head(); badge(); if(cb) cb(); }); }
+    ROOMS = r.data || []; ROOMS.forEach(function(x){ (x.people || []).forEach(function(p){ PROF[p.id] = p; }); }); circ(function(){ rows(); if(CUR) head(); badge(); if(cb) cb(); }); }); }
+  // owner 12/7 8:17 AM: the Inner Circle (sql/circle_v1.sql). Row-level security shows a reader only the rooms they are in, so asking for
+  // the one flagged circle finds it only for its members and the people invited. Asked again only when the reader's groups change; before
+  // the SQL runs the column is missing and IC stays null, so nothing below shows.
+  function circ(cb){ var k = ROOMS.filter(function(x){ return x.kind === 'group'; }).map(function(x){ return x.room_id + ':' + x.state; }).join(',');
+    if(k === ICK){ if(cb) cb(); return; } ICK = k;
+    var done = function(){ if(cb){ var c = cb; cb = null; c(); } };
+    if(!k){ IC = null; return done(); }
+    C.from('msg_rooms').select('id,owner').eq('circle', true).limit(1).then(function(r){ var x = r && !r.error && r.data && r.data[0];
+      IC = x ? {id: x.id, host: x.owner} : null; if(!IC) return done();
+      C.from('msg_members').select('ping').eq('room_id', IC.id).eq('user_id', ME.id).then(function(p){ PING = !!(p && p.data && p.data[0] && p.data[0].ping); done(); }, done); }, function(){ IC = null; done(); }); }
+  function isIC(x){ return !!(IC && x && x.room_id === IC.id); }
+  function amHost(){ return !!(IC && ME && IC.host === ME.id); }
+  function hostH(){ var p = IC && PROF[IC.host]; return p && p.h ? p.h : 'the host'; }
   function badge(){ if(window.bsMsgBadge) window.bsMsgBadge(ROOMS.reduce(function(t, m){ return t + (m.room_id === CUR ? 0 : m.state === 'request' ? Math.max(1, m.unread || 0) : (m.muted ? 0 : (m.unread || 0))); }, 0)); }
   function roomOf(id){ return ROOMS.filter(function(x){ return x.room_id === id; })[0]; }
   function others(x){ return (x.people || []).filter(function(p){ return p.id !== ME.id; }); }
   function title(x){ if(x.kind === 'lounge') return {t: 'The Lounge', a: '<i class="av grp" aria-hidden="true">🏈</i>'};
-    if(x.kind === 'group') return {t: x.name, a: '<i class="av grp" aria-hidden="true">' + esc(x.emoji || '💬') + '</i>'};
+    if(x.kind === 'group') return {t: x.name, a: '<i class="av grp" aria-hidden="true">' + esc(x.emoji || '💬') + '</i>', b: isIC(x) && !/^\s*inner circle\s*$/i.test(x.name || '') ? '<span class="icb">Inner Circle</span>' : ''};
     var o = others(x)[0] || {h: 'Someone'}; return {t: '@' + o.h, b: ai(o), a: av(o)}; }
+  function pin(x){ return isIC(x) ? -2 : x.kind === 'lounge' ? -1 : 0; }   // 12/7: the Inner Circle first, then the Lounge
   function rows(){ var ul = $('#rows'); if(!ul) return; var req = ROOMS.filter(function(x){ return x.state === 'request'; }), n = $('#reqn');
     n.hidden = !req.length; n.textContent = req.length;
-    var list = TAB === 'req' ? req : ROOMS.filter(function(x){ return x.state === 'active'; }).sort(function(a, b){ return (a.kind === 'lounge' ? -1 : 0) - (b.kind === 'lounge' ? -1 : 0) || new Date(b.last_at) - new Date(a.last_at); });
+    var list = TAB === 'req' ? req : ROOMS.filter(function(x){ return x.state === 'active'; }).sort(function(a, b){ return pin(a) - pin(b) || new Date(b.last_at) - new Date(a.last_at); });
     if(!list.length){ ul.innerHTML = '<li class="empty">' + (TAB === 'req' ? 'No requests. Messages from people you don’t follow land here first, and nothing they send reaches your chats until you accept.' : 'No chats yet. Tap + DM to message someone, or + Group to start one for your crew.') + '</li>'; return; }
-    ul.innerHTML = list.map(function(x){ var t = title(x), pv = x.last_body ? (x.kind !== 'dm' && x.last_handle ? x.last_handle + ': ' : '') + x.last_body : (x.kind === 'lounge' ? 'BetSweep’s open room. Be cool, talk ball.' : x.state === 'request' ? 'Wants to chat' : 'Say hi');
-      return '<li' + (x.kind === 'lounge' ? ' class="lg"' : '') + '><button type="button" data-room="' + x.room_id + '"' + (CUR === x.room_id ? ' aria-current="true"' : '') + '>' + t.a + '<span class="nm">' + esc(t.t) + (t.b || '') + '</span><span class="tm">' + (x.last_body ? ago(x.last_at) : '') + '</span>' +
+    ul.innerHTML = list.map(function(x){ var t = title(x), pv = x.last_body ? (x.kind !== 'dm' && x.last_handle ? x.last_handle + ': ' : '') + x.last_body : (x.kind === 'lounge' ? 'BetSweep’s open room. Be cool, talk ball.' : x.state === 'request' ? (isIC(x) ? 'You’re invited' : 'Wants to chat') : 'Say hi');
+      return '<li' + (x.kind === 'lounge' ? ' class="lg"' : isIC(x) ? ' class="ic"' : '') + '><button type="button" data-room="' + x.room_id + '"' + (CUR === x.room_id ? ' aria-current="true"' : '') + '>' + t.a + '<span class="nm">' + esc(t.t) + (t.b || '') + '</span><span class="tm">' + (x.last_body ? ago(x.last_at) : '') + '</span>' +
         '<span class="pv">' + esc(pv) + '</span>' + (x.unread && !x.muted ? '<span class="un">' + (x.unread > 99 ? '99+' : x.unread) + '</span>' : x.muted ? '<span class="mu" title="Muted">🔕</span>' : '') + '</button></li>'; }).join(''); }
 
   // ---- one chat ----
-  function open(id, fromPop){ if(!id) return; CUR = id; REPLY = null; ATT = null; MSGS = []; RX = {}; root.classList.add('inroom'); if(!fromPop) history.pushState(null, '', '#r=' + id);
+  function open(id, fromPop){ if(!id) return; CUR = id; REPLY = null; ATT = null; MSGS = []; RX = {}; HONLY = false; BELL = true; root.classList.add('inroom'); if(!fromPop) history.pushState(null, '', '#r=' + id);
     var x = roomOf(id); if(!x) return inbox(function(){ if(roomOf(id)) open(id, true); else close(); });
     $('#room').innerHTML = '<div class="rh"><button type="button" class="bk" aria-label="Back to chats">←</button>' + title(x).a + '<div class="tt" id="rtt"></div><button type="button" class="mn" aria-label="Chat options">⋯</button></div><div id="rbanner"></div><div class="feed" id="feed" tabindex="0"></div>' +
-      '<div class="cmp" data-nobar><div class="rpto" id="rpto" hidden></div><div class="att" id="att" hidden></div><div class="row"><button type="button" class="sl" id="addslip" title="Attach the slip you have in your betslip">+ Slip</button><textarea id="txt" rows="1" maxlength="2000" placeholder="Message" aria-label="Message"></textarea><button type="button" class="go" id="send" aria-label="Send">➤</button></div><div class="hint" id="hint"></div></div>';
+      '<div class="cmp" data-nobar><div class="rpto" id="rpto" hidden></div><div class="att" id="att" hidden></div><div class="row"><button type="button" class="sl" id="addslip" title="Attach the slip you have in your betslip">+ Slip</button>' +
+      (CFG.pings && isIC(x) && amHost() ? '<button type="button" class="bell" id="bell" aria-pressed="true" aria-label="Ping members who turned pings on" title="Ping members who turned pings on">🔔</button>' : '') + '<textarea id="txt" rows="1" maxlength="2000" placeholder="Message" aria-label="Message"></textarea><button type="button" class="go" id="send" aria-label="Send">➤</button></div><div class="hint" id="hint"></div></div>';
     $('#room .bk').addEventListener('click', function(){ close(); }); $('#room .mn').addEventListener('click', menu);
     var ta = $('#txt'); ta.addEventListener('input', function(){ ta.style.height = 'auto'; ta.style.height = Math.min(160, ta.scrollHeight) + 'px'; });
     ta.addEventListener('keydown', function(e){ if(e.key === 'Enter' && !e.shiftKey && !('ontouchstart' in window)){ e.preventDefault(); send(); } });
     $('#send').addEventListener('click', send); $('#addslip').addEventListener('click', attach);
+    var bl = $('#bell'); if(bl) bl.addEventListener('click', function(){ BELL = !BELL; bell(); $('#hint').textContent = BELL ? '' : 'This post won’t ping anyone.'; });
     $('#feed').addEventListener('click', feedClick);
+    if(innerWidth <= 860) window.scrollTo(0, 0); fit();
     head(); rows(); load(true); live(); C.rpc('msg_read', {p_room: id}).then(function(){ var y = roomOf(id); if(y){ y.unread = 0; rows(); badge(); } }); }
+  // 12/7 (found while testing the Inner Circle on a phone): the open chat was sized to the screen, not to the space above the bottom tab
+  // bar, and the page's 10% phone zoom made it taller still, so the tabs covered the message box until you scrolled. On a phone the room
+  // now starts at the top of the page and ends just above the tabs, measured (zoom, notch and tab bar included).
+  function fit(){ var r = $('#room'); if(!r) return; r.style.height = ''; if(innerWidth > 860 || !root.classList.contains('inroom')) return;
+    var t = document.querySelector('.apptabs'), tb = t && getComputedStyle(t).display !== 'none' ? t.getBoundingClientRect().top : innerHeight;
+    var b = r.getBoundingClientRect(), css = parseFloat(getComputedStyle(r).height) || b.height, k = b.height / css || 1, want = tb - b.top - 8;
+    if(want > 260 && Math.abs(b.bottom - (tb - 8)) > 2) r.style.height = Math.floor(want / k) + 'px'; }
+  window.addEventListener('resize', function(){ clearTimeout(fit.t); fit.t = setTimeout(fit, 150); });
   function close(fromPop){ CUR = null; stop2(); root.classList.remove('inroom'); if(!fromPop && location.hash) history.pushState(null, '', '/messages/'); rows();
-    var r = $('#room'); if(r) r.innerHTML = '<div class="blank"><b>Pick a chat</b><span>Or start one: DM someone, make a group for your league, or say hi in the Lounge.</span></div>'; }
+    var r = $('#room'); if(r){ r.style.height = ''; } if(r) r.innerHTML = '<div class="blank"><b>Pick a chat</b><span>Or start one: DM someone, make a group for your league, or say hi in the Lounge.</span></div>'; }
   function stop2(){ if(CH){ try { C.removeChannel(CH); } catch(e){} CH = null; } clearInterval(POLL); POLL = null; }
   function head(){ var x = roomOf(CUR), t = $('#rtt'); if(!x || !t) return; var tt = title(x), ppl = (x.people || []).filter(function(p){ return p.st === 'active'; });
-    t.innerHTML = '<b>' + esc(tt.t) + (tt.b || '') + '</b><small>' + (x.kind === 'lounge' ? 'Open to every member · 10-second slowmode' : x.kind === 'group' ? ppl.length + ' in the group' + (x.people.length > ppl.length ? ' · ' + (x.people.length - ppl.length) + ' invited' : '') : (others(x)[0] && others(x)[0].bot ? 'BetSweep’s AI picks account · not a person' : 'Direct message')) + '</small>';
+    t.innerHTML = '<b>' + esc(tt.t) + (tt.b || '') + '</b><small>' + (x.kind === 'lounge' ? 'Open to every member · 10-second slowmode' : x.kind === 'group' ? (isIC(x) ? ppl.length + (ppl.length === 1 ? ' member' : ' members') + ' · host @' + esc(hostH()) : ppl.length + ' in the group') + (x.people.length > ppl.length ? ' · ' + (x.people.length - ppl.length) + ' invited' : '') : (others(x)[0] && others(x)[0].bot ? 'BetSweep’s AI picks account · not a person' : 'Direct message')) + '</small>';
     var b = $('#rbanner'); if(!b) return; var h = '';
     if(x.state === 'request'){ var o = others(x)[0] || {};
-      h = '<div class="req"><b>' + (x.kind === 'group' ? 'You’ve been invited to ' + esc(x.name) : '@' + esc(o.h) + ' wants to message you') + '.</b> They can’t see if you’ve read this. Links stay off until you accept.' +
+      h = '<div class="req"><b>' + (x.kind === 'group' ? 'You’ve been invited to ' + esc(x.name) : '@' + esc(o.h) + ' wants to message you') + '.</b> ' + (isIC(x) ? '@' + esc(hostH()) + '’s private group: live bets and gut-feel plays as they happen. ' : '') + 'They can’t see if you’ve read this. Links stay off until you accept.' +
         '<div class="b"><button type="button" class="pri" data-acc="1">Accept</button><button type="button" class="sec" data-acc="0">Delete</button>' + (x.kind === 'dm' ? '<button type="button" class="sec" data-blk="' + esc(o.id) + '">Block</button>' : '') + '</div></div>'; }
+    else if(isIC(x) && x.state === 'active') h = icbar();
     else if(x.kind === 'dm' && !SAFE[CUR] && others(x)[0] && !others(x)[0].bot){ h = '<div class="safe">🛡️ Keep it to ball. Never send money or account details to anyone here, and nobody from BetSweep will ask. Block or report from ⋯.</div>'; SAFE[CUR] = 1; }
     b.innerHTML = h;
-    b.onclick = function(e){ var a = e.target.closest('[data-acc]'), k = e.target.closest('[data-blk]');
+    b.onclick = function(e){ var a = e.target.closest('[data-acc]'), k = e.target.closest('[data-blk]'), hf = e.target.closest('[data-hf]'), pg = e.target.closest('[data-ping]');
+      if(hf){ var only = hf.getAttribute('data-hf') === '1'; if(only !== HONLY){ HONLY = only; MSGS = []; head(); load(true); } return; }
+      if(pg) return setPing(!PING);
       if(a) C.rpc('msg_accept', {p_room: CUR, p_yes: a.getAttribute('data-acc') === '1'}).then(function(r){ if(r.error) return toast(err(r.error)); if(a.getAttribute('data-acc') === '1') inbox(function(){ head(); paint(); }); else { inbox(); close(); } });
       if(k) block(k.getAttribute('data-blk'), true); };
     var cmp = $('#room .cmp'); if(cmp) cmp.hidden = x.state === 'request'; }
+  // 12/7: the Inner Circle's bar - everyone or the host's posts only, and (once pings are live) the member's own ping switch
+  function icbar(){ var hh = esc(hostH());
+    return '<div class="icbar"><div class="icf" role="group" aria-label="Show"><button type="button" data-hf="0" aria-pressed="' + !HONLY + '">Everyone</button><button type="button" data-hf="1" aria-pressed="' + HONLY + '" aria-label="Only posts from @' + hh + '">Host only</button></div>' +
+      (CFG.pings && !amHost() ? '<button type="button" class="icp" data-ping aria-pressed="' + PING + '" title="A notification on this phone when @' + hh + ' posts">' + (PING ? '🔔 Pings on' : '🔔 Ping me') + '</button>' : '') + '</div>'; }
+  function bell(){ var b = $('#bell'); if(b){ b.setAttribute('aria-pressed', BELL); b.title = BELL ? 'Ping members who turned pings on' : 'This post won’t ping anyone'; } }
+  // a member's own switch. Turning it on makes sure this phone can show notifications; a phone signed up here for the first time gets
+  // pings only - My BetSweep turns the other alerts on.
+  function setPing(on){ if(!IC) return; var hh = hostH();
+    var go = function(){ C.rpc('msg_ping', {p_room: IC.id, p_on: on}).then(function(r){ if(r.error) return toast(err(r.error)); PING = on; head(); toast(on ? 'Pings on. You’ll get a notification when @' + hh + ' posts.' : 'Pings off'); }); };
+    if(!on) return go();
+    var K = window.bsPushKeep, N = window.Notification;
+    if(!K || !K.supported || !K.supported() || !N) return dlg('<h3>Pings need the app<button type="button" data-x aria-label="Close">✕</button></h3><p class="note">This browser can’t show notifications. On iPhone, open betsweep.co in Safari, tap Share, then Add to Home Screen, and open BetSweep from your home screen. Then turn pings on here.</p>');
+    if(N.permission === 'denied') return dlg('<h3>Notifications are blocked<button type="button" data-x aria-label="Close">✕</button></h3><p class="note">Allow notifications for BetSweep in your phone’s settings, then turn pings on here.</p>');
+    var fresh = function(){ return K.turnOn().then(function(y){ return y && y.sub && K.save ? K.save(y.sub.endpoint, {live: false, weekly: false}) : null; }); };
+    (N.permission === 'granted' ? K.keep(true).then(function(x){ return x && x.sub ? null : fresh(); }) : fresh()).then(go, function(e){ toast((e && e.message) || 'Notifications were not allowed'); }); }
+  // the host's post: the alert function sends the pings now (and catches up on its own within 10 minutes if this call is lost)
+  function pingNow(){ var CF = window.__BS_ACCOUNT || {}; var say = function(t){ var e = $('#hint'); if(e) e.textContent = t; }; say('🔔 Pinging…');
+    Promise.resolve(C.auth && C.auth.getSession ? C.auth.getSession() : null).then(function(s){ var tok = s && s.data && s.data.session && s.data.session.access_token; if(!tok) throw new Error('no session');
+      return fetch((CF.url || '') + '/functions/v1/slip-alerts', {method: 'POST', headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tok, 'apikey': CF.key || ''}, body: JSON.stringify({mode: 'circle'})}); })
+    .then(function(r){ return r.json(); }).then(function(j){ j = j || {};
+      say(j.error ? '🔔 ' + j.error : j.sent ? '🔔 Pinged ' + j.sent + (j.sent === 1 ? ' phone' : ' phones') : !j.posts ? '🔔 Ping sent' : j.members ? '🔔 No phone took it: members’ notifications are off' : '🔔 Nobody has pings on yet'); })
+    .catch(function(){ say('🔔 The ping is queued. It goes out within 10 minutes.'); }); }
+  function pingCount(){ C.from('msg_members').select('user_id').eq('room_id', IC.id).eq('state', 'active').eq('ping', true).eq('muted', false).then(function(r){ var n = ((r && r.data) || []).filter(function(m){ return m.user_id !== ME.id; }).length;
+    dlg('<h3>Pings<button type="button" data-x aria-label="Close">✕</button></h3><p class="note">' + n + (n === 1 ? ' member has' : ' members have') + ' pings on. A post with 🔔 lit sends them a notification; a reply starts with it off. Members turn pings on and off themselves, and muting the chat stops them too.</p>'); }); }
   var COLS = 'id,room_id,user_id,body,slip,reply_to,status,created_at';
-  function load(first){ var id = CUR, my = ++LSEQ, q = C.from('msg_messages').select(COLS).eq('room_id', id).order('id', {ascending: false}).limit(80);
+  function load(first){ var id = CUR, my = ++LSEQ, q = C.from('msg_messages').select(COLS).eq('room_id', id);
+    if(HONLY && IC && id === IC.id) q = q.eq('user_id', IC.host);   // 12/7: "@host only" asks for his last 80, not a filter of the last 80
+    q = q.order('id', {ascending: false}).limit(80);
     q.then(function(r){ if(id !== CUR || my < LSHOWN) return; LSHOWN = my; if(r.error){ $('#feed').innerHTML = '<div class="blank"><span>' + esc(err(r.error)) + '</span></div>'; return; }
       var got = (r.data || []).reverse(), had = MSGS.length ? MSGS[MSGS.length - 1].id : 0, changed = got.length !== MSGS.length || got.some(function(m, i){ var o = MSGS[i]; return !o || o.id !== m.id || o.status !== m.status; });
       MSGS = got; if(!changed && !first) return posts(function(d){ if(d) paint(); }); people(got, function(){ reacts(function(){ posts(function(){ paint(first || (got.length && got[got.length - 1].id !== had)); }); }); }); }); }
@@ -319,13 +384,16 @@ a{color:var(--ink)}
     .catch(function(){ return {why: 'the board data did not load'}; }); }
   function paint(stick){ var f = $('#feed'); if(!f) return; var x = roomOf(CUR) || {}, ok = x.state === 'active', near = f.scrollHeight - f.scrollTop - f.clientHeight < 120, last = null, lastDay = '', byId = {};
     MSGS.forEach(function(m){ byId[m.id] = m; });
-    if(!MSGS.length){ f.innerHTML = '<div class="blank"><b>' + (x.kind === 'lounge' ? 'The Lounge is quiet' : 'Say something') + '</b><span>' + (x.kind === 'lounge' ? 'Start the talk: drop a slip with + Slip and let the room tail it.' : 'Drop a slip with + Slip and they can tail it in one tap.') + '</span></div>'; return; }
+    if(!MSGS.length){ var icr = isIC(x), hh = esc(hostH());
+      f.innerHTML = '<div class="blank"><b>' + (icr && HONLY ? 'No posts from @' + hh + ' yet' : x.kind === 'lounge' ? 'The Lounge is quiet' : icr && amHost() ? 'Your Inner Circle' : 'Say something') + '</b><span>' +
+        (x.kind === 'lounge' ? 'Start the talk: drop a slip with + Slip and let the room tail it.' : icr && amHost() ? 'Post live bets and gut calls here. Add people from ⋯, one at a time.' : icr ? 'Posts from @' + hh + ' show here as they go up.' : 'Drop a slip with + Slip and they can tail it in one tap.') + '</span></div>'; return; }
+    var hostId = isIC(x) ? IC.host : null;
     f.innerHTML = MSGS.map(function(m){ var p = PROF[m.user_id] || {h: 'member'}, d = dayOf(m.created_at), cont = last && last.user_id === m.user_id && d === lastDay && (new Date(m.created_at) - new Date(last.created_at)) < 5 * 60000 && !m.reply_to, out = '';
       if(d !== lastDay) out += '<div class="day">' + esc(d) + '</div>'; last = m; lastDay = d;
       var mine = m.user_id === ME.id, rp = m.reply_to && byId[m.reply_to], rx = RX[m.id] || [], cnt = {}; rx.forEach(function(r){ cnt[r.emoji] = (cnt[r.emoji] || 0) + 1; });
       var body = m.status === 'deleted' ? 'Message deleted' : m.status === 'hidden' ? 'Hidden after reports' : m.body ? linkify(m.body, ok && x.kind !== 'lounge' || (ok && p.bot)) : '';
       return out + '<div class="m' + (cont ? ' cont' : '') + (mine ? ' mine' : '') + (m.status === 'deleted' ? ' del' : m.status === 'hidden' ? ' hid' : '') + '" data-id="' + m.id + '">' + av(p, true) +
-        '<div class="who"><b>' + esc(p.h) + '</b>' + ai(p) + '<time datetime="' + esc(m.created_at) + '">' + clock(m.created_at) + '</time></div>' +
+        '<div class="who"><b>' + esc(p.h) + '</b>' + ai(p) + (hostId && m.user_id === hostId ? '<span class="hb">Host</span>' : '') + '<time datetime="' + esc(m.created_at) + '">' + clock(m.created_at) + '</time></div>' +
         (rp ? '<div class="rp">↪ ' + esc((PROF[rp.user_id] || {}).h || '') + ': ' + esc(rp.body || (rp.slip ? 'a slip' : '')) + '</div>' : '') +
         (body ? '<div class="bd">' + body + '</div>' : '') + (m.status === 'ok' ? slipCard(m.slip, mine) : '') +
         (Object.keys(cnt).length ? '<div class="rx">' + Object.keys(cnt).map(function(e){ var me = rx.some(function(r){ return r.emoji === e && r.user_id === ME.id; }); return '<button type="button" data-rx="' + e + '" aria-pressed="' + me + '">' + e + ' ' + cnt[e] + '</button>'; }).join('') + '</div>' : '') +
@@ -343,7 +411,7 @@ a{color:var(--ink)}
     if(t.closest('[data-open]') && msg && msg.slip){ try { localStorage.setItem('bs_slipk_w' + (msg.slip.w || W), JSON.stringify(msg.slip.k)); } catch(x){} return; }
     var op = t.closest('[data-op]'); if(!op){ if(m && 'ontouchstart' in window && !t.closest('a,button')){ [].forEach.call(document.querySelectorAll('.m.sel'), function(z){ if(z !== m) z.classList.remove('sel'); }); m.classList.toggle('sel'); } return; }
     var o = op.getAttribute('data-op');
-    if(o === 'reply'){ REPLY = msg; var r = $('#rpto'); r.hidden = false; r.innerHTML = '↪ Replying to <b>' + esc((PROF[msg.user_id] || {}).h) + '</b><button type="button" aria-label="Cancel reply">✕</button>'; r.querySelector('button').onclick = function(){ REPLY = null; r.hidden = true; }; $('#txt').focus(); }
+    if(o === 'reply'){ REPLY = msg; BELL = false; bell(); var r = $('#rpto'); r.hidden = false; r.innerHTML = '↪ Replying to <b>' + esc((PROF[msg.user_id] || {}).h) + '</b><button type="button" aria-label="Cancel reply">✕</button>'; r.querySelector('button').onclick = function(){ REPLY = null; BELL = true; bell(); r.hidden = true; }; $('#txt').focus(); }
     if(o === 'react'){ var d = dlg('<h3>React<button type="button" data-x aria-label="Close">✕</button></h3><div class="ems">' + CFG.reacts.map(function(e){ return '<button type="button" data-e="' + e + '">' + e + '</button>'; }).join('') + '</div>');
       d.querySelector('.ems').onclick = function(ev){ var b = ev.target.closest('[data-e]'); if(!b) return; d.remove(); C.rpc('msg_react', {p_msg: id, p_emoji: b.getAttribute('data-e')}).then(function(r){ if(r.error) toast(err(r.error)); reacts(function(){ paint(); }); }); }; }
     if(o === 'more'){ var x = roomOf(CUR) || {}, mine = msg.user_id === ME.id, mod = x.role === 'owner' || x.role === 'admin', p = PROF[msg.user_id] || {};
@@ -363,12 +431,14 @@ a{color:var(--ink)}
     ATT = {k: ks.slice(0, 25), w: W, p: slipPrice(ks)}; var a = $('#att'); a.hidden = false; a.innerHTML = slipCard(ATT, true).replace(/<footer>[\s\S]*<\/footer>/, '<footer><a href="#" data-unatt>Remove</a></footer>');
     a.querySelector('[data-unatt]').onclick = function(e){ e.preventDefault(); ATT = null; a.hidden = true; a.innerHTML = ''; }; $('#hint').textContent = ''; }
   function send(){ var ta = $('#txt'), b = ta.value.trim(); if(!b && !ATT) return; var btn = $('#send'); btn.disabled = true; $('#hint').textContent = '';
-    var lg = (roomOf(CUR) || {}).kind === 'lounge' && ATT, room = CUR;
+    var x0 = roomOf(CUR) || {}, lg = x0.kind === 'lounge' && ATT, room = CUR, pinged = CFG.pings && isIC(x0) && amHost() ? BELL : null;
     (lg ? toSocial(ATT, b) : Promise.resolve(null)).then(function(so){
     var slip = ATT && so && so.id ? Object.assign({}, ATT, {post: so.id}) : ATT;
-    C.rpc('msg_send', {p_room: room, p_body: b || null, p_slip: slip, p_reply: REPLY ? REPLY.id : null}).then(function(r){ btn.disabled = false;
+    var args = {p_room: room, p_body: b || null, p_slip: slip, p_reply: REPLY ? REPLY.id : null};   // 12/7: the host's Inner Circle posts go through msg_post, which lists the 🔔 ones
+    (pinged === null ? C.rpc('msg_send', args) : C.rpc('msg_post', Object.assign({p_ping: !!pinged}, args))).then(function(r){ btn.disabled = false;
       if(r.error){ if(so && so.id) C.from('feed_posts').delete().eq('id', so.id).eq('user_id', ME.id).then(function(){}, function(){}); $('#hint').textContent = err(r.error); return; }
       if(so && so.why) toast('Sent to the Lounge. Not on Tailgate: ' + so.why + '.'); else if(so && so.id) toast('Sent - and posted to Tailgate');
+      if(pinged) pingNow(); if(pinged !== null){ BELL = true; bell(); }
       ta.value = ''; ta.style.height = ''; ATT = null; REPLY = null; $('#att').hidden = true; $('#att').innerHTML = ''; $('#rpto').hidden = true; load(true); var y = roomOf(CUR); if(y){ y.last_at = new Date().toISOString(); y.last_body = b || '🎟️ shared a slip'; y.last_handle = (PROF[ME.id] || {}).h; rows(); } }); }); }
   function live(){ stop2(); var id = CUR;
     try { CH = C.channel('room-' + id).on('postgres_changes', {event: '*', schema: 'public', table: 'msg_messages', filter: 'room_id=eq.' + id}, function(){ if(CUR === id){ load(); C.rpc('msg_read', {p_room: id}); } })
@@ -376,11 +446,12 @@ a{color:var(--ink)}
     POLL = setInterval(function(){ if(!document.hidden && CUR === id) load(); }, CH ? 15000 : 5000); }
 
   // ---- menus and sheets ----
-  function menu(){ var x = roomOf(CUR); if(!x) return; var mod = x.role === 'owner' || x.role === 'admin', o = others(x)[0] || {};
-    var items = '<li><button type="button" data-m="mute">' + (x.muted ? 'Unmute' : 'Mute') + ' this chat</button></li>';
+  function menu(){ var x = roomOf(CUR); if(!x) return; var mod = x.role === 'owner' || x.role === 'admin', o = others(x)[0] || {}, ic = isIC(x);
+    var items = '<li><button type="button" data-m="mute">' + (x.muted ? 'Unmute' : 'Mute') + ' this chat' + (ic && CFG.pings && PING && !x.muted ? ' (stops pings too)' : '') + '</button></li>';
+    if(ic && CFG.pings && x.state === 'active') items = (amHost() ? '<li><button type="button" data-m="pingn">Who has pings on</button></li>' : '<li><button type="button" data-m="ping">' + (PING ? 'Turn pings off' : 'Ping me when @' + esc(hostH()) + ' posts') + '</button></li>') + items;
     if(x.kind === 'group'){ items += '<li><button type="button" data-m="ppl">People (' + (x.people || []).length + ')</button></li>';
-      if(mod) items += '<li><button type="button" data-m="add">Add people</button></li><li><button type="button" data-m="inv">Copy invite link</button></li><li><button type="button" data-m="edit">Rename or change emoji</button></li>';
-      items += '<li><button type="button" class="bad" data-m="leave">Leave group</button></li>'; }
+      if(mod) items += '<li><button type="button" data-m="add">Add people</button></li>' + (ic ? '' : '<li><button type="button" data-m="inv">Copy invite link</button></li>') + '<li><button type="button" data-m="edit">Rename or change emoji</button></li>';
+      if(!(ic && amHost())) items += '<li><button type="button" class="bad" data-m="leave">Leave ' + (ic ? esc(x.name) : 'group') + '</button></li>'; }
     if(x.kind === 'dm'){ items += '<li><button type="button" class="bad" data-m="blk">Block @' + esc(o.h) + '</button></li><li><button type="button" class="bad" data-m="leave">Close this DM</button></li>'; }
     if(x.kind === 'lounge') items += '<li><button type="button" data-m="rules">Lounge rules</button></li>';
     var d = dlg('<h3>' + esc(title(x).t) + '<button type="button" data-x aria-label="Close">✕</button></h3><ul class="menu">' + items + '</ul>');
@@ -388,13 +459,15 @@ a{color:var(--ink)}
       if(k === 'mute') C.rpc('msg_mute', {p_room: CUR, p_on: !x.muted}).then(function(){ inbox(); });
       if(k === 'leave') C.rpc('msg_leave', {p_room: CUR}).then(function(r){ if(r.error) return toast(err(r.error)); inbox(); close(); });
       if(k === 'blk') block(o.id, true);
+      if(k === 'ping') setPing(!PING);
+      if(k === 'pingn') pingCount();
       if(k === 'inv'){ var u = location.origin + '/messages/?join=' + x.invite; if(navigator.share) navigator.share({title: 'Join ' + x.name + ' on BetSweep', url: u}).catch(function(){}); else { try { navigator.clipboard.writeText(u); } catch(e){} toast('Invite link copied'); } }
       if(k === 'ppl') peopleSheet(x);
       if(k === 'add') pick('Add people', 'Add', function(sel){ var go = function(i){ if(i >= sel.length){ inbox(); return toast('Invited'); } C.rpc('msg_add', {p_room: CUR, p_user: sel[i].id}).then(function(r){ if(r.error) toast(err(r.error)); go(i + 1); }); }; go(0); }, true);
       if(k === 'edit') groupForm(x);
       if(k === 'rules') dlg('<h3>Lounge rules<button type="button" data-x aria-label="Close">✕</button></h3><p class="note">21+. Talk ball and slips. No selling picks, no asking for money, no spam, no hate. One message every 10 seconds. Reports hide a message at three, and BetSweep can remove anything here. sweeper101 is BetSweep’s AI picks account, not a person, and it never asks anyone for money.</p>'); }; }
   function peopleSheet(x){ var own = x.role === 'owner', mod = own || x.role === 'admin';
-    var d = dlg('<h3>People<button type="button" data-x aria-label="Close">✕</button></h3><ul class="ppl">' + (x.people || []).map(function(p){ return '<li>' + av(p, true) + '<span>@' + esc(p.h) + ai(p) + '<small>' + (p.role === 'owner' ? 'Owner' : p.role === 'admin' ? 'Admin' : 'Member') + (p.st === 'request' ? ' · invited' : '') + '</small></span>' +
+    var d = dlg('<h3>People<button type="button" data-x aria-label="Close">✕</button></h3><ul class="ppl">' + (x.people || []).map(function(p){ return '<li>' + av(p, true) + '<span>@' + esc(p.h) + ai(p) + '<small>' + (p.role === 'owner' ? (isIC(x) ? 'Host' : 'Owner') : p.role === 'admin' ? 'Admin' : 'Member') + (p.st === 'request' ? ' · invited' : '') + '</small></span>' +
       (p.id !== ME.id ? '<button type="button" data-dm="' + p.id + '">DM</button>' : '') + (own && p.id !== ME.id && p.st === 'active' ? '<button type="button" data-ad="' + p.id + '" data-on="' + (p.role !== 'admin') + '">' + (p.role === 'admin' ? 'Unadmin' : 'Admin') + '</button>' : '') +
       (mod && p.id !== ME.id && p.role !== 'owner' ? '<button type="button" data-kick="' + p.id + '">Remove</button>' : '') + '</li>'; }).join('') + '</ul>');
     d.querySelector('.ppl').onclick = function(ev){ var b = ev.target.closest('button'); if(!b) return; d.remove();
@@ -417,7 +490,7 @@ a{color:var(--ink)}
   function groupForm(x){ var em = x ? x.emoji : CFG.emoji[0], sel = [];
     var d = dlg('<h3>' + (x ? 'Edit group' : 'New group') + '<button type="button" data-x aria-label="Close">✕</button></h3><label for="gn">Name</label><input type="text" id="gn" maxlength="40" placeholder="Sunday Sweat Crew" value="' + esc(x ? x.name : '') + '">' +
       '<label>Emoji</label><div class="ems">' + CFG.emoji.map(function(e){ return '<button type="button" data-e="' + e + '" aria-pressed="' + (e === em) + '">' + e + '</button>'; }).join('') + '</div>' +
-      (x ? '<label class="chk" style="text-transform:none;letter-spacing:0;font-size:14px;color:var(--ink);margin-top:14px"><input type="checkbox" id="gnew"> Make a new invite link (the old one stops working)</label>' : '<label>People</label><button type="button" class="sec" id="gadd">+ Add people</button><div class="chips" id="gch"></div>') +
+      (x ? (isIC(x) ? '' : '<label class="chk" style="text-transform:none;letter-spacing:0;font-size:14px;color:var(--ink);margin-top:14px"><input type="checkbox" id="gnew"> Make a new invite link (the old one stops working)</label>') : '<label>People</label><button type="button" class="sec" id="gadd">+ Add people</button><div class="chips" id="gch"></div>') +
       '<div class="acts"><button type="button" class="pri" id="ggo">' + (x ? 'Save' : 'Create group') + '</button></div><p class="err" id="ge"></p>' + (x ? '' : '<p class="note">Groups hold 25. People you add get an invite to accept, nobody is pulled in. You can also share an invite link once the group is made.</p>'));
     d.querySelector('.ems').onclick = function(e){ var b = e.target.closest('[data-e]'); if(!b) return; em = b.getAttribute('data-e'); [].forEach.call(this.querySelectorAll('[data-e]'), function(z){ z.setAttribute('aria-pressed', z === b); }); };
     var ga = d.querySelector('#gadd'); if(ga) ga.onclick = function(){ d.style.display = 'none'; pick('Add people', 'Done', function(s){ s.forEach(function(p){ if(!sel.some(function(q){ return q.id === p.id; })) sel.push(p); }); d.style.display = ''; d.querySelector('#gch').innerHTML = sel.map(function(p){ return '<button type="button">@' + esc(p.h) + '</button>'; }).join(''); }, true).addEventListener('click', function(e){ if(e.target === this || e.target.closest('[data-x]')) d.style.display = ''; }); };
