@@ -1,26 +1,8 @@
 {
  "news": [],
  "week": 13,
- "built": "Sun 12/6 5:21 PM",
- "checked": "2026-12-07T00:12:15Z",
- "legs_checked": 251,
- "moves": [
-  {
-   "key": "Nico Collins|Under Receptions|5",
-   "pl": "Nico Collins",
-   "m": "Under Receptions",
-   "ln": 4.5,
-   "gid": "HOU-PIT",
-   "ko": 1796606400000,
-   "built": -114,
-   "now": -130.0,
-   "pts": 3.3,
-   "p": 0.551,
-   "value": false,
-   "dir": "SHORTENED",
-   "tier": "",
-   "pulled": "2026-12-06 17:48",
-   "detail": "Nico Collins under rec 4.5: FanDuel -114 at build -> -130 now (+3.3 implied pts toward the model)"
-  }
- ]
+ "built": "Sun 12/6 6:21 PM",
+ "checked": "2026-12-07T00:42:13Z",
+ "legs_checked": 256,
+ "moves": []
 }
