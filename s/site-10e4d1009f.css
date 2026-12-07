@@ -868,6 +868,20 @@ body > .bspkov{zoom:1 !important}
 /* this page, shown inside that sheet: the site's furniture steps aside (the sheet has the title and the way out) */
 html.bsembed .sitenav,html.bsembed .apptabs,html.bsembed .installbar,html.bsembed .wk > .wkh,html.bsembed nav.nx{display:none !important}
 html.bsembed{--bs-tabs:0px !important} html.bsembed body{padding-bottom:0 !important} html.bsembed .fxtabs{top:0 !important}
+
+/* a picture opened over the page (imgview.py) */
+html.bsivon{overflow:hidden}
+.bsiv{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.88);display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 10px) 14px calc(env(safe-area-inset-bottom,0px) + 14px);box-sizing:border-box}
+.bsiv .bsivbar{width:100%;max-width:560px;display:flex;justify-content:flex-end;flex:none}
+.bsiv .bsivx{font:inherit;font-weight:700;font-size:15px;min-height:44px;padding:0 16px;border-radius:999px;border:0;background:#fff;color:#0b0f15;cursor:pointer}
+.bsiv .bsivimg{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;padding:10px 0}
+.bsiv .bsivimg img{max-width:100%;max-height:100%;object-fit:contain;border-radius:10px;box-shadow:0 10px 40px rgba(0,0,0,.5);-webkit-touch-callout:default;user-select:auto}
+.bsiv .bsivgo{flex:none;width:100%;max-width:560px;display:flex;gap:8px}
+.bsiv .bsivgo>*{flex:1;display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:12px;font:inherit;font-weight:700;font-size:15px;text-decoration:none;cursor:pointer;box-sizing:border-box}
+.bsiv [hidden]{display:none!important} .bsiv .bsivsh{border:0;background:#1493ff;color:#fff} .bsiv .bsivsh:disabled{opacity:.6;cursor:default}
+.bsiv .bsivdl{border:1px solid rgba(255,255,255,.35);color:#fff;background:transparent}
+.bsiv .bsivtip{flex:none;margin:8px 0 0;font-size:12px;color:rgba(255,255,255,.75);text-align:center}
+.bsiv button:focus-visible,.bsiv a:focus-visible{outline:3px solid #fff;outline-offset:2px}
 /* vvfix.py: iOS keyboard bug - bottom bars pushed back to the bottom of the screen while WebKit's viewport is stuck */
 html.bsvvfix .apptabs,html.bsvvfix .bsdbar,html.bsvvfix .slipwrap,html.bsvvfix .bslip,html.bsvvfix .addnote,html.bsvvfix .soctoast{translate:0 var(--bs-vvfix,0px)}
 html.bsvvfix .bsdrov,html.bsvvfix .bspkov,html.bsvvfix .pshov,html.bsvvfix .sdlg,html.bsvvfix .bssrch,html.bsvvfix .svpop{bottom:calc(0px - var(--bs-vvfix,0px))}

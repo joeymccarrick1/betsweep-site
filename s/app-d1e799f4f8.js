@@ -568,7 +568,7 @@ if(!window.bsTabs){
     var hasN = N.count > 0, okN = !hasN || (N.priced && N.fair > 0 && N.dec > 1), p = okN ? (hasN ? N.fair : 1) * px : null, d = okN && priced && !same ? (hasN ? N.dec : 1) * dx : null, n = N.count + X.length, about = hasN && N.same, ed = d ? (p - 1 / d) * 100 : null;
     if(o.price) o.price.innerHTML = '<div><small>FanDuel price</small><b>' + (d ? (about ? '≈ ' : '') + dam(d) : '–') + '</b><span>' + (d ? 'all ' + n + ' legs · ' + X.length + ' from other sports multiplied in' : !okN ? 'some NFL legs are priced in the builder' : same ? 'two other-sport legs share a game: only the book prices that' : 'not every other-sport leg has a saved price') + '</span></div>'
       + '<div><small>Model</small><b>' + (p != null ? pct(p) : '–') + '</b><span>' + (p != null ? 'to hit · fair ' + fair(p) + (ed != null ? ' · edge <i class="e ' + (ed >= 0 ? 'up' : 'dn') + '">' + (ed >= 0 ? '+' : '') + ed.toFixed(1) + '</i>' : '') : '') + '</span></div>';
-    if(o.bar) o.bar.textContent = n + ' leg' + (n > 1 ? 's' : '') + (d ? ' · FD ' + (about ? '≈' : '') + dam(d) : '') + (p != null ? ' · fair ' + fair(p) : '');
+    if(o.bar) o.bar.textContent = n + ' leg' + (n > 1 ? 's' : '') + (d ? ' · FD ' + (about ? '≈' : '') + dam(d) : '');   // owner 12/6: no fair price on the closed bar
     var A = (N.legs || []).filter(function(l){ return ok(l.fd) && !(l.ko && Date.now() > l.ko); }), B = X.filter(function(l){ return ok(l.fd); }), pairs = A.concat(B).map(function(l){ return l.fd; });
     /* 12/1: the page has marked its button data-whole - an NFL leg on the slip is one it cannot price, so the button opens the whole slip in the
        Parlay Builder and its note says so. That stands: no partial link is written over it. */
@@ -1109,6 +1109,45 @@ window.bsSlipLink = function(started){
     close(); if(t && !(f0 && t.contains(f0))) setTimeout(function(){ try { location.hash = h; } catch(x){} }, 150); });
 })();
 
+(function(){
+  if(window.bsImgView) return;
+  var ov = null, from = null, file = null, fileFor = null;
+  function isPic(a){ if(!a || a.hasAttribute('data-noview')) return false; var h = a.getAttribute('href') || '';
+    if(!/\.(png|jpe?g|webp)([?#]|$)/i.test(h)) return false;
+    try { var u = new URL(h, location.href); if(u.origin !== location.origin) return false; return a.hasAttribute('download') || /^\/(promo|img)\//.test(u.pathname); } catch(e){ return false; } }
+  function nameOf(a, url){ var d = a && a.getAttribute('download'); if(d) return d; var f = String(url).split(/[?#]/)[0].split('/').pop() || 'betsweep.png'; return /^betsweep/i.test(f) ? f : 'betsweep-' + f; }
+  function closeDom(){ if(!ov) return; ov.remove(); ov = null; file = null; fileFor = null; document.documentElement.classList.remove('bsivon'); var f = from; from = null; if(f && f.focus) try { f.focus({preventScroll: true}); } catch(e){} }
+  function close(){ if(!ov) return; var mine = false; try { mine = !!(history.state && history.state.bsIv); } catch(e){} closeDom(); if(mine) try { history.back(); } catch(e){} }
+  function open(url, name, opener){
+    closeDom(); from = opener || document.activeElement; var abs = new URL(url, location.href).href;
+    ov = document.createElement('div'); ov.className = 'bsiv'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Picture');
+    var canFiles = !!(navigator.share && navigator.canShare);
+    ov.innerHTML = '<div class="bsivbar"><button type="button" class="bsivx">Close</button></div>'
+      + '<div class="bsivimg"><img alt="" src="' + abs.replace(/"/g, '%22') + '"></div>'
+      + '<div class="bsivgo"><button type="button" class="bsivsh"' + (canFiles ? ' disabled' : ' hidden') + '>Share or save</button><a class="bsivdl" href="' + abs.replace(/"/g, '%22') + '" download="' + String(name).replace(/"/g, '') + '" data-noview="1"' + (canFiles ? ' hidden' : '') + '>Download</a></div>'
+      + '<p class="bsivtip">On a phone, press and hold the picture to save it to Photos.</p>';
+    document.body.appendChild(ov); document.documentElement.classList.add('bsivon');
+    try { history.pushState({bsIv: 1}, ''); } catch(e){}
+    try { ov.querySelector('.bsivx').focus({preventScroll: true}); } catch(e){}
+    // the share sheet needs the picture as a file, handed over inside the tap itself - fetched now, so the button is ready when tapped
+    if(canFiles){ var want = abs; fetch(abs).then(function(r){ if(!r.ok) throw 0; return r.blob(); }).then(function(b){
+        if(!ov || want !== abs) return; var f = new File([b], name, {type: b.type || 'image/png'}), sh = ov.querySelector('.bsivsh');
+        if(navigator.canShare({files: [f]})){ file = f; fileFor = abs; sh.disabled = false; } else { sh.hidden = true; ov.querySelector('.bsivdl').hidden = false; } }).catch(function(){ if(ov){ ov.querySelector('.bsivsh').hidden = true; ov.querySelector('.bsivdl').hidden = false; } }); }   // a phone that cannot share the file: Download (and the press-and-hold) instead
+  }
+  document.addEventListener('click', function(ev){
+    if(ov && ov.contains(ev.target)){
+      var t = ev.target;
+      if(t.closest('.bsivx') || t === ov || t.classList.contains('bsivimg') || t.classList.contains('bsivbar')){ ev.preventDefault(); close(); return; }
+      if(t.closest('.bsivsh')){ ev.preventDefault(); if(file) navigator.share({files: [file]}).catch(function(){}); return; }
+      return; }
+    if(ev.defaultPrevented || ev.button || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+    var a = ev.target.closest && ev.target.closest('a[href]'); if(!isPic(a)) return;
+    ev.preventDefault(); open(a.href, nameOf(a, a.href), a);
+  }, true);
+  document.addEventListener('keydown', function(ev){ if(ov && ev.key === 'Escape'){ ev.preventDefault(); close(); } });
+  window.addEventListener('popstate', function(){ if(ov) closeDom(); });
+  window.bsImgView = {open: function(u, n){ open(u, n || nameOf(null, u), null); }, close: close};
+})();
 
 /* vvfix.py (12/5): bottom bars back at the bottom when iOS keeps the keyboard's viewport after the keyboard closes */
 (function(){

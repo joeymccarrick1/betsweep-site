@@ -22,7 +22,7 @@
     var hasN = N.count > 0, okN = !hasN || (N.priced && N.fair > 0 && N.dec > 1), p = okN ? (hasN ? N.fair : 1) * px : null, d = okN && priced && !same ? (hasN ? N.dec : 1) * dx : null, n = N.count + X.length, about = hasN && N.same, ed = d ? (p - 1 / d) * 100 : null;
     if(o.price) o.price.innerHTML = '<div><small>FanDuel price</small><b>' + (d ? (about ? '≈ ' : '') + dam(d) : '–') + '</b><span>' + (d ? 'all ' + n + ' legs · ' + X.length + ' from other sports multiplied in' : !okN ? 'some NFL legs are priced in the builder' : same ? 'two other-sport legs share a game: only the book prices that' : 'not every other-sport leg has a saved price') + '</span></div>'
       + '<div><small>Model</small><b>' + (p != null ? pct(p) : '–') + '</b><span>' + (p != null ? 'to hit · fair ' + fair(p) + (ed != null ? ' · edge <i class="e ' + (ed >= 0 ? 'up' : 'dn') + '">' + (ed >= 0 ? '+' : '') + ed.toFixed(1) + '</i>' : '') : '') + '</span></div>';
-    if(o.bar) o.bar.textContent = n + ' leg' + (n > 1 ? 's' : '') + (d ? ' · FD ' + (about ? '≈' : '') + dam(d) : '') + (p != null ? ' · fair ' + fair(p) : '');
+    if(o.bar) o.bar.textContent = n + ' leg' + (n > 1 ? 's' : '') + (d ? ' · FD ' + (about ? '≈' : '') + dam(d) : '');   // owner 12/6: no fair price on the closed bar
     var A = (N.legs || []).filter(function(l){ return ok(l.fd) && !(l.ko && Date.now() > l.ko); }), B = X.filter(function(l){ return ok(l.fd); }), pairs = A.concat(B).map(function(l){ return l.fd; });
     /* 12/1: the page has marked its button data-whole - an NFL leg on the slip is one it cannot price, so the button opens the whole slip in the
        Parlay Builder and its note says so. That stands: no partial link is written over it. */

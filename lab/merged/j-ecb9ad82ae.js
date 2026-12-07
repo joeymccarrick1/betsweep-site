@@ -341,7 +341,7 @@
     var fg = {}; ls.forEach(function(l){ if(l.m === 'First TD') fg[l.g] = (fg[l.g]||0)+1; }); if(Object.keys(fg).some(function(g){ return fg[g] > 1; })) flags.push('two First TD legs in the same game can never both hit');
     ls.forEach(function(l){ if(l.m === 'First TD' && ls.some(function(x){ return x.m === 'Anytime TD' && x.pl === l.pl; })) flags.push(l.pl + ' first TD already implies his anytime TD - FanDuel will not pay for both'); });
     $('#bslipFlags').innerHTML = flags.map(function(f){ return '⚠ ' + esc(f); }).join('<br>');
-    $('#bslipbar b').textContent = sel.length + ' leg' + (sel.length>1?'s':'') + (others ? ' · ' + ls.length + ' priced' : '') + ' · FD ' + (SP.same ? '≈' : '') + decToAm(bookDec) + ' · fair ' + toAm(fair);
+    $('#bslipbar b').textContent = sel.length + ' leg' + (sel.length>1?'s':'') + (others ? ' · ' + ls.length + ' priced' : '') + ' · FD ' + (SP.same ? '≈' : '') + decToAm(bookDec);   // owner 12/6 11:18 PM: no fair price on the closed slip bar (it stays inside the open slip)
     XR = {ls: ls, dec: bookDec, fair: fair, same: SP.same};
     send(ls); renderSaved();
   }
