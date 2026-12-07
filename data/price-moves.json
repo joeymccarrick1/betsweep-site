@@ -1,26 +1,8 @@
 {
  "news": [],
  "week": 13,
- "built": "Mon 12/7 2:44 PM",
- "checked": "2026-12-07T21:12:16Z",
- "legs_checked": 123,
- "moves": [
-  {
-   "key": "Jashaun Corbin|Rushing Yards|10",
-   "pl": "Jashaun Corbin",
-   "m": "Rushing Yards",
-   "ln": 10.0,
-   "gid": "DAL-SEA",
-   "ko": 1796692500000,
-   "built": -113,
-   "now": 140.0,
-   "pts": -11.4,
-   "p": 0.4842,
-   "value": true,
-   "dir": "DRIFTED",
-   "tier": "",
-   "pulled": "2026-12-07 14:48",
-   "detail": "Jashaun Corbin rush yds 10+: FanDuel -113 at build -> +140 now (-11.4 implied pts against us)"
-  }
- ]
+ "built": "Mon 12/7 3:21 PM",
+ "checked": "2026-12-07T21:42:24Z",
+ "legs_checked": 128,
+ "moves": []
 }
