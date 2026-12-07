@@ -2,7 +2,25 @@
  "news": [],
  "week": 13,
  "built": "Mon 12/7 6:22 AM",
- "checked": "2026-12-07T12:42:17Z",
- "legs_checked": 126,
- "moves": []
+ "checked": "2026-12-07T13:12:18Z",
+ "legs_checked": 123,
+ "moves": [
+  {
+   "key": "Tory Horton|Longest Reception|10",
+   "pl": "Tory Horton",
+   "m": "Longest Reception",
+   "ln": 10.0,
+   "gid": "DAL-SEA",
+   "ko": 1796692500000,
+   "built": 185,
+   "now": 160.0,
+   "pts": 3.4,
+   "p": 0.3157,
+   "value": false,
+   "dir": "SHORTENED",
+   "tier": "",
+   "pulled": "2026-12-07 6:48",
+   "detail": "Tory Horton long rec 10+: FanDuel +185 at build -> +160 now (+3.4 implied pts toward the model)"
+  }
+ ]
 }
