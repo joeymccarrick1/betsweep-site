@@ -4,6 +4,9 @@ kickoff - "do all of that so we don't have to deal with this again").
 feeds.py calls game() for every open-air game and keeps its old single-forecast row if anything here fails.
   sources   Open-Meteo's default blend, Open-Meteo's GFS and ECMWF runs (one request), and the National Weather Service's hourly forecast
   window    the kickoff hour and the three hours after it, worst value of each (the old row read the kickoff hour only)
+  hours     the same four hours one by one - every forecast's chance, the wettest amount, wind and gusts - so the site can say when rain
+            should start or stop during the game (owner 12/6 9:15 PM, Sunday night in Pittsburgh: "how long rain is to be projected
+            throughout the game? Like when will the rain stop?")
   last look inside 3 hours of kickoff (and during the game): what is falling at the stadium now and in the next two hours
   scorecard wx_score.json: the last forecast before kickoff against what the nearest weather station reported during the game
 Nothing here needs a key. Every request is optional: a source that does not answer is left out and named in "missing".
@@ -41,6 +44,14 @@ def window(ko):
     h0 = ko.replace(minute=0, second=0, microsecond=0)
     return h0, h0 + dt.timedelta(hours=3)
 
+# 12/6: Open-Meteo gives a time's chance, amount and gusts for the hour BEFORE that time (its docs: "of the preceding hour"), so the clock
+# hour H to H+1 is read at H+1. The window used to read its values at kickoff's hour through three hours later - the hour before kickoff to an
+# hour before the end - and now reads the game's own four hours, as the weather service's hourly periods (which start at H) always did.
+def om_hours(H, h0, h1):
+    """indexes of Open-Meteo's hourly values for the clock hours h0 .. h1, and the hour each one is for"""
+    idx = [i for i, t in enumerate(H["time"]) if h0 < _t(t) <= h1 + dt.timedelta(hours=1)]
+    return idx, [_t(H["time"][i]) - dt.timedelta(hours=1) for i in idx]
+
 def open_meteo(lat, lon, ko, get=None):
     """{model: {pop, rain, snow, wind, gust, temp}} over the game window. One request for the three models; if that is refused, the default alone."""
     get = get or fetch; h0, h1 = window(ko)
@@ -51,8 +62,9 @@ def open_meteo(lat, lon, ko, get=None):
         try: w = get(q + "&models=" + ",".join(models)); break
         except Exception: w = None
     if w is None: w = get(q); models = ("best_match",)
-    H = w["hourly"]; idx = [i for i, t in enumerate(H["time"]) if h0 <= _t(t) <= h1]
+    H = w["hourly"]; idx, hrs = om_hours(H, h0, h1)
     if not idx: return {}
+    k0 = next((i for i, t in enumerate(H["time"]) if _t(t) == h0), None)   # the temperature is the kickoff hour's own reading
     out = {}
     for m in models:
         def col(v):
@@ -61,9 +73,14 @@ def open_meteo(lat, lon, ko, get=None):
             return [c[i] for i in idx] if c else []
         pop, rain, snow, wind, gust, temp = col("precipitation_probability"), col("precipitation"), col("snowfall"), col("wind_speed_10m"), col("wind_gusts_10m"), col("temperature_2m")
         if not any(x is not None for x in pop + rain + wind): continue
+        t0 = None
+        if k0 is not None:
+            c0 = H.get(f"temperature_2m_{m}") or ((m == "best_match" or len(models) == 1) and H.get("temperature_2m")) or None
+            t0 = c0[k0] if c0 else None
         out[m] = {"pop": _mx(pop), "rain": round(sum(x or 0 for x in rain), 3) if any(x is not None for x in rain) else None,
                   "snow": round(sum(x or 0 for x in snow), 2) if any(x is not None for x in snow) else None,
-                  "wind": _mx(wind), "gust": _mx(gust), "temp": next((x for x in temp if x is not None), None)}
+                  "wind": _mx(wind), "gust": _mx(gust), "temp": t0 if t0 is not None else next((x for x in temp if x is not None), None),
+                  "hrs": {"t": [h.isoformat(timespec="minutes") for h in hrs], "pop": pop, "rain": rain, "wind": wind, "gust": gust}}
     return out
 
 def nws(lat, lon, ko, get=None):
@@ -74,10 +91,11 @@ def nws(lat, lon, ko, get=None):
     hit = [x for x in per if h0 <= _t(x["startTime"]) <= h1]
     if not hit: return None
     words = [str(x.get("shortForecast") or "") for x in hit]
-    return {"pop": _mx([(x.get("probabilityOfPrecipitation") or {}).get("value") for x in hit]), "wind": _mx([_mph(x.get("windSpeed")) for x in hit]),
-            "gust": _mx([_mph(x.get("windGust")) for x in hit]), "temp": hit[0].get("temperature"),
+    pops = [(x.get("probabilityOfPrecipitation") or {}).get("value") for x in hit]; winds = [_mph(x.get("windSpeed")) for x in hit]; gusts = [_mph(x.get("windGust")) for x in hit]
+    return {"pop": _mx(pops), "wind": _mx(winds), "gust": _mx(gusts), "temp": hit[0].get("temperature"),
             "words": next((s for s in words if WET.search(s)), words[0] if words else ""), "wet": any(WET.search(s) for s in words), "snowy": any(SNOW.search(s) for s in words),
-            "stations": p.get("observationStations")}
+            "stations": p.get("observationStations"),
+            "hrs": {"t": [_t(x["startTime"]).isoformat(timespec="minutes") for x in hit], "pop": pops, "wind": winds, "gust": gusts, "words": words}}
 
 def last_look(lat, lon, now, get=None):
     """what is falling at the stadium now, and what the next two hours hold (quarter-hour steps)"""
@@ -113,6 +131,26 @@ def combine(srcs, look=None):
     return {"pop": pop, "pop_low": lo, "pops": pops, "rain": rain, "snow": snow, "wind": wind, "gust": gust, "temp": temp, "ptype": ptype, "field": field, "risk": risk,
             "disagree": bool(pops and len(pops) > 1 and pop - lo >= 25), "wettest": max(pops, key=pops.get) if pops else None}
 
+def hours(srcs, ko):
+    """the game's four hours one by one: [{h: the hour's start (UTC), pop: the wettest forecast's chance, lo: the driest's, rain: the
+    wettest amount (in), wind, gust}] - wind and gusts from the same forecast the game's flags use (the default, else the weather service)"""
+    h0, _ = window(ko); out = []
+    for k in range(4):
+        h = (h0 + dt.timedelta(hours=k)).isoformat(timespec="minutes"); vals = {}
+        for name, s in srcs.items():
+            hr = s.get("hrs") or {}
+            if h in (hr.get("t") or []):
+                j = hr["t"].index(h); vals[name] = {f: (hr.get(f) or [None] * (j + 1))[j] for f in ("pop", "rain", "wind", "gust")}
+        if not vals: continue
+        pops = [v["pop"] for v in vals.values() if v.get("pop") is not None]
+        rains = [v["rain"] for v in vals.values() if v.get("rain") is not None]
+        _w = next((vals[n] for n in ("best_match", "nws") if n in vals and vals[n].get("wind") is not None), None)
+        wind = _w.get("wind") if _w else _mx([v.get("wind") for v in vals.values()])
+        gust = _w.get("gust") if _w and _w.get("gust") is not None else _mx([v.get("gust") for v in vals.values()])
+        out.append({"h": h, "pop": round(max(pops)) if pops else None, "lo": round(min(pops)) if pops else None,
+                    "rain": round(max(rains), 3) if rains else None, "wind": round(wind) if wind is not None else None, "gust": round(gust) if gust is not None else None, "n": len(pops)})
+    return out
+
 def game(lat, lon, ko, now, prev=None, get=None):
     """Everything for one open-air game. prev is this game's entry from the last run (the weather service is asked again only when its
     reading is 50 minutes old, 20 inside six hours of kickoff). Raises only if no source answered."""
@@ -139,7 +177,9 @@ def game(lat, lon, ko, now, prev=None, get=None):
         try: look = last_look(lat, lon, now, get)
         except Exception as e: missing.append("last look: " + str(e)[:60])
     c = combine(srcs, look)
-    c.update({"srcs": srcs, "look": look, "missing": missing, "nws_at": nws_at, "ko": ko.isoformat(), "n": len(c["pops"])})
+    try: hrs = hours(srcs, ko)
+    except Exception as e: hrs = []; missing.append("hour by hour: " + str(e)[:60])
+    c.update({"srcs": srcs, "look": look, "missing": missing, "nws_at": nws_at, "ko": ko.isoformat(), "n": len(c["pops"]), "hours": hrs})
     return c
 
 def source_text(c):
