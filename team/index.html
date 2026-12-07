@@ -21,7 +21,7 @@
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script defer src="/account.js?v=201d6d506a"></script><script defer src="/risk.js?v=2c7e7711db"></script>
 <link rel="preload" href="/s/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/s/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin><meta charset="utf-8">
 <title>BetSweep Fantasy</title>
-<link rel="stylesheet" href="/s/tpl-8058bbb7c7.css">
+<link rel="stylesheet" href="/s/tpl-3863024513.css">
 <style>/*LIVECSS*/
 /*BOOKSCSS*/
 /* 11/4 page weight: off-screen game cards skip layout and paint (the boards page is ~1.5 MB of markup); render mode keeps everything live for screenshots */
@@ -305,7 +305,7 @@ html.lgopen{overflow:hidden}
   <div class="mast">
     <img src="/logo.png" alt="BetSweep" loading="lazy" decoding="async">
     <h1><small>Week 13</small><b>Fantasy</b></h1>
-    <p>Import your Sleeper league and the model grades it: the lineup it would start under your league's scoring, how many points you are leaving on the bench, your matchup odds, and the best free agents available. 303 players projected for Week 13. Built Sun 12/6 10:21 PM CT.</p>
+    <p>Import your Sleeper league and the model grades it: the lineup it would start under your league's scoring, how many points you are leaving on the bench, your matchup odds, and the best free agents available. 303 players projected for Week 13. Built Sun 12/6 10:43 PM CT.</p>
   </div>
   <nav class="nav" aria-label="jump to game"><a href="/boards/" class="tool">Matchup Boards</a> <a href="/team/compare/">Who should I start?</a> <a href="/trade/">Trade calculator</a> <a href="/dfs/">DFS</a></nav>
   
@@ -396,7 +396,7 @@ html.lgopen{overflow:hidden}
   </div>
  </div>
 </div>
-<script src="/team/data-fe1759508b70.js"></script>
+<script src="/team/data-177674f22c72.js"></script>
 <script>
 (function(){
   function $(s, r){ return (r || document).querySelector(s); }
@@ -1223,6 +1223,9 @@ document.addEventListener('click', function(e){
     });
     window.addEventListener('hashchange', expandHash); expandHash();
   }
+  // owner 12/6 10:28 PM: the weather chip opens and closes the card's rain-by-hour panel (wx_hours.py), so the card keeps its size until asked
+  document.addEventListener('click', function(ev){ var w = ev.target.closest && ev.target.closest('.wx[data-wxh]'); if(!w) return; var p = document.getElementById(w.getAttribute('data-wxh')); if(!p) return;
+    var o = !p.classList.contains('open'), b = w.querySelector('button.wxv'); p.classList.toggle('open', o); if(b) b.setAttribute('aria-expanded', o ? 'true' : 'false'); });
   // Game Script / Projections buttons: open the card on that view (scorecard pages) or jump to it.
   document.querySelectorAll('.vbtn[data-view]').forEach(function(b){
     b.addEventListener('click', function(ev){

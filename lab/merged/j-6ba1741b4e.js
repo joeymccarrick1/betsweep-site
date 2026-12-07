@@ -68,6 +68,9 @@
     });
     window.addEventListener('hashchange', expandHash); expandHash();
   }
+  // owner 12/6 10:28 PM: the weather chip opens and closes the card's rain-by-hour panel (wx_hours.py), so the card keeps its size until asked
+  document.addEventListener('click', function(ev){ var w = ev.target.closest && ev.target.closest('.wx[data-wxh]'); if(!w) return; var p = document.getElementById(w.getAttribute('data-wxh')); if(!p) return;
+    var o = !p.classList.contains('open'), b = w.querySelector('button.wxv'); p.classList.toggle('open', o); if(b) b.setAttribute('aria-expanded', o ? 'true' : 'false'); });
   // Game Script / Projections buttons: open the card on that view (scorecard pages) or jump to it.
   document.querySelectorAll('.vbtn[data-view]').forEach(function(b){
     b.addEventListener('click', function(ev){
