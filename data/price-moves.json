@@ -2,7 +2,42 @@
  "news": [],
  "week": 13,
  "built": "Mon 12/7 3:21 PM",
- "checked": "2026-12-07T21:48:17Z",
- "legs_checked": 128,
- "moves": []
+ "checked": "2026-12-07T22:12:19Z",
+ "legs_checked": 120,
+ "moves": [
+  {
+   "key": "Brevyn Spann-Ford|Receptions|4",
+   "pl": "Brevyn Spann-Ford",
+   "m": "Receptions",
+   "ln": 4.0,
+   "gid": "DAL-SEA",
+   "ko": 1796692500000,
+   "built": 350,
+   "now": 290.0,
+   "pts": 3.4,
+   "p": 0.1355,
+   "value": false,
+   "dir": "SHORTENED",
+   "tier": "",
+   "pulled": "2026-12-07 15:48",
+   "detail": "Brevyn Spann-Ford rec 4+: FanDuel +350 at build -> +290 now (+3.4 implied pts toward the model)"
+  },
+  {
+   "key": "Rashid Shaheed|Under Receptions|2",
+   "pl": "Rashid Shaheed",
+   "m": "Under Receptions",
+   "ln": 1.5,
+   "gid": "DAL-SEA",
+   "ko": 1796692500000,
+   "built": 116,
+   "now": 102.0,
+   "pts": 3.2,
+   "p": 0.4206,
+   "value": false,
+   "dir": "SHORTENED",
+   "tier": "",
+   "pulled": "2026-12-07 15:48",
+   "detail": "Rashid Shaheed under rec 1.5: FanDuel +116 at build -> +102 now (+3.2 implied pts toward the model)"
+  }
+ ]
 }
