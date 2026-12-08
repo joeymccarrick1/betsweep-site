@@ -2,7 +2,25 @@
  "news": [],
  "week": 13,
  "built": "Mon 12/7 5:21 PM",
- "checked": "2026-12-07T23:42:19Z",
- "legs_checked": 123,
- "moves": []
+ "checked": "2026-12-08T00:12:13Z",
+ "legs_checked": 121,
+ "moves": [
+  {
+   "key": "Rashid Shaheed|Longest Reception|20",
+   "pl": "Rashid Shaheed",
+   "m": "Longest Reception",
+   "ln": 20.0,
+   "gid": "DAL-SEA",
+   "ko": 1796692500000,
+   "built": 230,
+   "now": 195.0,
+   "pts": 3.6,
+   "p": 0.2523,
+   "value": false,
+   "dir": "SHORTENED",
+   "tier": "",
+   "pulled": "2026-12-07 17:48",
+   "detail": "Rashid Shaheed long rec 20+: FanDuel +230 at build -> +195 now (+3.6 implied pts toward the model)"
+  }
+ ]
 }
