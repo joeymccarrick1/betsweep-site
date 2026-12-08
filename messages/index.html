@@ -61,10 +61,12 @@ a{color:var(--ink)}
 .msg .card0{border:1.5px solid var(--line);border-radius:14px;background:var(--card);padding:18px}
 .msg .card0 h2{font-family:var(--display);font-weight:800;font-size:24px;margin:0 0 6px}
 .msg .card0 p{margin:0 0 10px;color:var(--mute);font-size:14px;line-height:1.45} .msg .card0 ul{margin:0 0 14px;padding-left:18px;font-size:14px;line-height:1.5}
-.msg .pri{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--red);color:#fff;font-family:var(--display);font-weight:700;font-size:16px;letter-spacing:.04em;text-transform:uppercase}
-.msg .pri:disabled{opacity:.5} .msg .sec{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:none;color:var(--ink);font-family:var(--display);font-weight:700;font-size:14px;letter-spacing:.04em;text-transform:uppercase}
-.msg .chk{display:flex;gap:10px;align-items:flex-start;margin:0 0 14px;font-size:14px} .msg .chk input{width:20px;height:20px;margin-top:1px;flex:none}
-.msg .err{color:var(--bad);font-size:13px;min-height:18px;margin:6px 0 0}
+/* 12/7: buttons, avatars and the AI tag are styled in the pop-up sheets too (they hang off <body>, outside .msg, so the sheet's own
+   Add / Save / Create buttons were plain browser buttons and its avatars bare letters) */
+.msg .pri,.msgdlg .pri{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--red);color:#fff;font-family:var(--display);font-weight:700;font-size:16px;letter-spacing:.04em;text-transform:uppercase}
+.msg .pri:disabled,.msgdlg .pri:disabled{opacity:.5} .msg .sec,.msgdlg .sec{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:none;color:var(--ink);font-family:var(--display);font-weight:700;font-size:14px;letter-spacing:.04em;text-transform:uppercase}
+.msg .chk,.msgdlg .chk{display:flex;gap:10px;align-items:flex-start;margin:0 0 14px;font-size:14px} .msg .chk input,.msgdlg .chk input{width:20px;height:20px;margin-top:1px;flex:none}
+.msg .err,.msgdlg .err{color:var(--bad);font-size:13px;min-height:18px;margin:6px 0 0}
 .msg .wrap{display:grid;grid-template-columns:330px minmax(0,1fr);gap:14px;align-items:start}
 .msg .inbox,.msg .room{border:1.5px solid var(--line);border-radius:14px;background:var(--card);min-width:0}
 .msg .inbox{position:sticky;top:120px;max-height:calc(100vh - 140px);display:flex;flex-direction:column}
@@ -82,11 +84,11 @@ a{color:var(--ink)}
 .msg .rows .mu{grid-column:3;grid-row:2;justify-self:end;font-size:12px;opacity:.6}
 .msg .rows li.lg button{background:linear-gradient(90deg,color-mix(in srgb,var(--red) 16%,transparent),transparent 70%)} .msg .rows li.lg .pv{color:var(--ink);opacity:.75}
 .msg .rows .empty{padding:18px 12px;color:var(--mute);font-size:14px;line-height:1.45}
-.msg .av{width:40px;height:40px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:800;font-size:17px;color:#fff;flex:none;grid-row:1 / span 2;position:relative}
-.msg .av.em{font-size:20px} .msg .av.sm{width:30px;height:30px;font-size:13px} .msg .av.sm.em{font-size:15px}
-.msg .av.c0{background:#c0392b}.msg .av.c1{background:#d35400}.msg .av.c2{background:#b7950b}.msg .av.c3{background:#1e8449}.msg .av.c4{background:#117a65}.msg .av.c5{background:#2471a3}.msg .av.c6{background:#6c3483}.msg .av.c7{background:#566573}
-.msg .av.grp{background:var(--chalk);color:var(--ink);font-size:20px;border-radius:12px}
-.msg .ai{display:inline-block;margin-left:6px;padding:0 6px;border-radius:5px;background:linear-gradient(135deg,#5b8def,#9b59d0);color:#fff;font-family:var(--display);font-weight:800;font-size:11px;letter-spacing:.06em;line-height:17px;vertical-align:2px}
+.msg .av,.msgdlg .av{width:40px;height:40px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:800;font-size:17px;color:#fff;flex:none;grid-row:1 / span 2;position:relative}
+.msg .av.em,.msgdlg .av.em{font-size:20px} .msg .av.sm,.msgdlg .av.sm{width:30px;height:30px;font-size:13px} .msg .av.sm.em,.msgdlg .av.sm.em{font-size:15px}
+.msg .av.c0,.msgdlg .av.c0{background:#c0392b}.msg .av.c1,.msgdlg .av.c1{background:#d35400}.msg .av.c2,.msgdlg .av.c2{background:#b7950b}.msg .av.c3,.msgdlg .av.c3{background:#1e8449}.msg .av.c4,.msgdlg .av.c4{background:#117a65}.msg .av.c5,.msgdlg .av.c5{background:#2471a3}.msg .av.c6,.msgdlg .av.c6{background:#6c3483}.msg .av.c7,.msgdlg .av.c7{background:#566573}
+.msg .av.grp,.msgdlg .av.grp{background:var(--chalk);color:var(--ink);font-size:20px;border-radius:12px}
+.msg .ai,.msgdlg .ai{display:inline-block;margin-left:6px;padding:0 6px;border-radius:5px;background:linear-gradient(135deg,#5b8def,#9b59d0);color:#fff;font-family:var(--display);font-weight:800;font-size:11px;letter-spacing:.06em;line-height:17px;vertical-align:2px}
 .msg .room{display:flex;flex-direction:column;height:calc(100vh - 240px);min-height:460px}
 @media (max-width:860px){ .msg .room{height:calc(100dvh - 190px);border-radius:12px} }
 .msg .rh{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line)}
@@ -125,7 +127,7 @@ a{color:var(--ink)}
 .msg .cmp .hint{font-size:12px;color:var(--mute);padding:4px 6px 0;min-height:16px}
 .msg .blank{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;height:100%;padding:30px;text-align:center;color:var(--mute)}
 .msg .blank b{font-family:var(--display);font-weight:800;font-size:26px;color:var(--ink)}
-.msgdlg{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center}
+.msgdlg{position:fixed;inset:0;z-index:96;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center}   /* 12/7 6:14 PM: was 60, under the phone tab bar (70) - the React sheet's emoji were hidden */
 @media (min-width:700px){ .msgdlg{align-items:center} }
 .msgdlg .bx{width:min(520px,100%);max-height:88vh;overflow-y:auto;background:var(--card);color:var(--ink);border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}
 @media (min-width:700px){ .msgdlg .bx{border-radius:16px} }
@@ -140,6 +142,22 @@ a{color:var(--ink)}
 .msgdlg .menu{list-style:none;margin:0;padding:0} .msgdlg .menu li button{width:100%;text-align:left;min-height:48px;padding:0 6px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font-size:16px}
 .msgdlg .menu li button.bad{color:var(--bad)} .msgdlg .radio label{display:flex;gap:10px;align-items:center;text-transform:none;letter-spacing:0;font-size:15px;color:var(--ink);margin:0;padding:10px 0;border-bottom:1px solid var(--line)}
 .msgdlg .note{font-size:13px;color:var(--mute);line-height:1.45;margin:10px 0 0} .msgdlg .ok{color:var(--good)}
+/* owner 12/7 6:15 PM ("some buttons are way too small in messages. Like 'add'"): on a phone or any touch screen every button is at least
+   44px tall (40 for the small pills), with type you can read; desktop keeps the tighter sizes */
+@media (pointer: coarse), (max-width: 760px){
+ .msg .sec,.msgdlg .sec{min-height:44px;font-size:15px} .msg .ibh .tabs button{min-height:44px;padding:0 14px;font-size:15px}
+ .msg .ibh .nw button{min-height:44px;padding:0 14px;font-size:15px} .msg .ibh .nw button.set{width:44px;height:44px}
+ .msg .rh .bk,.msg .rh .mn{width:44px;height:44px}
+ .msg .m .ops{top:-22px} .msg .m .ops button{width:44px;height:40px;font-size:19px}
+ .msg .rx button{min-height:36px;padding:0 11px;font-size:15px}
+ .msg .slip footer button,.msg .slip footer a{min-height:44px;font-size:15px}
+ .msg .icbar button{min-height:40px;font-size:14px}
+ .msgdlg h3 button{width:44px;height:44px;font-size:18px}
+ .msgdlg .ppl li{padding:8px 2px} .msgdlg .ppl li span{font-size:16px} .msgdlg .ppl li button{min-height:44px;padding:0 16px;font-size:15px}
+ .msgdlg .chips button{min-height:40px;padding:0 12px;font-size:15px}
+ .msgdlg .ems{gap:6px} .msgdlg .ems button{width:48px;height:48px;font-size:24px;border-radius:12px}
+ .msgdlg label{font-size:13px} .msgdlg .note{font-size:14px}
+}
 /* 12/7: the Inner Circle - one warm accent, used only for it */
 .msg .rows li.ic button{background:linear-gradient(90deg,color-mix(in srgb,#c9a227 20%,transparent),transparent 70%)}
 .msg .icb,.msg .hb{display:inline-block;margin-left:6px;padding:0 6px;border-radius:5px;background:#c9a227;color:#141a24;font-family:var(--display);font-weight:800;font-size:11px;letter-spacing:.06em;line-height:17px;vertical-align:2px;text-transform:uppercase}
@@ -171,7 +189,7 @@ a{color:var(--ink)}
 (function(){
   var CFG = window.__MSGCFG || {}, W = CFG.week || +(window.__BSW || 0), root = document.getElementById('msg'), stage = document.getElementById('mstage');
   var A = null, C = null, ME = null, PROF = {}, ROOMS = [], TAB = 'chats', CUR = null, MSGS = [], RX = {}, REPLY = null, ATT = null, CH = null, POLL = null, IPOLL = null, SAFE = {};
-  var IC = null, ICK = null, PING = false, HONLY = false, BELL = true;   // 12/7: the Inner Circle {id, host}, my ping switch, "@host only", the host's 🔔
+  var IC = null, ICK = null, PING = false, HONLY = false, BELL = true, ADMIN = false;   // ADMIN: the site owner (msg_admin()), who moderates the Lounge   // 12/7: the Inner Circle {id, host}, my ping switch, "@host only", the host's 🔔
   function $(q, r){ return (r || document).querySelector(q); }
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); }
   function err(e){ var m = (e && (e.message || e.error_description)) || String(e || ''); return m.replace(/^.*?exception:?\s*/i, ''); }
@@ -232,6 +250,7 @@ a{color:var(--ink)}
       C.rpc('msg_dm', {p_user: u.user_id}).then(function(x){ if(x.error) toast(err(x.error)); inbox(function(){ if(x.data) open(x.data); }); }); });
     else inbox(after);
     C.rpc('msg_lounge').then(function(){ inbox(); });   // everyone 21+ sits in the Lounge
+    C.rpc('msg_admin').then(function(r){ ADMIN = !!(r && r.data === true); }, function(){});   // 12/7: the site owner moderates the Lounge
     IPOLL = setInterval(function(){ if(!document.hidden) inbox(); }, 20000);
     window.addEventListener('popstate', function(){ var h = location.hash.match(/^#r=([0-9a-f-]{36})$/); if(h) open(h[1], true); else close(true); });
   }
@@ -415,6 +434,7 @@ a{color:var(--ink)}
     if(o === 'react'){ var d = dlg('<h3>React<button type="button" data-x aria-label="Close">✕</button></h3><div class="ems">' + CFG.reacts.map(function(e){ return '<button type="button" data-e="' + e + '">' + e + '</button>'; }).join('') + '</div>');
       d.querySelector('.ems').onclick = function(ev){ var b = ev.target.closest('[data-e]'); if(!b) return; d.remove(); C.rpc('msg_react', {p_msg: id, p_emoji: b.getAttribute('data-e')}).then(function(r){ if(r.error) toast(err(r.error)); reacts(function(){ paint(); }); }); }; }
     if(o === 'more'){ var x = roomOf(CUR) || {}, mine = msg.user_id === ME.id, mod = x.role === 'owner' || x.role === 'admin', p = PROF[msg.user_id] || {};
+      if(ADMIN && x.kind === 'lounge') mod = true;   // 12/7: the site owner removes Lounge messages (sweeper101's stale "Social" line, spam)
       var d2 = dlg('<h3>Message<button type="button" data-x aria-label="Close">✕</button></h3><ul class="menu">' + (msg.body ? '<li><button type="button" data-m="copy">Copy text</button></li>' : '') +
         (mine || mod ? '<li><button type="button" class="bad" data-m="del">Delete message</button></li>' : '') + (!mine ? '<li><button type="button" data-m="dm">Message @' + esc(p.h) + '</button></li><li><button type="button" class="bad" data-m="rep">Report message</button></li><li><button type="button" class="bad" data-m="blk">Block @' + esc(p.h) + '</button></li>' : '') + '</ul>');
       d2.querySelector('.menu').onclick = function(ev){ var b = ev.target.closest('[data-m]'); if(!b) return; var k = b.getAttribute('data-m'); d2.remove();

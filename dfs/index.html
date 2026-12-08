@@ -212,7 +212,7 @@ html.stshon{overflow:hidden}
 @media(min-width:981px){ .dfs .fxtabs{display:none} .dfs [data-tab].fxoff{display:block!important} }
 .dfs.onlu .mbar{display:none}
 @media(max-width:980px){.dfs .lu{position:static}
- .dfs .mbar{display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:20;background:var(--ink);color:var(--bg);border-radius:10px;padding:10px 14px;justify-content:space-between;align-items:center;font-size:13px;text-decoration:none;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+ .dfs .mbar{display:flex;position:fixed;left:12px;right:12px;bottom:calc(var(--bs-tabs,0px) + 12px);z-index:20;background:var(--ink);color:var(--bg);border-radius:10px;padding:10px 14px;justify-content:space-between;align-items:center;font-size:13px;text-decoration:none;box-shadow:0 6px 20px rgba(0,0,0,.25)}
  .dfs .mbar b{font-family:var(--display);letter-spacing:.06em;text-transform:uppercase;font-size:12px}
  .dfs{padding-bottom:60px}}
 @media(max-width:700px){.dfs table{font-size:12.5px}.dfs td,.dfs th{padding:5px 4px}.dfs td.sal input{width:50px;font-size:12.5px}.dfs td.act button{padding:3px 6px;font-size:11.5px}.dfs td .mt{font-size:11px}.dfs th:nth-child(4),.dfs td.val{display:none}.dfs td .pos{margin-left:4px}.dfs .tag{font-size:10px;padding:1px 4px;margin-left:3px}.dfs h2 .r.segs{display:flex;flex-wrap:wrap;gap:8px;margin-left:0;width:100%}}
@@ -243,7 +243,7 @@ html.stshon{overflow:hidden}
   <div class="mast">
     <img src="/logo.png" alt="BetSweep" loading="lazy" decoding="async">
     <h1><small>Week 13</small><b>DFS Lineup Builder</b></h1>
-    <p>Build DraftKings and FanDuel lineups against the BetSweep model - classic, or single game with an MVP / Captain at 1.5x: load the site's player list, see every player's projection in that site's scoring and his points per $1K, tap players in or let the optimizer fill the lineup under the cap, then download the upload file. Built Mon 12/7 6:21 PM CT.</p>
+    <p>Build DraftKings and FanDuel lineups against the BetSweep model - classic, or single game with an MVP / Captain at 1.5x: load the site's player list, see every player's projection in that site's scoring and his points per $1K, tap players in or let the optimizer fill the lineup under the cap, then download the upload file. Built Mon 12/7 6:28 PM CT.</p>
   </div>
   <nav class="nav" aria-label="jump to game"></nav>
   
@@ -263,7 +263,7 @@ html.stshon{overflow:hidden}
    <div class="msg" id="srcMsg" hidden></div>
   </div>
   </details>
-  <div class="status"><span id="srcStat"></span><span>Week 13 model · 303 active players · built Mon 12/7 6:21 PM CT</span></div>
+  <div class="status"><span id="srcStat"></span><span>Week 13 model · 303 active players · built Mon 12/7 6:28 PM CT</span></div>
  </section>
  <div id="dfTabs"></div>
  <div class="grid2">
@@ -314,7 +314,7 @@ html.stshon{overflow:hidden}
   <dl><dt>Proj</dt><dd>projected fantasy points in the site's rules</dd><dt>Pts / $1K</dt><dd>projected points per $1,000 of salary - the value column; sort by it to find the cheap plays the model likes</dd><dt>Lock</dt><dd>keep this player when you re-optimize</dd><dt>✕</dt><dd>exclude from the optimizer (he stays in the list)</dd><dt>Single game (MVP)</dt><dd>for Showdown / single-game contests: pick the game, and the lineup is one MVP (Captain on DraftKings) plus FLEX slots, any position including K and D/ST. The MVP scores 1.5x and costs 1.5x salary on both sites (read straight from the player list when it has the MVP / Captain salary). The optimizer tries every realistic MVP, fills the rest exactly under the cap, and keeps at least one player from each team. A DraftKings Showdown file switches this on by itself. ★ on a FLEX row makes that player the MVP.</dd><dt>Upload file</dt><dd>a one-lineup CSV in the site's import format, built from the IDs in the list you loaded - import it on the contest's upload page instead of clicking nine players</dd></dl>
  </div></section>
 </div>
-<script src="/dfs/data-c72aaa14666a.js"></script>
+<script src="/dfs/data-14fb044273c7.js"></script>
 <script>
 (function(){
   function $(s, r){ return (r || document).querySelector(s); }
