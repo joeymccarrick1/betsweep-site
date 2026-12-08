@@ -49,6 +49,7 @@ def _second(xs):
 # 12/8: the duration read (rain_read). An hour is wet when two forecasts give it 50%+ or two runs drop 0.02 in; the game is a rain game
 # (HIGH) when three of its four hours are wet, or two with a soaking (0.20 in+ over the game in two runs).
 HOUR_WET, HOUR_MAYBE, HOUR_WET_IN, SOAK_IN, STEADY_IN = 50, 30, 0.02, 0.20, 0.10
+SNOW_IN = 0.10   # snow over the game in two runs (or the weather service's own snow words at a 30%+ chance) before a game is a snow game
 
 def _mph(s):
     n = [float(x) for x in re.findall(r"\d+(?:\.\d+)?", str(s or ""))]
@@ -134,6 +135,10 @@ def combine(srcs, look=None, rr=None):
     gust = (_w.get("gust") if _w and _w.get("gust") is not None else _mx([v.get("gust") for v in srcs.values()]))
     temp = next((srcs[k]["temp"] for k in ("best_match", "nws", "ecmwf_ifs025", "icon_seamless", "gem_seamless") if k in srcs and srcs[k].get("temp") is not None), None)
     snowy = (snow or 0) > 0 or any(v.get("snowy") for v in srcs.values())
+    if rr:   # 12/8: snow, like rain, needs two forecasts behind it - one run's 0.17 in at a 3% chance made BUF-GB a snow game (HIGH, Snow flags)
+        _sn = sorted((v.get("snow") for v in srcs.values() if v.get("snow") is not None), reverse=True)
+        _nws = srcs.get("nws") or {}
+        snowy = (_second(_sn) or 0) >= SNOW_IN or (bool(_nws.get("snowy")) and (_nws.get("pop") or 0) >= HOUR_MAYBE)
     rainy = (rain or 0) >= 0.01 or any(v.get("wet") for v in srcs.values())
     falling = bool(look and look.get("falling")); soon = bool(look and (look.get("next2h_in") or 0) >= 0.01)
     ptype = "snow" if snowy else "rain" if (rainy or falling or soon) else "none"
