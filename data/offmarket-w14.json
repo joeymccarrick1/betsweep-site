@@ -1,0 +1,29 @@
+{
+ "week": 14,
+ "legs": {
+  "George Kittle|Receptions|5": {
+   "pl": "George Kittle",
+   "m": "Receptions",
+   "ln": 5.0,
+   "g": "LA-SF",
+   "fd": 162.0,
+   "dk": 130.0,
+   "hr": 140.0,
+   "gap": 3.5,
+   "p": 0.3668,
+   "seen": "2026-12-08 6:48"
+  },
+  "Jordan Addison|Receptions|4": {
+   "pl": "Jordan Addison",
+   "m": "Receptions",
+   "ln": 4.0,
+   "g": "MIN-NE",
+   "fd": 194.0,
+   "dk": 158.0,
+   "hr": 165.0,
+   "gap": 3.7,
+   "p": 0.3382,
+   "seen": "2026-12-08 6:48"
+  }
+ }
+}
