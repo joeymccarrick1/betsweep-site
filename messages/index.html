@@ -168,6 +168,12 @@ a{color:var(--ink)}
 .msg .cmp .bell{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:none;font-size:18px;flex:none;filter:grayscale(1);opacity:.6}
 @media (max-width:430px){ .msg .cmp .row:has(.bell) .sl{font-size:0;padding:0 11px} .msg .cmp .row:has(.bell) .sl::before{content:"🎟️";font-size:18px} }
 .msg .cmp .bell[aria-pressed=true]{border-color:#c9a227;background:color-mix(in srgb,#c9a227 22%,transparent);filter:none;opacity:1}
+/* 12/8: a slip card read from a screenshot, and the + Slip choice */
+.msg .slip.shot .ssub{margin:0;padding:6px 12px 0;font-size:12.5px;color:var(--mute);line-height:1.4} .msg .slip.shot .ssub b{display:inline-block;margin-right:6px;padding:0 6px;border-radius:5px;font-family:var(--display);font-weight:800;font-size:11px;letter-spacing:.06em;text-transform:uppercase;line-height:17px;background:var(--chalk);color:var(--ink)}
+.msg .slip.shot .ssub b.sw{background:var(--good);color:#fff} .msg .slip.shot .ssub b.slv{background:var(--red);color:#fff} .msg .slip.shot ol i{font-style:normal;color:var(--mute);font-size:12.5px;white-space:nowrap}
+.msg .slip .snote{margin:0;padding:7px 12px 9px;font-size:12px;color:var(--mute);border-top:1px solid var(--line)}
+.msg .slip footer.attf{align-items:center;flex-wrap:wrap} .msg .slip footer.attf .chk{flex:1 1 auto;margin:0;font-size:13.5px;align-items:center;color:var(--ink)}
+.msgdlg .menu li button{padding:8px 6px} .msgdlg .menu li button small{display:block;margin-top:3px;font-size:13px;color:var(--mute);line-height:1.35} .msgdlg .menu li button:disabled{opacity:.5}
 .sctabs{display:flex;gap:6px;box-sizing:border-box;width:calc(100% - 28px);max-width:420px;margin:12px auto 10px;padding:4px;border-radius:12px;background:color-mix(in srgb,var(--ink) 7%,transparent)}
 .sctabs a{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;border-radius:9px;font-family:var(--display);font-weight:800;font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);text-decoration:none}
 .sctabs a.on{background:var(--card,var(--bg));color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.18)}
@@ -297,7 +303,7 @@ a{color:var(--ink)}
     $('#room .bk').addEventListener('click', function(){ close(); }); $('#room .mn').addEventListener('click', menu);
     var ta = $('#txt'); ta.addEventListener('input', function(){ ta.style.height = 'auto'; ta.style.height = Math.min(160, ta.scrollHeight) + 'px'; });
     ta.addEventListener('keydown', function(e){ if(e.key === 'Enter' && !e.shiftKey && !('ontouchstart' in window)){ e.preventDefault(); send(); } });
-    $('#send').addEventListener('click', send); $('#addslip').addEventListener('click', attach);
+    $('#send').addEventListener('click', send); $('#addslip').addEventListener('click', slipMenu);
     var bl = $('#bell'); if(bl) bl.addEventListener('click', function(){ BELL = !BELL; bell(); $('#hint').textContent = BELL ? '' : 'This post won’t ping anyone.'; });
     $('#feed').addEventListener('click', feedClick);
     if(innerWidth <= 860) window.scrollTo(0, 0); fit();
@@ -363,7 +369,16 @@ a{color:var(--ink)}
     if(!need.length) return cb(); C.from('feed_profiles').select('user_id,handle,emoji,color,is_bot').in('user_id', need).then(function(r){ (r.data || []).forEach(function(p){ PROF[p.user_id] = {id: p.user_id, h: p.handle, e: p.emoji, c: p.color, bot: p.is_bot}; }); cb(); }); }
   function reacts(cb){ var ids = MSGS.map(function(m){ return m.id; }); if(!ids.length){ RX = {}; return cb(); }
     C.from('msg_reactions').select('message_id,user_id,emoji').in('message_id', ids).then(function(r){ RX = {}; (r.data || []).forEach(function(x){ (RX[x.message_id] = RX[x.message_id] || []).push(x); }); cb(); }); }
-  function slipCard(s, mine){ if(!s || !Array.isArray(s.k)) return ''; var n = s.k.length;
+  function money(v){ var n = +v; return isFinite(n) ? n.toLocaleString('en-US', {minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2}) : ''; }
+  // 12/8: a card read from a screenshot: the slip's own words and prices, its book, boost and (if shared) stake; Tail it only when every leg is on the board
+  function shotCard(s, mine){ var l = (Array.isArray(s.l) ? s.l : []).slice(0, 25), n = l.length, tail = Array.isArray(s.k) && s.k.length === n && n > 0;
+    var kind = n === 1 ? 'Single' : s.kind === 'sgp' ? n + '-leg same game parlay' : n + '-leg parlay';
+    var tag = s.st === 'won' ? '<b class="sw">Won</b>' : s.st === 'lost' ? '<b>Lost</b>' : s.st === 'void' ? '<b>Void</b>' : s.live ? '<b class="slv">Live</b>' : '';
+    var sub = [esc(s.book || 'Sportsbook'), s.boost ? esc(s.boost) : '', s.stake != null ? '$' + money(s.stake) + (s.pay != null ? (s.st === 'won' ? ', paid $' : ' to pay $') + money(s.pay) : '') : ''].filter(Boolean).join(' · ');
+    return '<div class="slip shot"><header><b>🎟️ ' + esc(kind) + '</b>' + (s.p ? '<span>' + esc(s.p) + '</span>' : '') + '</header><p class="ssub">' + tag + sub + '</p><ol>' +
+      l.map(function(x){ return '<li>' + esc(x && x.t) + (x && x.o ? ' <i>' + esc(x.o) + '</i>' : '') + '</li>'; }).join('') + '</ol>' +
+      (tail ? '<footer><button type="button" data-tail>' + (mine ? 'Load it again' : 'Tail it') + '</button><a href="/build/" data-open>Open in Builder</a></footer>' : '<p class="snote">Read from a screenshot' + (s.live ? ' of a live bet' : '') + '</p>') + '</div>'; }
+  function slipCard(s, mine){ if(s && s.src === 'shot') return shotCard(s, mine); if(!s || !Array.isArray(s.k)) return ''; var n = s.k.length;
     return '<div class="slip"><header><b>🎟️ ' + n + '-leg slip</b>' + (s.p ? '<span>' + esc(s.p) + '</span>' : '') + '</header><ol>' + s.k.slice(0, 25).map(function(k){ return '<li>' + esc(plain(k)) + '</li>'; }).join('') + '</ol>' +
       (s.post ? '<footer class="soc"><button type="button" data-up aria-pressed="' + !!MYV[s.post] + '" aria-label="Upvote on Tailgate">▲ ' + ((SOC[s.post] || {}).score || 0) + '</button><button type="button" data-tail>' + (mine ? 'Load it again' : 'Tail it') + ((SOC[s.post] || {}).tails ? ' · ' + SOC[s.post].tails : '') + '</button><a href="/social/#p' + (+s.post) + '">On Tailgate</a></footer></div>'
         : '<footer><button type="button" data-tail>' + (mine ? 'Load it again' : 'Tail it') + '</button><a href="/build/" data-open>Open in Builder</a></footer></div>'); }
@@ -448,12 +463,54 @@ a{color:var(--ink)}
   function block(uid, on){ C.rpc('msg_block', {p_user: uid, p_on: on}).then(function(r){ if(r.error) return toast(err(r.error)); toast(on ? 'Blocked. They can’t message you.' : 'Unblocked'); inbox(function(){ var x = roomOf(CUR); if(!x || x.state !== 'active' && x.state !== 'request') close(); else load(true); }); }); }
   function dmTo(uid){ C.rpc('msg_dm', {p_user: uid}).then(function(r){ if(r.error) return toast(err(r.error)); inbox(function(){ open(r.data); }); }); }
   function attach(){ var ks = slipKeys(W); if(!ks.length){ $('#hint').textContent = 'Your betslip is empty. Add legs on a board or in the Builder, then come back and tap + Slip.'; return; }
-    ATT = {k: ks.slice(0, 25), w: W, p: slipPrice(ks)}; var a = $('#att'); a.hidden = false; a.innerHTML = slipCard(ATT, true).replace(/<footer>[\s\S]*<\/footer>/, '<footer><a href="#" data-unatt>Remove</a></footer>');
-    a.querySelector('[data-unatt]').onclick = function(e){ e.preventDefault(); ATT = null; a.hidden = true; a.innerHTML = ''; }; $('#hint').textContent = ''; }
+    ATT = {k: ks.slice(0, 25), w: W, p: slipPrice(ks)}; showAtt(); $('#hint').textContent = ''; }
+  // owner 12/7 7:10 PM: "Make it so you can post a betslip from a screenshot straight to a chat in messages"; 12/8: a slip card read from it, in
+  // every chat. + Slip offers your BetSweep betslip or a screenshot. The screenshot is shrunk here, read by the alert function (readslip) and shown
+  // as a card to check before sending; the picture is never stored. Stake and payout stay off the card unless the sender ticks them on. A card
+  // whose legs are all on this week's board before kickoff can be tailed like any slip; screenshot cards stay in the chat (not on Tailgate).
+  var SHOT = null;   // can the function read screenshots? null until asked (the probe runs the first time + Slip opens)
+  function fnCall(body){ var CF = window.__BS_ACCOUNT || {};
+    return Promise.resolve(C.auth && C.auth.getSession ? C.auth.getSession() : null).then(function(s){ var tok = s && s.data && s.data.session && s.data.session.access_token; if(!tok) throw new Error('Sign in again.');
+      return fetch((CF.url || '') + '/functions/v1/slip-alerts', {method: 'POST', headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tok, 'apikey': CF.key || ''}, body: JSON.stringify(body)}); })
+    .then(function(r){ return r.ok ? r.json() : r.status === 403 ? {error: 'off', off: true} : {error: 'Couldn’t read it right now. Try again in a minute.'}; }); }
+  var SHOT_TXT = 'From FanDuel or any sportsbook. BetSweep reads it into a card you check before sending.';
+  function slipMenu(){ var ks = slipKeys(W);
+    var d = dlg('<h3>Add a slip<button type="button" data-x aria-label="Close">✕</button></h3><ul class="menu">' +
+      '<li><button type="button" data-a="bs"' + (ks.length ? '' : ' disabled') + '>Your BetSweep betslip<small>' + (ks.length ? ks.length + (ks.length === 1 ? ' leg' : ' legs') + ' ready to share' : 'Empty. Add legs on a board or in the Builder first.') + '</small></button></li>' +
+      '<li id="shli"' + (SHOT === false ? ' hidden' : '') + '><button type="button" data-a="shot"' + (SHOT ? '' : ' disabled') + '>A screenshot of your bet<small>' + (SHOT ? SHOT_TXT : 'Checking…') + '</small></button></li></ul>' +
+      '<input type="file" accept="image/*" id="shotf" tabindex="-1" aria-hidden="true" style="position:fixed;left:-9999px;width:1px;height:1px;opacity:0">');
+    var f = d.querySelector('#shotf');
+    d.querySelector('.menu').onclick = function(e){ var b = e.target.closest('[data-a]'); if(!b || b.disabled) return; if(b.getAttribute('data-a') === 'bs'){ d.remove(); attach(); } else f.click(); };
+    f.onchange = function(){ var x = f.files && f.files[0]; d.remove(); if(x) readShot(x); };
+    if(SHOT === null) fnCall({mode: 'readslip', probe: true}).then(function(j){ SHOT = !!(j && j.ok); paintShot(d); }, function(){ SHOT = false; paintShot(d); }); }
+  function paintShot(d){ var li = d.querySelector('#shli'); if(!li) return; if(!SHOT){ li.hidden = true; return; } var b = li.querySelector('button'); b.disabled = false; b.querySelector('small').textContent = SHOT_TXT; }
+  function shrink(f){ return new Promise(function(res, rej){ var u = URL.createObjectURL(f), im = new Image();
+    im.onload = function(){ var w = im.naturalWidth, h = im.naturalHeight, k = Math.min(1, 1568 / Math.max(w, h, 1)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
+      var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+      var data = c.toDataURL('image/jpeg', 0.85); res(data.slice(data.indexOf(',') + 1)); };
+    im.onerror = function(){ URL.revokeObjectURL(u); rej(new Error('That picture won’t open. Try a screenshot.')); }; im.src = u; }); }
+  function readShot(f){ var h = $('#hint'), btn = $('#send'), room = CUR;
+    if(f.size > 30e6){ h.textContent = 'That picture is too big. Try a screenshot.'; return; }
+    h.textContent = 'Reading your screenshot…'; btn.disabled = true;
+    shrink(f).then(function(b64){ return fnCall({mode: 'readslip', img: b64, type: 'image/jpeg'}); }).then(function(j){ btn.disabled = false; j = j || {}; if(CUR !== room) return;
+      if(j.error){ if(j.off) SHOT = false; h.textContent = j.off ? 'Reading screenshots isn’t switched on yet.' : j.error; return; }
+      if(!j.slip || !(j.l || []).length){ h.textContent = 'That doesn’t look like a bet slip. Try a screenshot of the slip itself.'; return; }
+      ATT = {src: 'shot', w: j.w || W, book: j.book, kind: j.kind, live: !!j.live, st: j.st, p: j.p, boost: j.boost, stake: j.stake, pay: j.pay, show: false, l: j.l.slice(0, 25), k: j.k || null};
+      showAtt(); h.textContent = 'Read from your screenshot. Check it matches before you send.'; })
+    .catch(function(e){ btn.disabled = false; h.textContent = 'Couldn’t read it. ' + ((e && e.message) || 'Try again.'); }); }
+  // what a screenshot card carries into the chat: the stake and payout only when the sender ticked them on
+  function shotPayload(a){ var o = {src: 'shot', w: a.w, book: a.book, kind: a.kind, live: a.live, st: a.st, p: a.p, boost: a.boost, l: a.l};
+    if(a.k && a.k.length) o.k = a.k; if(a.show){ o.stake = a.stake; o.pay = a.pay; } return o; }
+  function showAtt(){ var a = $('#att'), shot = ATT.src === 'shot'; a.hidden = false;
+    var card = (shot ? shotCard(shotPayload(ATT), true) : slipCard(ATT, true)).replace(/<footer[^>]*>[\s\S]*?<\/footer>|<p class="snote">[\s\S]*?<\/p>/, '');
+    var money2 = shot && (ATT.stake != null || ATT.pay != null) ? '<label class="chk"><input type="checkbox" id="shst"' + (ATT.show ? ' checked' : '') + '> Show my stake and payout</label>' : '';
+    a.innerHTML = card.replace(/<\/div>$/, '<footer class="attf">' + money2 + '<a href="#" data-unatt>Remove</a></footer></div>');
+    a.querySelector('[data-unatt]').onclick = function(e){ e.preventDefault(); ATT = null; a.hidden = true; a.innerHTML = ''; $('#hint').textContent = ''; };
+    var c = a.querySelector('#shst'); if(c) c.onchange = function(){ ATT.show = c.checked; showAtt(); }; }
   function send(){ var ta = $('#txt'), b = ta.value.trim(); if(!b && !ATT) return; var btn = $('#send'); btn.disabled = true; $('#hint').textContent = '';
-    var x0 = roomOf(CUR) || {}, lg = x0.kind === 'lounge' && ATT, room = CUR, pinged = CFG.pings && isIC(x0) && amHost() ? BELL : null;
+    var x0 = roomOf(CUR) || {}, shot = !!(ATT && ATT.src === 'shot'), lg = x0.kind === 'lounge' && ATT && !shot, room = CUR, pinged = CFG.pings && isIC(x0) && amHost() ? BELL : null;
     (lg ? toSocial(ATT, b) : Promise.resolve(null)).then(function(so){
-    var slip = ATT && so && so.id ? Object.assign({}, ATT, {post: so.id}) : ATT;
+    var base = shot ? shotPayload(ATT) : ATT, slip = base && so && so.id ? Object.assign({}, base, {post: so.id}) : base;
     var args = {p_room: room, p_body: b || null, p_slip: slip, p_reply: REPLY ? REPLY.id : null};   // 12/7: the host's Inner Circle posts go through msg_post, which lists the 🔔 ones
     (pinged === null ? C.rpc('msg_send', args) : C.rpc('msg_post', Object.assign({p_ping: !!pinged}, args))).then(function(r){ btn.disabled = false;
       if(r.error){ if(so && so.id) C.from('feed_posts').delete().eq('id', so.id).eq('user_id', ME.id).then(function(){}, function(){}); $('#hint').textContent = err(r.error); return; }
