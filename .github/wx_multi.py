@@ -9,6 +9,11 @@ feeds.py calls game() for every open-air game and keeps its old single-forecast 
             throughout the game? Like when will the rain stop?")
   last look inside 3 hours of kickoff (and during the game): what is falling at the stadium now and in the next two hours
   scorecard wx_score.json: the last forecast before kickoff against what the nearest weather station reported during the game
+  duration  how much of the game is wet (owner 12/8 2:13 PM: "We plan for a rain game but it only rains for a couple minutes during the
+            game ... seeing weather over the duration of the game"): an hour is wet when TWO forecasts give it 50%+ (or two runs drop
+            0.02 in) - not one, which is how one run's 100% in one hour made a rain game. HIGH for rain needs three of the four game hours
+            wet (two when two runs drop 0.20 in or more over the game); fewer wet hours are MODERATE at most. One forecast alone seeing
+            rain keeps it MODERATE ("possible"), so the 11/23 CIN at WAS shape - two forecasts wet, the default dry - is still caught.
 Nothing here needs a key. Every request is optional: a source that does not answer is left out and named in "missing".
 """
 import json, re, subprocess, datetime as dt
@@ -35,6 +40,15 @@ def _t(s):
 def _mx(xs):
     xs = [x for x in xs if x is not None]
     return max(xs) if xs else None
+
+def _second(xs):
+    """the second-highest value (what at least two forecasts give), or the only one"""
+    xs = sorted((x for x in xs if x is not None), reverse=True)
+    return xs[1] if len(xs) > 1 else (xs[0] if xs else None)
+
+# 12/8: the duration read (rain_read). An hour is wet when two forecasts give it 50%+ or two runs drop 0.02 in; the game is a rain game
+# (HIGH) when three of its four hours are wet, or two with a soaking (0.20 in+ over the game in two runs).
+HOUR_WET, HOUR_MAYBE, HOUR_WET_IN, SOAK_IN, STEADY_IN = 50, 30, 0.02, 0.20, 0.10
 
 def _mph(s):
     n = [float(x) for x in re.findall(r"\d+(?:\.\d+)?", str(s or ""))]
@@ -107,8 +121,9 @@ def last_look(lat, lon, now, get=None):
     return {"at": now.isoformat(timespec="minutes"), "falling": bool((cur.get("precipitation") or 0) > 0 or (code in WET_CODES)), "code": code,
             "now_in": cur.get("precipitation"), "next2h_in": round(sum(x or 0 for x in nxt), 3) if nxt else None}
 
-def combine(srcs, look=None):
-    """the wettest reading across the sources. srcs: {name: {pop, rain, snow, wind, gust, temp, wet?}}"""
+def combine(srcs, look=None, rr=None):
+    """the wettest reading across the sources. srcs: {name: {pop, rain, snow, wind, gust, temp, wet?}}. rr: rain_read() of the game's hours -
+    when there is one, rain makes the game HIGH only by how much of it is wet (12/8); without one, the old wettest-chance bar stands"""
     pops = {k: v.get("pop") for k, v in srcs.items() if v.get("pop") is not None}
     pop = max(pops.values()) if pops else None
     rain = _mx([v.get("rain") for v in srcs.values()]); snow = _mx([v.get("snow") for v in srcs.values()])
@@ -125,11 +140,16 @@ def combine(srcs, look=None):
     field = "rain now" if falling else "rain within 2 hours" if soon else ""
     p = pop or 0
     wet_amount = (rain or 0) >= 0.10 and p >= 40   # a tenth of an inch over the game in some run, with a real chance behind it
-    risk = "HIGH" if ((wind or 0) >= 15 or (gust or 0) >= 28 or snowy or p >= 60 or falling or wet_amount or (temp is not None and temp <= 25)) else \
-           "MODERATE" if ((wind or 0) >= 12 or p >= 30 or soon or (rain or 0) >= 0.10) else "LOW"
+    if rr:   # 12/8: rain by how much of the game is wet (rain_read), wind / snow / cold as before
+        rain_hi = rr["kind"] == "most" or (rr["kind"] == "half" and rr["soak"])
+        risk = "HIGH" if ((wind or 0) >= 15 or (gust or 0) >= 28 or snowy or rain_hi or (temp is not None and temp <= 25)) else \
+               "MODERATE" if ((wind or 0) >= 12 or rr["kind"] in ("half", "shower", "possible") or soon or falling) else "LOW"
+    else:
+        risk = "HIGH" if ((wind or 0) >= 15 or (gust or 0) >= 28 or snowy or p >= 60 or falling or wet_amount or (temp is not None and temp <= 25)) else \
+               "MODERATE" if ((wind or 0) >= 12 or p >= 30 or soon or (rain or 0) >= 0.10) else "LOW"
     lo = min(pops.values()) if pops else None
     return {"pop": pop, "pop_low": lo, "pops": pops, "rain": rain, "snow": snow, "wind": wind, "gust": gust, "temp": temp, "ptype": ptype, "field": field, "risk": risk,
-            "disagree": bool(pops and len(pops) > 1 and pop - lo >= 25), "wettest": max(pops, key=pops.get) if pops else None}
+            "disagree": bool(pops and len(pops) > 1 and pop - lo >= 25), "wettest": max(pops, key=pops.get) if pops else None, "rain_read": rr}
 
 def hours(srcs, ko):
     """the game's four hours one by one: [{h: the hour's start (UTC), pop: the wettest forecast's chance, lo: the driest's, rain: the
@@ -147,9 +167,36 @@ def hours(srcs, ko):
         _w = next((vals[n] for n in ("best_match", "nws") if n in vals and vals[n].get("wind") is not None), None)
         wind = _w.get("wind") if _w else _mx([v.get("wind") for v in vals.values()])
         gust = _w.get("gust") if _w and _w.get("gust") is not None else _mx([v.get("gust") for v in vals.values()])
-        out.append({"h": h, "pop": round(max(pops)) if pops else None, "lo": round(min(pops)) if pops else None,
-                    "rain": round(max(rains), 3) if rains else None, "wind": round(wind) if wind is not None else None, "gust": round(gust) if gust is not None else None, "n": len(pops)})
+        out.append({"h": h, "pop": round(max(pops)) if pops else None, "lo": round(min(pops)) if pops else None, "p2": round(_second(pops)) if pops else None,
+                    "rain": round(max(rains), 3) if rains else None, "r2": round(_second(rains), 3) if rains else None,
+                    "wind": round(wind) if wind is not None else None, "gust": round(gust) if gust is not None else None, "n": len(pops)})
     return out
+
+def rain_read(hrs, look=None, ko=None, now=None):
+    """12/8 (owner 2:13 PM, "We plan for a rain game but it only rains for a couple minutes during the game"): how much of the game is wet.
+    hrs: hours() - each hour wet when two forecasts give it HOUR_WET%+ (p2) or two runs drop HOUR_WET_IN in (r2). Within an hour of
+    kickoff (or during the game) the last look counts too: rain falling now makes the current hour wet, rain due in the next two hours
+    the hour after it, and STEADY_IN or more due in those two hours the hour after that (steady rain at kickoff stays a rain game). -> {"wet": wet hours, "of": hours read, "hours": [True/False per hour], "first": first wet hour's start or None,
+    "rain_in": two runs' rain over the game (r2 summed), "soak": rain_in >= SOAK_IN, "kind": "most" (3+ hours) | "half" (2) | "shower"
+    (1) | "possible" (no hour wet, but some hour 30%+ in two forecasts, or one forecast wet for two hours or more) | "dry"}; None without hours"""
+    hs = [h for h in (hrs or []) if h.get("h") and (h.get("p2") is not None or h.get("pop") is not None)]
+    if not hs: return None
+    def p2(h):   # an older hour without p2: the wettest when it stood alone, else halfway to the driest
+        if h.get("p2") is not None: return h["p2"]
+        p, lo = h.get("pop") or 0, h.get("lo")
+        return p if lo is None or (h.get("n") or 0) <= 1 else (p + lo) / 2
+    wet = [p2(h) >= HOUR_WET or (h.get("r2") or 0) >= HOUR_WET_IN for h in hs]
+    one = sum(1 for h in hs if (h.get("pop") or 0) >= HOUR_WET or (h.get("rain") or 0) >= HOUR_WET_IN)   # hours the wettest forecast alone calls wet
+    if look and ko is not None and now is not None and (ko - now).total_seconds() <= 3600:
+        at = max(now, _t(hs[0]["h"]))
+        for i, h in enumerate(hs):
+            a = _t(h["h"])
+            if look.get("falling") and a <= at < a + dt.timedelta(hours=1): wet[i] = True
+            if (look.get("next2h_in") or 0) >= HOUR_WET_IN and a <= at + dt.timedelta(hours=1) < a + dt.timedelta(hours=1): wet[i] = True
+            if (look.get("next2h_in") or 0) >= STEADY_IN and a <= at + dt.timedelta(hours=2) < a + dt.timedelta(hours=1): wet[i] = True
+    n = sum(wet); amt = round(sum(h.get("r2") or 0 for h in hs), 3)
+    kind = "most" if n >= 3 else "half" if n == 2 else "shower" if n == 1 else "possible" if (max(p2(h) for h in hs) >= HOUR_MAYBE or one >= 2) else "dry"
+    return {"wet": n, "of": len(hs), "hours": wet, "first": next((h["h"] for h, w in zip(hs, wet) if w), None), "rain_in": amt, "soak": amt >= SOAK_IN, "kind": kind}
 
 def game(lat, lon, ko, now, prev=None, get=None):
     """Everything for one open-air game. prev is this game's entry from the last run (the weather service is asked again only when its
@@ -176,15 +223,21 @@ def game(lat, lon, ko, now, prev=None, get=None):
     if -240 <= mins <= 180:
         try: look = last_look(lat, lon, now, get)
         except Exception as e: missing.append("last look: " + str(e)[:60])
-    c = combine(srcs, look)
     try: hrs = hours(srcs, ko)
     except Exception as e: hrs = []; missing.append("hour by hour: " + str(e)[:60])
+    rr = None
+    try: rr = rain_read(hrs, look, ko, now)
+    except Exception as e: missing.append("rain over the game: " + str(e)[:60])
+    c = combine(srcs, look, rr)
     c.update({"srcs": srcs, "look": look, "missing": missing, "nws_at": nws_at, "ko": ko.isoformat(), "n": len(c["pops"]), "hours": hrs})
     return c
 
 def source_text(c):
-    n = c.get("n") or 0
-    return (f"{n} forecasts, wettest shown" if n > 1 else "1 forecast") + ", whole game window"
+    n = c.get("n") or 0; rr = c.get("rain_read")
+    dur = ""
+    if rr and rr.get("of"):   # 12/8: how much of the game is wet, in the middle forecast
+        dur = f"; rain likely in {rr['wet']} of {rr['of']} game hours" + (" (two forecasts agree)" if n > 1 else "")
+    return (f"{n} forecasts, wettest shown" if n > 1 else "1 forecast") + ", whole game window" + dur
 
 def observed(stations_url, ko, get=None):
     """what the nearest weather station reported from kickoff to three and a half hours later"""
@@ -202,7 +255,8 @@ def score(S, key, c, lat, lon, ko, now, get=None):
     e = S.setdefault(key, {"ko": ko.isoformat()})
     if now < ko:
         e["fc"] = {"at": now.isoformat(timespec="minutes"), "pop": c.get("pop"), "pops": c.get("pops"), "rain": c.get("rain"), "ptype": c.get("ptype"), "risk": c.get("risk"),
-                   "field": c.get("field"), "wind": c.get("wind"), "gust": c.get("gust")}
+                   "field": c.get("field"), "wind": c.get("wind"), "gust": c.get("gust"),
+                   "wet_hours": (c.get("rain_read") or {}).get("wet"), "kind": (c.get("rain_read") or {}).get("kind")}   # 12/8: graded later against the station
         st = ((c.get("srcs") or {}).get("nws") or {}).get("stations")
         if st: e["stations"] = st
     elif now >= ko + dt.timedelta(hours=4) and "actual" not in e and e.get("tries", 0) < 6:
