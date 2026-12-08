@@ -21,7 +21,7 @@
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script defer src="/account.js?v=201d6d506a"></script><script defer src="/risk.js?v=2c7e7711db"></script>
 <link rel="preload" href="/s/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/s/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin><meta charset="utf-8">
 <title>BetSweep Parlay Builder</title>
-<link rel="stylesheet" href="/s/tpl-3863024513.css">
+<link rel="stylesheet" href="/s/tpl-3917f843b0.css">
 <style>/*LIVECSS*/
 /*BOOKSCSS*/
 /* 11/4 page weight: off-screen game cards skip layout and paint (the boards page is ~1.5 MB of markup); render mode keeps everything live for screenshots */
@@ -580,7 +580,7 @@ body.compact .card:not(.expanded) > .tick:not([hidden]){display:grid}
 .tick .tsc .tpos::after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--red);margin-left:4px;vertical-align:4px}
 .tick .tst{font-weight:700;color:var(--ink)} .tick .tst .rz{color:var(--red);margin-left:6px;font-size:11px;letter-spacing:.06em;text-transform:uppercase}
 .tick .tlp{color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-.tick .tbox{margin-left:8px;font-family:var(--display);font-weight:800;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--red);text-decoration:none;white-space:nowrap;border:1.5px solid var(--red);border-radius:99px;padding:2px 8px} .tick .tbox:hover{background:var(--red);color:#fff}
+.tick .tbox{margin-left:8px;display:inline-block;font-family:var(--display);font-weight:800;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--red);text-decoration:none;white-space:nowrap;border:1.5px solid var(--red);border-radius:99px;padding:5px 10px;line-height:1.2} .tick .tbox:hover{background:var(--red);color:#fff}
 @media (max-width:560px){ .tick{grid-template-columns:1fr} .tick .tsc{grid-row:auto;font-size:18px} }
 .tick.final{background:var(--card)} .tick.final .tsc i{color:var(--mute)}
 /* 11/5: a finished game already shows its score in the header pill (.gstat); the strip keeps only the status + Box & plays */
@@ -606,7 +606,7 @@ body.compact .card:not(.expanded) > .tick:not([hidden]){display:grid}
   <div class="mast">
     <img src="/logo.png" alt="BetSweep" loading="lazy" decoding="async">
     <h1><small>Week 13</small><b>Parlay Builder</b></h1>
-    <p>Every FanDuel player prop on the Week 13 slate, priced against the model. Filter to what you like, tap legs into a slip, and see the model's fair odds for the whole parlay next to FanDuel's. Built Tue 12/8 1:26 AM CT.</p>
+    <p>Every FanDuel player prop on the Week 13 slate, priced against the model. Filter to what you like, tap legs into a slip, and see the model's fair odds for the whole parlay next to FanDuel's. Built Tue 12/8 5:02 AM CT.</p>
   </div>
   <nav class="nav" aria-label="jump to game"><a href="/boards/" class="tool">Matchup Boards</a> <a href="#g-KC-LA" class="played">KC·LA</a> <a href="#g-ATL-DET" class="played">ATL·DET</a> <a href="#g-CHI-JAX" class="played">CHI·JAX</a> <a href="#g-CIN-CLE" class="played">CIN·CLE</a> <a href="#g-GB-NO" class="played">GB·NO</a> <a href="#g-LAC-TB" class="played">LAC·TB</a> <a href="#g-NYG-SF" class="played">NYG·SF</a> <a href="#g-TEN-WAS" class="played">TEN·WAS</a> <a href="#g-ARI-PHI" class="played">ARI·PHI</a> <a href="#g-DEN-MIA" class="played">DEN·MIA</a> <a href="#g-BUF-NE" class="played">BUF·NE</a> <a href="#g-CAR-MIN" class="played">CAR·MIN</a> <a href="#g-HOU-PIT" class="played">HOU·PIT</a> <a href="#g-DAL-SEA" class="played">DAL·SEA</a></nav>
   
@@ -684,7 +684,7 @@ body.compact .card:not(.expanded) > .tick:not([hidden]){display:grid}
    <details class="more2"><summary><b>How the slip is priced</b></summary>
    <p class="note" id="bknote" style="padding-top:0"></p>
    <p class="note" style="padding-top:0">DraftKings and Hard Rock load the same legs on their betslip at their price (nearest line where they don't post ours - the note above lists any). Model, edges and grading stay against FanDuel.</p>
-   <p class="note">Model % is the model's history-adjusted hit rate for that line, blended 50/50 with FanDuel's price (see "What do the numbers mean?"); book % is what FanDuel's price implies; edge is the difference in points (positive = the price pays more than the risk deserves). "Fair" prices the whole combination: legs from different games are independent, legs from the same game are linked with the model's correlations (receptions ↔ receiving yards, QB ↔ his receivers, and so on). Odds move; this page was built Tue 12/8 1:26 AM CT. Information only, not a guarantee — 21+, please bet responsibly.</p>
+   <p class="note">Model % is the model's history-adjusted hit rate for that line, blended 50/50 with FanDuel's price (see "What do the numbers mean?"); book % is what FanDuel's price implies; edge is the difference in points (positive = the price pays more than the risk deserves). "Fair" prices the whole combination: legs from different games are independent, legs from the same game are linked with the model's correlations (receptions ↔ receiving yards, QB ↔ his receivers, and so on). Odds move; this page was built Tue 12/8 5:02 AM CT. Information only, not a guarantee — 21+, please bet responsibly.</p>
    </details>
   </section>
  </aside>
@@ -712,9 +712,9 @@ body.compact .card:not(.expanded) > .tick:not([hidden]){display:grid}
 .sdlg .asn{font-size:13px;color:var(--ink,#141a24)} .sdlg .asn b{font-weight:700} .sdlg .sdl{padding:8px 10px;border:1px solid var(--line,#d3cbb8);border-radius:9px;line-height:1.45} .sdlg .sdl[hidden]{display:none}
 .sdlg .msg{font-size:13px;margin-top:8px;min-height:1.2em}.sdlg .msg.err{color:#d7332a}
 </style>
-<script src="/build/data-4ffe1c0844d8.js"></script>
+<script src="/build/data-efadb755d0e9.js"></script>
 <script>(function(D){ if(!D || !D.wt) return; var T = D.wt; (D.legs || []).forEach(function(l){ if(Array.isArray(l.w)) l.w = l.w.map(function(i){ return T[i]; }).join("; "); }); })(window.__BS);</script>
-<script>window.__BSM = "/build/data-4fa05c3d2570.js";</script>
+<script>window.__BSM = "/build/data-e3988162b423.js";</script>
 <script>window.__BSG = {"tr":{},"pv":{"NYG-SF":1,"TEN-WAS":1,"CIN-CLE":1,"KC-LA":1,"HOU-PIT":1,"LAC-TB":1,"DAL-SEA":1,"DEN-MIA":1,"ATL-DET":1,"GB-NO":1,"CAR-MIN":1,"ARI-PHI":1,"BUF-NE":1,"CHI-JAX":1}};</script>
 <script>
 window.BSLive = (function(){
