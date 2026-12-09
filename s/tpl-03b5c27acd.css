@@ -592,7 +592,7 @@ body.compact .card.summary .score .swoosh{height:18px;margin-top:0}
   /* 12/9 page pass: with its parts loose in the line, the rain-by-hour arrow (12/8) was a part of its own - on MIN-NE the line came out 2 px
      too long and the arrow dropped to a second line by itself. A calm forecast is short (icon, a few words, the arrow): it stays one piece,
      which also closes the gaps between its parts, so that line fits again. A forecast with a risk tag still flows. */
-  .ginfo .wx.r-low,.ginfo .wx.r-none{display:inline-flex}
+  .ginfo .wx.r-low,.ginfo .wx.r-none{display:inline-flex;gap:3px} .ginfo .wx.r-low button.wxv,.ginfo .wx.r-none button.wxv{margin:0;padding:3px 1px}   /* the whole forecast is the tap target; the arrow only points at it. Tight, so the line has 10 px to spare at 390 wide, not 2 */
   .card:not(.open) .pl.xtra{display:none}
   .snap.more{display:inline-block} .card.open .snap.more{display:inline-block}
   .snap{padding:8px 12px;font-size:13px}
