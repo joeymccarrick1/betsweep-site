@@ -70,6 +70,8 @@ a{color:var(--ink)}
 <h1>Status</h1>
 <p class="lede" id="stlede">Reading the last build.</p>
 <section><h2>Right now</h2><ul id="stnow"><li><i></i><div><b>Reading</b></div><span></span></li></ul></section>
+<section><h2>The jobs</h2><ul id="stjobs"><li><i></i><div><b>Asking GitHub</b><small>the jobs that feed the site run there, each on its own clock</small></div><span></span></li></ul>
+<p class="note">Read from GitHub when you open this page. Amber: a job has not finished a run in three times its usual gap, or its last run failed. Red: eight times the gap, or two failures running. GitHub lets a visitor read this a few dozen times an hour; when the list does not load, that limit is the likely reason, not a fault.</p></section>
 <section><h2>How fresh the data is</h2><ul id="stfresh"></ul>
 <p class="note">The sheet's pulls are timed on your clock: amber once a daily pull has been missed, red after two. The jobs that run beside the site are timed against the build: how old their copy was when the site was built.</p></section>
 <section><h2>The last build</h2><ul id="stbuild"></ul><details><summary>Every step</summary><ul id="ststeps"></ul></details>
@@ -86,6 +88,48 @@ a{color:var(--ink)}
   function dur(m){ return m < 120 ? m + ' min' : Math.round(m / 60) + ' hours'; }
   function get(u){ return fetch(u, {cache: 'no-store'}).then(function(r){ if(!r.ok) throw 0; return r.json(); }); }
   var now = Date.now(), $ = function(i){ return document.getElementById(i); };
+  // 12/9 (roadmap 20, "the jobs on it"): every job that feeds the site runs on GitHub, and until now the only way to know one had
+  // stopped was to open GitHub. One public read of the repository's last hundred runs (and one more for a job too rare to be in them)
+  // names each job's last finished run. Names, times and results only - what GitHub shows anyone. ST lets the top line wait for both.
+  var ST = {worst: null, jobs: 'ok'}, RANK = {ok: 0, warn: 1, bad: 2};
+  function lede(){ if(ST.worst == null) return; var w = RANK[ST.jobs] > RANK[ST.worst] ? ST.jobs : ST.worst;
+    $('stlede').textContent = w === 'ok' ? 'Everything that should have run, ran.' : w === 'warn' ? 'Running, with something to look at.' : 'Something needs attention.'; }
+  var GH = 'https://api.github.com/repos/joeymccarrick1/betsweep-site/actions/',
+      JOBS = [{f: 'sheet-mirror', t: 'Sheet copy', d: 'the model sheet, copied for the builds · every half hour', ev: 30},
+              {f: 'feeds', t: 'News, injuries and inactives', d: "ESPN's lists, for the alerts · every ten minutes", ev: 10},
+              {f: 'price-moves', t: 'Price check', d: "moved prices on Model's Best · every half hour", ev: 30},
+              {f: 'risk-notes', t: 'Owner notes', d: 'copied for the next build · every half hour', ev: 30},
+              {f: 'feeds-sports', t: "Other sports' data", d: 'NBA, soccer and college football · about every quarter hour', ev: 15},
+              {f: 'sport-prices', t: 'Soccer prices', d: "FanDuel's Premier League prices · after each sheet copy", ev: 30},
+              {f: 'bot-post', t: "sweeper101's posts", d: 'sends what is due · every half hour', ev: 30},
+              {f: 'reprice', t: 'Site rebuild', d: 'hourly on game days, a few times a day otherwise', ev: null},
+              {f: 'social-grade', t: 'Tailgate grading', d: 'grades finished posts · once a day', ev: 1440},
+              {f: 'gameday', t: 'Game-day inactives', d: 'Sundays, and Thursday and Monday nights', ev: null}];
+  function ghGet(u){
+    try { var c = JSON.parse(sessionStorage.getItem('bs_st_' + u) || 'null'); if(c && Date.now() - c.at < 120000) return Promise.resolve(c.j); } catch(e){}
+    return fetch(u, {headers: {Accept: 'application/vnd.github+json'}}).then(function(r){ if(!r.ok) throw r.status; return r.json(); })
+      .then(function(j){ var runs = (j.workflow_runs || []).map(function(x){ return {p: String(x.path || '').replace(/^.*\//, '').replace(/\.ya?ml$/, ''), s: x.status, c: x.conclusion, a: x.updated_at || x.created_at}; });
+        try { sessionStorage.setItem('bs_st_' + u, JSON.stringify({at: Date.now(), j: runs})); } catch(e){} return runs; });
+  }
+  function jobRow(J, runs){
+    var mine = runs.filter(function(x){ return x.p === J.f; }), live = mine.some(function(x){ return x.s !== 'completed'; }),
+        done = mine.filter(function(x){ return x.s === 'completed' && x.c !== 'cancelled' && x.c !== 'skipped'; });
+    if(!done.length) return {c: '', h: row('', J.t + (live ? ' · running now' : ' · no finished run in reach'), J.d, '')};
+    var last = done[0], good = done.filter(function(x){ return x.c === 'success'; })[0], age = now - Date.parse(last.a), c = 'ok', sub = J.d;
+    if(last.c !== 'success'){ c = (done[1] && done[1].c !== 'success') ? 'bad' : 'warn'; sub = 'the last run failed' + (good ? ' · the last good one finished ' + ago(now - Date.parse(good.a)) : '') + ' · ' + J.d; }
+    else if(J.ev){ var m = age / 60000; if(m > Math.max(8 * J.ev, 180)) c = 'bad'; else if(m > Math.max(3 * J.ev, 45)) c = 'warn'; if(c !== 'ok') sub = 'overdue · ' + J.d; }
+    return {c: c, h: row(c, J.t + ' · ' + (last.c === 'success' ? 'ran ' : 'failed ') + ago(age) + (live ? ' · running now' : ''), sub, when(last.a))};
+  }
+  ghGet(GH + 'runs?per_page=100').then(function(runs){
+    var rare = JOBS.filter(function(J){ return !runs.some(function(x){ return x.p === J.f && x.s === 'completed' && x.c !== 'cancelled' && x.c !== 'skipped'; }); }).slice(0, 3);
+    return Promise.all(rare.map(function(J){ return ghGet(GH + 'workflows/' + J.f + '.yml/runs?per_page=5').catch(function(){ return []; }); })).then(function(more){ return runs.concat.apply(runs, more); });
+  }).then(function(runs){
+    var rows = JOBS.map(function(J){ return jobRow(J, runs); }), w = 'ok';
+    rows.forEach(function(r){ if(RANK[r.c] > RANK[w]) w = r.c; });
+    $('stjobs').innerHTML = rows.map(function(r){ return r.h; }).join(''); ST.jobs = w; lede();
+  }).catch(function(e){
+    $('stjobs').innerHTML = row('', (e === 403 || e === 429) ? "GitHub's hourly limit for visitors is used up" : 'GitHub did not answer', 'the list of jobs could not be read just now · nothing here says a job is down', '');
+  });
   Promise.all([get('/data/build-status.json').catch(function(){ return null; }), get('/data/price-moves.json').catch(function(){ return null; }), get('/data/pulse.json').catch(function(){ return null; })]).then(function(R){
     var S = R[0], P = R[1], PU = R[2], top = [], worst = 'ok', bump = function(c){ if(c === 'bad' || (c === 'warn' && worst === 'ok')) worst = c; return c; };
     // a scheduled rebuild is published only when three or more props or main lines have moved, so on a quiet day the newest published
@@ -137,7 +181,7 @@ a{color:var(--ink)}
         S.suites.failed && S.suites.failed.length ? S.suites.failed.slice(0, 3).map(function(f){ return f.n + ': ' + f.why; }).join(' · ') + ' · the publish was not held' : 'run on the built site before it went out · ' + S.suites.secs + ' s', ''));
       if(S.held && S.held.length) top.push(row(bump('warn'), S.held.length === 1 ? 'A concept page was kept back' : S.held.length + ' concept pages were kept back', S.held.slice(0, 3).map(function(h){ return h.page + ': ' + h.why; }).join(' · ') + ' · the copy from the publish before stays up', '')); }
     $('stnow').innerHTML = top.join('');
-    $('stlede').textContent = worst === 'ok' ? 'Everything that should have run, ran.' : worst === 'warn' ? 'Running, with something to look at.' : 'Something needs attention.';
+    ST.worst = worst; lede();
     if(!S) return;
     var took = S.started && S.finished ? Math.round((Date.parse(S.finished) - Date.parse(S.started)) / 1000) : null;
     $('stbuild').innerHTML = row('ok', 'Built ' + (S.built || ''), 'Central time, as the pages show it', took != null ? took + ' s' : '') +
