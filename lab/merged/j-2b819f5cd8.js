@@ -708,7 +708,7 @@
   // 0-1 low (no tag), 2-3 medium, 4+ high. Shown on each betslip leg; the slip notes count the high ones.
   // owner 11/15: per-tag weights from the graded record (sweep.TAG_W, sent as D.tw) replace the kind's default
   // owner 11/15: these never wash out against good flags (keep in step with sweep.HARD_RISK; tests/backup_return.py checks). 12/8: the
-  // Daily Sweep template keeps every leg with one out (the owner's slip rules), while its risk score no longer decides.
+  // Daily Sweep template keeps a Sweep-pool leg with one out (the owner's slip rules); the pool leg's risk score does not decide.
   function hardFlag(l){ return (l.fl || []).some(function(f){ return f[1] === 'Losing zone' || f[1] === 'Fringe role' || f[1] === 'Blowout script' || f[1] === 'Target squeeze' || f[1] === 'Losing side' || f[1] === 'Near-zero risk' || f[1] === 'Avoid (BetSweep)' || f[1] === 'No model read' || f[1] === 'Back as the backup'; }); }
   function riskScore(l){ var s = 0, TW = D.tw || {}; (l.fl || []).forEach(function(f){ s += TW[f[1]] != null ? TW[f[1]] : f[0] === 'bad' ? 3 : f[0] === 'watch' ? 1 : f[0] === 'good' ? -1 : 0; });
     // owner 11/15 (watch the line move): FanDuel's price moved 3+ points against this leg since the build (data/price-moves.json) = one watch
@@ -1184,24 +1184,32 @@
     if(kind === 'anchor'){ picks = pickLegs(pool.filter(function(l){ return l.o <= -130 && l.e >= -0.005 && (l.o > -250 || l.p >= l.bk); }).sort(function(a,b){ return b.p - a.p; }), 3, {distinctGames: st.game === 'all'}); }
     if(kind === 'value'){ picks = pickLegs(pool.filter(function(l){ return l.o > -250 && l.o < 250 && l.e >= 0.015; }).sort(function(a,b){ return b.e - a.e; }), 4, {distinctGames: st.game === 'all'}); }
     if(kind === 'moon'){ picks = pickLegs(pool.filter(function(l){ return l.o >= 150 && l.e >= 0; }).sort(function(a,b){ return b.e - a.e; }), 5, {distinctGames: st.game === 'all'}); }
-    // 12/4 (brief #9, templates; the risk part until 12/8, below): the Daily Sweep, the house slip - three player overs priced -130 to -199, low risk only (the builder's
+    // 12/4 (brief #9, templates; 12/8 below: Sweep-pool legs go first): the Daily Sweep, the house slip - three player overs priced -130 to -199, low risk only (the builder's
     // own risk tag, as the owner's 11/7 rule asks), no touchdowns or game lines, one per player, and each leg holding up in the game's
     // likeliest ending (its chance there at most 3 points under its overall chance), most likely first. In one game when a game is picked.
     // (from every rung the filters keep, not only each player's best-edge one: that is often outside the -130 to -199 band; pickLegs then keeps
     // each player's likeliest rung in the band)
     // 12/4 9 AM: "the model likes" read as the shown edge no worse than -3 points - on the 12/4 board 27 low-risk legs sat in the band
     // and only one had a shown edge of 0 or better (the shown chance leans toward the price), so 0 left the template empty
-    // 12/8 (owner 2:13 PM, "Do what you think on the daily sweep"; PROMO_DESK rule 1): the legs are the ones the site SHOWS at or above
-    // FanDuel's price (shown edge 0 or better) and the risk tag no longer keeps one out - in this band, Weeks 10-13, the low-risk legs went
-    // 50.7% against a 61.4% price and the shown-at-price legs 62.6% against 61.2%, ahead all four weeks (research/risk_grade.py). Still out:
-    // a hard flag (the owner's 11/15 slip rules), a Wind / Rain / Snow red flag (the weather rule), and every leg BSRisk.avoid() turns away.
-    if(kind === 'sweep'){ picks = pickLegs(base.filter(function(l){ var g = games[l.g]; if(isGL(l) || l.u || isTD(l) || /TD/.test(l.m) || l.o == null || l.o > -130 || l.o < -199 || l.e < 0 || hardFlag(l)
-          || (l.fl || []).some(function(f){ return f[0] === 'bad' && /^(Wind|Rain|Snow)$/.test(f[1]); })) return false;
-        if(g && g.probs && l.sc){ var top = g.probs.indexOf(Math.max.apply(null, g.probs)); if(l.sc[top] < l.p - 0.03) return false; } return true; })
-      .sort(function(a,b){ return (b.e - a.e) || (b.p - a.p); }), 3, {distinctGames: st.game === 'all'}); }
+    // 12/8 (owner 2:13 PM: "Do what you think on the daily sweep"). That afternoon the template was set to legs shown at or above the price
+    // with the risk tag off; the evening audit (research/sweep_pool_audit.py, Weeks 10-13 graded on the boards as they stood before
+    // kickoff) found the number behind it - 62.6% against 61.2% - counted hard-flagged and Sweep-pool legs the rule itself left out: the
+    // legs it really picked went 13 of 25 here (52.0% against 61.0%) and the board had none on most days, as the 12/4 note above warned.
+    // What the graded record does say: the Sweep pool - the legs marked sp, PROMO_DESK rule 3 - went 16 of 20 (80.0% against 63.0%) in
+    // Weeks 11-13, after 66 of 92 before; the risk SCORE had kept 17 of those 20 out. So: pool legs first, with no risk-score veto (a
+    // hard flag - the owner's 11/15 slip rules - or a Wind / Rain / Snow red flag - the weather rule - still keeps one out), then the
+    // 12/4 template's legs (low risk, the model within 3 points of the price) to fill what the pool leaves. Every leg must still hold
+    // up in the game's likeliest ending.
+    if(kind === 'sweep'){
+      var inS = function(l){ var g = games[l.g]; if(isGL(l) || l.u || isTD(l) || /TD/.test(l.m) || l.o == null || l.o > -130 || l.o < -199) return false;
+        if(g && g.probs && l.sc){ var top = g.probs.indexOf(Math.max.apply(null, g.probs)); if(l.sc[top] < l.p - 0.03) return false; } return true; };
+      var byE = function(a,b){ return (b.e - a.e) || (b.p - a.p); };
+      var wxRed = function(l){ return (l.fl || []).some(function(f){ return f[0] === 'bad' && /^(Wind|Rain|Snow)$/.test(f[1]); }); };   // the weather rule
+      picks = pickLegs(base.filter(function(l){ return l.sp && inS(l) && !hardFlag(l) && !wxRed(l); }).sort(byE)
+        .concat(base.filter(function(l){ return !l.sp && inS(l) && l.e >= -0.03 && riskScore(l) < 2; }).sort(byE)), 3, {distinctGames: st.game === 'all'}); }
     sel = {}; pick = {}; picks.forEach(function(l){ sel[l.i] = true; }); renderList(); renderSlip();
     if(kind === 'sweep' && picks.length < 3){ var tn = document.createElement('div'); tn.className = 'addnote';
-      tn.textContent = (picks.length ? 'Only ' + picks.length + ' leg' + (picks.length > 1 ? 's meet' : ' meets') : 'No leg meets') + ' the Daily Sweep rules ' + (st.game === 'all' ? 'on the board' : 'in this game') + ' right now: a player over at -130 to -199 the model shows at or above the price, none of our hard flags, that holds up in the likeliest script.';
+      tn.textContent = (picks.length ? 'Only ' + picks.length + ' leg' + (picks.length > 1 ? 's meet' : ' meets') : 'No leg meets') + ' the Daily Sweep rules ' + (st.game === 'all' ? 'on the board' : 'in this game') + ' right now: a player over at -130 to -199 that holds up in the likeliest script - a Sweep-pool leg, or a low-risk one the model has within 3 points of the price.';
       document.body.appendChild(tn); setTimeout(function(){ tn.classList.add('out'); setTimeout(function(){ tn.remove(); }, 400); }, 5200); }
     if(window.innerWidth <= 900) $('.slipwrap').classList.add('open');
   }
