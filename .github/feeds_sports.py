@@ -20,6 +20,8 @@ Every ~15 minutes, to the branch `feeds-sports` (raw.githubusercontent.com):
                        the home, draw and away prices ESPN posts), lineups.json (as the Premier League's), and season.json - every
                        finished match of the season with each side's shots and a line for every player who took the field. The season
                        is filled in a few match summaries a run, newest first, and carried forward from the last run.
+  ucl/                 the Champions League (12/9), the same three files. Owner 12/9 8:14 AM, asked for his OK to edit this file for
+                       it: "Yes on ... champions league". Last in the list, so its season fills with what the others leave of a run.
 A file that cannot be fetched this run keeps its last copy (meta says "stale") rather than vanishing.
 No keys, no secrets: every address here is public.
 
@@ -146,7 +148,7 @@ def keep(path, why):
 
 GRADING = (("nba/locks/*.json", "nba/record.json", "nba/graded-*.json")
            # 11/22 night: the Premier League's (sports/epl/grade.py); 11/23: the same grader, a folder for each of the other leagues
-           + tuple(f"{lg}/{pat}" for lg in ("epl", "bun", "lal", "sea", "mls") for pat in ("locks/*.json", "record.json", "graded-*.json"))
+           + tuple(f"{lg}/{pat}" for lg in ("epl", "bun", "lal", "sea", "mls", "ucl") for pat in ("locks/*.json", "record.json", "graded-*.json"))     # 12/9: ucl
            # 11/24: college football's (sports/cfb/grade.py): each postseason game locked at kickoff, and the record
            + ("cfb/locks/*.json", "cfb/record.json"))
 
@@ -253,7 +255,8 @@ def fpl_trim(j, now):
     return {"mirrored": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "teams": [{"id": t.get("id"), "code": t.get("code"), "name": t.get("name"), "short": t.get("short_name")} for t in teams.values()], "gameweeks": gw, "players": el}
 
 
-SOCCER = (("ger.1", "bun", "Bundesliga"), ("esp.1", "lal", "La Liga"), ("ita.1", "sea", "Serie A"), ("usa.1", "mls", "MLS"))     # ESPN's league, its folder on the branch, its name
+SOCCER = (("ger.1", "bun", "Bundesliga"), ("esp.1", "lal", "La Liga"), ("ita.1", "sea", "Serie A"), ("usa.1", "mls", "MLS"),     # ESPN's league, its folder on the branch, its name
+          ("uefa.champions", "ucl", "Champions League"))                                                                          # 12/9 (owner: "Yes on ... champions league")
 SUMMARY_BUDGET = 110           # match summaries fetched in one run, over all leagues, while a season's past matches are being filled in
 RESULTS_EVERY_H = 6            # how often each team's list of results is read again
 T0 = dt.datetime.now(dt.timezone.utc)
@@ -764,8 +767,9 @@ def selftest():
     a1 = lineup_seen(dict(fp), None, "2026-12-02T18:39:00Z"); a2 = lineup_seen(dict(fp), a1, "2026-12-02T18:54:00Z"); a3 = lineup_seen({"posted": False}, None, "x")
     check(a1["posted_at"] == "2026-12-02T18:39:00Z" and a2["posted_at"] == "2026-12-02T18:39:00Z" and "posted_at" not in a3, "a line-up carries the time this mirror first saw it, kept from run to run; one not posted has none")
     n0 = dt.datetime(2026, 12, 2, 18, 40, tzinfo=dt.timezone.utc); Z = lambda t: t.strftime("%Y-%m-%dT%H:%M:%SZ"); mins = lambda n: dt.timedelta(minutes=n)
-    check(LINEUPS == {"epl": "eng.1", "bun": "ger.1", "lal": "esp.1", "sea": "ita.1", "mls": "usa.1"} and [x[1] for x in SOCCER] == ["bun", "lal", "sea", "mls"] and all(len(x) == 3 for x in SOCCER),
-          "the line-up step knows each league's folder and ESPN name, and leaves the leagues' own table as it was")
+    check(LINEUPS == {"epl": "eng.1", "bun": "ger.1", "lal": "esp.1", "sea": "ita.1", "mls": "usa.1", "ucl": "uefa.champions"} and [x[1] for x in SOCCER] == ["bun", "lal", "sea", "mls", "ucl"] and all(len(x) == 3 for x in SOCCER)
+          and all(f"ucl/{pat}" in GRADING for pat in ("locks/*.json", "record.json", "graded-*.json")),
+          "the line-up step knows each league's folder and ESPN name - the Champions League last (12/9) - and its grading files are carried forward like the others'")
     M = lambda i, date, state="pre", posted=True, at=None: dict({"id": i, "date": date, "state": state, "posted": posted}, **({"posted_at": at} if at else {}))
     R = lambda created, status="completed", done=None, conclusion="success": {"created_at": Z(created), "status": status, "conclusion": conclusion if status == "completed" else None, "updated_at": Z(done or created + dt.timedelta(seconds=20))}
     P = lambda **k: dict({"prices": [], "pending": [], "rebuild": [], "settle": None}, **k)
