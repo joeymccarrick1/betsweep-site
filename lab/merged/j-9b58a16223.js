@@ -1200,6 +1200,10 @@
     // hard flag - the owner's 11/15 slip rules - or a Wind / Rain / Snow red flag - the weather rule - still keeps one out), then the
     // 12/4 template's legs (low risk, the model within 3 points of the price) to fill what the pool leaves. Every leg must still hold
     // up in the game's likeliest ending.
+    // 12/9, said plainly: `base` above already drops every leg that carries ANY red flag (l.w), so the pool legs this button can use
+    // are the ones with no red flag at all - what "no risk-score veto" lets in here is a pool leg whose watch flags add up to 2 or 3.
+    // The house rule's 12/9 exception (ONE pool leg whose only hard flag is "Fringe role" - PROMO_DESK rule 1) is NOT used by the
+    // button: the page's own slip verdict would call that slip risky. The desk's Sweep can carry one; the button fills instead.
     if(kind === 'sweep'){
       var inS = function(l){ var g = games[l.g]; if(isGL(l) || l.u || isTD(l) || /TD/.test(l.m) || l.o == null || l.o > -130 || l.o < -199) return false;
         if(g && g.probs && l.sc){ var top = g.probs.indexOf(Math.max.apply(null, g.probs)); if(l.sc[top] < l.p - 0.03) return false; } return true; };
