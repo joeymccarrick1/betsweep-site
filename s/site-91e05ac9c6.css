@@ -941,6 +941,14 @@ html.bsivon{overflow:hidden}
 html.bsvvfix .apptabs,html.bsvvfix .bsdbar,html.bsvvfix .slipwrap,html.bsvvfix .bslip,html.bsvvfix .addnote,html.bsvvfix .soctoast{translate:0 var(--bs-vvfix,0px)}
 html.bsvvfix .bsdrov,html.bsvvfix .bspkov,html.bsvvfix .pshov,html.bsvvfix .sdlg,html.bsvvfix .bssrch,html.bsvvfix .svpop{bottom:calc(0px - var(--bs-vvfix,0px))}
 
+body.compact .card.scorecard > .ft,body.compact .card.calls:not(.expanded) > .ft{display:flex}
+@media (max-width:560px){
+  .card.scorecard > .hd .tm.a,.card.scorecard ~ .card.summary > .hd .tm.a,.card.calls > .hd .tm.a{grid-template-columns:1fr}
+  .card.scorecard > .hd .tm.a span:not(.badge),.card.scorecard ~ .card.summary > .hd .tm.a span:not(.badge),.card.calls > .hd .tm.a span:not(.badge){margin-top:6px;line-height:1.35}
+  body.compact .card.scorecard ~ .card.summary .hd{grid-template-columns:1fr;grid-template-areas:"a" "s";row-gap:8px}
+  body.compact .card.scorecard ~ .card.summary .hd .score small{max-width:34ch;margin-inline:auto}
+}
+
 /* owner 12/1 2:16 PM: "a little more emphasis on the sports selector button on our footer ... to make separation between the other
    buttons" - a hairline before it, its icon in a ringed chip, and a small caret: it opens a picker, the other four go to a page */
 .apptabs a.spt{flex:1;position:relative} .apptabs a.spt::before{content:"";position:absolute;left:0;top:6px;bottom:6px;width:1px;background:#2f3848} .apptabs a.spt svg{box-sizing:content-box;width:20px;height:20px;padding:4px;margin:-3px 0 -2px;border-radius:50%;background:#222b39;box-shadow:0 0 0 1.5px #46526a}
@@ -958,3 +966,6 @@ html.bsvvfix .bsdrov,html.bsvvfix .bspkov,html.bsvvfix .pshov,html.bsvvfix .sdlg
 .spsheet .x{float:right;border:0;background:none;color:var(--mute);font-size:26px;line-height:1;min-width:44px;min-height:44px;cursor:pointer}
 .sportspage ul{list-style:none;padding:0;margin:0 0 14px} .sportspage li a,.sportspage li span{display:flex;gap:10px;align-items:center;min-height:48px;padding:6px 4px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600}
 .sportspage li span{opacity:.5} .sportspage li small{margin-left:auto;color:var(--mute);font-weight:500}
+/* 12/9: /sports/ in the "Every page" shell - a sport that is not in today's build is a card you cannot tap */
+.sportspg .nxl span.off{display:flex;flex-direction:column;gap:2px;border:1px dashed var(--line);border-radius:10px;padding:11px 14px;color:var(--mute)}
+.sportspg .nxl span.off b{font-family:var(--ctl);font-weight:700;font-size:17px;line-height:1.15;color:var(--mute)} .sportspg .nxl span.off small{font-size:12.5px;line-height:1.3}
