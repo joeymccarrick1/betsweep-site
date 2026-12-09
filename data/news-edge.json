@@ -1,4 +1,80 @@
 {
  "week": 14,
- "events": {}
+ "events": {
+  "Myles Price|2026-12-09T21:00": {
+   "pl": "Myles Price",
+   "tm": "MIN",
+   "pos": "WR",
+   "st": "Out",
+   "ts": "2026-12-09T21:00:14Z",
+   "legs": {
+    "Jordan Addison|Receiving Yards|70": {
+     "pl": "Jordan Addison",
+     "m": "Receiving Yards",
+     "ln": 70.0,
+     "built": 350,
+     "p": 0.2082,
+     "first": null,
+     "moved": null,
+     "now": 350.0,
+     "pulled": "2026-12-09 6:49"
+    },
+    "Jordan Addison|Receptions|5": {
+     "pl": "Jordan Addison",
+     "m": "Receptions",
+     "ln": 5.0,
+     "built": 320,
+     "p": 0.214,
+     "first": null,
+     "moved": null,
+     "now": 320.0,
+     "pulled": "2026-12-09 6:49"
+    },
+    "Justin Jefferson|Receptions|10": {
+     "pl": "Justin Jefferson",
+     "m": "Receptions",
+     "ln": 10.0,
+     "built": 350,
+     "p": 0.1696,
+     "first": null,
+     "moved": null,
+     "now": 350.0,
+     "pulled": "2026-12-09 6:49"
+    },
+    "Justin Jefferson|Receiving Yards|110": {
+     "pl": "Justin Jefferson",
+     "m": "Receiving Yards",
+     "ln": 110.0,
+     "built": 235,
+     "p": 0.2458,
+     "first": null,
+     "moved": null,
+     "now": 235.0,
+     "pulled": "2026-12-09 6:49"
+    },
+    "Jordan Addison|Longest Reception|30": {
+     "pl": "Jordan Addison",
+     "m": "Longest Reception",
+     "ln": 30.0,
+     "built": 250,
+     "p": 0.2265,
+     "first": null,
+     "moved": null,
+     "now": 250.0,
+     "pulled": "2026-12-09 6:49"
+    },
+    "Justin Jefferson|Longest Reception|20": {
+     "pl": "Justin Jefferson",
+     "m": "Longest Reception",
+     "ln": 20.0,
+     "built": -290,
+     "p": 0.6805,
+     "first": null,
+     "moved": null,
+     "now": -290.0,
+     "pulled": "2026-12-09 6:49"
+    }
+   }
+  }
+ }
 }
