@@ -2,7 +2,25 @@
  "news": [],
  "week": 14,
  "built": "Thu 12/10 4:21 PM",
- "checked": "2026-12-10T22:42:20Z",
- "legs_checked": 1622,
- "moves": []
+ "checked": "2026-12-10T23:12:19Z",
+ "legs_checked": 1619,
+ "moves": [
+  {
+   "key": "Tai Felton|Longest Reception|15",
+   "pl": "Tai Felton",
+   "m": "Longest Reception",
+   "ln": 15.0,
+   "gid": "MIN-NE",
+   "ko": 1796951700000,
+   "built": 240,
+   "now": 280.0,
+   "pts": -3.1,
+   "p": 0.2497,
+   "value": false,
+   "dir": "DRIFTED",
+   "tier": "",
+   "pulled": "2026-12-10 16:48",
+   "detail": "Tai Felton long rec 15+: FanDuel +240 at build -> +280 now (-3.1 implied pts against us)"
+  }
+ ]
 }
