@@ -71,7 +71,8 @@ a{color:var(--ink)}
 <p class="lede" id="stlede">Reading the last build.</p>
 <section><h2>Right now</h2><ul id="stnow"><li><i></i><div><b>Reading</b></div><span></span></li></ul></section>
 <section><h2>The jobs</h2><ul id="stjobs"><li><i></i><div><b>Asking GitHub</b><small>the jobs that feed the site run there, each on its own clock</small></div><span></span></li></ul>
-<p class="note">Read from GitHub when you open this page. Amber: a job has not finished a run in three times its usual gap, or its last run failed. Red: eight times the gap, or two failures running. GitHub lets a visitor read this a few dozen times an hour; when the list does not load, that limit is the likely reason, not a fault.</p></section>
+<ul id="stalert" style="border-top:1px solid var(--line)"><li><i></i><div><b>Asking the database</b><small>the push-alert function runs there, every ten minutes</small></div><span></span></li></ul>
+<p class="note">Read from GitHub when you open this page. Amber: a job has not finished a run in three times its usual gap, or its last run failed. Red: eight times the gap, or two failures running. GitHub lets a visitor read this a few dozen times an hour; when the list does not load, that limit is the likely reason, not a fault. The last line is not a GitHub job: the push-alert function runs in the database and rewrites its injury and weather list on every run, so the newest time on that list is its last run. Amber after 25 minutes, red after an hour.</p></section>
 <section><h2>How fresh the data is</h2><ul id="stfresh"></ul>
 <p class="note">The sheet's pulls are timed on your clock: amber once a daily pull has been missed, red after two. The jobs that run beside the site are timed against the build: how old their copy was when the site was built.</p></section>
 <section><h2>The last build</h2><ul id="stbuild"></ul><details><summary>Every step</summary><ul id="ststeps"></ul></details>
@@ -91,9 +92,24 @@ a{color:var(--ink)}
   // 12/9 (roadmap 20, "the jobs on it"): every job that feeds the site runs on GitHub, and until now the only way to know one had
   // stopped was to open GitHub. One public read of the repository's last hundred runs (and one more for a job too rare to be in them)
   // names each job's last finished run. Names, times and results only - what GitHub shows anyone. ST lets the top line wait for both.
-  var ST = {worst: null, jobs: 'ok'}, RANK = {ok: 0, warn: 1, bad: 2};
-  function lede(){ if(ST.worst == null) return; var w = RANK[ST.jobs] > RANK[ST.worst] ? ST.jobs : ST.worst;
+  var ST = {worst: null, jobs: 'ok', alerts: 'ok'}, RANK = {ok: 0, warn: 1, bad: 2};
+  function lede(){ if(ST.worst == null) return; var w = RANK[ST.jobs] > RANK[ST.worst] ? ST.jobs : ST.worst; if(RANK[ST.alerts] > RANK[w]) w = ST.alerts;
     $('stlede').textContent = w === 'ok' ? 'Everything that should have run, ran.' : w === 'warn' ? 'Running, with something to look at.' : 'Something needs attention.'; }
+  // 12/9 evening: the push-alert function is not a GitHub job - pg_cron calls the slip-alerts Edge Function every ten minutes - so the
+  // list above cannot see it, and on 12/5 it crashed at one step for five hours with nothing on the site saying so. It needs no
+  // heartbeat of its own to be seen: every run rewrites its injury and weather rows in the public risk list (the list risk.js reads
+  // on every page) with the time of the run and deletes the rows it no longer sees, so the newest time on that list IS its last
+  // run. One public read. Amber after 25 minutes (two runs missed), red after an hour. No rows means nobody with a leg is on the
+  // injury report (Monday night until Tuesday's new week): then this page cannot tell, and says so without raising a flag.
+  (function(){ var el = $('stalert'); if(!el || !window.fetch) return;
+    fetch('https://fuwiqijgkgbzvnfnsans.supabase.co/rest/v1/risk_feed?select=updated_at&kind=in.(injury,weather)', {headers: {apikey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ1d2lxaWpna2dienZuZm5zYW5zIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1NDMxNzMsImV4cCI6MjEwODExOTE3M30.cHHSmNne8GWkMvVO5n3DRIyrmC2D0hmpI8DNbOxs7eU', Authorization: 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ1d2lxaWpna2dienZuZm5zYW5zIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1NDMxNzMsImV4cCI6MjEwODExOTE3M30.cHHSmNne8GWkMvVO5n3DRIyrmC2D0hmpI8DNbOxs7eU'}, cache: 'no-store'})
+      .then(function(r){ if(!r.ok) throw 0; return r.json(); })
+      .then(function(rows){ var ts = (Array.isArray(rows) ? rows : []).map(function(x){ return Date.parse(x && x.updated_at); }).filter(function(t){ return t > 0; });
+        if(!ts.length){ el.innerHTML = row('', 'Push alerts: no one on the injury list', 'the alert function rewrites that list every ten minutes · with nobody on it this page cannot tell when it last ran', ''); return; }
+        var t = Math.max.apply(null, ts), a = Math.max(0, Date.now() - t), c = lvl(a, 25, 60);
+        el.innerHTML = row(c, 'Push alerts · ran ' + ago(a), (c === 'ok' ? '' : 'overdue: it runs every ten minutes · ') + 'the database function that sends the alerts · ' + ts.length + ' on its injury and weather list', when(new Date(t).toISOString()));
+        ST.alerts = c; lede(); })
+      .catch(function(){ el.innerHTML = row('', 'Push alerts: the database did not answer', 'the list the alert function writes could not be read just now · nothing here says it is down', ''); }); })();
   var GH = 'https://api.github.com/repos/joeymccarrick1/betsweep-site/actions/',
       JOBS = [{f: 'sheet-mirror', t: 'Sheet copy', d: 'the model sheet, copied for the builds · every half hour', ev: 30},
               {f: 'feeds', t: 'News, injuries and inactives', d: "ESPN's lists, for the alerts · every ten minutes", ev: 10},
