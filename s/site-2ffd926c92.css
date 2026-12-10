@@ -246,7 +246,7 @@ body .tabs .tab.on,body .seg button.on,body .pos button.on,body .usg .tabs butto
 .seeall{flex:none;margin-top:3px;font-family:var(--ctl);font-weight:700;font-size:12.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink);text-decoration:none;border:1.5px solid var(--line);border-radius:999px;padding:5px 12px;white-space:nowrap;background:var(--card)} .seeall:hover{border-color:var(--red)}
 /* "Where to next": up to three doors at the foot of every page (build_site.py NEXT) */
 .nx{max-width:1360px;margin:30px auto 0;padding:0 16px} .nx h2{margin:0 0 8px;font-family:var(--ctl);font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
-.nxl{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px}
+.nxl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:8px}
 .nxl a{display:flex;flex-direction:column;gap:2px;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 36px 11px 14px;position:relative}
 .nxl a::after{content:"";position:absolute;right:15px;top:50%;width:8px;height:8px;border-right:2px solid var(--red);border-top:2px solid var(--red);transform:translateY(-50%) rotate(45deg)}
 .nxl a:hover{border-color:var(--red)} .nxl b{font-family:var(--ctl);font-weight:700;font-size:17px;letter-spacing:.01em;line-height:1.15} .nxl small{color:var(--mute);font-size:12.5px;line-height:1.3}
