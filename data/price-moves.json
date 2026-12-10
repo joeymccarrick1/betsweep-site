@@ -2,7 +2,42 @@
  "news": [],
  "week": 14,
  "built": "Thu 12/10 11:21 AM",
- "checked": "2026-12-10T17:42:16Z",
- "legs_checked": 1620,
- "moves": []
+ "checked": "2026-12-10T18:12:19Z",
+ "legs_checked": 1618,
+ "moves": [
+  {
+   "key": "Gavin Bartholomew|Longest Reception|15",
+   "pl": "Gavin Bartholomew",
+   "m": "Longest Reception",
+   "ln": 15.0,
+   "gid": "MIN-NE",
+   "ko": 1796951700000,
+   "built": 330,
+   "now": 450.0,
+   "pts": -5.1,
+   "p": 0.1964,
+   "value": false,
+   "dir": "DRIFTED",
+   "tier": "",
+   "pulled": "2026-12-10 11:48",
+   "detail": "Gavin Bartholomew long rec 15+: FanDuel +330 at build -> +450 now (-5.1 implied pts against us)"
+  },
+  {
+   "key": "Gavin Bartholomew|Receiving Yards|15",
+   "pl": "Gavin Bartholomew",
+   "m": "Receiving Yards",
+   "ln": 15.0,
+   "gid": "MIN-NE",
+   "ko": 1796951700000,
+   "built": 220,
+   "now": 280.0,
+   "pts": -4.9,
+   "p": 0.3469,
+   "value": true,
+   "dir": "DRIFTED",
+   "tier": "",
+   "pulled": "2026-12-10 11:48",
+   "detail": "Gavin Bartholomew rec yds 15+: FanDuel +220 at build -> +280 now (-4.9 implied pts against us)"
+  }
+ ]
 }
