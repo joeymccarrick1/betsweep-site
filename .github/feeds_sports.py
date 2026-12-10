@@ -16,6 +16,8 @@ Every ~15 minutes, to the branch `feeds-sports` (raw.githubusercontent.com):
   epl/lineups.json     starting elevens and benches for matches within 100 minutes of kickoff, in play, or finished in the last day
   epl/fpl.json         the official Fantasy Premier League list: each player's availability flag, chance of playing and news line
   cfb/scoreboard.json  FBS games from 2 days back to 16 days ahead: ranks, records, bowl / playoff names, ESPN's posted line
+  cbb/scoreboard.json  men's college basketball, Division I, from yesterday to two days ahead: ranks, records, ESPN's posted line (12/9).
+                       Owner 12/9 11:49 PM, asked for his OK to add it to this file: "Do all the college sports builds."
   bun/ lal/ sea/ mls/  the Bundesliga, La Liga, Serie A and MLS (11/23), each with: scoreboard.json (fixtures 3 days back to 10 ahead, with
                        the home, draw and away prices ESPN posts), lineups.json (as the Premier League's), and season.json - every
                        finished match of the season with each side's shots and a line for every player who took the field. The season
@@ -150,7 +152,9 @@ GRADING = (("nba/locks/*.json", "nba/record.json", "nba/graded-*.json")
            # 11/22 night: the Premier League's (sports/epl/grade.py); 11/23: the same grader, a folder for each of the other leagues
            + tuple(f"{lg}/{pat}" for lg in ("epl", "bun", "lal", "sea", "mls", "ucl") for pat in ("locks/*.json", "record.json", "graded-*.json"))     # 12/9: ucl
            # 11/24: college football's (sports/cfb/grade.py): each postseason game locked at kickoff, and the record
-           + ("cfb/locks/*.json", "cfb/record.json"))
+           + ("cfb/locks/*.json", "cfb/record.json")
+           # 12/9: college basketball's (sports/cbb/grade.py): a day's games locked at tip, the record, the last graded days
+           + ("cbb/locks/*.json", "cbb/record.json", "cbb/graded-*.json"))
 
 
 def carry():
@@ -237,6 +241,21 @@ def scoreboard(sport, league, days_back, days_ahead, now, extra=""):
             HOW[league] = how
             return [event(e) for e in j.get("events") or []]
     return None
+
+
+CBB_BACK, CBB_AHEAD = 1, 2     # Central days: yesterday (to grade its finals) to the day after tomorrow (books post a college line a day or so ahead)
+
+
+def college_basketball(now, stamp):
+    """Men's college basketball (12/9; owner: "Do all the college sports builds."). groups=50 is Division I - without it ESPN lists only
+    the ranked teams' games - and a January Saturday has about 150 of them, so each day is asked for with room to spare (limit=400).
+    Four requests a run. Game lines only on the site: Tennessee does not allow bets on individual college athletes. Returns how many
+    games were mirrored, or None when no day answered (the last file is kept)."""
+    ev = scoreboard("basketball/mens-college-basketball", "cbb", CBB_BACK, CBB_AHEAD, now, extra="&groups=50&limit=400")
+    if ev is None:
+        keep("cbb/scoreboard.json", "scoreboard did not answer"); return None
+    put("cbb/scoreboard.json", {"mirrored": stamp, "events": ev}, len(ev)); META["cbb/scoreboard.json"]["how"] = HOW.get("cbb")
+    return len(ev)
 
 
 def nba_injuries(j, now):
@@ -538,6 +557,12 @@ def run(now=None):
     if ev is None: keep("cfb/scoreboard.json", "scoreboard did not answer")
     else: put("cfb/scoreboard.json", {"mirrored": stamp, "events": ev}, len(ev)); META["cfb/scoreboard.json"]["how"] = HOW.get("cfb")
     print(f"cfb: {len(ev or [])} games")
+
+    # ---- men's college basketball, Division I (12/9)
+    try:
+        print(f"cbb: {college_basketball(now, stamp) or 0} games")
+    except Exception as e:                       # a new step must never cost the sports that were here before it
+        print(f"::warning::the college basketball mirror failed ({type(e).__name__}: {e})"); keep("cbb/scoreboard.json", "the mirror step failed")
 
     # ---- the other soccer leagues (owner 11/23 1:10 AM: "get to building Bundesliga, La Liga, Serie A, and MLS"). Each on its own: one
     # league failing keeps its last files and does not stop the next.
@@ -940,6 +965,30 @@ def selftest():
           "with every game final: one more rebuild after the last grading, then none; a game still waiting for its grade keeps the hourly rebuild")
     import tempfile
     global OUT, PREV
+    # 12/9: men's college basketball - Division I, room for a full Saturday, yesterday to two days ahead, each game once
+    keep_dirs = (OUT, PREV); d = tempfile.mkdtemp(); asked = []
+    try:
+        OUT, PREV = os.path.join(d, "out"), os.path.join(d, "prev"); os.makedirs(OUT)
+        cb = lambda i, date: {"id": i, "date": date, "name": "A at B", "competitions": [{"competitors": [{"homeAway": "home", "team": {"id": "1", "abbreviation": "BBB"}, "curatedRank": {"current": 7}}, {"homeAway": "away", "team": {"id": "2", "abbreviation": "AAA"}, "curatedRank": {"current": 99}}],
+                                                                                      "odds": [{"provider": {"name": "DraftKings"}, "details": "BBB -6.5", "spread": -6.5, "overUnder": 141.5}]}], "status": {"type": {"state": "pre"}}}
+        def fake_cbb(u):
+            asked.append(u); day = u.split("dates=")[1][:8]
+            return {"events": [cb("9001", "2026-12-10T00:00Z"), cb("9" + day[-3:], f"{day[:4]}-{day[4:6]}-{day[6:]}T23:00Z")]}       # one game ESPN lists on every day asked, and one of that day's own
+        globals()["get"], real_get0 = fake_cbb, get
+        now0 = dt.datetime(2026, 12, 10, 6, 5, tzinfo=dt.timezone.utc)          # 12:05 AM Central on 12/10
+        n = college_basketball(now0, "2026-12-10T06:05:00Z"); J = json.load(open(os.path.join(OUT, "cbb", "scoreboard.json")))
+        check(n == 5 and len(asked) == 4 and all("/basketball/mens-college-basketball/scoreboard?dates=" in u and u.endswith("&groups=50&limit=400") for u in asked)
+              and [u.split("dates=")[1][:8] for u in asked] == ["20261209", "20261210", "20261211", "20261212"] and sorted(e["id"] for e in J["events"]).count("9001") == 1
+              and J["events"][0]["odds"] == {"by": "DraftKings", "details": "BBB -6.5", "spread": -6.5, "total": 141.5, "home_ml": None, "away_ml": None}
+              and [t["rank"] for t in J["events"][0]["teams"]] == [7, None] and META["cbb/scoreboard.json"]["n"] == 5 and "one request a day (4 of 4" in META["cbb/scoreboard.json"]["how"],
+              "college basketball: Division I with room for a full Saturday, asked a day at a time from yesterday to two days ahead, each game kept once with its posted line and its rank")
+        globals()["get"] = lambda u: None
+        os.makedirs(os.path.join(PREV, "cbb")); open(os.path.join(PREV, "cbb", "scoreboard.json"), "w").write('{"events": [1]}'); os.remove(os.path.join(OUT, "cbb", "scoreboard.json"))
+        check(college_basketball(now0, "x") is None and open(os.path.join(OUT, "cbb", "scoreboard.json")).read() == '{"events": [1]}' and META["cbb/scoreboard.json"]["ok"] is False,
+              "when ESPN does not answer, the last college basketball file is kept and marked stale")
+        check(all(f"cbb/{pat}" in GRADING for pat in ("locks/*.json", "record.json", "graded-*.json")), "college basketball's locks, record and graded days are carried forward like the other sports'")
+    finally:
+        globals()["get"] = real_get0; OUT, PREV = keep_dirs; shutil.rmtree(d, ignore_errors=True)
     keep_dirs = (OUT, PREV); d = tempfile.mkdtemp()
     try:
         OUT, PREV = os.path.join(d, "out"), os.path.join(d, "prev")
