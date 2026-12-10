@@ -168,6 +168,45 @@ def carry():
     return n
 
 
+BRANCH = "feeds-sports"
+
+
+def prev_ready(tries=3, pause=6, git=None, sleep=None):
+    """Is the last run's branch where carry() will look - or is there truly none? -> (ok, what happened).
+
+    12/9: the workflow fetches the branch into ./prev before this file runs, and its step treats a fetch that FAILED like a branch that
+    does not exist ("no earlier feeds-sports branch"). On 2026-12-07 at 05:06Z one fetch failed: carry() found no ./prev, carried 0
+    files, the run built every board and published - and every sport's locks, record and graded files were gone with the job green.
+    So before anything is written: ./prev is there -> fine. It is not -> ask GitHub whether the branch exists. No such branch -> a
+    first run, fine. It exists -> fetch it here (three tries, a few seconds apart); still missing -> NOT ok, and run() stops, so the
+    steps after this one do not run, nothing is published and the branch stays as the last good run left it."""
+    if os.path.isdir(PREV):
+        return True, "in place"
+    import subprocess, time
+    if git is None:
+        def git(*a):
+            try:
+                r = subprocess.run(["git", *a], capture_output=True, text=True, timeout=90)
+                return r.returncode, r.stdout
+            except Exception as e:
+                return 1, type(e).__name__
+    sleep = sleep or time.sleep
+    code, heads = 1, ""
+    for i in range(tries):
+        code, heads = git("ls-remote", "--heads", "origin", BRANCH)
+        if code == 0: break
+        sleep(pause * (i + 1))
+    if code != 0:
+        return False, "GitHub could not be asked whether the feeds-sports branch exists"
+    if not heads.strip():
+        return True, "no earlier branch"
+    for i in range(tries):
+        if git("fetch", "-q", "--depth", "1", "origin", BRANCH)[0] == 0 and git("worktree", "add", "-q", PREV, "FETCH_HEAD")[0] == 0 and os.path.isdir(PREV):
+            return True, "fetched here"
+        sleep(pause * (i + 1))
+    return False, "the feeds-sports branch exists and could not be fetched"
+
+
 def prev(path):
     try:
         return json.load(open(os.path.join(PREV, path)))
@@ -434,6 +473,12 @@ def nba_depth(now, fetch=None):
 def run(now=None):
     now = now or dt.datetime.now(dt.timezone.utc)
     stamp = now.strftime("%Y-%m-%dT%H:%M:%SZ")
+    ready, how = prev_ready()                    # 12/9: never publish without the last run's branch when there is one (see prev_ready)
+    if not ready:
+        print(f"::error::{how}. Stopping before anything is written: this run publishes nothing, and the grading records on the branch stay as the last run left them.")
+        sys.exit(1)
+    if how == "fetched here":
+        print("::warning::the workflow's own fetch of the last run had failed (the 12/7 fault); it was fetched here instead and the run goes on with the records in place")
     os.makedirs(OUT, exist_ok=True)
     carried = carry()
 
@@ -910,6 +955,37 @@ def selftest():
               and open(os.path.join(OUT, "nba/record.json")).read() == "R" and open(os.path.join(OUT, "epl/record.json")).read() == "ER" and open(os.path.join(OUT, "mls/record.json")).read() == "MR",
               "the grading files of every sport and league (locks, record, graded nights, gameweeks and weeks) are carried forward from the last run, and nothing else is - not a board, not a season file")
         shutil.rmtree(PREV); check(carry() == 0, "with no last run there is nothing to carry, and that is not an error")
+        # 12/9: the guard. A made-up git: what it is asked, and what it answers.
+        def fake(answers):
+            asked = []
+            def git(*a):
+                asked.append(a[0])
+                x = answers.get(a[0], (0, ""))
+                x = x.pop(0) if isinstance(x, list) else x
+                if a[0] == "worktree" and x[0] == 0: os.makedirs(PREV, exist_ok=True)
+                return x
+            return git, asked
+        naps = []
+        os.makedirs(PREV); g, asked = fake({}); check(prev_ready(git=g, sleep=naps.append) == (True, "in place") and asked == [], "the guard: with the last run's files in place nothing is asked of GitHub")
+        shutil.rmtree(PREV); g, asked = fake({"ls-remote": (0, "")})
+        check(prev_ready(git=g, sleep=naps.append) == (True, "no earlier branch") and asked == ["ls-remote"], "no files and no branch on GitHub: a first run, and the run goes on")
+        g, asked = fake({"ls-remote": (0, "abc\trefs/heads/feeds-sports\n"), "fetch": [(1, ""), (0, "")], "worktree": (0, "")})
+        check(prev_ready(git=g, sleep=naps.append) == (True, "fetched here") and asked == ["ls-remote", "fetch", "fetch", "worktree"] and os.path.isdir(PREV), "no files but the branch exists: it is fetched here (the second try worked) and the run goes on with them")
+        shutil.rmtree(PREV); g, asked = fake({"ls-remote": (0, "abc\trefs/heads/feeds-sports\n"), "fetch": (1, "")})
+        r1 = prev_ready(git=g, sleep=naps.append)
+        g2, _ = fake({"ls-remote": (1, "")}); r2 = prev_ready(git=g2, sleep=naps.append)
+        check(r1 == (False, "the feeds-sports branch exists and could not be fetched") and asked.count("fetch") == 3 and r2[0] is False and "could not be asked" in r2[1],
+              "the branch exists and cannot be fetched in three tries, or GitHub cannot even be asked: NOT ready - the 12/7 case")
+        real_ready = globals()["prev_ready"]
+        files = lambda: sorted(os.path.join(r, f) for r, _, fs in os.walk(OUT) for f in fs)
+        before = files()
+        try:
+            globals()["prev_ready"] = lambda: (False, "the feeds-sports branch exists and could not be fetched")
+            try: globals()["run"](); stopped = None
+            except SystemExit as e: stopped = e.code
+        finally:
+            globals()["prev_ready"] = real_ready
+        check(stopped == 1 and files() == before, "and then run() stops with exit 1 before it writes a single file: the publish step never runs, so nothing is lost")
     finally:
         OUT, PREV = keep_dirs; shutil.rmtree(d, ignore_errors=True)
     # ---- the soccer leagues (11/23): prices, minutes, a match's lines, the season archive
