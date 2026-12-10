@@ -1,60 +1,8 @@
 {
  "news": [],
  "week": 14,
- "built": "Thu 12/10 3:21 PM",
- "checked": "2026-12-10T22:12:15Z",
- "legs_checked": 1615,
- "moves": [
-  {
-   "key": "Tommy DeVito|Rushing Yards|30",
-   "pl": "Tommy DeVito",
-   "m": "Rushing Yards",
-   "ln": 30.0,
-   "gid": "MIN-NE",
-   "ko": 1796951700000,
-   "built": 240,
-   "now": 320.0,
-   "pts": -5.6,
-   "p": 0.2335,
-   "value": false,
-   "dir": "DRIFTED",
-   "tier": "",
-   "pulled": "2026-12-10 15:48",
-   "detail": "Tommy DeVito rush yds 30+: FanDuel +240 at build -> +320 now (-5.6 implied pts against us)"
-  },
-  {
-   "key": "Gavin Bartholomew|Longest Reception|10",
-   "pl": "Gavin Bartholomew",
-   "m": "Longest Reception",
-   "ln": 10.0,
-   "gid": "MIN-NE",
-   "ko": 1796951700000,
-   "built": 190,
-   "now": 240.0,
-   "pts": -5.1,
-   "p": 0.3062,
-   "value": false,
-   "dir": "DRIFTED",
-   "tier": "",
-   "pulled": "2026-12-10 15:48",
-   "detail": "Gavin Bartholomew long rec 10+: FanDuel +190 at build -> +240 now (-5.1 implied pts against us)"
-  },
-  {
-   "key": "Gavin Bartholomew|Receiving Yards|10",
-   "pl": "Gavin Bartholomew",
-   "m": "Receiving Yards",
-   "ln": 10.0,
-   "gid": "MIN-NE",
-   "ko": 1796951700000,
-   "built": 168,
-   "now": 194.0,
-   "pts": -3.3,
-   "p": 0.3967,
-   "value": true,
-   "dir": "DRIFTED",
-   "tier": "plus",
-   "pulled": "2026-12-10 15:48",
-   "detail": "Gavin Bartholomew rec yds 10+: FanDuel +168 at build -> +194 now (-3.3 implied pts against us)"
-  }
- ]
+ "built": "Thu 12/10 4:21 PM",
+ "checked": "2026-12-10T22:42:20Z",
+ "legs_checked": 1622,
+ "moves": []
 }
