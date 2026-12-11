@@ -1253,20 +1253,19 @@ window.bsSlipLink = function(started){
     if(o){ dd.classList.add('open'); b.setAttribute('aria-expanded', 'true'); } });
 } catch(e){} })();
 
-/* page counts (owner 11/10): one anonymous +1 per page view - the page's path and nothing else. No cookie, no id. Skipped when the browser sends Do Not Track or Global Privacy Control. */
-(function(){ try{ var n = navigator; if(n.globalPrivacyControl || n.doNotTrack === '1' || window.doNotTrack === '1') return; if(/bot|crawl|spider|headless|lighthouse/i.test(n.userAgent || '')) return;
-  var p = location.pathname.toLowerCase().replace(/index\.html$/, ''); if(!/^\/[a-z0-9\/_-]*$/.test(p) || p.length > 80) return;
-  fetch('https://fuwiqijgkgbzvnfnsans.supabase.co/rest/v1/rpc/hit', {method: 'POST', keepalive: true, headers: {'Content-Type': 'application/json', apikey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ1d2lxaWpna2dienZuZm5zYW5zIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1NDMxNzMsImV4cCI6MjEwODExOTE3M30.cHHSmNne8GWkMvVO5n3DRIyrmC2D0hmpI8DNbOxs7eU', Authorization: 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ1d2lxaWpna2dienZuZm5zYW5zIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1NDMxNzMsImV4cCI6MjEwODExOTE3M30.cHHSmNne8GWkMvVO5n3DRIyrmC2D0hmpI8DNbOxs7eU'}, body: JSON.stringify({p: p})}).catch(function(){}); }catch(e){} })();
-
 /* analytics (owner 11/30): PostHog visits and taps, Sentry errors. See the Privacy Policy. */
 (function(){ try{ var n = navigator; if(n.globalPrivacyControl || n.doNotTrack === '1' || window.doNotTrack === '1') return; if(/bot|crawl|spider|headless|lighthouse/i.test(n.userAgent || '')) return;
   if(!/(^|\.)betsweep\.co$/.test(location.hostname)) return;   // local copies and tests send nothing
+  // 12/11 (owner: "Fix measurement first"): this device can opt out of visit counting. betsweep.co/me/#noanalytics or the switch on My
+  // BetSweep sets bs_noan; #analytics clears it. Errors still go to Sentry. Read on every send, so the switch works without a reload.
+  try { if(/^#no-?analytics$/i.test(location.hash)) localStorage.setItem('bs_noan', '1'); else if(/^#analytics$/i.test(location.hash)) localStorage.removeItem('bs_noan'); } catch(e){}
+  function off(){ try { return localStorage.getItem('bs_noan') === '1'; } catch(e){ return false; } }
   function rid(){ return (Date.now().toString(36) + Math.random().toString(36).slice(2, 10)); }
   var did; try { did = localStorage.getItem('bs_aid') || ''; if(!did){ did = rid(); localStorage.setItem('bs_aid', did); } } catch(e){ did = rid(); }
   function sid(){ try { var t = Date.now(), v = JSON.parse(sessionStorage.getItem('bs_asid') || 'null'); if(!v || t - v.t > 30 * 60000) v = {id: rid(), t: t}; v.t = t; sessionStorage.setItem('bs_asid', JSON.stringify(v)); return v.id; } catch(e){ return did; } }
   function uid(){ try { var A = window.bsAccount; return A && A.user && A.user.id || null; } catch(e){ return null; } }
   var path = location.pathname.replace(/index\.html$/, ''), ref = document.referrer && document.referrer.indexOf(location.origin) !== 0 ? document.referrer.replace(/[?#].*$/, '') : '';
-  function send(ev, props){ try { var u = uid(), p = {distinct_id: u || did, $session_id: sid(), $current_url: location.origin + path + (location.hash && !/[@=]/.test(location.hash) ? location.hash : ''), $pathname: path, $host: location.host,
+  function send(ev, props){ try { if(off()) return; var u = uid(), p = {distinct_id: u || did, $session_id: sid(), $current_url: location.origin + path + (location.hash && !/[@=]/.test(location.hash) ? location.hash : ''), $pathname: path, $host: location.host,
       $referrer: ref || '$direct', $screen_width: screen.width, $screen_height: screen.height, $viewport_width: innerWidth, $lib: 'betsweep', $process_person_profile: !!u};
     for(var k in props) p[k] = props[k]; if(u) p.$anon_distinct_id = did;
     fetch('https://us.i.posthog.com/i/v0/e/', {method: 'POST', keepalive: true, headers: {'Content-Type': 'application/json'}, body: JSON.stringify({api_key: 'phc_xU3dRCFYRPrj7oazEdJToPqFXVfprtqV2cBFZsQmh9i3', event: ev, properties: p, timestamp: new Date().toISOString()})}).catch(function(){}); } catch(e){} }
@@ -1277,6 +1276,40 @@ window.bsSlipLink = function(started){
     var lab = (el.getAttribute('aria-label') || (el.matches('.msg *, .soc #feed *') ? '' : el.textContent) || '').replace(/\s+/g, ' ').trim().slice(0, 40);
     send('tap', {el: el.tagName.toLowerCase(), id: el.id || null, data: d || null, label: lab || null, href: /^\//.test(h) ? h.replace(/[?#].*$/, '') : (h ? (h.match(/^https?:\/\/([^\/]+)/) || [])[1] || null : null)}); }, true);
   addEventListener('pagehide', function(){ send('$pageleave', {}); });
+  // 12/11: named events, so a FanDuel tap says which slip and sport it came from (the 'tap' above only knows the button's words).
+  // Only what is already printed on the page is sent: the slip's short-link code, its public name, its price and the sport. Never
+  // anything typed, never what a share or copy contained - only the betsweep.co page it pointed at.
+  window.bsTrack = function(ev, props){ send(ev, props || {}); };
+  var SP = path.match(/^\/(nba|cbb|cfb|epl|bundesliga|laliga|seriea|mls|ucl)(\/|$)/), sport = SP ? SP[1] : 'nfl';
+  var pageCode = (path.match(/^\/b\/([a-z0-9-]+)\/$/i) || [])[1] || null, pageName = pageCode ? document.title.replace(/\s*·\s*BetSweep\s*$/, '') : null;
+  function slipOf(el){ var o = {slip: pageCode, slip_name: pageName, odds: null}, box = el;
+    for(var i = 0; box && box !== document.body && i < 8; i++, box = box.parentElement){
+      if(!o.slip && box.querySelector){ var s = box.querySelector('[data-url*="/b/"],[data-copy*="/b/"],a[href^="/b/"]'); if(s){ var mm = (s.getAttribute('data-url') || s.getAttribute('data-copy') || s.getAttribute('href') || '').match(/\/b\/([a-z0-9-]+)/i); if(mm) o.slip = mm[1]; } }
+      if(!o.slip_name && box.querySelector){ var t = box.querySelector('[data-name]'); if(t) o.slip_name = (t.getAttribute('data-name') || '').slice(0, 60); }
+      if(o.odds === null && box.getAttribute && box.getAttribute('data-odds')) o.odds = +box.getAttribute('data-odds') || null;
+      if(box.matches && box.matches('article,.promo,.leg,.lg,li,.card,section,aside')) break; }
+    return o; }
+  document.addEventListener('click', function(e){ var a = e.target && e.target.closest && e.target.closest('a[href]'); if(!a) return;
+    var bk = (a.getAttribute('href') || '').match(/^https?:\/\/[^\/]*(fanduel|draftkings|betmgm|caesars|espnbet|fanatics|bet365|hardrock|betrivers)\./i); if(!bk) return;
+    var o = slipOf(a), pm = (a.textContent || '').match(/([+-]\d{3,6})/); if(pm) o.odds = +pm[1];
+    o.book = bk[1].toLowerCase(); o.sport = sport; o.kind = (a.closest('.sweep') || /^daily sweep/i.test(o.slip_name || '')) ? 'sweep' : (a.classList.contains('fdb') ? 'leg' : 'slip');
+    send('book_tap', o); }, true);
+  // a share or a copy: which betsweep.co page it pointed at (null for copied text without a link), and how
+  function shared(how, d){ var t = typeof d === 'string' ? d : (d && (d.url || d.text)) || '', m = String(t).match(/betsweep\.co(\/[a-z0-9\/_-]*)?/i);
+    send('share', {method: how, target: m ? (m[1] || '/') : null, sport: sport}); }
+  try { if(n.share){ var sh0 = n.share.bind(n); n.share = function(d){ shared('native', d); return sh0(d); }; } } catch(e){}
+  try { if(n.clipboard && n.clipboard.writeText){ var cw0 = n.clipboard.writeText.bind(n.clipboard); n.clipboard.writeText = function(t){ shared('copy', t); return cw0(t); }; } } catch(e){}
+  // the Daily Sweep card seen (half of it on screen), once per card per page; a Daily Sweep's own /b/ page counts as seen on load
+  function sweeps(){ try { if(pageCode && /^daily sweep/i.test(pageName || '')) send('sweep_viewed', {slip: pageCode, where: 'slip page', sport: sport});
+    if(!window.IntersectionObserver) return; var io = new IntersectionObserver(function(es){ es.forEach(function(x){ if(!x.isIntersecting) return; io.unobserve(x.target);
+      var o = slipOf(x.target.querySelector('.swshare,a[href^="/b/"]') || x.target); send('sweep_viewed', {slip: o.slip, day: x.target.getAttribute('data-day') || null, result: x.target.getAttribute('data-res') || null, where: path === '/' ? 'today' : path, sport: sport}); }); }, {threshold: 0.5});
+    [].forEach.call(document.querySelectorAll('article.promo.sweep'), function(el){ io.observe(el); }); } catch(e){} }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', sweeps); else sweeps();
+  // sign-in: once per account per device. A sign_up is an account made in the last 24 hours (the first deploy also sends one
+  // sign_in for each device that is already signed in).
+  document.addEventListener('bs-account', function(e){ var u = e.detail && e.detail.user; if(!u || !u.id) return;
+    try { if(localStorage.getItem('bs_an_si') === u.id) return; localStorage.setItem('bs_an_si', u.id); } catch(x){ return; }
+    var age = u.created_at ? Date.now() - Date.parse(u.created_at) : NaN; send(age >= 0 && age < 864e5 ? 'sign_up' : 'sign_in', {}); });
   // Sentry: errors only
   window.sentryOnLoad = function(){ try { Sentry.init({sendDefaultPii: false, tracesSampleRate: 0, replaysSessionSampleRate: 0, replaysOnErrorSampleRate: 0, environment: 'production',
     beforeSend: function(ev){ try { var u = uid(); ev.user = u ? {id: u} : undefined; if(ev.request && ev.request.url) ev.request.url = ev.request.url.replace(/[?#].*$/, ''); } catch(x){} return ev; }}); } catch(e){} };

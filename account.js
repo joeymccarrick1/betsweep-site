@@ -98,7 +98,7 @@ window.bsPushKeep = window.bsPushKeep || (function(){
           return sub.unsubscribe().then(function(){ return reg.pushManager.subscribe(opts()); }).then(function(s2){ return ensure(s2, false).then(function(r){ return {sub: s2, row: r}; }); });
         });
       });
-    });
+    }).then(function(r){ try { if(window.bsTrack) window.bsTrack('alerts_on', {}); } catch(e){} return r; });   // 12/11: counted in PostHog
   }
   /* the note goes to "off" first, so nothing switches alerts back on if the rest is cut short */
   function turnOff(){
