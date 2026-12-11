@@ -72,6 +72,78 @@
    "gap": 3.2,
    "p": 0.301,
    "seen": "2026-12-10 10:48"
+  },
+  "Mike Gesicki|Receptions|3": {
+   "pl": "Mike Gesicki",
+   "m": "Receptions",
+   "ln": 3.0,
+   "g": "CIN-KC",
+   "fd": 194.0,
+   "dk": 159.0,
+   "hr": 150.0,
+   "gap": 4.6,
+   "p": 0.4009,
+   "seen": "2026-12-11 6:48"
+  },
+  "Travis Kelce|Receptions|5": {
+   "pl": "Travis Kelce",
+   "m": "Receptions",
+   "ln": 5.0,
+   "g": "CIN-KC",
+   "fd": 182.0,
+   "dk": 143.0,
+   "hr": 150.0,
+   "gap": 4.5,
+   "p": 0.3773,
+   "seen": "2026-12-11 6:48"
+  },
+  "Stephen Carlson|Receiving Yards|25": {
+   "pl": "Stephen Carlson",
+   "m": "Receiving Yards",
+   "ln": 25.0,
+   "g": "CHI-MIA",
+   "fd": 350.0,
+   "dk": 262.0,
+   "hr": 240.0,
+   "gap": 5.4,
+   "p": 0.2114,
+   "seen": "2026-12-11 6:48"
+  },
+  "Tyler Higbee|Receiving Yards|50": {
+   "pl": "Tyler Higbee",
+   "m": "Receiving Yards",
+   "ln": 50.0,
+   "g": "LA-SF",
+   "fd": 350.0,
+   "dk": 287.0,
+   "hr": 275.0,
+   "gap": 3.6,
+   "p": 0.2046,
+   "seen": "2026-12-11 6:48"
+  },
+  "Keaton Mitchell|Receiving Yards|25": {
+   "pl": "Keaton Mitchell",
+   "m": "Receiving Yards",
+   "ln": 25.0,
+   "g": "LAC-LV",
+   "fd": 320.0,
+   "dk": 271.0,
+   "hr": 240.0,
+   "gap": 3.1,
+   "p": 0.2112,
+   "seen": "2026-12-11 6:48"
+  },
+  "Blake Corum|Receptions|4": {
+   "pl": "Blake Corum",
+   "m": "Receptions",
+   "ln": 4.0,
+   "g": "LA-SF",
+   "fd": 220.0,
+   "dk": 184.0,
+   "hr": 185.0,
+   "gap": 3.8,
+   "p": 0.201,
+   "seen": "2026-12-11 6:48"
   }
  }
 }
