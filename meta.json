@@ -1,0 +1,123 @@
+{
+ "mirrored": "2026-12-12T20:12:35Z",
+ "carried": 73,
+ "files": {
+  "nba/scoreboard.json": {
+   "ok": true,
+   "n": 15,
+   "how": "one request a day (3 of 3 days answered)"
+  },
+  "nba/injuries.json": {
+   "ok": true,
+   "n": 91
+  },
+  "nba/box-401909456.json": {
+   "ok": true,
+   "stale": true,
+   "why": "final, kept from the last run"
+  },
+  "nba/depth.json": {
+   "ok": true,
+   "stale": true,
+   "why": "read every 6 hours"
+  },
+  "epl/scoreboard.json": {
+   "ok": true,
+   "n": 20,
+   "how": "one request a day (14 of 14 days answered)"
+  },
+  "epl/lineups.json": {
+   "ok": true,
+   "n": 4
+  },
+  "epl/fpl.json": {
+   "ok": true,
+   "n": 679
+  },
+  "cfb/scoreboard.json": {
+   "ok": true,
+   "n": 28,
+   "how": "one request a day (19 of 19 days answered)"
+  },
+  "cbb/scoreboard.json": {
+   "ok": true,
+   "n": 171,
+   "how": "one request a day (4 of 4 days answered)"
+  },
+  "bun/scoreboard.json": {
+   "ok": true,
+   "n": 18,
+   "how": "one request a day (14 of 14 days answered)"
+  },
+  "bun/lineups.json": {
+   "ok": true,
+   "n": 6
+  },
+  "bun/season.json": {
+   "ok": true,
+   "n": 114,
+   "with_players": 114
+  },
+  "lal/scoreboard.json": {
+   "ok": true,
+   "n": 21,
+   "how": "one request a day (14 of 14 days answered)"
+  },
+  "lal/lineups.json": {
+   "ok": true,
+   "n": 5
+  },
+  "lal/season.json": {
+   "ok": true,
+   "n": 156,
+   "with_players": 156
+  },
+  "sea/scoreboard.json": {
+   "ok": true,
+   "n": 20,
+   "how": "one request a day (14 of 14 days answered)"
+  },
+  "sea/lineups.json": {
+   "ok": true,
+   "n": 4
+  },
+  "sea/season.json": {
+   "ok": true,
+   "n": 143,
+   "with_players": 143
+  },
+  "mls/scoreboard.json": {
+   "ok": true,
+   "n": 3,
+   "how": "one request a day (14 of 14 days answered)"
+  },
+  "mls/lineups.json": {
+   "ok": true,
+   "n": 0
+  },
+  "mls/season.json": {
+   "ok": true,
+   "n": 535,
+   "with_players": 535
+  },
+  "ucl/scoreboard.json": {
+   "ok": true,
+   "n": 9,
+   "how": "one request a day (14 of 14 days answered)"
+  },
+  "ucl/lineups.json": {
+   "ok": true,
+   "n": 0
+  },
+  "ucl/season.json": {
+   "ok": true,
+   "n": 108,
+   "with_players": 108
+  },
+  "epl/season.json": {
+   "ok": true,
+   "n": 144,
+   "with_players": 144
+  }
+ }
+}
