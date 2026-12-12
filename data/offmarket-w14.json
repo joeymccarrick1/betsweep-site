@@ -168,6 +168,42 @@
    "gap": 3.0,
    "p": 0.3973,
    "seen": "2026-12-12 6:48"
+  },
+  "Jack Bech|Receiving Yards|25": {
+   "pl": "Jack Bech",
+   "m": "Receiving Yards",
+   "ln": 25.0,
+   "g": "LAC-LV",
+   "fd": 270.0,
+   "dk": 206.0,
+   "hr": 225.0,
+   "gap": 3.7,
+   "p": 0.274,
+   "seen": "2026-12-12 6:48"
+  },
+  "Laquon Treadwell|Receiving Yards|40": {
+   "pl": "Laquon Treadwell",
+   "m": "Receiving Yards",
+   "ln": 40.0,
+   "g": "IND-PHI",
+   "fd": 350.0,
+   "dk": 252.0,
+   "hr": 260.0,
+   "gap": 5.6,
+   "p": 0.2101,
+   "seen": "2026-12-12 6:48"
+  },
+  "Konata Mumpfield|Receptions|5": {
+   "pl": "Konata Mumpfield",
+   "m": "Receptions",
+   "ln": 5.0,
+   "g": "LA-SF",
+   "fd": 194.0,
+   "dk": 160.0,
+   "hr": 170.0,
+   "gap": 3.0,
+   "p": 0.266,
+   "seen": "2026-12-12 6:48"
   }
  }
 }
