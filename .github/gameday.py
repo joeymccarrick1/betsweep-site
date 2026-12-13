@@ -90,6 +90,10 @@ def main():
         if not k or n in seen:
             if not k: skipped.append(o.get("name"))
             continue
+        # owner 12/13 11:40 AM ("Stop that"): a Browns LB named Justin Jefferson was inactive and the Vikings WR was written OUT and pushed,
+        # the same as 12/6. Names are not unique: an Out line whose team is not the model player's team is someone else.
+        if team(o.get("team")) and k["team"] and team(o.get("team")) != k["team"]:
+            skipped.append(f'{o.get("name")} ({o.get("team")}, not the {k["team"]} player)'); continue
         seen.add(n)
         tm = team(o.get("team")) or k["team"]
         note = f"Inactive - game-day scratch (ESPN inactives, {stamp} CT)"; src = "ESPN game summary (official inactives)"
