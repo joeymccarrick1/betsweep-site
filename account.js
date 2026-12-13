@@ -218,6 +218,113 @@ window.bsPushKeep = window.bsPushKeep || (function(){
   sb.auth.onAuthStateChange(function(ev, s){ if (ev === 'SIGNED_IN' || ev === 'INITIAL_SESSION' || ev === 'TOKEN_REFRESHED') onSession(s); if (ev === 'SIGNED_OUT') onSession(null); if (ev === 'SIGNED_IN' && dlg) dlg.hidden = true; });
 })();
 
+/* owner 12/13: "make it like Apple does when there's a popup that says share push notifications" + "Turn on or off push alerts".
+   1. An Apple-style ask ("BetSweep" Would Like to Send You Notifications, Not Now / Allow) for SIGNED-IN readers only (owner's pick:
+      alerts follow the account, so Allow must work in one tap). Shown from the second page a device opens, never on My BetSweep (its
+      card does the same job), never while another box is open, and only while the browser has not been asked yet (permission
+      "default"), alerts are off and the reader never switched them off on this device. Not Now rests 7 days; after 3 Not Nows it stops.
+      Allow is the tap the browser needs: it calls the real permission prompt at once (iPhone refuses one that does not come from a tap).
+   2. On an iPhone in Safari (not the Home Screen app) alerts cannot work at all, so the same box says how to add BetSweep to the
+      Home Screen instead (its own 7-day rest and 3-time cap).
+   3. "Push alerts  On/Off" in the Menu on every page (phones and tablets; a wide screen has no Menu button, so there the box and
+      toast point to My BetSweep), signed in: one tap turns this device on (the same permission prompt) or off
+      (bsPushKeep.turnOff, which also keeps it off). My BetSweep > Slip alerts keeps the finer choices. */
+(function(){
+  var K = window.bsPushKeep, ASK = 'bs_alert_ask', PV = 'bs_pv', DAY = 864e5;
+  if(!K) return;
+  var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  var standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  var onMe = location.pathname.indexOf('/me/') === 0;
+  function A(){ return window.bsAccount || {}; }
+  function get(k){ try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch(e){ return null; } }
+  function set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+  function track(n, p){ try { if(window.bsTrack) window.bsTrack(n, p || {}); } catch(e){} }
+  var pv = (+get(PV) || 0) + 1; set(PV, pv);
+  var CSS = '.bsask{position:fixed;inset:0;z-index:130;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.42);padding:20px;opacity:0;transition:opacity .18s}'
+    + '.bsask.in{opacity:1}.bsask .al{width:280px;max-width:100%;background:var(--card,#152230);color:var(--ink,#efe9da);border-radius:16px;text-align:center;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.45);transform:scale(1.08);transition:transform .2s;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","IBM Plex Sans",system-ui,sans-serif}'
+    + '.bsask.in .al{transform:none}.bsask .ic{width:52px;height:52px;border-radius:12px;margin:18px auto 0;display:block}'
+    + '.bsask h2{font:600 17px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Text","IBM Plex Sans",system-ui,sans-serif;margin:10px 16px 4px;letter-spacing:-.01em}'
+    + '.bsask p{font-size:13px;line-height:1.4;margin:0 16px 16px;color:var(--ink,#efe9da);opacity:.86}.bsask p .sh{display:inline-block;vertical-align:-3px}'
+    + '.bsask .bt{display:flex;border-top:1px solid var(--line,#2a3b4b)}.bsask .bt button{flex:1;background:none;border:0;color:#0a84ff;font:400 17px/1 -apple-system,BlinkMacSystemFont,"SF Pro Text","IBM Plex Sans",system-ui,sans-serif;padding:13px 0;cursor:pointer;-webkit-tap-highlight-color:transparent}'
+    + '.bsask .bt button+button{border-left:1px solid var(--line,#2a3b4b);font-weight:600}.bsask .bt button:active{background:rgba(127,127,127,.15)}.bsask .bt button:focus{outline:none}.bsask .bt button:focus-visible{outline:2px solid #0a84ff;outline-offset:-3px}'
+    + '[data-theme="light"] .bsask .bt button{color:#007aff}'
+    + '.bstoast2{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);background:#1b1a17;color:#fff;padding:9px 14px;border-radius:999px;font:13px IBM Plex Sans,system-ui,sans-serif;z-index:131;box-shadow:0 8px 24px rgba(0,0,0,.3);max-width:90vw;text-align:center}'
+    + '.sitenav .tabs a.malert{display:flex;align-items:center;justify-content:space-between;gap:10px}.malert .sw{position:relative;width:38px;height:22px;border-radius:999px;background:var(--line,#2a3b4b);flex:none;transition:background .15s}'
+    + '.malert .sw:after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .15s;box-shadow:0 1px 3px rgba(0,0,0,.3)}.malert.ison .sw{background:#34c759}.malert.ison .sw:after{transform:translateX(16px)}'
+    + '@media (min-width:1241px){.sitenav .tabs a.malert{display:none}}';   /* a wide screen shows the menu as a row of tabs (no Menu button): the switch is on My BetSweep there */
+  function style(){ if(document.getElementById('bsaskcss')) return; var s = document.createElement('style'); s.id = 'bsaskcss'; s.textContent = CSS; document.head.appendChild(s); }
+  function toast(t){ style(); var el = document.createElement('div'); el.className = 'bstoast2'; el.textContent = t; document.body.appendChild(el); setTimeout(function(){ el.remove(); }, 4200); }
+  var SHARE = '<svg class="sh" viewBox="0 0 24 24" width="16" height="16" aria-label="Share"><path d="M12 3v12M8 7l4-4 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 11H5v10h14V11h-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
+  function where(){ return window.innerWidth > 1240 ? 'My BetSweep' : 'the Menu'; }
+  var open = null;
+  /* the box: title, words, [left, right]; right is the bold one, as on an iPhone */
+  function box(kind, title, html, left, right, onRight, onLeft){
+    if(open) return null; style();
+    var w = document.createElement('div'); w.className = 'bsask'; w.id = 'bsask'; w.setAttribute('data-kind', kind);
+    w.innerHTML = '<div class="al" role="alertdialog" aria-modal="true" aria-labelledby="bsaskt" aria-describedby="bsaskp"><img class="ic" src="/apple-touch-icon.png" alt=""><h2 id="bsaskt"></h2><p id="bsaskp"></p><div class="bt"><button type="button" class="no"></button><button type="button" class="yes"></button></div></div>';
+    w.querySelector('h2').textContent = title; w.querySelector('p').innerHTML = html;
+    w.querySelector('.no').textContent = left; w.querySelector('.yes').textContent = right;
+    function close(){ document.removeEventListener('keydown', esc); w.classList.remove('in'); setTimeout(function(){ w.remove(); }, 200); open = null; }
+    function esc(e){ if(e.key === 'Escape'){ close(); if(onLeft) onLeft(); } }
+    w.querySelector('.no').addEventListener('click', function(){ close(); if(onLeft) onLeft(); });
+    w.querySelector('.yes').addEventListener('click', function(){ close(); onRight(); });
+    document.addEventListener('keydown', esc);
+    document.body.appendChild(w); open = w; requestAnimationFrame(function(){ w.classList.add('in'); }); setTimeout(function(){ w.classList.add('in'); }, 30);
+    return w;
+  }
+  function turnOn(){
+    return K.turnOn().then(function(){ toast('Alerts are on. Turn them off any time in ' + where() + '.'); paintSw(true); return true; }, function(e){
+      var t = String(e && (e.message || e));
+      if(typeof Notification !== 'undefined' && Notification.permission === 'denied') toast('Notifications are off for BetSweep. Allow them in Settings to get alerts.');
+      else toast(/not allowed/i.test(t) ? 'Alerts stay off.' : 'Could not turn alerts on: ' + t);
+      paintSw(false); return false; });
+  }
+  function homeTip(){
+    box('ios', 'Get Alerts on Your iPhone', 'iPhone only sends alerts from BetSweep on your Home Screen. Tap Share ' + SHARE + ', then <b>Add to Home Screen</b>, open BetSweep from there and sign in.', 'Not Now', 'OK', function(){ track('alerts_ask', {kind: 'ios', a: 'ok'}); }, function(){ track('alerts_ask', {kind: 'ios', a: 'not_now'}); });
+  }
+  function askOn(){
+    box('push', '“BetSweep” Would Like to Send You Notifications', 'A heads-up when a player on your slip is ruled out, when a BetSweep slip posts and when your legs hit. Change it any time in ' + where() + '.', 'Not Now', 'Allow',
+      function(){ track('alerts_ask', {kind: 'push', a: 'allow'}); turnOn(); },
+      function(){ track('alerts_ask', {kind: 'push', a: 'not_now'}); });
+  }
+  /* the rest between asks: 7 days, at most 3 asks per kind on this device */
+  function due(kind){ var a = get(ASK) || {}, r = a[kind] || {}; return (r.n || 0) < 3 && Date.now() - (r.t || 0) > 7 * DAY; }
+  function spend(kind){ var a = get(ASK) || {}, r = a[kind] || {}; a[kind] = {n: (r.n || 0) + 1, t: Date.now()}; set(ASK, a); }
+  function busy(){ var d = document.querySelector('.bsdlg'); if(d && !d.hidden) return true; return !!open || document.hidden || (document.getElementById('sitenav') || {className: ''}).className.indexOf('open') >= 0; }
+  var tried = false;
+  function maybeAsk(){
+    if(tried || onMe || pv < 2) return; var u = A().user; if(!u) return;
+    var n = K.note();
+    if(n.on === 0 && n.u === u.id) return;   // switched off on this device: never asked again
+    if(ios && !standalone){ if(!due('ios')) return; tried = true; setTimeout(function(){ if(busy()) return; spend('ios'); homeTip(); track('alerts_ask_shown', {kind: 'ios'}); }, 3500); return; }
+    if(!K.supported() || Notification.permission !== 'default' || !due('push')) return;
+    tried = true;
+    K.keep(false).then(function(res){ if(res && res.sub) return;
+      setTimeout(function(){ if(busy() || Notification.permission !== 'default') return; spend('push'); askOn(); track('alerts_ask_shown', {kind: 'push'}); }, 3500); });
+  }
+  /* the switch in the Menu */
+  var swOn = false;
+  function paintSw(on){ swOn = !!on; var a = document.querySelector('.sitenav .tabs .malert'); if(!a) return; a.classList.toggle('ison', swOn); a.setAttribute('aria-checked', swOn ? 'true' : 'false'); a.setAttribute('aria-label', 'Push alerts ' + (swOn ? 'on' : 'off')); }
+  function menuSw(u){
+    var tabs = document.querySelector('.sitenav .tabs'); if(!tabs) return; var a = tabs.querySelector('.malert');
+    var can = K.supported() || (ios && !standalone);
+    if(!u || !can){ if(a) a.remove(); return; }
+    style();
+    if(!a){ a = document.createElement('a'); a.href = '#'; a.className = 'malert'; a.setAttribute('role', 'switch'); a.innerHTML = '<span class="lb">Push alerts</span><span class="sw" aria-hidden="true"></span>';
+      var out = tabs.querySelector('.mout'); if(out) tabs.insertBefore(a, out); else tabs.appendChild(a);
+      a.addEventListener('click', function(e){ e.preventDefault();
+        if(!K.supported()){ homeTip(); return; }
+        if(Notification.permission === 'denied'){ toast('Notifications are blocked for betsweep.co in this browser’s settings. Allow them there, then reload.'); return; }
+        if(swOn){ paintSw(false); K.turnOff().then(function(){ track('alerts_off', {from: 'menu'}); toast('Alerts are off on this device.'); }, function(){ toast('Alerts are off on this device.'); }); }
+        else { paintSw(true); turnOn(); }
+      }); }
+    paintSw(false);
+    if(K.supported() && Notification.permission === 'granted') K.keep(false).then(function(res){ paintSw(!!(res && res.sub)); });
+  }
+  document.addEventListener('bs-account', function(e){ var u = e.detail && e.detail.user; menuSw(u); if(u) setTimeout(maybeAsk, 400); });
+  window.bsAlertAsk = {ask: askOn, homeTip: homeTip};
+})();
+
 (function(){
   if (window.BSClash) return;
   var RE = /^bs_slipk_w\d+$/, SKIP = /^(Total|Spread|Moneyline)$/, rawSet = Storage.prototype.setItem;
