@@ -264,6 +264,42 @@
    "gap": 3.2,
    "p": 0.2796,
    "seen": "2026-12-13 10:48"
+  },
+  "Mason Taylor|Receiving Yards|25": {
+   "pl": "Mason Taylor",
+   "m": "Receiving Yards",
+   "ln": 25.0,
+   "g": "DEN-NYJ",
+   "fd": 162.0,
+   "dk": 124.0,
+   "hr": 140.0,
+   "gap": 3.5,
+   "p": 0.404,
+   "seen": "2026-12-13 10:48"
+  },
+  "Kenyon Sadiq|Receiving Yards|25": {
+   "pl": "Kenyon Sadiq",
+   "m": "Receiving Yards",
+   "ln": 25.0,
+   "g": "DEN-NYJ",
+   "fd": 182.0,
+   "dk": 159.0,
+   "hr": 160.0,
+   "gap": 3.0,
+   "p": 0.3764,
+   "seen": "2026-12-13 10:48"
+  },
+  "Jaylen Wright|Rushing Yards|40": {
+   "pl": "Jaylen Wright",
+   "m": "Rushing Yards",
+   "ln": 40.0,
+   "g": "CHI-MIA",
+   "fd": 225.0,
+   "dk": 187.0,
+   "hr": 180.0,
+   "gap": 4.1,
+   "p": 0.2575,
+   "seen": "2026-12-13 10:48"
   }
  }
 }
