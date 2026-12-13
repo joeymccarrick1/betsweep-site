@@ -312,6 +312,18 @@
    "gap": 3.0,
    "p": 0.2419,
    "seen": "2026-12-13 15:48"
+  },
+  "Josh Allen|Rushing Yards|50": {
+   "pl": "Josh Allen",
+   "m": "Rushing Yards",
+   "ln": 50.0,
+   "g": "BUF-GB",
+   "fd": 280.0,
+   "dk": 239.0,
+   "hr": 225.0,
+   "gap": 3.2,
+   "p": 0.2221,
+   "seen": "2026-12-13 16:48"
   }
  }
 }
