@@ -171,7 +171,25 @@
  ],
  "week": 14,
  "built": "Sun 12/13 3:21 PM",
- "checked": "2026-12-13T21:42:16Z",
- "legs_checked": 254,
- "moves": []
+ "checked": "2026-12-13T22:12:15Z",
+ "legs_checked": 252,
+ "moves": [
+  {
+   "key": "Keon Coleman|Receiving Yards|25",
+   "pl": "Keon Coleman",
+   "m": "Receiving Yards",
+   "ln": 25.0,
+   "gid": "BUF-GB",
+   "ko": 1797211200000,
+   "built": 168,
+   "now": 194.0,
+   "pts": -3.3,
+   "p": 0.4161,
+   "value": true,
+   "dir": "DRIFTED",
+   "tier": "",
+   "pulled": "2026-12-13 15:48",
+   "detail": "Keon Coleman rec yds 25+: FanDuel +168 at build -> +194 now (-3.3 implied pts against us)"
+  }
+ ]
 }
