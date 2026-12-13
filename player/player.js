@@ -45,7 +45,10 @@
   var wk = document.querySelector('[data-week]'), W = wk ? +wk.getAttribute('data-week') : 0; if(!W) return;
   var KEY = 'bs_slipk_w' + W;
   function get(){ try{ var a = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(a) ? a : []; }catch(e){ return []; } }
-  function put(a){ try{ localStorage.setItem(KEY, JSON.stringify(a)); }catch(e){} }
+  /* 12/13 (owner: "the slip's chance on the slip bar"): the page's own count-only bar (#ppbar) is gone - the site-wide betslip bar (slipdrawer.py,
+     #bsdbar: "2 legs · ≈ +197" over "32% to hit", the Parlay Builder's own maths) was already drawn on top of it. A + here tells that bar
+     through a storage event, as the player sheet does. */
+  function put(a){ var v = JSON.stringify(a); try{ localStorage.setItem(KEY, v); }catch(e){} try { window.dispatchEvent(new StorageEvent('storage', {key: KEY, newValue: v})); } catch(e){} }
   var bar = document.getElementById('ppbar');
   function paint(){ var a = get(), m = {}; a.forEach(function(k){ m[k] = 1; });
     document.querySelectorAll('.pp .add[data-k]').forEach(function(b){ var on = !!m[b.getAttribute('data-k')]; b.classList.toggle('in', on); b.textContent = on ? '✓' : '+'; b.setAttribute('aria-pressed', on ? 'true' : 'false'); });

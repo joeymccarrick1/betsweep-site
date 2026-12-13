@@ -469,7 +469,7 @@ if(!window.bsTabs){
     $$('.pshr', panel).forEach(function(r){ var on = r === row, b = $('.pshln', r); r.classList.toggle('on', on); if(b) b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
     var w = row.getAttribute('data-w'); $$('.pshwhy', panel).forEach(function(d){ d.hidden = d.getAttribute('data-w') !== w; });
     var bk = row.getAttribute('data-k'); $$('.pshbks', panel).forEach(function(d){ d.hidden = d.getAttribute('data-k') !== bk; });   /* the book buttons follow the rung */
-    var t = $('.pshmk b', panel); if(t) t.textContent = row.getAttribute('data-full') || '';
+    var t = $('.pshmk b', panel); if(t) t.textContent = row.getAttribute('data-full') || ''; addLab(panel);
     var rk = $('.pshrk', panel), rv = row.getAttribute('data-rk') || ''; if(rk){ rk.textContent = rv; rk.hidden = !rv; rk.classList.toggle('hi', rv === 'High risk'); }
     var h5 = $('.h5', panel), need = parseFloat(row.getAttribute('data-need')); if(!h5 || !isFinite(need)) return;
     var lis = $$('ol li', h5), vals = lis.map(function(li){ return parseFloat(($('.v', li) || {}).textContent) || 0; }), top = (Math.max(Math.max.apply(null, vals), need) * 1.12) || 1, hits = 0;
@@ -484,6 +484,12 @@ if(!window.bsTabs){
     $$('.pshchips button', root).forEach(function(b){ var on = b.getAttribute('data-st') === sid; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); if(on && b.scrollIntoView){ try { b.scrollIntoView({block: 'nearest', inline: 'nearest'}); } catch(e){} } });
     $$('.pshp', root).forEach(function(p){ p.hidden = p.getAttribute('data-st') !== sid; }); }
   /* a game that has kicked off sells nothing: the price buttons go and one line says why */
+  /* the add button under the chart: the rung on the chart, its price, and whether it is in the slip already (its ladder button's own state) */
+  function addLab(panel){ var b = $('.pshadd', panel), row = $('.pshr.on', panel), px = row && $('a.more.px', row); if(!b) return; b.hidden = !px; if(!px) return;
+    var on = px.classList.contains('inslip'), ln = row.getAttribute('data-full') || '', pr = px.getAttribute('data-px') || '';
+    b.classList.toggle('inslip', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.textContent = on ? '\u2713 In your slip: ' + ln + ' at ' + pr : 'Add ' + ln + ' at ' + pr; b.title = on ? 'Tap to take it out of your slip' : 'Add this leg to your betslip at this price'; }
+  function addLabs(root){ $$('.pshp', root).forEach(addLab); }
   function closed(root){ var ko = +root.getAttribute('data-ko'), off = !!(ko && Date.now() >= ko), n = $('.pshkonote', root); root.classList.toggle('pshko', off); if(n) n.hidden = !off; }
   /* the slip. The home pages run their own (home.HOME_SLIP_JS: its click handler takes every "/build/?add=" link, the sheet's too, and
      window.bsSlipPaint repaints them). On every other page the sheet does it itself, the two ways Ask BetSweep does: the Parlay
@@ -495,11 +501,11 @@ if(!window.bsTabs){
   function slipLine(root){ var n = window.bsSlipCount ? window.bsSlipCount() : sget(root).length, p = $('.pshslip', root);
     if(!p){ if(!n) return; p = document.createElement('p'); p.className = 'pshslip'; p.setAttribute('role', 'status'); var f = $('.pshfull', root); (f ? f.parentNode : root).insertBefore(p, f || null); }
     p.hidden = !n; if(n) p.innerHTML = '<span><b>' + n + (n === 1 ? ' leg' : ' legs') + '</b> in your slip</span>' + (location.pathname.indexOf('/build') === 0 ? '' : '<a href="/build/">Open betslip</a>'); }
-  function paintPx(root){ slipLine(root); if(window.bsSlipPaint){ window.bsSlipPaint(); return; }
+  function paintPx(root){ slipLine(root); if(window.bsSlipPaint){ window.bsSlipPaint(); addLabs(root); return; }
     var s = window.bsSlipHas ? null : sget(root);
     $$('a.more.px', root).forEach(function(a){ var k = keyOf(a), on = !!k && (s ? s.indexOf(k) >= 0 : !!window.bsSlipHas(k)), px = a.getAttribute('data-px') || '';
       a.classList.toggle('inslip', on); a.innerHTML = '<b></b><i aria-hidden="true">' + (on ? '\u2713' : '+') + '</i>'; a.firstChild.textContent = px;
-      a.setAttribute('role', 'button'); a.setAttribute('aria-pressed', on ? 'true' : 'false'); a.setAttribute('aria-label', (on ? 'In your slip at ' : 'Add to slip at ') + px); a.title = on ? 'In your betslip - tap to remove' : 'Add to your betslip (stays on this page)'; }); }
+      a.setAttribute('role', 'button'); a.setAttribute('aria-pressed', on ? 'true' : 'false'); a.setAttribute('aria-label', (on ? 'In your slip at ' : 'Add to slip at ') + px); a.title = on ? 'In your betslip - tap to remove' : 'Add to your betslip (stays on this page)'; }); addLabs(root); }
   function say(root, msg){ var n = $('.pshno', root); if(!n){ if(!msg) return; n = document.createElement('p'); n.className = 'pshno'; n.setAttribute('role', 'status'); var f = $('.pshfull', root); (f ? f.parentNode : root).insertBefore(n, f || null); } n.textContent = msg || ''; n.hidden = !msg; }
   function toggle(a){ var root = a.closest('.pshroot'), k = keyOf(a), r; if(!root || !k) return;
     if(window.bsSlipToggle) r = window.bsSlipToggle(k);   /* true = now in, false = taken out, null = refused (kicked off, or ruled out) */
@@ -534,15 +540,19 @@ if(!window.bsTabs){
       if(t === ov || t.closest('.pshx')){ ev.preventDefault(); close(); return; }
       var cb = t.closest('.pshchips button'); if(cb){ chip(cb.closest('.pshroot'), cb.getAttribute('data-st')); return; }
       var rb = t.closest('.pshln'); if(rb){ var r = rb.closest('.pshr'); rung(r.closest('.pshp'), r); return; }
+      var ab = t.closest('.pshadd'); if(ab){ ev.preventDefault(); var ar = $('.pshr.on', ab.closest('.pshp')), ap = ar && $('a.more.px', ar); if(ap) ap.click(); return; }   /* the rung's own price button takes it */
       var pb = t.closest('.pshlad a.more.px');
-      if(pb && window.bsSlipPaint){ var pr = pb.closest('.pshroot'); setTimeout(function(){ if(pr && pr.isConnected) slipLine(pr); }, 0); }   /* a home page's own handler takes the tap; the count follows it */
+      if(pb && window.bsSlipPaint){ var pr = pb.closest('.pshroot'); setTimeout(function(){ if(pr && pr.isConnected){ slipLine(pr); addLabs(pr); } }, 0); }   /* a home page's own handler takes the tap; the count follows it */
       else if(pb && !(ev.button || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey)){ ev.preventDefault(); toggle(pb); return; }
       /* 11/28 afternoon: the betslip opens over this sheet (slipdrawer.py) - shut it and you are back on his lines. On every page, the builder too: it is the one shared slip */
       var os = t.closest('.pshslip a'); if(os && window.bsDrawer && !(ev.button || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey)){ ev.preventDefault(); window.bsDrawer.open(os); return; }
       var fl = t.closest('a.pshfull, .pshslip a'); if(fl && !(ev.button || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey)){   /* his page (or the betslip) takes the sheet's history entry, so Back returns to this page with the sheet shut */
         var mine = false; try { mine = !!(history.state && history.state.bsPsh); } catch(e){} if(mine){ ev.preventDefault(); closeDom(); location.replace(fl.href); } return; }
     }
-    var a = t.closest('.play .who a[href^="/player/"]'); if(!a || ev.defaultPrevented || ev.button || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+    /* 12/13 (owner: "On player and game pages, tapping a name opens his sheet"): a name build_site.py marked with data-psh (a player page's
+       Teammates, a game preview's tables: only players with a sheet this week, so nobody else waits on a "Loading" that turns into his page).
+       The site search's own rows (a.pl) are left to the search's handler. */
+    var a = t.closest('.play .who a[href^="/player/"]') || t.closest('a[data-psh]:not(.pl)'); if(!a || ev.defaultPrevented || ev.button || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
     var m = /^\/player\/([a-z0-9\-]+)\/$/.exec(a.getAttribute('href') || ''); if(!m) return;
     var card = a.closest('.play'), px = card && card.querySelector('a.more[href^="/build/?add="]'), want = null;
     try { want = px ? new URL(px.getAttribute('href'), location.origin).searchParams.get('add') : null; } catch(e){}
