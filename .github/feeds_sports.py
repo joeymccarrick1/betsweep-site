@@ -24,6 +24,10 @@ Every ~15 minutes, to the branch `feeds-sports` (raw.githubusercontent.com):
                        is filled in a few match summaries a run, newest first, and carried forward from the last run.
   ucl/                 the Champions League (12/9), the same three files. Owner 12/9 8:14 AM, asked for his OK to edit this file for
                        it: "Yes on ... champions league". Last in the list, so its season fills with what the others leave of a run.
+  uel/ uecl/ fac/ efl/ the Europa League, Conference League, FA Cup, Carabao Cup, Copa del Rey, DFB-Pokal and Coppa Italia (12/13),
+  cdr/ dfb/ cit/       the same three files; a cup's results are read from its scoreboard a day at a time (CUPS). Owner 12/13: "Add cup
+                       and European matches to the soccer data and boards" (he OK'd this edit with full FanDuel props for them).
+  ch2/season.json      the Championship's season only (12/13), so the English cups' clubs are rated on their league matches too.
 A file that cannot be fetched this run keeps its last copy (meta says "stale") rather than vanishing.
 No keys, no secrets: every address here is public.
 
@@ -150,7 +154,7 @@ def keep(path, why):
 
 GRADING = (("nba/locks/*.json", "nba/record.json", "nba/graded-*.json")
            # 11/22 night: the Premier League's (sports/epl/grade.py); 11/23: the same grader, a folder for each of the other leagues
-           + tuple(f"{lg}/{pat}" for lg in ("epl", "bun", "lal", "sea", "mls", "ucl") for pat in ("locks/*.json", "record.json", "graded-*.json"))     # 12/9: ucl
+           + tuple(f"{lg}/{pat}" for lg in ("epl", "bun", "lal", "sea", "mls", "ucl", "uel", "uecl", "fac", "efl", "cdr", "dfb", "cit") for pat in ("locks/*.json", "record.json", "graded-*.json"))     # 12/9: ucl; 12/13: the cups and European matches
            # 11/24: college football's (sports/cfb/grade.py): each postseason game locked at kickoff, and the record
            + ("cfb/locks/*.json", "cfb/record.json")
            # 12/9: college basketball's (sports/cbb/grade.py): a day's games locked at tip, the record, the last graded days
@@ -314,7 +318,20 @@ def fpl_trim(j, now):
 
 
 SOCCER = (("ger.1", "bun", "Bundesliga"), ("esp.1", "lal", "La Liga"), ("ita.1", "sea", "Serie A"), ("usa.1", "mls", "MLS"),     # ESPN's league, its folder on the branch, its name
-          ("uefa.champions", "ucl", "Champions League"))                                                                          # 12/9 (owner: "Yes on ... champions league")
+          ("uefa.champions", "ucl", "Champions League"),                                                                          # 12/9 (owner: "Yes on ... champions league")
+          # 12/13 cups and European matches (owner: "Add cup and European matches to the soccer data and boards"; he OK'd this edit by
+          # picking full FanDuel props for them). After the leagues, so their seasons fill with what the leagues leave of a run.
+          ("uefa.europa", "uel", "Europa League"), ("uefa.europa.conf", "uecl", "Conference League"), ("eng.fa", "fac", "FA Cup"),
+          ("eng.league_cup", "efl", "Carabao Cup"), ("esp.copa_del_rey", "cdr", "Copa del Rey"), ("ger.dfb_pokal", "dfb", "DFB-Pokal"),
+          ("ita.coppa_italia", "cit", "Coppa Italia"))
+# A cup's club list is every club that entered (well over a hundred in the FA Cup and the Copa del Rey), so its results are not read
+# from each club's schedule as a league's are. They are read from the competition's scoreboard a day at a time instead, from CUP_FROM
+# to yesterday, CUP_DAYS days a run, newest first, and carried forward (season.json "scanned"); the club list is read for names only.
+CUPS = ("uel", "uecl", "fac", "efl", "cdr", "dfb", "cit")
+CUP_FROM, CUP_DAYS = dt.date(2026, 7, 1), 10
+# Leagues read only so a cup's clubs can be rated on their league matches too (sports/soccer/publish.py JOINT): no page, no line-ups.
+# The Championship: 24 of the FA Cup's and the Carabao Cup's clubs play there.
+FIT_ONLY = (("eng.2", "ch2", "Championship"),)
 SUMMARY_BUDGET = 110           # match summaries fetched in one run, over all leagues, while a season's past matches are being filled in
 RESULTS_EVERY_H = 6            # how often each team's list of results is read again
 T0 = dt.datetime.now(dt.timezone.utc)
@@ -407,6 +424,36 @@ def soccer_league(slug, lg, now, budget, fetch=None):
     return used
 
 
+def cup_results(slug, lg, A, now, last, fetch):
+    """A cup's finished matches, from its scoreboard a day at a time (see CUPS): every day from CUP_FROM to yesterday is read once,
+    CUP_DAYS a run, newest first, from four days back (the last three are in the league step's own fixture list, whose finals are
+    added below as for every league). The club list every
+    RESULTS_EVERY_H hours, for names and colours only; a club the list leaves out is taken from the scoreboard's own entry."""
+    if last is None or (now - last).total_seconds() > RESULTS_EVERY_H * 3600 or not A.get("teams"):
+        t = fetch(f"{E}/soccer/{slug}/teams")
+        teams = [x.get("team") or {} for x in ((((t or {}).get("sports") or [{}])[0].get("leagues") or [{}])[0].get("teams") or [])]
+        if teams:
+            old = {x["id"]: x for x in A.get("teams") or []}
+            old.update({str(x.get("id")): {"id": str(x.get("id")), "abbr": x.get("abbreviation"), "name": x.get("displayName"), "short": x.get("shortDisplayName"), "color": x.get("color"), "alt": x.get("alternateColor")} for x in teams})
+            A["teams"] = list(old.values()); A["results_at"] = now.strftime("%Y-%m-%dT%H:%M:%SZ")
+    today = central(now).date(); scanned = set(A.get("scanned") or [])
+    todo = [d for d in ((today - dt.timedelta(days=k)).strftime("%Y%m%d") for k in range(4, (today - CUP_FROM).days + 1)) if d not in scanned][:CUP_DAYS]
+    have = {x["id"] for x in A.get("teams") or []}
+    for d in todo:
+        j = fetch(f"{E}/soccer/{slug}/scoreboard?dates={d}") or fetch(f"{E}/soccer/{slug}/scoreboard?dates={d}&limit=200")
+        if not j or "events" not in j: continue
+        scanned.add(d)
+        for e in (event(x) for x in j.get("events") or []):
+            t = {x.get("ha"): x for x in e.get("teams") or []}
+            if e.get("state") != "post" or not e.get("done"): continue
+            try: A["matches"].setdefault(e["id"], {}).update({"d": e["date"], "h": str(t["home"]["id"]), "a": str(t["away"]["id"]), "hs": int(float(t["home"]["score"])), "as": int(float(t["away"]["score"]))})
+            except Exception: continue
+            for x in t.values():
+                if x.get("id") and str(x["id"]) not in have:
+                    have.add(str(x["id"])); A.setdefault("teams", []).append({k: (str(x[k]) if k == "id" else x.get(k)) for k in ("id", "abbr", "name", "short", "color", "alt")})
+    A["scanned"] = sorted(scanned)
+
+
 def soccer_season(slug, lg, now, budget, ev, fetch=None):
     """<lg>/season.json: every finished match of the season with a line for every player who took the field - results from each club's
     schedule (now and then), details from each match's summary (a few a run, newest first), carried forward. `ev` is the league's mirrored
@@ -417,7 +464,9 @@ def soccer_season(slug, lg, now, budget, ev, fetch=None):
     if not isinstance(A.get("matches"), dict): A = {"matches": {}, "teams": [], "results_at": None}
     was = json.dumps(A, sort_keys=True)
     last = when(A.get("results_at"))
-    if last is None or (now - last).total_seconds() > RESULTS_EVERY_H * 3600 or not A.get("teams"):
+    if lg in CUPS:
+        cup_results(slug, lg, A, now, last, fetch)
+    elif last is None or (now - last).total_seconds() > RESULTS_EVERY_H * 3600 or not A.get("teams"):
         t = fetch(f"{E}/soccer/{slug}/teams")
         teams = [x.get("team") or {} for x in ((((t or {}).get("sports") or [{}])[0].get("leagues") or [{}])[0].get("teams") or [])]
         if teams:
@@ -583,6 +632,14 @@ def run(now=None):
         print(f"epl season: FAILED - {str(e)[:200]}")
         if not os.path.exists(os.path.join(OUT, "epl", "season.json")): keep("epl/season.json", "the season step failed")
 
+    # 12/13: the leagues read only so the cups' clubs can be rated on their league matches too (FIT_ONLY): the season file alone
+    for slug, lg, name in FIT_ONLY:
+        try:
+            used, said = soccer_season(slug, lg, now, max(0, left), None); left -= used; print(f"{lg} ({name}, for the cups' ratings): {said}")
+        except Exception as e:
+            print(f"{lg} season: FAILED - {str(e)[:200]}")
+            if not os.path.exists(os.path.join(OUT, lg, "season.json")): keep(f"{lg}/season.json", "the season step failed")
+
     print(f"grading files carried forward: {carried}")
     json.dump({"mirrored": stamp, "carried": carried, "files": META}, open(os.path.join(OUT, "meta.json"), "w"), indent=1)
     return META
@@ -637,7 +694,7 @@ def rebuild_due(now, board, record, runs):
 # GitHub tells the person who started a cancelled run. So the wait is OFF unless the workflow file says `cancel-in-progress: false`
 # (WATCH_OK reads it); changing that word is the owner's, and it is the only thing needed to turn the wait on.
 LINEUPS = dict([("epl", "eng.1")] + [(lg, slug) for slug, lg, _ in SOCCER])       # a league's folder on this branch: ESPN's name for it
-PRICED = ("epl",)                  # the leagues the price job saves FanDuel for
+PRICED = ("epl", "ucl") + CUPS     # the leagues the price job saves FanDuel for (12/13: the Champions League, the cups and European matches too)
 PRICES, SELF = "sport-prices.yml", "feeds-sports.yml"
 SETTLE = 1                         # minutes from the elevens showing here to the price pull (the price job's --settle is the same number)
 WATCH_FROM, WATCH_TO, WATCH_EVERY, RUN_SECS = 78, 30, 60, 330      # the wait: minutes from kickoff, seconds between asks, and how long this job may run in all
@@ -837,9 +894,12 @@ def selftest():
     a1 = lineup_seen(dict(fp), None, "2026-12-02T18:39:00Z"); a2 = lineup_seen(dict(fp), a1, "2026-12-02T18:54:00Z"); a3 = lineup_seen({"posted": False}, None, "x")
     check(a1["posted_at"] == "2026-12-02T18:39:00Z" and a2["posted_at"] == "2026-12-02T18:39:00Z" and "posted_at" not in a3, "a line-up carries the time this mirror first saw it, kept from run to run; one not posted has none")
     n0 = dt.datetime(2026, 12, 2, 18, 40, tzinfo=dt.timezone.utc); Z = lambda t: t.strftime("%Y-%m-%dT%H:%M:%SZ"); mins = lambda n: dt.timedelta(minutes=n)
-    check(LINEUPS == {"epl": "eng.1", "bun": "ger.1", "lal": "esp.1", "sea": "ita.1", "mls": "usa.1", "ucl": "uefa.champions"} and [x[1] for x in SOCCER] == ["bun", "lal", "sea", "mls", "ucl"] and all(len(x) == 3 for x in SOCCER)
-          and all(f"ucl/{pat}" in GRADING for pat in ("locks/*.json", "record.json", "graded-*.json")),
-          "the line-up step knows each league's folder and ESPN name - the Champions League last (12/9) - and its grading files are carried forward like the others'")
+    check(LINEUPS == {"epl": "eng.1", "bun": "ger.1", "lal": "esp.1", "sea": "ita.1", "mls": "usa.1", "ucl": "uefa.champions", "uel": "uefa.europa", "uecl": "uefa.europa.conf", "fac": "eng.fa",
+                      "efl": "eng.league_cup", "cdr": "esp.copa_del_rey", "dfb": "ger.dfb_pokal", "cit": "ita.coppa_italia"}
+          and [x[1] for x in SOCCER] == ["bun", "lal", "sea", "mls", "ucl"] + list(CUPS) and all(len(x) == 3 for x in SOCCER)
+          and all(f"{lg}/{pat}" in GRADING for lg in ("ucl",) + CUPS for pat in ("locks/*.json", "record.json", "graded-*.json"))
+          and "ch2" not in LINEUPS and set(PRICED) == {"epl", "ucl", *CUPS},
+          "the line-up step knows each league's folder and ESPN name - the Champions League (12/9), then the cups and European matches (12/13) - and their grading files are carried forward like the others'; the Championship is read for ratings only")
     M = lambda i, date, state="pre", posted=True, at=None: dict({"id": i, "date": date, "state": state, "posted": posted}, **({"posted_at": at} if at else {}))
     R = lambda created, status="completed", done=None, conclusion="success": {"created_at": Z(created), "status": status, "conclusion": conclusion if status == "completed" else None, "updated_at": Z(done or created + dt.timedelta(seconds=20))}
     P = lambda **k: dict({"prices": [], "pending": [], "rebuild": [], "settle": None}, **k)
@@ -1111,6 +1171,28 @@ def selftest():
         check(used == 3 and sorted(os.listdir(os.path.join(OUT, "epl"))) == ["season.json"] and "900" in A["matches"] and "p" in A["matches"]["900"] and A["matches"]["900"]["hs"] == 2 and "player lines" in said
               and sum(1 for x in A["matches"].values() if "p" in x) == 3,
               "the Premier League's ESPN season is collected the same way into its own file - a final from the fixture list included - without touching that folder's other files")
+        # ---- 12/13 a cup: results from its scoreboard a day at a time, never from each club's schedule
+        def cupfake(u):
+            calls.append(u)
+            if u.endswith("/teams"): return {"sports": [{"leagues": [{"teams": [{"team": {"id": "1", "abbreviation": "AAA", "displayName": "A Club"}}]}]}]}
+            if "scoreboard?dates=20261115" in u:
+                return {"events": [{"id": 700, "date": "2026-11-15T15:00Z", "competitions": [{"status": {"type": {"state": "post", "completed": True}}, "competitors": [
+                    {"homeAway": "home", "score": "3", "team": {"id": "1", "abbreviation": "AAA"}}, {"homeAway": "away", "score": "0", "team": {"id": "77", "abbreviation": "LOW", "displayName": "Lower Town"}}]}]}]}
+            if "summary?event=" in u: return dict(sm, header={"competitions": [{"date": "x", "competitors": []}]})
+            return {"events": []}
+        n0 = len(calls); cnow = dt.datetime(2026, 11, 23, 8, 0, tzinfo=dt.timezone.utc)
+        used, said = soccer_season("eng.fa", "fac", cnow, 0, [], fetch=cupfake)
+        A = json.load(open(os.path.join(OUT, "fac", "season.json")))
+        days = [u.split("dates=")[1][:8] for u in calls[n0:] if "scoreboard?dates=" in u]
+        check(not any("/schedule" in u for u in calls[n0:]) and len(days) == CUP_DAYS and days[0] == "20261119" and days == sorted(days, reverse=True) and A["scanned"] == sorted(days)
+              and A["matches"]["700"] == {"d": "2026-11-15T15:00Z", "h": "1", "a": "77", "hs": 3, "as": 0} and {t["id"]: t["abbr"] for t in A["teams"]} == {"1": "AAA", "77": "LOW"},
+              "a cup's first run reads its scoreboard a day at a time from four days back, newest first, CUP_DAYS days, and a club the club list leaves out is taken from the scoreboard")
+        shutil.rmtree(PREV); shutil.copytree(OUT, PREV); n0 = len(calls)
+        soccer_season("eng.fa", "fac", cnow + dt.timedelta(minutes=15), 0, [], fetch=cupfake)
+        A = json.load(open(os.path.join(OUT, "fac", "season.json")))
+        days2 = [u.split("dates=")[1][:8] for u in calls[n0:] if "scoreboard?dates=" in u]
+        check(len(days2) == CUP_DAYS and not set(days2) & set(days) and days2[0] == "20261109" and "700" in A["matches"] and not any(u.endswith("/teams") for u in calls[n0:]),
+              "the next run carries the cup's season forward and reads only days it has not read")
         # ---- the NBA's five positions, from ESPN's depth charts
         dcalls = []
         def chart(u, short=False):
