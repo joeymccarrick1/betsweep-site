@@ -216,6 +216,54 @@
    "gap": 3.0,
    "p": 0.3498,
    "seen": "2026-12-13 6:48"
+  },
+  "Breece Hall|Receiving Yards|25": {
+   "pl": "Breece Hall",
+   "m": "Receiving Yards",
+   "ln": 25.0,
+   "g": "DEN-NYJ",
+   "fd": 220.0,
+   "dk": 182.0,
+   "hr": 190.0,
+   "gap": 3.2,
+   "p": 0.3542,
+   "seen": "2026-12-13 10:48"
+  },
+  "Kyle Pitts|Receiving Yards|40": {
+   "pl": "Kyle Pitts",
+   "m": "Receiving Yards",
+   "ln": 40.0,
+   "g": "ATL-CLE",
+   "fd": 300.0,
+   "dk": 251.0,
+   "hr": 230.0,
+   "gap": 3.5,
+   "p": 0.2455,
+   "seen": "2026-12-13 10:48"
+  },
+  "Mitchell Evans|Receptions|3": {
+   "pl": "Mitchell Evans",
+   "m": "Receptions",
+   "ln": 3.0,
+   "g": "CAR-NO",
+   "fd": 178.0,
+   "dk": 153.0,
+   "hr": 150.0,
+   "gap": 3.6,
+   "p": 0.2875,
+   "seen": "2026-12-13 10:48"
+  },
+  "Zay Flowers|Receptions|8": {
+   "pl": "Zay Flowers",
+   "m": "Receptions",
+   "ln": 8.0,
+   "g": "BAL-TB",
+   "fd": 220.0,
+   "dk": 176.0,
+   "hr": 190.0,
+   "gap": 3.2,
+   "p": 0.2796,
+   "seen": "2026-12-13 10:48"
   }
  }
 }
