@@ -91,6 +91,81 @@
    "st": "Out",
    "ts": "2026-12-12T21:00:13Z",
    "legs": {}
+  },
+  "Chris Godwin Jr.|2026-12-13T16:40": {
+   "pl": "Chris Godwin Jr.",
+   "tm": "TB",
+   "pos": "WR",
+   "st": "Out",
+   "ts": "2026-12-13T16:40:13Z",
+   "legs": {
+    "Emeka Egbuka|Receptions|5": {
+     "pl": "Emeka Egbuka",
+     "m": "Receptions",
+     "ln": 5.0,
+     "built": 182,
+     "p": 0.3947,
+     "first": null,
+     "moved": null,
+     "now": 182.0,
+     "pulled": "2026-12-13 6:48"
+    },
+    "Cade Otton|Receiving Yards|40": {
+     "pl": "Cade Otton",
+     "m": "Receiving Yards",
+     "ln": 40.0,
+     "built": 240,
+     "p": 0.2959,
+     "first": null,
+     "moved": null,
+     "now": 240.0,
+     "pulled": "2026-12-13 6:48"
+    },
+    "Emeka Egbuka|Receiving Yards|60": {
+     "pl": "Emeka Egbuka",
+     "m": "Receiving Yards",
+     "ln": 60.0,
+     "built": 188,
+     "p": 0.3487,
+     "first": null,
+     "moved": null,
+     "now": 188.0,
+     "pulled": "2026-12-13 6:48"
+    },
+    "Cade Otton|Receptions|5": {
+     "pl": "Cade Otton",
+     "m": "Receptions",
+     "ln": 5.0,
+     "built": 350,
+     "p": 0.2159,
+     "first": null,
+     "moved": null,
+     "now": 350.0,
+     "pulled": "2026-12-13 6:48"
+    },
+    "Cade Otton|Longest Reception|10": {
+     "pl": "Cade Otton",
+     "m": "Longest Reception",
+     "ln": 10.0,
+     "built": -280,
+     "p": 0.7106,
+     "first": null,
+     "moved": null,
+     "now": -280.0,
+     "pulled": "2026-12-13 6:48"
+    },
+    "Emeka Egbuka|Longest Reception|15": {
+     "pl": "Emeka Egbuka",
+     "m": "Longest Reception",
+     "ln": 15.0,
+     "built": -280,
+     "p": 0.7005,
+     "first": null,
+     "moved": null,
+     "now": -280.0,
+     "pulled": "2026-12-13 6:48"
+    }
+   }
   }
  }
 }
