@@ -1022,6 +1022,312 @@
    "st": "Out",
    "ts": "2026-12-13T19:36:16Z",
    "legs": {}
+  },
+  "Jaleel McLaughlin|2026-12-13T19:45": {
+   "pl": "Jaleel McLaughlin",
+   "tm": "CLE",
+   "pos": "RB",
+   "st": "Out",
+   "ts": "2026-12-13T19:45:14Z",
+   "legs": {}
+  },
+  "Jaleel McLaughlin|2026-12-13T19:51": {
+   "pl": "Jaleel McLaughlin",
+   "tm": "CLE",
+   "pos": "RB",
+   "st": "Out",
+   "ts": "2026-12-13T19:51:17Z",
+   "legs": {}
+  },
+  "Jaleel McLaughlin|2026-12-13T19:57": {
+   "pl": "Jaleel McLaughlin",
+   "tm": "CLE",
+   "pos": "RB",
+   "st": "Out",
+   "ts": "2026-12-13T19:57:13Z",
+   "legs": {}
+  },
+  "Theo Johnson|2026-12-13T20:09": {
+   "pl": "Theo Johnson",
+   "tm": "NYG",
+   "pos": "TE",
+   "st": "Inactive",
+   "ts": "2026-12-13T20:09:14Z",
+   "legs": {
+    "Darnell Mooney|Receiving Yards|20": {
+     "pl": "Darnell Mooney",
+     "m": "Receiving Yards",
+     "ln": 20.0,
+     "built": 132,
+     "p": 0.4236,
+     "first": null,
+     "moved": null,
+     "now": 132.0,
+     "pulled": "2026-12-13 13:48"
+    },
+    "Isaiah Likely|Receiving Yards|70": {
+     "pl": "Isaiah Likely",
+     "m": "Receiving Yards",
+     "ln": 70.0,
+     "built": 280,
+     "p": 0.2503,
+     "first": null,
+     "moved": null,
+     "now": 280.0,
+     "pulled": "2026-12-13 13:48"
+    },
+    "Darnell Mooney|Receptions|3": {
+     "pl": "Darnell Mooney",
+     "m": "Receptions",
+     "ln": 3.0,
+     "built": 300,
+     "p": 0.221,
+     "first": null,
+     "moved": null,
+     "now": 300.0,
+     "pulled": "2026-12-13 13:48"
+    },
+    "Malik Nabers|Longest Reception|30": {
+     "pl": "Malik Nabers",
+     "m": "Longest Reception",
+     "ln": 30.0,
+     "built": 220,
+     "p": 0.2802,
+     "first": null,
+     "moved": null,
+     "now": 220.0,
+     "pulled": "2026-12-13 13:48"
+    },
+    "Malik Nabers|Receiving Yards|90": {
+     "pl": "Malik Nabers",
+     "m": "Receiving Yards",
+     "ln": 90.0,
+     "built": 290,
+     "p": 0.2211,
+     "first": null,
+     "moved": null,
+     "now": 290.0,
+     "pulled": "2026-12-13 13:48"
+    },
+    "Darnell Mooney|Longest Reception|15": {
+     "pl": "Darnell Mooney",
+     "m": "Longest Reception",
+     "ln": 15.0,
+     "built": 135,
+     "p": 0.3904,
+     "first": null,
+     "moved": null,
+     "now": 135.0,
+     "pulled": "2026-12-13 13:48"
+    },
+    "Isaiah Likely|Receptions|7": {
+     "pl": "Isaiah Likely",
+     "m": "Receptions",
+     "ln": 7.0,
+     "built": 350,
+     "p": 0.1858,
+     "first": null,
+     "moved": null,
+     "now": 350.0,
+     "pulled": "2026-12-13 13:48"
+    },
+    "Malachi Fields|Longest Reception|15": {
+     "pl": "Malachi Fields",
+     "m": "Longest Reception",
+     "ln": 15.0,
+     "built": -210,
+     "p": 0.6382,
+     "first": null,
+     "moved": null,
+     "now": -210.0,
+     "pulled": "2026-12-13 13:48"
+    },
+    "Isaiah Likely|Longest Reception|15": {
+     "pl": "Isaiah Likely",
+     "m": "Longest Reception",
+     "ln": 15.0,
+     "built": -240,
+     "p": 0.6615,
+     "first": null,
+     "moved": null,
+     "now": -250.0,
+     "pulled": "2026-12-13 13:48"
+    },
+    "Malachi Fields|Receptions|4": {
+     "pl": "Malachi Fields",
+     "m": "Receptions",
+     "ln": 4.0,
+     "built": 240,
+     "p": 0.2484,
+     "first": null,
+     "moved": null,
+     "now": 240.0,
+     "pulled": "2026-12-13 13:48"
+    },
+    "Malachi Fields|Receiving Yards|60": {
+     "pl": "Malachi Fields",
+     "m": "Receiving Yards",
+     "ln": 60.0,
+     "built": 300,
+     "p": 0.2037,
+     "first": null,
+     "moved": null,
+     "now": 300.0,
+     "pulled": "2026-12-13 13:48"
+    },
+    "Malik Nabers|Receptions|8": {
+     "pl": "Malik Nabers",
+     "m": "Receptions",
+     "ln": 8.0,
+     "built": 320,
+     "p": 0.1815,
+     "first": null,
+     "moved": null,
+     "now": 320.0,
+     "pulled": "2026-12-13 13:48"
+    }
+   }
+  },
+  "Theo Johnson|2026-12-13T20:10": {
+   "pl": "Theo Johnson",
+   "tm": "NYG",
+   "pos": "TE",
+   "st": "Out",
+   "ts": "2026-12-13T20:10:14Z",
+   "legs": {
+    "Darnell Mooney|Receiving Yards|20": {
+     "pl": "Darnell Mooney",
+     "m": "Receiving Yards",
+     "ln": 20.0,
+     "built": 132,
+     "p": 0.4236,
+     "first": null,
+     "moved": null,
+     "now": 132.0,
+     "pulled": "2026-12-13 13:48"
+    },
+    "Isaiah Likely|Receiving Yards|70": {
+     "pl": "Isaiah Likely",
+     "m": "Receiving Yards",
+     "ln": 70.0,
+     "built": 280,
+     "p": 0.2503,
+     "first": null,
+     "moved": null,
+     "now": 280.0,
+     "pulled": "2026-12-13 13:48"
+    },
+    "Darnell Mooney|Receptions|3": {
+     "pl": "Darnell Mooney",
+     "m": "Receptions",
+     "ln": 3.0,
+     "built": 300,
+     "p": 0.221,
+     "first": null,
+     "moved": null,
+     "now": 300.0,
+     "pulled": "2026-12-13 13:48"
+    },
+    "Malik Nabers|Longest Reception|30": {
+     "pl": "Malik Nabers",
+     "m": "Longest Reception",
+     "ln": 30.0,
+     "built": 220,
+     "p": 0.2802,
+     "first": null,
+     "moved": null,
+     "now": 220.0,
+     "pulled": "2026-12-13 13:48"
+    },
+    "Malik Nabers|Receiving Yards|90": {
+     "pl": "Malik Nabers",
+     "m": "Receiving Yards",
+     "ln": 90.0,
+     "built": 290,
+     "p": 0.2211,
+     "first": null,
+     "moved": null,
+     "now": 290.0,
+     "pulled": "2026-12-13 13:48"
+    },
+    "Darnell Mooney|Longest Reception|15": {
+     "pl": "Darnell Mooney",
+     "m": "Longest Reception",
+     "ln": 15.0,
+     "built": 135,
+     "p": 0.3904,
+     "first": null,
+     "moved": null,
+     "now": 135.0,
+     "pulled": "2026-12-13 13:48"
+    },
+    "Isaiah Likely|Receptions|7": {
+     "pl": "Isaiah Likely",
+     "m": "Receptions",
+     "ln": 7.0,
+     "built": 350,
+     "p": 0.1858,
+     "first": null,
+     "moved": null,
+     "now": 350.0,
+     "pulled": "2026-12-13 13:48"
+    },
+    "Malachi Fields|Longest Reception|15": {
+     "pl": "Malachi Fields",
+     "m": "Longest Reception",
+     "ln": 15.0,
+     "built": -210,
+     "p": 0.6382,
+     "first": null,
+     "moved": null,
+     "now": -210.0,
+     "pulled": "2026-12-13 13:48"
+    },
+    "Isaiah Likely|Longest Reception|15": {
+     "pl": "Isaiah Likely",
+     "m": "Longest Reception",
+     "ln": 15.0,
+     "built": -240,
+     "p": 0.6615,
+     "first": null,
+     "moved": null,
+     "now": -250.0,
+     "pulled": "2026-12-13 13:48"
+    },
+    "Malachi Fields|Receptions|4": {
+     "pl": "Malachi Fields",
+     "m": "Receptions",
+     "ln": 4.0,
+     "built": 240,
+     "p": 0.2484,
+     "first": null,
+     "moved": null,
+     "now": 240.0,
+     "pulled": "2026-12-13 13:48"
+    },
+    "Malachi Fields|Receiving Yards|60": {
+     "pl": "Malachi Fields",
+     "m": "Receiving Yards",
+     "ln": 60.0,
+     "built": 300,
+     "p": 0.2037,
+     "first": null,
+     "moved": null,
+     "now": 300.0,
+     "pulled": "2026-12-13 13:48"
+    },
+    "Malik Nabers|Receptions|8": {
+     "pl": "Malik Nabers",
+     "m": "Receptions",
+     "ln": 8.0,
+     "built": 320,
+     "p": 0.1815,
+     "first": null,
+     "moved": null,
+     "now": 320.0,
+     "pulled": "2026-12-13 13:48"
+    }
+   }
   }
  }
 }
