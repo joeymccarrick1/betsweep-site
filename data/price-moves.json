@@ -170,60 +170,8 @@
   }
  ],
  "week": 14,
- "built": "Sun 12/13 6:21 PM",
- "checked": "2026-12-14T01:12:21Z",
- "legs_checked": 252,
- "moves": [
-  {
-   "key": "Ameer Abdullah|Anytime TD|1",
-   "pl": "Ameer Abdullah",
-   "m": "Anytime TD",
-   "ln": 1.0,
-   "gid": "JAX-PIT",
-   "ko": 1797297300000,
-   "built": 220,
-   "now": 500.0,
-   "pts": -14.6,
-   "p": 0.2787,
-   "value": true,
-   "dir": "DRIFTED",
-   "tier": "",
-   "pulled": "2026-12-13 18:48",
-   "detail": "Ameer Abdullah anytime TD: FanDuel +220 at build -> +500 now (-14.6 implied pts against us)"
-  },
-  {
-   "key": "Ameer Abdullah|First TD|1",
-   "pl": "Ameer Abdullah",
-   "m": "First TD",
-   "ln": 1,
-   "gid": "JAX-PIT",
-   "ko": 1797297300000,
-   "built": 850,
-   "now": 1900.0,
-   "pts": -5.5,
-   "p": 0.0741,
-   "value": false,
-   "dir": "DRIFTED",
-   "tier": "",
-   "pulled": "2026-12-13 18:48",
-   "detail": "Ameer Abdullah first TD: FanDuel +850 at build -> +1900 now (-5.5 implied pts against us)"
-  },
-  {
-   "key": "Ameer Abdullah|2+ TD|1",
-   "pl": "Ameer Abdullah",
-   "m": "2+ TD",
-   "ln": 1,
-   "gid": "JAX-PIT",
-   "ko": 1797297300000,
-   "built": 1700,
-   "now": 6000.0,
-   "pts": -3.9,
-   "p": 0.0405,
-   "value": false,
-   "dir": "DRIFTED",
-   "tier": "",
-   "pulled": "2026-12-13 18:48",
-   "detail": "Ameer Abdullah 2+ TD: FanDuel +1700 at build -> +6000 now (-3.9 implied pts against us)"
-  }
- ]
+ "built": "Sun 12/13 7:21 PM",
+ "checked": "2026-12-14T01:42:13Z",
+ "legs_checked": 121,
+ "moves": []
 }
