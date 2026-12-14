@@ -348,6 +348,18 @@
    "gap": 3.1,
    "p": 0.4563,
    "seen": "2026-12-14 10:48"
+  },
+  "Max Hurleman|Receptions|2": {
+   "pl": "Max Hurleman",
+   "m": "Receptions",
+   "ln": 2.0,
+   "g": "JAX-PIT",
+   "fd": 194.0,
+   "dk": 165.0,
+   "hr": 170.0,
+   "gap": 3.0,
+   "p": 0.502,
+   "seen": "2026-12-14 10:48"
   }
  }
 }
