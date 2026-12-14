@@ -298,7 +298,13 @@ if(!window.bsTabs){
       .then(function(r){ var b = r[0], M = r[1];
         // 12/4: the page's file writes each leg's warning as numbers into one table (b.wt); the Parlay Builder's inline script puts the
         // strings back when the file runs, and a page reading it as text does the same here.
-        if(b && b.wt) (b.legs || []).forEach(function(l){ if(Array.isArray(l.w)) l.w = l.w.map(function(i){ return b.wt[i]; }).join('; '); });
+        // 12/14: and i / bk / e, which the file leaves for its reader to rebuild from the price (bsfile.py) - the page's own function
+        if(b) (function(D){ if(!D || !D.legs) return D; var L = D.legs, T = D.wt, K = D.kd;
+  if(T) L.forEach(function(l){ if(Array.isArray(l.w)) l.w = l.w.map(function(i){ return T[i]; }).join('; '); });
+  L.forEach(function(l, k){ if(l.i == null) l.i = k;
+    if(K && l.bk === undefined && K[0][k] != null){ var o = l.o, b = Math.floor((o > 0 ? 100 / (o + 100) : -o / (-o + 100)) * 1e4 + 0.5) + K[0][k];
+      l.bk = b / 1e4; if(l.e === undefined) l.e = (Math.floor((l.p - l.bk) * 1e4 + 0.5) + K[1][k]) / 1e4; } });
+  return D; })(b);
         if(M && M.n === (b.legs || []).length && M.built === b.built){
           b.legs.forEach(function(l, i){ var t = M.fh[i]; if(t && l.fh) l.fh.forEach(function(f, k){ if(t[k] != null) f[2] = t[k]; }); });
           Object.keys(M.pf || {}).forEach(function(k){ var a = (b.pf || {})[k], t = M.pf[k]; if(a && t) a.forEach(function(f, x){ if(t[x] != null) f[2] = t[x]; }); });

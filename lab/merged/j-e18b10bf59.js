@@ -999,6 +999,7 @@
     var url = fdUrl(ls);
     if(!D.nlink){ a.style.display = 'none'; note.textContent = ''; return; }
     a.style.display = '';
+    if(!quickReady() && ls.length){ a.setAttribute('aria-disabled', 'true'); a.href = '#'; note.textContent = 'Loading the FanDuel link…'; return; }   // 12/14: the ids are in the quick file
     if(!url){ a.setAttribute('aria-disabled', 'true'); a.href = '#'; note.textContent = ls.length ? 'FanDuel IDs are not available for these legs yet.' : ''; return; }
     a.removeAttribute('aria-disabled'); a.href = url;
     note.textContent = 'Opens the FanDuel app or site with ' + (ls.length - missing.length) + ' of ' + ls.length + ' leg' + (ls.length>1?'s':'') + ' in your betslip at FanDuel\'s current price' + (missing.length ? ' (' + missing.map(function(l){ return l.pl; }).join(', ') + ' not linkable — add by hand)' : '') + '. Set your stake there.';
@@ -1521,7 +1522,9 @@
     var done = function(ok){ $('#copy').textContent = ok ? 'Copied' : 'Copy failed'; setTimeout(function(){ $('#copy').textContent = 'Copy slip'; }, 1800); };
     if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function(){ done(true); }, function(){ done(false); }); else done(false);
   });
-  $$('.quick button').forEach(function(b){ b.addEventListener('click', function(){ quick(b.dataset.k); }); });
+  // 12/14: a quick build tapped before the quick file is in (the Daily Sweep reads each leg's per-ending chances) runs once it lands
+  $$('.quick button').forEach(function(b){ b.addEventListener('click', function(){ if(quickReady()) return quick(b.dataset.k);
+    b.setAttribute('aria-busy', 'true'); window.bsQuickIn(function(){ b.removeAttribute('aria-busy'); quick(b.dataset.k); }); }); });
   (function(){ var t = null; var rng = $('#tgtRange');
     rng.addEventListener('input', function(){ var b = TGT.base; if(!b) return; var n = Math.round(+rng.value); $('#tgtVal').textContent = decToAm(teaseDec(b, n)); clearTimeout(t); t = setTimeout(function(){ teaseTo(n); }, 120); });   // 12/5: the teaser
   })();
@@ -1595,10 +1598,26 @@
     try { renderSlip(); } catch(e){}
     try { if(M.gl && window.bsBqMore) window.bsBqMore(); } catch(e){}
   } catch(e){} };
-  (function(){ var src = window.__BSM; if(!src || D.__more) return; if(window.__BS2){ window.__bsMore(window.__BS2); return; }
-    var n = 0, go = function(){ var s = document.createElement('script'); s.src = src; s.async = true;
-      s.onerror = function(){ if(++n < 3) setTimeout(go, 3000 * n); }; document.head.appendChild(s); };
-    setTimeout(go, 0); })();
+  // 12/14 (owner picked "Full plan, small quick file"): the per-ending chances (sc) and the FanDuel ids (fd) come in a small quick file
+  // (window.__BSQ, build_builder.py _PAGE_QUICK), asked for first; the big second file waits for it, so the two do not share the line.
+  // What reads them - the FanDuel button and link, "What does this slip need?", the slip's blowout note, the Daily Sweep quick build,
+  // the short link and the posts - waits for it (bsQuickIn); a Desk page carries both in its own data and has no pointer.
+  var QW = [];
+  function quickReady(){ return !window.__BSQ || !!D.__quick; }
+  window.bsQuickIn = function(cb, ms){ if(quickReady()) return cb(); var done = false, f = function(){ if(done) return; done = true; cb(); };
+    QW.push(f); setTimeout(f, ms || 8000); };
+  window.__bsQuick = function(M){ try {
+    if(!M || D.__quick || M.n !== legs.length || M.built !== D.built) return; D.__quick = 1;
+    ['sc', 'fd'].forEach(function(k){ var a = M[k]; if(a) legs.forEach(function(l, i){ if(a[i] != null) l[k] = a[i]; }); });
+    try { if(st.view === 'list') renderList(); else renderGames(); } catch(e){}
+    try { renderSlip(); } catch(e){}
+  } catch(e){} finally { if(!D.__quick){ D.__quick = 2; try { renderSlip(); } catch(e){} }   // 2 = not this page's file: links say the ids are missing, nothing waits
+    var w = QW; QW = []; w.forEach(function(f){ try { f(); } catch(e){} }); } };
+  function fetchJs(src, ok){ var n = 0, go = function(){ var s = document.createElement('script'); s.src = src; s.async = true; s.onload = function(){ ok && ok(); };
+      s.onerror = function(){ if(++n < 3) setTimeout(go, 3000 * n); else if(ok) ok(); }; document.head.appendChild(s); }; setTimeout(go, 0); }
+  function moreGo(){ var src = window.__BSM; if(!src || D.__more) return; if(window.__BS2){ window.__bsMore(window.__BS2); return; } fetchJs(src); }
+  (function(){ var q = window.__BSQ; if(!q || D.__quick){ moreGo(); return; } if(window.__BS3){ window.__bsQuick(window.__BS3); moreGo(); return; }
+    fetchJs(q, function(){ if(!D.__quick) window.__bsQuick(null); moreGo(); }); })();   // never came: stop waiting, links work without ids
   if(ADDED){
     var msg = ADDED.ok.length ? 'Added to your slip: ' + ADDED.ok.map(function(l){ return l.pl + ' ' + (l.m === 'Anytime TD' ? 'anytime TD' : l.m === 'First TD' ? 'first TD' : lms(l) + ' ' + lnTxt(l)); }).join(', ') : '';
     if(ADDED.late.length) msg += (msg ? ' · ' : '') + 'Already kicked off, not added: ' + ADDED.late.map(function(l){ return l.pl; }).join(', ');

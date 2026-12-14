@@ -91,10 +91,22 @@
     img.onerror = function(){ rej(new Error('that file is not a picture we can open')); }; img.src = u; }); }
   var BSD = null;
   function builderData(){ if (BSD) return Promise.resolve(BSD);
-    return fetch('/build/', {cache: 'no-cache'}).then(function(r){ return r.text(); }).then(function(h){ var m = h.match(/src="(\/build\/data-[0-9a-f]+\.js)"/); return m ? fetch(m[1]).then(function(r){ return r.text(); }) : h; })
+    // 12/14: the page's file leaves i / bk / e to be rebuilt from the price (bsfile.py) and carries no FanDuel ids or per-ending chances -
+    // those are in the quick file the page names (window.__BSQ); a post or import made from here takes them from it.
+    var QS = null;
+    return fetch('/build/', {cache: 'no-cache'}).then(function(r){ return r.text(); }).then(function(h){ var q = h.match(/window\.__BSQ = "(\/build\/data-[0-9a-f]+\.js)"/); QS = q ? q[1] : null; var m = h.match(/src="(\/build\/data-[0-9a-f]+\.js)"/); return m ? fetch(m[1]).then(function(r){ return r.text(); }) : h; })
       .then(function(js){ var i = js.indexOf('window.__BS = '); if (i < 0) throw new Error('no board data'); var s = js.indexOf('{', i), dep = 0, q = false, e = false, k;
         for (k = s; k < js.length; k++){ var ch = js[k]; if (q){ if (e) e = false; else if (ch === '\\') e = true; else if (ch === '"') q = false; continue; } if (ch === '"') q = true; else if (ch === '{') dep++; else if (ch === '}'){ dep--; if (!dep) break; } }
-        BSD = JSON.parse(js.slice(s, k + 1)); return fetch('/player/').then(function(r){ return r.ok ? r.text() : ''; }).catch(function(){ return ''; })
+        BSD = (function(D){ if(!D || !D.legs) return D; var L = D.legs, T = D.wt, K = D.kd;
+  if(T) L.forEach(function(l){ if(Array.isArray(l.w)) l.w = l.w.map(function(i){ return T[i]; }).join('; '); });
+  L.forEach(function(l, k){ if(l.i == null) l.i = k;
+    if(K && l.bk === undefined && K[0][k] != null){ var o = l.o, b = Math.floor((o > 0 ? 100 / (o + 100) : -o / (-o + 100)) * 1e4 + 0.5) + K[0][k];
+      l.bk = b / 1e4; if(l.e === undefined) l.e = (Math.floor((l.p - l.bk) * 1e4 + 0.5) + K[1][k]) / 1e4; } });
+  return D; })(JSON.parse(js.slice(s, k + 1)));
+        return (QS ? fetch(QS).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){ var a = t.indexOf('{'), b = t.indexOf(';if(window.__bsQuick'); if (a < 0 || b < a) return;
+            var Q = JSON.parse(t.slice(a, b)), L = BSD.legs || []; if (Q.n !== L.length || Q.built !== BSD.built) return;
+            ['sc', 'fd'].forEach(function(f){ (Q[f] || []).forEach(function(v, x){ if (v != null && L[x]) L[x][f] = v; }); }); }).catch(function(){}) : Promise.resolve())
+          .then(function(){ return fetch('/player/'); }).then(function(r){ return r.ok ? r.text() : ''; }).catch(function(){ return ''; })
           .then(function(h){ var names = [], re = /<span><b>([^<]+)<\/b>/g, m; while ((m = re.exec(h))) names.push(m[1].replace(/&#x27;|&#39;/g, "'").replace(/&amp;/g, '&')); BSD.__names = names; return BSD; }); }); }
 
   // owner 11/1: "when I import a slip from Fanduel I can load it to my betslip on betsweep" - the open betslip is bs_slipk_w<W> (the same key the

@@ -41,7 +41,10 @@
     for(i = 0; i < BAD2.length; i++) if(new RegExp('(^|\\s)' + BAD2[i] + 's?(\\s|$)').test(n)) return false; return true; }
   $('sdX').addEventListener('click', function(){ dlg.hidden = true; });
   dlg.addEventListener('click', function(e){ if(e.target === dlg) dlg.hidden = true; });
+  // 12/14: on the Parlay Builder the legs' FanDuel ids come in its quick file (window.__BSQ); a post tapped before it lands waits for it once
+  var qWait = 0;
   $('sdGo').addEventListener('click', function(){
+    if(!SRC && !qWait && window.bsQuickIn && window.__BSQ && !(window.__BS || {}).__quick){ qWait = 1; window.bsQuickIn(function(){ $('sdGo').click(); }); return; } qWait = 0;
     var A = window.bsAccount, ls = legsNow(); if(ls.length > 25){ msg('Tailgate posts take up to 25 legs - this slip has ' + ls.length + '.', true); return; } var h = ($('sdH').textContent || '').replace(/^@/, ''), t = $('sdT').value.trim(), o = $('sdO').value.trim().replace(/[^0-9+-]/g, '');
     if(!/^[A-Za-z0-9_.]{2,20}$/.test(h)) h = 'sweeper';   // the server assigns the real one on insert
     if(!clean(t)){ msg('Keep the title clean - that one will not post.', true); return; }
