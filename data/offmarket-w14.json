@@ -336,6 +336,18 @@
    "gap": 3.0,
    "p": 0.3095,
    "seen": "2026-12-13 17:48"
+  },
+  "Trevor Lawrence|Passing TDs|2": {
+   "pl": "Trevor Lawrence",
+   "m": "Passing TDs",
+   "ln": 2.0,
+   "g": "JAX-PIT",
+   "fd": 136.0,
+   "dk": 117.0,
+   "hr": 120.0,
+   "gap": 3.1,
+   "p": 0.4563,
+   "seen": "2026-12-14 10:48"
   }
  }
 }
