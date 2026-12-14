@@ -170,8 +170,26 @@
   }
  ],
  "week": 14,
- "built": "Mon 12/14 11:21 AM",
- "checked": "2026-12-14T17:42:19Z",
- "legs_checked": 135,
- "moves": []
+ "built": "Mon 12/14 11:50 AM",
+ "checked": "2026-12-14T18:12:16Z",
+ "legs_checked": 134,
+ "moves": [
+  {
+   "key": "Mason Rudolph|Rushing Yards|10",
+   "pl": "Mason Rudolph",
+   "m": "Rushing Yards",
+   "ln": 10.0,
+   "gid": "JAX-PIT",
+   "ko": 1797297300000,
+   "built": 220,
+   "now": 178.0,
+   "pts": 4.7,
+   "p": 0.2696,
+   "value": false,
+   "dir": "SHORTENED",
+   "tier": "",
+   "pulled": "2026-12-14 11:48",
+   "detail": "Mason Rudolph rush yds 10+: FanDuel +220 at build -> +178 now (+4.7 implied pts toward the model)"
+  }
+ ]
 }
