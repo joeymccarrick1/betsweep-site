@@ -171,7 +171,25 @@
  ],
  "week": 14,
  "built": "Mon 12/14 6:21 AM",
- "checked": "2026-12-14T12:42:17Z",
- "legs_checked": 121,
- "moves": []
+ "checked": "2026-12-14T13:12:14Z",
+ "legs_checked": 119,
+ "moves": [
+  {
+   "key": "Bhayshul Tuten|Anytime TD|1",
+   "pl": "Bhayshul Tuten",
+   "m": "Anytime TD",
+   "ln": 1.0,
+   "gid": "JAX-PIT",
+   "ko": 1797297300000,
+   "built": 155,
+   "now": 130.0,
+   "pts": 4.3,
+   "p": 0.3857,
+   "value": false,
+   "dir": "SHORTENED",
+   "tier": "",
+   "pulled": "2026-12-14 6:48",
+   "detail": "Bhayshul Tuten anytime TD: FanDuel +155 at build -> +130 now (+4.3 implied pts toward the model)"
+  }
+ ]
 }
