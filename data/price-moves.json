@@ -171,7 +171,59 @@
  ],
  "week": 14,
  "built": "Sun 12/13 5:21 PM",
- "checked": "2026-12-13T23:42:15Z",
- "legs_checked": 254,
- "moves": []
+ "checked": "2026-12-14T00:12:14Z",
+ "legs_checked": 248,
+ "moves": [
+  {
+   "key": "Ty Johnson|Under Rushing Yards|3",
+   "pl": "Ty Johnson",
+   "m": "Under Rushing Yards",
+   "ln": 2.5,
+   "gid": "BUF-GB",
+   "ko": 1797211200000,
+   "built": -125,
+   "now": -146.0,
+   "pts": 3.8,
+   "p": 0.54,
+   "value": false,
+   "dir": "SHORTENED",
+   "tier": "",
+   "pulled": "2026-12-13 17:48",
+   "detail": "Ty Johnson under rush yds 2.5: FanDuel -125 at build -> -146 now (+3.8 implied pts toward the model)"
+  },
+  {
+   "key": "Christian Watson|Longest Reception|30",
+   "pl": "Christian Watson",
+   "m": "Longest Reception",
+   "ln": 30.0,
+   "gid": "BUF-GB",
+   "ko": 1797211200000,
+   "built": 100,
+   "now": -115.0,
+   "pts": 3.5,
+   "p": 0.464,
+   "value": false,
+   "dir": "SHORTENED",
+   "tier": "",
+   "pulled": "2026-12-13 17:48",
+   "detail": "Christian Watson long rec 30+: FanDuel +100 at build -> -115 now (+3.5 implied pts toward the model)"
+  },
+  {
+   "key": "Christian Watson|Receiving Yards|100",
+   "pl": "Christian Watson",
+   "m": "Receiving Yards",
+   "ln": 100.0,
+   "gid": "BUF-GB",
+   "ko": 1797211200000,
+   "built": 225,
+   "now": 194.0,
+   "pts": 3.2,
+   "p": 0.3076,
+   "value": false,
+   "dir": "SHORTENED",
+   "tier": "",
+   "pulled": "2026-12-13 17:48",
+   "detail": "Christian Watson rec yds 100+: FanDuel +225 at build -> +194 now (+3.2 implied pts toward the model)"
+  }
+ ]
 }

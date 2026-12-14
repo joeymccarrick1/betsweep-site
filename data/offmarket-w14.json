@@ -324,6 +324,18 @@
    "gap": 3.2,
    "p": 0.2221,
    "seen": "2026-12-13 16:48"
+  },
+  "Savion Williams|Receiving Yards|25": {
+   "pl": "Savion Williams",
+   "m": "Receiving Yards",
+   "ln": 25.0,
+   "g": "BUF-GB",
+   "fd": 225.0,
+   "dk": 196.0,
+   "hr": 195.0,
+   "gap": 3.0,
+   "p": 0.3095,
+   "seen": "2026-12-13 17:48"
   }
  }
 }
