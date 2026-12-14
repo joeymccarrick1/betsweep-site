@@ -7,9 +7,10 @@
 <title>Promo Studio · BetSweep</title>
 <link rel="icon" href="/favicon.png">
 <style>
-@font-face{font-family:BSBrush;src:url(fonts/brush.woff) format('woff');font-display:block}
+@font-face{font-family:'Barlow';src:url(/s/fonts/barlow-latin-800-italic.woff2) format('woff2');font-weight:800;font-style:italic;font-display:block}
+@font-face{font-family:'Barlow Condensed';src:url(/s/fonts/barlow-condensed-latin-600-normal.woff2) format('woff2');font-weight:600;font-display:block}
+@font-face{font-family:'Barlow Condensed';src:url(/s/fonts/barlow-condensed-latin-700-normal.woff2) format('woff2');font-weight:700;font-display:block}
 @font-face{font-family:BSMarker;src:url(fonts/marker.woff) format('woff');font-display:block}
-@font-face{font-family:BSAnton;src:url(fonts/anton.woff) format('woff');font-display:block}
 @font-face{font-family:BSCond;src:url(fonts/bc500.woff) format('woff');font-weight:500;font-display:block}
 @font-face{font-family:BSCond;src:url(fonts/bc600.woff) format('woff');font-weight:600;font-display:block}
 @font-face{font-family:BSCond;src:url(fonts/bc700.woff) format('woff');font-weight:700;font-display:block}
@@ -47,7 +48,7 @@ canvas{touch-action:none}
 </style>
 </head>
 <body class="m-overlay">
-<header><img src="/wordmark.png" alt="BetSweep"><h1>Promo Studio</h1><a href="/">betsweep.co →</a></header>
+<header><img src="/s/brand/wordmark-lockup.png" alt="BetSweep" style="height:44px;width:auto"><h1>Promo Studio</h1><a href="/">betsweep.co →</a></header>
 <main>
   <div class="stage"><canvas id="cv" width="1080" height="1080"></canvas></div>
   <div class="panel">
@@ -74,7 +75,8 @@ canvas{touch-action:none}
         <div><label for="sy">Up / down</label><input type="range" id="sy" min="0" max="100" value="55"></div>
       </div>
       <p class="hint">Or drag the slip on the picture.</p>
-      <label><input type="checkbox" id="ovfoot"> Add the betsweep.co link + 21+ strip at the bottom</label>
+      <label><input type="checkbox" id="ovlogo" checked> Add the BetSweep logo (your logo file) at the top left</label>
+      <label><input type="checkbox" id="ovfoot" checked> Add the betsweep.co link + 21+ strip at the bottom</label>
     </fieldset>
     <fieldset>
       <legend>ChatGPT prompt</legend>
@@ -138,17 +140,190 @@ canvas{touch-action:none}
     <p class="hint">Every number comes from the model's FanDuel snapshot at post time. Check prices before posting; they move. The slip is BetSweep's own card and says so: the stake is an example, not a bet that was placed.</p>
   </div>
 </main>
+<script>(function(){
+  var T = {"midnight": "#0D171E", "panel": "#192832", "cream": "#F1E8D7", "red": "#E32920", "slate": "#98A6B3", "win": "#58CC91", "void": "#E6B94F", "sel": "#B4BCC3"}, F = {"head": "'Barlow','Barlow Condensed',sans-serif", "cond": "'Barlow Condensed','IBM Plex Sans',sans-serif", "body": "'IBM Plex Sans',system-ui,sans-serif"}, RG = "21+ \u00b7 Gambling problem? Call 1-800-GAMBLER";
+  function rnd(seed){ var a = seed >>> 0; return function(){ a = (a + 0x6D2B79F5) >>> 0; var t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  function hash(s){ var h = 2166136261; s = String(s); for(var i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function rgba(hex, a){ var n = parseInt(hex.slice(1), 16); return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')'; }
+  /* pictures and fonts first; a picture that will not load is null, and nothing waits past 2.5 s */
+  function load(srcs, done){ var out = {}, keys = Object.keys(srcs), left = keys.length + 1, fired = false;
+    function one(){ if(fired || --left > 0) return; fired = true; done(out); }
+    keys.forEach(function(k){ out[k] = null; var im = new Image(); im.onload = function(){ out[k] = im; one(); }; im.onerror = one; im.src = srcs[k]; });
+    try { Promise.all(['italic 800 100px Barlow', '700 100px "Barlow Condensed"', '600 100px "Barlow Condensed"'].map(function(f){ return document.fonts.load(f).catch(function(){}); })).then(one, one); } catch(e){ one(); }
+    setTimeout(function(){ if(!fired){ fired = true; done(out); } }, 2500); }
+
+  function kit(x, seed, W, H){
+    var R = rnd(seed), K = {R: R, W: W, H: H};
+    K.sw = function(t, sp){ t = String(t); var w = 0; for(var i = 0; i < t.length; i++) w += x.measureText(t[i]).width; return w + (sp || 0) * Math.max(0, t.length - 1); };
+    K.sdraw = function(t, x0, y, sp){ t = String(t); x.textAlign = 'left'; for(var i = 0; i < t.length; i++){ x.fillText(t[i], x0, y); x0 += x.measureText(t[i]).width + sp; } return x0; };
+    K.fit = function(txt, font, size, max, min, sp){ do { x.font = font.replace('SZ', size); if(K.sw(txt, sp ? size * sp : 0) <= max) break; size -= 1; } while(size > min); return size; };
+    K.rrect = function(x0, y0, w, h, r){ x.beginPath(); x.moveTo(x0 + r, y0); x.arcTo(x0 + w, y0, x0 + w, y0 + h, r); x.arcTo(x0 + w, y0 + h, x0, y0 + h, r); x.arcTo(x0, y0 + h, x0, y0, r); x.arcTo(x0, y0, x0 + w, y0, r); x.closePath(); };
+
+    /* the stadium: navy to near-black, the stands' lights, two light towers, chalk playbook marks, vignette, the owner's grain */
+    K.backdrop = function(tex){
+      var g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#13202a'); g.addColorStop(0.45, T.midnight); g.addColorStop(1, '#091218'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+      for(var i = 0; i < 260; i++){ var sx = R() * W, sy = H * 0.13 + R() * H * 0.31, side = Math.abs(sx - W / 2) / (W / 2); if(R() > 0.25 + side * 0.75) continue;
+        var r = 1.5 + R() * 5, a = 0.04 + R() * 0.12 * side, rg = x.createRadialGradient(sx, sy, 0, sx, sy, r * 2.4); rg.addColorStop(0, rgba(T.cream, a)); rg.addColorStop(1, rgba(T.cream, 0)); x.fillStyle = rg; x.fillRect(sx - r * 2.4, sy - r * 2.4, r * 4.8, r * 4.8); }
+      [[W * 0.139, 172, 1], [W * 0.863, 150, -1]].forEach(function(p){ var lx = p[0], ly = p[1];
+        x.save(); x.globalCompositeOperation = 'lighter'; var gl = x.createRadialGradient(lx, ly, 0, lx, ly, 360); gl.addColorStop(0, 'rgba(255,250,235,.55)'); gl.addColorStop(0.12, 'rgba(255,245,225,.22)'); gl.addColorStop(0.4, 'rgba(255,240,215,.06)'); gl.addColorStop(1, 'rgba(255,245,225,0)'); x.fillStyle = gl; x.fillRect(lx - 360, ly - 360, 720, 720);
+        for(var k = 0; k < 7; k++){ var an = (k / 6 - 0.5) * 1.6 + (p[2] > 0 ? 0.55 : -0.55) + Math.PI / 2, rr = x.createLinearGradient(lx, ly, lx + Math.cos(an) * 420, ly + Math.sin(an) * 420); rr.addColorStop(0, 'rgba(255,248,230,.07)'); rr.addColorStop(1, 'rgba(255,248,230,0)'); x.strokeStyle = rr; x.lineWidth = 26; x.beginPath(); x.moveTo(lx, ly); x.lineTo(lx + Math.cos(an) * 420, ly + Math.sin(an) * 420); x.stroke(); }
+        x.restore();
+        x.save(); x.translate(lx, ly); x.rotate(p[2] * 0.1); x.fillStyle = 'rgba(16,22,27,.85)'; x.fillRect(-46, -30, 92, 60); x.fillStyle = 'rgba(24,31,37,.9)'; x.fillRect(-3, 30, 6, 130);
+        for(var r2 = 0; r2 < 3; r2++) for(var c2 = 0; c2 < 4; c2++){ x.fillStyle = '#fffdf4'; x.shadowColor = 'rgba(255,250,230,1)'; x.shadowBlur = 18; x.beginPath(); x.arc(-30 + c2 * 20, -17 + r2 * 17, 6.5, 0, 7); x.fill(); }
+        x.shadowBlur = 0; x.restore(); });
+      x.save(); x.strokeStyle = rgba(T.cream, 0.075); x.lineWidth = 3; x.lineCap = 'round';
+      [[60, 0.47], [W - 70, 0.52], [52, 0.75], [W - 56, 0.73], [W * 0.28, 0.35], [W * 0.73, 0.34]].forEach(function(p, i){ var px = p[0], py = p[1] * H;
+        if(i % 2 === 0){ x.beginPath(); x.moveTo(px - 11, py - 11); x.lineTo(px + 11, py + 11); x.moveTo(px + 11, py - 11); x.lineTo(px - 11, py + 11); x.stroke(); } else { x.beginPath(); x.arc(px, py, 12, 0, 7); x.stroke(); } });
+      [[40, 0.56, 120, 0.51, 70, 0.43], [W - 40, 0.64, W - 120, 0.59, W - 70, 0.46]].forEach(function(a){ var y1 = a[1] * H, y2 = a[3] * H, y3 = a[5] * H; x.setLineDash([9, 9]); x.beginPath(); x.moveTo(a[0], y1); x.quadraticCurveTo(a[2], y2, a[4], y3); x.stroke(); x.setLineDash([]);
+        var ang = Math.atan2(y3 - y2, a[4] - a[2]); x.beginPath(); x.moveTo(a[4] - 16 * Math.cos(ang - 0.5), y3 - 16 * Math.sin(ang - 0.5)); x.lineTo(a[4], y3); x.lineTo(a[4] - 16 * Math.cos(ang + 0.5), y3 - 16 * Math.sin(ang + 0.5)); x.stroke(); });
+      x.restore();
+      var v = x.createRadialGradient(W / 2, H * 0.48, 280, W / 2, H * 0.5, Math.max(W, H) * 0.67); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.55)'); x.fillStyle = v; x.fillRect(0, 0, W, H);
+      if(tex && tex.naturalWidth){ x.save(); x.globalCompositeOperation = 'screen'; x.globalAlpha = 0.4; x.fillStyle = x.createPattern(tex, 'repeat'); x.fillRect(0, 0, W, H); x.restore(); }
+      var nz = document.createElement('canvas'); nz.width = nz.height = 192; var nx = nz.getContext('2d'), id = nx.createImageData(192, 192);
+      for(var j = 0; j < id.data.length; j += 4){ var on = R(); id.data[j] = id.data[j + 1] = id.data[j + 2] = on > 0.5 ? 255 : 0; id.data[j + 3] = on > 0.95 || on < 0.05 ? 22 : 0; }
+      nx.putImageData(id, 0, 0); x.fillStyle = x.createPattern(nz, 'repeat'); x.fillRect(0, 0, W, H);
+    };
+    /* torn paper: a cream sheet under a red one, ragged edges, top-left (flip false) or bottom-right (flip true) */
+    K.torn = function(flip){
+      x.save(); if(flip){ x.translate(W, H); x.rotate(Math.PI); }
+      function edge(len, depth, off){ var pts = [], n = 70; for(var i = 0; i <= n; i++){ var t = i / n; pts.push([t * len, depth * (1 - t) + off + (R() - 0.5) * 7 + (R() > 0.85 ? (R() - 0.3) * 16 : 0)]); } return pts; }
+      function sheet(len, depth, off, fill, shade){ var e = edge(len, depth, off); x.beginPath(); x.moveTo(0, 0); x.lineTo(len, 0); for(var i = e.length - 1; i >= 0; i--) x.lineTo(e[i][0], e[i][1]); x.closePath();
+        x.shadowColor = 'rgba(0,0,0,.55)'; x.shadowBlur = 18; x.shadowOffsetY = 6; x.fillStyle = fill; x.fill(); x.shadowColor = 'transparent';
+        x.save(); x.clip(); x.strokeStyle = shade; x.lineWidth = 2; for(var k = -400; k < len; k += 9){ x.beginPath(); x.moveTo(k, 0); x.lineTo(k + 260, 260); x.stroke(); } x.restore(); }
+      x.save(); x.rotate(-0.05); sheet(flip ? 230 : 290, flip ? 70 : 96, 22, T.cream, 'rgba(120,100,70,.05)'); x.restore();
+      x.save(); x.rotate(-0.05); sheet(flip ? 210 : 266, flip ? 56 : 80, 0, T.red, 'rgba(0,0,0,.05)'); x.restore();
+      x.restore();
+    };
+    /* the red dry-brush plate: a ragged body, streaks off both ends, worn spots */
+    K.brush = function(cx, cy, w, h, rot){
+      x.save(); x.translate(cx, cy); x.rotate(rot); var hw = w / 2, hh = h / 2, n = 40, i;
+      x.beginPath(); x.moveTo(-hw, -hh * 0.7);
+      for(i = 0; i <= n; i++){ var t = i / n; x.lineTo(-hw + t * w, -hh + Math.sin(t * Math.PI) * -6 + (R() - 0.5) * 18); }
+      x.lineTo(hw + 14, hh * 0.2);
+      for(i = n; i >= 0; i--){ var t2 = i / n; x.lineTo(-hw + t2 * w, hh + (R() - 0.5) * 20); }
+      x.closePath(); var g = x.createLinearGradient(0, -hh, 0, hh); g.addColorStop(0, '#ec3a2f'); g.addColorStop(1, '#b81d16'); x.fillStyle = g; x.fill();
+      for(i = 0; i < 22; i++){ var yy = -hh + R() * h, x0 = -hw - 10 - R() * 50, len = 50 + R() * 160, side = R() > 0.5;
+        x.strokeStyle = rgba(T.red, 0.35 + R() * 0.5); x.lineWidth = 1 + R() * 3.5; x.beginPath();
+        if(side){ x.moveTo(hw - len * 0.4, yy); x.lineTo(hw + 10 + R() * 60, yy + (R() - 0.5) * 8); } else { x.moveTo(x0, yy); x.lineTo(x0 + len, yy + (R() - 0.5) * 8); } x.stroke(); }
+      x.globalCompositeOperation = 'destination-out'; for(i = 0; i < 160; i++){ x.fillStyle = 'rgba(0,0,0,' + (0.2 + R() * 0.5) + ')'; x.fillRect(-hw + R() * w, -hh + R() * h, 1 + R() * 3, 1 + R() * 2); }
+      x.restore();
+    };
+    /* the header: the owner's lockup (wordmark + tagline), its own pixels. Its dark ground is dropped by a lighten blend (cream and red
+       are lighter than the backdrop in every channel, so they land exactly as they are in the file); the crop's edges are feathered. */
+    K.header = function(lockup, y, w, cx){   /* cx: the centre (default the middle of the picture) */
+      if(!(lockup && lockup.naturalWidth)) return 0;
+      var h = w * lockup.naturalHeight / lockup.naturalWidth, oc = document.createElement('canvas'); oc.width = Math.round(w); oc.height = Math.round(h); var o = oc.getContext('2d');
+      o.drawImage(lockup, 0, 0, oc.width, oc.height); o.globalCompositeOperation = 'destination-in';
+      var fx = o.createLinearGradient(0, 0, oc.width, 0); fx.addColorStop(0, 'rgba(0,0,0,0)'); fx.addColorStop(0.03, '#000'); fx.addColorStop(0.97, '#000'); fx.addColorStop(1, 'rgba(0,0,0,0)'); o.fillStyle = fx; o.fillRect(0, 0, oc.width, oc.height);
+      var fy = o.createLinearGradient(0, 0, 0, oc.height); fy.addColorStop(0, 'rgba(0,0,0,0)'); fy.addColorStop(0.06, '#000'); fy.addColorStop(0.985, '#000'); fy.addColorStop(1, 'rgba(0,0,0,0)'); o.fillStyle = fy; o.fillRect(0, 0, oc.width, oc.height);
+      x.save(); x.globalCompositeOperation = 'lighten'; x.drawImage(oc, (cx == null ? W / 2 : cx) - oc.width / 2, y); x.restore(); return h;
+    };
+    K.check = function(cx, cy, r){
+      var g = x.createRadialGradient(cx - r * 0.3, cy - r * 0.35, r * 0.1, cx, cy, r); g.addColorStop(0, '#7fe3ad'); g.addColorStop(1, '#3aa66f');
+      x.fillStyle = g; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill(); x.strokeStyle = 'rgba(255,255,255,.18)'; x.lineWidth = 2; x.stroke();
+      x.strokeStyle = '#ffffff'; x.lineWidth = r * 0.24; x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath(); x.moveTo(cx - r * 0.45, cy + r * 0.02); x.lineTo(cx - r * 0.12, cy + r * 0.34); x.lineTo(cx + r * 0.48, cy - r * 0.32); x.stroke(); x.lineCap = 'butt';
+    };
+    /* a void leg: neutral, a gold ring with a dash - never a tick, never a cross */
+    K.voidMark = function(cx, cy, r){ x.strokeStyle = T.void; x.lineWidth = Math.max(3, r * 0.16); x.beginPath(); x.arc(cx, cy, r * 0.9, 0, 7); x.stroke(); x.lineCap = 'round'; x.beginPath(); x.moveTo(cx - r * 0.42, cy); x.lineTo(cx + r * 0.42, cy); x.stroke(); x.lineCap = 'butt'; };
+    /* an open leg (a pick, not a result): its number in a red ring */
+    K.numMark = function(cx, cy, r, n){ x.strokeStyle = T.red; x.lineWidth = Math.max(3, r * 0.14); x.beginPath(); x.arc(cx, cy, r * 0.9, 0, 7); x.stroke();
+      x.fillStyle = T.cream; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = 'italic 800 ' + Math.round(r * 1.05) + 'px ' + F.head; x.fillText(String(n), cx - r * 0.04, cy + r * 0.06); x.textBaseline = 'alphabetic'; x.textAlign = 'left'; };
+    K.badge = function(code, cx, cy, s){ x.save(); x.strokeStyle = rgba(T.cream, 0.5); x.lineWidth = 2; K.rrect(cx - s * 0.62, cy - s * 0.36, s * 1.24, s * 0.72, 8); x.stroke();
+      x.fillStyle = T.cream; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '700 ' + Math.round(s * 0.36) + 'px ' + F.cond; x.fillText(String(code).toUpperCase().slice(0, 4), cx, cy + 1); x.restore(); x.textBaseline = 'alphabetic'; };
+
+    /* rows: one red-outlined card per item, in one or more columns, every item shown (the caller pages a list too long for one picture).
+       item = {name, sel, res (right-hand value), vc (its colour; green by default), mark: 'win' | 'void' | 'num' (with num) | '', imgs: [picture or null], codes: [team code]}; area = {x, y, w, h}; opt = {cols, maxH, slots: the row count to size for, so the pages of one slip match, valMax: the right-hand value's largest size} */
+    /* panel: the red-outlined dark card (a row, a list's box) */
+    K.panel = function(X, y, w, h, r){ K.rrect(X, y, w, h, r); var g = x.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, 'rgba(26,36,44,.94)'); g.addColorStop(1, 'rgba(10,17,22,.94)');
+      x.fillStyle = g; x.shadowColor = rgba(T.red, 0.35); x.shadowBlur = 14; x.fill(); x.shadowColor = 'transparent'; x.shadowBlur = 0;
+      x.strokeStyle = rgba(T.red, 0.92); x.lineWidth = 2.5; x.stroke(); };
+    K.rows = function(items, area, opt){
+      opt = opt || {}; var n = items.length, cols = Math.max(1, opt.cols || 1), per = Math.max(Math.ceil(n / cols), opt.slots || 0), gap = per <= 5 ? 16 : 10, cg = 18;
+      var rh = Math.min(opt.maxH || 116, (area.h - gap * (per - 1)) / per), one = rh < 84 || cols > 1, cw = (area.w - cg * (cols - 1)) / cols;
+      var used = per * (rh + gap) - gap, top = area.y + Math.max(0, Math.floor((area.h - used) / 2));
+      var cr = Math.min(31, rh * (one ? 0.3 : 0.27)), anyLogo = items.some(function(l){ return (l.codes || []).length; });
+      var slot = anyLogo ? Math.min(84, rh * (one ? 0.78 : 0.68)) * 1.25 : 0, pad = cols > 1 ? 14 : 22;
+      var bare = !items.some(function(l){ return l.mark; });   /* no item carries a mark (a pick, not a result): no empty mark room or divider */
+      var nx0 = bare ? pad + 8 + (anyLogo ? slot + 12 : 0) : pad + cr * 2 + 22 + 18 + (anyLogo ? slot + 12 : 0);
+      var rfs = Math.round(Math.min(rh * (one ? 0.42 : opt.valMax ? 0.4 : 0.3), opt.valMax || 34)), resW = 0; x.font = '700 ' + rfs + 'px ' + F.cond;
+      items.forEach(function(l){ if(l.res) resW = Math.max(resW, x.measureText(String(l.res).toUpperCase()).width); }); resW = Math.min(resW, cw * 0.28);
+      var textMax = cw - nx0 - 22 - (resW ? resW + 16 : 0);
+      /* one size of type for every name and one for every selection: the size the longest needs */
+      var nsz = Math.round(one ? Math.min(rh * 0.5, 40) : Math.min(rh * 0.38, 50)), ssz = Math.round(one ? Math.min(rh * 0.42, 32) : Math.min(rh * 0.25, 32));
+      items.forEach(function(l){ var nm = String(l.name).toUpperCase(), se = String(l.sel || '').toUpperCase();
+        if(one){ x.font = 'italic 800 ' + nsz + 'px ' + F.head; var w1 = x.measureText(nm + '  ').width; x.font = '600 ' + ssz + 'px ' + F.cond; var w2 = K.sw(se, ssz * 0.06);
+          if(w1 + w2 > textMax){ var f = textMax / (w1 + w2); nsz = Math.max(14, Math.floor(nsz * f)); ssz = Math.max(13, Math.floor(ssz * f)); } }
+        else { nsz = Math.min(nsz, K.fit(nm, 'italic 800 SZpx ' + F.head, nsz, textMax, 20)); ssz = Math.min(ssz, K.fit(se, '600 SZpx ' + F.cond, ssz, textMax, 15, 0.08)); } });
+      items.forEach(function(l, j){ var col = Math.floor(j / per), rj = j % per, X = area.x + col * (cw + cg), y = top + rj * (rh + gap), cy = y + rh / 2;
+        K.panel(X, y, cw, rh, Math.min(16, rh * 0.2));
+        var ckx = X + pad + cr; if(l.mark === 'void') K.voidMark(ckx, cy, cr); else if(l.mark === 'win') K.check(ckx, cy, cr); else if(l.mark === 'num') K.numMark(ckx, cy, cr, l.num);
+        var dvx = bare ? X + pad - 10 : ckx + cr + 22; if(!bare){ x.strokeStyle = rgba(T.cream, 0.45); x.lineWidth = 2; x.beginPath(); x.moveTo(dvx + 5, cy - rh * 0.26); x.lineTo(dvx - 5, cy + rh * 0.26); x.stroke(); }
+        var codes = l.codes || [], imgs = l.imgs || [];
+        if(codes.length){ var lx = dvx + 18, each = slot / codes.length, lh = Math.min(rh * 0.7, each * 0.9);
+          codes.forEach(function(cd, q){ var im = imgs[q], ccx = lx + each * q + each / 2;
+            if(im && im.naturalWidth){ var w2 = Math.min(lh * im.naturalWidth / im.naturalHeight, each * 0.95), h2 = w2 * im.naturalHeight / im.naturalWidth; x.drawImage(im, ccx - w2 / 2, cy - h2 / 2, w2, h2); }
+            else K.badge(cd, ccx, cy, Math.min(lh, each * 0.75)); }); }
+        var nm = String(l.name).toUpperCase(), se = String(l.sel || '').toUpperCase(), tx = X + nx0;
+        x.textAlign = 'left'; x.fillStyle = T.cream; x.font = 'italic 800 ' + nsz + 'px ' + F.head;
+        if(one){ var by = cy + nsz * 0.36; x.fillText(nm, tx, by); var ex = tx + x.measureText(nm + '  ').width; x.font = '600 ' + ssz + 'px ' + F.cond; x.fillStyle = T.sel; K.sdraw(se, ex, by, ssz * 0.06); }
+        else if(se){ x.fillText(nm, tx, y + rh * 0.48); x.font = '600 ' + ssz + 'px ' + F.cond; x.fillStyle = T.sel; K.sdraw(se, tx + 2, y + rh * 0.8, ssz * 0.08); }
+        else x.fillText(nm, tx, cy + nsz * 0.36);
+        if(l.res){ var rs = K.fit(String(l.res).toUpperCase(), '700 SZpx ' + F.cond, rfs, resW || 200, 12); x.font = '700 ' + rs + 'px ' + F.cond; x.fillStyle = l.vc || (l.mark === 'void' ? T.void : T.win); x.textAlign = 'right'; x.fillText(String(l.res).toUpperCase(), X + cw - 22, cy + rs * 0.36); x.textAlign = 'left'; } });
+      return {bottom: top + used, type: nsz, sel: ssz, rh: rh, one: one};
+    };
+    /* the foot: the red tab (week, date or event), a slash, betsweep.co over a red stroke */
+    K.footer = function(tag, fy, site){
+      var tagU = String(tag || '').toUpperCase(), lx = W * 0.306, rx = W * 0.74;
+      if(tagU){ var tsz = K.fit(tagU, 'italic 800 SZpx ' + F.head, 54, W * 0.3, 22); x.font = 'italic 800 ' + tsz + 'px ' + F.head; var tw = x.measureText(tagU).width;
+        K.brush(lx, fy - 4, Math.max(200, tw + 70), 80, -0.05); x.save(); x.translate(lx, fy + tsz * 0.34); x.rotate(-0.05); x.textAlign = 'center'; x.fillStyle = T.cream; x.fillText(tagU, 0, 0); x.restore();
+        x.strokeStyle = rgba(T.cream, 0.8); x.lineWidth = 3; x.beginPath(); x.moveTo(W * 0.53, fy - 46); x.lineTo(W * 0.511, fy + 46); x.stroke(); } else rx = W / 2;
+      var st = String(site || 'betsweep.co').toUpperCase(), fz = K.fit(st, '700 SZpx ' + F.cond, 42, tagU ? W * 0.4 : W * 0.8, 24, 7 / 42); x.font = '700 ' + fz + 'px ' + F.cond; x.fillStyle = T.cream; var stw = K.sw(st, fz / 6); K.sdraw(st, rx - stw / 2, fy + 12, fz / 6);
+      x.strokeStyle = T.red; x.lineWidth = 5; x.lineCap = 'round'; x.beginPath(); x.moveTo(rx - stw / 2 + 10, fy + 36); x.quadraticCurveTo(rx, fy + 28, rx + stw / 2, fy + 32); x.stroke(); x.lineCap = 'butt';
+    };
+    /* responsible gambling line, on every betting graphic */
+    K.rg = function(y, pre){ var t = (pre ? pre + ' \u00b7 ' : '') + RG; x.font = '500 19px ' + F.cond; x.fillStyle = rgba(T.slate, 0.85); x.textAlign = 'center'; K.sdraw(t, (W - K.sw(t, 1.5)) / 2, y, 1.5); };
+    return K;
+  }
+  /* frame: a picture the page took of one of its own cards (html2canvas), set in the brand frame - backdrop, the owner's lockup, the
+     title on the red brush plate, the card in a red-outlined panel, the tab + site footer, the 21+ line. o = {title, tag, site, story};
+     A = {lockup, tex} from load(). Feed: 1080 wide, as tall as the card needs. Story: 1080 x 1920, the card scaled to fit. */
+  function frame(src, o, A){
+    o = o || {}; A = A || {}; var W = 1080, pad = 54, title = String(o.title || '').toUpperCase(), story = !!o.story;
+    var hy = story ? 96 : 18, lw = story ? 500 : 380, lh = A.lockup && A.lockup.naturalWidth ? lw * A.lockup.naturalHeight / A.lockup.naturalWidth : 0;
+    var py = hy + lh + (title ? (story ? 90 : 66) : 0), y0 = py + (title ? (story ? 90 : 72) : 24), foot = story ? 300 : 200;
+    var maxW = W - pad * 2, k = maxW / src.width, H;
+    if(story){ H = 1920; k = Math.min(k, (H - foot - y0) / src.height); } else H = Math.round(y0 + src.height * k + foot);
+    var cw = src.width * k, ch = src.height * k, cx = (W - cw) / 2, cy = story ? y0 + Math.max(0, (H - foot - y0 - ch) / 2) : y0;
+    var c = document.createElement('canvas'); c.width = W; c.height = H; var x = c.getContext('2d'), K = kit(x, hash('frame|' + title + '|' + (o.tag || '')), W, H);
+    K.backdrop(A.tex); K.torn(false); K.torn(true); K.header(A.lockup, hy, lw);
+    if(title){ var bw = Math.min(W - 120, 300 + title.length * 34); K.brush(W / 2, py, bw, story ? 132 : 112, -0.03);
+      var hs = K.fit(title, 'italic 800 SZpx ' + F.head, story ? 96 : 84, bw - 110, 34); x.save(); x.translate(W / 2, py + hs * 0.36); x.rotate(-0.03); x.textAlign = 'center'; x.font = 'italic 800 ' + hs + 'px ' + F.head;
+      x.fillStyle = 'rgba(0,0,0,.5)'; x.fillText(title, 5, 6); x.fillStyle = T.cream; x.fillText(title, 0, 0); x.restore(); }
+    K.rrect(cx - 3, cy - 3, cw + 6, ch + 6, 18); x.fillStyle = T.midnight; x.shadowColor = rgba(T.red, 0.35); x.shadowBlur = 16; x.fill(); x.shadowColor = 'transparent'; x.shadowBlur = 0;
+    x.save(); K.rrect(cx, cy, cw, ch, 15); x.clip(); x.imageSmoothingQuality = 'high'; x.drawImage(src, cx, cy, cw, ch); x.restore();
+    K.rrect(cx - 3, cy - 3, cw + 6, ch + 6, 18); x.strokeStyle = rgba(T.red, 0.92); x.lineWidth = 3; x.stroke();
+    K.footer(o.tag || '', H - (story ? 200 : 118), o.site || 'betsweep.co');
+    K.rg(story ? H - 90 : H - 24);
+    c.__card = [Math.round(cx), Math.round(cy), Math.round(cw), Math.round(ch)];   // where the card sits (tests/page_fold.py)
+    return c; }
+  window.bsGfx = {T: T, F: F, SIZES: {"portrait": [1080, 1350], "square": [1080, 1080], "landscape": [1600, 900], "story": [1080, 1920]}, kit: kit, load: load, rnd: rnd, hash: hash, rgba: rgba, frame: frame};
+})();</script>
 <script>
 (function(){
 'use strict';
 var TEAMS={ARI:['Arizona Cardinals','#97233F','#FFB612'],ATL:['Atlanta Falcons','#A71930','#000000'],BAL:['Baltimore Ravens','#241773','#9E7C0C'],BUF:['Buffalo Bills','#00338D','#C60C30'],CAR:['Carolina Panthers','#0085CA','#101820'],CHI:['Chicago Bears','#0B162A','#C83803'],CIN:['Cincinnati Bengals','#FB4F14','#000000'],CLE:['Cleveland Browns','#311D00','#FF3C00'],DAL:['Dallas Cowboys','#003594','#869397'],DEN:['Denver Broncos','#FB4F14','#002244'],DET:['Detroit Lions','#0076B6','#B0B7BC'],GB:['Green Bay Packers','#203731','#FFB612'],HOU:['Houston Texans','#03202F','#A71930'],IND:['Indianapolis Colts','#002C5F','#A2AAAD'],JAX:['Jacksonville Jaguars','#006778','#D7A22A'],KC:['Kansas City Chiefs','#E31837','#FFB81C'],LV:['Las Vegas Raiders','#000000','#A5ACAF'],LAC:['Los Angeles Chargers','#0080C6','#FFC20E'],LAR:['Los Angeles Rams','#003594','#FFA300'],MIA:['Miami Dolphins','#008E97','#FC4C02'],MIN:['Minnesota Vikings','#4F2683','#FFC62F'],NE:['New England Patriots','#002244','#C60C30'],NO:['New Orleans Saints','#D3BC8D','#101820'],NYG:['New York Giants','#0B2265','#A71930'],NYJ:['New York Jets','#125740','#FFFFFF'],PHI:['Philadelphia Eagles','#004C54','#A5ACAF'],PIT:['Pittsburgh Steelers','#FFB612','#101820'],SF:['San Francisco 49ers','#AA0000','#B3995D'],SEA:['Seattle Seahawks','#002244','#69BE28'],TB:['Tampa Bay Buccaneers','#D50A0A','#34302B'],TEN:['Tennessee Titans','#0C2340','#4B92DB'],WAS:['Washington Commanders','#5A1414','#FFB612']};
 var SIZES={square:[1080,1080],feed:[1080,1350],story:[1080,1920]};
-var RED='#d7332a',INK='#efe9da',NAVY='#0f141c',CREAM='#f4efe3',DARK='#141a24',GREY='#636973';
+/* 12/14 (owner: every graphic on the brand kit, "All existing, in order"): the colours are the kit's tokens (gfx.py), the logo is the
+   owner's lockup file (never typed or redrawn), headlines are Barlow 800 italic, the slip is the kit's dark red-outlined card, and the
+   foot is the kit's red tab + link + 21+ line. The ChatGPT prompt asks for empty room for the logo and the foot; the studio stamps both. */
+var G=window.bsGfx,TK=G.T,FH=G.F.head,FC=G.F.cond,K=null;
+var RED=TK.red,INK=TK.cream,NAVY=TK.midnight,CREAM=TK.cream,DARK=TK.midnight,GREY=TK.slate;
+function kitFor(W,H){K=G.kit(ctx,G.hash('studio|'+($('title').value||'')),W,H);return K}
 var PLAYS='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="360" height="130" viewBox="0 0 360 130" fill="none" stroke="rgba(239,233,218,0.16)" stroke-width="1.6" stroke-linecap="round"><path d="M24 18l10 10m0-10l-10 10M62 88l10 10m0-10l-10 10M150 20l10 10m0-10l-10 10M232 96l10 10m0-10l-10 10M306 26l10 10m0-10l-10 10M330 100l10 10m0-10l-10 10M118 112l10 10m0-10l-10 10"/><circle cx="52" cy="48" r="6"/><circle cx="192" cy="66" r="6"/><circle cx="280" cy="60" r="6"/><circle cx="96" cy="26" r="6"/><circle cx="258" cy="118" r="6"/><path d="M52 42C62 22 86 20 108 16" stroke-dasharray="4 4"/><path d="M100 13l9 2-5 8"/><path d="M192 60C206 44 222 40 238 30"/><path d="M231 27l9 2-5 8"/><path d="M280 66C270 84 256 92 240 100" stroke-dasharray="4 4"/><path d="M247 92l-8 7 10 2"/><path d="M96 32C104 50 120 60 140 66"/><path d="M132 68l9-1-3-9"/></svg>');
 
 var $=function(id){return document.getElementById(id)};
 var cv=$('cv'),ctx=cv.getContext('2d');
-var st={size:'square',mode:'overlay',promos:[],cur:null,bgImg:null,art:null,logo:null,plays:null,slipBox:null};
+var st={size:'square',mode:'overlay',promos:[],cur:null,bgImg:null,art:null,logo:null,tex:null,plays:null,slipBox:null};
 
 function loadImg(src){return new Promise(function(res,rej){var i=new Image();i.onload=function(){res(i)};i.onerror=rej;i.src=src})}
 
@@ -270,33 +445,25 @@ function drawBg(W,H){
     ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
     return;
   }
-  var rg=ctx.createRadialGradient(W*.72,-H*.05,40,W*.72,-H*.05,H*.95);rg.addColorStop(0,'rgba(255,255,255,.20)');rg.addColorStop(.35,'rgba(120,150,190,.08)');rg.addColorStop(1,'rgba(0,0,0,0)');
-  ctx.fillStyle=rg;ctx.fillRect(0,0,W,H);
-  if(st.plays){ctx.save();ctx.globalAlpha=.55;var pat=ctx.createPattern(st.plays,'repeat');ctx.fillStyle=pat;ctx.fillRect(0,0,W,H);ctx.restore()}
-  ctx.save();ctx.translate(W/2,H*.42);ctx.rotate(-.17);var lg=ctx.createLinearGradient(0,-90,0,90);lg.addColorStop(0,'rgba(215,51,42,0)');lg.addColorStop(.5,'rgba(215,51,42,.30)');lg.addColorStop(1,'rgba(215,51,42,0)');ctx.fillStyle=lg;ctx.fillRect(-W,-90,W*2,180);ctx.restore();
-  var vg=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.max(W,H)*.8);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.6)');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
+  kitFor(W,H).backdrop(st.tex);
 }
 function drawLogo(x,y,w){
-  if(st.logo){var h=w*st.logo.height/st.logo.width;ctx.save();ctx.shadowColor='rgba(0,0,0,.6)';ctx.shadowBlur=14;ctx.drawImage(st.logo,x,y,w,h);ctx.restore();y+=h+6}
-  ctx.font=font(700,Math.round(w*.075),'BSCond');ctx.textBaseline='top';
-  var a='PICKS. DATA. EDGE. ',b='SWEEP.';
-  ctx.save();ctx.translate(x+w*.04,y);ctx.transform(1,0,-.18,1,0,0);
-  ctx.fillStyle=INK;ctx.fillText(a,0,0);ctx.fillStyle=RED;ctx.fillText(b,ctx.measureText(a).width,0);ctx.restore();
-  ctx.textBaseline='alphabetic';
+  if(!st.logo)return 0;var h=w*st.logo.height/st.logo.width;ctx.save();var g=ctx.createRadialGradient(x+w/2,y+h/2,h*.2,x+w/2,y+h/2,w*.62);g.addColorStop(0,'rgba(8,12,16,.55)');g.addColorStop(1,'rgba(8,12,16,0)');ctx.fillStyle=g;ctx.fillRect(x-w*.15,y-h*.3,w*1.3,h*1.6);ctx.restore();
+  var k=K||kitFor(ctx.canvas.width,ctx.canvas.height);k.header(st.logo,y,w,x+w/2);return h;
 }
 function drawTitle(lines,cx,top,maxW,acc,maxSize){
   var size=maxSize;
-  lines.forEach(function(l){size=Math.min(size,fit(l.toUpperCase(),maxW,'',maxSize,60,'BSBrush'))});
+  lines.forEach(function(l){size=Math.min(size,fit(l.toUpperCase(),maxW,'italic 800',maxSize,60,FH))});
   var lh=size*.92;ctx.save();ctx.translate(cx,top+lh*lines.length/2);ctx.rotate(-.06);
   ctx.textAlign='center';ctx.lineJoin='round';
   lines.forEach(function(l,i){
     var y=-lh*lines.length/2+lh*(i+.82);
-    ctx.font=font('',size,'BSBrush');
+    ctx.font=font('italic 800',size,FH);
     ctx.lineWidth=size*.14;ctx.strokeStyle='rgba(8,10,14,.9)';ctx.strokeText(l.toUpperCase(),0,y);
     ctx.shadowColor='rgba(0,0,0,.55)';ctx.shadowBlur=18;ctx.shadowOffsetY=6;
-    ctx.fillStyle=i===lines.length-1&&lines.length>1?acc:'#f4efe3';ctx.fillText(l.toUpperCase(),0,y);ctx.shadowColor='transparent';
+    ctx.fillStyle=i===lines.length-1&&lines.length>1?acc:CREAM;ctx.fillText(l.toUpperCase(),0,y);ctx.shadowColor='transparent';
   });
-  var w=0;lines.forEach(function(l){ctx.font=font('',size,'BSBrush');w=Math.max(w,ctx.measureText(l.toUpperCase()).width)});
+  var w=0;lines.forEach(function(l){ctx.font=font('italic 800',size,FH);w=Math.max(w,ctx.measureText(l.toUpperCase()).width)});
   swash(-w*.42,lh*lines.length/2-lh*.05,w*.84,size*.16,acc,11);
   ctx.restore();
   return {h:lh*lines.length+size*.25,size:size,w:w};
@@ -304,7 +471,7 @@ function drawTitle(lines,cx,top,maxW,acc,maxSize){
 function drawTag(lines,x,y,size,acc){
   if(!lines.length)return 0;
   ctx.save();ctx.translate(x,y);ctx.rotate(-.12);ctx.font=font('',size,'BSMarker');ctx.lineJoin='round';
-  lines.forEach(function(l,i){var yy=size*1.05*(i+1);ctx.lineWidth=size*.18;ctx.strokeStyle='rgba(8,10,14,.85)';ctx.strokeText(l.toUpperCase(),0,yy);ctx.fillStyle='#f4efe3';ctx.fillText(l.toUpperCase(),0,yy)});
+  lines.forEach(function(l,i){var yy=size*1.05*(i+1);ctx.lineWidth=size*.18;ctx.strokeStyle='rgba(8,10,14,.85)';ctx.strokeText(l.toUpperCase(),0,yy);ctx.fillStyle=CREAM;ctx.fillText(l.toUpperCase(),0,yy)});
   var lastW=ctx.measureText(lines[lines.length-1].toUpperCase()).width;
   ctx.strokeStyle=acc;ctx.lineWidth=size*.16;ctx.lineCap='round';ctx.beginPath();var yb=size*1.05*lines.length+size*.35;ctx.moveTo(-4,yb+6);ctx.quadraticCurveTo(lastW*.5,yb-6,lastW*.95,yb);ctx.stroke();
   ctx.restore();
@@ -329,18 +496,17 @@ function drawSlip(x,y,w,maxH,info,maxRow){
   var lay=slipLayout(maxH,maxRow,info),rowH=lay.rowH,h=lay.h;
   var showSub=rowH>=60;
   ctx.save();ctx.shadowColor='rgba(0,0,0,.55)';ctx.shadowBlur=30;ctx.shadowOffsetY=10;
-  rr(x,y,w,h,22);ctx.fillStyle=CREAM;ctx.fill();ctx.restore();
+  rr(x,y,w,h,22);var sg=ctx.createLinearGradient(0,y,0,y+h);sg.addColorStop(0,'rgba(26,36,44,.97)');sg.addColorStop(1,'rgba(10,17,22,.97)');ctx.fillStyle=sg;ctx.fill();ctx.restore();
   ctx.save();rr(x,y,w,h,22);ctx.clip();
   // header
   var hh=70+(hasBoost?34:0),right=x+w-20;
   ctx.fillStyle=NAVY;ctx.fillRect(x,y,w,hh);ctx.fillStyle=RED;ctx.fillRect(x,y+hh-4,w,4);
   ctx.textBaseline='middle';ctx.textAlign='left';
-  if(st.logo){var lgh=30,lgw=lgh*st.logo.width/st.logo.height;ctx.drawImage(st.logo,x+20,y+19,lgw,lgh)}
-  else{ctx.font=font('italic 800',30,'BSCond');ctx.fillStyle=INK;ctx.fillText('BetSweep',x+20,y+35)}
+  if(st.logo){var lgh=54,lgw=lgh*st.logo.width/st.logo.height;ctx.save();ctx.globalCompositeOperation='lighten';ctx.drawImage(st.logo,x+14,y+8,lgw,lgh);ctx.restore()}
   var oddsTxt=isNaN(info.odds)?'':fmtAmer(info.odds);
   if(hasBoost){
     var bt=fmtAmer(info.boosted);ctx.font=font(800,30,'BSCond');var bw=ctx.measureText(bt).width+22;
-    rr(right-bw,y+16,bw,36,8);ctx.fillStyle=RED;ctx.fill();ctx.fillStyle='#fff';ctx.textAlign='right';ctx.fillText(bt,right-11,y+35);
+    rr(right-bw,y+16,bw,36,8);ctx.fillStyle=RED;ctx.fill();ctx.fillStyle=CREAM;ctx.textAlign='right';ctx.fillText(bt,right-11,y+35);
     ctx.font=font(700,22,'BSCond');ctx.fillStyle='rgba(239,233,218,.72)';var ow=ctx.measureText(oddsTxt).width;ctx.fillText(oddsTxt,right-bw-12,y+35);
     ctx.strokeStyle='rgba(239,233,218,.85)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(right-bw-14-ow,y+35);ctx.lineTo(right-bw-10,y+35);ctx.stroke();
     ctx.font=font(700,17,'BSCond');ctx.fillStyle=INK;ctx.fillText('WITH A '+info.boost+'% PROFIT BOOST',right,y+76);
@@ -348,45 +514,45 @@ function drawSlip(x,y,w,maxH,info,maxRow){
     ctx.textAlign='right';ctx.font=font(800,34,'BSCond');ctx.fillStyle=INK;ctx.fillText(oddsTxt,right,y+35);
   }
   // what kind of slip, the game, the kickoff
-  var gy=y+hh;ctx.fillStyle='#e9e1cf';ctx.fillRect(x,gy,w,48);ctx.fillStyle='#d6cdb8';ctx.fillRect(x,gy+47,w,1);
+  var gy=y+hh;ctx.fillStyle='rgba(241,232,215,.06)';ctx.fillRect(x,gy,w,48);ctx.fillStyle='rgba(241,232,215,.14)';ctx.fillRect(x,gy+47,w,1);
   var sgp=info.games.length===1,kind=sgp?'SAME-GAME PARLAY':n+'-LEG PARLAY';
   ctx.textAlign='left';ctx.font=font(800,19,'BSCond');ctx.fillStyle=RED;ctx.fillText(kind,x+20,gy+25);var kw0=ctx.measureText(kind).width+14;
   var gtxt=sgp?info.gl:(info.games.length>1?info.games.length+' games · Week '+(info.week||''):(info.week?'Week '+info.week:''));
   var kw=0;
   if(info.ko){ctx.textAlign='right';ctx.font=font(700,19,'BSCond');ctx.fillStyle=GREY;ctx.fillText(info.ko,right,gy+25);kw=ctx.measureText(info.ko).width+14;ctx.textAlign='left'}
-  ctx.fillStyle=DARK;ctx.font=font(700,19,'BSCond');ctx.fillText(ell(gtxt,w-40-kw-kw0),x+20+kw0,gy+25);
+  ctx.fillStyle=CREAM;ctx.font=font(700,19,'BSCond');ctx.fillText(ell(gtxt,w-40-kw-kw0),x+20+kw0,gy+25);
   // legs
   var ly=gy+48;
   var lineX=x+34;
-  ctx.strokeStyle='#cfc6b2';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(lineX,ly+rowH/2);ctx.lineTo(lineX,ly+rowH*(n-.5));ctx.stroke();
+  ctx.strokeStyle='rgba(241,232,215,.18)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(lineX,ly+rowH/2);ctx.lineTo(lineX,ly+rowH*(n-.5));ctx.stroke();
   legs.forEach(function(L,i){
     var ry=ly+i*rowH,cy=ry+rowH/2;
-    if(i){ctx.fillStyle='#e2dac8';ctx.fillRect(x+60,ry,w-80,1)}
+    if(i){ctx.fillStyle='rgba(241,232,215,.10)';ctx.fillRect(x+60,ry,w-80,1)}
     ctx.beginPath();ctx.arc(lineX,cy,8,0,Math.PI*2);ctx.fillStyle=RED;ctx.fill();
     var ox=0;
-    if(L.o){ctx.font=font(800,Math.min(24,rowH*.42),'BSCond');ctx.textAlign='right';ctx.fillStyle=DARK;ctx.fillText(L.o,right,cy);ox=ctx.measureText(L.o).width+14;ctx.textAlign='left'}
+    if(L.o){ctx.font=font(800,Math.min(24,rowH*.42),'BSCond');ctx.textAlign='right';ctx.fillStyle=CREAM;ctx.fillText(L.o,right,cy);ox=ctx.measureText(L.o).width+14;ctx.textAlign='left'}
     var tx=x+60,tw=right-ox-tx;
     var ts=Math.min(36,Math.round(rowH*(showSub?.42:.5)));
     if(showSub&&L.s){
-      fit(L.t,tw,700,ts,16,'BSCond');ctx.fillStyle=DARK;ctx.fillText(ell(L.t,tw),tx,cy-rowH*.16);
-      ctx.font=font(600,Math.min(19,Math.round(rowH*.25)),'BSCond');ctx.fillStyle=GREY;ctx.fillText(ell(L.s,tw),tx,cy+rowH*.21);
+      fit(L.t,tw,700,ts,16,'BSCond');ctx.fillStyle=CREAM;ctx.fillText(ell(L.t,tw),tx,cy-rowH*.16);
+      ctx.font=font(600,Math.min(19,Math.round(rowH*.25)),'BSCond');ctx.fillStyle=TK.sel;ctx.fillText(ell(L.s,tw),tx,cy+rowH*.21);
     }else{
       var sub=L.s?shortSub(L.s):'';
-      var fs2=fit(L.t,tw*(sub?.78:1),700,ts,15,'BSCond');ctx.fillStyle=DARK;var tt=ell(L.t,tw*(sub?.78:1));ctx.fillText(tt,tx,cy);
-      if(sub){var used=ctx.measureText(tt).width+10;ctx.font=font(600,Math.round(fs2*.68),'BSCond');ctx.fillStyle=GREY;ctx.fillText(ell(sub,tw-used),tx+used,cy+1)}
+      var fs2=fit(L.t,tw*(sub?.78:1),700,ts,15,'BSCond');ctx.fillStyle=CREAM;var tt=ell(L.t,tw*(sub?.78:1));ctx.fillText(tt,tx,cy);
+      if(sub){var used=ctx.measureText(tt).width+10;ctx.font=font(600,Math.round(fs2*.68),'BSCond');ctx.fillStyle=TK.sel;ctx.fillText(ell(sub,tw-used),tx+used,cy+1)}
     }
   });
   // what a stake would pay (an example, not a bet), and whose prices these are
-  var fy=ly+n*rowH;ctx.fillStyle='#d6cdb8';ctx.fillRect(x,fy,w,1);
+  var fy=ly+n*rowH;ctx.fillStyle='rgba(241,232,215,.14)';ctx.fillRect(x,fy,w,1);
   var stake=+$('stake').value||0,odds=hasBoost?info.boosted:info.odds,pay=payout(odds,stake);
-  ctx.textAlign='left';ctx.fillStyle=DARK;ctx.font=font(800,34,'BSCond');ctx.fillText(stake?money(stake):'—',x+24,fy+38);
+  ctx.textAlign='left';ctx.fillStyle=CREAM;ctx.font=font(800,34,'BSCond');ctx.fillText(stake?money(stake):'—',x+24,fy+38);
   ctx.font=font(700,16,'BSCond');ctx.fillStyle=GREY;ctx.fillText('EXAMPLE STAKE',x+24,fy+68);
-  ctx.fillStyle='#d6cdb8';ctx.fillRect(x+w/2,fy+18,2,58);
-  ctx.textAlign='right';ctx.fillStyle='#14843e';ctx.font=font(800,34,'BSCond');ctx.fillText(pay?money(pay):'—',right,fy+38);
+  ctx.fillStyle='rgba(241,232,215,.14)';ctx.fillRect(x+w/2,fy+18,2,58);
+  ctx.textAlign='right';ctx.fillStyle=TK.win;ctx.font=font(800,34,'BSCond');ctx.fillText(pay?money(pay):'—',right,fy+38);
   ctx.font=font(700,16,'BSCond');ctx.fillStyle=GREY;ctx.fillText('WOULD PAY',right,fy+68);
-  ctx.fillStyle='#e9e1cf';ctx.fillRect(x,fy+92,w,30);ctx.textAlign='center';ctx.fillStyle=GREY;
+  ctx.fillStyle='rgba(241,232,215,.06)';ctx.fillRect(x,fy+92,w,30);ctx.textAlign='center';ctx.fillStyle=GREY;
   var src='BETSWEEP PICK · FANDUEL PRICES WHEN POSTED · PRICES MOVE';fit(src,w-36,700,15,10,'BSCond');ctx.fillText(src,x+w/2,fy+108);
-  ctx.restore();ctx.textAlign='left';ctx.textBaseline='alphabetic';
+  ctx.restore();ctx.save();rr(x,y,w,h,22);ctx.strokeStyle='rgba(227,41,32,.92)';ctx.lineWidth=3;ctx.stroke();ctx.restore();ctx.textAlign='left';ctx.textBaseline='alphabetic';
   return h;
 }
 function drawNotes(x,y,w,maxH,acc){
@@ -417,22 +583,18 @@ function drawNotes(x,y,w,maxH,acc){
 function drawBigOdds(x,y,maxW,info,acc,size){
   if(isNaN(info.odds))return 0;
   var main=fmtAmer(info.boost>0?info.boosted:info.odds);
-  var s=fit(main,maxW,'',size,60,'BSAnton');
+  var s=fit(main,maxW,'italic 800',size,60,FH);
   ctx.save();swash(x-10,y+s*.18,Math.min(maxW,ctx.measureText(main).width+40),s*.95,acc,23);
-  ctx.font=font('',s,'BSAnton');ctx.fillStyle='#fff';ctx.shadowColor='rgba(0,0,0,.6)';ctx.shadowBlur=16;ctx.textBaseline='top';ctx.fillText(main,x,y);ctx.shadowColor='transparent';
+  ctx.font=font('italic 800',s,FH);ctx.fillStyle=CREAM;ctx.shadowColor='rgba(0,0,0,.6)';ctx.shadowBlur=16;ctx.textBaseline='top';ctx.fillText(main,x,y);ctx.shadowColor='transparent';
   var sub=info.boost>0?'WITH '+info.boost+'% BOOST (WAS '+fmtAmer(info.odds)+')':'ON FANDUEL';
-  ctx.font=font('',Math.round(s*.26),'BSMarker');ctx.fillStyle='#f4efe3';ctx.fillText(sub,x+4,y+s*1.18);
+  ctx.font=font(700,Math.round(s*.24),FC);ctx.fillStyle=CREAM;ctx.fillText(sub,x+4,y+s*1.18);
   ctx.restore();
   return s*1.18+s*.36;
 }
 function drawFooter(W,H,link,acc){
-  var y=H-74;
-  ctx.fillStyle='rgba(6,8,12,.72)';ctx.fillRect(0,y-6,W,80);
-  ctx.save();ctx.translate(40,y+34);ctx.rotate(-.05);swash(-8,-30,250,58,acc,5);ctx.font=font('',36,'BSMarker');ctx.fillStyle='#fff';ctx.textBaseline='middle';ctx.fillText('TAIL IT NOW',4,0);ctx.restore();
-  ctx.textBaseline='middle';ctx.font=font('',40,'BSAnton');ctx.fillStyle='#fff';var lk=(link||'betsweep.co').toUpperCase();ctx.fillText(lk,300,y+34);
-  ctx.textAlign='right';ctx.font=font(600,17,'BSCond');ctx.fillStyle='rgba(239,233,218,.75)';
-  ctx.fillText('Model numbers are projections, not guarantees.',W-34,y+22);ctx.fillText('Prices move. 21+  |  1-800-GAMBLER',W-34,y+46);
-  ctx.textAlign='left';ctx.textBaseline='alphabetic';
+  var g=ctx.createLinearGradient(0,H-170,0,H);g.addColorStop(0,'rgba(8,12,16,0)');g.addColorStop(.4,'rgba(8,12,16,.78)');g.addColorStop(1,'rgba(8,12,16,.92)');ctx.fillStyle=g;ctx.fillRect(0,H-170,W,170);
+  var k=G.kit(ctx,G.hash('foot|'+(link||'')),W,H);k.footer('Tail it now',H-84,String(link||'betsweep.co').replace(/^https?:\/\//,''));
+  k.rg(H-16,'Projections, not guarantees \u00b7 Prices move');ctx.textAlign='left';ctx.textBaseline='alphabetic';
 }
 
 function info(){
@@ -458,13 +620,14 @@ function drawOverlay(){
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,W,H);
   if(im)ctx.drawImage(im,0,0,W,H);
   else{drawBg(W,H);ctx.fillStyle='rgba(239,233,218,.85)';ctx.textAlign='center';ctx.font=font('',46,'BSMarker');ctx.fillText('UPLOAD YOUR',W*.27,H*.45);ctx.fillText('CHATGPT IMAGE',W*.27,H*.45+56);ctx.textAlign='left'}
-  var footOn=$('ovfoot').checked,footH=footOn?92*W/1080:0;
+  var footOn=$('ovfoot').checked,footH=footOn?170*W/1080:0;
   var base=480,sc=W*(+$('sw').value/100)/base;
   var lay=slipLayout(9999,64,I),sh=lay.h*sc,swp=base*sc;
   var x=(W-swp-W*.03)*(+$('sx').value/100)+W*.015,y=(H-footH-sh-H*.03)*(+$('sy').value/100)+H*.015;
   st.slipBox={x:x,y:y,w:swp,h:sh,W:W,H:H,footH:footH};
   ctx.save();ctx.translate(x,y);ctx.scale(sc,sc);drawSlip(0,0,base,9999,I,64);ctx.restore();
   if(footOn){ctx.save();ctx.scale(W/1080,W/1080);drawFooter(1080,H*1080/W,I.link,I.acc);ctx.restore()}
+  if($('ovlogo').checked&&st.logo){K=null;drawLogo(W*.035,H*.03,W*.3)}
 }
 function buildPrompt(kind){
   var I=info(),legs=parseLegs(),t=titleLines().join(' '),tag=$('tag').value.split('|').map(function(s){return s.trim()}).filter(Boolean).join(' ');
@@ -473,17 +636,17 @@ function buildPrompt(kind){
   var g=I.glFull;
   var lines=[];
   lines.push('Make a square 1080x1080 sports-betting promo graphic for my brand BetSweep, in the same style as my past BetSweep posts: dramatic, painted, high-energy sports poster art, dark stadium-night background.');
-  lines.push('Top-left: the BetSweep logo with the tagline "PICKS. DATA. EDGE. SWEEP." (SWEEP in red).');
+  lines.push('Top-left: leave a clean, dark, EMPTY area about 32% of the image width and 12% of its height. Do NOT draw any logo, wordmark, brand name or tagline anywhere in the image - I add my real logo myself.');
   lines.push('Big brush-lettered title: "'+t.toUpperCase()+'"'+(tag?' and a smaller handwritten side tagline: "'+tag.toUpperCase()+'"':'')+'.');
   if(g)lines.push('Theme: '+g+(I.ko?', '+I.ko:'')+'. Use the two teams\' colors and a scene that fits the title. Do not use official NFL or team logos, and do not draw real players\' faces.');
   else lines.push('Use a scene that fits the title. Do not use official NFL or team logos, and do not draw real players\' faces.');
   if(notes.length)lines.push('Bottom-left: a torn notepad page titled "THE SETUP:" with green checkmarks next to these exact lines: '+notes.map(function(n){return '"'+n.toUpperCase()+'"'}).join(', ')+'.');
   if(oddsMain)lines.push('A big painted odds badge: "'+oddsMain+'"'+(I.boost>0?' with "WITH '+I.boost+'% BOOST (WAS '+fmtAmer(I.odds)+')" under it':'')+'.');
-  lines.push('Bottom strip: "TAIL IT NOW" and "BETSWEEP.CO", plus small text "Model numbers are projections, not guarantees. Prices move. 21+ | 1-800-GAMBLER".');
+  lines.push('Bottom: keep the lowest 15% of the image dark and EMPTY, with no text - I add my own footer and the 21+ line there.');
   if(kind==='blank'){
     lines.push('IMPORTANT: on the right side, leave an EMPTY dark rounded rectangle panel about 45% of the image width and 70% of its height, with nothing drawn inside it and no text in it. I will put my own slip card there myself.');
   }else{
-    lines.push('On the right side, a BetSweep slip card in BetSweep\'s own look: a cream card with a dark navy header that carries the BetSweep wordmark, and red accents. It is BetSweep\'s pick, not a sportsbook\'s betslip - no sportsbook logo, no sportsbook app styling. Header: "'+(isNaN(I.odds)?'':fmtAmer(I.odds))+'"'+(I.boost>0?' crossed out next to "'+fmtAmer(I.boosted)+'" with the words "with a '+I.boost+'% profit boost"':'')+'. Under it a line reading "'+(I.games.length===1?'Same-game parlay':legs.length+'-leg parlay')+(g?' · '+g:'')+'", then these legs in this exact order, spelled exactly as written:');
+    lines.push('On the right side, a BetSweep slip card in BetSweep\'s own look: a dark navy card with a thin red outline and a red line under its header. Leave the header\'s left corner empty: no logo, no wordmark, no brand name. It is BetSweep\'s pick, not a sportsbook\'s betslip - no sportsbook logo, no sportsbook app styling. Header: "'+(isNaN(I.odds)?'':fmtAmer(I.odds))+'"'+(I.boost>0?' crossed out next to "'+fmtAmer(I.boosted)+'" with the words "with a '+I.boost+'% profit boost"':'')+'. Under it a line reading "'+(I.games.length===1?'Same-game parlay':legs.length+'-leg parlay')+(g?' · '+g:'')+'", then these legs in this exact order, spelled exactly as written:');
     legs.forEach(function(L,i){lines.push((i+1)+'. '+L.t+(L.o?' ('+L.o+')':'')+' - '+L.s)});
     var stake=+$('stake').value||0,pay=payout(I.boost>0?I.boosted:I.odds,stake);
     if(stake&&pay)lines.push('Footer of the card: "Example stake '+money(stake)+'" and "Would pay '+money(pay)+'", then a small last line: "BetSweep pick · FanDuel prices when posted · prices move".');
@@ -548,7 +711,7 @@ function copyPrompt(kind,btn){promptKind=kind;updatePrompt();var t=$('prompt').v
 $('pr-blank').addEventListener('click',function(){copyPrompt('blank',this)});
 $('pr-full').addEventListener('click',function(){copyPrompt('full',this)});
 document.querySelectorAll('#mode button').forEach(function(b){b.addEventListener('click',function(){document.querySelectorAll('#mode button').forEach(function(x){x.classList.toggle('on',x===b)});st.mode=b.dataset.m;document.body.className='m-'+st.mode;$('modehint').textContent=st.mode==='overlay'?'Make the graphic in ChatGPT with a blank panel for the slip, upload it, and the BetSweep slip goes on top with the exact legs and prices.':'A full BetSweep poster drawn from scratch, no ChatGPT needed.';draw()})});
-['sw','sx','sy','ovfoot'].forEach(function(id){$(id).addEventListener('input',draw);$(id).addEventListener('change',draw)});
+['sw','sx','sy','ovfoot','ovlogo'].forEach(function(id){$(id).addEventListener('input',draw);$(id).addEventListener('change',draw)});
 $('art').addEventListener('change',function(e){var f=e.target.files[0];if(!f)return;loadImg(URL.createObjectURL(f)).then(function(i){st.art=i;draw()})});
 (function(){var drag=null;
   function pt(e){var r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)*cv.width/r.width,y:(e.clientY-r.top)*cv.height/r.height}}
@@ -563,8 +726,8 @@ $('bg').addEventListener('change',function(e){var f=e.target.files[0];if(!f)retu
 $('clearbg').addEventListener('click',function(){st.bgImg=null;$('bg').value='';draw()});
 $('promo').addEventListener('change',function(){var i=+this.value;if(st.promos[i])fillFromPromo(st.promos[i])});
 
-var fontsReady=Promise.all(['BSBrush','BSMarker','BSAnton'].map(function(f){return document.fonts.load('40px '+f)}).concat([document.fonts.load('600 20px BSCond'),document.fonts.load('700 20px BSCond'),document.fonts.load('800 20px BSCond')])).catch(function(){});
-Promise.all([fontsReady,loadImg('/wordmark.png').then(function(i){st.logo=i}).catch(function(){}),loadImg(PLAYS).then(function(i){st.plays=i}).catch(function(){})]).then(function(){
+var fontsReady=Promise.all(['BSMarker'].map(function(f){return document.fonts.load('40px '+f)}).concat([document.fonts.load('italic 800 40px Barlow'),document.fonts.load('700 40px "Barlow Condensed"'),document.fonts.load('600 40px "Barlow Condensed"'),document.fonts.load('600 20px BSCond'),document.fonts.load('700 20px BSCond'),document.fonts.load('800 20px BSCond')])).catch(function(){});
+Promise.all([fontsReady,loadImg('/s/brand/wordmark-lockup.png').then(function(i){st.logo=i}).catch(function(){}),loadImg('/s/brand/texture.png').then(function(i){st.tex=i}).catch(function(){}),loadImg(PLAYS).then(function(i){st.plays=i}).catch(function(){})]).then(function(){
   return fetch('/',{cache:'no-store'}).then(function(r){return r.text()}).then(function(h){
     st.promos=parsePromos(h);
     var sel=$('promo');sel.innerHTML='';
