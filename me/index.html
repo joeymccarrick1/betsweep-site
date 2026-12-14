@@ -251,60 +251,233 @@ a{color:var(--ink)}
  <p class="m">Accounts are optional and free. Sign out from the header at any time; to delete your account and everything saved with it, email support@betsweep.co from the signed-in address.</p>
 </div>
 <script>(function(){
+  var T = {"midnight": "#0D171E", "panel": "#192832", "cream": "#F1E8D7", "red": "#E32920", "slate": "#98A6B3", "win": "#58CC91", "void": "#E6B94F", "sel": "#B4BCC3"}, F = {"head": "'Barlow','Barlow Condensed',sans-serif", "cond": "'Barlow Condensed','IBM Plex Sans',sans-serif", "body": "'IBM Plex Sans',system-ui,sans-serif"}, RG = "21+ \u00b7 Gambling problem? Call 1-800-GAMBLER";
+  function rnd(seed){ var a = seed >>> 0; return function(){ a = (a + 0x6D2B79F5) >>> 0; var t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  function hash(s){ var h = 2166136261; s = String(s); for(var i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function rgba(hex, a){ var n = parseInt(hex.slice(1), 16); return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')'; }
+  /* pictures and fonts first; a picture that will not load is null, and nothing waits past 2.5 s */
+  function load(srcs, done){ var out = {}, keys = Object.keys(srcs), left = keys.length + 1, fired = false;
+    function one(){ if(fired || --left > 0) return; fired = true; done(out); }
+    keys.forEach(function(k){ out[k] = null; var im = new Image(); im.onload = function(){ out[k] = im; one(); }; im.onerror = one; im.src = srcs[k]; });
+    try { Promise.all(['italic 800 100px Barlow', '700 100px "Barlow Condensed"', '600 100px "Barlow Condensed"'].map(function(f){ return document.fonts.load(f).catch(function(){}); })).then(one, one); } catch(e){ one(); }
+    setTimeout(function(){ if(!fired){ fired = true; done(out); } }, 2500); }
+
+  function kit(x, seed, W, H){
+    var R = rnd(seed), K = {R: R, W: W, H: H};
+    K.sw = function(t, sp){ t = String(t); var w = 0; for(var i = 0; i < t.length; i++) w += x.measureText(t[i]).width; return w + (sp || 0) * Math.max(0, t.length - 1); };
+    K.sdraw = function(t, x0, y, sp){ t = String(t); x.textAlign = 'left'; for(var i = 0; i < t.length; i++){ x.fillText(t[i], x0, y); x0 += x.measureText(t[i]).width + sp; } return x0; };
+    K.fit = function(txt, font, size, max, min, sp){ do { x.font = font.replace('SZ', size); if(K.sw(txt, sp ? size * sp : 0) <= max) break; size -= 1; } while(size > min); return size; };
+    K.rrect = function(x0, y0, w, h, r){ x.beginPath(); x.moveTo(x0 + r, y0); x.arcTo(x0 + w, y0, x0 + w, y0 + h, r); x.arcTo(x0 + w, y0 + h, x0, y0 + h, r); x.arcTo(x0, y0 + h, x0, y0, r); x.arcTo(x0, y0, x0 + w, y0, r); x.closePath(); };
+
+    /* the stadium: navy to near-black, the stands' lights, two light towers, chalk playbook marks, vignette, the owner's grain */
+    K.backdrop = function(tex){
+      var g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#13202a'); g.addColorStop(0.45, T.midnight); g.addColorStop(1, '#091218'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+      for(var i = 0; i < 260; i++){ var sx = R() * W, sy = H * 0.13 + R() * H * 0.31, side = Math.abs(sx - W / 2) / (W / 2); if(R() > 0.25 + side * 0.75) continue;
+        var r = 1.5 + R() * 5, a = 0.04 + R() * 0.12 * side, rg = x.createRadialGradient(sx, sy, 0, sx, sy, r * 2.4); rg.addColorStop(0, rgba(T.cream, a)); rg.addColorStop(1, rgba(T.cream, 0)); x.fillStyle = rg; x.fillRect(sx - r * 2.4, sy - r * 2.4, r * 4.8, r * 4.8); }
+      [[W * 0.139, 172, 1], [W * 0.863, 150, -1]].forEach(function(p){ var lx = p[0], ly = p[1];
+        x.save(); x.globalCompositeOperation = 'lighter'; var gl = x.createRadialGradient(lx, ly, 0, lx, ly, 360); gl.addColorStop(0, 'rgba(255,250,235,.55)'); gl.addColorStop(0.12, 'rgba(255,245,225,.22)'); gl.addColorStop(0.4, 'rgba(255,240,215,.06)'); gl.addColorStop(1, 'rgba(255,245,225,0)'); x.fillStyle = gl; x.fillRect(lx - 360, ly - 360, 720, 720);
+        for(var k = 0; k < 7; k++){ var an = (k / 6 - 0.5) * 1.6 + (p[2] > 0 ? 0.55 : -0.55) + Math.PI / 2, rr = x.createLinearGradient(lx, ly, lx + Math.cos(an) * 420, ly + Math.sin(an) * 420); rr.addColorStop(0, 'rgba(255,248,230,.07)'); rr.addColorStop(1, 'rgba(255,248,230,0)'); x.strokeStyle = rr; x.lineWidth = 26; x.beginPath(); x.moveTo(lx, ly); x.lineTo(lx + Math.cos(an) * 420, ly + Math.sin(an) * 420); x.stroke(); }
+        x.restore();
+        x.save(); x.translate(lx, ly); x.rotate(p[2] * 0.1); x.fillStyle = 'rgba(16,22,27,.85)'; x.fillRect(-46, -30, 92, 60); x.fillStyle = 'rgba(24,31,37,.9)'; x.fillRect(-3, 30, 6, 130);
+        for(var r2 = 0; r2 < 3; r2++) for(var c2 = 0; c2 < 4; c2++){ x.fillStyle = '#fffdf4'; x.shadowColor = 'rgba(255,250,230,1)'; x.shadowBlur = 18; x.beginPath(); x.arc(-30 + c2 * 20, -17 + r2 * 17, 6.5, 0, 7); x.fill(); }
+        x.shadowBlur = 0; x.restore(); });
+      x.save(); x.strokeStyle = rgba(T.cream, 0.075); x.lineWidth = 3; x.lineCap = 'round';
+      [[60, 0.47], [W - 70, 0.52], [52, 0.75], [W - 56, 0.73], [W * 0.28, 0.35], [W * 0.73, 0.34]].forEach(function(p, i){ var px = p[0], py = p[1] * H;
+        if(i % 2 === 0){ x.beginPath(); x.moveTo(px - 11, py - 11); x.lineTo(px + 11, py + 11); x.moveTo(px + 11, py - 11); x.lineTo(px - 11, py + 11); x.stroke(); } else { x.beginPath(); x.arc(px, py, 12, 0, 7); x.stroke(); } });
+      [[40, 0.56, 120, 0.51, 70, 0.43], [W - 40, 0.64, W - 120, 0.59, W - 70, 0.46]].forEach(function(a){ var y1 = a[1] * H, y2 = a[3] * H, y3 = a[5] * H; x.setLineDash([9, 9]); x.beginPath(); x.moveTo(a[0], y1); x.quadraticCurveTo(a[2], y2, a[4], y3); x.stroke(); x.setLineDash([]);
+        var ang = Math.atan2(y3 - y2, a[4] - a[2]); x.beginPath(); x.moveTo(a[4] - 16 * Math.cos(ang - 0.5), y3 - 16 * Math.sin(ang - 0.5)); x.lineTo(a[4], y3); x.lineTo(a[4] - 16 * Math.cos(ang + 0.5), y3 - 16 * Math.sin(ang + 0.5)); x.stroke(); });
+      x.restore();
+      var v = x.createRadialGradient(W / 2, H * 0.48, 280, W / 2, H * 0.5, Math.max(W, H) * 0.67); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.55)'); x.fillStyle = v; x.fillRect(0, 0, W, H);
+      if(tex && tex.naturalWidth){ x.save(); x.globalCompositeOperation = 'screen'; x.globalAlpha = 0.4; x.fillStyle = x.createPattern(tex, 'repeat'); x.fillRect(0, 0, W, H); x.restore(); }
+      var nz = document.createElement('canvas'); nz.width = nz.height = 192; var nx = nz.getContext('2d'), id = nx.createImageData(192, 192);
+      for(var j = 0; j < id.data.length; j += 4){ var on = R(); id.data[j] = id.data[j + 1] = id.data[j + 2] = on > 0.5 ? 255 : 0; id.data[j + 3] = on > 0.95 || on < 0.05 ? 22 : 0; }
+      nx.putImageData(id, 0, 0); x.fillStyle = x.createPattern(nz, 'repeat'); x.fillRect(0, 0, W, H);
+    };
+    /* torn paper: a cream sheet under a red one, ragged edges, top-left (flip false) or bottom-right (flip true) */
+    K.torn = function(flip){
+      x.save(); if(flip){ x.translate(W, H); x.rotate(Math.PI); }
+      function edge(len, depth, off){ var pts = [], n = 70; for(var i = 0; i <= n; i++){ var t = i / n; pts.push([t * len, depth * (1 - t) + off + (R() - 0.5) * 7 + (R() > 0.85 ? (R() - 0.3) * 16 : 0)]); } return pts; }
+      function sheet(len, depth, off, fill, shade){ var e = edge(len, depth, off); x.beginPath(); x.moveTo(0, 0); x.lineTo(len, 0); for(var i = e.length - 1; i >= 0; i--) x.lineTo(e[i][0], e[i][1]); x.closePath();
+        x.shadowColor = 'rgba(0,0,0,.55)'; x.shadowBlur = 18; x.shadowOffsetY = 6; x.fillStyle = fill; x.fill(); x.shadowColor = 'transparent';
+        x.save(); x.clip(); x.strokeStyle = shade; x.lineWidth = 2; for(var k = -400; k < len; k += 9){ x.beginPath(); x.moveTo(k, 0); x.lineTo(k + 260, 260); x.stroke(); } x.restore(); }
+      x.save(); x.rotate(-0.05); sheet(flip ? 230 : 290, flip ? 70 : 96, 22, T.cream, 'rgba(120,100,70,.05)'); x.restore();
+      x.save(); x.rotate(-0.05); sheet(flip ? 210 : 266, flip ? 56 : 80, 0, T.red, 'rgba(0,0,0,.05)'); x.restore();
+      x.restore();
+    };
+    /* the red dry-brush plate: a ragged body, streaks off both ends, worn spots */
+    K.brush = function(cx, cy, w, h, rot){
+      x.save(); x.translate(cx, cy); x.rotate(rot); var hw = w / 2, hh = h / 2, n = 40, i;
+      x.beginPath(); x.moveTo(-hw, -hh * 0.7);
+      for(i = 0; i <= n; i++){ var t = i / n; x.lineTo(-hw + t * w, -hh + Math.sin(t * Math.PI) * -6 + (R() - 0.5) * 18); }
+      x.lineTo(hw + 14, hh * 0.2);
+      for(i = n; i >= 0; i--){ var t2 = i / n; x.lineTo(-hw + t2 * w, hh + (R() - 0.5) * 20); }
+      x.closePath(); var g = x.createLinearGradient(0, -hh, 0, hh); g.addColorStop(0, '#ec3a2f'); g.addColorStop(1, '#b81d16'); x.fillStyle = g; x.fill();
+      for(i = 0; i < 22; i++){ var yy = -hh + R() * h, x0 = -hw - 10 - R() * 50, len = 50 + R() * 160, side = R() > 0.5;
+        x.strokeStyle = rgba(T.red, 0.35 + R() * 0.5); x.lineWidth = 1 + R() * 3.5; x.beginPath();
+        if(side){ x.moveTo(hw - len * 0.4, yy); x.lineTo(hw + 10 + R() * 60, yy + (R() - 0.5) * 8); } else { x.moveTo(x0, yy); x.lineTo(x0 + len, yy + (R() - 0.5) * 8); } x.stroke(); }
+      x.globalCompositeOperation = 'destination-out'; for(i = 0; i < 160; i++){ x.fillStyle = 'rgba(0,0,0,' + (0.2 + R() * 0.5) + ')'; x.fillRect(-hw + R() * w, -hh + R() * h, 1 + R() * 3, 1 + R() * 2); }
+      x.restore();
+    };
+    /* the header: the owner's lockup (wordmark + tagline), its own pixels. Its dark ground is dropped by a lighten blend (cream and red
+       are lighter than the backdrop in every channel, so they land exactly as they are in the file); the crop's edges are feathered. */
+    K.header = function(lockup, y, w){
+      if(!(lockup && lockup.naturalWidth)) return 0;
+      var h = w * lockup.naturalHeight / lockup.naturalWidth, oc = document.createElement('canvas'); oc.width = Math.round(w); oc.height = Math.round(h); var o = oc.getContext('2d');
+      o.drawImage(lockup, 0, 0, oc.width, oc.height); o.globalCompositeOperation = 'destination-in';
+      var fx = o.createLinearGradient(0, 0, oc.width, 0); fx.addColorStop(0, 'rgba(0,0,0,0)'); fx.addColorStop(0.03, '#000'); fx.addColorStop(0.97, '#000'); fx.addColorStop(1, 'rgba(0,0,0,0)'); o.fillStyle = fx; o.fillRect(0, 0, oc.width, oc.height);
+      var fy = o.createLinearGradient(0, 0, 0, oc.height); fy.addColorStop(0, 'rgba(0,0,0,0)'); fy.addColorStop(0.06, '#000'); fy.addColorStop(0.985, '#000'); fy.addColorStop(1, 'rgba(0,0,0,0)'); o.fillStyle = fy; o.fillRect(0, 0, oc.width, oc.height);
+      x.save(); x.globalCompositeOperation = 'lighten'; x.drawImage(oc, (W - oc.width) / 2, y); x.restore(); return h;
+    };
+    K.check = function(cx, cy, r){
+      var g = x.createRadialGradient(cx - r * 0.3, cy - r * 0.35, r * 0.1, cx, cy, r); g.addColorStop(0, '#7fe3ad'); g.addColorStop(1, '#3aa66f');
+      x.fillStyle = g; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill(); x.strokeStyle = 'rgba(255,255,255,.18)'; x.lineWidth = 2; x.stroke();
+      x.strokeStyle = '#ffffff'; x.lineWidth = r * 0.24; x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath(); x.moveTo(cx - r * 0.45, cy + r * 0.02); x.lineTo(cx - r * 0.12, cy + r * 0.34); x.lineTo(cx + r * 0.48, cy - r * 0.32); x.stroke(); x.lineCap = 'butt';
+    };
+    /* a void leg: neutral, a gold ring with a dash - never a tick, never a cross */
+    K.voidMark = function(cx, cy, r){ x.strokeStyle = T.void; x.lineWidth = Math.max(3, r * 0.16); x.beginPath(); x.arc(cx, cy, r * 0.9, 0, 7); x.stroke(); x.lineCap = 'round'; x.beginPath(); x.moveTo(cx - r * 0.42, cy); x.lineTo(cx + r * 0.42, cy); x.stroke(); x.lineCap = 'butt'; };
+    K.badge = function(code, cx, cy, s){ x.save(); x.strokeStyle = rgba(T.cream, 0.5); x.lineWidth = 2; K.rrect(cx - s * 0.62, cy - s * 0.36, s * 1.24, s * 0.72, 8); x.stroke();
+      x.fillStyle = T.cream; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '700 ' + Math.round(s * 0.36) + 'px ' + F.cond; x.fillText(String(code).toUpperCase().slice(0, 4), cx, cy + 1); x.restore(); x.textBaseline = 'alphabetic'; };
+
+    /* rows: one red-outlined card per item, in one or more columns, every item shown (the caller pages a list too long for one picture).
+       item = {name, sel, res, mark: 'win' | 'void' | '', imgs: [picture or null], codes: [team code]}; area = {x, y, w, h}; opt = {cols, maxH, slots: the row count to size for, so the pages of one slip match} */
+    K.rows = function(items, area, opt){
+      opt = opt || {}; var n = items.length, cols = Math.max(1, opt.cols || 1), per = Math.max(Math.ceil(n / cols), opt.slots || 0), gap = per <= 5 ? 16 : 10, cg = 18;
+      var rh = Math.min(opt.maxH || 116, (area.h - gap * (per - 1)) / per), one = rh < 84 || cols > 1, cw = (area.w - cg * (cols - 1)) / cols;
+      var used = per * (rh + gap) - gap, top = area.y + Math.max(0, Math.floor((area.h - used) / 2));
+      var cr = Math.min(31, rh * (one ? 0.3 : 0.27)), anyLogo = items.some(function(l){ return (l.codes || []).length; });
+      var slot = anyLogo ? Math.min(84, rh * (one ? 0.78 : 0.68)) * 1.25 : 0, pad = cols > 1 ? 14 : 22;
+      var nx0 = pad + cr * 2 + 22 + 18 + (anyLogo ? slot + 12 : 0);
+      var rfs = Math.round(Math.min(rh * (one ? 0.42 : 0.3), 34)), resW = 0; x.font = '700 ' + rfs + 'px ' + F.cond;
+      items.forEach(function(l){ if(l.res) resW = Math.max(resW, x.measureText(String(l.res).toUpperCase()).width); }); resW = Math.min(resW, cw * 0.28);
+      var textMax = cw - nx0 - 22 - (resW ? resW + 16 : 0);
+      /* one size of type for every name and one for every selection: the size the longest needs */
+      var nsz = Math.round(one ? Math.min(rh * 0.5, 40) : Math.min(rh * 0.38, 50)), ssz = Math.round(one ? Math.min(rh * 0.42, 32) : Math.min(rh * 0.25, 32));
+      items.forEach(function(l){ var nm = String(l.name).toUpperCase(), se = String(l.sel || '').toUpperCase();
+        if(one){ x.font = 'italic 800 ' + nsz + 'px ' + F.head; var w1 = x.measureText(nm + '  ').width; x.font = '600 ' + ssz + 'px ' + F.cond; var w2 = K.sw(se, ssz * 0.06);
+          if(w1 + w2 > textMax){ var f = textMax / (w1 + w2); nsz = Math.max(14, Math.floor(nsz * f)); ssz = Math.max(13, Math.floor(ssz * f)); } }
+        else { nsz = Math.min(nsz, K.fit(nm, 'italic 800 SZpx ' + F.head, nsz, textMax, 20)); ssz = Math.min(ssz, K.fit(se, '600 SZpx ' + F.cond, ssz, textMax, 15, 0.08)); } });
+      items.forEach(function(l, j){ var col = Math.floor(j / per), rj = j % per, X = area.x + col * (cw + cg), y = top + rj * (rh + gap), cy = y + rh / 2;
+        K.rrect(X, y, cw, rh, Math.min(16, rh * 0.2)); var g = x.createLinearGradient(0, y, 0, y + rh); g.addColorStop(0, 'rgba(26,36,44,.94)'); g.addColorStop(1, 'rgba(10,17,22,.94)');
+        x.fillStyle = g; x.shadowColor = rgba(T.red, 0.35); x.shadowBlur = 14; x.fill(); x.shadowColor = 'transparent'; x.shadowBlur = 0;
+        x.strokeStyle = rgba(T.red, 0.92); x.lineWidth = 2.5; x.stroke();
+        var ckx = X + pad + cr; if(l.mark === 'void') K.voidMark(ckx, cy, cr); else if(l.mark === 'win') K.check(ckx, cy, cr);
+        var dvx = ckx + cr + 22; x.strokeStyle = rgba(T.cream, 0.45); x.lineWidth = 2; x.beginPath(); x.moveTo(dvx + 5, cy - rh * 0.26); x.lineTo(dvx - 5, cy + rh * 0.26); x.stroke();
+        var codes = l.codes || [], imgs = l.imgs || [];
+        if(codes.length){ var lx = dvx + 18, each = slot / codes.length, lh = Math.min(rh * 0.7, each * 0.9);
+          codes.forEach(function(cd, q){ var im = imgs[q], ccx = lx + each * q + each / 2;
+            if(im && im.naturalWidth){ var w2 = Math.min(lh * im.naturalWidth / im.naturalHeight, each * 0.95), h2 = w2 * im.naturalHeight / im.naturalWidth; x.drawImage(im, ccx - w2 / 2, cy - h2 / 2, w2, h2); }
+            else K.badge(cd, ccx, cy, Math.min(lh, each * 0.75)); }); }
+        var nm = String(l.name).toUpperCase(), se = String(l.sel || '').toUpperCase(), tx = X + nx0;
+        x.textAlign = 'left'; x.fillStyle = T.cream; x.font = 'italic 800 ' + nsz + 'px ' + F.head;
+        if(one){ var by = cy + nsz * 0.36; x.fillText(nm, tx, by); var ex = tx + x.measureText(nm + '  ').width; x.font = '600 ' + ssz + 'px ' + F.cond; x.fillStyle = T.sel; K.sdraw(se, ex, by, ssz * 0.06); }
+        else if(se){ x.fillText(nm, tx, y + rh * 0.48); x.font = '600 ' + ssz + 'px ' + F.cond; x.fillStyle = T.sel; K.sdraw(se, tx + 2, y + rh * 0.8, ssz * 0.08); }
+        else x.fillText(nm, tx, cy + nsz * 0.36);
+        if(l.res){ var rs = K.fit(String(l.res).toUpperCase(), '700 SZpx ' + F.cond, rfs, resW || 200, 12); x.font = '700 ' + rs + 'px ' + F.cond; x.fillStyle = l.mark === 'void' ? T.void : T.win; x.textAlign = 'right'; x.fillText(String(l.res).toUpperCase(), X + cw - 22, cy + rs * 0.36); x.textAlign = 'left'; } });
+      return {bottom: top + used, type: nsz, sel: ssz, rh: rh, one: one};
+    };
+    /* the foot: the red tab (week, date or event), a slash, betsweep.co over a red stroke */
+    K.footer = function(tag, fy){
+      var tagU = String(tag || '').toUpperCase(), lx = W * 0.306, rx = W * 0.74;
+      if(tagU){ var tsz = K.fit(tagU, 'italic 800 SZpx ' + F.head, 54, W * 0.3, 22); x.font = 'italic 800 ' + tsz + 'px ' + F.head; var tw = x.measureText(tagU).width;
+        K.brush(lx, fy - 4, Math.max(200, tw + 70), 80, -0.05); x.save(); x.translate(lx, fy + tsz * 0.34); x.rotate(-0.05); x.textAlign = 'center'; x.fillStyle = T.cream; x.fillText(tagU, 0, 0); x.restore();
+        x.strokeStyle = rgba(T.cream, 0.8); x.lineWidth = 3; x.beginPath(); x.moveTo(W * 0.53, fy - 46); x.lineTo(W * 0.511, fy + 46); x.stroke(); } else rx = W / 2;
+      x.font = '700 42px ' + F.cond; x.fillStyle = T.cream; var st = 'BETSWEEP.CO', stw = K.sw(st, 7); K.sdraw(st, rx - stw / 2, fy + 12, 7);
+      x.strokeStyle = T.red; x.lineWidth = 5; x.lineCap = 'round'; x.beginPath(); x.moveTo(rx - stw / 2 + 10, fy + 36); x.quadraticCurveTo(rx, fy + 28, rx + stw / 2, fy + 32); x.stroke(); x.lineCap = 'butt';
+    };
+    /* responsible gambling line, on every betting graphic */
+    K.rg = function(y){ x.font = '500 19px ' + F.cond; x.fillStyle = rgba(T.slate, 0.85); x.textAlign = 'center'; K.sdraw(RG, (W - K.sw(RG, 1.5)) / 2, y, 1.5); };
+    return K;
+  }
+  window.bsGfx = {T: T, F: F, SIZES: {"portrait": [1080, 1350], "square": [1080, 1080], "landscape": [1600, 900], "story": [1080, 1920]}, kit: kit, load: load, rnd: rnd, hash: hash, rgba: rgba};
+})();
+(function(){
   var HMT = ["ARI", "ATL", "BAL", "BUF", "CAR", "CHI", "CIN", "CLE", "DAL", "DEN", "DET", "GB", "HOU", "IND", "JAX", "KC", "LA", "LAC", "LV", "MIA", "MIN", "NE", "NO", "NYG", "NYJ", "PHI", "PIT", "SEA", "SF", "TB", "TEN", "WAS"], SHORT = {"Passing Yards":"Pass yds","Rushing Yards":"Rush yds","Receiving Yards":"Rec yds","Receptions":"Rec","Longest Reception":"Long rec","Anytime TD":"Anytime TD","Rush + Rec Yards":"Rush+rec yds","Passing TDs":"Pass TDs","Interceptions":"INTs","Completions":"Completions","Rush Attempts":"Rush att"};
   function dec(o){ o = +o; return o > 0 ? 1 + o / 100 : o < 0 ? 1 + 100 / (-o) : 0; }
   function am(o){ o = Math.round(+o); var t = String(Math.abs(o)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); return (o > 0 ? '+' : '-') + t; }
   function team(t){ var k = ({WSH: 'WAS', LAR: 'LA'})[t] || t; return k && HMT.indexOf(k) >= 0 ? k.toLowerCase() : ''; }
-  function words(k, ln){ var q = String(k).split('|'), pl = q[0], m = q[1] || '', n = q[2];
-    if(m === 'Moneyline' || m === 'Spread' || m === 'Total') return pl;
-    if(m === 'First TD') return pl + ' first TD'; if(m === 'Anytime TD' || m === 'Either TD') return pl + ' anytime TD'; if(m === '2+ TD' || m === '3+ TD') return pl + ' ' + m;
+  function parts(k, ln){ var q = String(k).split('|'), pl = q[0], m = q[1] || '', n = q[2];
+    if(m === 'Moneyline') return {name: pl.replace(/\s+ML$/i, ''), sel: 'Moneyline'};
+    if(m === 'Spread' || m === 'Total') return {name: pl, sel: m};
+    if(m === 'First TD') return {name: pl, sel: 'first TD'}; if(m === 'Anytime TD' || m === 'Either TD') return {name: pl, sel: 'anytime TD'};
+    if(m === '2+ TD' || m === '3+ TD') return {name: pl, sel: m};
     var u = /^Under /.test(m), base = u ? m.slice(6) : m, ms = String(SHORT[base] || base).toLowerCase().replace(/\btds\b/, 'TDs').replace(/\bints\b/, 'INTs');
-    return pl + ' ' + ms + ' ' + (u ? 'under ' + (ln != null ? ln : (+n - 0.5)) : n + '+'); }
+    return {name: pl, sel: ms + ' ' + (u ? 'under ' + (ln != null ? ln : (+n - 0.5)) : n + '+')}; }
+  function words(k, ln){ var q = String(k).split('|'), p = parts(k, ln); return /^(Moneyline|Spread|Total)$/.test(q[1] || '') ? q[0] : p.name + ' ' + p.sel; }
+  function money(v){ if(v == null || v === '') return ''; if(typeof v === 'string' && /[^0-9.]/.test(v)) return v; return '$' + (+v).toFixed(2); }
+  /* Only a verified winner is CASHED: a slip with a lost leg, or one the caller marks unsettled, draws nothing */
   function card(o, btn){
-    var ls = (o.legs || []).filter(function(l){ return l && l.t; }); if(!ls.length) return null; if(btn) btn.disabled = true;
-    var price = +o.price || 0, W = 1080, H = 1350, pad = 84, c = document.createElement('canvas'); c.width = W; c.height = H; var x = c.getContext('2d');
-    var brand = "'Barlow','Barlow Condensed',sans-serif", disp = "'Barlow Condensed','IBM Plex Sans',sans-serif", body = "'IBM Plex Sans',system-ui,sans-serif";
-    var big = price ? am(price) : ls.length + ' FOR ' + ls.length, note = String(o.note || (o.week ? 'Week ' + o.week : ''));
-    function fit(txt, font, size, max, min){ do { x.font = font.replace('SZ', size); if(x.measureText(txt).width <= max) break; size -= 2; } while(size > min); return size; }
-    function draw(logo){
-      x.fillStyle = '#0e1820'; x.fillRect(0, 0, W, H);
-      x.save(); x.translate(W / 2, 318); x.rotate(-0.045); x.fillStyle = '#d7332a'; x.beginPath(); x.moveTo(-470, -118); x.lineTo(486, -132); x.lineTo(468, 112); x.lineTo(-488, 124); x.closePath(); x.fill(); x.restore();
-      x.fillStyle = '#efe9da'; x.textAlign = 'center'; x.textBaseline = 'middle';
-      x.font = "italic 800 216px " + brand; x.save(); x.translate(W / 2, 322); x.rotate(-0.045); x.fillText('CASHED', 0, 0); x.restore();
-      x.textBaseline = 'alphabetic'; x.font = "800 150px " + disp; x.fillText(big, W / 2, 590);
-      var nm = String(o.name || '').trim(), named = nm && !/^(slip|my slip|builder slip)\b/i.test(nm); if(named){ var ns = fit(nm, "italic 800 SZpx " + brand, 54, W - 2 * pad, 34); x.font = "italic 800 " + ns + "px " + brand; x.fillStyle = '#97a5b3'; x.fillText(nm, W / 2, 664); }
-      var n = Math.min(ls.length, 9), top = 742, room = 1120 - top, step = Math.min(104, room / n), fs = Math.max(30, Math.min(58, step * 0.56)); x.textAlign = 'left';
-      /* one column for the logos, as wide as the widest allowed, so every leg's words start on the same line (a total has no logo and leaves its place empty) */
-      var lcol = ls.slice(0, n).some(function(l){ var g = LG[team(l.tm)]; return g && g.naturalWidth; }) ? fs * 0.92 * 1.5 + 18 : 0, lx0 = pad + 62 + lcol;
-      /* and one size of type for the legs: the size the longest one needs (each leg used to be fitted alone, so a long name sat smaller than its neighbours) */
-      var sz = ls.slice(0, n).reduce(function(a, l){ return Math.min(a, fit(l.t, "600 SZpx " + body, fs, W - pad - lx0 - 8, 24)); }, fs);
-      ls.slice(0, n).forEach(function(l, i){ var y = top + i * step + step * 0.62;
-        x.fillStyle = '#5fcf93'; x.font = "800 " + fs + "px " + disp; x.fillText('✓', pad, y);
-        /* the leg's team logo after the tick (the owner's logo files, the dark-background set): a player's team, or the side of a moneyline or spread */
-        var lg = LG[team(l.tm)]; if(lg && lg.naturalWidth){ var lh2 = fs * 0.92, lw2 = Math.min(lh2 * lg.naturalWidth / lg.naturalHeight, lh2 * 1.5); x.drawImage(lg, pad + 62 + (lcol - 18 - lw2) / 2, y - lh2 * 0.82, lw2, lh2); }
-        x.font = "600 " + sz + "px " + body; x.fillStyle = '#efe9da'; x.fillText(l.t, lx0, y); });
-      if(ls.length > n){ x.fillStyle = '#97a5b3'; x.font = "500 30px " + body; x.fillText('+ ' + (ls.length - n) + ' more', pad + 62, top + n * step + 30); }
-      x.strokeStyle = '#2a3b4b'; x.lineWidth = 2; x.beginPath(); x.moveTo(pad, 1168); x.lineTo(W - pad, 1168); x.stroke();
-      if(logo && logo.naturalWidth){ var lw = 400, lh = lw * logo.naturalHeight / logo.naturalWidth; x.drawImage(logo, pad, 1262 - lh / 2, lw, lh); }
-      else { x.fillStyle = '#d7332a'; x.font = "italic 800 64px " + brand; x.textAlign = 'left'; x.fillText('BetSweep', pad, 1282); }
-      x.textAlign = 'right'; x.fillStyle = '#97a5b3'; var nz = fit(note, "600 SZpx " + body, 30, W - 2 * pad - 430, 20); x.font = "600 " + nz + "px " + body;
-      x.fillText(note, W - pad, 1250); x.font = "600 30px " + body; x.fillText('betsweep.co', W - pad, 1294);
-      c.__logos = Object.keys(LG).filter(function(k){ return LG[k] && LG[k].naturalWidth; });   /* which team logos made it onto the picture */
-      c.__says = {big: big, name: named ? nm : '', legs: ls.slice(0, n).map(function(l){ return l.t; }), more: Math.max(0, ls.length - n), note: note, type: sz};
-      c.toBlob(function(blob){ if(btn) btn.disabled = false; if(!blob) return;
-        var f = new File([blob], 'betsweep-cashed-' + (o.file || 'w' + (o.week || '')) + '.png', {type: 'image/png'});
-        try { if(navigator.canShare && navigator.canShare({files: [f]})){ navigator.share({files: [f], title: 'Cashed on BetSweep', text: 'Cashed ' + big + ' - betsweep.co'}).catch(function(){}); return; } } catch(e){}
-        var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); }, 'image/png'); }
-    var go = function(img){ try { if(document.fonts && document.fonts.ready){ document.fonts.ready.then(function(){ draw(img); }); return; } } catch(e){} draw(img); };
-    /* the wordmark and the legs' team logos load first (a logo that will not load is simply left out); then the picture is drawn once */
-    var LG = {}, wm = null, waiting = 1, fired = false, fire = function(){ if(fired || --waiting > 0) return; fired = true; go(wm); };
-    ls.slice(0, 9).forEach(function(l){ var k = team(l.tm); if(!k || k in LG) return; LG[k] = null; waiting++;
-      var ti = new Image(); ti.onload = function(){ LG[k] = ti; fire(); }; ti.onerror = fire; ti.src = '/s/nfl/' + k + '.webp'; });
-    var im = new Image(); im.onload = function(){ wm = im; fire(); }; im.onerror = fire; im.src = '/wordmark.png';
-    setTimeout(function(){ if(!fired){ fired = true; go(wm); } }, 2500);   /* a picture that never answers does not hold the card up */
-    window.__bsWinCard = c; return c;
+    if(!window.bsGfx) return null;
+    var all = (o.legs || []).filter(function(l){ return l && (l.t || l.name || l.k); }); if(!all.length) return null;
+    if(o.settled === false || all.some(function(l){ return /^(lost|loss|miss|open|pending)$/i.test(String(l.st || '')); })) return null;
+    if(btn) btn.disabled = true;
+    var ls = all.map(function(l){ var p = l.name ? {name: l.name, sel: l.sel || ''} : l.k ? parts(l.k, l.ln) : {name: l.t, sel: ''}, vd = /^(void|push)$/i.test(String(l.st || ''));
+      return {name: String(p.name || '').trim(), sel: String(p.sel || '').trim(), res: String(l.res || (vd ? 'Void' : '')).trim(), tm: l.tm || '', tm2: l.tm2 || '', logo: l.logo || '',
+              nfl: String(l.sp || o.sport || 'nfl').toLowerCase() === 'nfl', mark: vd ? 'void' : 'win',
+              line: l.t ? String(l.t) : (l.k ? words(l.k, l.ln) : (p.name + (p.sel ? ' ' + p.sel : '')))}; });
+    var G = window.bsGfx, T = G.T, F = G.F, W = 1080, H = 1350, base = o.base || '', price = +o.price || 0;
+    var won = ls.filter(function(l){ return l.mark === 'win'; }).length, big = price ? am(price) : won + ' FOR ' + won;
+    var nm = String(o.name || '').trim(), named = nm && !/^(slip|my slip|builder slip)\b/i.test(nm);
+    var bet = o.bet ? String(o.bet) : ls.length === 1 ? 'Straight bet' : ls.length + '-leg ' + (o.sgp ? 'same game parlay' : 'parlay');
+    var sub = [o.book || '', bet].filter(Boolean).join(' \u00b7 ');
+    var tag = String(o.tag || (o.week ? 'Week ' + o.week : '') || o.event || o.date || '').trim(), segs = String(o.note || '').split(' \u00b7 ').map(function(s){ return s.trim(); }).filter(Boolean);
+    if(!tag && segs.length) tag = segs.shift(); var extra = segs.filter(function(s){ return s.toUpperCase() !== tag.toUpperCase(); }).join(' \u00b7 ');
+    /* wager and payout only when the caller gives both (a payout is never worked out here) */
+    var pay = (o.wager != null && o.wager !== '' && o.payout != null && o.payout !== '') ? 'WAGER ' + money(o.wager) + '  \u00b7  PAID ' + money(o.payout) : '';
+    var note = String(o.note || (o.week ? 'Week ' + o.week : ''));
+    /* every leg is shown: up to eight to a picture, and a longer slip runs over as many pictures as it needs, evenly */
+    var pages = Math.ceil(ls.length / 8), per = Math.ceil(ls.length / pages), chunks = [];
+    for(var p0 = 0; p0 < ls.length; p0 += per) chunks.push(ls.slice(p0, p0 + per));
+    var seed = G.hash(JSON.stringify([price, ls.map(function(l){ return l.line; }), o.week || '', nm]));
+    var canv = [];
+
+    function draw(A){
+      chunks.forEach(function(rows, pi){
+        var c = document.createElement('canvas'); c.width = W; c.height = H; var x = c.getContext('2d'), K = G.kit(x, seed + pi, W, H), i;
+        K.backdrop(A.tex); K.torn(false); K.torn(true);
+        var lh = K.header(A.lockup, 22, 470);
+        var cmp = per >= 5, HB = cmp ? 290 : 330, CB = cmp ? 352 : 396, US = cmp ? 0.72 : 1, OB = cmp ? 518 : 610, OS = cmp ? 128 : 178, SB = cmp ? 568 : 672;
+        K.brush(W / 2, HB, 860 * (cmp ? 0.8 : 1), 196 * (cmp ? 0.78 : 1), -0.035);
+        var tc = document.createElement('canvas'); tc.width = W; tc.height = 320; var t = tc.getContext('2d');
+        var cs = cmp ? 168 : 216; t.font = 'italic 800 ' + cs + 'px ' + F.head; while(t.measureText('CASHED').width > 840 * (cmp ? 0.8 : 1) && cs > 120){ cs -= 4; t.font = 'italic 800 ' + cs + 'px ' + F.head; }
+        t.textAlign = 'center'; t.save(); t.translate(W / 2, 236); t.rotate(-0.035); t.fillStyle = 'rgba(0,0,0,.5)'; t.fillText('CASHED', 7, 8); t.fillStyle = T.cream; t.fillText('CASHED', 0, 0); t.restore();
+        t.globalCompositeOperation = 'destination-out'; for(i = 0; i < 520; i++){ t.fillStyle = 'rgba(0,0,0,' + (0.25 + K.R() * 0.6) + ')'; t.fillRect(K.R() * W, 40 + K.R() * 220, 1 + K.R() * 3.5, 1 + K.R() * 2); }
+        x.drawImage(tc, 0, CB - 236);
+        x.save(); x.translate(W / 2, CB + 40); x.scale(US, US); x.fillStyle = T.red; x.beginPath(); x.moveTo(-240, 14); x.quadraticCurveTo(20, -24, 276, -10); x.quadraticCurveTo(20, -6, -240, 14); x.closePath(); x.fill(); x.restore();
+        var os = K.fit(big, '700 SZpx ' + F.cond, OS, 740, 70); x.font = '700 ' + os + 'px ' + F.cond; x.textAlign = 'center'; x.fillStyle = 'rgba(0,0,0,.45)'; x.fillText(big, W / 2 + 5, OB + 5); x.fillStyle = T.cream; x.fillText(big, W / 2, OB);
+        var bw = x.measureText(big).width, ry = OB - os * 0.36; x.strokeStyle = T.red; x.lineCap = 'round';
+        [[92, W / 2 - bw / 2 - 28], [W / 2 + bw / 2 + 28, W - 92]].forEach(function(s2, k){ if(s2[1] - s2[0] < 40) return; x.lineWidth = 4; x.beginPath(); x.moveTo(s2[0] + (k ? 0 : 40), ry - 4); x.lineTo(s2[1] - (k ? 40 : 0), ry - 4); x.stroke(); x.lineWidth = 2; x.beginPath(); x.moveTo(s2[0], ry + 5); x.lineTo(s2[1], ry + 5); x.stroke(); });
+        x.lineCap = 'butt';
+        var subU = sub.toUpperCase() + (pages > 1 ? ' \u00b7 ' + (pi + 1) + ' OF ' + pages : ''), nmU = named ? nm.toUpperCase() : '', sep = named && subU ? '  \u00b7  ' : '';
+        var ss = K.fit(nmU + sep + subU, '600 SZpx ' + F.cond, 32, W - 180, 18, 0.16), ssp = ss * 0.16; x.font = '600 ' + ss + 'px ' + F.cond;
+        var sx = (W - K.sw(nmU + sep + subU, ssp)) / 2; if(nmU){ x.fillStyle = T.cream; sx = K.sdraw(nmU + sep, sx, SB, ssp); } x.fillStyle = T.slate; K.sdraw(subU, sx, SB, ssp);
+        var lines = [pay, extra].filter(Boolean), bottom = 1176 - lines.length * 40;
+        var items = rows.map(function(l){ var codes = [l.tm, l.tm2].filter(Boolean), imgs = codes.map(function(cd){ var k = l.nfl ? team(cd) : ''; return k ? A['t:' + k] : null; });
+          if(l.logo && A['u:' + l.logo]){ codes = ['x']; imgs = [A['u:' + l.logo]]; } return {name: l.name, sel: l.sel, res: l.res, mark: l.mark, codes: codes, imgs: imgs}; });
+        var rr = K.rows(items, {x: 92, y: SB + 30, w: W - 184, h: bottom - SB - 30}, {maxH: per <= 2 ? 146 : 116, slots: per});
+        lines.forEach(function(s, q){ var es = K.fit(s, '600 SZpx ' + F.cond, 30, W - 200, 18); x.font = '600 ' + es + 'px ' + F.cond; x.fillStyle = T.win; x.textAlign = 'center'; x.fillText(s, W / 2, rr.bottom + 42 + q * 38); });
+        K.footer(tag, 1250); K.rg(1334);
+        c.__logos = Object.keys(A).filter(function(k){ return /^t:/.test(k) && A[k] && A[k].naturalWidth; }).map(function(k){ return k.slice(2); });
+        c.__says = {big: big, name: named ? nm : '', sub: sub, legs: rows.map(function(l){ return l.line; }), rows: rows.map(function(l){ return {name: l.name, sel: l.sel, res: l.res, mark: l.mark}; }),
+                    more: 0, note: note, tag: tag, extra: extra, pay: pay, type: rr.type, logo: lh > 0, page: pi + 1, pages: pages};
+        canv.push(c); });
+      var c0 = canv[0]; c0.__pages = canv;
+      /* the first picture answers for the slip: every leg, across its pages */
+      c0.__says = Object.assign({}, c0.__says, {legs: ls.map(function(l){ return l.line; }), rows: ls.map(function(l){ return {name: l.name, sel: l.sel, res: l.res, mark: l.mark}; })});
+      window.__bsWinCard = c0;
+      if(o.share === false){ if(btn) btn.disabled = false; return; }
+      Promise.all(canv.map(function(cv, k){ return new Promise(function(ok){ cv.toBlob(function(b){ ok(b ? new File([b], 'betsweep-cashed-' + (o.file || 'w' + (o.week || '')) + (canv.length > 1 ? '-' + (k + 1) : '') + '.png', {type: 'image/png'}) : null); }, 'image/png'); }); }))
+      .then(function(fs){ if(btn) btn.disabled = false; fs = fs.filter(Boolean); if(!fs.length) return;
+        try { if(navigator.canShare && navigator.canShare({files: fs})){ navigator.share({files: fs, title: 'Cashed on BetSweep', text: 'Cashed ' + big + ' - betsweep.co'}).catch(function(){}); return; } } catch(e){}
+        fs.forEach(function(f){ var a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); }); });
+    }
+    /* the owner's lockup and grain, and the legs' team logos (a logo that will not load is left out, its team's code shown instead) */
+    var src = {lockup: base + '/s/brand/wordmark-lockup.png', tex: base + '/s/brand/texture.png'};
+    ls.forEach(function(l){ if(l.logo) src['u:' + l.logo] = l.logo; if(l.nfl) [l.tm, l.tm2].forEach(function(cd){ var k = team(cd); if(k) src['t:' + k] = base + '/s/nfl/' + k + '.webp'; }); });
+    var holder = document.createElement('canvas'); holder.width = W; holder.height = H; window.__bsWinCard = null;
+    G.load(src, draw);
+    return holder;
   }
-  window.bsWin = {card: card, words: words, team: team, dec: dec, am: am};
+  window.bsWin = {card: card, words: words, parts: parts, team: team, dec: dec, am: am};
 })();</script>
 <script>
 (function(){
@@ -473,7 +646,7 @@ a{color:var(--ink)}
           (s.legs || []).forEach(function(l){ var t = XTAG[l.sp] || ''; if (t && tags.indexOf(t) < 0) tags.push(t); });
           var price = (+s.odds && live.length === (s.legs || []).length) ? +s.odds : 0, dd3 = price ? (price > 0 ? 1 + price / 100 : 1 + 100 / -price) : 0, wg = +s.wager || 0;
           XWINS[k] = function(){ return {price: price, name: s.name || '', week: '', file: (tags.join('-') || 'slip').toLowerCase().replace(/\s+/g, ''),
-            legs: live.map(function(l){ return {t: (l.sp === 'nfl' && l.k ? window.bsWin.words(l.k) : String(l.n || '') + (l.l ? ' ' + l.l : '')), tm: l.sp === 'nfl' ? legTeam(String(l.k || l.n || '').split('|')[0]) : ''}; }),
+            legs: live.map(function(l){ var nf = l.sp === 'nfl' && l.k; return {t: (nf ? window.bsWin.words(l.k) : String(l.n || '') + (l.l ? ' ' + l.l : '')), k: nf ? l.k : '', name: nf ? '' : String(l.n || ''), sel: nf ? '' : String(l.l || ''), sp: l.sp || '', tm: l.sp === 'nfl' ? legTeam(String(l.k || l.n || '').split('|')[0]) : ''}; }),
             note: tags.join(' + ') + ' \u00b7 ' + when + (wg > 0 && dd3 ? ' \u00b7 $' + wg.toFixed(2) + ' \u2192 $' + (wg * dd3).toFixed(2) : '')}; };
           XS.push({k: k, name: s.name || 'Slip', sub: tags.join(' + ') + ' \u00b7 ' + when + (+s.odds ? ' \u00b7 ' + (s.odds > 0 ? '+' : '') + s.odds : '') + ' \u00b7 ' + live.length + (live.length === 1 ? ' leg' : ' legs'), t: s.placed || s.saved || 0, w: 0});
           wb = '<button type="button" class="wsb" data-wsb="' + esc(k) + '">Share the win</button>'; })(s, live); }
@@ -527,7 +700,7 @@ a{color:var(--ink)}
           if (res === 'HIT' || early === 'Cashed'){ (function(s, w, gs, sure){ var wk = w + ':' + i;
             var hit0 = sure ? gs.filter(function(g){ return g.g.r === 'HIT'; }) : gs; NS.push({k: wk, name: s.name || 'Slip', sub: 'Week ' + w + ((+s.odds && hit0.length === gs.length) ? ' \u00b7 ' + oddsC(s.odds) : '') + ' \u00b7 ' + hit0.length + (hit0.length === 1 ? ' leg' : ' legs'), t: s.placed || s.saved || 0, w: w});   // not resAt: grading stamps that the first time it sees the win, so an old week's winner would sort as new
             WINS[wk] = function(){ var hit = hit0, price = (+s.odds && hit.length === gs.length) ? +s.odds : 0, wg = wagerOf(s), dd2 = price ? dec(price) : 0;
-              return {price: price, name: s.name || '', week: w, legs: hit.map(function(g){ return {t: window.bsWin.words(g.k), tm: legTeam(String(g.k).split('|')[0])}; }),
+              return {price: price, name: s.name || '', week: w, legs: hit.map(function(g){ return {t: window.bsWin.words(g.k), k: g.k, tm: legTeam(String(g.k).split('|')[0])}; }),
                       note: 'Week ' + w + (wg > 0 && dd2 ? ' \u00b7 $' + wg.toFixed(2) + ' \u2192 $' + (wg * dd2).toFixed(2) : '')}; };
             bet += '<button type="button" class="wsb" data-wsb="' + wk + '">Share the win</button>'; })(s, x.w, gs, res === 'HIT'); }
           // owner 11/22 ("Make it easier for you to send saved betslips to social"): this week's open slips of your own post from here (social.py SAVED_JS);
