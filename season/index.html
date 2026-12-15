@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Built Tue 12/15 12:21 PM CT. How the model has done week by week: projection error by position and the FanDuel leg record, all from snapshots frozen before kickoff.">
+<meta name="description" content="Built Tue 12/15 1:12 PM CT. How the model has done week by week: projection error by position and the FanDuel leg record, all from snapshots frozen before kickoff.">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -13,10 +13,10 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="BetSweep">
 <link rel="canonical" href="https://betsweep.co/season/">
 <meta property="og:type" content="website"><meta property="og:site_name" content="BetSweep">
-<meta property="og:title" content="BetSweep Season Receipt"><meta property="og:description" content="Built Tue 12/15 12:21 PM CT. How the model has done week by week: projection error by position and the FanDuel leg record, all from snapshots frozen before kickoff.">
+<meta property="og:title" content="BetSweep Season Receipt"><meta property="og:description" content="Built Tue 12/15 1:12 PM CT. How the model has done week by week: projection error by position and the FanDuel leg record, all from snapshots frozen before kickoff.">
 <meta property="og:url" content="https://betsweep.co/season/"><meta property="og:image" content="https://betsweep.co/og.jpg">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="BetSweep Season Receipt">
-<meta name="twitter:description" content="Built Tue 12/15 12:21 PM CT. How the model has done week by week: projection error by position and the FanDuel leg record, all from snapshots frozen before kickoff."><meta name="twitter:image" content="https://betsweep.co/og.jpg">
+<meta name="twitter:description" content="Built Tue 12/15 1:12 PM CT. How the model has done week by week: projection error by position and the FanDuel leg record, all from snapshots frozen before kickoff."><meta name="twitter:image" content="https://betsweep.co/og.jpg">
 <script>window.__BS_ACCOUNT={url:"https://fuwiqijgkgbzvnfnsans.supabase.co",key:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ1d2lxaWpna2dienZuZm5zYW5zIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1NDMxNzMsImV4cCI6MjEwODExOTE3M30.cHHSmNne8GWkMvVO5n3DRIyrmC2D0hmpI8DNbOxs7eU",google:false};</script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script defer src="/account.js?v=7843b2d1cc"></script><script defer src="/risk.js?v=2c7e7711db"></script>
 <link rel="preload" href="/s/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/s/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin><meta charset="utf-8">
@@ -145,7 +145,7 @@ html.stshon{overflow:hidden}
   <div class="mast">
     <img src="/logo.png" alt="BetSweep" loading="lazy" decoding="async">
     <h1><small>2026</small><b>Season Receipt</b></h1>
-    <p>Built Tue 12/15 12:21 PM CT. How the model has done week by week: projection error by position and the FanDuel leg record, all from snapshots frozen before kickoff.</p>
+    <p>Built Tue 12/15 1:12 PM CT. How the model has done week by week: projection error by position and the FanDuel leg record, all from snapshots frozen before kickoff.</p>
   </div>
   <nav class="nav" aria-label="jump to game"><a href="/boards/">← This week's boards</a></nav>
   
@@ -565,6 +565,8 @@ document.addEventListener('click', function(e){
   function fair(p){ if(!(p > 0) || p >= 1) return '–'; return p >= 0.5 ? '-' + Math.round(p / (1 - p) * 100) : '+' + Math.round((1 - p) / p * 100); }
   function pct(p){ return (p * 100).toFixed(p < 0.1 ? 1 : 0) + '%'; }
   function ok(x){ return x && /^[0-9]+(\.[0-9]+)?$/.test(String(x[0])) && /^[0-9]+$/.test(String(x[1])); }
+  function BKID(x){ return x && /^[A-Za-z0-9#_-]{1,120}$/.test(String(x[0])); }
+  function bkUrl(b, ids){ return b === 'dk' ? 'https://sportsbook.draftkings.com/?outcomes=' + ids.map(encodeURIComponent).join('+') : (ids.length > 1 ? 'hardrock://betslip/' + ids.join(',') : 'https://share.hardrock.bet/Pt0T/bet?deep_link_value=hardrock://betslip/' + ids[0]); }
   // the NFL legs as this page just priced them, for the other sports' pages. n = how many NFL legs the slip holds (some may not be priced on this page)
   function mirror(week, n, L, d, f, same){ try { if(!n){ localStorage.removeItem(NK); return; } if(L.length < n) return;   // not all priced here: the last full copy stands
       localStorage.setItem(NK, JSON.stringify({w: week, legs: L, dec: d, fair: f, same: !!same})); } catch(e){} }
@@ -584,7 +586,13 @@ document.addEventListener('click', function(e){
     if(o.send && o.send.getAttribute('data-whole')){ (o.others || []).forEach(function(a){ if(a){ a.setAttribute('aria-disabled', 'true'); a.setAttribute('href', '#'); } }); return X.length; }
     if(o.send){ if(pairs.length){ o.send.href = 'https://sportsbook.fanduel.com/addToBetslip?' + pairs.map(function(f, i){ return 'marketId[' + i + ']=' + encodeURIComponent(f[0]) + '&selectionId[' + i + ']=' + encodeURIComponent(f[1]); }).join('&'); o.send.removeAttribute('aria-disabled'); }
       else { o.send.href = '#'; o.send.setAttribute('aria-disabled', 'true'); } }
-    (o.others || []).forEach(function(a){ if(a){ a.setAttribute('aria-disabled', 'true'); a.setAttribute('href', '#'); a.title = 'This link carries NFL legs only: take the other sports\' legs out to use it'; a.style.opacity = '.35'; } });
+    /* 12/15 (owner: "I want the links too so we can send from our betslip on Betsweep"): DraftKings and Hard Rock carry the other sports'
+       legs too, on the NFL rule - the book's button opens only when it has an id for every leg, the NFL ones (as this page priced them, N.legs)
+       and the rest. Until 12/15 these two were greyed whenever another sport's leg was on the slip. */
+    (o.others || []).forEach(function(a, i){ if(!a) return; var b = i === 0 ? 'dk' : 'hr', nm = b === 'dk' ? 'DraftKings' : 'Hard Rock', NL = N.legs || [];
+      var all = (N.count === NL.length) && NL.every(function(l){ return BKID(l[b]) && !(l.ko && Date.now() > l.ko); }) && X.every(function(l){ return BKID(l[b]); });
+      if(all){ a.href = bkUrl(b, NL.concat(X).map(function(l){ return String(l[b][0]); })); a.removeAttribute('aria-disabled'); a.removeAttribute('hidden'); a.style.display = ''; a.style.opacity = ''; a.title = 'Opens ' + nm + ' with all ' + n + ' legs on its betslip'; }
+      else { a.setAttribute('aria-disabled', 'true'); a.setAttribute('href', '#'); a.title = nm + ' does not price every leg in this slip' + (X.some(function(l){ return !BKID(l[b]); }) ? ' (no line saved for ' + X.filter(function(l){ return !BKID(l[b]); }).map(function(l){ return l.n + ' ' + l.l; }).join('; ') + ')' : ''); a.style.opacity = '.35'; } });
     if(o.note){ var miss = X.filter(function(l){ return B.indexOf(l) < 0; }).map(function(l){ return l.n + ' ' + l.l; });
       o.note.textContent = (pairs.length ? 'Opens FanDuel with ' + pairs.length + ' of ' + n + ' legs in your betslip at FanDuel\'s current price' : 'FanDuel links are not saved for these legs yet') + (N.count > A.length ? ' (' + (N.count - A.length) + ' NFL leg' + (N.count - A.length > 1 ? 's' : '') + ' not linkable here)' : '') + (miss.length ? '. Add by hand: ' + miss.join('; ') : '') + '. Read every leg there and set your stake.'; }
     return X.length; }
@@ -903,7 +911,9 @@ document.addEventListener('click', function(e){
       var nx = X.count(), n = sel.length + nx, wrap = $('#bslip'); wrap.hidden = !n; document.body.classList.toggle('hasslip', !!n);
       document.querySelectorAll('#bslip .n').forEach(function(e){ e.textContent = n; });
       var L = XR ? XR.ls.map(function(l){ var o = {id: 'nfl|' + l.k, k: l.k, sp: 'nfl', n: l.pl, l: l.gl ? String(l.ms || '').toLowerCase() : legText(l).slice(l.pl.length + 1), p: l.p, o: am(l.o), bn: 'FanDuel', g: 'nfl|' + l.g, gk: l.gl ? (l.g || '') : l.tm + ' vs ' + l.opp, ko: l.ko || 0};
-        if(l.fd && l.fd.m && l.fd.s) o.fd = [String(l.fd.m), String(l.fd.s)]; return o; }) : [];
+        if(l.fd && l.fd.m && l.fd.s) o.fd = [String(l.fd.m), String(l.fd.s)];
+        [['dk', 'dk'], ['hr', 'hr']].forEach(function(b){ var x = null; try { x = bookPick(l, b[0]); } catch(e){} if(x && x.s){ o[b[0]] = [String(x.s), x.o != null ? x.o : null]; if(x.sub) o[b[0] + 'x'] = x.ln; } });   /* 12/15: DraftKings / Hard Rock ids, so the slip's other-sport legs can ride the same links (sport_slip.XJS paint) */
+        return o; }) : [];
       X.mirror(D.week, sel.length, L, XR ? XR.dec : null, XR ? XR.fair : null, XR ? XR.same : false);
       X.paint({ul: $('#bslipLegs'), price: $('#bslipPrice'), bar: $('#bslipbar b'), send: $('#bslipSend'), note: $('#bslipNote'), others: [$('#bslipDK'), $('#bslipHR')], rerender: render,
         nfl: {count: sel.length, priced: !!XR && L.length === sel.length, legs: L, dec: XR ? XR.dec : null, fair: XR ? XR.fair : null, same: XR ? XR.same : false}});
@@ -1210,6 +1220,6 @@ document.addEventListener('click',go,true);document.addEventListener('keydown',g
   }
 })();</script><nav class="nx" aria-label="Where to next"><h2>Where to next</h2><div class="nxl"><a href="/receipts/"><b>Receipts</b><small>Week by week</small></a><a href="/how/"><b>How BetSweep picks</b><small>The method and the record</small></a><a href="/boards/"><b>This week&#x27;s boards</b><small>What the model says now</small></a></div></nav>
 <p style="max-width:1360px;margin:10px auto 40px;padding:0 16px;color:var(--mute);font-size:12px;line-height:1.5">Information and analysis only, not betting advice; no outcome is guaranteed. 21+ (18+ where permitted). Problem gambling help: 1-800-GAMBLER. BetSweep is not affiliated with FanDuel or the NFL. Follow <a href="https://x.com/bet_sweep" style="color:var(--ink)">@bet_sweep on X</a> and <a href="https://www.instagram.com/bet_sweep" style="color:var(--ink)">Instagram</a>. Questions, corrections or a leg that graded wrong: <a href="mailto:support@betsweep.co" style="color:var(--ink)">support@betsweep.co</a>. BetSweep may earn a commission when you bet through links on this site; it never changes a pick or a grade (<a href="/responsible-gambling/" style="color:var(--ink)">disclosures</a>). © 2026 BetSweep LLC. BetSweep™ is a trademark of BetSweep LLC (U.S. Serial No. 50169404). · <a href="/guide/" style="color:var(--ink)">How to read BetSweep</a> · <a href="/how/#data" style="color:var(--ink)">Data sources</a> · <a href="/terms/" style="color:var(--ink)">Terms</a> · <a href="/privacy/" style="color:var(--ink)">Privacy</a> · <a href="/responsible-gambling/" style="color:var(--ink)">Responsible gambling</a>.</p><nav class="apptabs" aria-label="app tabs"><a href="/" class=""><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span>Today</span></a><a href="/boards/" class=""><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg><span>Boards</span></a><a href="/build/" class=""><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/><circle cx="12" cy="12" r="9"/></svg><span>Builder</span></a><a href="/live/" class=""><svg viewBox="0 0 24 24"><path d="M4 12h3l2-6 4 12 2-6h5"/></svg><span>Live</span></a><a href="/sports/" class="spt "><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9" ry="5.5" transform="rotate(-35 12 12)"/><path d="M9.5 14.5l5-5M10 11.5l2.5 2.5M11.8 9.7l2.5 2.5"/></svg><span>NFL</span></a></nav>
-<script src="/s/app-2745cdbb20.js" defer></script>
+<script src="/s/app-654f3db0db.js" defer></script>
 </body>
 </html>
