@@ -149,7 +149,7 @@ canvas{touch-action:none}
   function load(srcs, done){ var out = {}, keys = Object.keys(srcs), left = keys.length + 1, fired = false;
     function one(){ if(fired || --left > 0) return; fired = true; done(out); }
     keys.forEach(function(k){ out[k] = null; var im = new Image(); im.onload = function(){ out[k] = im; one(); }; im.onerror = one; im.src = srcs[k]; });
-    try { Promise.all(['italic 800 100px Barlow', '700 100px "Barlow Condensed"', '600 100px "Barlow Condensed"'].map(function(f){ return document.fonts.load(f).catch(function(){}); })).then(one, one); } catch(e){ one(); }
+    try { Promise.all(['italic 900 100px Barlow', 'italic 600 100px Barlow', 'italic 800 100px Barlow', '700 100px "Barlow Condensed"', '600 100px "Barlow Condensed"'].map(function(f){ return document.fonts.load(f).catch(function(){}); })).then(one, one); } catch(e){ one(); }
     setTimeout(function(){ if(!fired){ fired = true; done(out); } }, 2500); }
 
   function kit(x, seed, W, H){
@@ -280,6 +280,40 @@ canvas{touch-action:none}
       var st = String(site || 'betsweep.co').toUpperCase(), fz = K.fit(st, '700 SZpx ' + F.cond, 42, tagU ? W * 0.4 : W * 0.8, 24, 7 / 42); x.font = '700 ' + fz + 'px ' + F.cond; x.fillStyle = T.cream; var stw = K.sw(st, fz / 6); K.sdraw(st, rx - stw / 2, fy + 12, fz / 6);
       x.strokeStyle = T.red; x.lineWidth = 5; x.lineCap = 'round'; x.beginPath(); x.moveTo(rx - stw / 2 + 10, fy + 36); x.quadraticCurveTo(rx, fy + 28, rx + stw / 2, fy + 32); x.stroke(); x.lineCap = 'butt';
     };
+    /* ---- v3 (owner 12/15): his own art. A = load(bsGfx.V3) -> {plate, mid, brush, lockup, torntl, tornbr, grain} ---- */
+    /* the background plate: at 4:5 as he sent it; other sizes get its top and bottom slices at full width with its plain middle between */
+    K.plate3 = function(A, top, bot){
+      var p = A.plate; x.fillStyle = '#05090b'; x.fillRect(0, 0, W, H); if(!p) return K.backdrop(A.tex);
+      var k = W / 1080, ph = 1350 * k, sy = p.naturalHeight / 1350;
+      if(Math.abs(H - ph) < 2){ x.drawImage(p, 0, 0, W, H); return; }
+      top = top || Math.min(560, H / k * 0.45); bot = bot || Math.min(560, H / k * 0.45);
+      if(A.mid){ var mh = W * A.mid.naturalHeight / A.mid.naturalWidth; for(var y = 0; y < H; y += mh) x.drawImage(A.mid, 0, y, W, mh); }
+      x.drawImage(p, 0, 0, p.naturalWidth, top * sy, 0, 0, W, top * k);
+      x.drawImage(p, 0, (1350 - bot) * sy, p.naturalWidth, bot * sy, 0, H - bot * k, W, bot * k);
+    };
+    K.brush3 = function(A, x0, y0, w, h, rot){ if(!A.brush) return K.brush(x0 + w / 2, y0 + h / 2, w * 0.9, h * 0.6, rot || 0); x.save(); x.translate(x0 + w / 2, y0 + h / 2); x.rotate(rot || 0); x.drawImage(A.brush, -w / 2, -h / 2, w, h); x.restore(); };
+    K.header3 = function(A, y, w, cx){ var im = A.lockup; if(!im) return K.header(A.lockupOld, y, w, cx); cx = cx == null ? W / 2 : cx; var h = w * im.naturalHeight / im.naturalWidth; x.drawImage(im, cx - w / 2, y, w, h); return h; };
+    /* a heavy italic title, slanted, with the owner's drop shadow */
+    K.title3 = function(t, cx, y, size, maxW, rot, skew){ t = String(t).toUpperCase(); size = K.fit(t, 'italic 900 SZpx ' + F.head, size, maxW || W - 80, 20); x.save(); x.translate(cx, y); x.rotate(rot || 0); x.transform(1, 0, -(skew || 0.12), 1, 0, 0);
+      x.font = 'italic 900 ' + size + 'px ' + F.head; x.textAlign = 'center'; x.fillStyle = 'rgba(0,0,0,.5)'; x.fillText(t, 4, 6); x.fillStyle = T.cream; x.fillText(t, 0, 0); x.restore(); return size; };
+    /* tracked caps line (the name under a title, book + bet type) */
+    K.track3 = function(t, cx, y, size, sp, col){ t = String(t).toUpperCase(); x.font = 'italic 600 ' + size + 'px ' + F.head; x.fillStyle = col || T.cream; var w = K.sw(t, size * (sp || 0.3)); K.sdraw(t, cx - w / 2, y, size * (sp || 0.3)); return w; };
+    K.rule3 = function(x0, y0, w, rot){ x.save(); x.translate(x0, y0); x.rotate(rot || 0); x.fillStyle = T.red; x.fillRect(0, -2.5, w, 5); x.restore(); };
+    /* cream paper with the grain and his torn red corners; returns nothing, draw on it after */
+    K.paper3 = function(A, x0, y0, w, h, rot){ x.save(); x.translate(x0 + w / 2, y0 + h / 2); x.rotate(rot || 0); x.translate(-w / 2, -h / 2);
+      x.shadowColor = 'rgba(0,0,0,.65)'; x.shadowBlur = 50; x.shadowOffsetY = 26; x.fillStyle = '#EAE3D4'; x.fillRect(0, 0, w, h); x.shadowColor = 'transparent'; x.shadowBlur = 0; x.shadowOffsetY = 0;
+      if(A.grain){ x.save(); x.beginPath(); x.rect(0, 0, w, h); x.clip(); x.globalCompositeOperation = 'multiply'; x.globalAlpha = 0.42; for(var gy = 0; gy < h; gy += 440) for(var gx = 0; gx < w; gx += 720) x.drawImage(A.grain, gx, gy, 720, 440); x.restore(); }
+      var g = x.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.3, w / 2, h / 2, Math.max(w, h) * 0.7); g.addColorStop(0, 'rgba(110,85,50,0)'); g.addColorStop(1, 'rgba(110,85,50,.32)'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+      if(A.torntl) x.drawImage(A.torntl, 0, 0, 150, 150 * A.torntl.naturalHeight / A.torntl.naturalWidth);
+      if(A.tornbr){ var bh = 150 * A.tornbr.naturalHeight / A.tornbr.naturalWidth; x.drawImage(A.tornbr, w - 150, h - bh, 150, bh); }
+      x.restore(); };
+    /* WEEK on the brush, a slash, the address over a red stroke */
+    K.footer3 = function(A, tag, fy, site, o){ o = o || {}; var tagU = String(tag || '').toUpperCase(), wx = o.wx == null ? 168 : o.wx, ww = o.ww || 330, ux = o.ux || 560, fs = o.fs || 54;
+      if(tagU){ K.brush3(A, wx, fy, ww, ww * 0.3, -0.07); var tz = K.fit(tagU, 'italic 900 SZpx ' + F.head, fs * 0.9, ww * 0.78, 18); x.save(); x.translate(wx + ww / 2, fy + ww * 0.15 + tz * 0.36); x.rotate(-0.07); x.transform(1, 0, -0.14, 1, 0, 0); x.textAlign = 'center'; x.font = 'italic 900 ' + tz + 'px ' + F.head; x.fillStyle = T.cream; x.fillText(tagU, 0, 0); x.restore();
+        x.strokeStyle = T.cream; x.lineWidth = 3; x.beginPath(); x.moveTo(ux - 30, fy + 2); x.lineTo(ux - 52, fy + ww * 0.3); x.stroke(); } else ux = W / 2 - 200;
+      var st = String(site || 'betsweep.co').toUpperCase(), uf = K.fit(st, 'italic 600 SZpx ' + F.head, fs * 0.62, W - ux - 50, 16, 0.22); x.font = 'italic 600 ' + uf + 'px ' + F.head; x.fillStyle = T.cream; var sw = K.sw(st, uf * 0.22); K.sdraw(st, ux, fy + ww * 0.07 + uf, uf * 0.22);
+      K.rule3(ux + 6, fy + ww * 0.07 + uf * 1.5, sw, -0.015); };
+    K.rg3 = function(y, size, pre){ var t = ((pre ? pre + ' • ' : '') + RG.replace(/ · /g, ' • ')).toUpperCase(); x.font = 'italic 600 ' + (size || 14) + 'px ' + F.head; x.fillStyle = 'rgba(241,232,215,.88)'; var sp = (size || 14) * 0.2; K.sdraw(t, (W - K.sw(t, sp)) / 2, y, sp); };
     /* responsible gambling line, on every betting graphic */
     K.rg = function(y, pre){ var t = (pre ? pre + ' \u00b7 ' : '') + RG; x.font = '500 19px ' + F.cond; x.fillStyle = rgba(T.slate, 0.85); x.textAlign = 'center'; K.sdraw(t, (W - K.sw(t, 1.5)) / 2, y, 1.5); };
     return K;
@@ -306,7 +340,7 @@ canvas{touch-action:none}
     K.rg(story ? H - 90 : H - 24);
     c.__card = [Math.round(cx), Math.round(cy), Math.round(cw), Math.round(ch)];   // where the card sits (tests/page_fold.py)
     return c; }
-  window.bsGfx = {T: T, F: F, SIZES: {"portrait": [1080, 1350], "square": [1080, 1080], "landscape": [1600, 900], "story": [1080, 1920]}, kit: kit, load: load, rnd: rnd, hash: hash, rgba: rgba, frame: frame};
+  window.bsGfx = {T: T, F: F, SIZES: {"portrait": [1080, 1350], "square": [1080, 1080], "landscape": [1600, 900], "story": [1080, 1920]}, V3: {"plate": "/s/brand/series/plate.jpg", "mid": "/s/brand/series/mid.jpg", "brush": "/s/brand/series/brush.webp", "lockup": "/s/brand/series/lockup.webp", "torntl": "/s/brand/series/torn-tl.webp", "tornbr": "/s/brand/series/torn-br.webp", "grain": "/s/brand/series/grain.jpg"}, kit: kit, load: load, rnd: rnd, hash: hash, rgba: rgba, frame: frame};
 })();</script>
 <script>
 (function(){

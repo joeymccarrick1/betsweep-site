@@ -180,13 +180,17 @@ window.bsPushKeep = window.bsPushKeep || (function(){
   function paint(){ if (user){ var e = user.email||'', pf = prof(), ini = pf && pf.emoji ? pf.emoji : ((pf && pf.handle ? pf.handle[0] : e[0])||'?').toUpperCase(); slot.innerHTML = '<a class="me" href="/me/" title="'+esc(e)+'"><i>'+esc(ini)+'</i>My BetSweep</a><button type="button" class="out" title="Sign out">Out</button>'; slot.querySelector('.out').addEventListener('click', function(){ sb.auth.signOut().then(function(){ location.reload(); }); });
       var tabs = document.querySelector('.sitenav .tabs'); if (tabs && !tabs.querySelector('.mout')){ var mo = document.createElement('a'); mo.href = '#'; mo.className = 'mout'; mo.textContent = 'Sign out'; mo.addEventListener('click', function(e){ e.preventDefault(); sb.auth.signOut().then(function(){ location.reload(); }); }); tabs.appendChild(mo); }
       var mm0 = tabs && tabs.querySelector('.mme'); if (mm0) mm0.parentNode.removeChild(mm0); }
-    else { slot.innerHTML = '<button type="button" class="in">Sign in</button>'; slot.querySelector('.in').addEventListener('click', openDlg);
+    else { slot.innerHTML = '<button type="button" class="in">Sign in</button>'; slot.querySelector('.in').addEventListener('click', function(){ openDlg({from: 'header'}); });
       // 11/11: the Theme switch moved from the menu to My BetSweep (owner). Signed in, the header pill goes there; signed out there was no
       // way to the page from the menu, so the menu gets one line for it (the page works without an account: this browser's slips, record, theme).
       var tabs2 = document.querySelector('.sitenav .tabs'); if (tabs2 && !tabs2.querySelector('.mme')){ var mm = document.createElement('a'); mm.href = '/me/'; mm.className = 'mme' + (location.pathname.indexOf('/me/') === 0 ? ' on' : ''); mm.textContent = 'My BetSweep'; tabs2.appendChild(mm); } } }
   var dlg = null;
-  window.bsAccount.signIn = function(){ openDlg(); };   // 11/30: Messages (and any page) can open the sign-in box
-  function openDlg(){ if(!dlg){ dlg = document.createElement('div'); dlg.className = 'bsdlg'; dlg.innerHTML = '<div class="box" role="dialog" aria-label="Sign in"><button class="x" type="button" aria-label="close">×</button><h2>Sign in to BetSweep</h2><p>Optional. Signed in, your saved betslips, built fantasy teams, trade scenarios and Sleeper league follow you to any device. Nothing here requires it.</p>'
+  window.bsAccount.signIn = function(o){ openDlg(o || {}); };   // 11/30: Messages (and any page) can open the sign-in box
+  // 12/15 (owner picked "All three" on the sign-up gap): the box says why it opened when a page asks with {from, title, lead} (the cash ask
+  // does), and PostHog hears sign_in_open / sign_in_sent with where it came from, so a sign-up that never happens shows where it stopped.
+  var DLG_H = 'Sign in to BetSweep', DLG_P = 'Optional. Signed in, your saved betslips, built fantasy teams, trade scenarios and Sleeper league follow you to any device. Nothing here requires it.', dlgFrom = 'header';
+  function strack(n, p){ try { if(window.bsTrack) window.bsTrack(n, p || {}); } catch(e){} }
+  function openDlg(o){ o = o && o.from ? o : {from: 'header'}; dlgFrom = String(o.from).slice(0, 20); if(!dlg){ dlg = document.createElement('div'); dlg.className = 'bsdlg'; dlg.innerHTML = '<div class="box" role="dialog" aria-label="Sign in"><button class="x" type="button" aria-label="close">×</button><h2></h2><p class="why"></p>'
       + '<input type="email" id="bsemail" placeholder="you@email.com" autocomplete="email"><label class="chk"><input type="checkbox" id="bs21"> I am 21 or older and I accept the <a href="/terms/" target="_blank">Terms</a> and <a href="/privacy/" target="_blank">Privacy Policy</a>.</label>'
       + '<button class="go" type="button" id="bsgo">Email me a sign-in link</button>' + (CFG.google ? '<button class="g" type="button" id="bsgoogle">Continue with Google</button>' : '') + '<div class="msg" id="bsmsg"></div><small class="lg">No passwords: the code (or link) in the email signs you in once, and you stay signed in on that device until you tap Out. We store what you build on the site and your email, nothing else. Information only, 21+, please bet responsibly.</small></div>';
       document.body.appendChild(dlg);
@@ -196,6 +200,7 @@ window.bsPushKeep = window.bsPushKeep || (function(){
         var b = dlg.querySelector('#bsgo'); b.disabled = true; m.textContent = 'Sending…'; m.className = 'msg';
         sb.auth.signInWithOtp({email: em, options: {emailRedirectTo: location.origin + location.pathname, data: {over21: true, accepted_terms_at: new Date().toISOString()}}}).then(function(r){ b.disabled = false;
           if (r.error){ m.textContent = r.error.message; m.className = 'msg err'; return; }
+          strack('sign_in_sent', {from: dlgFrom}); try { localStorage.setItem('bs_si_from', JSON.stringify({from: dlgFrom, t: Date.now()})); } catch(e){}
           // a 6-digit code typed here signs THIS app in - the email link opens the browser, which on a phone home-screen app is a different place
           m.innerHTML = 'Check your email. Type the <b>6-digit code</b> here (best on the home-screen app), or tap the link in the email.'; m.className = 'msg';
           var cb = dlg.querySelector('#bscode'); if (!cb){ cb = document.createElement('div'); cb.id = 'bscode'; cb.innerHTML = '<input type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="123456" id="bsotp" style="width:100%;box-sizing:border-box;font:inherit;font-size:22px;letter-spacing:.3em;text-align:center;padding:10px;border:1px solid #cfc7b6;border-radius:10px;margin-top:10px"><button class="go" type="button" id="bsverify">Sign in with code</button>'; m.parentNode.insertBefore(cb, m.nextSibling);
@@ -205,6 +210,8 @@ window.bsPushKeep = window.bsPushKeep || (function(){
             vb.addEventListener('click', verify); vin.addEventListener('keydown', function(e){ if (e.key === 'Enter') verify(); }); vin.addEventListener('input', function(){ if (vin.value.replace(/\D/g,'').length === 6) verify(); }); }
           setTimeout(function(){ var i = dlg.querySelector('#bsotp'); if (i) i.focus(); }, 50); }); });
       var g = dlg.querySelector('#bsgoogle'); if (g) g.addEventListener('click', function(){ sb.auth.signInWithOAuth({provider: 'google', options: {redirectTo: location.origin + location.pathname}}); }); }
+    dlg.querySelector('h2').textContent = o.title || DLG_H; dlg.querySelector('p.why').textContent = o.lead || DLG_P;
+    strack('sign_in_open', {from: dlgFrom});
     dlg.hidden = false; setTimeout(function(){ var i = dlg.querySelector('#bsemail'); if(i) i.focus(); }, 50); }
   function toast(t){ var el = document.createElement('div'); el.textContent = t; el.style.cssText = 'position:fixed;left:50%;bottom:70px;transform:translateX(-50%);background:#1b1a17;color:#fff;padding:9px 14px;border-radius:999px;font:13px IBM Plex Sans,system-ui,sans-serif;z-index:120;box-shadow:0 8px 24px rgba(0,0,0,.3)'; document.body.appendChild(el); setTimeout(function(){ el.remove(); }, 3500); }
   function onSession(s){ var u = s && s.user; if (u && (!user || user.id !== u.id)){ user = u; window.bsAccount.user = u; paint(); profLoad(); pull().then(function(changed){ ready = true; document.dispatchEvent(new CustomEvent('bs-account', {detail: {user: u, changed: changed}})); if (changed && !/\/me\//.test(location.pathname)){ toast('Synced from your account');
@@ -322,7 +329,102 @@ window.bsPushKeep = window.bsPushKeep || (function(){
     if(K.supported() && Notification.permission === 'granted') K.keep(false).then(function(res){ paintSw(!!(res && res.sub)); });
   }
   document.addEventListener('bs-account', function(e){ var u = e.detail && e.detail.user; menuSw(u); if(u) setTimeout(maybeAsk, 400); });
-  window.bsAlertAsk = {ask: askOn, homeTip: homeTip};
+  window.bsAlertAsk = {ask: askOn, homeTip: homeTip, box: box, toast: toast, busy: busy, paintSw: paintSw, where: where, SHARE: SHARE};
+})();
+
+/* owner 12/15 (picked "All three" on the sign-up gap): 0 sign-ups since 12/11 while 12 outside readers tapped a slip's FanDuel button.
+   The ask now comes at the moment of value: right after a reader sends a BetSweep slip to the sportsbook, "Get a Push When This Cashes".
+   - Only for a BetSweep slip (a promo card, or a /b/w<week>-<slot>/ page) whose games are not over yet: the alert service tells every
+     device with push_subs.promo = true the moment such a slip cashes (slip-alerts.ts promoWin), so the promise is one it keeps.
+   - Shown when the reader comes back from the sportsbook (or 4 s after the tap if the page never left), never on top of another box.
+   - Alerts stay for SIGNED-IN readers only (owner 12/13): signed out, the right button opens the sign-in box with a line that says why,
+     and once signed in (same page, or the email link's page within the hour) one more box asks Allow, the tap the browser needs.
+     Signed in, Notify Me is that tap. Either way it turns this device on and sets promo = true (slip posts and cashes).
+   - An iPhone Safari tab cannot get pushes at all: the box says how to add BetSweep to the Home Screen instead.
+   - Rests: at most once a day; Not Now rests 3 days; after 3 Not Nows it stops. Never again once this device has promo alerts on.
+   PostHog: cash_ask_shown {kind}, cash_ask {kind, a}, cash_on {}; the sign-in box adds sign_in_open / sign_in_sent {from: 'cash'}. */
+(function(){
+  var K = window.bsPushKeep, AA = window.bsAlertAsk; if(!K || !AA) return;
+  var CK = 'bs_cash_ask', WANT = 'bs_cash_want', PEND = 'bs_cash_pend', DAY = 864e5;
+  var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  var standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  var path = location.pathname.replace(/index\.html$/, '');
+  if(/^\/(nba|cbb|cfb|epl|bundesliga|laliga|seriea|mls|ucl|europa|conference|facup|carabao|copadelrey|dfbpokal|coppaitalia)(\/|$)/.test(path)) return;   // the cash alert covers NFL BetSweep slips only
+  function get(k, st){ try { return JSON.parse((st || localStorage).getItem(k) || 'null'); } catch(e){ return null; } }
+  function set(k, v, st){ try { (st || localStorage).setItem(k, JSON.stringify(v)); } catch(e){} }
+  function del(k, st){ try { (st || localStorage).removeItem(k); } catch(e){} }
+  function track(n, p){ try { if(window.bsTrack) window.bsTrack(n, p || {}); } catch(e){} }
+  function user(){ return (window.bsAccount || {}).user || null; }
+  /* this device already gets slip posts and cashes: the row says so, or (a check under half an hour old returns no row) the device's note */
+  function hasPromo(res){ if(!res || !res.sub) return false; if(res.row) return !!res.row.promo; var n = K.note(); return n.on === 1 && n.ep === res.sub.endpoint && !!(n.c && n.c.promo); }
+  function due(){ var r = get(CK) || {}; if(r.on) return false; return (r.no || 0) < 3 && Date.now() - (r.t || 0) > (r.no ? 3 * DAY : DAY); }
+  function spend(no){ var r = get(CK) || {}; r.t = Date.now(); if(no) r.no = (r.no || 0) + 1; set(CK, r); }
+  function done(){ var r = get(CK) || {}; r.on = 1; set(CK, r); }
+  /* a BetSweep slip whose games are not over: its last kickoff is on the card or the /b/ page */
+  function slipOf(a){
+    var art = a.closest('article.promo'), host = art || (/^\/b\/w\d+-\d+\/$/.test(path) ? document.querySelector('[data-last-ko]') : null);
+    if(!host) return null;
+    var lk = +(host.getAttribute('data-last-ko') || 0); if(!lk || Date.now() > lk + 4 * 3600e3) return null;
+    return {sweep: !!(art ? art.classList.contains('sweep') : /^daily sweep/i.test(document.title)), t: Date.now()};
+  }
+  document.addEventListener('click', function(e){
+    var a = e.target && e.target.closest && e.target.closest('a[href]'); if(!a || !/^https?:\/\/[^\/]*fanduel\./i.test(a.getAttribute('href') || '')) return;
+    var sl = slipOf(a); if(!sl || !due()) return;
+    set(PEND, sl, sessionStorage); setTimeout(maybe, 4000);
+  }, true);
+  document.addEventListener('visibilitychange', function(){ if(!document.hidden) setTimeout(maybe, 700); });
+  addEventListener('pageshow', function(){ setTimeout(maybe, 900); });
+  function on(kind){
+    return K.turnOn().then(function(r){ return K.save(r.sub.endpoint, {promo: true}); }).then(function(r){
+      if(r && r.error) throw new Error(r.error.message);
+      done(); AA.paintSw(true); track('cash_on', {kind: kind});
+      AA.toast('Done. You get a push the moment it cashes (and when a new BetSweep slip posts). Turn alerts off any time in ' + AA.where() + '.');
+    }, function(e){
+      var t = String(e && (e.message || e));
+      if(typeof Notification !== 'undefined' && Notification.permission === 'denied') AA.toast('Notifications are off for BetSweep. Allow them in Settings to get alerts.');
+      else AA.toast(/not allowed/i.test(t) ? 'Alerts stay off.' : 'Could not turn alerts on: ' + t);
+    });
+  }
+  function ask(kind, title, html, right, go){
+    if(!AA.box('cash', title, html, 'Not Now', right, function(){ track('cash_ask', {kind: kind, a: 'yes'}); go(); }, function(){ spend(true); track('cash_ask', {kind: kind, a: 'not_now'}); })) return false;
+    spend(false); track('cash_ask_shown', {kind: kind}); return true;
+  }
+  var tries = 0;
+  function maybe(){
+    var p = get(PEND, sessionStorage); if(!p) return;
+    if(Date.now() - p.t > 30 * 60e3 || !due()){ del(PEND, sessionStorage); return; }
+    if(document.hidden) return;
+    if(AA.busy()){ if(++tries < 5) setTimeout(maybe, 2500); return; }
+    del(PEND, sessionStorage);
+    var T = 'Get a Push When This Cashes';
+    if(ios && !standalone){
+      ask('ios', T, 'iPhone sends BetSweep alerts only from the Home Screen app. Tap Share ' + AA.SHARE + ', then <b>Add to Home Screen</b>, open BetSweep there and sign in.', 'OK', function(){});
+      return;
+    }
+    if(!K.supported() || Notification.permission === 'denied') return;
+    if(!user()){
+      ask('signin', T, 'We’ll send a push the moment the last leg hits. Alerts come with a free BetSweep account: one email code, no password.', 'Sign In', function(){
+        set(WANT, {t: Date.now()});
+        if(window.bsAccount && window.bsAccount.signIn) window.bsAccount.signIn({from: 'cash', title: 'Sign in for your cash alert', lead: 'Enter your email and type the code we send (no password). One more tap after that turns on a push for the moment this slip cashes.'});
+      });
+      return;
+    }
+    K.keep(false).then(function(res){
+      if(hasPromo(res)){ done(); return; }
+      ask('push', T, '“BetSweep” will send a push the moment the last leg hits. You’ll also hear when a new BetSweep slip posts.', 'Notify Me', function(){ on('push'); });
+    });
+  }
+  /* signed in from the cash ask (this page, or the page the email link opened): one more box, because Allow must come from a tap */
+  document.addEventListener('bs-account', function(e){
+    var u = e.detail && e.detail.user, w = get(WANT); if(!u || !w) return; del(WANT);
+    if(Date.now() - w.t > 3600e3 || (ios && !standalone) || !K.supported() || Notification.permission === 'denied') return;
+    setTimeout(function(){
+      K.keep(false).then(function(res){
+        if(hasPromo(res)){ done(); AA.toast('You’re signed in. Cash alerts are already on for this device.'); return; }
+        ask('after_signin', 'You’re In', 'One more tap: allow notifications and we’ll push you the moment this slip cashes.', 'Allow', function(){ on('after_signin'); });
+      });
+    }, 300);
+  });
 })();
 
 (function(){
