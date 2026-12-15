@@ -111,6 +111,11 @@ html.stshon{overflow:hidden}
 .stsh button:focus-visible,.stdk .sdkup:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 @media (prefers-reduced-motion: reduce){ .stsh .stdk.big{animation:none} }
 
+/* 12/15 (owner picked "All helmets after ready"): the team helmets (site CSS, [data-hm] backgrounds, 54 pictures on a full board's first
+   screen) wait until the page's script is up - on a slow phone they shared the line with the data file and held taps back 1.5 s. Until
+   then each badge shows its team colours. The script adds .bsup to <html> once the quick file is in (as it sets window.__bsUp
+   where there is none, e.g. a Game Desk page); a 15 s timer does it regardless. */
+html:not(.bsup) [data-hm]{background-image:none !important}
 .mkf{margin:4px 0 14px} .mkf .mkr{display:flex;gap:6px;overflow-x:auto;margin:8px 0;scrollbar-width:none} .mkf .mkr::-webkit-scrollbar{display:none} .mkf .mkr button,.mkf .mkx{flex:none;font:inherit;font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.05em;text-transform:uppercase;min-height:38px;padding:0 13px;border-radius:999px;border:1.5px solid var(--line);background:none;color:var(--ink);cursor:pointer} .mkf .mkr button.on{background:var(--ink);border-color:var(--ink);color:var(--bg)} .mkf .mktd button.on{background:var(--red);border-color:var(--red);color:#fff} .mkf .mkx{border-style:dashed;color:var(--mute);font-size:12px} .mkf .mkr[hidden],.mkf .mkx[hidden]{display:none}
 .mkdock{display:none;position:fixed;z-index:5;left:0;right:0;top:0;background:var(--bg);border-bottom:1px solid var(--line);padding:6px 14px 8px;box-shadow:0 8px 14px rgba(0,0,0,.18)} .top.mkdk .mkdock{display:block}
 /* owner's phone, 12/2 8:45 PM screenshot: a strip of the page showed between the chip row and this dock. The dock is fixed and placed

@@ -1577,7 +1577,7 @@
   // card, as plain HTML - and this script has just drawn over it. A tap made on that first copy, before this script was in, went
   // nowhere; the page noted the last one (which button, by its own data- attribute) and it is pressed here on the real button, if it
   // was made in the last ten seconds. One tap only, and only a button the first copy had.
-  (function(){ var t = window.__bsTap; window.__bsUp = 1; window.__bsTap = null; if(!t || !t.q || Date.now() - t.at > 10000) return;
+  (function(){ var t = window.__bsTap; window.__bsUp = 1; if(!window.__BSQ) document.documentElement.classList.add('bsup'); window.__bsTap = null; if(!t || !t.q || Date.now() - t.at > 10000) return;
     setTimeout(function(){ try { var r = document.querySelectorAll(t.z === 's' ? '#bq ' + t.q + ',#mkf ' + t.q : '#games ' + t.q), el = r[t.n] || r[0];
       if(el && !el.disabled) el.click(); } catch(e){} }, 0); })();
   // the second data file (see the note at the top): sentences into the flags they belong to - the same array objects l.fl holds, so
@@ -1612,6 +1612,7 @@
     try { if(st.view === 'list') renderList(); else renderGames(); } catch(e){}
     try { renderSlip(); } catch(e){}
   } catch(e){} finally { if(!D.__quick){ D.__quick = 2; try { renderSlip(); } catch(e){} }   // 2 = not this page's file: links say the ids are missing, nothing waits
+    document.documentElement.classList.add('bsup');   // 12/15: the helmets come after the quick file, so they don't slow the FanDuel link
     var w = QW; QW = []; w.forEach(function(f){ try { f(); } catch(e){} }); } };
   function fetchJs(src, ok){ var n = 0, go = function(){ var s = document.createElement('script'); s.src = src; s.async = true; s.onload = function(){ ok && ok(); };
       s.onerror = function(){ if(++n < 3) setTimeout(go, 3000 * n); else if(ok) ok(); }; document.head.appendChild(s); }; setTimeout(go, 0); }
