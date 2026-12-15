@@ -1336,6 +1336,112 @@
    "st": "Out",
    "ts": "2026-12-14T03:30:19Z",
    "legs": {}
+  },
+  "Chris Rodriguez Jr.|2026-12-14T23:54": {
+   "pl": "Chris Rodriguez Jr.",
+   "tm": "JAX",
+   "pos": "RB",
+   "st": "Inactive",
+   "ts": "2026-12-14T23:54:18Z",
+   "legs": {
+    "Bhayshul Tuten|Receiving Yards|20": {
+     "pl": "Bhayshul Tuten",
+     "m": "Receiving Yards",
+     "ln": 20.0,
+     "built": 162,
+     "p": 0.3772,
+     "first": null,
+     "moved": null,
+     "now": 162.0,
+     "pulled": "2026-12-14 17:48"
+    },
+    "Bhayshul Tuten|Receptions|3": {
+     "pl": "Bhayshul Tuten",
+     "m": "Receptions",
+     "ln": 3.0,
+     "built": 205,
+     "p": 0.2925,
+     "first": null,
+     "moved": null,
+     "now": 200.0,
+     "pulled": "2026-12-14 17:48"
+    },
+    "Bhayshul Tuten|Rushing Yards|70": {
+     "pl": "Bhayshul Tuten",
+     "m": "Rushing Yards",
+     "ln": 70.0,
+     "built": 250,
+     "p": 0.2279,
+     "first": null,
+     "moved": null,
+     "now": 250.0,
+     "pulled": "2026-12-14 17:48"
+    },
+    "Bhayshul Tuten|Rush + Rec Yards|67": {
+     "pl": "Bhayshul Tuten",
+     "m": "Rush + Rec Yards",
+     "ln": 67.0,
+     "built": -115,
+     "p": 0.4644,
+     "first": null,
+     "moved": null,
+     "now": -113.0,
+     "pulled": "2026-12-14 17:48"
+    }
+   }
+  },
+  "Chris Rodriguez Jr.|2026-12-14T23:57": {
+   "pl": "Chris Rodriguez Jr.",
+   "tm": "JAX",
+   "pos": "RB",
+   "st": "Out",
+   "ts": "2026-12-14T23:57:15Z",
+   "legs": {
+    "Bhayshul Tuten|Receiving Yards|20": {
+     "pl": "Bhayshul Tuten",
+     "m": "Receiving Yards",
+     "ln": 20.0,
+     "built": 162,
+     "p": 0.3772,
+     "first": null,
+     "moved": null,
+     "now": 162.0,
+     "pulled": "2026-12-14 17:48"
+    },
+    "Bhayshul Tuten|Receptions|3": {
+     "pl": "Bhayshul Tuten",
+     "m": "Receptions",
+     "ln": 3.0,
+     "built": 205,
+     "p": 0.2925,
+     "first": null,
+     "moved": null,
+     "now": 200.0,
+     "pulled": "2026-12-14 17:48"
+    },
+    "Bhayshul Tuten|Rushing Yards|70": {
+     "pl": "Bhayshul Tuten",
+     "m": "Rushing Yards",
+     "ln": 70.0,
+     "built": 250,
+     "p": 0.2279,
+     "first": null,
+     "moved": null,
+     "now": 250.0,
+     "pulled": "2026-12-14 17:48"
+    },
+    "Bhayshul Tuten|Rush + Rec Yards|67": {
+     "pl": "Bhayshul Tuten",
+     "m": "Rush + Rec Yards",
+     "ln": 67.0,
+     "built": -115,
+     "p": 0.4644,
+     "first": null,
+     "moved": null,
+     "now": -113.0,
+     "pulled": "2026-12-14 17:48"
+    }
+   }
   }
  }
 }
