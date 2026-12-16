@@ -60,6 +60,42 @@
    "gap": 3.5,
    "p": 0.2702,
    "seen": "2026-12-16 6:48"
+  },
+  "Jack Endries|Receiving Yards|25": {
+   "pl": "Jack Endries",
+   "m": "Receiving Yards",
+   "ln": 25.0,
+   "g": "CAR-CIN",
+   "fd": 360.0,
+   "dk": 277.0,
+   "hr": 300.0,
+   "gap": 3.3,
+   "p": 0.2229,
+   "seen": "2026-12-16 12:28"
+  },
+  "Michael Mayer|Anytime TD|1": {
+   "pl": "Michael Mayer",
+   "m": "Anytime TD",
+   "ln": 1.0,
+   "g": "DEN-LV",
+   "fd": 390.0,
+   "dk": 295.0,
+   "hr": 325.0,
+   "gap": 3.1,
+   "p": 0.1859,
+   "seen": "2026-12-16 12:28"
+  },
+  "Sam Roush|Receiving Yards|40": {
+   "pl": "Sam Roush",
+   "m": "Receiving Yards",
+   "ln": 40.0,
+   "g": "BUF-CHI",
+   "fd": 280.0,
+   "dk": 223.0,
+   "hr": 240.0,
+   "gap": 3.1,
+   "p": 0.2594,
+   "seen": "2026-12-16 12:28"
   }
  }
 }
