@@ -611,7 +611,7 @@ body.compact .card:not(.expanded) > .tick:not([hidden]){display:grid}
   <div class="mast">
     <img src="/logo.png" alt="BetSweep" loading="lazy" decoding="async">
     <h1><small>Week 15</small><b>Parlay Builder</b></h1>
-    <p>Every FanDuel player prop on the Week 15 slate, priced against the model. Filter to what you like, tap legs into a slip, and see the model's fair odds for the whole parlay next to FanDuel's. Built Tue 12/15 9:21 PM CT.</p>
+    <p>Every FanDuel player prop on the Week 15 slate, priced against the model. Filter to what you like, tap legs into a slip, and see the model's fair odds for the whole parlay next to FanDuel's. Built Tue 12/15 10:39 PM CT.</p>
   </div>
   <nav class="nav" aria-label="jump to game"><a href="/boards/" class="tool">Matchup Boards</a> <a href="/trends/" class="trl">Trends</a> <a href="#g-LAC-SF">LAC·SF</a> <a href="#g-PHI-SEA">PHI·SEA</a> <a href="#g-BUF-CHI">BUF·CHI</a> <a href="#g-ATL-WAS">ATL·WAS</a> <a href="#g-BAL-PIT">BAL·PIT</a> <a href="#g-CAR-CIN">CAR·CIN</a> <a href="#g-CLE-NYG">CLE·NYG</a> <a href="#g-GB-MIA">GB·MIA</a> <a href="#g-HOU-JAX">HOU·JAX</a> <a href="#g-IND-TEN">IND·TEN</a> <a href="#g-NO-TB">NO·TB</a> <a href="#g-ARI-NYJ">ARI·NYJ</a> <a href="#g-DAL-LA">DAL·LA</a> <a href="#g-DEN-LV">DEN·LV</a> <a href="#g-DET-MIN">DET·MIN</a> <a href="#g-KC-NE">KC·NE</a></nav>
   
@@ -643,7 +643,7 @@ body.compact .card:not(.expanded) > .tick:not([hidden]){display:grid}
    <span class="seg" id="fOdds"><button type="button" class="on" data-v="all">Any odds</button><button type="button" data-v="anchor">Anchors ≤ −200</button><button type="button" data-v="mid">−200 to +200</button><button type="button" data-v="long">+200 and up</button></span>
    <select id="fSort" aria-label="sort"><option value="edge">Sort: edge</option><option value="model">Sort: model %</option><option value="odds">Sort: odds</option><option value="kick">Sort: kickoff</option></select>
    <label><input id="fClean" type="checkbox"> clean legs only (hide flagged)</label>
-   <label title="Only the Model's Best tier: plus-money legs where the model is 5+ pts over the price, lines near even money where it is 8+ pts off FanDuel, TDs the model likes, and 65%+ legs at a fair price"><input id="fTier" type="checkbox"> <b>Model's Best</b> only</label>
+   <label title="Only the Model's Best tier: plus-money legs where the model is 5+ pts over the price, overs near even money where it is 8+ pts over FanDuel, TDs the model likes, and 65%+ legs at a fair price"><input id="fTier" type="checkbox"> <b>Model's Best</b> only</label>
    <label title="Opponent ranks top 12 in allowing this stat to this position, both this season and over the last 3 weeks (#1 allows the most). Game lines have no matchup rank and drop out."><input id="fSoft" type="checkbox"> soft matchups only</label>
    <label title="His offense AND the opposing defense both green for this stat (both top 10), or offense middling (11-21) with the defense top 5. #1 = produces / allows the most. Unders flip it."><input id="fGreen" type="checkbox"> green matchups (off + def)</label>
    <label title="Primary roles only, line at 30–60% of the projection, −130 to −400, model not fading it, no role risk, no cold streak. Ranked by probability - the parlay-anchor strategy, not an edge hunt."><input id="fFloor" type="checkbox"> floor legs (anchors)</label>
@@ -689,7 +689,7 @@ body.compact .card:not(.expanded) > .tick:not([hidden]){display:grid}
    <details class="more2"><summary><b>How the slip is priced</b></summary>
    <p class="note" id="bknote" style="padding-top:0"></p>
    <p class="note" style="padding-top:0">DraftKings and Hard Rock load the same legs on their betslip at their price (nearest line where they don't post ours - the note above lists any). Model, edges and grading stay against FanDuel.</p>
-   <p class="note">Model % is the model's history-adjusted hit rate for that line, blended 50/50 with FanDuel's price (see "What do the numbers mean?"); book % is what FanDuel's price implies; edge is the difference in points (positive = the price pays more than the risk deserves). "Fair" prices the whole combination: legs from different games are independent, legs from the same game are linked with the model's correlations (receptions ↔ receiving yards, QB ↔ his receivers, and so on). Odds move; this page was built Tue 12/15 9:21 PM CT. Information only, not a guarantee — 21+, please bet responsibly.</p>
+   <p class="note">Model % is the model's history-adjusted hit rate for that line, blended 50/50 with FanDuel's price (see "What do the numbers mean?"); book % is what FanDuel's price implies; edge is the difference in points (positive = the price pays more than the risk deserves). "Fair" prices the whole combination: legs from different games are independent, legs from the same game are linked with the model's correlations (receptions ↔ receiving yards, QB ↔ his receivers, and so on). Odds move; this page was built Tue 12/15 10:39 PM CT. Information only, not a guarantee — 21+, please bet responsibly.</p>
    </details>
   </section>
  </aside>
@@ -717,7 +717,7 @@ body.compact .card:not(.expanded) > .tick:not([hidden]){display:grid}
 .sdlg .asn{font-size:13px;color:var(--ink,#141a24)} .sdlg .asn b{font-weight:700} .sdlg .sdl{padding:8px 10px;border:1px solid var(--line,#d3cbb8);border-radius:9px;line-height:1.45} .sdlg .sdl[hidden]{display:none}
 .sdlg .msg{font-size:13px;margin-top:8px;min-height:1.2em}.sdlg .msg.err{color:#d7332a}
 </style>
-<script src="/build/data-8180aa0e6d68.js"></script>
+<script src="/build/data-eed443dccaab.js"></script>
 <script>(function(D){ if(!D || !D.legs) return D; var L = D.legs, T = D.wt, K = D.kd;
   if(T) L.forEach(function(l){ if(Array.isArray(l.w)) l.w = l.w.map(function(i){ return T[i]; }).join('; '); });
   L.forEach(function(l, k){ if(l.i == null) l.i = k;
@@ -725,7 +725,7 @@ body.compact .card:not(.expanded) > .tick:not([hidden]){display:grid}
       l.bk = b / 1e4; if(l.e === undefined) l.e = (Math.floor((l.p - l.bk) * 1e4 + 0.5) + K[1][k]) / 1e4; } });
   return D; })(window.__BS);</script>
 <script>setTimeout(function(){document.documentElement.classList.add("bsup")},15000)</script>
-<script>window.__BSM = "/build/data-cf9d6e65a217.js";window.__BSQ = "/build/data-64421189ab4c.js";</script>
+<script>window.__BSM = "/build/data-10e0dddfcf24.js";window.__BSQ = "/build/data-02637beb1e47.js";</script>
 <script>window.__BSG = {"tr":{"LAC-SF":14,"DET-MIN":26,"PHI-SEA":10,"BUF-CHI":12,"KC-NE":22},"pv":{"HOU-JAX":1,"KC-NE":1,"ARI-NYJ":1,"BUF-CHI":1,"CLE-NYG":1,"PHI-SEA":1,"IND-TEN":1,"BAL-PIT":1,"CAR-CIN":1,"DAL-LA":1,"NO-TB":1,"LAC-SF":1,"DET-MIN":1,"GB-MIA":1,"DEN-LV":1,"ATL-WAS":1}};</script>
 <script>
 window.BSLive = (function(){
@@ -902,7 +902,7 @@ window.BSBooks = { attach: function(btn, panel, getText){
   /*>SLIPLINK*/
   function subName(l, x){ if(l.gl){ var sd = l.gl.side; return l.m === 'Total' ? (sd === 'OVER' ? 'Over ' : 'Under ') + x.ln : sd + ' ' + (x.ln > 0 ? '+' : '') + x.ln; } return l.pl + ' ' + x.ln + '+'; }
   var TIERL = {plus: "Model's Best · plus-money edge", even: "Model's Best · even odds", td: "Model's Best · TD", safe: "Model's Best · short-priced"};
-  var TIERT = {plus: '+150 or longer and the model is 5+ points over FanDuel\'s implied chance (receptions, receiving yards, TDs, passing) - Weeks 6-14: 32% hit against a 25% price, +26% at a unit each (122 legs)', even: 'Priced near even money and the model is 8+ pts off FanDuel - overs like this, Weeks 6-14: 55% hit against a 53% price (294 legs)', td: 'Anytime TD at +200 or shorter that the model rates at or above FanDuel\'s price, for a player with a real role - Weeks 6-14, before the role rule: 41% hit against a 40% price (73 legs, a small sample)', safe: 'Model 65%+ and at or above the price, priced longer than -200, none of our red flags - Weeks 6-14: 62% hit against a 67% price (667 legs)'};
+  var TIERT = {plus: '+150 or longer and the model is 5+ points over FanDuel\'s implied chance (passing yards, and TDs no longer than +600) - Weeks 6-14: 32% hit against a 25% price, +26% at a unit each (122 legs)', even: 'An over priced near even money where the model is 8+ pts over FanDuel - overs like this, Weeks 6-14: 55% hit against a 53% price (294 legs)', td: 'Anytime TD at +200 or shorter that the model rates at or above FanDuel\'s price, for a player with a real role - Weeks 6-14, before the role rule: 41% hit against a 40% price (73 legs, a small sample)', safe: 'Model 65%+ and at or above the price, priced longer than -200, none of our red flags - Weeks 6-14: 62% hit against a 67% price (667 legs)'};
   function tierChip(l){ return (l.tier ? '<span class="tierb t-' + l.tier + '" title="' + esc(TIERT[l.tier]) + '">' + TIERL[l.tier] + '</span>' : '')
     + (l.sp ? '<span class="tierb t-sp" title="A leg our house slip can be built from: priced -130 to -199, the model well over the price, none of our red flags. On trial since Week 11.">Sweep pool</span>' : ''); }
   function lnTxt(l){ return l.u ? 'under ' + l.ln : Math.round(l.ln) + '+'; }   // unders show FanDuel's main line ('under 74.5')
