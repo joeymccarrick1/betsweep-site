@@ -349,7 +349,7 @@ window.bsPushKeep = window.bsPushKeep || (function(){
   var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
   var standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
   var path = location.pathname.replace(/index\.html$/, '');
-  if(/^\/(nba|cbb|cfb|epl|bundesliga|laliga|seriea|mls|ucl|europa|conference|facup|carabao|copadelrey|dfbpokal|coppaitalia)(\/|$)/.test(path)) return;   // the cash alert covers NFL BetSweep slips only
+  if(/^\/(nba|cbb|nhl|cfb|epl|bundesliga|laliga|seriea|mls|ucl|europa|conference|facup|carabao|copadelrey|dfbpokal|coppaitalia)(\/|$)/.test(path)) return;   // the cash alert covers NFL BetSweep slips only
   function get(k, st){ try { return JSON.parse((st || localStorage).getItem(k) || 'null'); } catch(e){ return null; } }
   function set(k, v, st){ try { (st || localStorage).setItem(k, JSON.stringify(v)); } catch(e){} }
   function del(k, st){ try { (st || localStorage).removeItem(k); } catch(e){} }
