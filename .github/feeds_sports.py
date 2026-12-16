@@ -18,7 +18,7 @@ Every ~15 minutes, to the branch `feeds-sports` (raw.githubusercontent.com):
   cfb/scoreboard.json  FBS games from 2 days back to 16 days ahead: ranks, records, bowl / playoff names, ESPN's posted line
   cbb/scoreboard.json  men's college basketball, Division I, from yesterday to two days ahead: ranks, records, ESPN's posted line (12/9).
                        Owner 12/9 11:49 PM, asked for his OK to add it to this file: "Do all the college sports builds."
-  bun/ lal/ sea/ mls/  the Bundesliga, La Liga, Serie A and MLS (11/23), each with: scoreboard.json (fixtures 3 days back to 10 ahead, with
+  bun/ lal/ sea/ mls/  the Bundesliga, La Liga, Serie A and MLS (11/23) and (12/16) fra/ Ligue 1, each with: scoreboard.json (fixtures 3 days back to 10 ahead, with
                        the home, draw and away prices ESPN posts), lineups.json (as the Premier League's), and season.json - every
                        finished match of the season with each side's shots and a line for every player who took the field. The season
                        is filled in a few match summaries a run, newest first, and carried forward from the last run.
@@ -154,7 +154,7 @@ def keep(path, why):
 
 GRADING = (("nba/locks/*.json", "nba/record.json", "nba/graded-*.json")
            # 11/22 night: the Premier League's (sports/epl/grade.py); 11/23: the same grader, a folder for each of the other leagues
-           + tuple(f"{lg}/{pat}" for lg in ("epl", "bun", "lal", "sea", "mls", "ucl", "uel", "uecl", "fac", "efl", "cdr", "dfb", "cit") for pat in ("locks/*.json", "record.json", "graded-*.json"))     # 12/9: ucl; 12/13: the cups and European matches
+           + tuple(f"{lg}/{pat}" for lg in ("epl", "bun", "lal", "sea", "mls", "fra", "ucl", "uel", "uecl", "fac", "efl", "cdr", "dfb", "cit") for pat in ("locks/*.json", "record.json", "graded-*.json"))     # 12/9: ucl; 12/13: the cups and European matches
            # 11/24: college football's (sports/cfb/grade.py): each postseason game locked at kickoff, and the record
            + ("cfb/locks/*.json", "cfb/record.json")
            # 12/9: college basketball's (sports/cbb/grade.py): a day's games locked at tip, the record, the last graded days
@@ -317,7 +317,7 @@ def fpl_trim(j, now):
     return {"mirrored": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "teams": [{"id": t.get("id"), "code": t.get("code"), "name": t.get("name"), "short": t.get("short_name")} for t in teams.values()], "gameweeks": gw, "players": el}
 
 
-SOCCER = (("ger.1", "bun", "Bundesliga"), ("esp.1", "lal", "La Liga"), ("ita.1", "sea", "Serie A"), ("usa.1", "mls", "MLS"),     # ESPN's league, its folder on the branch, its name
+SOCCER = (("ger.1", "bun", "Bundesliga"), ("esp.1", "lal", "La Liga"), ("ita.1", "sea", "Serie A"), ("usa.1", "mls", "MLS"), ("fra.1", "fra", "Ligue 1"),     # 12/16 Ligue 1 (owner OK, card 12/16 1:44 PM CT). ESPN's league, its folder on the branch, its name
           ("uefa.champions", "ucl", "Champions League"),                                                                          # 12/9 (owner: "Yes on ... champions league")
           # 12/13 cups and European matches (owner: "Add cup and European matches to the soccer data and boards"; he OK'd this edit by
           # picking full FanDuel props for them). After the leagues, so their seasons fill with what the leagues leave of a run.
@@ -894,9 +894,9 @@ def selftest():
     a1 = lineup_seen(dict(fp), None, "2026-12-02T18:39:00Z"); a2 = lineup_seen(dict(fp), a1, "2026-12-02T18:54:00Z"); a3 = lineup_seen({"posted": False}, None, "x")
     check(a1["posted_at"] == "2026-12-02T18:39:00Z" and a2["posted_at"] == "2026-12-02T18:39:00Z" and "posted_at" not in a3, "a line-up carries the time this mirror first saw it, kept from run to run; one not posted has none")
     n0 = dt.datetime(2026, 12, 2, 18, 40, tzinfo=dt.timezone.utc); Z = lambda t: t.strftime("%Y-%m-%dT%H:%M:%SZ"); mins = lambda n: dt.timedelta(minutes=n)
-    check(LINEUPS == {"epl": "eng.1", "bun": "ger.1", "lal": "esp.1", "sea": "ita.1", "mls": "usa.1", "ucl": "uefa.champions", "uel": "uefa.europa", "uecl": "uefa.europa.conf", "fac": "eng.fa",
+    check(LINEUPS == {"epl": "eng.1", "bun": "ger.1", "lal": "esp.1", "sea": "ita.1", "mls": "usa.1", "fra": "fra.1", "ucl": "uefa.champions", "uel": "uefa.europa", "uecl": "uefa.europa.conf", "fac": "eng.fa",
                       "efl": "eng.league_cup", "cdr": "esp.copa_del_rey", "dfb": "ger.dfb_pokal", "cit": "ita.coppa_italia"}
-          and [x[1] for x in SOCCER] == ["bun", "lal", "sea", "mls", "ucl"] + list(CUPS) and all(len(x) == 3 for x in SOCCER)
+          and [x[1] for x in SOCCER] == ["bun", "lal", "sea", "mls", "fra", "ucl"] + list(CUPS) and all(len(x) == 3 for x in SOCCER)
           and all(f"{lg}/{pat}" in GRADING for lg in ("ucl",) + CUPS for pat in ("locks/*.json", "record.json", "graded-*.json"))
           and "ch2" not in LINEUPS and set(PRICED) == {"epl", "ucl", *CUPS},
           "the line-up step knows each league's folder and ESPN name - the Champions League (12/9), then the cups and European matches (12/13) - and their grading files are carried forward like the others'; the Championship is read for ratings only")
