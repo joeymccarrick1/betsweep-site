@@ -96,6 +96,30 @@
    "gap": 3.1,
    "p": 0.2594,
    "seen": "2026-12-16 12:28"
+  },
+  "Andy Dalton|Passing TDs|2": {
+   "pl": "Andy Dalton",
+   "m": "Passing TDs",
+   "ln": 2.0,
+   "g": "ATL-WAS",
+   "fd": 200.0,
+   "dk": 166.0,
+   "hr": 170.0,
+   "gap": 3.7,
+   "p": 0.3288,
+   "seen": "2026-12-16 12:28"
+  },
+  "Shedeur Sanders|Rushing Yards|40": {
+   "pl": "Shedeur Sanders",
+   "m": "Rushing Yards",
+   "ln": 40.0,
+   "g": "CLE-NYG",
+   "fd": 194.0,
+   "dk": 161.0,
+   "hr": 165.0,
+   "gap": 3.7,
+   "p": 0.2671,
+   "seen": "2026-12-16 12:28"
   }
  }
 }
