@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Every Premier League game still to start on one screen: each side a tile, sized by the book&#x27;s win chance and coloured by the model&#x27;s edge.">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#d7332a">
+<script>try{var _t=localStorage.getItem("bs_theme");if(_t==="dark"||_t==="light")document.documentElement.setAttribute("data-theme",_t);var _b=localStorage.getItem("bs_book");if(_b==="dk"||_b==="hr")document.documentElement.setAttribute("data-book",_b)}catch(e){}try{if(window.top!==window.self&&window.parent.location.origin===location.origin)document.documentElement.classList.add("bsembed")}catch(e){}</script>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="BetSweep">
+<link rel="canonical" href="https://betsweep.co/epl/heat/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="BetSweep">
+<meta property="og:title" content="Premier League Heat Map · BetSweep"><meta property="og:description" content="Every Premier League game still to start on one screen: each side a tile, sized by the book&#x27;s win chance and coloured by the model&#x27;s edge.">
+<meta property="og:url" content="https://betsweep.co/epl/heat/"><meta property="og:image" content="https://betsweep.co/og.jpg">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Premier League Heat Map · BetSweep">
+<meta name="twitter:description" content="Every Premier League game still to start on one screen: each side a tile, sized by the book&#x27;s win chance and coloured by the model&#x27;s edge."><meta name="twitter:image" content="https://betsweep.co/og.jpg">
+<script>window.__BS_ACCOUNT={url:"https://fuwiqijgkgbzvnfnsans.supabase.co",key:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ1d2lxaWpna2dienZuZm5zYW5zIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1NDMxNzMsImV4cCI6MjEwODExOTE3M30.cHHSmNne8GWkMvVO5n3DRIyrmC2D0hmpI8DNbOxs7eU",google:false};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script defer src="/account.js?v=f88e0a072f"></script><script defer src="/risk.js?v=2c7e7711db"></script>
+<link rel="preload" href="/s/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/s/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin><title>Premier League Heat Map · BetSweep</title>
+<link rel="stylesheet" href="/s/tpl-790e513778.css">
+<style>/*LIVECSS*/
+/*BOOKSCSS*/
+/* 11/4 page weight: off-screen game cards skip layout and paint (the boards page is ~1.5 MB of markup); render mode keeps everything live for screenshots */
+.card{content-visibility:auto;contain-intrinsic-size:auto 900px} body.render .card,.card.shooting{content-visibility:visible}
+/* 11/16: played games fold on the boards ("N games already played"); the builder has its own (details.gdone) */
+.grid>details.bdone{grid-column:1/-1;min-width:0;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+details.bdone>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:14px;row-gap:2px;align-items:center;min-height:48px;padding:13px 18px 13px 16px;color:var(--ink)} details.bdone>summary::-webkit-details-marker{display:none}
+details.bdone>summary b{grid-column:1;font-family:var(--display);font-weight:700;font-size:18px;line-height:1.2} details.bdone>summary small{grid-column:1;color:var(--mute);font-size:13px;line-height:1.35}
+details.bdone>summary::after{content:"";grid-column:2;grid-row:1 / span 2;width:9px;height:9px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:translateY(-3px) rotate(45deg)} details.bdone[open]>summary::after{transform:translateY(2px) rotate(225deg)}
+details.bdone>.bdgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,640px),1fr));gap:22px;padding:0 10px 10px}
+body.compact details.bdone>.bdgrid{grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:14px}
+
+.bestslip .bprk{display:inline-block;margin-left:4px;font-family:var(--display);font-weight:700;font-size:10px;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--warn);color:var(--warn);border-radius:999px;padding:0 6px;vertical-align:1px;white-space:nowrap} .bestslip .bpproj{font-family:var(--body);font-weight:500;font-size:10.5px;color:var(--mute);white-space:nowrap;margin-left:4px}   /* owner 11/28 step 3: the projection beside the line */
+/*SLIP2*/ /* ---- owner 11/28 9:12 PM: the slip looks like the betslip sheet on every page (slipdrawer.py's look), and the extras fold away ---- */
+:is(.slipwrap .panel.slip,aside.bslip){background:var(--bg);border-color:var(--line)} aside.bslip > .slipbar{background:var(--bg)}
+:is(.slipwrap .panel.slip,aside.bslip) > h2{border-bottom:0;display:flex;align-items:center;gap:10px;padding:12px 14px 10px;font-family:var(--brand,"Barlow",sans-serif);font-style:italic;font-weight:800;font-size:22px;letter-spacing:-.01em;text-transform:none;color:var(--ink)}
+:is(.slipwrap .panel.slip,aside.bslip) > .price:not(:empty){display:grid;grid-template-columns:1fr 1fr;gap:0;margin:12px 14px 10px;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
+:is(.slipwrap .panel.slip,aside.bslip) > .price > div{padding:9px 12px 8px;min-width:0;display:block} :is(.slipwrap .panel.slip,aside.bslip) > .price > div + div{border-left:1px solid var(--line)}
+:is(.slipwrap .panel.slip,aside.bslip) > .price small{display:block;color:var(--mute);font-size:11.5px;font-weight:600;letter-spacing:.02em;text-transform:none}
+:is(.slipwrap .panel.slip,aside.bslip) > .price b{display:block;font-family:var(--display);font-weight:800;font-size:30px;line-height:1.05;font-variant-numeric:tabular-nums;color:var(--ink)}
+:is(.slipwrap .panel.slip,aside.bslip) > .price span{display:block;color:var(--mute);font-size:12px;line-height:1.3} :is(.slipwrap .panel.slip,aside.bslip) .price i.e{font-style:normal;font-weight:700}
+:is(.slipwrap .panel.slip,aside.bslip) i.e.up{color:var(--good)} :is(.slipwrap .panel.slip,aside.bslip) i.e.dn{color:var(--bad)}
+:is(.slipwrap .panel.slip,aside.bslip) > .tgt{margin:0 14px 10px;padding:8px 12px 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+:is(:is(.slipwrap .panel.slip,aside.bslip),aside.bslip) > ul.legs2{margin:0 14px 10px;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
+:is(:is(.slipwrap .panel.slip,aside.bslip),aside.bslip) > ul.legs2 > li.l2{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:9px 6px 9px 12px;border-bottom:1px solid var(--line);min-height:56px;box-sizing:border-box;font-size:15px}
+:is(:is(.slipwrap .panel.slip,aside.bslip),aside.bslip) > ul.legs2 > li.l2:last-child{border-bottom:0}
+:is(:is(.slipwrap .panel.slip,aside.bslip),aside.bslip) > ul.legs2 > li.l2 > i.hm{flex:none;height:22px;width:26px;margin:0}
+:is(:is(.slipwrap .panel.slip,aside.bslip),aside.bslip) > ul.legs2 > li.l2 > .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+:is(:is(.slipwrap .panel.slip,aside.bslip),aside.bslip) > ul.legs2 > li.l2 > .t > b{display:block;font-weight:600;font-size:15px;line-height:1.25;color:var(--ink)}
+:is(:is(.slipwrap .panel.slip,aside.bslip),aside.bslip) > ul.legs2 > li.l2 > .t > small{display:block;color:var(--mute);font-size:12.5px;line-height:1.3}
+:is(:is(.slipwrap .panel.slip,aside.bslip),aside.bslip) > ul.legs2 > li.l2 > .t > .ln2{display:flex;align-items:center;gap:6px;margin:2px 0}
+:is(:is(.slipwrap .panel.slip,aside.bslip),aside.bslip) > ul.legs2 > li.l2 > em.o2{flex:none;font-style:normal;font-family:var(--display);font-weight:700;font-size:18px;font-variant-numeric:tabular-nums;color:var(--ink)}
+:is(:is(.slipwrap .panel.slip,aside.bslip),aside.bslip) > ul.legs2 > li.l2 > button.x{flex:none;width:44px;height:44px;border:0;border-radius:10px;background:transparent;color:var(--mute);font-size:18px;line-height:1;padding:0;cursor:pointer}
+:is(:is(.slipwrap .panel.slip,aside.bslip),aside.bslip) > ul.legs2 > li.l2 > .why,:is(:is(.slipwrap .panel.slip,aside.bslip),aside.bslip) > ul.legs2 > li.l2 > .hrs{flex-basis:100%}
+:is(:is(.slipwrap .panel.slip,aside.bslip),aside.bslip) > ul.legs2 > li.empty{border:0}
+:is(.slipwrap .panel.slip,aside.bslip) > .acts.books3{display:flex;flex-wrap:nowrap;gap:8px;margin:0;padding:0 14px 8px;background:transparent;box-shadow:none}
+:is(.slipwrap .panel.slip,aside.bslip) > .acts.books3 a.fd{flex:1 1 0;min-width:0;display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 6px;border-radius:10px;border:0;font-family:var(--display);font-weight:700;font-size:14px;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;text-align:center;text-decoration:none}
+:is(:is(.slipwrap .panel.slip,aside.bslip),aside.bslip) > .acts.books3 a.fd:not(.dk):not(.hr){flex-grow:2;background:#1493ff;color:#0b0f15} :is(.slipwrap .panel.slip,aside.bslip) > .acts.books3 a.dk{background:#53d337;color:#0b1a07} :is(.slipwrap .panel.slip,aside.bslip) > .acts.books3 a.hr{background:#5b2d90;color:#fff}
+:is(.slipwrap .panel.slip,aside.bslip) > .acts.books3 a[aria-disabled="true"]{opacity:.45}
+:is(.slipwrap .panel.slip,aside.bslip) > .note{padding:0 14px 6px;margin:0;font-size:12px;color:var(--mute)} :is(.slipwrap .panel.slip,aside.bslip) > .note:empty{display:none}
+:is(.slipwrap .panel.slip,aside.bslip) > .acts.tools2{display:flex;flex-wrap:wrap;gap:8px;padding:4px 14px 12px}
+:is(.slipwrap .panel.slip,aside.bslip) > .acts.tools2 > button,:is(.slipwrap .panel.slip,aside.bslip) > .acts.tools2 > a{text-decoration:none;flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 12px;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font-family:var(--display);font-weight:700;font-size:13.5px;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;cursor:pointer}
+:is(:is(.slipwrap .panel.slip,aside.bslip),aside.bslip) > .acts.tools2 > .save2{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+:is(:is(.slipwrap .panel.slip,aside.bslip),aside.bslip) > .acts.tools2 > #postsl{border-color:var(--red)}
+:is(.slipwrap .panel.slip,aside.bslip) > .sweepv{margin:0 14px 10px}
+:is(.slipwrap .panel.slip,aside.bslip) > details.more2{margin:0 14px 8px;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
+:is(.slipwrap .panel.slip,aside.bslip) > details.more2 > summary{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding:11px 36px 11px 12px;position:relative;cursor:pointer;list-style:none;min-height:44px;box-sizing:border-box}
+:is(.slipwrap .panel.slip,aside.bslip) > details.more2 > summary::-webkit-details-marker{display:none}
+:is(.slipwrap .panel.slip,aside.bslip) > details.more2 > summary::after{content:"";position:absolute;right:14px;top:17px;width:7px;height:7px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg)}
+:is(.slipwrap .panel.slip,aside.bslip) > details.more2[open] > summary::after{transform:rotate(-135deg);top:20px}
+:is(.slipwrap .panel.slip,aside.bslip) > details.more2 > summary b{font-family:var(--display);font-weight:700;font-size:14px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink)} :is(.slipwrap .panel.slip,aside.bslip) > details.more2 > summary small{color:var(--mute);font-size:12px}
+:is(.slipwrap .panel.slip,aside.bslip) > details.more2 > summary > .car{display:none}
+:is(.slipwrap .panel.slip,aside.bslip) > details.more2 > .price{border-top:1px solid var(--line);border-bottom:0}
+:is(.slipwrap .panel.slip,aside.bslip) > details.more2 > .saved{border-top:1px solid var(--line)} :is(.slipwrap .panel.slip,aside.bslip) > details.more2 > .saved > h3{display:none}
+:is(.slipwrap .panel.slip,aside.bslip) > details.more2 > .note{padding:8px 12px;margin:0;font-size:12px;color:var(--mute);border-top:1px solid var(--line)} :is(.slipwrap .panel.slip,aside.bslip) > details.more2 > .note:empty{display:none}
+:is(.slipwrap .panel.slip,aside.bslip) > *{box-sizing:border-box;align-self:stretch;justify-self:stretch;flex:1 1 100%;min-width:0} :is(.slipwrap .panel.slip,aside.bslip) > .tgt,:is(.slipwrap .panel.slip,aside.bslip) > details.more2{display:block;width:auto} :is(.slipwrap .panel.slip,aside.bslip) > h2 > .n{display:none} :is(.slipwrap .panel.slip,aside.bslip) > .tgt .ends span:nth-child(2){display:none} @media (max-width:900px){ .slipwrap.open .panel.slip > .acts.books3{flex-wrap:wrap} .slipwrap.open .panel.slip > .acts.books3 #savepin{display:flex !important;align-items:center;justify-content:center;flex:1 1 100%;min-height:44px;border-radius:10px;background:var(--ink);border:0;color:var(--bg);font-family:var(--display);font-weight:700;font-size:14px;letter-spacing:.06em;text-transform:uppercase} .slipwrap .panel.slip > .acts.tools2 > #savesl{display:none} }   /* owner 11/14: Save on screen beside FanDuel on a phone (tests/builder_save_pop.py): the pinned one, not a second one in the tools row */
+
+
+/* owner 12/6 10:42 PM: a stat tile opens its deck under the tile's row - last five games against the line, the line itself (FanDuel's rungs,
+   price, the model's chance, Add) and the matchup; two pages side by side, swiped or picked by the dots */
+.pl .pdetail .sc[data-st]{cursor:pointer} .pl .pdetail .sc[data-st]:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.pl .pdetail .sc[data-st][aria-expanded="true"]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset}
+.pl .pdetail .sc[data-st] .sch small::after{content:"\203A";display:inline-block;margin-left:4px;opacity:.55;transition:transform .15s} .pl .pdetail .sc[data-st][aria-expanded="true"] .sch small::after{transform:rotate(90deg)}
+.sl > .stdk{flex:0 0 100%}
+@media (prefers-reduced-motion: reduce){ .pl .pdetail .sc[data-st] .sch small::after{transition:none} }
+.stdk{grid-column:1/-1;border:1px solid var(--line);border-radius:12px;background:var(--card,var(--bg));overflow:hidden;min-width:0}
+.stdk .sdkh{display:flex;align-items:center;gap:8px;padding:8px 8px 4px 12px} .stdk .sdkh b{flex:1;min-width:0;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stdk .sdkh b small{font-weight:500;color:var(--mute);font-size:12px;margin-left:4px}
+.stdk .sdkx{flex:none;width:36px;height:36px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:16px;line-height:1;cursor:pointer}
+.stdk .sdkp{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch} .stdk .sdkp::-webkit-scrollbar{display:none}
+.stdk .sdkg{flex:0 0 100%;min-width:0;scroll-snap-align:start;padding:2px 12px 10px;box-sizing:border-box}
+.stdk svg{display:block;width:100%;height:auto;overflow:visible}
+.stdk svg .sdkb{fill:color-mix(in srgb,var(--mute) 38%,transparent)} .stdk svg .sdkb.hit{fill:var(--good)}
+.stdk svg .ln{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:5 4} .stdk svg text{fill:var(--ink);font-size:11px;font-family:inherit} .stdk svg text.x{fill:var(--mute);font-size:10px} .stdk svg text.lt{font-weight:700;font-size:10.5px}
+.stdk .sdkn{margin:4px 0 8px;font-size:12.5px;color:var(--mute)} .stdk .sdkn b{color:var(--ink)}
+.stdk .sdkl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.stdk .sdkl .lad{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.stdk .sdkl .lad button{width:34px;height:36px;border:0;background:none;color:var(--ink);font:inherit;font-size:18px;cursor:pointer} .stdk .sdkl .lad button:disabled{opacity:.3;cursor:default}
+.stdk .sdkl .lad b{min-width:46px;text-align:center;font-variant-numeric:tabular-nums;font-size:15px}
+.stdk .sdkl .px{display:grid;line-height:1.2;font-variant-numeric:tabular-nums} .stdk .sdkl .px b{font-size:15px} .stdk .sdkl .px small{font-size:11.5px;color:var(--mute)}
+.stdk .sdkl .px small .rsk{margin-left:4px;font-weight:700;color:var(--warn)} .stdk .sdkl .px small .rsk.hi{color:var(--bad)}
+.stdk .sdkl .addbs.sdka{margin-left:auto;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--red,#d33);background:none;color:var(--ink);font:inherit;font-weight:700;font-size:13.5px;cursor:pointer}
+.stdk .sdkl .addbs.sdka.on{background:var(--red,#d33);color:#fff}
+.stdk .sdkm{display:grid;gap:8px;margin:2px 0 6px} .stdk .sdkm div{display:flex;justify-content:space-between;gap:10px;font-size:13px;border-bottom:1px solid var(--line);padding-bottom:6px} .stdk .sdkm div:last-child{border-bottom:0}
+.stdk .sdkm div span{color:var(--mute)} .stdk .sdkm div b{text-align:right;font-variant-numeric:tabular-nums}
+.stdk .sdkd{display:flex;justify-content:center;gap:6px;padding:0 0 9px} .stdk .sdkd button{width:22px;height:22px;border:0;background:none;padding:0;cursor:pointer;display:grid;place-items:center}
+.stdk .sdkd button i{width:7px;height:7px;border-radius:50%;background:var(--line)} .stdk .sdkd button[aria-current="true"] i{background:var(--ink)}
+.stdk .sdke{padding:14px 12px;font-size:13px;color:var(--mute)}
+
+/* 12/7: the deck over the board (a sheet), its tabs and the every-line page */
+html.stshon{overflow:hidden}
+.stsh{position:fixed;inset:0;z-index:75;display:flex;flex-direction:column;justify-content:flex-end}
+.stsh .stshb{position:absolute;inset:0;background:rgba(5,8,12,.55)}
+.stsh .stdk.big{position:relative;width:100%;max-width:640px;margin:0 auto;border-radius:18px 18px 0 0;border-bottom:0;max-height:88vh;max-height:88dvh;overflow-y:auto;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 6px);box-shadow:0 -12px 40px rgba(0,0,0,.35);animation:stshup .2s ease-out;box-sizing:border-box}
+@keyframes stshup{from{transform:translateY(28px);opacity:.5}to{transform:none;opacity:1}}
+.stdk.big .stgrab{display:block;width:40px;height:4px;border-radius:2px;background:var(--line);margin:8px auto 0}
+.stdk.big .sdkh{padding:6px 10px 6px 16px} .stdk.big .sdkh b{font-size:17px;white-space:normal} .stdk.big .sdkh b small{display:block;margin:2px 0 0;font-size:12.5px}
+.stdk .sdkup{flex:none;width:36px;height:36px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer;display:grid;place-items:center;padding:0}
+.stdk .sdkt{display:flex;gap:6px;padding:2px 14px 10px;overflow-x:auto;scrollbar-width:none} .stdk .sdkt::-webkit-scrollbar{display:none}
+.stdk .sdkt button{flex:none;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
+.stdk .sdkt button[aria-current="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.stdk.big .sdkg{padding:2px 16px 12px}
+.stdk .sdkrh,.stdk .sdkri .sdkrs{display:grid;grid-template-columns:46px 54px minmax(0,1fr) 42px 48px;gap:6px;align-items:center;font-variant-numeric:tabular-nums;min-width:0}
+.stdk .sdkrh{grid-template-columns:46px 54px minmax(0,1fr) 42px 48px 38px;font-size:11px;color:var(--mute);padding:0 2px 6px;border-bottom:1px solid var(--line)}
+.stdk .sdkr{display:grid} .stdk .sdkri{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line)}
+.stdk .sdkri .sdkrs{flex:1;min-width:0;min-height:44px;border:0;background:none;color:var(--ink);font:inherit;font-size:14px;text-align:left;padding:0 2px;cursor:pointer}
+.stdk .sdkri.on{background:color-mix(in srgb,var(--ink) 8%,transparent);border-radius:8px}
+.stdk .sdkri .rsk{display:block;font-style:normal;font-size:10px;font-weight:700;line-height:1.1;color:var(--warn)} .stdk .sdkri .rsk.hi{color:var(--bad)} .stdk .sdkri .sdkrs>span{min-width:0}
+.stdk .sdkri .sdkra{flex:none;width:38px;height:34px;border-radius:999px;border:1px solid var(--red,#d33);background:none;color:var(--ink);font:inherit;font-weight:700;font-size:16px;cursor:pointer}
+.stdk .sdkri .sdkra.on{background:var(--red,#d33);color:#fff}
+.stsh button:focus-visible,.stdk .sdkup:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media (prefers-reduced-motion: reduce){ .stsh .stdk.big{animation:none} }
+</style>
+<link rel="stylesheet" href="/s/sp-405a30ebe9.css">
+<link rel="stylesheet" href="/s/site-09a41eb3a0.css"></head>
+<body>
+<nav class="sitenav" id="sitenav"><div class="in"><a class="brand" href="/" aria-label="BetSweep home"><img class="cream" src="/wordmark.png" alt="BetSweep"><img class="ink" src="/wordmark-ink.png" alt="BetSweep"></a><button class="srch" type="button" id="bssrchbtn" aria-label="Find a player" title="Find a player"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button><a class="srch msgb" id="bsmsgbtn" href="/messages/" aria-label="Chats and feed" title="Chats and feed"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><b class="mbd" id="bsmsgn" hidden></b></a><button class="menu" type="button" aria-expanded="false" onclick="var n=document.getElementById('sitenav');n.classList.toggle('open');this.setAttribute('aria-expanded',n.classList.contains('open'))">Menu <span aria-hidden="true">☰</span></button><div class="acct" id="bsacct"></div><div class="tabs" data-sport="epl"><a href="/epl/" class="on">Today</a><div class="dd"><button type="button" class="ddb" aria-expanded="false" aria-haspopup="true"><span class="ddl"><b>Sports</b><small class="dds">NFL, NBA, college, soccer, cups</small></span> <i aria-hidden="true">▾</i></button><span class="ddh">Sports</span><div class="ddm"><a href="/boards/" class="">NFL<small>Props, parlays, every game</small></a><a href="/nba/" class="">NBA<small>Tonight's games and players</small></a><a href="/cbb/" class="">College basketball<small>Every Division I game line</small></a><a href="/cfb/" class="">College football<small>Bowls and the playoff, game lines</small></a><a href="/nhl/" class="">NHL<small>Every game's line and our rating</small></a><a href="/sports/" class="">Every sport and cup<small>Champions League, Bundesliga, La Liga, MLS, cups</small></a></div></div><div class="dd on"><button type="button" class="ddb" aria-expanded="false" aria-haspopup="true"><span class="ddl"><b>Games</b><small class="dds">Matchup Boards, Game previews, News desk, Live, Heat Map</small></span> <i aria-hidden="true">▾</i></button><span class="ddh">Games</span><div class="ddm"><a href="/epl/" class="on">Matchup Boards<small>One board per game</small></a><a href="/epl/previews/" class="">Game previews<small>The read before the bet</small></a><a href="/epl/news/" class="">News desk<small>Who is out, doubtful or back</small></a><a href="/epl/live/" class="">Live<small>Scores against the model</small></a><a href="/epl/heat/" class="on">Heat Map<small>Every edge on one screen</small></a></div></div><div class="dd"><button type="button" class="ddb" aria-expanded="false" aria-haspopup="true"><span class="ddl"><b>Picks</b><small class="dds">Model&#x27;s Best, Mismatch Board, Trend check, Hunches, First goalscorer, Either-or scorers</small></span> <i aria-hidden="true">▾</i></button><span class="ddh">Picks</span><div class="ddm"><a href="/epl/best/" class="">Model's Best<small>The strongest reads in one list</small></a><a href="/epl/mismatches/" class="">Mismatch Board<small>Soft and tough matchups</small></a><a href="/epl/trends/" class="">Trend check<small>Hot streaks against the line</small></a><a href="/epl/hunches/" class="">Hunches<small>Three signals agree</small></a><a href="/epl/first/" class="">First goalscorer<small>Who scores first</small></a><a href="/epl/pairs/" class="">Either-or scorers<small>Two names, one leg</small></a></div></div><div class="dd"><button type="button" class="ddb" aria-expanded="false" aria-haspopup="true"><span class="ddl"><b>Slip tools</b><small class="dds">Parlay Builder, Line shop, Boost finder</small></span> <i aria-hidden="true">▾</i></button><span class="ddh">Slip tools</span><div class="ddm"><a href="/epl/build/" class="">Parlay Builder<small>Build a slip, see its chance</small></a><a href="/epl/shop/" class="">Line shop<small>FanDuel against DraftKings</small></a><a href="/epl/boost/" class="">Boost finder<small>The best slip for a boost</small></a></div></div><div class="dd"><button type="button" class="ddb" aria-expanded="false" aria-haspopup="true"><span class="ddl"><b>Players</b><small class="dds">All players, Teams, Stock Market, Usage trends</small></span> <i aria-hidden="true">▾</i></button><span class="ddh">Players</span><div class="ddm"><a href="/epl/players/" class="">All players<small>Projections, chances, last five</small></a><a href="/epl/teams/" class="">Teams<small>Form, ranks, who is out</small></a><a href="/epl/stocks/" class="">Stock Market<small>Who is rising and falling</small></a><a href="/epl/usage/" class="">Usage trends<small>Rising and falling roles</small></a></div></div><div class="dd"><button type="button" class="ddb" aria-expanded="false" aria-haspopup="true"><span class="ddl"><b>Fantasy</b><small class="dds">Fantasy, My team, Who should I start?, Transfer planner, Fixture planner</small></span> <i aria-hidden="true">▾</i></button><span class="ddh">Fantasy</span><div class="ddm"><a href="/epl/fantasy/" class="">Fantasy<small>Who to start this round</small></a><a href="/epl/team/" class="">My team<small>Your fifteen: best eleven, captain</small></a><a href="/epl/compare/" class="">Who should I start?<small>Players side by side</small></a><a href="/epl/transfers/" class="">Transfer planner<small>Best buys by price and fixtures</small></a><a href="/epl/fixtures/" class="">Fixture planner<small>Six gameweeks, shaded</small></a></div></div><div class="dd"><button type="button" class="ddb" aria-expanded="false" aria-haspopup="true"><span class="ddl"><b>Play</b><small class="dds">Beat the model, Last Man Standing, Chats &amp; feed, Tailgate</small></span> <i aria-hidden="true">▾</i></button><span class="ddh">Play</span><div class="ddm"><a href="/epl/beat/" class="">Beat the model<small>Your five against its five</small></a><a href="/epl/lms/" class="">Last Man Standing<small>One team a round, never twice</small></a><a href="/messages/" class="">Chats & feed<small>DMs, group chats, the Lounge</small></a><a href="/social/" class="">Tailgate<small>Slips people posted</small></a></div></div><div class="dd"><button type="button" class="ddb" aria-expanded="false" aria-haspopup="true"><span class="ddl"><b>Results</b><small class="dds">Receipts, Season, Missed by one, How BetSweep picks, How to read BetSweep, Every page</small></span> <i aria-hidden="true">▾</i></button><span class="ddh">Results</span><div class="ddm"><a href="/epl/receipts/" class="">Receipts<small>Every game, graded</small></a><a href="/epl/season/" class="">Season<small>The season, graded</small></a><a href="/epl/badbeats/" class="">Missed by one<small>One short</small></a><a href="/epl/how/" class="">How BetSweep picks<small>The method and the proof</small></a><a href="/epl/guide/" class="">How to read BetSweep<small>Chances, prices, tags</small></a><a href="/epl/all/" class="">Every page<small>The whole sport on one screen</small></a></div></div></div></div></nav>
+<script>(function(){var n=document.getElementById("sitenav");if(window.matchMedia("(max-width:1240px)").matches){var c=n.querySelector(".dd.on");if(c)c.classList.add("open");}n.querySelectorAll(".ddb").forEach(function(b){b.addEventListener("click",function(e){e.stopPropagation();var dd=b.parentNode,o=!dd.classList.contains("open");n.querySelectorAll(".dd.open").forEach(function(x){x.classList.remove("open");x.querySelector(".ddb").setAttribute("aria-expanded","false");});if(o){dd.classList.add("open");b.setAttribute("aria-expanded","true");}});});document.addEventListener("click",function(e){if(e.target.closest&&(e.target.closest("#sitenav .tabs")||e.target.closest("#sitenav .menu")))return;n.querySelectorAll(".dd.open").forEach(function(x){x.classList.remove("open");});});document.addEventListener("keydown",function(e){if(e.key==="Escape")n.querySelectorAll(".dd.open").forEach(function(x){x.classList.remove("open");});});})();</script>
+<script>(function(){var n=document.getElementById("sitenav"),d=document.documentElement.style;d.setProperty("--bs-inset","0px");d.setProperty("--bs-top","0px");var r=n.getBoundingClientRect(),l=Math.round(r.left),t=Math.round(r.top+(window.scrollY||0));if(l>0)d.setProperty("--bs-inset",l+"px");if(t>0&&t<40)d.setProperty("--bs-top",t+"px");var a=n.querySelector(".tabs a.on"),tb=n.querySelector(".tabs");if(a&&tb&&tb.scrollWidth>tb.clientWidth)tb.scrollLeft=a.offsetLeft-tb.offsetLeft-40;})();</script>
+
+<style>
+.hm{max-width:1280px;margin:0 auto}
+.hm-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
+.hm-bar button{min-height:40px;padding:0 14px;border-radius:8px;border:1.5px solid var(--line);background:var(--chalk);color:var(--ink);font-family:var(--display);font-weight:800;font-size:14px;letter-spacing:.05em;text-transform:uppercase;cursor:pointer}
+.hm-bar button[aria-pressed=true]{background:#E32920;border-color:#E32920;color:#F1E8D7}
+.hm-bar button:focus-visible{outline:2px solid #E32920;outline-offset:2px}
+.hm-what{flex:1 1 260px;margin:0;font-size:13.5px;line-height:1.4;color:var(--mute)}
+.hm-map{position:relative;width:100%;background:#0D171E;border-radius:10px;overflow:hidden;user-select:none}
+.hm-sec{position:absolute;box-sizing:border-box;border:2px solid #0D171E;background:#0D171E}
+.hm-sec > b{position:absolute;left:0;right:0;top:0;height:18px;padding:0 5px;font:800 11.5px/18px var(--display);letter-spacing:.08em;text-transform:uppercase;color:#98A6B3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hm-sec > b small{font-weight:600;letter-spacing:.04em;margin-left:6px}
+.hm-t{position:absolute;box-sizing:border-box;border:1px solid #0D171E;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden;cursor:pointer;color:#F1E8D7;text-decoration:none;padding:2px}
+.hm-t:focus-visible{outline:2px solid #F1E8D7;outline-offset:-3px;z-index:2}
+.hm-t.on{outline:2px solid #F1E8D7;outline-offset:-3px;z-index:2}
+.hm-t[style*='#0D171E'] > *{text-shadow:none}
+.hm-t > b{font:900 italic var(--fs,18px)/1 var(--display);letter-spacing:.02em;text-shadow:0 1px 2px rgba(0,0,0,.45);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.hm-t > i{font:700 normal calc(var(--fs,18px)*.62)/1.15 var(--display);letter-spacing:.02em;text-shadow:0 1px 2px rgba(0,0,0,.45);white-space:nowrap}
+.hm-t > small{font:600 calc(var(--fs,18px)*.5)/1.2 var(--display);opacity:.85;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.hm-t.xs > i,.hm-t.xs > small{display:none} .hm-t.s > small{display:none}
+.hm-key{display:flex;align-items:center;gap:8px;margin:10px 0 0;font:700 12.5px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.hm-key i{flex:1;max-width:420px;height:12px;border-radius:3px;background:linear-gradient(90deg,#E32920,#7c2a26 30%,#22313b 50%,#2f6e52 70%,#58CC91)}
+.hm-pick{margin:12px 0 0;border:1px solid var(--line);border-left:4px solid #E32920;border-radius:10px;padding:10px 14px;font-size:14.5px;line-height:1.45;color:var(--ink)}
+.hm-pick h3{margin:0 0 2px;font:800 italic 20px/1.1 var(--display);letter-spacing:.01em}
+.hm-pick a{color:var(--ink);font-weight:700}
+.hm-none{margin:0;padding:24px 14px;text-align:center;color:var(--mute)}
+.hm-foot{margin:12px 0 0;font-size:12.5px;color:var(--mute)}
+</style>
+<div class="top">
+  <div class="mast">
+    <h1><small>Premier League</small><b>Heat Map</b></h1>
+    <p>Every Premier League game still to start on one screen: each side a tile, sized by the book&#x27;s win chance and coloured by the model&#x27;s edge.</p>
+  </div>
+  <nav class="nav" aria-label="jump to"></nav>
+</div>
+<div class="spwrap">
+<section class="hm" id="hm"><div class="hm-bar" id="hmbar" role="group" aria-label="Colour the map by"><button type="button" data-m="edge" aria-pressed="true">Model edge</button><button type="button" data-m="tot" aria-pressed="false">Totals</button><p class="hm-what" id="hmwhat"></p></div><div class="hm-map" id="hmmap" aria-label="Heat map of 10 games"></div><div class="hm-key" aria-hidden="true"><span id="hmkl"></span><i></i><span id="hmkr"></span></div><div class="hm-pick" id="hmpick" hidden aria-live="polite"></div><p class="hm-foot">Tap a tile for its numbers. The chances are the model's, not guarantees. 21+ | Gamble responsibly.</p></section><script>window.__HM = {"kind":"soccer","cap":{"pts":6.0,"pct":8.0,"tot":8.0,"mv":3.0,"hot":30.0},"modes":[["edge","Model edge"],["tot","Totals"]],"games":[{"k":"BRE-NEW","t":"NEW @ BRE","ko":"Sat 12/19 6:30 AM","by":"DraftKings","side":[{"ab":"BRE","nm":"Brentford","w":0.4879381737104156,"e":0.7,"u":"pct","ln":"Brentford -105","bk":49.0,"md":50.0},{"ab":"DRAW","nm":"Draw","w":0.24743927176409447,"e":0.9,"u":"pct","ln":"Draw +285","bk":25.0,"md":26.0},{"ab":"NEW","nm":"Newcastle","w":0.26462255452548994,"e":-1.6,"u":"pct","ln":"Newcastle +260","bk":26.0,"md":25.0}],"tot":[{"ab":"O","nm":"Over 2.5","w":0.5,"e":-0.7,"u":"pct","bk":59.0,"md":59.0},{"ab":"U","nm":"Under 2.5","w":0.5,"e":0.7,"u":"pct","bk":41.0,"md":41.0}],"mt":"model 3.0 goals"},{"k":"BOU-COV","t":"COV @ BOU","ko":"Sat 12/19 9:00 AM","by":"DraftKings","side":[{"ab":"BOU","nm":"Bournemouth","w":0.6884913938575767,"e":1.7,"u":"pct","ln":"Bournemouth -255","bk":69.0,"md":71.0},{"ab":"DRAW","nm":"Draw","w":0.19169760377995274,"e":-1.0,"u":"pct","ln":"Draw +400","bk":19.0,"md":18.0},{"ab":"COV","nm":"Coventry City","w":0.11981100236247046,"e":-0.7,"u":"pct","ln":"Coventry City +700","bk":12.0,"md":11.0}],"tot":[],"mt":"model 3.5 goals"},{"k":"LEE-FUL","t":"FUL @ LEE","ko":"Sat 12/19 9:00 AM","by":"DraftKings","side":[{"ab":"LEE","nm":"Leeds","w":0.5293551491819057,"e":-6.4,"u":"pct","ln":"Leeds -125","bk":53.0,"md":47.0},{"ab":"DRAW","nm":"Draw","w":0.25409047160731474,"e":4.4,"u":"pct","ln":"Draw +275","bk":25.0,"md":30.0},{"ab":"FUL","nm":"Fulham","w":0.21655437921077958,"e":2.0,"u":"pct","ln":"Fulham +340","bk":22.0,"md":24.0}],"tot":[{"ab":"O","nm":"Over 2.5","w":0.5,"e":-5.6,"u":"pct","bk":48.0,"md":43.0},{"ab":"U","nm":"Under 2.5","w":0.5,"e":5.6,"u":"pct","bk":52.0,"md":57.0}],"mt":"model 2.4 goals"},{"k":"MCI-HUL","t":"HUL @ MCI","ko":"Sat 12/19 9:00 AM","by":"DraftKings","side":[{"ab":"MCI","nm":"Man City","w":0.7692307692307692,"e":-18.9,"u":"pct","ln":"Man City -425","bk":77.0,"md":58.0},{"ab":"DRAW","nm":"Draw","w":0.13574660633484162,"e":11.3,"u":"pct","ln":"Draw +600","bk":14.0,"md":25.0},{"ab":"HUL","nm":"Hull City","w":0.09502262443438914,"e":7.6,"u":"pct","ln":"Hull City +900","bk":10.0,"md":17.0}],"tot":[],"mt":"model 2.8 goals"},{"k":"LIV-TOT","t":"TOT @ LIV","ko":"Sat 12/19 11:30 AM","by":"DraftKings","side":[{"ab":"LIV","nm":"Liverpool","w":0.5003498950314905,"e":4.6,"u":"pct","ln":"Liverpool -110","bk":50.0,"md":55.0},{"ab":"DRAW","nm":"Draw","w":0.24492652204338694,"e":1.8,"u":"pct","ln":"Draw +290","bk":24.0,"md":26.0},{"ab":"TOT","nm":"Spurs","w":0.2547235829251224,"e":-6.4,"u":"pct","ln":"Spurs +275","bk":25.0,"md":19.0}],"tot":[{"ab":"O","nm":"Over 2.5","w":0.5,"e":-7.5,"u":"pct","bk":58.0,"md":50.0},{"ab":"U","nm":"Under 2.5","w":0.5,"e":7.5,"u":"pct","bk":42.0,"md":50.0}],"mt":"model 2.7 goals"},{"k":"BHA-IPS","t":"IPS @ BHA","ko":"Sun 12/20 8:00 AM","by":"DraftKings","side":[{"ab":"BHA","nm":"Brighton","w":0.7162980353391819,"e":1.9,"u":"pct","ln":"Brighton -310","bk":72.0,"md":73.0},{"ab":"DRAW","nm":"Draw","w":0.17224762140121092,"e":0.2,"u":"pct","ln":"Draw +450","bk":17.0,"md":17.0},{"ab":"IPS","nm":"Ipswich Town","w":0.11145434325960706,"e":-2.0,"u":"pct","ln":"Ipswich Town +750","bk":11.0,"md":9.0}],"tot":[],"mt":"model 3.3 goals"},{"k":"NFO-EVE","t":"EVE @ NFO","ko":"Sun 12/20 8:00 AM","by":"DraftKings","side":[{"ab":"NFO","nm":"Nott'm Forest","w":0.4415051093496324,"e":-0.1,"u":"pct","ln":"Nott'm Forest +115","bk":44.0,"md":44.0},{"ab":"DRAW","nm":"Draw","w":0.28335402540349536,"e":1.1,"u":"pct","ln":"Draw +235","bk":28.0,"md":29.0},{"ab":"EVE","nm":"Everton","w":0.27514086524687237,"e":-1.0,"u":"pct","ln":"Everton +245","bk":28.0,"md":27.0}],"tot":[{"ab":"O","nm":"Over 2.5","w":0.5,"e":-0.3,"u":"pct","bk":46.0,"md":46.0},{"ab":"U","nm":"Under 2.5","w":0.5,"e":0.3,"u":"pct","bk":54.0,"md":54.0}],"mt":"model 2.5 goals"},{"k":"SUN-CRY","t":"CRY @ SUN","ko":"Sun 12/20 8:00 AM","by":"DraftKings","side":[{"ab":"SUN","nm":"Sunderland","w":0.411776367961935,"e":0.4,"u":"pct","ln":"Sunderland +130","bk":41.0,"md":42.0},{"ab":"DRAW","nm":"Draw","w":0.28271213322759714,"e":0.0,"u":"pct","ln":"Draw +235","bk":28.0,"md":28.0},{"ab":"CRY","nm":"Crystal Palace","w":0.3055114988104679,"e":-0.4,"u":"pct","ln":"Crystal Palace +210","bk":31.0,"md":30.0}],"tot":[{"ab":"O","nm":"Over 2.5","w":0.5,"e":3.5,"u":"pct","bk":48.0,"md":51.0},{"ab":"U","nm":"Under 2.5","w":0.5,"e":-3.5,"u":"pct","bk":52.0,"md":49.0}],"mt":"model 2.7 goals"},{"k":"ARS-MUN","t":"MUN @ ARS","ko":"Sun 12/20 10:30 AM","by":"DraftKings","side":[{"ab":"ARS","nm":"Arsenal","w":0.6956875508543531,"e":-4.8,"u":"pct","ln":"Arsenal -285","bk":70.0,"md":65.0},{"ab":"DRAW","nm":"Draw","w":0.17900732302685107,"e":4.0,"u":"pct","ln":"Draw +425","bk":18.0,"md":22.0},{"ab":"MUN","nm":"Man Utd","w":0.12530512611879577,"e":0.8,"u":"pct","ln":"Man Utd +650","bk":13.0,"md":13.0}],"tot":[],"mt":"model 3.0 goals"},{"k":"CHE-AVL","t":"AVL @ CHE","ko":"Mon 12/21 2:00 PM","by":"DraftKings","side":[{"ab":"CHE","nm":"Chelsea","w":0.47291361639824303,"e":-1.2,"u":"pct","ln":"Chelsea +100","bk":47.0,"md":46.0},{"ab":"DRAW","nm":"Draw","w":0.24890190336749632,"e":-0.0,"u":"pct","ln":"Draw +280","bk":25.0,"md":25.0},{"ab":"AVL","nm":"Aston Villa","w":0.2781844802342606,"e":1.3,"u":"pct","ln":"Aston Villa +240","bk":28.0,"md":29.0}],"tot":[],"mt":"model 3.3 goals"}],"players":[],"oneday":false,"root":"/epl/"};</script>
+</div>
+<script>
+(function(){
+  var D = window.__HM, map = document.getElementById('hmmap'), bar = document.getElementById('hmbar'), pick = document.getElementById('hmpick'), what = document.getElementById('hmwhat'), keyl = document.getElementById('hmkl'), keyr = document.getElementById('hmkr');
+  if(!D || !map) return;
+  var mode = 'edge', ROOT = D.root || './';
+  var WHAT = {edge: D.kind === 'nhl' || D.kind === 'soccer' ? "Tile size = the book's win chance. Colour = the model's win chance against the book's (vig off): green, the model likes that side more." : "Tile size = the book's win chance. Colour = the model's margin against the book's spread, in points: green, the model likes that side more.",
+              tot: "Each game split into Over and Under. Colour = the model's total against the book's: green, the model leans that way.",
+              mv: "Tile size = the book's win chance. Colour = how far the spread moved since the first price we saved: green, the market moved toward that side.",
+              pl: "Every player on tonight's board, by team. Size = projected points. Colour = his last ten games' points against his season average: green is hot, red is cold."};
+  function val(t){ return mode === 'mv' ? t.mv : t.e; }
+  function capOf(t){ return D.cap[mode === 'mv' ? 'mv' : t.u] || 6; }
+  function mix(a, b, f){ var x = parseInt(a, 16), y = parseInt(b, 16); var r = Math.round(((x >> 16) & 255) * (1 - f) + ((y >> 16) & 255) * f), g = Math.round(((x >> 8) & 255) * (1 - f) + ((y >> 8) & 255) * f), bl = Math.round((x & 255) * (1 - f) + (y & 255) * f); return 'rgb(' + r + ',' + g + ',' + bl + ')'; }
+  function color(t){ var v = val(t); if(v == null) return '#22313b'; var f = Math.max(-1, Math.min(1, v / capOf(t))); if(Math.abs(f) < 0.04) return '#22313b';
+    return f > 0 ? (f < 0.5 ? mix('22313b', '2f6e52', f * 2) : mix('2f6e52', '58CC91', (f - 0.5) * 2)) : (-f < 0.5 ? mix('22313b', '7c2a26', -f * 2) : mix('7c2a26', 'E32920', (-f - 0.5) * 2)); }
+  function sgn(v, d){ return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(d == null ? 1 : d); }
+  function lab(t){ var v = val(t); if(v == null) return '–'; if(mode === 'pl') return sgn(v, 0) + '%'; if(mode === 'mv') return sgn(v) + ' pts'; return t.u === 'pct' ? sgn(v) + '%' : sgn(v) + (t.u === 'tot' ? '' : ' pts'); }
+  function sub(t){ if(mode === 'pl') return t.pj + ' proj'; if(mode === 'tot') return t.nm; return t.ln || ''; }
+  // squarified treemap (Bruls, Huizing, van Wijk) of items with .w into the rectangle x,y,w,h
+  function squarify(items, x, y, w, h){
+    var tot = items.reduce(function(s, i){ return s + i.w; }, 0), out = []; if(!tot || w <= 0 || h <= 0) return out;
+    var sc = w * h / tot, rest = items.map(function(i){ return {it: i, a: i.w * sc}; }).sort(function(p, q){ return q.a - p.a; });
+    function worst(row, side){ var s = 0, mx = 0, mn = Infinity; row.forEach(function(r){ s += r.a; mx = Math.max(mx, r.a); mn = Math.min(mn, r.a); }); var s2 = s * s, l2 = side * side; return Math.max(l2 * mx / s2, s2 / (l2 * mn)); }
+    while(rest.length){
+      var side = Math.min(w, h), row = [rest[0]], i = 1;
+      while(i < rest.length && worst(row.concat([rest[i]]), side) <= worst(row, side)){ row.push(rest[i]); i++; }
+      rest = rest.slice(i); var s = row.reduce(function(a, r){ return a + r.a; }, 0);
+      if(w >= h){ var cw = s / h, cy = y; row.forEach(function(r){ var rh = r.a / cw; out.push({it: r.it, x: x, y: cy, w: cw, h: rh}); cy += rh; }); x += cw; w -= cw; }
+      else { var ch = s / w, cx = x; row.forEach(function(r){ var rw = r.a / ch; out.push({it: r.it, x: cx, y: y, w: rw, h: ch}); cx += rw; }); y += ch; h -= ch; }
+    }
+    return out;
+  }
+  function secs(){ if(mode === 'pl') return D.players; return D.games.map(function(g){ return {k: g.k, t: g.t, ko: g.ko, side: mode === 'tot' ? g.tot : g.side}; }).filter(function(g){ return g.side && g.side.length; }); }
+  function draw(){
+    var S = secs(), W = map.clientWidth; map.innerHTML = '';
+    if(!S.length){ map.style.height = 'auto'; map.innerHTML = '<p class="hm-none">Nothing to map right now: no game still to start has a posted line. The map fills in when the next slate is priced.</p>'; return; }
+    var area = mode === 'pl' ? 26000 : (W < 600 ? 15000 : 21000), n = mode === 'pl' ? S.reduce(function(a, s){ return a + s.side.length; }, 0) / 3 : S.length;
+    var H = Math.round(Math.max(W < 600 ? 360 : Math.min(W * 0.5, 640), n * area / W)); map.style.height = H + 'px';
+    var R = squarify(S.map(function(s){ return {w: mode === 'pl' ? s.side.reduce(function(a, t){ return a + t.w; }, 0) : 1, s: s}; }), 0, 0, W, H);
+    R.forEach(function(r){
+      var s = r.it.s, sec = document.createElement('div'); sec.className = 'hm-sec'; sec.style.cssText = 'left:' + r.x + 'px;top:' + r.y + 'px;width:' + r.w + 'px;height:' + r.h + 'px';
+      var hb = r.h > 60 && r.w > 70; if(hb){ var b = document.createElement('b'); b.textContent = s.t; if(s.ko && r.w > 150){ var sm = document.createElement('small'); sm.textContent = D.oneday ? s.ko.replace(/^\w+ \d+\/\d+ /, '') : s.ko.replace(/^\w+ /, ''); b.appendChild(sm); } sec.appendChild(b); }
+      var top = hb ? 18 : 0, iw = r.w - 4, ih = r.h - 4 - top;
+      squarify(mode === 'pl' ? s.side : s.side.map(function(t){ return Object.assign({}, t, {w: Math.max(t.w, 0.22)}); }), 0, top, iw, ih).forEach(function(q){
+        var t = q.it, a = document.createElement('button'); a.type = 'button'; a.className = 'hm-t';
+        a.style.cssText = 'left:' + q.x + 'px;top:' + q.y + 'px;width:' + q.w + 'px;height:' + q.h + 'px;background:' + color(t); var fv = val(t); if(fv != null && fv / capOf(t) > 0.6) a.style.color = '#0D171E', a.style.textShadow = 'none';
+        var m = Math.min(q.w, q.h), fs = Math.max(10, Math.min(30, Math.min(q.w / Math.max(3, String(t.ab).length * 0.62), q.h * 0.34)));
+        a.style.setProperty('--fs', fs.toFixed(1) + 'px'); if(m < 34 || q.w < 46) a.classList.add('xs'); else if(m < 62) a.classList.add('s');
+        var nm = mode === 'pl' ? String(t.ab).replace(/^(\S)\S*\s+/, '$1. ') : t.ab;
+        a.innerHTML = '<b></b><i></i><small></small>'; a.children[0].textContent = nm; a.children[1].textContent = lab(t); a.children[2].textContent = sub(t);
+        a.setAttribute('aria-label', (mode === 'pl' ? t.ab : (t.nm || t.ab) + ', ' + s.t) + ': ' + lab(t));
+        a.addEventListener('click', function(){ [].forEach.call(map.querySelectorAll('.hm-t.on'), function(x){ x.classList.remove('on'); }); a.classList.add('on'); show(t, s); });
+        sec.appendChild(a);
+      });
+      map.appendChild(sec);
+    });
+  }
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); }
+  function show(t, s){
+    var h = '', k = t.k || s.k, link = ROOT + '#' + encodeURIComponent(k);
+    if(mode === 'pl') h = '<h3>' + esc(t.ab) + '</h3><p>Projected <b>' + t.pj + '</b> points tonight. Last ten games <b>' + t.l10 + '</b> a game against <b>' + t.av + '</b> on the season (' + lab(t) + ').</p>';
+    else if(mode === 'tot') h = '<h3>' + esc(t.nm) + ' <small>' + esc(s.t) + '</small></h3><p>' + (t.u === 'pct' ? 'Book <b>' + t.bk + '%</b>, model <b>' + t.md + '%</b> (' + lab(t) + ').' : 'Model total <b>' + t.mt + '</b> against the book\'s ' + esc(t.nm.replace(/^\w+ /, '')) + ' (' + lab(t) + ').') + '</p>';
+    else if(mode === 'mv') h = '<h3>' + esc(t.nm) + ' <small>' + esc(s.t) + '</small></h3><p>Now <b>' + esc(t.ln) + '</b>, first saved at <b>' + esc(t.was || '–') + '</b> (' + lab(t) + ' toward ' + esc(t.ab) + ').</p>';
+    else h = '<h3>' + esc(t.nm) + ' <small>' + esc(s.t) + '</small></h3><p>' + (t.u === 'pct' ? esc(t.ln) + ': book <b>' + t.bk + '%</b> to win, model <b>' + t.md + '%</b> (' + lab(t) + ').' : '<b>' + esc(t.ln) + '</b>: the model has ' + esc(t.ab) + ' ' + (t.mm >= 0 ? 'winning by ' : 'losing by ') + Math.abs(t.mm).toFixed(1) + ' (' + lab(t) + ' against the spread). Book ' + t.bk + '% to win.') + '</p>';
+    pick.innerHTML = h + '<p><a href="' + esc(link) + '">Open the game on the board</a></p>'; pick.hidden = false;
+  }
+  function setMode(m){ mode = m; [].forEach.call(bar.querySelectorAll('button'), function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-m') === m ? 'true' : 'false'); });
+    what.textContent = WHAT[m]; var c = m === 'pl' ? D.cap.hot : m === 'mv' ? D.cap.mv : m === 'tot' ? D.cap[D.kind === 'soccer' ? 'pct' : 'tot'] : D.cap[D.kind === 'nhl' || D.kind === 'soccer' ? 'pct' : 'pts'];
+    var u = m === 'pl' || D.kind === 'nhl' || D.kind === 'soccer' ? '%' : ''; keyl.textContent = '−' + c + u; keyr.textContent = '+' + c + u; pick.hidden = true; draw(); }
+  bar.addEventListener('click', function(e){ var b = e.target.closest('button[data-m]'); if(b) setMode(b.getAttribute('data-m')); });
+  var rt; window.addEventListener('resize', function(){ clearTimeout(rt); rt = setTimeout(draw, 120); });
+  setMode('edge');
+})();
+</script>
+<nav class="nx" aria-label="Where to next"><h2>Where to next</h2><div class="nxl"><a href="/epl/best/"><b>Model&#x27;s Best</b><small>The strongest reads in one list</small></a><a href="/epl/mismatches/"><b>Mismatch Board</b><small>Soft and tough matchups</small></a><a href="/epl/trends/"><b>Trend check</b><small>Hot streaks against the line</small></a></div></nav>
+<p style="max-width:1360px;margin:10px auto 40px;padding:0 16px;color:var(--mute);font-size:12px;line-height:1.5">Information and analysis only, not betting advice; no outcome is guaranteed. 21+ (18+ where permitted). Problem gambling help: 1-800-GAMBLER. BetSweep is not affiliated with FanDuel or the NFL. Follow <a href="https://x.com/bet_sweep" style="color:var(--ink)">@bet_sweep on X</a> and <a href="https://www.instagram.com/bet_sweep" style="color:var(--ink)">Instagram</a>. Questions, corrections or a leg that graded wrong: <a href="mailto:support@betsweep.co" style="color:var(--ink)">support@betsweep.co</a>. BetSweep may earn a commission when you bet through links on this site; it never changes a pick or a grade (<a href="/responsible-gambling/" style="color:var(--ink)">disclosures</a>). © 2026 BetSweep LLC. BetSweep™ is a trademark of BetSweep LLC (U.S. Serial No. 50169404). · <a href="/guide/" style="color:var(--ink)">How to read BetSweep</a> · <a href="/how/#data" style="color:var(--ink)">Data sources</a> · <a href="/terms/" style="color:var(--ink)">Terms</a> · <a href="/privacy/" style="color:var(--ink)">Privacy</a> · <a href="/responsible-gambling/" style="color:var(--ink)">Responsible gambling</a>.</p><nav class="apptabs" aria-label="app tabs"><a href="/" class=""><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span>Today</span></a><a href="/boards/" class=""><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg><span>Boards</span></a><a href="/build/" class=""><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/><circle cx="12" cy="12" r="9"/></svg><span>Builder</span></a><a href="/live/" class=""><svg viewBox="0 0 24 24"><path d="M4 12h3l2-6 4 12 2-6h5"/></svg><span>Live</span></a><a href="/sports/" class="spt "><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9" ry="5.5" transform="rotate(-35 12 12)"/><path d="M9.5 14.5l5-5M10 11.5l2.5 2.5M11.8 9.7l2.5 2.5"/></svg><span>NFL</span></a></nav>
+<script src="/s/app-8264149e25.js" defer></script>
+</body>
+</html>
