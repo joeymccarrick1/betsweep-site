@@ -148,7 +148,7 @@ window.bsPushKeep = window.bsPushKeep || (function(){
   document.addEventListener('bs-account', function(e){ if(e.detail && e.detail.user && window.bsPushKeep && location.pathname.indexOf('/me/') !== 0) setTimeout(function(){ window.bsPushKeep.keep(false); }, 1500); });
   document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'visible' && window.bsAccount && window.bsAccount.user && window.bsPushKeep && location.pathname.indexOf('/me/') !== 0) window.bsPushKeep.keep(false); });
   // ---- which browser-storage keys follow the account (everything a person builds; not caches) ----
-  var SYNC = /^bs_(bankroll(?:_plan)?|clv_w\d+|log_w\d+|slips?_w\d+|slipk_w\d+|slipg_w\d+|slipmeta_w\d+|trade_\d+|manual|teams|team_cur|sleeper_user|sleeper_league|team_mode|tip|tracked.*|dfs_saved|dfs_lu_.*|dfs_site|dfs_fmt|dfs_sal_.*|handle|survivor)$/;
+  var SYNC = /^bs_(bankroll(?:_plan)?|clv_w\d+|log_w\d+|slips?_w\d+|slipk_w\d+|slipg_w\d+|slipmeta_w\d+|trade_\d+|manual|teams|team_cur|sleeper_user|sleeper_league|team_mode|tip|tracked.*|dfs_saved|dfs_lu_.*|dfs_site|dfs_fmt|dfs_sal_.*|handle|survivor|watch)$/;   /* 12/16 watch: winwatch.py */
   var META_KEY = 'bs_sync_meta', meta = {}; try{ meta = JSON.parse(localStorage.getItem(META_KEY)||'{}')||{}; }catch(e){}
   function saveMeta(){ try{ localStorage.setItem(META_KEY, JSON.stringify(meta)); }catch(e){} }
   var user = null, pending = {}, timer = null, ready = false;
@@ -349,7 +349,7 @@ window.bsPushKeep = window.bsPushKeep || (function(){
   var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
   var standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
   var path = location.pathname.replace(/index\.html$/, '');
-  if(/^\/(nba|cbb|nhl|cfb|epl|bundesliga|laliga|seriea|mls|ligue1|ucl|europa|conference|facup|carabao|copadelrey|dfbpokal|coppaitalia)(\/|$)/.test(path)) return;   // the cash alert covers NFL BetSweep slips only
+  if(/^\/(nba|cbb|nhl|mlb|cfb|epl|bundesliga|laliga|seriea|mls|ligue1|ucl|europa|conference|facup|carabao|copadelrey|dfbpokal|coppaitalia)(\/|$)/.test(path)) return;   // the cash alert covers NFL BetSweep slips only
   function get(k, st){ try { return JSON.parse((st || localStorage).getItem(k) || 'null'); } catch(e){ return null; } }
   function set(k, v, st){ try { (st || localStorage).setItem(k, JSON.stringify(v)); } catch(e){} }
   function del(k, st){ try { (st || localStorage).removeItem(k); } catch(e){} }
@@ -425,6 +425,86 @@ window.bsPushKeep = window.bsPushKeep || (function(){
       });
     }, 300);
   });
+})();
+
+/* "Tell me if it wins" (owner 12/16). winwatch.py says how it works. */
+(function(){
+  var K = window.bsPushKeep, AA = window.bsAlertAsk;
+  var KEY = 'bs_watch', DEV = 'bs_watch_dev', WANT = 'bs_watch_want', DAY = 864e5, KEEP = 5 * DAY;
+  var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  var standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  function get(k){ try { var a = JSON.parse(localStorage.getItem(k) || '[]'); return Array.isArray(a) ? a : []; } catch(e){ return []; } }
+  function put(k, a){ try { if(a.length) localStorage.setItem(k, JSON.stringify(a)); else localStorage.removeItem(k); } catch(e){} }
+  function track(n, p){ try { if(window.bsTrack) window.bsTrack(n, p || {}); } catch(e){} }
+  function user(){ return (window.bsAccount || {}).user || null; }
+  function fresh(a){ var t = Date.now(); return a.filter(function(s){ return s && s.id && t - (+s.at || 0) < KEEP; }); }
+  function merge(a, b){ var seen = {}, out = []; a.concat(b).forEach(function(s){ if(s && s.id && !seen[s.id]){ seen[s.id] = 1; out.push(s); } }); return fresh(out).slice(-30); }
+  function sig(legs){ return (legs || []).map(function(l){ return String(l.sp || 'nfl').toLowerCase() + ':' + (l.k || l.id || ''); }).sort().join('\n'); }
+  function all(){ return merge(get(KEY), get(DEV)); }
+  /* the slip as the service needs it: its sport, the leg's id in that sport's results file, the game, the words, the NFL key */
+  function compact(rec){
+    return {id: String(rec.id), name: String(rec.name || 'Your slip').slice(0, 60), w: rec.w || null, at: Date.now(), odds: rec.odds != null ? rec.odds : null,
+      legs: (rec.legs || []).map(function(l){ var x = {sp: String(l.sp || 'nfl').toLowerCase(), id: String(l.id || l.k || ''), g: l.g != null ? String(l.g) : '', n: String(l.n || '').slice(0, 80)};
+        if(l.l) x.l = String(l.l).slice(0, 60); if(l.k) x.k = String(l.k); return x; })};
+  }
+  function watching(legs){ var s = sig(legs); return !!s && all().some(function(x){ return sig(x.legs) === s; }); }
+  /* signed in: the device's waiting slips join the account's list */
+  function settle(){ if(!user()) return; var d = get(DEV); if(!d.length) return; put(KEY, merge(get(KEY), d)); put(DEV, []); }
+  function on(kind, from){
+    if(!K) return Promise.resolve(false);
+    return K.turnOn().then(function(){ track('watch_on', {from: from || '', kind: kind}); if(AA) AA.paintSw(true);
+      AA.toast('Done. We’ll push you the moment it cashes.'); return true; }, function(e){
+      var t = String(e && (e.message || e));
+      if(typeof Notification !== 'undefined' && Notification.permission === 'denied') AA.toast('Notifications are off for BetSweep. Allow them in Settings to get the alert.');
+      else AA.toast(/not allowed/i.test(t) ? 'Saved. Alerts stay off, so check My BetSweep for the result.' : 'Saved, but alerts could not turn on: ' + t);
+      return false; });
+  }
+  function box(kind, title, html, right, go, from){
+    if(!AA) return false;
+    if(!AA.box('watch', title, html, 'Not Now', right, function(){ go(); }, function(){ track('watch_ask', {kind: kind, a: 'not_now', from: from}); AA.toast('Saved to My BetSweep. No alert.'); })){ AA.toast('Saved. Tap the button again in a moment to turn on the alert.'); return false; }
+    track('watch_ask', {kind: kind, a: 'shown', from: from}); return true;
+  }
+  function ask(from){
+    var T = 'Get a Push When It Wins';
+    if(ios && !standalone){
+      box('ios', T, 'Saved. iPhone sends BetSweep alerts only from the Home Screen app: tap Share ' + (AA ? AA.SHARE : '') + ', then <b>Add to Home Screen</b>, open BetSweep there and sign in' + (user() ? '' : ' (sign in here first and this slip comes with you)') + '.', 'OK', function(){ if(!user() && window.bsAccount && window.bsAccount.signIn) window.bsAccount.signIn({from: 'watch', title: 'Sign in to keep this slip', lead: 'Enter your email and type the code we send (no password). Your watched slip follows you to the Home Screen app.'}); }, from);
+      return;
+    }
+    if(!K || !K.supported()){ AA && AA.toast('Saved to My BetSweep. This browser can’t get alerts.'); return; }
+    if(Notification.permission === 'denied'){ AA.toast('Saved. Notifications are blocked for BetSweep in this browser’s settings, so check My BetSweep for the result.'); return; }
+    if(!user()){
+      box('signin', T, 'We’ll send one push the moment every leg hits. Alerts come with a free BetSweep account: one email code, no password.', 'Sign In', function(){
+        try { localStorage.setItem(WANT, JSON.stringify({t: Date.now(), from: from})); } catch(e){}
+        track('watch_ask', {kind: 'signin', a: 'yes', from: from});
+        if(window.bsAccount && window.bsAccount.signIn) window.bsAccount.signIn({from: 'watch', title: 'Sign in for your win alert', lead: 'Enter your email and type the code we send (no password). One more tap after that turns on the push for when your slip cashes.'});
+      }, from);
+      return;
+    }
+    K.keep(false).then(function(res){
+      if(res && res.sub){ track('watch_on', {from: from, kind: 'already'}); AA.toast('Watching it. We’ll push you the moment it cashes.'); return; }
+      box('push', T, '“BetSweep” will send one push the moment every leg on this slip hits.', 'Allow', function(){ track('watch_ask', {kind: 'push', a: 'yes', from: from}); on('push', from); }, from);
+    });
+  }
+  /* rec: a saved slip {id, name, w, odds, legs: [{sp, id, g, n, l, k}]}; from: 'easy' | 'nfl' | <sport>. Returns false when there is nothing to watch. */
+  function add(rec, from){
+    if(!rec || !rec.legs || !rec.legs.length) return false;
+    var c = compact(rec);
+    if(!watching(c.legs)){ if(user()) put(KEY, merge(get(KEY), [c])); else put(DEV, merge(get(DEV), [c])); }
+    track('watch_tap', {from: from || '', legs: c.legs.length, signed: !!user()});
+    ask(from || '');
+    return true;
+  }
+  document.addEventListener('bs-account', function(e){
+    var u = e.detail && e.detail.user; if(!u) return; settle();
+    var w = null; try { w = JSON.parse(localStorage.getItem(WANT) || 'null'); } catch(x){}
+    if(!w) return; try { localStorage.removeItem(WANT); } catch(x){}
+    if(Date.now() - w.t > 3600e3 || (ios && !standalone) || !K || !K.supported() || Notification.permission === 'denied') return;
+    setTimeout(function(){ K.keep(false).then(function(res){
+      if(res && res.sub){ track('watch_on', {from: w.from || '', kind: 'already'}); AA.toast('You’re signed in. We’ll push you the moment your slip cashes.'); return; }
+      box('after_signin', 'You’re In', 'One more tap: allow notifications and we’ll push you the moment your slip cashes.', 'Allow', function(){ on('after_signin', w.from); }, w.from || '');
+    }); }, 300);
+  });
+  window.bsWatch = {add: add, watching: watching, list: all};
 })();
 
 (function(){

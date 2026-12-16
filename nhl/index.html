@@ -9,6 +9,12 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#d7332a">
 <script>try{var _t=localStorage.getItem("bs_theme");if(_t==="dark"||_t==="light")document.documentElement.setAttribute("data-theme",_t);var _b=localStorage.getItem("bs_book");if(_b==="dk"||_b==="hr")document.documentElement.setAttribute("data-book",_b)}catch(e){}try{if(window.top!==window.self&&window.parent.location.origin===location.origin)document.documentElement.classList.add("bsembed")}catch(e){}</script>
+<script>(function(){try{var on=localStorage.getItem('bs_easy')==='1';if(!on)return;document.documentElement.classList.add('bseasy');
+var q=location.search,p=location.pathname;if(/[?&]full=1/.test(q))return;
+var m=p.match(/^\/(?:(nba|nhl|cbb|cfb|epl|bundesliga|laliga|seriea|mls|ligue1|ucl)\/)?(build\/|boards\/)?$/);
+if(p==='/'||p==='/today/'){location.replace('/easy/');return}
+if(p==='/boards/'||p==='/build/'){location.replace('/easy/?s=nfl');return}
+if(m&&m[1]&&(!m[2]||m[2]==='build/')){location.replace('/easy/?s='+m[1]);return}}catch(e){}})();</script>
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="BetSweep">
 <link rel="canonical" href="https://betsweep.co/nhl/">
@@ -18,9 +24,9 @@
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="NHL odds today: moneylines, puck lines &amp; totals · BetSweep">
 <meta name="twitter:description" content="NHL matchup boards: the posted moneyline, puck line and total for every game from Tue 12/15 to Fri 12/18, with BetSweep&#x27;s own rating beside the line and a…"><meta name="twitter:image" content="https://betsweep.co/og.jpg">
 <script>window.__BS_ACCOUNT={url:"https://fuwiqijgkgbzvnfnsans.supabase.co",key:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ1d2lxaWpna2dienZuZm5zYW5zIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1NDMxNzMsImV4cCI6MjEwODExOTE3M30.cHHSmNne8GWkMvVO5n3DRIyrmC2D0hmpI8DNbOxs7eU",google:false};</script>
-<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script defer src="/account.js?v=f88e0a072f"></script><script defer src="/risk.js?v=2c7e7711db"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script defer src="/account.js?v=12387ac6a4"></script><script defer src="/risk.js?v=2c7e7711db"></script>
 <link rel="preload" href="/s/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/s/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin><title>NHL odds today: moneylines, puck lines &amp; totals · BetSweep</title>
-<link rel="stylesheet" href="/s/tpl-790e513778.css">
+<link rel="stylesheet" href="/s/tpl-2390c3189c.css">
 <style>/*LIVECSS*/
 /*BOOKSCSS*/
 /* 11/4 page weight: off-screen game cards skip layout and paint (the boards page is ~1.5 MB of markup); render mode keeps everything live for screenshots */
@@ -64,6 +70,7 @@ body.compact details.bdone>.bdgrid{grid-template-columns:repeat(auto-fill,minmax
 :is(.slipwrap .panel.slip,aside.bslip) > .acts.tools2{display:flex;flex-wrap:wrap;gap:8px;padding:4px 14px 12px}
 :is(.slipwrap .panel.slip,aside.bslip) > .acts.tools2 > button,:is(.slipwrap .panel.slip,aside.bslip) > .acts.tools2 > a{text-decoration:none;flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 12px;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font-family:var(--display);font-weight:700;font-size:13.5px;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;cursor:pointer}
 :is(:is(.slipwrap .panel.slip,aside.bslip),aside.bslip) > .acts.tools2 > .save2{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+aside.bslip .bswatch{display:flex;align-items:center;justify-content:center;gap:7px;width:calc(100% - 28px);margin:2px 14px 12px;padding:11px 8px;border-radius:10px;border:1.5px solid var(--ink);background:none;color:var(--ink);font:700 14px/1 var(--display);letter-spacing:.03em;cursor:pointer} aside.bslip .bswatch[hidden]{display:none} aside.bslip .bswatch.on{border-color:#1f9d55;color:#1f9d55;background:color-mix(in srgb,#1f9d55 12%,transparent)}   /* 12/16 Tell me if it wins */
 :is(:is(.slipwrap .panel.slip,aside.bslip),aside.bslip) > .acts.tools2 > #postsl{border-color:var(--red)}
 :is(.slipwrap .panel.slip,aside.bslip) > .sweepv{margin:0 14px 10px}
 :is(.slipwrap .panel.slip,aside.bslip) > details.more2{margin:0 14px 8px;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
@@ -134,7 +141,7 @@ html.stshon{overflow:hidden}
 .stsh button:focus-visible,.stdk .sdkup:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 @media (prefers-reduced-motion: reduce){ .stsh .stdk.big{animation:none} }
 </style>
-<link rel="stylesheet" href="/s/site-09a41eb3a0.css"><script>window.__BSPD = "/nhl/pd-eb8b890baf2a.json";</script>
+<link rel="stylesheet" href="/s/site-a7f1478081.css"><script>window.__BSPD = "/nhl/pd-eb8b890baf2a.json";</script>
 </head>
 <body>
 <script>document.body.classList.add('compact')</script>
@@ -352,7 +359,7 @@ body.compact .cbgrid > .card:not(.expanded) > .cfname{padding-top:6px}
 <section class="card" hidden id="NYI-VGK-401892960" data-ko="1797649200000" data-gid="401892960" data-gk="NYI @ VGK" data-day="2026-12-18" data-q="nyi islanders new york islanders vgk golden knights vegas golden knights"> <header class="hd wash" style="--wa:#00529b;--wb:#344043"> <div class="tm a"><span class="badge" style="--p:#00529b;--s:#f47d31;--ink:#ffffff">NYI</span><b>NYI</b><span>15-11-7</span></div> <div class="score"><span class="pt">2.9</span><span class="dash">–</span><span class="pt">3.2</span><small>our rating · no line posted yet</small><svg class="swoosh" viewBox="0 0 220 30" aria-hidden="true"><circle cx="9" cy="23" r="5.5" fill="none" stroke="#d7332a" stroke-width="3"/><path d="M15 23.5 C 70 27.5, 130 27, 168 20 C 186 16.5, 198 10, 206 3" fill="none" stroke="#d7332a" stroke-width="3.4" stroke-linecap="round"/><path d="M194 4 L 207.5 1.8 L 207 15" fill="none" stroke="#d7332a" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div> <div class="tm b"><span class="badge" style="--p:#344043;--s:#b4975a;--ink:#ffffff">VGK</span><b>VGK</b><span>19-8-7</span></div> </header> <div class="ginfo"><span class="gk">Fri 12/18 9:00 PM CT</span><i>·</i><span>T-Mobile Arena</span><i>·</i><span>ESPN+ / MSGSN / Scripps Sports</span></div><div class="eplmk cfmk" aria-label="The posted line and our rating"><span title="the sportsbook ESPN shows line as shown by ESPN - not FanDuel"><small>Moneyline</small><b>—</b></span><span title="the sportsbook ESPN shows line as shown by ESPN - not FanDuel"><small>Total</small><b>—</b></span><span title="Our rating's chance that VGK wins (overtime and shootouts count)"><small>Our win %</small><b>VGK 54%</b></span><span title="Goals / runs our rating expects from both sides"><small>Our total</small><b>6.1</b></span></div><template class="cbl"><div class="cols"><ul class="col cfteam" data-team="NYI"><li class="dsum"><span class="badge" style="--p:#00529b;--s:#f47d31;--ink:#ffffff">NYI</span><span>New York Islanders</span><span class="cfrec">15-11-7 <small>away</small></span></li><li class="cfst"><span><small>Scores</small><b>2.94</b></span><span><small>Allows</small><b>2.88</b></span><span style="--c:hsl(20 62% 33%)" title="Offense rank #25 of 32, adjusted for the opponents it has played"><small>Offense</small><b class="rk">#25</b></span><span style="--c:hsl(103 62% 33%)" title="Defense rank #7 of 32 (1 = allows the fewest goals)"><small>Defense</small><b class="rk">#7</b></span></li><li class="cfh">Last 5</li><li class="cfg res-W"><b>W</b><span>3–2</span><span class="cfo">at UTA</span><small>12/16</small></li><li class="cfg res-L"><b>L</b><span>2–3</span><span class="cfo">at CAR</span><small>12/12</small></li><li class="cfg res-L"><b>L</b><span>2–3</span><span class="cfo">vs CGY</span><small>12/11</small></li><li class="cfg res-L"><b>L</b><span>1–2</span><span class="cfo">vs COL</span><small>12/07</small></li><li class="cfg res-L"><b>L</b><span>2–3</span><span class="cfo">vs SJ</span><small>12/05</small></li></ul><ul class="col cfteam" data-team="VGK"><li class="dsum"><span class="badge" style="--p:#344043;--s:#b4975a;--ink:#ffffff">VGK</span><span>Vegas Golden Knights</span><span class="cfrec">19-8-7 <small>home</small></span></li><li class="cfst"><span><small>Scores</small><b>3.45</b></span><span><small>Allows</small><b>3.06</b></span><span style="--c:hsl(103 62% 33%)" title="Offense rank #7 of 32, adjusted for the opponents it has played"><small>Offense</small><b class="rk">#7</b></span><span style="--c:hsl(38 62% 36%)" title="Defense rank #19 of 32 (1 = allows the fewest goals)"><small>Defense</small><b class="rk">#19</b></span></li><li class="cfh">Last 5</li><li class="cfg res-L"><b>L</b><span>3–4</span><span class="cfo">at TOR</span><small>12/13</small></li><li class="cfg res-L"><b>L</b><span>2–5</span><span class="cfo">at OTT</span><small>12/11</small></li><li class="cfg res-W"><b>W</b><span>5–3</span><span class="cfo">at MTL</span><small>12/09</small></li><li class="cfg res-W"><b>W</b><span>3–2</span><span class="cfo">vs WPG</span><small>12/06</small></li><li class="cfg res-W"><b>W</b><span>6–1</span><span class="cfo">vs UTA</span><small>12/04</small></li></ul></div><footer class="nbfoot"><span>The score is the goals / runs our rating expects, visiting side first. Offense and defense ranks are among the 32 teams, adjusted for the opponents each has played.</span></footer></template> </section>
 </div>
 <p class="cbnone" id="cbnone" hidden>No game on this day matches. Clear a filter, or try another day.</p>
-<p class="nbstamp">Built Wed 12/16 3:13 PM CT from 538 finals this season through 2026-12-15. Scores and the posted line: ESPN's public scoreboard. For entertainment; not betting advice.</p>
+<p class="nbstamp">Built Wed 12/16 4:39 PM CT from 538 finals this season through 2026-12-15. Scores and the posted line: ESPN's public scoreboard. For entertainment; not betting advice.</p>
 <script>
 (function(){
   /* college basketball (build_cbb.py): one day at a time, filters, a team search across every day, and a card's body kept in a
@@ -515,6 +522,7 @@ body.compact .cbgrid > .card:not(.expanded) > .cfname{padding-top:6px}
 })();
 </script>
 <style>
+aside.bslip .bswatch{display:flex;align-items:center;justify-content:center;gap:7px;width:calc(100% - 28px);margin:2px 14px 12px;padding:11px 8px;border-radius:10px;border:1.5px solid var(--ink);background:none;color:var(--ink);font:700 14px/1 var(--display);letter-spacing:.03em;cursor:pointer} aside.bslip .bswatch[hidden]{display:none} aside.bslip .bswatch.on{border-color:#1f9d55;color:#1f9d55;background:color-mix(in srgb,#1f9d55 12%,transparent)}
 aside.bslip .ssask{margin:10px 14px 14px;padding:12px 14px;border:1.5px solid var(--ink);border-radius:14px;background:var(--card)} aside.bslip .ssask h3{margin:0 0 4px;font-family:var(--display);font-size:19px;letter-spacing:.02em}
 aside.bslip .ssask p{margin:0 0 10px;font-size:13px;line-height:1.45;color:var(--mute)} aside.bslip .ssask p b{color:var(--ink)}
 aside.bslip .ssaf{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px} aside.bslip .ssaf label{display:grid;gap:4px;font-size:12px;color:var(--mute)}
@@ -545,6 +553,7 @@ aside.bslip > ul.legs2 > li.l2 > .t > small i{font-style:normal;font-weight:700}
  <label class="sstyp" id="sstyp" hidden><span>Your book's price for the whole slip</span><input id="sstypv" inputmode="text" placeholder="+300" aria-label="The price your book shows for the whole slip"><span id="sstypo"></span></label>
  <ul id="bslipLegs" class="legs2"></ul>
  <div class="acts books3"><a class="fd" id="bslipSend" href="#" target="_blank" rel="noopener" aria-disabled="true">Bet on FanDuel</a><a class="fd dk" id="bslipDK" href="#" target="_blank" rel="noopener" aria-disabled="true" style="display:none">DraftKings</a><a class="fd hr" id="bslipHR" href="#" target="_blank" rel="noopener" aria-disabled="true" style="display:none">Hard Rock</a></div>
+ <button type="button" class="bswatch" id="bslipWatch" aria-pressed="false" hidden><span aria-hidden="true">🔔</span> <b>Tell me if it wins</b></button>
  <p class="note" id="bslipNote"></p>
  <div class="acts tools2"><button type="button" class="pri" id="bslipCopy">Copy</button><a class="sec" id="bslipBuild" href="/nhl/build/">Open in Parlay Builder</a><button type="button" id="bslipSave">Save</button><button type="button" id="bslipClear">Clear</button></div>
 </aside>
@@ -619,7 +628,7 @@ aside.bslip > ul.legs2 > li.l2 > .t > small i{font-style:normal;font-weight:700}
   function render(){
     var NL = nflLegs(), n = slip.length + NL.length; W.hidden = !n && !ALWAYS; document.body.classList.toggle('hasslip', !W.hidden);
     [].forEach.call(W.querySelectorAll('.n'), function(x){ x.textContent = n; });
-    mark(); subs.forEach(function(f){ try { f(slip); } catch(e){} });
+    mark(); wPaint(); subs.forEach(function(f){ try { f(slip); } catch(e){} });
     var ul = $('#bslipLegs'), send = $('#bslipSend'), note = $('#bslipNote'), typ = $('#sstyp');
     if(!n){ ul.innerHTML = '<li class="empty">Tap + on any leg to start a slip.</li>'; $('#bslipPrice').innerHTML = ''; $('#bslipbar b').textContent = 'Your slip'; send.setAttribute('aria-disabled', 'true'); send.setAttribute('href', '#'); books([]); note.textContent = ''; typ.hidden = true; return; }
     var p = 1, games = {}, same = false, d = 1, priced = true, about = false;
@@ -689,6 +698,10 @@ aside.bslip > ul.legs2 > li.l2 > .t > small i{font-style:normal;font-weight:700}
     if(ALL.some(function(l){ return l.sp === 'nfl'; })) rec.w = nflWeek();
     list.push(rec); if(list.length > 200) list = list.slice(-200);
     try { localStorage.setItem(XS, JSON.stringify(list)); } catch(e){ return null; } return rec; }
+  function wLegs(){ return nflLegs().concat(slip).map(function(l){ var x = {id: l.id, sp: l.sp, n: l.n, l: l.l, g: l.g}; if(l.k) x.k = l.k; return x; }); }
+  function wPaint(){ var b = document.getElementById('bslipWatch'); if(!b) return; var L = wLegs(); b.hidden = !L.length || !window.bsWatch; if(b.hidden) return;
+    var on = window.bsWatch.watching(L); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.querySelector('b').textContent = on ? 'Watching: we’ll tell you if it wins' : 'Tell me if it wins'; }
+  addEventListener('load', wPaint); document.addEventListener('bs-account', wPaint);
   function went(){ try { return JSON.parse(sessionStorage.getItem(WENT) || 'null'); } catch(e){ return null; } }
   function setWent(w){ try { if(w) sessionStorage.setItem(WENT, JSON.stringify(w)); else sessionStorage.removeItem(WENT); } catch(e){} }
   function askBox(html){ var a = $('#bslipAsk'); a.innerHTML = html; a.hidden = !html; if(html){ W.classList.add('open'); $('#bslipbar').setAttribute('aria-expanded', 'true'); } }
@@ -702,6 +715,9 @@ aside.bslip > ul.legs2 > li.l2 > .t > small i{font-style:normal;font-weight:700}
   function clearAll(){ slip = []; save(); nflLegs().slice().forEach(function(l){ dropNfl(l.id); }); render(); }
   W.addEventListener('click', function(ev){ var t = ev.target; if(!t.closest) return;
     var go = t.closest('#bslipSend,#bslipDK,#bslipHR'); if(go && go.getAttribute('aria-disabled') !== 'true'){ setWent({t: Date.now(), sig: sigNow()}); return; }
+    if(t.closest('#bslipWatch')){ var WL = wLegs(); if(!window.bsWatch || !WL.length) return;   /* 12/16 "Tell me if it wins" (winwatch.py): saved as Save does, then watched */
+      if(window.bsWatch.watching(WL)){ window.bsWatch.add({id: 'x', legs: WL}, SPORT); return; }
+      var rw = keep(false, null, null); if(rw) window.bsWatch.add(rw, SPORT); wPaint(); return; }
     if(t.closest('#bslipSave')){ var b = $('#bslipSave'), r = keep(false, null, null); b.textContent = r ? 'Saved ✓' : 'Save'; if(r) setTimeout(function(){ b.textContent = 'Save'; }, 1800); return; }
     if(t.closest('#ssasg')){ var sg = $('#ssasg'), neg = sg.getAttribute('data-s') !== '-'; sg.setAttribute('data-s', neg ? '-' : '+'); sg.textContent = neg ? '−' : '+'; return; }
     if(t.closest('#ssano')){ askBox(''); return; }
@@ -719,6 +735,6 @@ aside.bslip > ul.legs2 > li.l2 > .t > small i{font-style:normal;font-weight:700}
 })();</script>
 <nav class="nx" aria-label="Where to next"><h2>Where to next</h2><div class="nxl"><a href="/nhl/live/"><b>Live</b><small>Scores against the model</small></a><a href="/nhl/heat/"><b>Heat Map</b><small>Every edge on one screen</small></a><a href="/nhl/teams/"><b>Teams</b><small>Form, ranks, who is out</small></a></div></nav>
 <p style="max-width:1360px;margin:10px auto 40px;padding:0 16px;color:var(--mute);font-size:12px;line-height:1.5">Information and analysis only, not betting advice; no outcome is guaranteed. 21+ (18+ where permitted). Problem gambling help: 1-800-GAMBLER. BetSweep is not affiliated with FanDuel or the NFL. Follow <a href="https://x.com/bet_sweep" style="color:var(--ink)">@bet_sweep on X</a> and <a href="https://www.instagram.com/bet_sweep" style="color:var(--ink)">Instagram</a>. Questions, corrections or a leg that graded wrong: <a href="mailto:support@betsweep.co" style="color:var(--ink)">support@betsweep.co</a>. BetSweep may earn a commission when you bet through links on this site; it never changes a pick or a grade (<a href="/responsible-gambling/" style="color:var(--ink)">disclosures</a>). © 2026 BetSweep LLC. BetSweep™ is a trademark of BetSweep LLC (U.S. Serial No. 50169404). · <a href="/guide/" style="color:var(--ink)">How to read BetSweep</a> · <a href="/how/#data" style="color:var(--ink)">Data sources</a> · <a href="/terms/" style="color:var(--ink)">Terms</a> · <a href="/privacy/" style="color:var(--ink)">Privacy</a> · <a href="/responsible-gambling/" style="color:var(--ink)">Responsible gambling</a>.</p><nav class="apptabs" aria-label="app tabs"><a href="/" class=""><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span>Today</span></a><a href="/boards/" class=""><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg><span>Boards</span></a><a href="/build/" class=""><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/><circle cx="12" cy="12" r="9"/></svg><span>Builder</span></a><a href="/live/" class=""><svg viewBox="0 0 24 24"><path d="M4 12h3l2-6 4 12 2-6h5"/></svg><span>Live</span></a><a href="/sports/" class="spt "><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9" ry="5.5" transform="rotate(-35 12 12)"/><path d="M9.5 14.5l5-5M10 11.5l2.5 2.5M11.8 9.7l2.5 2.5"/></svg><span>NFL</span></a></nav>
-<script src="/s/app-8264149e25.js" defer></script>
+<script src="/s/app-999e83cd69.js" defer></script>
 </body>
 </html>
