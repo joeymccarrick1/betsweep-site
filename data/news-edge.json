@@ -8,6 +8,81 @@
    "st": "Doubtful",
    "ts": "2026-12-16T22:10:13Z",
    "legs": {}
+  },
+  "Dallas Goedert|2026-12-17T21:10": {
+   "pl": "Dallas Goedert",
+   "tm": "PHI",
+   "pos": "TE",
+   "st": "Out",
+   "ts": "2026-12-17T21:10:17Z",
+   "legs": {
+    "Makai Lemon|Receiving Yards|40": {
+     "pl": "Makai Lemon",
+     "m": "Receiving Yards",
+     "ln": 40.0,
+     "built": 220,
+     "p": 0.2853,
+     "first": null,
+     "moved": null,
+     "now": 220.0,
+     "pulled": "2026-12-17 6:48"
+    },
+    "Makai Lemon|Longest Reception|10": {
+     "pl": "Makai Lemon",
+     "m": "Longest Reception",
+     "ln": 10.0,
+     "built": -270,
+     "p": 0.701,
+     "first": null,
+     "moved": null,
+     "now": -270.0,
+     "pulled": "2026-12-17 6:48"
+    },
+    "DeVonta Smith|Receiving Yards|90": {
+     "pl": "DeVonta Smith",
+     "m": "Receiving Yards",
+     "ln": 90.0,
+     "built": 270,
+     "p": 0.2399,
+     "first": null,
+     "moved": null,
+     "now": 270.0,
+     "pulled": "2026-12-17 6:48"
+    },
+    "Makai Lemon|Receptions|5": {
+     "pl": "Makai Lemon",
+     "m": "Receptions",
+     "ln": 5.0,
+     "built": 230,
+     "p": 0.268,
+     "first": null,
+     "moved": null,
+     "now": 230.0,
+     "pulled": "2026-12-17 6:48"
+    },
+    "DeVonta Smith|Longest Reception|30": {
+     "pl": "DeVonta Smith",
+     "m": "Longest Reception",
+     "ln": 30.0,
+     "built": 190,
+     "p": 0.3097,
+     "first": null,
+     "moved": null,
+     "now": 190.0,
+     "pulled": "2026-12-17 6:48"
+    },
+    "DeVonta Smith|Receptions|7": {
+     "pl": "DeVonta Smith",
+     "m": "Receptions",
+     "ln": 7.0,
+     "built": 210,
+     "p": 0.273,
+     "first": null,
+     "moved": null,
+     "now": 210.0,
+     "pulled": "2026-12-17 6:48"
+    }
+   }
   }
  }
 }

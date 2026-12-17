@@ -1,5 +1,936 @@
 {
 "week": 15,
-"rows": {},
-"updated": "2026-12-17 14:42"
+"rows": {
+"brock purdy|anytime td|1": {
+"pl": "Brock Purdy",
+"m": "Anytime TD",
+"ln": "1",
+"o": 450.0,
+"imp": 0.1818,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"brock purdy|passing yards|225": {
+"pl": "Brock Purdy",
+"m": "Passing Yards",
+"ln": "225",
+"o": -270.0,
+"imp": 0.7297,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"brock purdy|passing yards|250": {
+"pl": "Brock Purdy",
+"m": "Passing Yards",
+"ln": "250",
+"o": -148.0,
+"imp": 0.5968,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"brock purdy|passing yards|261": {
+"pl": "Brock Purdy",
+"m": "Passing Yards",
+"ln": "261",
+"o": -113.0,
+"imp": 0.5305,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"brock purdy|rushing yards|10": {
+"pl": "Brock Purdy",
+"m": "Rushing Yards",
+"ln": "10",
+"o": -320.0,
+"imp": 0.7619,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"brock purdy|rushing yards|15": {
+"pl": "Brock Purdy",
+"m": "Rushing Yards",
+"ln": "15",
+"o": -162.0,
+"imp": 0.6183,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"brock purdy|rushing yards|18": {
+"pl": "Brock Purdy",
+"m": "Rushing Yards",
+"ln": "18",
+"o": -113.0,
+"imp": 0.5305,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"charlie kolar|longest reception|10": {
+"pl": "Charlie Kolar",
+"m": "Longest Reception",
+"ln": "10",
+"o": 200.0,
+"imp": 0.3333,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"charlie kolar|receptions|2": {
+"pl": "Charlie Kolar",
+"m": "Receptions",
+"ln": "2",
+"o": 124.0,
+"imp": 0.4464,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"christian mccaffrey|anytime td|1": {
+"pl": "Christian McCaffrey",
+"m": "Anytime TD",
+"ln": "1",
+"o": -290.0,
+"imp": 0.7436,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"christian mccaffrey|longest reception|15": {
+"pl": "Christian McCaffrey",
+"m": "Longest Reception",
+"ln": "15",
+"o": -135.0,
+"imp": 0.5745,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"christian mccaffrey|longest reception|20": {
+"pl": "Christian McCaffrey",
+"m": "Longest Reception",
+"ln": "20",
+"o": 185.0,
+"imp": 0.3509,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"christian mccaffrey|receiving yards|25": {
+"pl": "Christian McCaffrey",
+"m": "Receiving Yards",
+"ln": "25",
+"o": -215.0,
+"imp": 0.6825,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"christian mccaffrey|receiving yards|30": {
+"pl": "Christian McCaffrey",
+"m": "Receiving Yards",
+"ln": "30",
+"o": -152.0,
+"imp": 0.6032,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"christian mccaffrey|receiving yards|34": {
+"pl": "Christian McCaffrey",
+"m": "Receiving Yards",
+"ln": "34",
+"o": -113.0,
+"imp": 0.5305,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"christian mccaffrey|receptions|3": {
+"pl": "Christian McCaffrey",
+"m": "Receptions",
+"ln": "3",
+"o": -340.0,
+"imp": 0.7727,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"christian mccaffrey|receptions|4": {
+"pl": "Christian McCaffrey",
+"m": "Receptions",
+"ln": "4",
+"o": -148.0,
+"imp": 0.5968,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"christian mccaffrey|receptions|5": {
+"pl": "Christian McCaffrey",
+"m": "Receptions",
+"ln": "5",
+"o": 142.0,
+"imp": 0.4132,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"christian mccaffrey|rushing yards|50": {
+"pl": "Christian McCaffrey",
+"m": "Rushing Yards",
+"ln": "50",
+"o": -220.0,
+"imp": 0.6875,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"christian mccaffrey|rushing yards|60": {
+"pl": "Christian McCaffrey",
+"m": "Rushing Yards",
+"ln": "60",
+"o": -130.0,
+"imp": 0.5652,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"christian mccaffrey|rushing yards|62": {
+"pl": "Christian McCaffrey",
+"m": "Rushing Yards",
+"ln": "62",
+"o": -113.0,
+"imp": 0.5305,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"david njoku|anytime td|1": {
+"pl": "David Njoku",
+"m": "Anytime TD",
+"ln": "1",
+"o": 380.0,
+"imp": 0.2083,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"david njoku|longest reception|10": {
+"pl": "David Njoku",
+"m": "Longest Reception",
+"ln": "10",
+"o": -220.0,
+"imp": 0.6875,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"david njoku|longest reception|15": {
+"pl": "David Njoku",
+"m": "Longest Reception",
+"ln": "15",
+"o": 145.0,
+"imp": 0.4082,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"david njoku|receiving yards|20": {
+"pl": "David Njoku",
+"m": "Receiving Yards",
+"ln": "20",
+"o": -146.0,
+"imp": 0.5935,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"david njoku|receiving yards|25": {
+"pl": "David Njoku",
+"m": "Receiving Yards",
+"ln": "25",
+"o": 104.0,
+"imp": 0.4902,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"david njoku|receptions|3": {
+"pl": "David Njoku",
+"m": "Receptions",
+"ln": "3",
+"o": -148.0,
+"imp": 0.5968,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"david njoku|receptions|4": {
+"pl": "David Njoku",
+"m": "Receptions",
+"ln": "4",
+"o": 158.0,
+"imp": 0.3876,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"george kittle|anytime td|1": {
+"pl": "George Kittle",
+"m": "Anytime TD",
+"ln": "1",
+"o": 105.0,
+"imp": 0.4878,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"george kittle|longest reception|20": {
+"pl": "George Kittle",
+"m": "Longest Reception",
+"ln": "20",
+"o": -210.0,
+"imp": 0.6774,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"george kittle|longest reception|30": {
+"pl": "George Kittle",
+"m": "Longest Reception",
+"ln": "30",
+"o": 200.0,
+"imp": 0.3333,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"george kittle|receiving yards|40": {
+"pl": "George Kittle",
+"m": "Receiving Yards",
+"ln": "40",
+"o": -260.0,
+"imp": 0.7222,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"george kittle|receiving yards|50": {
+"pl": "George Kittle",
+"m": "Receiving Yards",
+"ln": "50",
+"o": -154.0,
+"imp": 0.6063,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"george kittle|receiving yards|56": {
+"pl": "George Kittle",
+"m": "Receiving Yards",
+"ln": "56",
+"o": -113.0,
+"imp": 0.5305,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"george kittle|receptions|4": {
+"pl": "George Kittle",
+"m": "Receptions",
+"ln": "4",
+"o": -182.0,
+"imp": 0.6454,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"george kittle|receptions|5": {
+"pl": "George Kittle",
+"m": "Receptions",
+"ln": "5",
+"o": 120.0,
+"imp": 0.4545,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"george kittle|receptions|6": {
+"pl": "George Kittle",
+"m": "Receptions",
+"ln": "6",
+"o": 235.0,
+"imp": 0.2985,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"justin herbert|anytime td|1": {
+"pl": "Justin Herbert",
+"m": "Anytime TD",
+"ln": "1",
+"o": 400.0,
+"imp": 0.2,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"justin herbert|passing yards|200": {
+"pl": "Justin Herbert",
+"m": "Passing Yards",
+"ln": "200",
+"o": -192.0,
+"imp": 0.6575,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"justin herbert|passing yards|221": {
+"pl": "Justin Herbert",
+"m": "Passing Yards",
+"ln": "221",
+"o": -113.0,
+"imp": 0.5305,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"justin herbert|passing yards|225": {
+"pl": "Justin Herbert",
+"m": "Passing Yards",
+"ln": "225",
+"o": -104.0,
+"imp": 0.5098,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"justin herbert|rushing yards|20": {
+"pl": "Justin Herbert",
+"m": "Rushing Yards",
+"ln": "20",
+"o": -194.0,
+"imp": 0.6599,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"justin herbert|rushing yards|25": {
+"pl": "Justin Herbert",
+"m": "Rushing Yards",
+"ln": "25",
+"o": -113.0,
+"imp": 0.5305,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"justin herbert|rushing yards|30": {
+"pl": "Justin Herbert",
+"m": "Rushing Yards",
+"ln": "30",
+"o": 134.0,
+"imp": 0.4274,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"kaelon black|anytime td|1": {
+"pl": "Kaelon Black",
+"m": "Anytime TD",
+"ln": "1",
+"o": 260.0,
+"imp": 0.2778,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"kaelon black|rushing yards|25": {
+"pl": "Kaelon Black",
+"m": "Rushing Yards",
+"ln": "25",
+"o": -210.0,
+"imp": 0.6774,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"kaelon black|rushing yards|30": {
+"pl": "Kaelon Black",
+"m": "Rushing Yards",
+"ln": "30",
+"o": -144.0,
+"imp": 0.5902,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"kaelon black|rushing yards|33": {
+"pl": "Kaelon Black",
+"m": "Rushing Yards",
+"ln": "33",
+"o": -113.0,
+"imp": 0.5305,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"keaton mitchell|rushing yards|5": {
+"pl": "Keaton Mitchell",
+"m": "Rushing Yards",
+"ln": "5",
+"o": -106.0,
+"imp": 0.5146,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"keaton mitchell|rushing yards|10": {
+"pl": "Keaton Mitchell",
+"m": "Rushing Yards",
+"ln": "10",
+"o": 194.0,
+"imp": 0.3401,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"keenan allen|anytime td|1": {
+"pl": "Keenan Allen",
+"m": "Anytime TD",
+"ln": "1",
+"o": 240.0,
+"imp": 0.2941,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"keenan allen|longest reception|15": {
+"pl": "Keenan Allen",
+"m": "Longest Reception",
+"ln": "15",
+"o": -195.0,
+"imp": 0.661,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"keenan allen|longest reception|20": {
+"pl": "Keenan Allen",
+"m": "Longest Reception",
+"ln": "20",
+"o": 120.0,
+"imp": 0.4545,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"keenan allen|receiving yards|25": {
+"pl": "Keenan Allen",
+"m": "Receiving Yards",
+"ln": "25",
+"o": -245.0,
+"imp": 0.7101,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"keenan allen|receiving yards|30": {
+"pl": "Keenan Allen",
+"m": "Receiving Yards",
+"ln": "30",
+"o": -174.0,
+"imp": 0.635,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"keenan allen|receiving yards|36": {
+"pl": "Keenan Allen",
+"m": "Receiving Yards",
+"ln": "36",
+"o": -113.0,
+"imp": 0.5305,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"keenan allen|receptions|3": {
+"pl": "Keenan Allen",
+"m": "Receptions",
+"ln": "3",
+"o": -240.0,
+"imp": 0.7059,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"keenan allen|receptions|4": {
+"pl": "Keenan Allen",
+"m": "Receptions",
+"ln": "4",
+"o": 106.0,
+"imp": 0.4854,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"keenan allen|receptions|5": {
+"pl": "Keenan Allen",
+"m": "Receptions",
+"ln": "5",
+"o": 225.0,
+"imp": 0.3077,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"ladd mcconkey|anytime td|1": {
+"pl": "Ladd McConkey",
+"m": "Anytime TD",
+"ln": "1",
+"o": 170.0,
+"imp": 0.3704,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"ladd mcconkey|longest reception|20": {
+"pl": "Ladd McConkey",
+"m": "Longest Reception",
+"ln": "20",
+"o": -230.0,
+"imp": 0.697,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"ladd mcconkey|longest reception|30": {
+"pl": "Ladd McConkey",
+"m": "Longest Reception",
+"ln": "30",
+"o": 155.0,
+"imp": 0.3922,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"ladd mcconkey|receiving yards|60": {
+"pl": "Ladd McConkey",
+"m": "Receiving Yards",
+"ln": "60",
+"o": -144.0,
+"imp": 0.5902,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"ladd mcconkey|receiving yards|70": {
+"pl": "Ladd McConkey",
+"m": "Receiving Yards",
+"ln": "70",
+"o": 104.0,
+"imp": 0.4902,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"ladd mcconkey|receptions|5": {
+"pl": "Ladd McConkey",
+"m": "Receptions",
+"ln": "5",
+"o": -158.0,
+"imp": 0.6124,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"ladd mcconkey|receptions|6": {
+"pl": "Ladd McConkey",
+"m": "Receptions",
+"ln": "6",
+"o": 124.0,
+"imp": 0.4464,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"ladd mcconkey|receptions|7": {
+"pl": "Ladd McConkey",
+"m": "Receptions",
+"ln": "7",
+"o": 225.0,
+"imp": 0.3077,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"mike evans|anytime td|1": {
+"pl": "Mike Evans",
+"m": "Anytime TD",
+"ln": "1",
+"o": 140.0,
+"imp": 0.4167,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"mike evans|longest reception|20": {
+"pl": "Mike Evans",
+"m": "Longest Reception",
+"ln": "20",
+"o": -220.0,
+"imp": 0.6875,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"mike evans|longest reception|30": {
+"pl": "Mike Evans",
+"m": "Longest Reception",
+"ln": "30",
+"o": 160.0,
+"imp": 0.3846,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"mike evans|receiving yards|40": {
+"pl": "Mike Evans",
+"m": "Receiving Yards",
+"ln": "40",
+"o": -230.0,
+"imp": 0.697,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"mike evans|receiving yards|50": {
+"pl": "Mike Evans",
+"m": "Receiving Yards",
+"ln": "50",
+"o": -138.0,
+"imp": 0.5798,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"mike evans|receiving yards|54": {
+"pl": "Mike Evans",
+"m": "Receiving Yards",
+"ln": "54",
+"o": -113.0,
+"imp": 0.5305,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"mike evans|receptions|3": {
+"pl": "Mike Evans",
+"m": "Receptions",
+"ln": "3",
+"o": -320.0,
+"imp": 0.7619,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"mike evans|receptions|4": {
+"pl": "Mike Evans",
+"m": "Receptions",
+"ln": "4",
+"o": -128.0,
+"imp": 0.5614,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"mike evans|receptions|5": {
+"pl": "Mike Evans",
+"m": "Receptions",
+"ln": "5",
+"o": 178.0,
+"imp": 0.3597,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"omarion hampton|anytime td|1": {
+"pl": "Omarion Hampton",
+"m": "Anytime TD",
+"ln": "1",
+"o": 105.0,
+"imp": 0.4878,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"omarion hampton|longest reception|10": {
+"pl": "Omarion Hampton",
+"m": "Longest Reception",
+"ln": "10",
+"o": 150.0,
+"imp": 0.4,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"omarion hampton|receiving yards|5": {
+"pl": "Omarion Hampton",
+"m": "Receiving Yards",
+"ln": "5",
+"o": -220.0,
+"imp": 0.6875,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"omarion hampton|receiving yards|9": {
+"pl": "Omarion Hampton",
+"m": "Receiving Yards",
+"ln": "9",
+"o": -113.0,
+"imp": 0.5305,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"omarion hampton|receiving yards|10": {
+"pl": "Omarion Hampton",
+"m": "Receiving Yards",
+"ln": "10",
+"o": 100.0,
+"imp": 0.5,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"omarion hampton|receptions|2": {
+"pl": "Omarion Hampton",
+"m": "Receptions",
+"ln": "2",
+"o": -132.0,
+"imp": 0.569,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"omarion hampton|receptions|3": {
+"pl": "Omarion Hampton",
+"m": "Receptions",
+"ln": "3",
+"o": 225.0,
+"imp": 0.3077,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"omarion hampton|rushing yards|40": {
+"pl": "Omarion Hampton",
+"m": "Rushing Yards",
+"ln": "40",
+"o": -290.0,
+"imp": 0.7436,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"omarion hampton|rushing yards|50": {
+"pl": "Omarion Hampton",
+"m": "Rushing Yards",
+"ln": "50",
+"o": -154.0,
+"imp": 0.6063,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"omarion hampton|rushing yards|55": {
+"pl": "Omarion Hampton",
+"m": "Rushing Yards",
+"ln": "55",
+"o": -113.0,
+"imp": 0.5305,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"quentin johnston|anytime td|1": {
+"pl": "Quentin Johnston",
+"m": "Anytime TD",
+"ln": "1",
+"o": 260.0,
+"imp": 0.2778,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"quentin johnston|longest reception|20": {
+"pl": "Quentin Johnston",
+"m": "Longest Reception",
+"ln": "20",
+"o": -140.0,
+"imp": 0.5833,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"quentin johnston|longest reception|30": {
+"pl": "Quentin Johnston",
+"m": "Longest Reception",
+"ln": "30",
+"o": 210.0,
+"imp": 0.3226,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"quentin johnston|receiving yards|30": {
+"pl": "Quentin Johnston",
+"m": "Receiving Yards",
+"ln": "30",
+"o": -192.0,
+"imp": 0.6575,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"quentin johnston|receiving yards|40": {
+"pl": "Quentin Johnston",
+"m": "Receiving Yards",
+"ln": "40",
+"o": -113.0,
+"imp": 0.5305,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"quentin johnston|receptions|3": {
+"pl": "Quentin Johnston",
+"m": "Receptions",
+"ln": "3",
+"o": -148.0,
+"imp": 0.5968,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+},
+"quentin johnston|receptions|4": {
+"pl": "Quentin Johnston",
+"m": "Receptions",
+"ln": "4",
+"o": 162.0,
+"imp": 0.3817,
+"pulled": "2026-12-17 14:47",
+"ko": "2026-12-17 19:15",
+"cap": "2026-12-17 15:12"
+}
+},
+"updated": "2026-12-17 15:12"
 }
