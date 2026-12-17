@@ -2,7 +2,42 @@
  "news": [],
  "week": 15,
  "built": "Thu 12/17 4:22 PM",
- "checked": "2026-12-17T23:03:24Z",
- "legs_checked": 1668,
- "moves": []
+ "checked": "2026-12-17T23:12:21Z",
+ "legs_checked": 1666,
+ "moves": [
+  {
+   "key": "Quentin Johnston|Anytime TD|1",
+   "pl": "Quentin Johnston",
+   "m": "Anytime TD",
+   "ln": 1.0,
+   "gid": "LAC-SF",
+   "ko": 1797556500000,
+   "built": 260,
+   "now": 380.0,
+   "pts": -6.9,
+   "p": 0.2345,
+   "value": false,
+   "dir": "DRIFTED",
+   "tier": "",
+   "pulled": "2026-12-17 16:49",
+   "detail": "Quentin Johnston anytime TD: FanDuel +260 at build -> +380 now (-6.9 implied pts against us)"
+  },
+  {
+   "key": "Quentin Johnston|Receiving Yards|50",
+   "pl": "Quentin Johnston",
+   "m": "Receiving Yards",
+   "ln": 50.0,
+   "gid": "LAC-SF",
+   "ko": 1797556500000,
+   "built": 134,
+   "now": 154.0,
+   "pts": -3.4,
+   "p": 0.4078,
+   "value": false,
+   "dir": "DRIFTED",
+   "tier": "",
+   "pulled": "2026-12-17 16:49",
+   "detail": "Quentin Johnston rec yds 50+: FanDuel +134 at build -> +154 now (-3.4 implied pts against us)"
+  }
+ ]
 }
