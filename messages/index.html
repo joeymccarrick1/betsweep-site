@@ -17,8 +17,8 @@
 <meta property="og:url" content="https://betsweep.co/messages/"><meta property="og:image" content="https://betsweep.co/og.jpg">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Messages · BetSweep">
 <meta name="twitter:description" content="Talk bets with people on BetSweep: DMs, group chats and the Lounge. Share a slip and your friends tail it in one tap. 21+."><meta name="twitter:image" content="https://betsweep.co/og.jpg">
-<script>window.__BS_ACCOUNT={url:"https://fuwiqijgkgbzvnfnsans.supabase.co",key:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ1d2lxaWpna2dienZuZm5zYW5zIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1NDMxNzMsImV4cCI6MjEwODExOTE3M30.cHHSmNne8GWkMvVO5n3DRIyrmC2D0hmpI8DNbOxs7eU",google:false};</script>
-<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script defer src="/account.js?v=0f3cbb2e09"></script><script defer src="/risk.js?v=2c7e7711db"></script>
+<script>window.__BS_ACCOUNT={url:"https://fuwiqijgkgbzvnfnsans.supabase.co",key:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ1d2lxaWpna2dienZuZm5zYW5zIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1NDMxNzMsImV4cCI6MjEwODExOTE3M30.cHHSmNne8GWkMvVO5n3DRIyrmC2D0hmpI8DNbOxs7eU",google:false,apple:false,phone:false};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script defer src="/account.js?v=9fda0e77fd"></script><script defer src="/risk.js?v=2c7e7711db"></script>
 <link rel="preload" href="/s/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/s/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin><title>Messages · BetSweep</title>
 <style>
 /* Layout: BetSweep chalkboard. Dark navy ground with chalk play-diagram texture, cream type, one red swoosh per card.
@@ -173,24 +173,259 @@ a{color:var(--ink)}
 .msg .slip .snote{margin:0;padding:7px 12px 9px;font-size:12px;color:var(--mute);border-top:1px solid var(--line)}
 .msg .slip footer.attf{align-items:center;flex-wrap:wrap} .msg .slip footer.attf .chk{flex:1 1 auto;margin:0;font-size:13.5px;align-items:center;color:var(--ink)}
 .msgdlg .menu li button{padding:8px 6px} .msgdlg .menu li button small{display:block;margin-top:3px;font-size:13px;color:var(--mute);line-height:1.35} .msgdlg .menu li button:disabled{opacity:.5}
+
+.msg .slip.lv{border:1px solid color-mix(in srgb,var(--ink) 26%,transparent);border-left:4px solid #B5AA93;border-radius:8px;background:var(--card);position:relative}
+.msg .slip.lv.s-live{border-left-color:#B8860B} .msg .slip.lv.s-cashed{border-left-color:#17794A} .msg .slip.lv.s-lost{border-left-color:var(--redtxt,#B9604F)}
+.msg .slip.lv header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:9px 12px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink)}
+.msg .slip.lv header small{grid-column:1;font-family:var(--display);font-weight:700;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.msg .slip.lv header b{grid-column:1;font-family:var(--brand,var(--display));font-style:italic;font-weight:800;font-size:19px;line-height:1;letter-spacing:0}
+.msg .slip.lv header span{grid-column:2;grid-row:1 / span 2;margin:0;font-family:var(--brand,var(--display));font-style:italic;font-weight:800;font-size:25px;color:var(--good,#17794A)}
+.msg .slip.lv.s-lost header span{color:var(--redtxt,#B9604F)} .msg .slip.lv.s-cashed header span{visibility:hidden}
+.msg .slip.lv.s-cashed{border-color:#17794A;box-shadow:0 0 0 1px #17794A}
+.msg .slip.lv .cst{position:absolute;right:6px;top:6px;height:38px;width:auto;transform:rotate(-6deg);pointer-events:none}
+.msg .slip.lv ol{list-style:none;margin:0;padding:0;font-size:inherit;line-height:1.2}
+.msg .slip.lv ol li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:0 9px;align-items:center;min-height:40px;padding:0 11px 0 0;border-top:1px solid var(--line)}
+.msg .slip.lv ol li:first-child{border-top:0}
+.msg .slip.lv ol li>i{align-self:stretch;display:grid;place-items:center;font-style:normal;font-family:var(--display);font-weight:700;font-size:10px;letter-spacing:.08em;color:#fff;background:#B5AA93;clip-path:polygon(0 0,100% 0,80% 100%,0 100%)}
+.msg .slip.lv ol li>span{padding:7px 0;min-width:0} .msg .slip.lv ol li b{display:block;font-family:var(--display);font-weight:700;font-size:14.5px;letter-spacing:.01em;text-transform:uppercase}
+.msg .slip.lv ol li u{display:block;height:4px;margin-top:5px;border-radius:2px;background:color-mix(in srgb,var(--ink) 14%,transparent);overflow:hidden;text-decoration:none}
+.msg .slip.lv ol li u s{display:block;height:100%;background:#B8860B;text-decoration:none}
+.msg .slip.lv ol li em{font-family:var(--brand,var(--display));font-style:italic;font-weight:800;font-size:15px;color:#B8860B;text-align:right;white-space:nowrap}
+.msg .slip.lv ol li.l-won,.msg .slip.lv ol li.l-there{background:color-mix(in srgb,#17794A 13%,var(--card))} .msg .slip.lv ol li.l-won>i,.msg .slip.lv ol li.l-there>i{background:#17794A}
+.msg .slip.lv ol li.l-won u s,.msg .slip.lv ol li.l-there u s{background:#17794A} .msg .slip.lv ol li.l-won em,.msg .slip.lv ol li.l-there em{color:var(--good,#17794A)}
+.msg .slip.lv ol li.l-live>i{background:#B8860B}
+.msg .slip.lv ol li.l-lost{background:color-mix(in srgb,#B9604F 15%,var(--card))} .msg .slip.lv ol li.l-lost>i,.msg .slip.lv ol li.l-lost u s{background:#B9604F} .msg .slip.lv ol li.l-lost em{color:var(--redtxt,#B9604F)}
+.msg .slip.lv ol li.l-pre em,.msg .slip.lv ol li.l-open em{font-family:var(--body,inherit);font-style:normal;font-weight:500;font-size:11.5px;color:var(--mute)}
+.msg .slip.lv .lsum{margin:0;padding:8px 12px;border-top:1px solid var(--line);font-size:13px;line-height:1.35;color:var(--ink)} .msg .slip.lv .lsum b{font-family:var(--display);font-weight:700;letter-spacing:.02em}
+.msg .slip.lv footer{border-top:1px solid var(--line)}
+.msg .slip.lv footer button,.msg .slip.lv footer a{border-radius:4px}
+.msg .brx{display:flex;flex-wrap:wrap;gap:6px;padding:8px 10px;border-top:1px solid var(--line)}
+.msg .brx button{min-height:32px;padding:0 10px;display:inline-flex;align-items:center;gap:6px;border:1.5px solid color-mix(in srgb,var(--ink) 28%,transparent);border-radius:4px;background:none;color:var(--ink);font-family:var(--display);font-weight:700;font-size:12.5px;letter-spacing:.1em;text-transform:uppercase}
+.msg .brx button b{font-family:var(--brand,var(--display));font-style:italic;font-weight:800;font-size:14px;letter-spacing:0}
+.msg .brx button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.msg .brx button[data-bx=tail][aria-pressed=true],.msg .brx button[data-bx=cash][aria-pressed=true]{background:#17794A;border-color:#17794A;color:#fff}
+.msg .brx button[data-bx=fade]{border-color:#B9604F;color:var(--redtxt,#B9604F)} .msg .brx button[data-bx=fade][aria-pressed=true],.msg .brx button[data-bx=beat][aria-pressed=true]{background:#B9604F;border-color:#B9604F;color:#fff}
+.msg .brx button:disabled{opacity:1;cursor:default}
+@media (pointer:coarse){ .msg .brx button{min-height:44px;padding:0 13px;font-size:13.5px} }
+.msg .m .who .btag{margin-left:6px;padding:0 6px;border-radius:3px;background:#17794A;color:#fff;font-family:var(--display);font-weight:700;font-size:10.5px;letter-spacing:.1em;line-height:16px;text-transform:uppercase}
+.msg .m .who .btag.f{background:#B9604F}
+.msg .sdrop{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:stretch;margin:8px 10px 0;border:1px solid color-mix(in srgb,var(--ink) 26%,transparent);border-left:4px solid var(--red);border-radius:8px;overflow:hidden;background:var(--card);color:var(--ink);text-decoration:none}
+.msg .sdrop[hidden]{display:none}
+.msg .sdrop .t{padding:7px 10px;min-width:0;align-self:center} .msg .sdrop .t small{display:block;font-family:var(--display);font-weight:700;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msg .sdrop .t b{display:block;margin-top:3px;font-family:var(--brand,var(--display));font-style:italic;font-weight:800;font-size:16.5px;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msg .sdrop .t span{display:none}
+.msg .sdrop .p{display:flex;align-items:center;gap:9px;padding:6px 9px 6px 0} .msg .sdrop .p b{font-family:var(--brand,var(--display));font-style:italic;font-weight:800;font-size:20px;color:var(--good,#17794A)}
+.msg .sdrop .p button{min-height:34px;padding:0 12px;border:0;border-radius:4px;background:#17794A;color:#fff;font-family:var(--display);font-weight:700;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+.msg .sdrop .p button[aria-pressed=true]{background:none;box-shadow:inset 0 0 0 1.5px #17794A;color:var(--good,#17794A)}
+@media (pointer:coarse){ .msg .sdrop .p button{min-height:44px} }
+.msg .grail{display:flex;gap:8px;padding:10px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line)} .msg .grail::-webkit-scrollbar{display:none} .msg .grail[hidden]{display:none}
+.msg .grail .gh{flex:none;align-self:center;width:54px;font-family:var(--display);font-weight:700;font-size:11px;letter-spacing:.12em;line-height:1.25;text-transform:uppercase;color:var(--mute)}
+.msg .grail button{flex:none;width:104px;padding:0;border:1px solid color-mix(in srgb,var(--ink) 26%,transparent);border-top:4px solid #B5AA93;border-radius:8px;background:var(--card);color:var(--ink);text-align:left;overflow:hidden}
+.msg .grail button.in{border-top-color:var(--red)} .msg .grail button.fin{border-top-color:#17794A} .msg .grail button:disabled{opacity:.6;cursor:default}
+.msg .grail button small{display:block;padding:5px 8px 0;font-family:var(--display);font-weight:700;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msg .grail button.in small{color:var(--redtxt,var(--red))}
+.msg .grail button span{display:flex;justify-content:space-between;padding:1px 8px;font-family:var(--display);font-weight:700;font-size:16px;line-height:1.25} .msg .grail button span.lo{color:var(--mute)}
+.msg .grail button em{display:block;margin-top:4px;padding:4px 8px 5px;border-top:1px solid var(--line);font-style:normal;font-family:var(--display);font-weight:700;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--good,#17794A)}
+.msg .grail button em.z{color:var(--mute)}
+.msg .rbug{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;margin:8px 10px 0;padding:8px 12px;border:1px solid color-mix(in srgb,var(--ink) 26%,transparent);border-top:4px solid #B5AA93;border-radius:8px;background:var(--card)}
+.msg .rbug[hidden]{display:none} .msg .rbug.in{border-top-color:var(--red)} .msg .rbug.fin{border-top-color:#17794A}
+.msg .rbug div{display:flex;align-items:baseline;gap:8px;font-family:var(--display);font-weight:700;font-size:17px} .msg .rbug div:last-of-type{justify-content:flex-end}
+.msg .rbug div b{font-family:var(--brand,var(--display));font-style:italic;font-weight:800;font-size:28px;line-height:1} .msg .rbug div.lo{color:var(--mute)}
+.msg .rbug p{margin:0;text-align:center;font-family:var(--display);font-weight:700;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)} .msg .rbug.in p{color:var(--redtxt,var(--red))}
+.msg .rbug small{grid-column:1 / -1;padding-top:6px;border-top:1px solid var(--line);font-size:12px;color:var(--mute);text-align:center}
+.msg .stk{display:inline-flex;align-items:center;gap:2px;margin-left:6px;font-family:var(--brand,var(--display));font-style:italic;font-weight:800;font-size:14px;color:var(--redtxt,var(--red));vertical-align:baseline}
+.msg .stk svg{width:11px;height:13px;fill:currentColor} .msg .stk.w{color:#B8860B} .msg .stk i{margin-left:4px;font-family:var(--display);font-style:normal;font-weight:700;font-size:10px;letter-spacing:.1em;text-transform:uppercase}
+.msg .ibh .nw button.snd{background:var(--ink);color:var(--bg)} .msg .ibh .nw button.snd[hidden]{display:none}
+.msgdlg .sendto{list-style:none;margin:10px 0 0;padding:0;max-height:46vh;overflow-y:auto}
+.msgdlg .sendto label{display:grid;grid-template-columns:auto minmax(0,1fr) 26px;gap:10px;align-items:center;min-height:52px;padding:6px 2px;border-top:1px solid var(--line);font-size:15px;text-transform:none;letter-spacing:0;color:var(--ink);margin:0}
+.msgdlg .sendto label span{min-width:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .msgdlg .sendto label small{display:block;font-weight:400;font-size:12.5px;color:var(--mute)}
+.msgdlg .sendto input{width:24px;height:24px;margin:0;accent-color:#17794A}
+.msgdlg .sendtk{margin:0;padding:9px 12px;border:1px solid color-mix(in srgb,var(--ink) 26%,transparent);border-left:4px solid #17794A;border-radius:8px;background:var(--card);color:var(--ink);font-size:13px;line-height:1.4} .msgdlg .sendtk b{font-family:var(--display);font-weight:700;font-size:15px;letter-spacing:.04em;text-transform:uppercase}
 .sctabs{display:flex;gap:6px;box-sizing:border-box;width:calc(100% - 28px);max-width:420px;margin:12px auto 10px;padding:4px;border-radius:12px;background:color-mix(in srgb,var(--ink) 7%,transparent)}
 .sctabs a{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;border-radius:9px;font-family:var(--display);font-weight:800;font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);text-decoration:none}
 .sctabs a.on{background:var(--card,var(--bg));color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.18)}
 .sctabs b{min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--red);color:#fff;font:700 11px/18px var(--body,inherit);letter-spacing:0} .sctabs b[hidden]{display:none}
 </style>
-<link rel="stylesheet" href="/s/site-29b85a6d25.css"></head>
+<link rel="stylesheet" href="/s/site-6ecd39b10f.css"></head>
 <body>
 <nav class="sitenav" id="sitenav"><div class="in"><a class="brand" href="/" aria-label="BetSweep home"><img class="cream" src="/wordmark.png" alt="BetSweep"><img class="ink" src="/wordmark-ink.png" alt="BetSweep"></a><button class="srch" type="button" id="bssrchbtn" aria-label="Find a player" title="Find a player"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button><a class="srch msgb" id="bsmsgbtn" href="/messages/" aria-label="Chats and feed" title="Chats and feed"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><b class="mbd" id="bsmsgn" hidden></b></a><button class="menu" type="button" aria-expanded="false" onclick="var n=document.getElementById('sitenav');n.classList.toggle('open');this.setAttribute('aria-expanded',n.classList.contains('open'))">Menu <span aria-hidden="true">☰</span></button><div class="acct" id="bsacct"></div><div class="tabs"><div class="navask" id="navask" data-eg="Emmett Johnson 15+ rec yds" data-team="Chiefs"><form id="navaskf" role="search" action="/build/" method="get"><label for="navaskq">Ask BetSweep</label><div class="navaskr"><input type="search" id="navaskq" name="ask" maxlength="400" placeholder="Ask BetSweep" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button type="submit">Ask</button></div><p class="navaskh">Try <b>Emmett Johnson 15+ rec yds</b>, <b>Chiefs</b> or <b>best td</b>.</p></form><div class="navaskout" id="navaskout" hidden aria-live="polite"></div></div><a href="/" class="">Today</a><a href="/me/" class="mme">My BetSweep</a><div class="dd"><button type="button" class="ddb" aria-expanded="false" aria-haspopup="true"><span class="ddl"><b>Sports</b><small class="dds">NBA, college, soccer and cups</small></span> <i aria-hidden="true">▾</i></button><span class="ddh">Sports</span><div class="ddm"><a href="/nba/" class="">NBA<small>Tonight's games and players</small></a><a href="/cbb/" class="">College basketball<small>Every Division I game line</small></a><a href="/cfb/" class="">College football<small>Bowls and the playoff, game lines</small></a><a href="/nhl/" class="">NHL<small>Every game's line and our rating</small></a><a href="/epl/" class="">Premier League<small>Every match, every player</small></a><a href="/sports/" class="">Every sport and cup<small>Champions League, Bundesliga, La Liga, MLS, cups</small></a></div></div><div class="dd"><button type="button" class="ddb" aria-expanded="false" aria-haspopup="true"><span class="ddl"><b>Games</b><small class="dds">Boards, previews, news, live, scripts, moves</small></span> <i aria-hidden="true">▾</i></button><span class="ddh">Games</span><div class="ddm"><a href="/boards/" class="">Matchup Boards<small>One board per game</small></a><a href="/dossier/" class="">Game previews<small>The read before the bet</small></a><a href="/news/" class="">News desk<small>Who is out, limited or back</small></a><a href="/live/" class="">Live<small>Your legs vs the box score</small></a><a href="/scripts/" class="">Game scripts<small>Which legs each ending helps</small></a><a href="/moves/" class="">Market moves<small>Prices moving since the build</small></a></div></div><div class="dd"><button type="button" class="ddb" aria-expanded="false" aria-haspopup="true"><span class="ddl"><b>Picks</b><small class="dds">Model&#x27;s Best, mismatches, trends, TD scorers, hunches</small></span> <i aria-hidden="true">▾</i></button><span class="ddh">Picks</span><div class="ddm"><a href="/best/" class="">Model's Best<small>The week's edges in one list</small></a><a href="/mismatches/" class="">Mismatch Board<small>The overs that beat the price</small></a><a href="/trends/" class="">Trend check<small>Hot streaks against the price</small></a><a href="/firsttd/" class="">First TD<small>Who scores first</small></a><a href="/pairs/" class="">Either-or TDs<small>Two names, one leg</small></a><a href="/hunches/" class="">Hunches<small>Matchups, streaks, weather</small></a></div></div><div class="dd"><button type="button" class="ddb" aria-expanded="false" aria-haspopup="true"><span class="ddl"><b>Slip tools</b><small class="dds">Builder, Sweep my slip, line shop, boosts</small></span> <i aria-hidden="true">▾</i></button><span class="ddh">Slip tools</span><div class="ddm"><a href="/legs/" class="">Parlay Builder<small>The best legs, ranked to hit</small></a><a href="/sweep/" class="">Sweep my slip<small>A verdict from a screenshot</small></a><a href="/shop/" class="">Line shop<small>Same leg, better price</small></a><a href="/boost/" class="">Boost finder<small>The best slip for a boost</small></a><a href="/teasers/" class="">Teaser finder<small>6, 6.5 and 7 points, priced</small></a><a href="/me/#import" class="">Import FanDuel slips<small>From screenshots, 12 at a time</small></a></div></div><div class="dd"><button type="button" class="ddb" aria-expanded="false" aria-haspopup="true"><span class="ddl"><b>Players</b><small class="dds">Every player and team, stocks, usage</small></span> <i aria-hidden="true">▾</i></button><span class="ddh">Players</span><div class="ddm"><a href="/player/" class="">All players<small>Lines, hit rates, game logs</small></a><a href="/teams/" class="">Teams<small>Stats, results, box scores</small></a><a href="/stocks/" class="">Stock Market<small>Who is rising, in graphs</small></a><a href="/usage/" class="">Usage trends<small>Rising and falling roles</small></a><a href="/benefits/" class="">Who benefits<small>When a starter is out</small></a><a href="/watch/" class="">Watchlist<small>Your starred players this week</small></a></div></div><div class="dd"><button type="button" class="ddb" aria-expanded="false" aria-haspopup="true"><span class="ddl"><b>Fantasy</b><small class="dds">My team, start or sit, trades, DFS</small></span> <i aria-hidden="true">▾</i></button><span class="ddh">Fantasy</span><div class="ddm"><a href="/team/" class="">My team<small>Start / sit, Sleeper import</small></a><a href="/team/compare/" class="">Who should I start?<small>Compare players for your flex</small></a><a href="/trade/" class="">Trade calculator<small>Rest-of-season values</small></a><a href="/targets/" class="">Trade desk<small>Buy low, sell high</small></a><a href="/playoffs/" class="">Playoff schedule<small>Soft matchups, Weeks 14-18</small></a><a href="/dfs/" class="">DFS<small>Lineup builder</small></a></div></div><div class="dd on"><button type="button" class="ddb" aria-expanded="false" aria-haspopup="true"><span class="ddl"><b>Play</b><small class="dds">Tailgate, Messages, Beat the model, Survivor</small></span> <i aria-hidden="true">▾</i></button><span class="ddh">Play</span><div class="ddm"><a href="/social/" class="">Tailgate<small>Slips people posted this week</small></a><a href="/messages/" class="on">Messages<small>DMs, group chats, the Lounge</small></a><a href="/beat/" class="">Beat the model<small>Your five vs its five</small></a><a href="/survivor/" class="">Survivor planner<small>Your pick, and who to save</small></a></div></div><div class="dd"><button type="button" class="ddb" aria-expanded="false" aria-haspopup="true"><span class="ddl"><b>Results</b><small class="dds">Receipts, the season, how it works</small></span> <i aria-hidden="true">▾</i></button><span class="ddh">Results</span><div class="ddm"><a href="/receipts/" class="">Receipts<small>Every week, graded</small></a><a href="/season/" class="">Season<small>The running record</small></a><a href="/badbeats/" class="">Missed by one<small>The week's bad beats</small></a><a href="/how/" class="">How BetSweep picks<small>Method, record, data sources</small></a><a href="/guide/" class="">How to read BetSweep<small>Colors, ranks, edge</small></a><a href="/all/" class="">Every page<small>The whole site on one screen</small></a></div></div></div></div></nav>
 <script>(function(){var n=document.getElementById("sitenav");if(window.matchMedia("(max-width:1240px)").matches){var c=n.querySelector(".dd.on");if(c)c.classList.add("open");}n.querySelectorAll(".ddb").forEach(function(b){b.addEventListener("click",function(e){e.stopPropagation();var dd=b.parentNode,o=!dd.classList.contains("open");n.querySelectorAll(".dd.open").forEach(function(x){x.classList.remove("open");x.querySelector(".ddb").setAttribute("aria-expanded","false");});if(o){dd.classList.add("open");b.setAttribute("aria-expanded","true");}});});document.addEventListener("click",function(e){if(e.target.closest&&(e.target.closest("#sitenav .tabs")||e.target.closest("#sitenav .menu")))return;n.querySelectorAll(".dd.open").forEach(function(x){x.classList.remove("open");});});document.addEventListener("keydown",function(e){if(e.key==="Escape")n.querySelectorAll(".dd.open").forEach(function(x){x.classList.remove("open");});});})();</script>
 <script>(function(){var n=document.getElementById("sitenav"),d=document.documentElement.style;d.setProperty("--bs-inset","0px");d.setProperty("--bs-top","0px");var r=n.getBoundingClientRect(),l=Math.round(r.left),t=Math.round(r.top+(window.scrollY||0));if(l>0)d.setProperty("--bs-inset",l+"px");if(t>0&&t<40)d.setProperty("--bs-top",t+"px");var a=n.querySelector(".tabs a.on"),tb=n.querySelector(".tabs");if(a&&tb&&tb.scrollWidth>tb.clientWidth)tb.scrollLeft=a.offsetLeft-tb.offsetLeft-40;})();</script>
 <nav class="sctabs" aria-label="Tailgate"><a href="/messages/" class="on" aria-current="page">Chats<b id="sctn" hidden></b></a><a href="/social/">Tailgate</a></nav>
 <div class="msg" id="msg" data-week="15">
- <h1>Messages</h1>
- <p class="lede">DMs, group chats and the Lounge. Drop a slip in a chat and everyone can tail it in one tap.</p>
+ <h1>Chats</h1>
+ <p class="lede">DMs, group chats and the Lounge. Drop a slip in a chat: it fills in live for everyone, and they can tail it in one tap.</p>
  <div id="mstage"><div class="card0"><p>Loading…</p></div></div>
 </div>
 <script>window.__MSGCFG = {"emoji": ["🏈", "🔥", "🔒", "💰", "🎯", "🚀", "🐐", "👑", "💎", "🍀", "⚡", "🎲"], "reacts": ["🔥", "🔒", "💰", "😬", "🫡", "😂"], "week": 15, "pings": true};</script>
 <script>
+window.bsChat = (function(){
+  var CFG = window.__MSGCFG || {}, W = CFG.week || 0, NICK = {"Cardinals": "ARI", "Falcons": "ATL", "Ravens": "BAL", "Bills": "BUF", "Panthers": "CAR", "Bears": "CHI", "Bengals": "CIN", "Browns": "CLE", "Cowboys": "DAL", "Broncos": "DEN", "Lions": "DET", "Packers": "GB", "Texans": "HOU", "Colts": "IND", "Jaguars": "JAX", "Chiefs": "KC", "Raiders": "LV", "Chargers": "LAC", "Rams": "LA", "Dolphins": "MIA", "Vikings": "MIN", "Patriots": "NE", "Saints": "NO", "Giants": "NYG", "Jets": "NYJ", "Eagles": "PHI", "Steelers": "PIT", "49ers": "SF", "Seahawks": "SEA", "Buccaneers": "TB", "Titans": "TEN", "Commanders": "WAS"}, BETS = [["tail", "Tail"], ["fade", "Fade"], ["sweat", "Sweating"], ["cash", "Cashed"], ["beat", "Bad beat"]], LAB = {}, CODES = BETS.map(function(b){ LAB[b[0]] = b[1]; return b[0]; });
+  var E = 'https://site.api.espn.com/apis/site/v2/sports/football/nfl', S = {"Passing Yards": 0, "Passing TDs": 1, "Rushing Yards": 3, "Receptions": 5, "Receiving Yards": 6, "Longest Reception": 8};
+  var SHORT = {"Passing Yards": "pass yds", "Passing TDs": "pass TDs", "Rushing Yards": "rush yds", "Receptions": "catches", "Receiving Yards": "rec yds", "Longest Reception": "longest catch", "Rush + Rec Yards": "rush + rec yds"};
+  var EAB = {WSH: 'WAS', LAR: 'LA', JAC: 'JAX'}, CAP = null, CAPV = 0, C = null, G = {}, ASK = {}, onch = null, TICK = null, PTP = null, FILE = {}, SB = {}, SUM = {};
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); }
+  function nrm(n){ return String(n || '').toLowerCase().replace(/[.'’]/g, '').replace(/\s+(jr|sr|ii|iii|iv|v)$/, '').replace(/\s+/g, ' ').trim(); }
+  function num(v){ var x = parseFloat(String(v).split('/')[0]); return isFinite(x) ? x : 0; }
+  function j(u, o){ return fetch(u, o).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }); }
+  function pteam(){ return PTP || (PTP = j('/data/pteam.json').then(function(d){ var o = {}; Object.keys(d || {}).forEach(function(k){ o[nrm(k)] = d[k]; }); return o; })); }
+  // the week's filed box scores: every game in it is final
+  function file(w){ return FILE[w] || (FILE[w] = j('/data/box-w' + w + '.json').then(function(d){ if(!d || !d.box) return null; var idx = {}, gm = {};
+    Object.keys(d.box).forEach(function(k){ idx[nrm(k)] = d.box[k]; });
+    Object.keys(d.games || {}).forEach(function(g){ var q = g.split('-'), o = {id: 'f', a: q[0], h: q[1], as: +d.games[g][0], hs: +d.games[g][1], st: 'post'}; gm[q[0]] = gm[q[1]] = o; });
+    return {gm: gm, bx: {f: idx}}; })); }
+  // ESPN while the week is being played: every game with its state, then the box score of each game a slip needs (45 seconds apart at most)
+  function board(w){ var c = SB[w]; if(c && Date.now() - c.t < 45000) return c.p;
+    var p = j(E + '/scoreboard?seasontype=2&week=' + w, {cache: 'no-store'}).then(function(sb){ var gm = {};
+      ((sb && sb.events) || []).forEach(function(ev){ var c0 = (ev.competitions || [])[0] || {}, by = {}, t = (ev.status || {}).type || {}; (c0.competitors || []).forEach(function(x){ by[x.homeAway] = x; });
+        if(!by.away || !by.home || !by.away.team || !by.home.team) return; var ab = function(x){ return EAB[x.team.abbreviation] || x.team.abbreviation; };
+        var o = {id: String(ev.id), a: ab(by.away), h: ab(by.home), as: num(by.away.score), hs: num(by.home.score), st: t.state === 'post' && t.completed !== false ? 'post' : t.state === 'in' || t.state === 'post' ? 'in' : 'pre', ck: t.shortDetail || ''};
+        gm[o.a] = gm[o.h] = o; }); return gm; });
+    SB[w] = {t: Date.now(), p: p}; return p; }
+  function summ(g){ var c = SUM[g.id]; if(c && (c.fin || Date.now() - c.t < 45000)) return c.p;
+    var p = j(E + '/summary?event=' + g.id, {cache: 'no-store'}).then(function(sm){ var idx = {};
+      ((((sm || {}).boxscore || {}).players) || []).forEach(function(tm){ (tm.statistics || []).forEach(function(cat){ var keys = cat.keys || [];
+        (cat.athletes || []).forEach(function(at){ var nm = at.athlete && at.athlete.displayName; if(!nm) return; var st = {}; keys.forEach(function(k, i){ st[k] = (at.stats || [])[i]; });
+          var row = idx[nrm(nm)] = idx[nrm(nm)] || [0, 0, 0, 0, 0, 0, 0, 0, 0];
+          if(cat.name === 'passing'){ row[0] = num(st.passingYards); row[1] = num(st.passingTouchdowns); row[2] = num(st.interceptions); }
+          if(cat.name === 'rushing'){ row[3] = num(st.rushingYards); row[4] = num(st.rushingTouchdowns); }
+          if(cat.name === 'receiving'){ row[5] = num(st.receptions); row[6] = num(st.receivingYards); row[7] = num(st.receivingTouchdowns); row[8] = num(st.longReception); } }); }); });
+      return sm ? idx : null; });
+    SUM[g.id] = {t: Date.now(), p: p, fin: g.st === 'post'}; return p; }
+  function teamOf(who){ var ab = (String(who).match(/^([A-Z]{2,3}) /) || [])[1]; if(ab) return ab; var n = Object.keys(NICK).filter(function(x){ return who.indexOf(x) >= 0; })[0]; return n ? NICK[n] : null; }   // "SF -10.5" or "49ers ML"
+  function isLine(m){ return m === 'Moneyline' || m === 'Spread' || m === 'Total'; }
+  function gameOf(k, pt, gm){ var p = String(k).split('|'), tm = isLine(p[1]) ? teamOf(p[0]) : pt[nrm(p[0].split(/\s+or\s+/)[0])]; return tm && gm[tm] ? {tm: tm, g: gm[tm]} : null; }
+  // what a leg reads as in plain words
+  function words(k){ var q = String(k).split('|'), m = q[1] || '', n = q[2];
+    if(m === 'Moneyline') return q[0].replace(/\s+ML$/, '') + ' to win'; if(m === 'Spread' || m === 'Total') return q[0];
+    if(/TD$/.test(m)) return q[0] + ' ' + m; if(/^Under /.test(m)) return q[0] + ' under ' + (parseFloat(n) - 0.5) + ' ' + (SHORT[m.slice(6)] || m.slice(6).toLowerCase());
+    return q[0] + ' ' + n + '+ ' + (SHORT[m] || m.toLowerCase()); }
+  // one leg -> {st: won | lost | there (line reached, game still on) | live | pre | open (cannot be read here), pct, txt}
+  function leg(k, pt, gm, bx){ var p = String(k).split('|'), who = p[0], m = p[1] || '', ln = parseFloat(p[2]), o = {k: k, st: 'open', pct: 0, txt: ''}, at = gameOf(k, pt, gm);
+    if(m === 'Total' || m === 'First TD' || !at) return o; var g = at.g, fin = g.st === 'post'; o.ck = g.ck || '';
+    if(g.st === 'pre'){ o.st = 'pre'; return o; }
+    function set(hit, txt, pct, lock){ o.st = fin ? (hit ? 'won' : 'lost') : hit && lock ? 'there' : 'live'; o.txt = txt; o.pct = hit && (fin || lock) ? 100 : Math.max(4, Math.min(96, Math.round(pct || 0))); return o; }
+    if(isLine(m)){ var d = at.tm === g.h ? g.hs - g.as : g.as - g.hs, sp = 0;
+      if(m === 'Spread'){ var mm = who.match(/([+-]?\d+(?:\.\d+)?)\s*$/); if(!mm) return o; sp = parseFloat(mm[1]); }
+      if(fin && d + sp === 0){ o.st = 'push'; o.txt = 'push'; return o; }
+      return set(d + sp > 0, fin ? (d > 0 ? 'won by ' + d : d < 0 ? 'lost by ' + (-d) : 'tied') : (d > 0 ? 'up ' + d : d < 0 ? 'down ' + (-d) : 'tied'), 50 + Math.max(-45, Math.min(45, (d + sp) * 4)), false); }
+    var ix = bx[g.id]; if(!ix) return o;
+    if(m === 'Either TD'){ var rows = who.split(/\s+or\s+/).map(function(n){ return ix[nrm(n)]; }).filter(Boolean), td0 = rows.reduce(function(a, b){ return a + b[4] + b[7]; }, 0);
+      if(!rows.length && fin) return o; return set(td0 >= 1, td0 >= 1 ? 'scored' : 'no TD yet', 10, true); }
+    var b = ix[nrm(who)]; if(!b){ if(fin) return o; b = [0, 0, 0, 0, 0, 0, 0, 0, 0]; }
+    if(/^Under /.test(m)){ var iu = S[m.slice(6)]; if(iu == null) return o; var vu = b[iu], okU = vu < ln - 0.5; if(!okU){ o.st = 'lost'; o.txt = vu + ', over'; o.pct = 100; return o; }
+      return set(true, String(vu), 100 - 100 * vu / Math.max(1, ln), false); }
+    var v, need = ln;
+    if(m === 'Anytime TD' || m === '2+ TD' || m === '3+ TD'){ v = b[4] + b[7]; need = m === 'Anytime TD' ? 1 : m === '2+ TD' ? 2 : 3; }
+    else if(m === 'Rush + Rec Yards') v = b[3] + b[6]; else if(S[m] != null) v = b[S[m]]; else return o;
+    o.v = v; o.need = need; return set(v >= need, v >= need ? '✓ ' + v : (fin ? v + ', needed ' + need : v + ' of ' + need), 100 * v / Math.max(1, need), true); }
+  function grade(s){ var w = +s.w || W, ks = (s.k || []).slice(0, 25);
+    return Promise.all([pteam(), file(w)]).then(function(r){ var pt = r[0], f = r[1];
+      if(f) return ks.map(function(k){ return leg(k, pt, f.gm, f.bx); });
+      return board(w).then(function(gm){ var need = {}; ks.forEach(function(k){ var at = gameOf(k, pt, gm); if(at && at.g.st !== 'pre' && !isLine(String(k).split('|')[1])) need[at.g.id] = at.g; });
+        return Promise.all(Object.keys(need).map(function(id){ return summ(need[id]).then(function(ix){ return [id, ix]; }); })).then(function(a){ var bx = {}; a.forEach(function(x){ if(x[1]) bx[x[0]] = x[1]; });
+          return ks.map(function(k){ return leg(k, pt, gm, bx); }); }); }); })
+    .then(function(legs){ var c = {won: 0, lost: 0, there: 0, live: 0, pre: 0, open: 0, push: 0}; legs.forEach(function(l){ c[l.st]++; }); var n = legs.length, home = c.won + c.there, o = {legs: legs, n: n, home: home};
+      o.st = c.lost ? 'lost' : n && c.won + c.push === n && c.won ? 'cashed' : home + c.live ? 'live' : c.pre === n ? 'pre' : 'open';
+      // one leg short: every other leg home and the miss within a tenth of its line
+      var miss = legs.filter(function(l){ return l.st === 'lost'; })[0]; o.short = !!(c.lost === 1 && c.won + c.push === n - 1 && miss && miss.need && miss.v >= miss.need * 0.85);
+      return o; }); }
+  function same(a, b){ return JSON.stringify(a) === JSON.stringify(b); }
+  // ask for a card's grade (again when it is over 50 seconds old and not settled); the page repaints when an answer changes a card
+  function want(id, s){ var q = ASK[id]; if(q && (q.busy || q.done || Date.now() - q.t < 50000)) return; ASK[id] = {t: Date.now(), busy: true, s: s};
+    grade(s).then(function(g){ var q2 = ASK[id]; if(!q2) return; q2.busy = false; q2.done = g.st === 'cashed' || g.st === 'lost'; var ch = !same(G[id], g); G[id] = g; if(ch && onch) onch(); }, function(){ if(ASK[id]) ASK[id].busy = false; }); }
+  function tick(){ if(document.hidden) return; Object.keys(ASK).forEach(function(id){ var q = ASK[id]; if(q && !q.done && !q.busy) want(id, q.s); }); }
+  var TAG = {NFL: 1};
+  function card(s, mine, id, foot, rx, me, name){ var ks = (s.k || []).slice(0, 25), n = ks.length, g = G[id], st = g ? g.st : 'open'; want(id, s);
+    var lab = st === 'cashed' ? 'Cashed' : st === 'lost' ? (g.short ? 'One leg short' : 'Lost') : st === 'live' ? 'Riding · ' + g.home + ' of ' + n + ' in' : st === 'pre' ? 'Not started' : '';
+    var h = '<div class="slip lv s-' + st + '" data-st="' + st + '">' + (st === 'cashed' ? '<img class="cst" src="/s/brand/series/cashed.webp" alt="Cashed" width="150" height="38">' : '') +
+      '<header><small>' + esc(name ? '@' + name + ' · ' : '') + (lab || 'Slip') + '</small><b>' + n + '-leg slip</b>' + (s.p ? '<span>' + esc(s.p) + '</span>' : '') + '</header><ol>' +
+      ks.map(function(k, i){ var l = g && g.legs[i] || {st: 'open', pct: 0, txt: ''};
+        return '<li class="l-' + l.st + '"><i>NFL</i><span><b>' + esc(words(k)) + '</b>' + (l.st === 'open' || l.st === 'pre' ? '' : '<u><s style="width:' + (+l.pct || 0) + '%"></s></u>') + '</span><em>' +
+          esc(l.st === 'pre' ? 'not started' : l.st === 'open' ? '' : l.txt) + '</em></li>'; }).join('') + '</ol>';
+    if(st === 'cashed') h += '<p class="lsum"><b>Cashed' + (s.p ? ' ' + esc(s.p) : '') + '</b>' + cashFor(rx, name) + '</p>';
+    else if(st === 'lost' && g.short){ var ms = g.legs.filter(function(l){ return l.st === 'lost'; })[0]; h += '<p class="lsum"><b>One leg short.</b> ' + esc(words(ms.k).replace(/\s\d+\+.*$/, '')) + ' finished with ' + ms.v + ', needed ' + ms.need + '.</p>'; }
+    return h + (foot || '') + bar(rx, me, st, mine) + '</div>'; }
+  function cashFor(rx, name){ var t = (rx || []).filter(function(r){ return r.emoji === 'tail'; }).length; return ' for ' + (name ? '@' + esc(name) : 'this slip') + (t ? ' and ' + t + (t === 1 ? ' tailer' : ' tailers') : '') + '.'; }
+  // Tail and Fade until the slip settles, Sweating while it rides, Cashed or Bad beat once it is over
+  function bar(rx, me, st, mine){ if(!CAP) return ''; var cnt = {}, on = {}; (rx || []).forEach(function(r){ cnt[r.emoji] = (cnt[r.emoji] || 0) + 1; if(r.user_id === me) on[r.emoji] = 1; });
+    var over = st === 'cashed' || st === 'lost', show = over ? ['tail', 'fade', st === 'cashed' ? 'cash' : 'beat'] : ['tail', 'fade', 'sweat'];
+    return '<div class="brx" role="group" aria-label="Bet reactions">' + show.map(function(c){ var fixed = over && (c === 'tail' || c === 'fade') || mine && (c === 'tail' || c === 'fade');
+      if(fixed && !cnt[c]) return ''; var t = over && c === 'tail' ? 'Tailed' : over && c === 'fade' ? 'Faded' : LAB[c];
+      return '<button type="button" data-bx="' + c + '" aria-pressed="' + !!on[c] + '"' + (fixed ? ' disabled' : '') + '>' + t + (cnt[c] ? ' <b>' + cnt[c] + '</b>' : '') + '</button>'; }).join('') + '</div>'; }
+  // who tailed or faded the newest slip in view that someone else sent: their later messages carry the tag
+  function tags(msgs, RX){ var out = {}; for(var i = msgs.length - 1; i >= 0; i--){ var m = msgs[i]; if(!m.slip || !Array.isArray(m.slip.k) || m.status !== 'ok') continue;
+      (RX[m.id] || []).forEach(function(r){ if((r.emoji === 'tail' || r.emoji === 'fade') && r.user_id !== m.user_id && !out[r.user_id]) out[r.user_id] = {c: r.emoji, after: m.id, st: (G[m.id] || {}).st}; }); }
+    return out; }
+  function tag(t, msgId){ if(!t || msgId <= t.after) return ''; var f = t.c === 'fade', w = f ? (t.st === 'cashed' ? 'Faded · lost' : t.st === 'lost' ? 'Faded · right' : 'Faded') : (t.st === 'cashed' ? 'Tailed · cashed' : 'Tailed');
+    return '<span class="btag' + (f ? ' f' : '') + '">' + w + '</span>'; }
+  // a tap on a bet reaction (the database swaps a Tail for a Fade and back)
+  function react(id, code, rx, me, done){ if(!C || !CAP || CODES.indexOf(code) < 0) return;
+    Promise.resolve(C.rpc('msg_react', {p_msg: id, p_emoji: code})).then(function(){ if(done) done(); }, function(){ if(done) done(); }); }
+  // Sweep drop: today's Daily Sweep on top of every group chat and the Lounge
+  var DROP = null;
+  function sweep(){ return DROP || (DROP = j('/b/promos.json').then(function(d){ var a = (Array.isArray(d) ? d : []).filter(function(p){ return p && p.sweep && String(p.status || '').toUpperCase() === 'LIVE' && (p.legs || []).length; });
+    return a.length ? a[a.length - 1] : null; })); }
+  function drop(host, kind){ if(!host) return; host.hidden = true; if(kind === 'dm' || kind === 'game') return;
+    sweep().then(function(p){ if(!p || !host.isConnected) return; var key = 'w' + (+p.week || 0) + '-s' + (+p.slot || 0) + '-' + String(p.posted || '').slice(0, 10), fd = +p.fd, n = p.legs.length;
+      var title = String(p.title || 'The Daily Sweep').replace(/^\s*DAILY SWEEP:\s*/i, '');
+      function paint(c){ host.innerHTML = '<span class="t"><small>' + (c && c.n ? c.n + ' tailing · ' : '') + 'Sweep drop · ' + n + ' legs</small><b>' + esc(title) + '</b></span>' +
+        '<span class="p">' + (fd ? '<b>' + (fd > 0 ? '+' : '') + Math.round(fd) + '</b>' : '') + (CAP ? '<button type="button" data-droptail aria-pressed="' + !!(c && c.mine) + '">' + (c && c.mine ? 'Tailing' : 'Tail') + '</button>' : '') + '</span>'; host.hidden = false; }
+      function count(){ if(!CAP) return paint(null); C.rpc('chat_drop_counts', {p_key: key}).then(function(r){ var x = r && !r.error && (Array.isArray(r.data) ? r.data[0] : r.data); paint(x ? {n: +x.n || 0, mine: !!x.mine} : null); }, function(){ paint(null); }); }
+      host.setAttribute('href', '/b/'); host.onclick = function(e){ var b = e.target.closest('[data-droptail]'); if(!b) return; e.preventDefault();
+        C.rpc('chat_drop_tail', {p_key: key, p_on: b.getAttribute('aria-pressed') !== 'true'}).then(count, count); };
+      count(); }); }
+  // ---- part 2: game rooms and streaks (need sql/chats_v3.sql: chat_v2() answers 2) ----
+  var SPORTS = {nfl: 'football/nfl', nba: 'basketball/nba', nhl: 'hockey/nhl'}, EVP = {}, STK = {}, RAILT = null, BUGT = null;
+  function eday(t){ var p = new Intl.DateTimeFormat('en-CA', {timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit'}).format(new Date(t)); return p.replace(/-/g, ''); }
+  // every game of a sport ESPN lists for today (its Eastern day, and yesterday's before 5 AM Eastern so a late game is still there)
+  function events(sp){ var c = EVP[sp]; if(c && Date.now() - c.t < 30000) return c.p; var base = 'https://site.api.espn.com/apis/site/v2/sports/' + SPORTS[sp] + '/scoreboard';
+    var days = sp === 'nfl' ? [''] : [eday(Date.now()), eday(Date.now() - 5 * 3600e3)].filter(function(d, i, a){ return a.indexOf(d) === i; });
+    var p = Promise.all(days.map(function(d){ return j(base + (sp === 'nfl' ? '?seasontype=2&week=' + W : '?dates=' + d), {cache: 'no-store'}); })).then(function(rs){ var out = [], seen = {};
+      rs.forEach(function(sb){ ((sb && sb.events) || []).forEach(function(ev){ var c0 = (ev.competitions || [])[0] || {}, by = {}, t = (ev.status || {}).type || {}; (c0.competitors || []).forEach(function(x){ by[x.homeAway] = x; });
+        if(seen[ev.id] || !by.away || !by.home || !by.away.team || !by.home.team) return; seen[ev.id] = 1; var ab = function(x){ var a = String(x.team.abbreviation || '').toUpperCase(); return sp === 'nfl' ? EAB[a] || a : a; };
+        var a = ab(by.away), h = ab(by.home), ko = +new Date(ev.date); if(!/^[A-Z0-9]{2,6}$/.test(a) || !/^[A-Z0-9]{2,6}$/.test(h) || !ko) return;
+        out.push({sp: sp, id: String(ev.id), a: a, h: h, as: num(by.away.score), hs: num(by.home.score), ko: ko, st: t.state === 'post' ? 'post' : t.state === 'in' ? 'in' : 'pre', ck: t.shortDetail || '',
+          key: sp + '-' + eday(ko) + '-' + a + '-' + h, name: a + ' @ ' + h}); }); }); return out; });
+    EVP[sp] = {t: Date.now(), p: p}; return p; }
+  function hm(t){ return new Date(t).toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'}); }
+  // which games get a room right now: on, starting within the hour, or over for less than six hours (the database's own window)
+  function openNow(e){ var now = Date.now(); return e.ko - now <= 3600e3 && now - e.ko < 6 * 3600e3; }
+  function tile(e, g){ var can = openNow(e), cls = e.st === 'in' ? 'in' : e.st === 'post' ? 'fin' : '', top = e.st === 'in' ? e.ck : e.st === 'post' ? 'Final' : hm(e.ko), sc = e.st !== 'pre';
+    return '<button type="button" class="' + cls + '" data-game="' + esc(e.key) + '"' + (can ? '' : ' disabled') + ' aria-label="' + esc(e.name + ' game room') + '"><small>' + esc(e.sp.toUpperCase() + ' · ' + top) + '</small>' +
+      '<span' + (sc && e.as < e.hs ? ' class="lo"' : '') + '>' + esc(e.a) + (sc ? ' <b>' + e.as + '</b>' : '') + '</span><span' + (sc && e.hs < e.as ? ' class="lo"' : '') + '>' + esc(e.h) + (sc ? ' <b>' + e.hs + '</b>' : '') + '</span>' +
+      '<em' + (can ? '' : ' class="z"') + '>' + (!can ? 'Opens ' + hm(e.ko - 3600e3) : g && g.n ? g.n + ' in' + (g.mine ? ' · you' : '') : 'Open the room') + '</em></button>'; }
+  // the strip of game rooms on top of the inbox; open(roomId) is the page's own way into a chat
+  function rail(host, open, say){ if(!host) return; if(CAPV < 2){ host.hidden = true; return; }
+    function draw(){ if(!host.isConnected || document.hidden) return;
+      Promise.all([Promise.all(Object.keys(SPORTS).map(events)), C.rpc('chat_games')]).then(function(r){ var ev = [].concat.apply([], r[0]), gm = {}, now = Date.now(); ((r[1] && r[1].data) || []).forEach(function(x){ gm[x.game_key] = x; });
+        ev = ev.filter(function(e){ return openNow(e) || (e.st === 'pre' && e.ko - now < 12 * 3600e3); });
+        var rank = function(e){ return e.st === 'in' ? 0 : openNow(e) && e.st === 'pre' ? 1 : e.st === 'post' ? 2 : 3; };
+        ev.sort(function(a, b){ return rank(a) - rank(b) || ((gm[b.key] || {}).n || 0) - ((gm[a.key] || {}).n || 0) || a.ko - b.ko; }); ev = ev.slice(0, 14); host.__ev = ev;
+        if(!ev.length){ host.hidden = true; return; } var x0 = host.scrollLeft;
+        host.innerHTML = '<span class="gh">Game rooms</span>' + ev.map(function(e){ return tile(e, gm[e.key]); }).join(''); host.hidden = false; host.scrollLeft = x0; }, function(){}); }
+    host.onclick = function(e){ var b = e.target.closest('[data-game]'); if(!b || b.disabled) return; var k = b.getAttribute('data-game'), ev = (host.__ev || []).filter(function(x){ return x.key === k; })[0]; if(!ev) return; b.disabled = true;
+      C.rpc('chat_game_room', {p_key: ev.key, p_name: ev.name, p_ko: new Date(ev.ko).toISOString()}).then(function(r){ b.disabled = false; if(r.error){ if(say) say(String(r.error.message || 'That room is closed').replace(/^.*?exception:?\s*/i, '')); return; } open(r.data); }); };
+    clearInterval(RAILT); RAILT = setInterval(draw, 45000); draw(); }
+  // the scorebug pinned on top of a game room
+  function bug(host, room){ clearInterval(BUGT); if(!host) return; host.hidden = true; if(!room || room.kind !== 'game' || !SPORTS[room.emoji]) return;
+    function draw(){ if(!host.isConnected){ clearInterval(BUGT); return; } if(document.hidden) return;
+      events(room.emoji).then(function(ev){ var e = ev.filter(function(x){ return x.name === room.name; })[0]; if(!e || !host.isConnected) return; var sc = e.st !== 'pre';
+        host.className = 'rbug' + (e.st === 'in' ? ' in' : e.st === 'post' ? ' fin' : '');
+        host.innerHTML = '<div' + (sc && e.as < e.hs ? ' class="lo"' : '') + '>' + esc(e.a) + (sc ? ' <b>' + e.as + '</b>' : '') + '</div><p>' + esc(e.st === 'in' ? e.ck : e.st === 'post' ? 'Final' : hm(e.ko)) + '</p><div' + (sc && e.hs < e.as ? ' class="lo"' : '') + '>' + (sc ? '<b>' + e.hs + '</b> ' : '') + esc(e.h) + '</div>' +
+          '<small>' + (e.st === 'post' ? 'Game over. This room closes soon.' : 'This room closes after the game.') + '</small>'; host.hidden = false; }); }
+    BUGT = setInterval(draw, 30000); draw(); }
+  var FLAME = '<svg viewBox="0 0 13 15" aria-hidden="true"><path d="M6.6 0c.5 2.6 3.2 3.9 4.700 6.300 1.700 2.900.7 6.900-2.600 8.200 1-1.500.6-3.300-.7-4.500-.2 1.200-.9 1.800-1.700 2.300.2-1.900-.9-3-1.900-4.200-.5 1.600-1.900 2.500-1.500 4.900.1.600.4 1.100.7 1.500C.5 13.300-.7 9.900.9 7c.5 1 1.100 1.500 1.900 1.900C2.300 5.300 5.300 3.200 6.600 0z"/></svg>';
+  function streaks(done){ if(CAPV < 2) return; C.rpc('chat_streaks').then(function(r){ var o = {}; ((r && r.data) || []).forEach(function(x){ o[x.room_id] = x; }); var ch = !same(o, STK); STK = o; if(ch && done) done(); }, function(){}); }
+  // a streak of two bet days or more shows as a flame; gold with "ends tonight" when today is its last chance
+  function flame(id){ var x = STK[id]; if(!x || x.n < 2) return ''; var last = !x.today && +x.quiet_left === 0;
+    return '<span class="stk' + (last ? ' w' : '') + '" title="' + x.n + ' bet days in a row' + (last ? '. Send or tail a slip today to keep it.' : '') + '">' + FLAME + x.n + (last ? '<i>ends tonight</i>' : '') + '</span>'; }
+  function init(client, repaint){ C = client; onch = repaint; if(!TICK) TICK = setInterval(tick, 30000);
+    return Promise.resolve(C.rpc('chat_v2')).then(function(r){ CAPV = r && !r.error ? +r.data || 0 : 0; CAP = CAPV >= 1; if(CAP && onch) onch(); return CAPV; }, function(){ CAP = false; CAPV = 0; return 0; }); }
+  function reset(){ G = {}; ASK = {}; }
+  return {init: init, reset: reset, rail: rail, bug: bug, streaks: streaks, flame: flame, level: function(){ return CAPV; }, card: card, tags: tags, tag: tag, react: react, drop: drop, grade: grade, words: words, codes: CODES, cap: function(){ return !!CAP; }};
+})();
+</script><script>
 (function(){
   var CFG = window.__MSGCFG || {}, W = CFG.week || +(window.__BSW || 0), root = document.getElementById('msg'), stage = document.getElementById('mstage');
   var A = null, C = null, ME = null, PROF = {}, ROOMS = [], TAB = 'chats', CUR = null, MSGS = [], RX = {}, REPLY = null, ATT = null, CH = null, POLL = null, IPOLL = null, SAFE = {};
@@ -243,13 +478,15 @@ a{color:var(--ink)}
   // ---- the app ----
   function start(){
     stage.innerHTML = '<div class="wrap"><aside class="inbox" aria-label="Your chats"><div class="ibh"><div class="tabs" role="group"><button type="button" data-tab="chats" aria-pressed="true">Chats</button><button type="button" data-tab="req" aria-pressed="false">Requests<b id="reqn" hidden></b></button></div>' +
-      '<div class="nw"><button type="button" id="newdm">+ DM</button><button type="button" class="g" id="newgr">+ Group</button><button type="button" class="set" id="mset" aria-label="Message settings" title="Who can message you">⚙</button></div></div><ul class="rows" id="rows"></ul></aside>' +
+      '<div class="nw"><button type="button" id="newdm">+ DM</button><button type="button" class="g" id="newgr">+ Group</button><button type="button" class="snd" id="sendslip" hidden>Send slip</button><button type="button" class="set" id="mset" aria-label="Message settings" title="Who can message you">⚙</button></div></div><div class="grail" id="grail" hidden></div><ul class="rows" id="rows"></ul></aside>' +
       '<section class="room" id="room" aria-live="polite"><div class="blank"><b>Pick a chat</b><span>Or start one: DM someone, make a group for your league, or say hi in the Lounge.</span></div></section></div>';
     stage.querySelector('.tabs').addEventListener('click', function(e){ var b = e.target.closest('[data-tab]'); if(!b) return; TAB = b.getAttribute('data-tab'); [].forEach.call(this.querySelectorAll('[data-tab]'), function(x){ x.setAttribute('aria-pressed', x === b); }); rows(); });
     $('#newdm').addEventListener('click', newDM); $('#newgr').addEventListener('click', newGroup); $('#mset').addEventListener('click', settings);
+    $('#sendslip').addEventListener('click', sendSheet); $('#sendslip').hidden = !slipKeys(W).length;
+    if(window.bsChat) window.bsChat.init(C, function(){ if(CUR) paint(); }).then(function(){ var BX = window.bsChat; BX.rail($('#grail'), function(id){ inbox(function(){ open(id); }); }, toast); BX.streaks(function(){ rows(); if(CUR) head(); }); });
     $('#rows').addEventListener('click', function(e){ var b = e.target.closest('[data-room]'); if(b) open(b.getAttribute('data-room')); });
     var qs = new URLSearchParams(location.search), j = qs.get('join'), to = qs.get('to');
-    var after = function(){ var h = location.hash.match(/^#r=([0-9a-f-]{36})$/); if(h) open(h[1]); };
+    var after = function(){ var h = location.hash.match(/^#r=([0-9a-f-]{36})$/); if(h) open(h[1]); else if(location.hash === '#send'){ history.replaceState(null, '', '/messages/'); sendSheet(); } };
     if(j) C.rpc('msg_join', {p_code: j}).then(function(r){ history.replaceState(null, '', '/messages/'); if(r.error) toast(err(r.error)); else { inbox(function(){ open(r.data); }); } });
     else if(to) C.from('feed_profiles').select('user_id').ilike('handle', to).limit(1).then(function(r){ history.replaceState(null, '', '/messages/'); var u = r.data && r.data[0]; if(!u) return inbox(after);
       C.rpc('msg_dm', {p_user: u.user_id}).then(function(x){ if(x.error) toast(err(x.error)); inbox(function(){ if(x.data) open(x.data); }); }); });
@@ -281,31 +518,35 @@ a{color:var(--ink)}
   function badge(){ if(window.bsMsgBadge) window.bsMsgBadge(ROOMS.reduce(function(t, m){ return t + (m.room_id === CUR ? 0 : m.state === 'request' ? Math.max(1, m.unread || 0) : (m.muted ? 0 : (m.unread || 0))); }, 0)); }
   function roomOf(id){ return ROOMS.filter(function(x){ return x.room_id === id; })[0]; }
   function others(x){ return (x.people || []).filter(function(p){ return p.id !== ME.id; }); }
-  function title(x){ if(x.kind === 'lounge') return {t: 'The Lounge', a: '<i class="av grp" aria-hidden="true">🏈</i>'};
+  function title(x){ if(x.kind === 'game') return {t: x.name, a: '<i class="av grp" aria-hidden="true" style="font-size:11px;letter-spacing:.06em">' + esc(String(x.emoji || '').toUpperCase()) + '</i>'};   // 12/17: a game room (chats.py)
+    if(x.kind === 'lounge') return {t: 'The Lounge', a: '<i class="av grp" aria-hidden="true">🏈</i>'};
     if(x.kind === 'group') return {t: x.name, a: '<i class="av grp" aria-hidden="true">' + esc(x.emoji || '💬') + '</i>', b: isIC(x) && !/^\s*inner circle\s*$/i.test(x.name || '') ? '<span class="icb">Inner Circle</span>' : ''};
     var o = others(x)[0] || {h: 'Someone'}; return {t: '@' + o.h, b: ai(o), a: av(o)}; }
   function pin(x){ return isIC(x) ? -2 : x.kind === 'lounge' ? -1 : 0; }   // 12/7: the Inner Circle first, then the Lounge
   function rows(){ var ul = $('#rows'); if(!ul) return; var req = ROOMS.filter(function(x){ return x.state === 'request'; }), n = $('#reqn');
     n.hidden = !req.length; n.textContent = req.length;
-    var list = TAB === 'req' ? req : ROOMS.filter(function(x){ return x.state === 'active'; }).sort(function(a, b){ return pin(a) - pin(b) || new Date(b.last_at) - new Date(a.last_at); });
+    var list = TAB === 'req' ? req : ROOMS.filter(function(x){ return x.state === 'active' && x.kind !== 'game';   /* game rooms live in the strip above */ }).sort(function(a, b){ return pin(a) - pin(b) || new Date(b.last_at) - new Date(a.last_at); });
     if(!list.length){ ul.innerHTML = '<li class="empty">' + (TAB === 'req' ? 'No requests. Messages from people you don’t follow land here first, and nothing they send reaches your chats until you accept.' : 'No chats yet. Tap + DM to message someone, or + Group to start one for your crew.') + '</li>'; return; }
     ul.innerHTML = list.map(function(x){ var t = title(x), pv = x.last_body ? (x.kind !== 'dm' && x.last_handle ? x.last_handle + ': ' : '') + x.last_body : (x.kind === 'lounge' ? 'BetSweep’s open room. Be cool, talk ball.' : x.state === 'request' ? (isIC(x) ? 'You’re invited' : 'Wants to chat') : 'Say hi');
-      return '<li' + (x.kind === 'lounge' ? ' class="lg"' : isIC(x) ? ' class="ic"' : '') + '><button type="button" data-room="' + x.room_id + '"' + (CUR === x.room_id ? ' aria-current="true"' : '') + '>' + t.a + '<span class="nm">' + esc(t.t) + (t.b || '') + '</span><span class="tm">' + (x.last_body ? ago(x.last_at) : '') + '</span>' +
+      return '<li' + (x.kind === 'lounge' ? ' class="lg"' : isIC(x) ? ' class="ic"' : '') + '><button type="button" data-room="' + x.room_id + '"' + (CUR === x.room_id ? ' aria-current="true"' : '') + '>' + t.a + '<span class="nm">' + esc(t.t) + (t.b || '') + (window.bsChat ? window.bsChat.flame(x.room_id) : '') + '</span><span class="tm">' + (x.last_body ? ago(x.last_at) : '') + '</span>' +
         '<span class="pv">' + esc(pv) + '</span>' + (x.unread && !x.muted ? '<span class="un">' + (x.unread > 99 ? '99+' : x.unread) + '</span>' : x.muted ? '<span class="mu" title="Muted">🔕</span>' : '') + '</button></li>'; }).join(''); }
 
   // ---- one chat ----
-  function open(id, fromPop){ if(!id) return; CUR = id; REPLY = null; ATT = null; MSGS = []; RX = {}; HONLY = false; BELL = true; root.classList.add('inroom'); if(!fromPop) history.pushState(null, '', '#r=' + id);
+  function open(id, fromPop){ if(!id) return; if(window.bsChat) window.bsChat.reset(); CUR = id; REPLY = null; ATT = null; MSGS = []; RX = {}; HONLY = false; BELL = true; root.classList.add('inroom'); if(!fromPop) history.pushState(null, '', '#r=' + id);
     var x = roomOf(id); if(!x) return inbox(function(){ if(roomOf(id)) open(id, true); else close(); });
-    $('#room').innerHTML = '<div class="rh"><button type="button" class="bk" aria-label="Back to chats">←</button>' + title(x).a + '<div class="tt" id="rtt"></div><button type="button" class="mn" aria-label="Chat options">⋯</button></div><div id="rbanner"></div><div class="feed" id="feed" tabindex="0"></div>' +
+    $('#room').innerHTML = '<div class="rh"><button type="button" class="bk" aria-label="Back to chats">←</button>' + title(x).a + '<div class="tt" id="rtt"></div><button type="button" class="mn" aria-label="Chat options">⋯</button></div><div id="rbanner"></div><div class="rbug" id="rbug" hidden></div><a class="sdrop" id="rdrop" hidden></a><div class="feed" id="feed" tabindex="0"></div>' +
       '<div class="cmp" data-nobar><div class="rpto" id="rpto" hidden></div><div class="att" id="att" hidden></div><div class="row"><button type="button" class="sl" id="addslip" title="Attach the slip you have in your betslip">+ Slip</button>' +
       (CFG.pings && isIC(x) && amHost() ? '<button type="button" class="bell" id="bell" aria-pressed="true" aria-label="Ping members who turned pings on" title="Ping members who turned pings on">🔔</button>' : '') + '<textarea id="txt" rows="1" maxlength="2000" placeholder="Message" aria-label="Message"></textarea><button type="button" class="go" id="send" aria-label="Send">➤</button></div><div class="hint" id="hint"></div></div>';
     $('#room .bk').addEventListener('click', function(){ close(); }); $('#room .mn').addEventListener('click', menu);
     var ta = $('#txt'); ta.addEventListener('input', function(){ ta.style.height = 'auto'; ta.style.height = Math.min(160, ta.scrollHeight) + 'px'; });
+    /* 12/17: "Send it to a chat" on Tailgate (social.py startX) leaves the posted slip's link as a draft; the first chat opened shows it in the box, ready to send or delete */
+    try { var dr = sessionStorage.getItem('bs_chat_draft'); if(dr && ta && !ta.value){ sessionStorage.removeItem('bs_chat_draft'); ta.value = String(dr).slice(0, 300); ta.dispatchEvent(new Event('input')); } } catch(e){}
     ta.addEventListener('keydown', function(e){ if(e.key === 'Enter' && !e.shiftKey && !('ontouchstart' in window)){ e.preventDefault(); send(); } });
     $('#send').addEventListener('click', send); $('#addslip').addEventListener('click', slipMenu);
     var bl = $('#bell'); if(bl) bl.addEventListener('click', function(){ BELL = !BELL; bell(); $('#hint').textContent = BELL ? '' : 'This post won’t ping anyone.'; });
     $('#feed').addEventListener('click', feedClick);
     if(innerWidth <= 860) window.scrollTo(0, 0); fit();
+    if(window.bsChat){ window.bsChat.bug($('#rbug'), x); window.bsChat.drop($('#rdrop'), x.kind); }
     head(); rows(); load(true); live(); C.rpc('msg_read', {p_room: id}).then(function(){ var y = roomOf(id); if(y){ y.unread = 0; rows(); badge(); } }); }
   // 12/7 (found while testing the Inner Circle on a phone): the open chat was sized to the screen, not to the space above the bottom tab
   // bar, and the page's 10% phone zoom made it taller still, so the tabs covered the message box until you scrolled. On a phone the room
@@ -319,7 +560,7 @@ a{color:var(--ink)}
     var r = $('#room'); if(r){ r.style.height = ''; } if(r) r.innerHTML = '<div class="blank"><b>Pick a chat</b><span>Or start one: DM someone, make a group for your league, or say hi in the Lounge.</span></div>'; }
   function stop2(){ if(CH){ try { C.removeChannel(CH); } catch(e){} CH = null; } clearInterval(POLL); POLL = null; }
   function head(){ var x = roomOf(CUR), t = $('#rtt'); if(!x || !t) return; var tt = title(x), ppl = (x.people || []).filter(function(p){ return p.st === 'active'; });
-    t.innerHTML = '<b>' + esc(tt.t) + (tt.b || '') + '</b><small>' + (x.kind === 'lounge' ? 'Open to every member · 10-second slowmode' : x.kind === 'group' ? (isIC(x) ? ppl.length + (ppl.length === 1 ? ' member' : ' members') + ' · host @' + esc(hostH()) : ppl.length + ' in the group') + (x.people.length > ppl.length ? ' · ' + (x.people.length - ppl.length) + ' invited' : '') : (others(x)[0] && others(x)[0].bot ? 'BetSweep’s AI picks account · not a person' : 'Direct message')) + '</small>';
+    t.innerHTML = '<b>' + esc(tt.t) + (tt.b || '') + (window.bsChat ? window.bsChat.flame(x.room_id) : '') + '</b><small>' + (x.kind === 'game' ? 'Game room · open to every member' : x.kind === 'lounge' ? 'Open to every member · 10-second slowmode' : x.kind === 'group' ? (isIC(x) ? ppl.length + (ppl.length === 1 ? ' member' : ' members') + ' · host @' + esc(hostH()) : ppl.length + ' in the group') + (x.people.length > ppl.length ? ' · ' + (x.people.length - ppl.length) + ' invited' : '') : (others(x)[0] && others(x)[0].bot ? 'BetSweep’s AI picks account · not a person' : 'Direct message')) + '</small>';
     var b = $('#rbanner'); if(!b) return; var h = '';
     if(x.state === 'request'){ var o = others(x)[0] || {};
       h = '<div class="req"><b>' + (x.kind === 'group' ? 'You’ve been invited to ' + esc(x.name) : '@' + esc(o.h) + ' wants to message you') + '.</b> ' + (isIC(x) ? '@' + esc(hostH()) + '’s private group: live bets and gut-feel plays as they happen. ' : '') + 'They can’t see if you’ve read this. Links stay off until you accept.' +
@@ -377,10 +618,13 @@ a{color:var(--ink)}
     return '<div class="slip shot"><header><b>🎟️ ' + esc(kind) + '</b>' + (s.p ? '<span>' + esc(s.p) + '</span>' : '') + '</header><p class="ssub">' + tag + sub + '</p><ol>' +
       l.map(function(x){ return '<li>' + esc(x && x.t) + (x && x.o ? ' <i>' + esc(x.o) + '</i>' : '') + '</li>'; }).join('') + '</ol>' +
       (tail ? '<footer><button type="button" data-tail>' + (mine ? 'Load it again' : 'Tail it') + '</button><a href="/build/" data-open>Open in Builder</a></footer>' : '<p class="snote">Read from a screenshot' + (s.live ? ' of a live bet' : '') + '</p>') + '</div>'; }
-  function slipCard(s, mine){ if(s && s.src === 'shot') return shotCard(s, mine); if(!s || !Array.isArray(s.k)) return ''; var n = s.k.length;
+  function slipCard(s, mine, m){ if(s && s.src === 'shot') return shotCard(s, mine); if(!s || !Array.isArray(s.k)) return ''; var n = s.k.length;
+    // 12/17: in the feed a slip is a live ticket (chats.py): same footer, the legs fill in from the box score
+    if(m && window.bsChat) return window.bsChat.card(s, mine, m.id, slipFoot(s, mine), RX[m.id] || [], ME.id, (PROF[m.user_id] || {}).h);
     return '<div class="slip"><header><b>🎟️ ' + n + '-leg slip</b>' + (s.p ? '<span>' + esc(s.p) + '</span>' : '') + '</header><ol>' + s.k.slice(0, 25).map(function(k){ return '<li>' + esc(plain(k)) + '</li>'; }).join('') + '</ol>' +
-      (s.post ? '<footer class="soc"><button type="button" data-up aria-pressed="' + !!MYV[s.post] + '" aria-label="Upvote on Tailgate">▲ ' + ((SOC[s.post] || {}).score || 0) + '</button><button type="button" data-tail>' + (mine ? 'Load it again' : 'Tail it') + ((SOC[s.post] || {}).tails ? ' · ' + SOC[s.post].tails : '') + '</button><a href="/social/#p' + (+s.post) + '">On Tailgate</a></footer></div>'
-        : '<footer><button type="button" data-tail>' + (mine ? 'Load it again' : 'Tail it') + '</button><a href="/build/" data-open>Open in Builder</a></footer></div>'); }
+      slipFoot(s, mine) + '</div>'; }
+  function slipFoot(s, mine){ return s.post ? '<footer class="soc"><button type="button" data-up aria-pressed="' + !!MYV[s.post] + '" aria-label="Upvote on Tailgate">▲ ' + ((SOC[s.post] || {}).score || 0) + '</button><button type="button" data-tail>' + (mine ? 'Load it again' : 'Tail it') + ((SOC[s.post] || {}).tails ? ' · ' + SOC[s.post].tails : '') + '</button><a href="/social/#p' + (+s.post) + '">On Tailgate</a></footer>'
+        : '<footer><button type="button" data-tail>' + (mine ? 'Load it again' : 'Tail it') + '</button><a href="/build/" data-open>Open in Builder</a></footer>'; }
   // owner 11/30 7:06 PM: "Slips posted in The Lounge should automatically get put into the Social page. You should be able to upvote and interact
   // straight from The Lounge and it carry over to Social page." A Lounge slip is posted to Social as the same feed post (feed_posts, built the
   // way the Builder's Post to Social builds it); the message carries its id (slip.post), and the card's upvote and tail write the post's own
@@ -416,24 +660,30 @@ a{color:var(--ink)}
         var id = r.data && r.data[0] && r.data[0].id; return id ? {id: id} : {why: 'Tailgate did not answer'}; }); })
     .catch(function(){ return {why: 'the board data did not load'}; }); }
   function paint(stick){ var f = $('#feed'); if(!f) return; var x = roomOf(CUR) || {}, ok = x.state === 'active', near = f.scrollHeight - f.scrollTop - f.clientHeight < 120, last = null, lastDay = '', byId = {};
-    MSGS.forEach(function(m){ byId[m.id] = m; });
+    MSGS.forEach(function(m){ byId[m.id] = m; }); var BX = window.bsChat, btags = BX ? BX.tags(MSGS, RX) : {};
     if(!MSGS.length){ var icr = isIC(x), hh = esc(hostH());
       f.innerHTML = '<div class="blank"><b>' + (icr && HONLY ? 'No posts from @' + hh + ' yet' : x.kind === 'lounge' ? 'The Lounge is quiet' : icr && amHost() ? 'Your Inner Circle' : 'Say something') + '</b><span>' +
         (x.kind === 'lounge' ? 'Start the talk: drop a slip with + Slip and let the room tail it.' : icr && amHost() ? 'Post live bets and gut calls here. Add people from ⋯, one at a time.' : icr ? 'Posts from @' + hh + ' show here as they go up.' : 'Drop a slip with + Slip and they can tail it in one tap.') + '</span></div>'; return; }
     var hostId = isIC(x) ? IC.host : null;
     f.innerHTML = MSGS.map(function(m){ var p = PROF[m.user_id] || {h: 'member'}, d = dayOf(m.created_at), cont = last && last.user_id === m.user_id && d === lastDay && (new Date(m.created_at) - new Date(last.created_at)) < 5 * 60000 && !m.reply_to, out = '';
       if(d !== lastDay) out += '<div class="day">' + esc(d) + '</div>'; last = m; lastDay = d;
-      var mine = m.user_id === ME.id, rp = m.reply_to && byId[m.reply_to], rx = RX[m.id] || [], cnt = {}; rx.forEach(function(r){ cnt[r.emoji] = (cnt[r.emoji] || 0) + 1; });
+      var mine = m.user_id === ME.id, rp = m.reply_to && byId[m.reply_to], rx = RX[m.id] || [], cnt = {}; rx.forEach(function(r){ if(BX && BX.codes.indexOf(r.emoji) >= 0) return;   /* 12/17: Tail, Fade and the rest sit on the slip card */ cnt[r.emoji] = (cnt[r.emoji] || 0) + 1; });
       var body = m.status === 'deleted' ? 'Message deleted' : m.status === 'hidden' ? 'Hidden after reports' : m.body ? linkify(m.body, ok && x.kind !== 'lounge' || (ok && p.bot)) : '';
       return out + '<div class="m' + (cont ? ' cont' : '') + (mine ? ' mine' : '') + (m.status === 'deleted' ? ' del' : m.status === 'hidden' ? ' hid' : '') + '" data-id="' + m.id + '">' + av(p, true) +
-        '<div class="who"><b>' + esc(p.h) + '</b>' + ai(p) + (hostId && m.user_id === hostId ? '<span class="hb">Host</span>' : '') + '<time datetime="' + esc(m.created_at) + '">' + clock(m.created_at) + '</time></div>' +
+        '<div class="who"><b>' + esc(p.h) + '</b>' + ai(p) + (hostId && m.user_id === hostId ? '<span class="hb">Host</span>' : '') + (BX ? BX.tag(btags[m.user_id], m.id) : '') + '<time datetime="' + esc(m.created_at) + '">' + clock(m.created_at) + '</time></div>' +
         (rp ? '<div class="rp">↪ ' + esc((PROF[rp.user_id] || {}).h || '') + ': ' + esc(rp.body || (rp.slip ? 'a slip' : '')) + '</div>' : '') +
-        (body ? '<div class="bd">' + body + '</div>' : '') + (m.status === 'ok' ? slipCard(m.slip, mine) : '') +
+        (body ? '<div class="bd">' + body + '</div>' : '') + (m.status === 'ok' ? slipCard(m.slip, mine, m) : '') +
         (Object.keys(cnt).length ? '<div class="rx">' + Object.keys(cnt).map(function(e){ var me = rx.some(function(r){ return r.emoji === e && r.user_id === ME.id; }); return '<button type="button" data-rx="' + e + '" aria-pressed="' + me + '">' + e + ' ' + cnt[e] + '</button>'; }).join('') + '</div>' : '') +
         (m.status === 'ok' && ok ? '<div class="ops"><button type="button" data-op="react" aria-label="React">🙂</button><button type="button" data-op="reply" aria-label="Reply">↩</button><button type="button" data-op="more" aria-label="More">⋯</button></div>' : '') + '</div>'; }).join('');
     if(stick || near) f.scrollTop = f.scrollHeight; }
   function feedClick(e){ var t = e.target, m = t.closest('.m'), id = m && +m.getAttribute('data-id'), msg = MSGS.filter(function(x){ return x.id === id; })[0];
     if(t.closest('[data-rx]')) return C.rpc('msg_react', {p_msg: id, p_emoji: t.closest('[data-rx]').getAttribute('data-rx')}).then(function(){ reacts(function(){ paint(); }); });
+    var bx = t.closest('[data-bx]'), BX = window.bsChat;
+    if(bx && BX && msg){ var code = bx.getAttribute('data-bx'), turnOn = bx.getAttribute('aria-pressed') !== 'true'; BX.react(id, code, RX[id] || [], ME.id, function(){ reacts(function(){ paint(); }); });
+      if(!(code === 'tail' && turnOn && msg.slip && msg.user_id !== ME.id)) return;   // a Tail also loads the slip, like the Tail it button
+      try { localStorage.setItem('bs_slipk_w' + (msg.slip.w || W), JSON.stringify(msg.slip.k)); } catch(x){} if(window.bsDrawer && window.bsDrawer.open) window.bsDrawer.open(); else toast('In your slip'); return; }
+    if(t.closest('[data-tail]') && BX && BX.cap() && msg && msg.slip && Array.isArray(msg.slip.k) && msg.user_id !== ME.id && !(RX[id] || []).some(function(r){ return r.user_id === ME.id && r.emoji === 'tail'; }))
+      BX.react(id, 'tail', RX[id] || [], ME.id, function(){ reacts(function(){ paint(); }); });
     var up = t.closest('[data-up]'), sp = msg && msg.slip && +msg.slip.post;
     if(up && sp){ var on = !!MYV[sp], c0 = SOC[sp] = SOC[sp] || {score: 0, tails: 0}; up.disabled = true;
       (on ? C.from('feed_votes').delete().eq('post_id', sp).eq('user_id', ME.id) : C.from('feed_votes').insert({post_id: sp})).then(function(r){
@@ -528,6 +778,7 @@ a{color:var(--ink)}
     if(x.kind === 'group'){ items += '<li><button type="button" data-m="ppl">People (' + (x.people || []).length + ')</button></li>';
       if(mod) items += '<li><button type="button" data-m="add">Add people</button></li>' + (ic ? '' : '<li><button type="button" data-m="inv">Copy invite link</button></li>') + '<li><button type="button" data-m="edit">Rename or change emoji</button></li>';
       if(!(ic && amHost())) items += '<li><button type="button" class="bad" data-m="leave">Leave ' + (ic ? esc(x.name) : 'group') + '</button></li>'; }
+    if(x.kind === 'game') items += '<li><button type="button" class="bad" data-m="leave">Leave this room</button></li>';
     if(x.kind === 'dm'){ items += '<li><button type="button" class="bad" data-m="blk">Block @' + esc(o.h) + '</button></li><li><button type="button" class="bad" data-m="leave">Close this DM</button></li>'; }
     if(x.kind === 'lounge') items += '<li><button type="button" data-m="rules">Lounge rules</button></li>';
     var d = dlg('<h3>' + esc(title(x).t) + '<button type="button" data-x aria-label="Close">✕</button></h3><ul class="menu">' + items + '</ul>');
@@ -561,6 +812,21 @@ a{color:var(--ink)}
         res.innerHTML = ps.length ? ps.map(function(p, i){ return '<li>' + av(p, true) + '<span>@' + esc(p.h) + ai(p) + (p.f ? '<small>Follows you</small>' : '') + '</span><button type="button" data-p="' + i + '">' + (multi ? 'Add' : 'Message') + '</button></li>'; }).join('') : '<li><span>No one by that name has Messages on.</span></li>';
         res.onclick = function(e){ var b = e.target.closest('[data-p]'); if(!b) return; var p = ps[+b.getAttribute('data-p')]; if(!multi){ d.remove(); return cb([p]); } if(!sel.some(function(s){ return s.id === p.id; }) && sel.length < 24){ sel.push(p); chips(); } }; }); }, 220); });
     if(g) g.onclick = function(){ d.remove(); cb(sel); }; return d; }
+  // 12/17 "send a slip like a snap": one sheet, tick the chats, one tap. /messages/#send opens it (the slip screens link here).
+  function sendSheet(){ var ks = slipKeys(W), list = ROOMS.filter(function(x){ return x.state === 'active'; }).sort(function(a, b){ return new Date(b.last_at) - new Date(a.last_at); });
+    if(!ks.length) return toast('Your betslip is empty. Add legs first.'); if(!list.length) return toast('No chats yet. Start one with + DM or + Group.');
+    var slip = {k: ks.slice(0, 25), w: W, p: slipPrice(ks)}, BX = window.bsChat;
+    var d = dlg('<h3>Send it<button type="button" data-x aria-label="Close">✕</button></h3><p class="sendtk"><b>' + slip.k.length + (slip.k.length === 1 ? ' leg' : ' legs') + (slip.p ? ' · ' + esc(slip.p) : '') + '</b><br>' + esc(slip.k.slice(0, 3).map(function(k){ return BX ? BX.words(k) : plain(k); }).join(', ')) + (slip.k.length > 3 ? ' and ' + (slip.k.length - 3) + ' more' : '') + '</p>' +
+      '<ul class="sendto">' + list.map(function(x, i){ var t = title(x); return '<li><label>' + t.a + '<span>' + esc(t.t) + '<small>' + (x.kind === 'lounge' ? 'Open room · also posts to Tailgate' : x.kind === 'game' ? 'Game room · open until the game ends' : x.kind === 'group' ? (x.people || []).filter(function(p){ return p.st === 'active'; }).length + ' in the group' : 'Direct message') + '</small></span><input type="checkbox" data-i="' + i + '" aria-label="Send to ' + esc(t.t) + '"></label></li>'; }).join('') + '</ul>' +
+      '<label for="sdnote">Say something (optional)</label><input type="text" id="sdnote" maxlength="200" placeholder="Who’s with me?"><div class="acts"><button type="button" class="pri" id="sdgo" disabled>Send</button></div><p class="err" id="sde"></p><p class="note">It lands as a live card. The legs fill in by themselves until it settles.</p>');
+    var go = d.querySelector('#sdgo'), picked = function(){ return [].filter.call(d.querySelectorAll('.sendto input'), function(c){ return c.checked; }).map(function(c){ return list[+c.getAttribute('data-i')]; }); };
+    d.querySelector('.sendto').onchange = function(){ var n = picked().length; if(n > 5){ d.querySelector('#sde').textContent = 'Five chats at a time.'; } else d.querySelector('#sde').textContent = ''; go.disabled = !n || n > 5; go.textContent = n ? 'Send to ' + n : 'Send'; };
+    go.onclick = function(){ var to = picked(), note = d.querySelector('#sdnote').value.trim() || null, fails = []; go.disabled = true; go.textContent = 'Sending…';
+      to.reduce(function(chain, x){ return chain.then(function(){ return (x.kind === 'lounge' ? toSocial(slip, note) : Promise.resolve(null)).then(function(so){
+          var sl = so && so.id ? Object.assign({}, slip, {post: so.id}) : slip;
+          return C.rpc('msg_send', {p_room: x.room_id, p_body: note, p_slip: sl, p_reply: null}).then(function(r){ if(r.error){ fails.push(title(x).t + ': ' + err(r.error)); if(so && so.id) C.from('feed_posts').delete().eq('id', so.id).eq('user_id', ME.id).then(function(){}, function(){}); } }); }); }); }, Promise.resolve())
+      .then(function(){ if(fails.length){ go.disabled = false; go.textContent = 'Send again'; d.querySelector('#sde').textContent = fails.join(' · '); inbox(); return; }
+        d.remove(); toast(to.length === 1 ? 'Sent' : 'Sent to ' + to.length + ' chats'); inbox(function(){ if(to.length === 1) open(to[0].room_id); }); }); }; }
   function newDM(){ pick('New message', 'Message', function(sel){ dmTo(sel[0].id); }); }
   function newGroup(){ groupForm(null); }
   function groupForm(x){ var em = x ? x.emoji : CFG.emoji[0], sel = [];
@@ -585,7 +851,7 @@ a{color:var(--ink)}
   boot();
 })();
 </script><nav class="nx" aria-label="Where to next"><h2>Where to next</h2><div class="nxl"><a href="/social/"><b>Tailgate</b><small>Slips people posted this week</small></a><a href="/legs/"><b>Parlay Builder</b><small>Build a slip to share</small></a><a href="/live/"><b>Live</b><small>Sweat it with the box score</small></a></div></nav>
-<p style="max-width:1360px;margin:10px auto 40px;padding:0 16px;color:var(--mute);font-size:12px;line-height:1.5">Information and analysis only, not betting advice; no outcome is guaranteed. 21+ (18+ where permitted). Problem gambling help: 1-800-GAMBLER. BetSweep is not affiliated with FanDuel or the NFL. Follow <a href="https://x.com/bet_sweep" style="color:var(--ink)">@bet_sweep on X</a> and <a href="https://www.instagram.com/bet_sweep" style="color:var(--ink)">Instagram</a>. Questions, corrections or a leg that graded wrong: <a href="mailto:support@betsweep.co" style="color:var(--ink)">support@betsweep.co</a>. BetSweep may earn a commission when you bet through links on this site; it never changes a pick or a grade (<a href="/responsible-gambling/" style="color:var(--ink)">disclosures</a>). © 2026 BetSweep LLC. BetSweep™ is a trademark of BetSweep LLC (U.S. Serial No. 50169404). · <a href="/guide/" style="color:var(--ink)">How to read BetSweep</a> · <a href="/how/#data" style="color:var(--ink)">Data sources</a> · <a href="/terms/" style="color:var(--ink)">Terms</a> · <a href="/privacy/" style="color:var(--ink)">Privacy</a> · <a href="/responsible-gambling/" style="color:var(--ink)">Responsible gambling</a>.</p><nav class="apptabs" aria-label="app tabs"><a href="/" class=""><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span>Today</span></a><a href="/boards/" class=""><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg><span>Boards</span></a><a href="/legs/" class=""><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/><circle cx="12" cy="12" r="9"/></svg><span>Builder</span></a><a href="/live/" class=""><svg viewBox="0 0 24 24"><path d="M4 12h3l2-6 4 12 2-6h5"/></svg><span>Live</span></a><a href="/sports/" class="spt "><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9" ry="5.5" transform="rotate(-35 12 12)"/><path d="M9.5 14.5l5-5M10 11.5l2.5 2.5M11.8 9.7l2.5 2.5"/></svg><span>NFL</span></a></nav>
-<script src="/s/app-b0e11696d0.js" defer></script>
+<p style="max-width:1360px;margin:10px auto 40px;padding:0 16px;color:var(--mute);font-size:12px;line-height:1.5">Information and analysis only, not betting advice; no outcome is guaranteed. 21+ (18+ where permitted). Problem gambling help: 1-800-GAMBLER. BetSweep is not affiliated with FanDuel or the NFL. Follow <a href="https://x.com/bet_sweep" style="color:var(--ink)">@bet_sweep on X</a> and <a href="https://www.instagram.com/bet_sweep" style="color:var(--ink)">Instagram</a>. Questions, corrections or a leg that graded wrong: <a href="mailto:support@betsweep.co" style="color:var(--ink)">support@betsweep.co</a>. BetSweep may earn a commission when you bet through links on this site; it never changes a pick or a grade (<a href="/responsible-gambling/" style="color:var(--ink)">disclosures</a>). © 2026 BetSweep LLC. BetSweep™ is a trademark of BetSweep LLC (U.S. Serial No. 50169404). · <a href="/guide/" style="color:var(--ink)">How to read BetSweep</a> · <a href="/how/#data" style="color:var(--ink)">Data sources</a> · <a href="/terms/" style="color:var(--ink)">Terms</a> · <a href="/privacy/" style="color:var(--ink)">Privacy</a> · <a href="/responsible-gambling/" style="color:var(--ink)">Responsible gambling</a>.</p><nav class="apptabs" aria-label="app tabs"><a href="/" class=""><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span>Today</span></a><a href="/boards/" class=""><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg><span>Boards</span></a><a href="/legs/" class=""><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/><circle cx="12" cy="12" r="9"/></svg><span>Builder</span></a><a href="/social/" class="on"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.5c2.6 0 4.3 1.6 4.8 4.5"/></svg><span>Tailgate</span></a><a href="/live/" class=""><svg viewBox="0 0 24 24"><path d="M4 12h3l2-6 4 12 2-6h5"/></svg><span>Live</span></a><a href="/sports/" class="spt "><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9" ry="5.5" transform="rotate(-35 12 12)"/><path d="M9.5 14.5l5-5M10 11.5l2.5 2.5M11.8 9.7l2.5 2.5"/></svg><span>NFL</span></a></nav>
+<script src="/s/app-9ca15756f7.js" defer></script>
 </body>
 </html>

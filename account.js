@@ -148,7 +148,7 @@ window.bsPushKeep = window.bsPushKeep || (function(){
   document.addEventListener('bs-account', function(e){ if(e.detail && e.detail.user && window.bsPushKeep && location.pathname.indexOf('/me/') !== 0) setTimeout(function(){ window.bsPushKeep.keep(false); }, 1500); });
   document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'visible' && window.bsAccount && window.bsAccount.user && window.bsPushKeep && location.pathname.indexOf('/me/') !== 0) window.bsPushKeep.keep(false); });
   // ---- which browser-storage keys follow the account (everything a person builds; not caches) ----
-  var SYNC = /^bs_(bankroll(?:_plan)?|clv_w\d+|log_w\d+|slips?_w\d+|slipk_w\d+|slipg_w\d+|slipmeta_w\d+|xslips?|trade_\d+|manual|teams|team_cur|sleeper_user|sleeper_league|team_mode|tip|tracked.*|dfs_saved|dfs_lu_.*|dfs_site|dfs_fmt|dfs_sal_.*|handle|survivor|watch)$/;   /* 12/16 watch: winwatch.py */
+  var SYNC = /^bs_(bankroll(?:_plan)?|clv_w\d+|log_w\d+|slips?_w\d+|slipk_w\d+|slipg_w\d+|slipmeta_w\d+|xslips?|trade_\d+|manual|teams|team_cur|sleeper_user|sleeper_league|team_mode|tip|tracked.*|dfs_saved|dfs_lu_.*|dfs_site|dfs_fmt|dfs_sal_.*|handle|follow|survivor|watch)$/;   /* 12/16 watch: winwatch.py */
   var META_KEY = 'bs_sync_meta', meta = {}; try{ meta = JSON.parse(localStorage.getItem(META_KEY)||'{}')||{}; }catch(e){}
   function saveMeta(){ try{ localStorage.setItem(META_KEY, JSON.stringify(meta)); }catch(e){} }
   var user = null, pending = {}, timer = null, ready = false;
@@ -186,33 +186,98 @@ window.bsPushKeep = window.bsPushKeep || (function(){
       var tabs2 = document.querySelector('.sitenav .tabs'); if (tabs2 && !tabs2.querySelector('.mme')){ var mm = document.createElement('a'); mm.href = '/me/'; mm.className = 'mme' + (location.pathname.indexOf('/me/') === 0 ? ' on' : ''); mm.textContent = 'My BetSweep'; tabs2.appendChild(mm); } } }
   var dlg = null;
   window.bsAccount.signIn = function(o){ openDlg(o || {}); };   // 11/30: Messages (and any page) can open the sign-in box
-  // 12/15 (owner picked "All three" on the sign-up gap): the box says why it opened when a page asks with {from, title, lead} (the cash ask
-  // does), and PostHog hears sign_in_open / sign_in_sent with where it came from, so a sign-up that never happens shows where it stopped.
-  var DLG_H = 'Sign in to BetSweep', DLG_P = 'Optional. Signed in, your saved betslips, built fantasy teams, trade scenarios and Sleeper league follow you to any device. Nothing here requires it.', dlgFrom = 'header';
+  /* owner 12/17 ("rebuild the whole box", after "it seems very clunky"): one box for new and returning readers, in three steps.
+     1. "Sign in or create your free account": what an account gets you, the email, "Email me a code", Google / Apple when switched on
+        (GOOGLE / APPLE above, each needs its provider set up in Supabase), and "Use my phone number instead" when PHONE is on, and one line that continuing confirms 21+ and the Terms
+        (the separate checkbox cost a tap and an error, and its label broke up on a phone). over21 / accepted_terms_at still go in the
+        account's metadata.
+     2. "Check your email": the code on its own step, sent to <email> - Change, a resend after 60 s (Supabase's own limit).
+        12/17 bug: Supabase sends an 8-digit code, but the box said "6-digit" and tried the first 6 digits as soon as they were typed,
+        so every reader saw "That code did not work" midway. Now it tries when 8 digits are in, or 6-7 after a 1.2 s pause (if the
+        project is ever set back to 6), and never with fewer.
+     3. "You're in": the slips that now follow them, push alerts (one tap, where this device can get them) and My BetSweep. Shown after
+        any sign-in started from this box (code, email link or Google/Apple), also after the sync reload; not for the cash and win-watch
+        asks, which show their own "You're In" Allow box.
+     12/15: a page that asks with {from, title, lead} says why the box opened; PostHog hears sign_in_open / sign_in_sent {from}. */
+  var DLG_H = 'Sign in or create your free account', DLG_P = '', dlgFrom = 'header', CODE_LEN = 8, WELCOME = 'bs_si_welcome';
+  var DLG_WHY = '<ul class="why"><li>Your saved slips on every device</li><li>A push the moment a slip cashes</li><li>Your record, graded every week</li></ul>';
   function strack(n, p){ try { if(window.bsTrack) window.bsTrack(n, p || {}); } catch(e){} }
-  function openDlg(o){ o = o && o.from ? o : {from: 'header'}; dlgFrom = String(o.from).slice(0, 20); if(!dlg){ dlg = document.createElement('div'); dlg.className = 'bsdlg'; dlg.innerHTML = '<div class="box" role="dialog" aria-label="Sign in"><button class="x" type="button" aria-label="close">×</button><h2></h2><p class="why"></p>'
-      + '<input type="email" id="bsemail" placeholder="you@email.com" autocomplete="email"><label class="chk"><input type="checkbox" id="bs21"> I am 21 or older and I accept the <a href="/terms/" target="_blank">Terms</a> and <a href="/privacy/" target="_blank">Privacy Policy</a>.</label>'
-      + '<button class="go" type="button" id="bsgo">Email me a sign-in link</button>' + (CFG.google ? '<button class="g" type="button" id="bsgoogle">Continue with Google</button>' : '') + '<div class="msg" id="bsmsg"></div><small class="lg">No passwords: the code (or link) in the email signs you in once, and you stay signed in on that device until you tap Out. We store what you build on the site and your email, nothing else. Information only, 21+, please bet responsibly.</small></div>';
-      document.body.appendChild(dlg);
-      dlg.addEventListener('click', function(e){ if (e.target===dlg || e.target.closest('.x')) dlg.hidden = true; });
-      dlg.querySelector('#bsgo').addEventListener('click', function(){ var em = dlg.querySelector('#bsemail').value.trim(), ok = dlg.querySelector('#bs21').checked, m = dlg.querySelector('#bsmsg');
-        if(!/.+@.+\..+/.test(em)){ m.textContent = 'Enter your email.'; m.className = 'msg err'; return; } if(!ok){ m.textContent = 'Please confirm you are 21+ and accept the terms.'; m.className = 'msg err'; return; }
-        var b = dlg.querySelector('#bsgo'); b.disabled = true; m.textContent = 'Sending…'; m.className = 'msg';
-        sb.auth.signInWithOtp({email: em, options: {emailRedirectTo: location.origin + location.pathname, data: {over21: true, accepted_terms_at: new Date().toISOString()}}}).then(function(r){ b.disabled = false;
-          if (r.error){ m.textContent = r.error.message; m.className = 'msg err'; return; }
-          strack('sign_in_sent', {from: dlgFrom}); try { localStorage.setItem('bs_si_from', JSON.stringify({from: dlgFrom, t: Date.now()})); } catch(e){}
-          // a 6-digit code typed here signs THIS app in - the email link opens the browser, which on a phone home-screen app is a different place
-          m.innerHTML = 'Check your email. Type the <b>6-digit code</b> here (best on the home-screen app), or tap the link in the email.'; m.className = 'msg';
-          var cb = dlg.querySelector('#bscode'); if (!cb){ cb = document.createElement('div'); cb.id = 'bscode'; cb.innerHTML = '<input type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="123456" id="bsotp" style="width:100%;box-sizing:border-box;font:inherit;font-size:22px;letter-spacing:.3em;text-align:center;padding:10px;border:1px solid #cfc7b6;border-radius:10px;margin-top:10px"><button class="go" type="button" id="bsverify">Sign in with code</button>'; m.parentNode.insertBefore(cb, m.nextSibling);
-            var vin = cb.querySelector('#bsotp'), vb = cb.querySelector('#bsverify');
-            function verify(){ var code = vin.value.replace(/\D/g,''); if (code.length < 6){ m.textContent = 'Enter the code from the email.'; m.className = 'msg err'; return; } vb.disabled = true; m.textContent = 'Signing in…'; m.className = 'msg';
-              sb.auth.verifyOtp({email: em, token: code, type: 'email'}).then(function(v){ vb.disabled = false; if (v.error){ m.textContent = v.error.message.indexOf('expired') >= 0 || v.error.message.indexOf('invalid') >= 0 ? 'That code did not work - check it, or send a new email.' : v.error.message; m.className = 'msg err'; } else { m.textContent = 'Signed in. You stay signed in on this device until you tap Out.'; dlg.hidden = true; } }); }
-            vb.addEventListener('click', verify); vin.addEventListener('keydown', function(e){ if (e.key === 'Enter') verify(); }); vin.addEventListener('input', function(){ if (vin.value.replace(/\D/g,'').length === 6) verify(); }); }
-          setTimeout(function(){ var i = dlg.querySelector('#bsotp'); if (i) i.focus(); }, 50); }); });
-      var g = dlg.querySelector('#bsgoogle'); if (g) g.addEventListener('click', function(){ sb.auth.signInWithOAuth({provider: 'google', options: {redirectTo: location.origin + location.pathname}}); }); }
-    dlg.querySelector('h2').textContent = o.title || DLG_H; dlg.querySelector('p.why').textContent = o.lead || DLG_P;
+  function wantWelcome(){ try { if(dlgFrom === 'cash' || dlgFrom === 'watch') return; localStorage.setItem(WELCOME, JSON.stringify({t: Date.now()})); } catch(e){} }
+  function step(n){ if(!dlg) return; [].forEach.call(dlg.querySelectorAll('[data-step]'), function(el){ el.hidden = el.getAttribute('data-step') !== String(n); }); }
+  function build(){ dlg = document.createElement('div'); dlg.className = 'bsdlg'; dlg.hidden = true;
+    var soc = (CFG.google ? '<button class="g" type="button" id="bsgoogle"><b class="gl" aria-hidden="true">G</b>Continue with Google</button>' : '')
+      + (CFG.apple ? '<button class="g ap" type="button" id="bsapple">Continue with Apple</button>' : '');
+    dlg.innerHTML = '<div class="box" role="dialog" aria-label="Sign in"><button class="x" type="button" aria-label="close">×</button>'
+      + '<div data-step="1"><h2 id="bsh"></h2><p class="why" id="bswhy"></p>'
+      + '<input type="email" id="bsemail" placeholder="you@email.com" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false">'
+      + (CFG.phone ? '<input type="tel" id="bsphone" placeholder="(555) 555-5555" autocomplete="tel-national" inputmode="tel" hidden>' : '')
+      + '<button class="go" type="button" id="bsgo">Email me a code</button>' + (CFG.phone ? '<button type="button" class="lnk swap" id="bsswap">Use my phone number instead</button>' : '') + (soc ? '<p class="or">or</p>' + soc : '')
+      + '<div class="msg" id="bsmsg"></div><small class="lg">By continuing you confirm you are 21 or older and accept the <a href="/terms/" target="_blank">Terms</a> and <a href="/privacy/" target="_blank">Privacy Policy</a>. No password, ever. Information only, please bet responsibly.</small></div>'
+      + '<div data-step="2" hidden><h2 id="bsh2">Check your email</h2><p class="sent">We sent a code to <b id="bsto"></b> · <button type="button" class="lnk" id="bschg">Change</button></p>'
+      + '<input type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="' + '0'.repeat(CODE_LEN) + '" id="bsotp" aria-label="Code from the email">'
+      + '<button class="go" type="button" id="bsverify">Sign in</button><div class="msg" id="bsmsg2"></div>'
+      + '<div class="row"><span>Signs in as soon as the code is in</span><button type="button" class="lnk" id="bsresend" disabled>Resend</button></div>'
+      + '<small class="lg" id="bstip">On iPhone, tap the code above the keyboard to fill it in. The link in the email works too.</small></div>'
+      + '<div data-step="3" hidden><div class="okh"><i aria-hidden="true">✓</i><h2>You’re in</h2></div><div class="kl" id="bskl"></div><button class="go" type="button" id="bsdone">Done</button></div></div>';
+    document.body.appendChild(dlg);
+    var em = '', ph = '', T = null, byPhone = false;
+    function codeLen(){ return byPhone ? 6 : CODE_LEN; }   // Twilio Verify sends 6 digits; Supabase email codes are 8
+    function phoneE164(v){ var d = String(v).replace(/[^\d+]/g, ''); if (/^\+\d{8,15}$/.test(d)) return d; d = d.replace(/\D/g, ''); if (d.length === 11 && d[0] === '1') d = d.slice(1); return d.length === 10 ? '+1' + d : ''; }
+    function msg(id, t, err){ var m = dlg.querySelector(id); m.textContent = t; m.className = 'msg' + (err ? ' err' : ''); }
+    function close(){ dlg.hidden = true; try { localStorage.removeItem(WELCOME); } catch(e){} }
+    dlg.addEventListener('click', function(e){ if (e.target === dlg || e.target.closest('.x') || e.target.closest('#bsdone')) close(); });
+    function timer(){ var b = dlg.querySelector('#bsresend'), left = 60; clearInterval(T); b.disabled = true;
+      function tick(){ if(left <= 0){ clearInterval(T); b.disabled = false; b.textContent = 'Resend code'; return; } b.textContent = 'Resend in ' + Math.floor(left / 60) + ':' + ('0' + left % 60).slice(-2); left--; }
+      tick(); T = setInterval(tick, 1000); }
+    function send(again){ var b = dlg.querySelector(again ? '#bsresend' : '#bsgo'); b.disabled = true; if(!again) msg('#bsmsg', 'Sending…'); else msg('#bsmsg2', 'Sending a new code…');
+      var meta = {over21: true, accepted_terms_at: new Date().toISOString()};
+      (byPhone ? sb.auth.signInWithOtp({phone: ph, options: {channel: 'sms', data: meta}}) : sb.auth.signInWithOtp({email: em, options: {emailRedirectTo: location.origin + location.pathname, data: meta}})).then(function(r){ b.disabled = false;
+        if (r.error){ var t = /rate|seconds/i.test(r.error.message) ? 'Please wait a minute before asking for another code.' : r.error.message; if(again) msg('#bsmsg2', t, true); else msg('#bsmsg', t, true); return; }
+        strack('sign_in_sent', {from: dlgFrom, again: !!again, via: byPhone ? 'sms' : 'email'}); try { localStorage.setItem('bs_si_from', JSON.stringify({from: dlgFrom, t: Date.now()})); } catch(e){} wantWelcome();
+        msg('#bsmsg', ''); msg('#bsmsg2', again ? 'New code sent. Use the newest ' + (byPhone ? 'text.' : 'email.') : ''); dlg.querySelector('#bsto').textContent = byPhone ? ph : em; var o = dlg.querySelector('#bsotp'); o.value = ''; o.placeholder = '0'.repeat(codeLen());
+        dlg.querySelector('#bsh2').textContent = byPhone ? 'Check your texts' : 'Check your email';
+        dlg.querySelector('#bstip').textContent = byPhone ? 'On iPhone, tap the code above the keyboard to fill it in.' : 'On iPhone, tap the code above the keyboard to fill it in. The link in the email works too.';
+        step(2); timer(); setTimeout(function(){ o.focus(); }, 50); }); }
+    dlg.querySelector('#bsgo').addEventListener('click', function(){
+      if (byPhone){ ph = phoneE164(dlg.querySelector('#bsphone').value); if(!ph){ msg('#bsmsg', 'Enter a 10-digit US phone number.', true); return; } send(false); return; }
+      em = dlg.querySelector('#bsemail').value.trim(); if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){ msg('#bsmsg', 'Enter your email.', true); return; } send(false); });
+    var sw = dlg.querySelector('#bsswap'); if (sw) sw.addEventListener('click', function(){ byPhone = !byPhone; var e1 = dlg.querySelector('#bsemail'), p1 = dlg.querySelector('#bsphone');
+      e1.hidden = byPhone; p1.hidden = !byPhone; dlg.querySelector('#bsgo').textContent = byPhone ? 'Text me a code' : 'Email me a code'; sw.textContent = byPhone ? 'Use my email instead' : 'Use my phone number instead'; msg('#bsmsg', ''); (byPhone ? p1 : e1).focus(); });
+    var p0 = dlg.querySelector('#bsphone'); if (p0) p0.addEventListener('keydown', function(e){ if (e.key === 'Enter') dlg.querySelector('#bsgo').click(); });
+    dlg.querySelector('#bsemail').addEventListener('keydown', function(e){ if (e.key === 'Enter') dlg.querySelector('#bsgo').click(); });
+    dlg.querySelector('#bschg').addEventListener('click', function(){ clearInterval(T); step(1); var i = dlg.querySelector(byPhone ? '#bsphone' : '#bsemail'); i.value = byPhone ? ph : em; i.focus(); });
+    dlg.querySelector('#bsresend').addEventListener('click', function(){ send(true); });
+    var vin = dlg.querySelector('#bsotp'), vb = dlg.querySelector('#bsverify'), busy = false, W = null;
+    function verify(){ var code = vin.value.replace(/\D/g, ''); clearTimeout(W); if (busy) return; if (code.length < 6){ msg('#bsmsg2', 'Enter the ' + codeLen() + '-digit code from the ' + (byPhone ? 'text.' : 'email.'), true); return; }
+      busy = true; vb.disabled = true; msg('#bsmsg2', 'Signing in…');
+      (byPhone ? sb.auth.verifyOtp({phone: ph, token: code, type: 'sms'}) : sb.auth.verifyOtp({email: em, token: code, type: 'email'})).then(function(v){ busy = false; vb.disabled = false;
+        if (v.error){ msg('#bsmsg2', /expired|invalid/i.test(v.error.message) ? 'That code didn’t work. Check it against the newest ' + (byPhone ? 'text' : 'email') + ', or tap Resend.' : v.error.message, true); vin.select(); return; }
+        msg('#bsmsg2', ''); }); }
+    vb.addEventListener('click', verify); vin.addEventListener('keydown', function(e){ if (e.key === 'Enter') verify(); });
+    vin.addEventListener('input', function(){ var n = vin.value.replace(/\D/g, '').length; clearTimeout(W); msg('#bsmsg2', ''); if (n >= codeLen()) verify(); else if (n >= 6) W = setTimeout(verify, 1200); });
+    function oauth(provider){ strack('sign_in_sent', {from: dlgFrom, via: provider}); try { localStorage.setItem('bs_si_from', JSON.stringify({from: dlgFrom, t: Date.now()})); } catch(e){} wantWelcome();
+      sb.auth.signInWithOAuth({provider: provider, options: {redirectTo: location.origin + location.pathname}}); }
+    var g = dlg.querySelector('#bsgoogle'); if (g) g.addEventListener('click', function(){ oauth('google'); });
+    var ap = dlg.querySelector('#bsapple'); if (ap) ap.addEventListener('click', function(){ oauth('apple'); }); }
+  function openDlg(o){ o = o && o.from ? o : {from: 'header'}; dlgFrom = String(o.from).slice(0, 20); if(!dlg) build();
+    dlg.querySelector('#bsh').textContent = o.title || DLG_H; var w = dlg.querySelector('#bswhy'), nw = document.createElement('div'); nw.innerHTML = o.lead ? '<p class="why"></p>' : DLG_WHY; nw = nw.firstChild; nw.id = 'bswhy'; if (o.lead) nw.textContent = o.lead; w.parentNode.replaceChild(nw, w);
+    dlg.querySelector('#bsmsg').textContent = ''; step(1);
     strack('sign_in_open', {from: dlgFrom});
     dlg.hidden = false; setTimeout(function(){ var i = dlg.querySelector('#bsemail'); if(i) i.focus(); }, 50); }
+  /* step 3 after a sign-in this box started (the code here, the email link in another tab, or the Google / Apple round trip) */
+  function welcome(u){ var w = null; try { w = JSON.parse(localStorage.getItem(WELCOME) || 'null'); } catch(e){} if(!w || Date.now() - w.t > 3600e3) return;
+    if(!dlg) build(); var n = 0; try { for (var i = 0; i < localStorage.length; i++){ var k = localStorage.key(i), v = localStorage.getItem(k); if (/^bs_(slips_w\d+|xslips)$/.test(k) && v && v.length > 4) try { n += (JSON.parse(v) || []).length || 0; } catch(x){} } } catch(e){}
+    var K = window.bsPushKeep, ios = /iphone|ipad|ipod/i.test(navigator.userAgent), sa = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+    var canPush = K && K.supported && K.supported() && !(ios && !sa) && (typeof Notification === 'undefined' || Notification.permission !== 'denied');
+    var rows = '<div><span>' + (n ? 'Your ' + n + ' saved slip' + (n === 1 ? '' : 's') + ' now follow' + (n === 1 ? 's' : '') + ' you to any device' : 'What you save now follows you to any device') + '</span><b class="ok">✓</b></div>'
+      + (canPush ? '<div id="bswpush"><span>A push the moment a slip cashes</span><button type="button" class="lnk" id="bswon">Turn on</button></div>' : '')
+      + '<div><span>Your record, graded every week</span><a class="lnk" href="/me/">My BetSweep</a></div>';
+    dlg.querySelector('#bskl').innerHTML = rows; step(3); dlg.hidden = false; strack('sign_in_welcome', {slips: n, push: !!canPush});
+    var on = dlg.querySelector('#bswon'); if (on) on.addEventListener('click', function(){ on.disabled = true; on.textContent = 'Turning on…';
+      K.turnOn().then(function(r){ return K.save(r.sub.endpoint, {promo: true}); }).then(function(){ on.outerHTML = '<b class="ok">On ✓</b>'; try { if(window.bsAlertAsk) window.bsAlertAsk.paintSw(true); } catch(e){} strack('alerts_on', {from: 'welcome'}); },
+        function(){ on.disabled = false; on.textContent = 'Turn on'; toast(typeof Notification !== 'undefined' && Notification.permission === 'denied' ? 'Notifications are off for BetSweep. Allow them in Settings.' : 'Alerts stay off.'); }); });
+    if (K && K.keep && canPush) K.keep(false).then(function(res){ if (res && res.sub && on && dlg.contains(on)) on.outerHTML = '<b class="ok">On ✓</b>'; }, function(){}); }
+  document.addEventListener('bs-account', function(e){ if (e.detail && e.detail.user) setTimeout(function(){ welcome(e.detail.user); }, 250); });
   function toast(t){ var el = document.createElement('div'); el.textContent = t; el.style.cssText = 'position:fixed;left:50%;bottom:70px;transform:translateX(-50%);background:#1b1a17;color:#fff;padding:9px 14px;border-radius:999px;font:13px IBM Plex Sans,system-ui,sans-serif;z-index:120;box-shadow:0 8px 24px rgba(0,0,0,.3)'; document.body.appendChild(el); setTimeout(function(){ el.remove(); }, 3500); }
   function onSession(s){ var u = s && s.user; if (u && (!user || user.id !== u.id)){ user = u; window.bsAccount.user = u; paint(); profLoad(); pull().then(function(changed){ ready = true; document.dispatchEvent(new CustomEvent('bs-account', {detail: {user: u, changed: changed}})); if (changed && !/\/me\//.test(location.pathname)){ toast('Synced from your account');
         // 11/15 (owner video: the builder "freaking out flashing"): a page that rewrote a synced key on load made every pull look like a change, so
