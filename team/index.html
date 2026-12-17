@@ -349,6 +349,113 @@ html.lgopen{overflow:hidden}
 .allg .allgo:focus-visible{outline:2px solid var(--red);outline-offset:2px}
 .allg .allgh:focus-visible,.allg .allgr:focus-visible,.allg .allgm summary:focus-visible{outline:2px solid var(--red);outline-offset:-2px}
 @media (prefers-reduced-motion:reduce){ .allg .chev{transition:none} }
+
+/* ---- fantasy_look.py: the Fantasy page in the lighter board look (12/17) ---- */
+.top .nav:has(a[href="/team/compare/"]){display:none}
+.tm-wrap .quick{display:none}
+.tm-wrap .panel{border-radius:14px}
+.tm-wrap h2{font-family:Barlow,var(--display);font-style:italic;font-weight:800;font-size:21px;letter-spacing:0;border-bottom:0;padding:14px 14px 6px}
+.tm-wrap h2 .r{font-style:normal;flex-basis:100%;margin-left:0;font-size:12.5px;color:var(--mute);line-height:1.4}
+.tm-wrap .mode{display:flex;gap:6px;padding:12px 14px 0;background:none;border:0}
+.tm-wrap .mode button{flex:0 0 auto;font:700 13px/1 var(--ctl,var(--display));letter-spacing:.05em;text-transform:uppercase;border:1px solid var(--line);border-radius:18px;padding:8px 12px;min-height:36px;background:none;color:var(--ink);box-shadow:none}
+.tm-wrap .mode button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tm-wrap .connect{padding:6px 14px 12px;gap:8px}
+.tm-wrap .connect label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.tm-wrap .connect input{border-radius:22px;border-width:1px;flex:1 1 150px;min-width:0}
+.tm-wrap .connect button{border-radius:22px;background:var(--ink);color:var(--bg)}
+.tm-wrap .connect button.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
+.fzsub{margin:0;padding:0 14px 10px;color:var(--mute);font-size:13px;line-height:1.4}
+.fzlk{margin-left:auto;font:700 13px/1 var(--ctl,var(--display));font-style:normal;letter-spacing:.04em;text-transform:uppercase;color:var(--ink);text-decoration:none;white-space:nowrap}
+.fzcl{list-style:none;margin:0;padding:0 14px 6px}
+.fzc p{margin:6px 2px 12px;font-size:13px;line-height:1.4;color:var(--mute)}
+.fzp{display:block;font:700 12px/1 var(--ctl,var(--display));letter-spacing:.06em;color:var(--mute);margin:0 0 4px 2px}
+.fzrec{margin:0;padding:10px 14px 12px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)} .fzrec b{color:var(--ink)}
+/* a rated row: 4px colour edge + a soft wash, the Matchup Boards' rating */
+.fzrw{display:flex;align-items:center;gap:10px;position:relative;border:1px solid var(--line);border-radius:12px;padding:10px 10px 10px 14px;background:var(--card);overflow:hidden}
+.fzrw::before,.lineup li.fz-go::before,.lineup li.fz-ok::before,.lineup li.fz-tu::before,.waiv li.fz-go::before,.waiv li.fz-ok::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px}
+.fz-go{background:linear-gradient(90deg,color-mix(in srgb,var(--good) 20%,var(--card)),var(--card) 75%)} .fz-go::before{background:var(--good)}
+.fz-ok{background:linear-gradient(90deg,color-mix(in srgb,var(--good) 10%,var(--card)),var(--card) 75%)} .fz-ok::before{background:color-mix(in srgb,var(--good) 55%,var(--card))}
+.fz-tu::before{background:#c9a24a}
+.fzn{flex:1;min-width:0} .fzn b{display:block;font:700 17px/1.2 var(--ctl,var(--display))} .fzn small{display:block;font-size:12px;color:var(--mute);line-height:1.35}
+.fzpt{flex:none;text-align:right} .fzpt b{display:block;font:700 20px/1 var(--ctl,var(--display))} .fzpt small{display:block;font-size:11.5px;color:var(--mute);margin-top:2px}
+.fzt{display:inline-block;font:700 11px/1 var(--ctl,var(--display));font-style:normal;letter-spacing:.06em;text-transform:uppercase;border-radius:18px;padding:3px 7px;margin-left:6px;vertical-align:2px;border:1px solid transparent}
+.fzt.st{background:var(--good);color:#fff} .fzt.gd{border-color:color-mix(in srgb,var(--good) 55%,transparent);color:var(--good)}
+.fzt.tu{border-color:#c9a24a;color:#8a6a14} :root[data-theme="dark"] .fzt.tu{color:#e0c98a}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .fzt.tu{color:#e0c98a} }
+.fzt.bn{border-color:var(--line);color:var(--mute)}
+/* the scorecard */
+.tm-wrap .fzold{display:none!important}   /* the four tiles, the vs bar and the meter: the scorecard says all of it now */
+.tm-wrap .fzbets:has(#ins[hidden]){display:none}
+.tm-wrap .fzbets .ins{border-top:0}
+/* the Share picture is drawn from .fzwash by html2canvas, which cannot read color-mix(): plain rgba layers inside it */
+.fzsc .fzwash{padding:12px 14px;background:linear-gradient(100deg,rgba(127,135,142,.13),rgba(200,48,44,.12)),var(--card)}
+.fzrd{display:flex;align-items:center;gap:8px;font:700 12px/1 var(--ctl,var(--display));letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.fzrd .fzlv{color:#fff;background:var(--red);border-radius:18px;padding:3px 7px;letter-spacing:.06em} .fzrd .fzlv[hidden]{display:none}
+.fzrd .fzmd{border:1px solid var(--line);border-radius:18px;padding:3px 7px;color:var(--ink)}
+.fzrd .fzshare{margin-left:auto;font:inherit;color:var(--ink);background:none;border:1px solid var(--line);border-radius:18px;padding:6px 10px;min-height:32px;cursor:pointer}
+.fztm{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:10px}
+.fztm>div{min-width:0;flex:1} .fztm .r{text-align:right}
+.fztm b{display:block;font:700 36px/1 var(--ctl,var(--display));color:var(--ink)}
+.fztm span{display:block;font-size:14px;font-weight:600;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+.fztm small{display:block;font-size:12px;color:var(--mute);margin-top:1px}
+.fztm>i{flex:none;font:italic 800 15px Barlow,var(--display);color:var(--mute);padding-bottom:20px}
+.fzbar{height:8px;border-radius:8px;background:rgba(127,135,142,.26);margin:12px 0 6px;overflow:hidden}
+.fzbar em{display:block;height:100%;background:var(--good);border-radius:8px}
+.fzwc{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--mute)} .fzwc b{font:700 17px/1 var(--ctl,var(--display));color:var(--ink)}
+.fzwc span:last-child{text-align:right}
+.fzbd{padding:12px 14px 2px} .fzbd:empty{display:none}
+.fzhint{background:color-mix(in srgb,var(--good) 9%,var(--card));border-left:3px solid var(--good);border-radius:4px 10px 10px 4px;padding:9px 11px;font-size:13.5px;line-height:1.4;margin:0 0 10px}
+.fzhint.alt{border-left-color:#c9a24a;background:color-mix(in srgb,#c9a24a 10%,var(--card))}
+.fzhint.flat{border-left-color:var(--line);background:none;color:var(--mute)}
+/* lineup rows */
+.tm-wrap .lineup{padding:0 10px 4px}
+.tm-wrap .lineup li{position:relative;border:1px solid var(--line);border-radius:12px;margin:0 0 8px;padding:9px 10px 9px 14px;overflow:hidden;grid-template-columns:40px minmax(0,1fr) auto}
+.tm-wrap .lineup li:nth-child(even){background:var(--card)}
+.tm-wrap .lineup li.fz-go,.tm-wrap .lineup li.fz-go:nth-child(even){background:linear-gradient(90deg,color-mix(in srgb,var(--good) 20%,var(--card)),var(--card) 75%)}
+.tm-wrap .lineup li.fz-ok,.tm-wrap .lineup li.fz-ok:nth-child(even){background:linear-gradient(90deg,color-mix(in srgb,var(--good) 10%,var(--card)),var(--card) 75%)}
+.tm-wrap .lineup li.chg{box-shadow:inset 0 0 0 2px var(--good)}
+.tm-wrap .lineup .slot{color:var(--mute);font-size:12px}
+.tm-wrap .lineup .who b{font:700 17px/1.2 var(--ctl,var(--display));white-space:normal}
+.tm-wrap .lineup .who b a,.tm-wrap .roster .who b a{color:inherit;text-decoration:none}
+.tm-wrap .lineup .pts b{font-size:20px}
+.tm-wrap .lineup .mup{display:none}
+.pts small.fdx.big{font-weight:700} .pts small.fdx.big::before{content:"Books disagree · "}
+.fzb{grid-column:2/-1;display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--mute);margin-top:2px}
+.fzb .fzbt{flex:1;position:relative;height:6px;border-radius:6px;background:color-mix(in srgb,var(--ink) 10%,var(--card))}
+.fzb .fzbt i{position:absolute;top:0;bottom:0;border-radius:6px;background:color-mix(in srgb,var(--good) 55%,var(--card))}
+.fzb .fzbt u{position:absolute;top:-2px;width:3px;height:10px;border-radius:2px;background:var(--ink)}
+.fzb span{flex:none;font-variant-numeric:tabular-nums;white-space:nowrap}
+/* bet around your matchup */
+.tm-wrap .ins{padding:6px 14px 12px}
+.tm-wrap .ins h3{font:italic 800 21px/1.15 Barlow,var(--display);letter-spacing:0;text-transform:none;margin:8px 0 0}
+.tm-wrap .ins h4{font:italic 800 17px/1.15 Barlow,var(--display);margin:14px 0 6px}
+.tm-wrap .ins p.r{font-size:13px;margin:3px 0 8px;line-height:1.4}
+.tm-wrap .ins ul{display:grid;gap:8px} .tm-wrap .ins li{border-top:1px solid var(--line);padding:10px 10px 10px 14px;display:flex;flex-wrap:wrap}
+.tm-wrap .ins li:first-child{border-top:1px solid var(--line)}
+.tm-wrap .ins li .fzn b{font-size:16px} .tm-wrap .ins li .fzn small{margin-top:1px}
+.tm-wrap .ins li .fzpt b{font-size:18px}
+.fzdots{display:inline-flex;gap:3px;margin-left:6px;vertical-align:2px} .fzdots i{width:6px;height:6px;border-radius:50%;background:color-mix(in srgb,var(--ink) 18%,var(--card))} .fzdots i.on{background:var(--good)}
+.fzadd.addmini{flex:none;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;min-height:36px;padding:0;border-radius:50%;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);font:700 20px/1 var(--body);cursor:pointer}
+.fzadd.addmini.in{background:var(--good);border-color:var(--good);color:#fff;font-size:16px}
+.fzbk{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;margin-top:8px} .fzbk .fdb{font-size:12px;padding:6px 10px}
+/* waiver tiers */
+.tm-wrap .waiv li{position:relative}
+.tm-wrap .waiv li.fz-go,.tm-wrap .waiv li.fz-ok{padding-left:14px;border-radius:10px;overflow:hidden}
+.fzdrop{display:block;font-size:12px;color:var(--mute);margin-top:2px} .fzdrop b{display:inline;color:var(--ink);font-weight:600}
+/* receipt, title odds */
+.fzrcpt{border-top:1px solid var(--line)} .fzrcpt>summary{cursor:pointer;padding:12px 14px;font:700 14px/1 var(--ctl,var(--display));letter-spacing:.05em;text-transform:uppercase;list-style:none;display:flex;justify-content:space-between}
+.fzrcpt>summary::-webkit-details-marker{display:none} .fzrcpt>summary::after{content:"\203A";font-size:18px;line-height:.7} .fzrcpt[open]>summary::after{transform:rotate(90deg)}
+.fzrc{padding:0 14px 12px;font-size:13.5px;line-height:1.45} .fzrc ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.fzrc li{display:flex;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:10px;padding:8px 10px} .fzrc li b{font-weight:600}
+.fzrc li.w{box-shadow:inset 4px 0 0 var(--good)} .fzrc li.l{box-shadow:inset 4px 0 0 var(--line)}
+.fzrc .big b{font:700 22px/1 var(--ctl,var(--display))}
+.fzto{padding:4px 14px 12px} .fzto[hidden]{display:none} .fzto h3{font:italic 800 18px/1.15 Barlow,var(--display);margin:8px 0 2px} .fzto p{margin:0 0 8px;font-size:12.5px;color:var(--mute)}
+.fzto ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.fzto li{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:4px 10px;align-items:center;font-size:13.5px}
+.fzto li span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .fzto li.me span{font-weight:700}
+.fzto li b{text-align:right;font:700 16px/1 var(--ctl,var(--display))}
+.fzto li i{grid-column:1/-1;height:5px;border-radius:5px;background:rgba(255,255,255,.16);overflow:hidden} .fzto li i em{display:block;height:100%;background:#4cc38a}
+.prcard .fzto{color:#f3eee2;padding:4px 0 14px} .prcard .fzto h3{color:#fff} .prcard .fzto p{color:#aeb6c2}
 .bk3{display:inline-flex;flex-wrap:wrap;gap:5px;align-items:center;vertical-align:middle;margin-left:5px}.bk3 a{display:inline-block;text-decoration:none;border-radius:6px;padding:4px 8px;font:700 12px/1.2 var(--display,inherit);letter-spacing:.04em;white-space:nowrap}.bk3 a.dkb{background:#53d337;color:#0b1a07} .bk3 a.hrb{background:#5b2d8e;color:#fff} .bk3 a.best{box-shadow:0 0 0 2px var(--good,#1f8a4c)}.bk3:empty{display:none}
 </style>
 
@@ -363,7 +470,7 @@ html.lgopen{overflow:hidden}
   <div class="mast">
     <img src="/logo.png" alt="BetSweep" loading="lazy" decoding="async">
     <h1><small>Week 15</small><b>Fantasy</b></h1>
-    <p>Import your Sleeper league and the model grades it: the lineup it would start under your league's scoring, how many points you are leaving on the bench, your matchup odds, and the best free agents available. 358 players projected for Week 15. Built Thu 12/17 11:41 AM CT.</p>
+    <p>Import your Sleeper league and the model grades it: the lineup it would start under your league's scoring, how many points you are leaving on the bench, your matchup odds, and the best free agents available. 358 players projected for Week 15. Built Thu 12/17 11:58 AM CT.</p>
   </div>
   <nav class="nav" aria-label="jump to game"><a href="/boards/" class="tool">Matchup Boards</a> <a href="/team/compare/">Who should I start?</a> <a href="/trade/">Trade calculator</a> <a href="/dfs/">DFS</a></nav>
   
@@ -376,7 +483,7 @@ html.lgopen{overflow:hidden}
  <section class="panel">
   <div class="mode"><button type="button" class="on" data-m="sleeper">From Sleeper</button><button type="button" data-m="manual">Build it by hand</button></div>
   <div id="sleeperBox">
-  <h2><b>Connect your Sleeper</b> <span class="r">read-only · no password · nothing leaves your browser except the Sleeper lookups</span></h2>
+  <h2><b>Grade your team</b> <span class="r">Your best lineup, your chance to win this week and the swap that matters, in your league's scoring. Read-only, no password.</span></h2>
   <div class="connect">
    <label for="user">Sleeper username</label>
    <input id="user" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Your Sleeper username">
@@ -408,15 +515,16 @@ html.lgopen{overflow:hidden}
   </div>
   <div class="msg" id="msg" hidden></div>
  </section>
+ <section class="panel fzflex" id="fzflex"><h2><b>Flex calls</b> <a class="fzlk" href="/team/compare/">Compare any two ›</a></h2><p class="fzsub">Close calls where the matchup tips it, from the model's numbers for this week.</p><ul class="fzcl"><li class="fzc"><span class="fzp">WR</span><div class="fzrw fz-go"><div class="fzn"><b>Matthew Golden<i class="fzt st">Start</i></b><small>over DeVonta Smith</small></div><div class="fzpt"><b>14.8</b><small>vs 13.2</small></div></div><p>GB vs MIA. Strength of schedule trims Smith 1.2 points.</p></li><li class="fzc"><span class="fzp">WR</span><div class="fzrw fz-go"><div class="fzn"><b>Rashee Rice<i class="fzt st">Start</i></b><small>over Jameson Williams</small></div><div class="fzpt"><b>12.9</b><small>vs 11.1</small></div></div><p>KC vs NE. Strength of schedule trims Williams 0.7 points and lifts Rice 0.3.</p></li><li class="fzc"><span class="fzp">RB</span><div class="fzrw fz-go"><div class="fzn"><b>Chuba Hubbard<i class="fzt st">Start</i></b><small>over Christian McCaffrey</small></div><div class="fzpt"><b>19.4</b><small>vs 18.5</small></div></div><p>CAR vs CIN. Strength of schedule trims McCaffrey 1.0 points.</p></li></ul></section>
  <div id="out" hidden>
   <div id="tmTabs"></div>
   <div data-tab="lineup">
-  <section class="panel">
+  <section class="panel fzsc" id="fzsc"></section>
+  <section class="panel fzold" hidden>
    <h2 id="leagueH"></h2>
    <div class="tiles" id="tiles"></div>
    <div class="oppbar" id="oppbar"></div>
    <div class="meter" id="meter" hidden></div>
-   <div class="ins" id="ins" hidden></div>
   </section>
   <section class="panel">
    <h2 id="lineupH"><b>Lineup check</b></h2>
@@ -424,6 +532,7 @@ html.lgopen{overflow:hidden}
    <ul class="lineup" id="lineup"></ul>
    <p class="note">Green bar = a player the model would start who is not in your lineup right now. Points are the model's projection under this league's scoring. Players Sleeper lists as Out, IR or Doubtful, players on bye, and players the model has inactive are scored 0 and never recommended. Sleeper has no public way to set a lineup from here, so make the swaps in the Sleeper app.</p>
   </section>
+  <section class="panel fzbets"><div class="ins" id="ins" hidden></div></section>
   </div>
   <div data-tab="roster">
   <section class="panel">
@@ -437,6 +546,7 @@ html.lgopen{overflow:hidden}
    <div class="prwrap" id="prwrap">
     <div class="prcard" id="prcard">
      <div class="prtop"><img src="/favicon.png" alt=""><div><b id="prTitle"></b><small id="prSub"></small></div></div>
+     <div class="fzto" id="fzto" hidden></div>
      <ol class="pr" id="pr"></ol>
      <div class="mups" id="mups"></div>
      <div class="prfoot">betsweep.co/team/ · model projections, not Sleeper's · start/sit, waivers and trades graded the same way</div>
@@ -454,7 +564,7 @@ html.lgopen{overflow:hidden}
   </div>
  </div>
 </div>
-<script src="/team/data-1ca394895e83.js"></script>
+<script src="/team/data-59cd039b8af1.js"></script>
 <script>
 (function(){
   function $(s, r){ return (r || document).querySelector(s); }
@@ -566,6 +676,228 @@ html.lgopen{overflow:hidden}
   };
 })();
 </script>
+<script>
+(function(){
+  var D = window.__BS || {}, X = D.fz || {};
+  var FZ = window.bsFz = {};
+  function $(s){ return document.querySelector(s); }
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function f1(x){ return (Math.round(x * 10) / 10).toFixed(1); }
+  function pct(x){ return (x * 100).toFixed(0) + '%'; }
+  function am(o){ return o > 0 ? '+' + o : '\u2212' + Math.abs(o); }
+  function last(n){ var q = String(n).replace(/\s+(Jr|Sr|II|III|IV|V)\.?$/, '').split(' '); return q.length > 1 ? q.slice(1).join(' ') : q[0]; }
+  // the clock, so a test can stand on a Sunday afternoon (?fznow=<ms>)
+  var SHIFT = 0; try { var q = /[?&]fznow=(\d+)/.exec(location.search); if(q) SHIFT = +q[1] - Date.now(); } catch(e){}
+  function now(){ return Date.now() + SHIFT; }
+  FZ.now = now;
+
+  // floor and ceiling: where he lands about 6 weeks in 10, from his own game-to-game swings this season around this week's projection
+  // (the same band /team/compare/ draws)
+  FZ.sd = function(mp, pts){ if(!(pts > 0)) return 0; var sd = mp && mp.v != null ? mp.v : Math.max(3, pts * 0.45); return Math.min(sd, Math.max(4, pts * 0.8)); };
+  FZ.band = function(mp, pts){ if(!(pts > 0)) return null; var sd = FZ.sd(mp, pts); return [Math.max(0, pts - 0.84 * sd), pts + 0.84 * sd]; };
+  FZ.bar = function(e){
+    if(!e || !e.mp || e.flag === 'out' || e.flag === 'bye' || e.pos === 'K' || e.pos === 'DEF') return '';
+    var b = FZ.band(e.mp, e.pts); if(!b) return ''; var M = 40, c = function(x){ return Math.max(0, Math.min(100, x / M * 100)); };
+    return '<span class="fzb" title="Floor to ceiling: where he lands about 6 weeks in 10, from his own swings this season"><span class="fzbt"><i style="left:' + c(b[0]).toFixed(1) + '%;width:' + (c(b[1]) - c(b[0])).toFixed(1) + '%"></i><u style="left:calc(' + c(e.pts).toFixed(1) + '% - 1px)"></u></span><span>' + Math.round(b[0]) + ' to ' + Math.round(b[1]) + '</span></span>';
+  };
+  // his name opens his sheet (the same lines, graph and add button as the boards) when he has lines this week
+  FZ.name = function(e){ var n = esc(e.name); return e.mp && e.mp.sl ? '<a href="/player/' + esc(e.mp.sl) + '/" data-psh="' + esc(e.mp.sl) + '" data-n="' + n + '">' + n + '</a>' : n; };
+  // a starter's tag: how clear the call is against the best player left on the bench for that spot
+  FZ.tag = function(p, alt){
+    if(!p) return ['', ''];
+    if(p.e.flag === 'q') return ['fz-tu', '<i class="fzt tu" title="Questionable: have a backup ready">Toss-up</i>'];
+    var m = alt == null ? 99 : p.pts - alt;
+    if(m >= 3) return ['fz-go', '<i class="fzt st" title="' + (alt == null ? 'Nobody on your bench fits this spot' : f1(m) + ' points clear of your best bench option') + '">Start</i>'];
+    if(m >= 1) return ['fz-ok', '<i class="fzt gd" title="' + f1(m) + ' points ahead of your best bench option">Start</i>'];
+    return ['fz-tu', '<i class="fzt tu" title="Within a point of your best bench option">Toss-up</i>'];
+  };
+  FZ.tier = function(up, hole){ if(up == null) return ['', '']; if(hole || up >= 4) return ['fz-go', '<i class="fzt st">Strong add</i>']; if(up >= 2) return ['fz-ok', '<i class="fzt gd">Good add</i>']; return ['', '']; };
+  function dots(n){ var h = ''; for(var i = 1; i <= 5; i++) h += '<i' + (i <= n ? ' class="on"' : '') + '></i>'; return '<span class="fzdots" aria-hidden="true">' + h + '</span>'; }
+  function started(mp){ return !!(mp && mp.kt && now() >= mp.kt); }
+
+  // ---------- the scorecard ----------
+  var C = null, TICK = null;
+  function vr(list){ var v = 0; list.forEach(function(e){ if(e && e.pts > 0){ var s = FZ.sd(e.mp, e.pts); v += s * s; } }); return v; }
+  function nextUp(c){
+    var all = [], t = now();
+    c.bestList.forEach(function(e){ if(e.mp && e.mp.kt > t) all.push([e.mp.kt, 0, e]); });
+    c.oppList.forEach(function(e){ if(e.mp && e.mp.kt > t) all.push([e.mp.kt, 1, e]); });
+    if(!all.length) return '';
+    var k = Math.min.apply(null, all.map(function(x){ return x[0]; })), g = all.filter(function(x){ return x[0] === k; });
+    var mine = g.filter(function(x){ return !x[1]; }).length, th = g.length - mine;
+    return 'Next: ' + esc(g[0][2].mp.k || '') + ' \u00b7 ' + mine + ' of yours, ' + th + ' of theirs';
+  }
+  function live(c){
+    // Sleeper's own points for the lineups as they are set, plus the model for what is left to play
+    if(c.manual || !c.myM || !c.oppM || c.wk !== D.week) return null;
+    var any = false;
+    function side(m){
+      var pp = m.players_points || {}, act = 0, fin = 0, v = 0, left = [];
+      (m.starters || []).forEach(function(id){ if(!id || id === '0') return; var e = c.entry(id), mp = e.mp, kt = mp && mp.kt;
+        if(kt && now() >= kt){ any = true; var a = +pp[id] || 0, el = (now() - kt) / 36e5, fr = el >= 3.6 ? 0 : Math.max(0.05, 1 - el / 3.3); act += a; fin += a + e.pts * fr; var s = FZ.sd(mp, e.pts); v += s * s * fr; if(fr > 0) left.push(e); }
+        else { fin += e.pts; var s2 = FZ.sd(mp, e.pts); v += s2 * s2; if(e.pts > 0) left.push(e); } });
+      return {act: act, fin: fin, v: v, left: left};
+    }
+    var A = side(c.myM), B = side(c.oppM); if(!any) return null;
+    var tot = A.v + B.v, wp = tot > 0.01 ? c.normalCdf((A.fin - B.fin) / Math.sqrt(tot)) : (A.act > B.act ? 1 : A.act < B.act ? 0 : 0.5);
+    return {A: A, B: B, wp: wp, over: !A.left.length && !B.left.length};
+  }
+  function card(c){
+    var L = live(c), h = '', wp = L ? L.wp : c.wp, md = '';
+    if(c.hasOpp && !(L && L.over)) md = wp >= 0.58 ? 'Favorite' : wp <= 0.42 ? 'Underdog' : 'Toss-up';
+    var po = c.l && c.l.settings && +c.l.settings.playoff_week_start > 0 && c.wk >= +c.l.settings.playoff_week_start;
+    h += '<div class="fzwash"><div class="fzrd"><span>' + (po ? 'Playoffs \u00b7 ' : '') + 'Week ' + c.wk + '</span>' + (L ? '<span class="fzlv">' + (L.over ? 'Final' : 'Live') + '</span>' : '') + (md ? '<span class="fzmd">' + md + '</span>' : '') +
+      (c.hasOpp ? '<button type="button" class="fzshare" id="fzShare" data-html2canvas-ignore="true" title="Share this matchup as a picture">Share</button>' : '') + '</div>';
+    if(c.hasOpp){
+      var a = L ? L.A.act : c.bestTotal, b = L ? L.B.act : c.oppTotal;
+      h += '<div class="fztm"><div><b id="fzA">' + f1(a) + '</b><span>' + esc(c.myName || 'Your team') + '</span>' + (L && !L.over ? '<small>on pace for ' + f1(L.A.fin) + '</small>' : '') + '</div><i>vs</i><div class="r"><b id="fzB">' + f1(b) + '</b><span>' + esc(c.oppName || 'Opponent') + '</span>' + (L && !L.over ? '<small>on pace for ' + f1(L.B.fin) + '</small>' : '') + '</div></div>';
+      h += '<div class="fzbar"><em style="width:' + (wp * 100).toFixed(1) + '%"></em></div>';
+      var note = '';
+      var ra = Math.round(a * 10) / 10, rb = Math.round(b * 10) / 10;   // margins from the scores as shown, so 142.7 v 116.1 never reads "by 26.5"
+      if(L && L.over) note = ra > rb ? 'You won by ' + f1(ra - rb) : ra < rb ? 'You lost by ' + f1(rb - ra) : 'A tie';
+      else if(L){ var d = ra - rb, nm = function(x){ return x.slice(0, 3).map(function(e){ return esc(last(e.name)); }).join(', ') + (x.length > 3 ? ' +' + (x.length - 3) : ''); };
+        note = (d > 0.05 ? 'You lead by ' + f1(d) : d < -0.05 ? 'You trail by ' + f1(-d) : 'Level') + '. Still to play: ' + (L.A.left.length ? nm(L.A.left) : 'nobody') + ' (yours) \u00b7 ' + (L.B.left.length ? nm(L.B.left) : 'nobody') + ' (theirs)'; }
+      else note = nextUp(c);
+      h += '<div class="fzwc"><span>' + (L && L.over ? 'Final score' : 'Your chance to win <b id="fzW">' + pct(wp) + '</b>') + '</span><span id="fzNote">' + note + '</span></div>';
+    } else {
+      h += '<div class="fztm"><div><b id="fzA">' + f1(c.bestTotal) + '</b><span>' + esc(c.myName || 'Your team') + '</span><small>the model\'s best ' + c.nStart + ' starters</small></div></div>';
+      h += '<div class="fzwc"><span>' + (c.manual ? 'Add your opponent\'s starters above for a chance to win.' : 'No Week ' + c.wk + ' matchup found.') + '</span><span></span></div>';
+    }
+    h += '</div><div class="fzbd" id="fzbd">' + (L ? '' : hints(c)) + '</div>';
+    return h;
+  }
+  function hints(c){
+    var h = '';
+    if(c.swaps.length){
+      var s = c.swaps.slice().sort(function(a, b){ return b.d - a.d; }), t = s[0], n = s.length;
+      var w = c.hasOpp && !c.noCur ? ', and your chance to win goes ' + pct(c.normalCdf((c.curTotal - c.oppTotal) / (c.sd * Math.SQRT2))) + ' \u2192 ' + pct(c.wp) : '';
+      h += '<div class="fzhint" id="fzswap"><b>' + (n === 1 ? 'One swap:' : n + ' swaps worth +' + f1(c.gain) + ' points.') + '</b> ' + (n === 1 ? 'start ' : 'The biggest: start ') + esc(t.inn.name) + (t.out ? ' over ' + esc(t.out.name) : '') + '. ' + (n === 1 ? '+' + f1(c.gain) + ' points' + w + '.' : '+' + f1(t.d) + ' on its own' + (w ? '. With all of them' + w.replace(', and', '') + '.' : '.')) + '</div>';
+    } else if(!c.noCur) h += '<div class="fzhint flat" id="fzswap">Your lineup is already the model\'s lineup.</div>';
+    h += mode(c);
+    return h;
+  }
+  // Underdog or favorite: the lineup stays the most points; this line names the one swap that trades a little of the average for a
+  // better chance to win - more swing when you are behind, less when you are ahead. Each side's spread is its starters' own bands.
+  function mode(c){
+    if(!c.hasOpp || !(c.wp <= 0.42 || c.wp >= 0.58)) return '';
+    var dog = c.wp <= 0.42, vo = vr(c.oppList), vm = vr(c.bestList), base = c.normalCdf((c.bestTotal - c.oppTotal) / Math.sqrt(vm + vo || 1)), top = null;
+    c.best.forEach(function(x){ var p = x.p; if(!p || p.e.pos === 'K' || p.e.pos === 'DEF') return; var sp = FZ.sd(p.e.mp, p.pts);
+      c.bench.forEach(function(e){ if(!e.pts || e.flag === 'out' || e.flag === 'bye' || e.flag === 'q' || x.el.indexOf(e.pos) < 0 || e.pts < p.pts - 2.5) return;
+        var sa = FZ.sd(e.mp, e.pts); if(dog ? sa <= sp : sa >= sp) return;
+        var w = c.normalCdf((c.bestTotal - p.pts + e.pts - c.oppTotal) / Math.sqrt(Math.max(1, vm - sp * sp + sa * sa + vo))), d = w - base;
+        if(d >= 0.01 && (!top || d > top.d)) top = {d: d, inn: e, out: p.e, cost: p.pts - e.pts}; }); });
+    if(!top) return '';
+    var bi = FZ.band(top.inn.mp, top.inn.pts), bo = FZ.band(top.out.mp, top.out.pts), k = dog ? 1 : 0, wd = dog ? 'ceiling' : 'floor';
+    return '<div class="fzhint alt" id="fzmode"><b>' + (dog ? 'Underdog play:' : 'Safe play:') + '</b> ' + esc(top.inn.name) + ' (' + wd + ' ' + Math.round(bi[k]) + ') over ' + esc(top.out.name) + ' (' + wd + ' ' + Math.round(bo[k]) + ') gives up ' + f1(top.cost) + ' points on average but adds about ' + Math.max(1, Math.round(top.d * 100)) + ' to your chance to win. ' + (dog ? 'You need the swing.' : 'You only need him not to bust.') + '</div>';
+  }
+  function paintCard(){
+    var el = $('#fzsc'); if(!el || !C) return; el.innerHTML = card(C) + (el.dataset.rc || '');
+    var sh = $('#fzShare'); if(sh) sh.addEventListener('click', share);
+    var L = live(C); clearTimeout(TICK);
+    if(L && !L.over && !SHIFT) TICK = setTimeout(refresh, 60000);
+    receiptRow(C);
+  }
+  function refresh(){
+    var c = C; if(!c || document.hidden){ TICK = setTimeout(refresh, 60000); return; }
+    c.get('league/' + c.l.league_id + '/matchups/' + c.wk).then(function(ms){ if(C !== c) return;
+      var a = ms.filter(function(m){ return m.roster_id === c.myM.roster_id; })[0], b = ms.filter(function(m){ return m.roster_id === c.oppM.roster_id; })[0];
+      if(a && b){ c.myM = a; c.oppM = b; } paintCard(); }).catch(function(){ TICK = setTimeout(refresh, 120000); });
+  }
+  function share(){
+    var el = $('#fzsc .fzwash'), sh = $('#fzShare'), c = C; if(!el || !c) return;
+    var txt = (c.myName || 'My team') + ' vs ' + (c.oppName || 'Opponent') + ', Week ' + c.wk + ' by the BetSweep model - betsweep.co/team/';
+    if(!window.html2canvas){ if(navigator.share) navigator.share({title: 'My matchup by the model', text: txt, url: location.origin + '/team/'}); return; }
+    sh.disabled = true; var bg = getComputedStyle(document.body).backgroundColor;
+    html2canvas(el, {backgroundColor: bg, scale: 2, useCORS: true, logging: false}).then(function(cv){ return window.bsFrame ? window.bsFrame(cv, {title: 'My matchup', tag: '', site: 'betsweep.co/team'}) : cv; })
+      .then(function(cv){ return new Promise(function(res){ cv.toBlob(res, 'image/png'); }); }).then(function(blob){ var f = new File([blob], 'my-matchup.png', {type: 'image/png'}); FZ.lastShare = blob.size;
+        if(navigator.canShare && navigator.canShare({files: [f]})) return navigator.share({files: [f], title: 'My matchup by the model', text: txt});
+        var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'my-matchup.png'; a.click(); })
+      .catch(function(e){ console.warn(e); }).then(function(){ sh.disabled = false; });
+  }
+
+  // ---------- bet around your matchup ----------
+  function bets(c){
+    var box = $('#ins'); if(!box) return; var h = '', lv = !!live(c);   // once games are on, the pre-game "if it hits" numbers are no longer true
+    var mine = c.bestList.filter(function(e){ var t = e.mp && e.mp.tk; return t && (t[4] === 'go' || t[4] === 'ok') && !started(e.mp) && e.flag !== 'out' && e.flag !== 'bye'; })
+      .sort(function(a, b){ return b.mp.tk[2] - a.mp.tk[2]; }).slice(0, 3);
+    if(mine.length) h += '<h4>Ride your guys</h4><ul id="fzride">' + mine.map(function(e){ var t = e.mp.tk;
+      return '<li class="fzrw ' + (t[4] === 'go' ? 'fz-go' : 'fz-ok') + '"><div class="fzn"><b>' + esc(e.name) + ' ' + esc(t[1]) + '</b><small>Your ' + esc(e.pos) + (e.mp.k ? ' \u00b7 ' + esc(e.mp.k) : '') + (e.flag === 'q' ? ' \u00b7 Questionable' : '') + '</small></div>' +
+        '<div class="fzpt"><b>' + pct(t[2]) + dots(t[5]) + '</b><small>' + am(t[3]) + '</small></div><button type="button" class="addmini addbs fzadd" data-k="' + esc(t[0]) + '" aria-label="Add ' + esc(e.name + ' ' + t[1]) + ' to your betslip">+</button></li>'; }).join('') + '</ul>';
+    if(c.cover.length) h += '<h4>Cover their stars</h4><p class="r">If one of these goes off you probably lose the matchup, but the bet cashes.</p><ul id="fzcover">' + c.cover.map(function(x){ var e = x.e, b = e.mp.ins, ik = e.mp.ik;
+      return '<li class="fzrw"><div class="fzn"><b>' + esc(e.name) + ' ' + (b[6] === 't' ? 'anytime TD' : 'over ' + b[1] + ' ' + esc(b[0])) + '</b><small>' + (lv ? 'Their ' + esc(e.pos) + (e.mp.k ? ' \u00b7 ' + esc(e.mp.k) : '') : 'If it hits, your chance to win goes ' + pct(c.wp) + ' \u2192 <b style="display:inline;font:inherit;font-weight:700">' + pct(x.wpHit) + '</b>') + '</small></div>' +
+        '<div class="fzpt"><b>' + (ik ? pct(ik[1]) : '') + '</b><small>' + am(b[2]) + '</small></div>' + (ik ? '<button type="button" class="addmini addbs fzadd" data-k="' + esc(ik[0]) + '" aria-label="Add ' + esc(e.name) + ' to your betslip">+</button>' : '') +
+        '<div class="fzbk"><a class="fdb" href="' + x.url + '" target="_blank" rel="noopener">FanDuel</a>' + (window.bsBk3 ? bsBk3(b[2], b[8]) : '') + '</div></li>'; }).join('') + '</ul>';
+    box.innerHTML = h ? '<h3>Bet around your matchup</h3><p class="r">Legs tied to this matchup. The + adds one to the same slip as the Parlay Builder.</p>' + h : '';
+    box.hidden = !h;
+    try { document.dispatchEvent(new Event('bs:slip')); } catch(e){}
+  }
+
+  // ---------- last week's receipt ----------
+  function receiptRow(c){
+    var el = $('#fzsc'); if(!el || !X.prev || c.manual || c.wk !== D.week || $('#fzrcpt')) return;
+    var d = document.createElement('details'); d.className = 'fzrcpt'; d.id = 'fzrcpt'; d.innerHTML = '<summary>Week ' + X.prev + ' receipt</summary><div class="fzrc" id="fzrc">Reading last week\u2026</div>';
+    el.appendChild(d); d.addEventListener('toggle', function(){ if(d.open && !d.dataset.done){ d.dataset.done = '1'; receipt(c); } });
+  }
+  function receipt(c){
+    var box = $('#fzrc');
+    Promise.all([fetch('/team/proj-w' + X.prev + '.json').then(function(r){ return r.json(); }), c.get('league/' + c.l.league_id + '/matchups/' + X.prev)]).then(function(r){
+      var pj = r[0].players || [], ms = r[1] || [], m = ms.filter(function(x){ return x.roster_id === c.mine.roster_id; })[0];
+      if(!m || !(m.starters || []).length){ box.textContent = 'No Week ' + X.prev + ' lineup on file for this league.'; return; }
+      var idx = {}; pj.forEach(function(p){ idx[c.norm(p.n) + '|' + p.p] = p; });
+      var pp = m.players_points || {}, pool = [], byId = {};
+      (m.players || []).forEach(function(id){ var sp = c.pm[id]; if(!sp) return; var p = sp.p === 'DEF' ? idx[c.norm(sp.n) + '|DEF'] : idx[c.norm(sp.n) + '|' + sp.p];
+        var x = {id: id, pos: sp.p, name: sp.p === 'DEF' ? sp.n + ' D/ST' : sp.n, proj: p ? c.scorePlayer(p, c.s) || 0 : 0, got: +pp[id] || 0}; byId[id] = x; pool.push({id: id, pos: x.pos, pts: x.proj, e: x}); });
+      var best = c.optimal(c.slots, pool), set = {}, mdl = 0; Object.keys(best).forEach(function(i){ set[best[i].id] = 1; mdl += byId[best[i].id].got; });
+      var cur = (m.starters || []).filter(function(id){ return id && id !== '0'; }), yours = 0; cur.forEach(function(id){ yours += +pp[id] || 0; });
+      var ins = Object.keys(set).filter(function(id){ return cur.indexOf(id) < 0; }).map(function(id){ return byId[id]; }), outs = cur.filter(function(id){ return !set[id] && byId[id]; }).map(function(id){ return byId[id]; });
+      var rows = [], won = 0; ins.forEach(function(a){ var k = -1; outs.forEach(function(b, j){ if(k < 0 && b.pos === a.pos) k = j; }); if(k < 0 && outs.length) k = 0; if(k < 0) return; var b = outs.splice(k, 1)[0], w = a.got > b.got; if(w) won++; rows.push([a, b, w]); });
+      var d = mdl - yours, h = '<p class="big">Your lineup scored <b>' + f1(yours) + '</b>. The model\'s lineup from the same roster scored <b>' + f1(mdl) + '</b>' + (Math.abs(d) < 0.05 ? ', the same.' : d > 0 ? ', ' + f1(d) + ' more.' : ', ' + f1(-d) + ' fewer: yours was better.') + '</p>';
+      if(rows.length) h += '<p>The swaps it called: <b>' + won + ' of ' + rows.length + '</b> right.</p><ul>' + rows.map(function(x){ return '<li class="' + (x[2] ? 'w' : 'l') + '"><span>Start <b>' + esc(x[0].name) + '</b> over ' + esc(x[1].name) + '</span><span>' + f1(x[0].got) + ' vs ' + f1(x[1].got) + (x[2] ? ' \u2713' : ' \u2717') + '</span></li>'; }).join('') + '</ul>';
+      else h += '<p>You started the lineup the model would have.</p>';
+      box.innerHTML = h;
+    }).catch(function(e){ console.warn(e); box.textContent = 'Last week could not be read just now.'; });
+  }
+
+  // ---------- title odds (League tab) ----------
+  var TO = {};
+  function rnd(seed){ var s = seed >>> 0 || 1; return function(){ s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; }; }
+  FZ.sim = function(br, tot, sd, cdf, n){
+    var ms = br.slice().sort(function(a, b){ return a.r - b.r || a.m - b.m; }); if(!ms.length) return null;
+    var fin = ms.filter(function(m){ return m.p === 1; })[0]; if(!fin){ var mx = Math.max.apply(null, ms.map(function(m){ return m.r; })); fin = ms.filter(function(m){ return m.r === mx && !(m.t1_from && m.t1_from.l) && !(m.t2_from && m.t2_from.l); })[0]; }
+    if(!fin) return null; var R = rnd(20261217), wins = {}, k;
+    for(k = 0; k < n; k++){ var res = {};
+      ms.forEach(function(m){ function side(t, fr){ if(t != null && typeof t !== 'object') return t; if(fr && fr.w != null) return (res[fr.w] || {}).w; if(fr && fr.l != null) return (res[fr.l] || {}).l; return null; }
+        var a = side(m.t1, m.t1_from), b = side(m.t2, m.t2_from), w, l;
+        if(m.w != null){ w = m.w; l = m.l; } else if(a == null || b == null){ w = a == null ? b : a; l = null; }
+        else { var p = cdf(((tot[a] || 0) - (tot[b] || 0)) / (sd * Math.SQRT2)); if(R() < p){ w = a; l = b; } else { w = b; l = a; } }
+        res[m.m] = {w: w, l: l}; });
+      var ch = (res[fin.m] || {}).w; if(ch != null) wins[ch] = (wins[ch] || 0) + 1; }
+    var out = {}; Object.keys(wins).forEach(function(id){ out[id] = wins[id] / n; }); return out;
+  };
+  function title(c){
+    var box = $('#fzto'); if(!box) return; if(c.manual || !c.teams || c.teams.length < 3){ box.hidden = true; return; }
+    var id = c.l.league_id; function draw(br){
+      if(C !== c) return; var tot = {}, nm = {}; c.teams.forEach(function(t){ tot[t.r.roster_id] = t.tot; nm[t.r.roster_id] = t; });
+      var od = br && br.length ? FZ.sim(br, tot, c.sdAll, c.normalCdf, 4000) : null; if(!od){ box.hidden = true; return; }
+      var rows = Object.keys(od).map(function(k){ return [nm[k], od[k]]; }).filter(function(x){ return x[0] && x[1] >= 0.005; }).sort(function(a, b){ return b[1] - a[1]; });
+      if(!rows.length){ box.hidden = true; return; }
+      box.innerHTML = '<h3>Title odds</h3><p>Each team\'s chance to win the league from here, playing out the bracket with this week\'s model lineups.</p><ol>' + rows.map(function(x){ return '<li class="' + (x[0].me ? 'me' : '') + '"><span>' + esc(x[0].name) + '</span><b>' + (x[1] >= 0.995 ? '99%+' : pct(x[1])) + '</b><i><em style="width:' + (x[1] * 100).toFixed(1) + '%"></em></i></li>'; }).join('') + '</ol>';
+      box.hidden = false; }
+    if(TO[id]) return draw(TO[id]);
+    c.get('league/' + id + '/winners_bracket').then(function(br){ TO[id] = Array.isArray(br) ? br : []; draw(TO[id]); }).catch(function(){ box.hidden = true; });
+  }
+  document.addEventListener('click', function(ev){ var t = ev.target.closest && ev.target.closest('#tmTabs [data-t="league"]'); if(t && C) setTimeout(function(){ title(C); }, 0); });
+
+  FZ.paint = function(c){
+    C = c; var el = $('#fzsc'); if(el){ el.dataset.rc = ''; var o = $('#fzrcpt'); if(o) o.remove(); }
+    paintCard(); bets(c);
+    var fx = $('#fzflex'); if(fx) fx.hidden = true;
+    var to = $('#fzto'); if(to) to.hidden = true;
+    var lt = $('#tmTabs .tab.on'); if(lt && lt.dataset.t === 'league') title(c);
+  };
+  FZ.back = function(){ var fx = $('#fzflex'); if(fx) fx.hidden = false; };
+})();
+</script>
 <script>window.bsBk3 = window.bsBk3 || function(o, bk){
   if(!bk) return ''; var dec = function(x){ x = +x; return !x ? 0 : x > 0 ? 1 + x / 100 : 1 + 100 / -x; }, am = function(x){ x = Math.round(+x); return x > 0 ? '+' + x : '\u2212' + (-x); };
   var top = dec(o), best = null; ['dk', 'hr'].forEach(function(b){ var v = bk[b]; if(v && v[0] && v[1] != null && dec(v[1]) > top + 1e-9){ top = dec(v[1]); best = b; } });
@@ -621,7 +953,7 @@ html.lgopen{overflow:hidden}
   function ptsFor(p, s){ var m = scorePlayer(p, s); if(m == null || FPM === 'm') return m; var f = fdPts(p, s); if(f == null) return m; return FPM === 'f' ? f : (m + f) / 2; }
   function altPts(e, s){
     if(!e || !e.mp || !e.mp.fd || e.flag === 'out' || e.flag === 'bye') return ''; var m = scorePlayer(e.mp, s), f = fdPts(e.mp, s); if(f == null || m == null) return '';
-    var d = f - m, cls = d >= 1.5 ? ' up' : d <= -1.5 ? ' dn' : '';
+    var d = f - m, cls = (d >= 1.5 ? ' up' : d <= -1.5 ? ' dn' : '') + (Math.abs(d) >= 3 ? ' big' : '');   // 12/17: three points apart = "Books disagree"
     return '<small class="fdx' + cls + '" title="FanDuel\'s props add up to ' + f1(f) + ' pts in this league\'s scoring; our model says ' + f1(m) + '">' + (FPM === 'm' ? 'FD ' + f1(f) : FPM === 'f' ? 'Model ' + f1(m) : 'M ' + f1(m) + ' · FD ' + f1(f)) + '</small>'; }
   function invNorm(p){   // Acklam's inverse normal
     var a = [-39.69683028665376, 220.9460984245205, -275.9285104469687, 138.3577518672690, -30.66479806614716, 2.506628277459239],
@@ -912,16 +1244,17 @@ html.lgopen{overflow:hidden}
     // the line) - over on the main stat = +24% of his average for a QB, +34% RB, +46% WR, +45% TE; a TD = +34 / 61 / 74 / 78%. Lines that
     // are not coin flips scale by the normal tail (E[x | over] grows as the over gets less likely).
     var OVUP = {QB: 0.24, RB: 0.34, WR: 0.46, TE: 0.45}, TDUP = {QB: 0.34, RB: 0.61, WR: 0.74, TE: 0.78};
-    var insH = '';
+    var insH = '', COVER = [];
     if(oppM){
       var ostars = (oppM.starters || []).filter(function(id){ return id && id !== '0'; }).map(entry)
-        .filter(function(e){ var b = e.mp && e.mp.ins; return b && e.flag !== 'out' && e.flag !== 'bye' && !(b[7] && Date.now() > b[7]); })
+        .filter(function(e){ var b = e.mp && e.mp.ins; return b && e.flag !== 'out' && e.flag !== 'bye' && !(b[7] && (window.bsFz ? bsFz.now() : Date.now()) > b[7]); })
         .sort(function(a, b){ return b.pts - a.pts; }).slice(0, 3);
       if(ostars.length) insH = '<h3>Insure against their stars</h3><p class="r">If one of these goes off you probably lose your matchup - each bet cashes in exactly that game.</p><ul>' + ostars.map(function(e){
         var b = e.mp.ins, ph = Math.min(0.95, Math.max(0.05, b[5])), z = invNorm(1 - ph), ps = e.mp.p;
         var up = e.pts * (b[6] === 't' ? (TDUP[ps] || 0.6) : (OVUP[ps] || 0.4) * (Math.exp(-z * z / 2) / Math.sqrt(2 * Math.PI) / ph) / 0.7979);
         var wpHit = normalCdf((bestTotal - oppTotal - up) / (sd * Math.SQRT2));
         var url = 'https://sportsbook.fanduel.com/addToBetslip?marketId[0]=' + encodeURIComponent(b[3]) + '&selectionId[0]=' + encodeURIComponent(b[4]);
+        COVER.push({e: e, wpHit: wpHit, url: url});
         return '<li><div><b>' + esc(e.name) + '</b> <span>' + (b[6] === 't' ? 'anytime TD' : 'over ' + b[1] + ' ' + esc(b[0])) + ' · ' + (b[2] > 0 ? '+' + b[2] : b[2]) + '</span>' +
           '<small>If it hits, your win chance goes ' + pct(wp) + ' → <b>' + pct(wpHit) + '</b></small></div><a class="fdb" href="' + url + '" target="_blank" rel="noopener">FanDuel</a>' + (window.bsBk3 ? bsBk3(b[2], b[8]) : '') + '</li>'; }).join('') + '</ul>';
     }
@@ -932,7 +1265,8 @@ html.lgopen{overflow:hidden}
       '<small>' + (FPM === 'f' ? 'Each player\'s FanDuel props added up and scored your league\'s way (our model where FanDuel has no line).' : FPM === 'b' ? 'Half our model, half FanDuel\'s lines - on single props that mix has graded better than either alone.' : '<b>FD</b> under each player = what his FanDuel props add up to in your scoring.') + '</small>';
 
     // lineup list
-    var li = ''; var changes = 0;
+    var li = ''; var changes = 0; var SWAPS = [], BESTL = [];
+    var BENCH = roster.filter(function(e){ return !startSet[e.id]; });
     var benched = curStarters.filter(function(id){ return byId[id] && !startSet[id]; }).map(function(id){ return byId[id]; });
     slots.forEach(function(sl, i){
       if(sl === 'BN' || sl === 'IR' || sl === 'TAXI') return;
@@ -941,10 +1275,13 @@ html.lgopen{overflow:hidden}
         benched.forEach(function(b, j){ if(k < 0 && b.pos === p.pos) k = j; }); if(k < 0) benched.forEach(function(b, j){ if(k < 0 && el.indexOf(b.pos) >= 0) k = j; });
         if(k >= 0) cur = benched.splice(k, 1)[0]; }
       var wasStarting = p && curStarters.indexOf(p.id) >= 0; var chg = p && !wasStarting && !noCur;
-      if(chg) changes++;
-      li += '<li class="' + (chg ? 'chg' : '') + '"><span class="slot">' + esc(sl.replace('SUPER_FLEX', 'SFLX').replace('REC_FLEX', 'W/T').replace('WRRB_FLEX', 'W/R')) + '</span>' +
-        (p ? '<span class="who"><b>' + esc(p.e.name) + tagFor(p.e) + '</b><span>' + esc(p.pos) + (p.e.mp ? ' · ' + esc(p.e.mp.t) + (p.e.mp.k ? ' · ' + esc(p.e.mp.k) : '') : '') + '</span></span><span class="pts"><b>' + f1(p.pts) + '</b>' + dpill(p.e.mp) + altPts(p.e, s) + '</span>' : '<span class="who"><b style="color:var(--mute)">nobody healthy fits</b></span><span class="pts"><b>0.0</b></span>') +
-        (chg ? '<span class="was">' + (cur ? 'over <b>' + esc(cur.name) + '</b> (' + f1(cur.pts) + (cur.flag === 'out' ? ', out' : cur.flag === 'bye' ? ', bye' : '') + ')' : 'moves into the lineup') + '</span>' : '') + '</li>';
+      if(chg){ changes++; SWAPS.push({inn: p.e, out: cur, d: p.pts - (cur ? cur.pts : 0)}); }
+      // 12/17: how clear the start is against the best bench player who fits the spot (bsFz.tag), and his floor-to-ceiling bar
+      var elig = FLEX[sl] || [], alt = null; BENCH.forEach(function(b){ if(b.flag !== 'out' && b.flag !== 'bye' && elig.indexOf(b.pos) >= 0 && (alt === null || b.pts > alt)) alt = b.pts; });
+      var tg = window.bsFz ? bsFz.tag(p, alt) : ['', '']; BESTL.push({slot: sl, p: p, el: elig});
+      li += '<li class="' + (chg ? 'chg' : '') + (tg[0] ? ' ' + tg[0] : '') + '"><span class="slot">' + esc(sl.replace('SUPER_FLEX', 'SFLX').replace('REC_FLEX', 'W/T').replace('WRRB_FLEX', 'W/R')) + '</span>' +
+        (p ? '<span class="who"><b>' + (window.bsFz ? bsFz.name(p.e) : esc(p.e.name)) + tagFor(p.e) + tg[1] + '</b><span>' + esc(p.pos) + (p.e.mp ? ' · ' + esc(p.e.mp.t) + (p.e.mp.k ? ' · ' + esc(p.e.mp.k) : '') : '') + '</span></span><span class="pts"><b>' + f1(p.pts) + '</b>' + dpill(p.e.mp) + altPts(p.e, s) + '</span>' : '<span class="who"><b style="color:var(--mute)">nobody healthy fits</b></span><span class="pts"><b>0.0</b></span>') +
+        (chg ? '<span class="was">' + (cur ? 'over <b>' + esc(cur.name) + '</b> (' + f1(cur.pts) + (cur.flag === 'out' ? ', out' : cur.flag === 'bye' ? ', bye' : '') + ')' : 'moves into the lineup') + '</span>' : '') + (p && window.bsFz ? bsFz.bar(p.e) : '') + '</li>';
     });
     $('#lineup').innerHTML = li;
     $('#lineupH').innerHTML = '<b>Lineup check</b> ' + (noCur ? '<span class="r">the model\'s lineup for this roster</span>' : changes ? '<span class="r" style="color:var(--good)">' + changes + ' change' + (changes > 1 ? 's' : '') + ' · +' + f1(gain) + ' pts</span>' : '<span class="r">your starters match the model</span>');
@@ -954,7 +1291,7 @@ html.lgopen{overflow:hidden}
     syncRoster(l, roster, curStarters);
     // full roster
     roster.sort(function(a, b){ return b.pts - a.pts || a.name.localeCompare(b.name); });
-    $('#roster').innerHTML = roster.map(function(e){ return '<li class="' + (startSet[e.id] ? 'st' : '') + '"><span class="pz">' + esc(e.pos) + '</span><span class="who"><b>' + esc(e.name) + tagFor(e) + '</b><span>' + (e.mp ? esc(e.mp.t) + (e.mp.o ? ' vs ' + esc(e.mp.o) : '') + (e.mp.role && e.mp.role !== e.pos ? ' · ' + esc(e.mp.role) : '') : 'not in the model this week') + '</span></span><span class="pts"><b>' + f1(e.pts) + '</b><small>' + (startSet[e.id] ? 'start' : 'bench') + '</small>' + altPts(e, s) + '</span></li>'; }).join('');
+    $('#roster').innerHTML = roster.map(function(e){ return '<li class="' + (startSet[e.id] ? 'st' : '') + '"><span class="pz">' + esc(e.pos) + '</span><span class="who"><b>' + (window.bsFz ? bsFz.name(e) : esc(e.name)) + tagFor(e) + '</b><span>' + (e.mp ? esc(e.mp.t) + (e.mp.o ? ' vs ' + esc(e.mp.o) : '') + (e.mp.role && e.mp.role !== e.pos ? ' · ' + esc(e.mp.role) : '') : 'not in the model this week') + '</span></span><span class="pts"><b>' + f1(e.pts) + '</b><small>' + (startSet[e.id] ? 'start' : 'bench') + '</small>' + altPts(e, s) + '</span></li>'; }).join('');
 
     // waivers: best unowned by position, with trending-add flag; compare to your weakest starter at that position
     var worst = {}; Object.keys(best).forEach(function(i){ var p = best[i]; if(!(p.pos in worst) || p.pts < worst[p.pos]) worst[p.pos] = p.pts; });
@@ -969,7 +1306,11 @@ html.lgopen{overflow:hidden}
       if(!slots.some(function(sl){ return (FLEX[sl] || []).indexOf(pos) >= 0; })) return;
       var list = fa.filter(function(x){ return x.mp.p === pos; }).sort(function(a, b){ return b.pts - a.pts; }).slice(0, 5);
       if(!list.length) return;
-      wh += '<div><h3>' + pos + '</h3><ul>' + list.map(function(x){ var up = (pos in worst) ? x.pts - worst[pos] : null; return '<li><div><b>' + esc(pos === 'DEF' ? x.sp.n + ' D/ST' : x.sp.n) + thinTag(x.mp) + snapTag(x.mp) + sosTag(x.mp) + (x.hot ? '<span class="bt hot" title="' + x.hot + ' adds on Sleeper in the last 24h">trending</span>' : '') + (/Questionable/i.test(x.sp.i) ? '<span class="bt q">Q</span>' : '') + '</b><span>' + esc(x.mp.t) + ' vs ' + esc(x.mp.o) + (x.mp.role && x.mp.role !== pos ? ' · ' + esc(x.mp.role) : '') + '</span></div><div class="pts">' + f1(x.pts) + (up !== null && up >= 0.05 ? '<small>+' + f1(up) + ' over your ' + pos + (worst[pos] === 0 ? ' hole' : '') + '</small>' : '') + '</div></li>'; }).join('') + '</ul></div>';
+      wh += '<div><h3>' + pos + '</h3><ul>' + list.map(function(x){ var up = (pos in worst) ? x.pts - worst[pos] : null;
+        // 12/17: tiers (Strong add = 4+ points over your starter there, or the spot is empty; Good add = 2+) and who to drop for him
+        var tr = window.bsFz ? bsFz.tier(up, (pos in worst) && worst[pos] === 0) : ['', ''], dr = null;
+        if(tr[0] && !manual){ BENCH.forEach(function(b){ if(b.pos === pos && (!dr || b.pts < dr.pts)) dr = b; }); if(!dr) BENCH.forEach(function(b){ if(['K','DEF','QB'].indexOf(b.pos) < 0 && (!dr || b.pts < dr.pts)) dr = b; }); if(dr && dr.pts >= x.pts) dr = null; }
+        return '<li class="' + tr[0] + '"><div><b>' + esc(pos === 'DEF' ? x.sp.n + ' D/ST' : x.sp.n) + thinTag(x.mp) + snapTag(x.mp) + sosTag(x.mp) + (x.hot ? '<span class="bt hot" title="' + x.hot + ' adds on Sleeper in the last 24h">trending</span>' : '') + (/Questionable/i.test(x.sp.i) ? '<span class="bt q">Q</span>' : '') + '</b><span>' + esc(x.mp.t) + ' vs ' + esc(x.mp.o) + (x.mp.role && x.mp.role !== pos ? ' · ' + esc(x.mp.role) : '') + '</span>' + (tr[1] ? '<span class="fzdrop">' + tr[1].replace(' class="fzt', ' style="margin-left:0" class="fzt') + (dr ? ' drop <b>' + esc(dr.name) + '</b> (' + f1(dr.pts) + ')' : '') + '</span>' : '') + '</div><div class="pts">' + f1(x.pts) + (up !== null && up >= 0.05 ? '<small>+' + f1(up) + ' over your ' + pos + (worst[pos] === 0 ? ' hole' : '') + '</small>' : '') + '</div></li>'; }).join('') + '</ul></div>';
     });
     $('#waiv').innerHTML = wh || '<div><p class="note">No free agents clear the model this week.</p></div>';
     $('#waivH').innerHTML = manual ? '<b>Players to target</b> <span class="r">best players not on your roster, by the model · the ones your league mates have not grabbed are your waiver claims</span>' : '<b>Waiver wire</b> <span class="r">best free agents in this league by the model · trending = most-added on Sleeper today</span>';
@@ -1003,6 +1344,12 @@ html.lgopen{overflow:hidden}
     $('#leagueH').innerHTML = '<b>' + esc(l.name) + '</b> <span class="r">' + esc(scoringLabel(s)) + ' · Week ' + wk + (wk !== WEEK ? ' (model is on Week ' + WEEK + ')' : '') + (manual ? ' · built by hand' : '') + '</span>';
     // a hand-built team has no league to rank: that tab goes, and the reader is not left on it
     var lt = $('#tmTabs [data-t="league"]'); if(lt){ lt.hidden = $('#leaguePanel').hidden; if(lt.hidden && TABS.cur() === 'league') TABS.show('lineup', true); }
+    // 12/17: the scorecard, "Bet around your matchup", the receipt and the title odds are drawn by fantasy_look.py from what was worked out here
+    try { if(window.bsFz) bsFz.paint({l: l, s: s, slots: slots, wk: wk, manual: manual, mine: mine, pm: pm, myName: myName, oppName: oppName, hasOpp: !!oppM, myM: myM, oppM: oppM,
+      bestTotal: bestTotal, curTotal: curTotal, oppTotal: oppTotal, wp: wp, sd: sd, noCur: noCur, gain: gain, nStart: nStart, swaps: SWAPS, best: BESTL,
+      bestList: BESTL.filter(function(x){ return x.p; }).map(function(x){ return x.p.e; }), bench: BENCH,
+      oppList: oppM ? (oppM.starters || []).filter(function(id){ return id && id !== '0'; }).map(entry) : [], cover: COVER, teams: (typeof teams !== 'undefined' ? teams : null), sdAll: Math.sqrt(Math.max(nStart, 1)) * 5.2,
+      entry: entry, normalCdf: normalCdf, get: get, scorePlayer: scorePlayer, optimal: optimal, norm: norm}); } catch(e){ console.warn('fantasy look', e); }
     out.hidden = false; if(!QUIET) out.scrollIntoView({block: 'start', behavior: 'smooth'}); QUIET = false;
   }
   function sosTag(mp){ var d = mp && mp.sos; if(!d || Math.abs(d) < 0.3) return ''; return '<span class="bt sos ' + (d > 0 ? 'up' : 'dn') + '" title="Strength of schedule: the defenses this player has faced so far made his season numbers look ' + (d > 0 ? 'worse' : 'better') + ' than they are; projection ' + (d > 0 ? 'raised' : 'lowered') + ' ' + Math.abs(d).toFixed(1) + ' pts for this matchup">SOS ' + (d > 0 ? '+' : '\u2212') + Math.abs(d).toFixed(1) + '</span>'; }
@@ -2257,6 +2604,6 @@ document.addEventListener('click',go,true);document.addEventListener('keydown',g
   }
 })();</script><nav class="nx" aria-label="Where to next"><h2>Where to next</h2><div class="nxl"><a href="/team/compare/"><b>Who should I start?</b><small>Two players, one call</small></a><a href="/trade/"><b>Trade calculator</b><small>Rest-of-season values</small></a><a href="/dfs/"><b>DFS</b><small>Lineup builder</small></a></div></nav>
 <p style="max-width:1360px;margin:10px auto 40px;padding:0 16px;color:var(--mute);font-size:12px;line-height:1.5">Information and analysis only, not betting advice; no outcome is guaranteed. 21+ (18+ where permitted). Problem gambling help: 1-800-GAMBLER. BetSweep is not affiliated with FanDuel or the NFL. Follow <a href="https://x.com/bet_sweep" style="color:var(--ink)">@bet_sweep on X</a> and <a href="https://www.instagram.com/bet_sweep" style="color:var(--ink)">Instagram</a>. Questions, corrections or a leg that graded wrong: <a href="mailto:support@betsweep.co" style="color:var(--ink)">support@betsweep.co</a>. BetSweep may earn a commission when you bet through links on this site; it never changes a pick or a grade (<a href="/responsible-gambling/" style="color:var(--ink)">disclosures</a>). © 2026 BetSweep LLC. BetSweep™ is a trademark of BetSweep LLC (U.S. Serial No. 50169404). · <a href="/guide/" style="color:var(--ink)">How to read BetSweep</a> · <a href="/how/#data" style="color:var(--ink)">Data sources</a> · <a href="/terms/" style="color:var(--ink)">Terms</a> · <a href="/privacy/" style="color:var(--ink)">Privacy</a> · <a href="/responsible-gambling/" style="color:var(--ink)">Responsible gambling</a>.</p><nav class="apptabs" aria-label="app tabs"><a href="/" class=""><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/><circle cx="12" cy="12" r="9"/></svg><span>Builder</span></a><a href="/boards/" class=""><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg><span>Boards</span></a><a href="/today/" class=""><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span>Today</span></a><a href="/live/" class=""><svg viewBox="0 0 24 24"><path d="M4 12h3l2-6 4 12 2-6h5"/></svg><span>Live</span></a><a href="/social/" class=""><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.5c2.6 0 4.3 1.6 4.8 4.5"/></svg><span>Tailgate</span></a></nav>
-<script src="/s/app-7349d77ae2.js" defer></script>
+<script src="/s/app-5ca9f9f53e.js" defer></script>
 </body>
 </html>

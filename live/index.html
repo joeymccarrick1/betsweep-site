@@ -390,7 +390,7 @@ ul.chg{list-style:none;margin:0;padding:0} ul.chg li{display:grid;grid-template-
   <div class="mast">
     <img src="/logo.png" alt="BetSweep" loading="lazy" decoding="async">
     <h1><small>Week 15</small><b>Live</b></h1>
-    <p>What the model likes that has not happened yet. Every tracked Week 15 leg against the live box score, with the model's chance from here. Built Thu 12/17 11:41 AM CT.</p>
+    <p>What the model likes that has not happened yet. Every tracked Week 15 leg against the live box score, with the model's chance from here. Built Thu 12/17 11:58 AM CT.</p>
   </div>
   <nav class="nav" aria-label="jump to game"><a href="/build/" class="tool">Parlay Builder</a> <a href="#lv-LAC-SF">LAC·SF</a> <a href="#lv-PHI-SEA">PHI·SEA</a> <a href="#lv-BUF-CHI">BUF·CHI</a> <a href="#lv-ATL-WAS">WAS·ATL</a> <a href="#lv-BAL-PIT">PIT·BAL</a> <a href="#lv-CAR-CIN">CAR·CIN</a> <a href="#lv-CLE-NYG">NYG·CLE</a> <a href="#lv-GB-MIA">GB·MIA</a> <a href="#lv-HOU-JAX">HOU·JAX</a> <a href="#lv-IND-TEN">TEN·IND</a> <a href="#lv-NO-TB">TB·NO</a> <a href="#lv-ARI-NYJ">ARI·NYJ</a> <a href="#lv-DAL-LA">LA·DAL</a> <a href="#lv-DEN-LV">LV·DEN</a> <a href="#lv-DET-MIN">MIN·DET</a> <a href="#lv-KC-NE">KC·NE</a></nav>
   
@@ -409,8 +409,8 @@ ul.chg{list-style:none;margin:0;padding:0} ul.chg li{display:grid;grid-template-
  <div id="lvdrill" hidden></div>
 
 </div>
-<script src="/live/data-5276e6df8b59.js"></script>
-<script>window.__LVM = "/live/data-0533e5a98423.js";</script>
+<script src="/live/data-42f23a811f0e.js"></script>
+<script>window.__LVM = "/live/data-f66baffb6db8.js";</script>
 <script>
 window.BSLive = (function(){
   var ESPN = {WSH:'WAS', LAR:'LA'};
@@ -760,15 +760,15 @@ window.BSLive = (function(){
         else { var by = cy + nsz * 0.36; x.fillText(nm, tx, by); if(l.res || (!hit && M.lab)){ var ex = tx + x.measureText(nm).width + 16; x.font = '700 ' + resz + 'px ' + F.cond; x.fillStyle = col; K.sdraw(lab, ex, by, resz * 0.12); } }
         x.restore();
         /* the ticket stub: what the leg was, a perforation, the green check (a void leg: gold, a dash) */
-        var sx = X + area.w - 12 - stw, sy = cy - sth / 2; x.fillStyle = rgba(INK, 0.16); K.rrect(sx, sy + 4, stw, sth, 6); x.fill();
+        if(stw > 0){ var sx = X + area.w - 12 - stw, sy = cy - sth / 2; x.fillStyle = rgba(INK, 0.16); K.rrect(sx, sy + 4, stw, sth, 6); x.fill();
         K.rrect(sx - 2.5, sy - 2.5, stw + 5, sth + 5, 8); x.fillStyle = col; x.fill(); x.save(); K.rrect(sx, sy, stw, sth, 6); x.clip(); x.fillStyle = STUB; x.fillRect(sx, sy, stw, sth);
         x.fillStyle = M.fill; x.fillRect(sx + stw - ckw, sy, ckw, sth);
         if(ckw){ if(hit) K.tick4(sx + stw - ckw / 2, cy, sth * 0.72, '#fff', sth * 0.085); else K.mark4(l.mark, sx + stw - ckw / 2, cy, sth * 0.8); }
         if(anySel){ x.strokeStyle = rgba(INK, 0.35); x.lineWidth = 2.5; if(ckw){ x.setLineDash([7, 5]); x.beginPath(); x.moveTo(sx + stw - ckw - 1, sy); x.lineTo(sx + stw - ckw - 1, sy + sth); x.stroke(); x.setLineDash([]); }
           var se = String(l.sel || '').toUpperCase(); x.fillStyle = col; x.font = 'italic 900 ' + bsz + 'px ' + F.head;
           if(smz){ x.fillText(se, sx + 18, cy + sth * 0.3); x.font = '700 ' + smz + 'px ' + F.cond; x.fillStyle = '#4d5a55'; K.sdraw(String(l.small || '').toUpperCase(), sx + 18, cy - sth * 0.16, smz * 0.14); } else x.fillText(se, sx + 18, cy + bsz * 0.36); }
-        x.restore(); });
-      return {bottom: area.y + used, type: nsz, sel: bsz, rh: rh, one: !two};
+        x.restore(); } });
+      return {bottom: area.y + used, type: nsz, sel: bsz, rh: rh, one: !two, stub: stw};
     };
     /* responsible gambling line, on every betting graphic */
     K.rg = function(y, pre){ var t = (pre ? pre + ' \u00b7 ' : '') + RG; x.font = '500 19px ' + F.cond; x.fillStyle = rgba(T.slate, 0.85); x.textAlign = 'center'; K.sdraw(t, (W - K.sw(t, 1.5)) / 2, y, 1.5); };
@@ -2580,6 +2580,6 @@ document.addEventListener('click', function(e){
 
 <nav class="nx" aria-label="Where to next"><h2>Where to next</h2><div class="nxl"><a href="/me/"><b>My BetSweep</b><small>Your slips, record and bankroll</small></a><a href="/receipts/"><b>Receipts</b><small>How every week graded</small></a><a href="/badbeats/"><b>Missed by one</b><small>The week&#x27;s bad beats</small></a></div></nav>
 <p style="max-width:1360px;margin:10px auto 40px;padding:0 16px;color:var(--mute);font-size:12px;line-height:1.5">Information and analysis only, not betting advice; no outcome is guaranteed. 21+ (18+ where permitted). Problem gambling help: 1-800-GAMBLER. BetSweep is not affiliated with FanDuel or the NFL. Follow <a href="https://x.com/bet_sweep" style="color:var(--ink)">@bet_sweep on X</a> and <a href="https://www.instagram.com/bet_sweep" style="color:var(--ink)">Instagram</a>. Questions, corrections or a leg that graded wrong: <a href="mailto:support@betsweep.co" style="color:var(--ink)">support@betsweep.co</a>. BetSweep may earn a commission when you bet through links on this site; it never changes a pick or a grade (<a href="/responsible-gambling/" style="color:var(--ink)">disclosures</a>). © 2026 BetSweep LLC. BetSweep™ is a trademark of BetSweep LLC (U.S. Serial No. 50169404). · <a href="/guide/" style="color:var(--ink)">How to read BetSweep</a> · <a href="/how/#data" style="color:var(--ink)">Data sources</a> · <a href="/terms/" style="color:var(--ink)">Terms</a> · <a href="/privacy/" style="color:var(--ink)">Privacy</a> · <a href="/responsible-gambling/" style="color:var(--ink)">Responsible gambling</a>.</p><nav class="apptabs" aria-label="app tabs"><a href="/" class=""><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/><circle cx="12" cy="12" r="9"/></svg><span>Builder</span></a><a href="/boards/" class=""><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg><span>Boards</span></a><a href="/today/" class=""><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span>Today</span></a><a href="/live/" class="on"><svg viewBox="0 0 24 24"><path d="M4 12h3l2-6 4 12 2-6h5"/></svg><span>Live</span></a><a href="/social/" class=""><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.5c2.6 0 4.3 1.6 4.8 4.5"/></svg><span>Tailgate</span></a></nav>
-<script src="/s/app-7349d77ae2.js" defer></script>
+<script src="/s/app-5ca9f9f53e.js" defer></script>
 </body>
 </html>

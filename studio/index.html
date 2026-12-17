@@ -412,15 +412,15 @@ canvas{touch-action:none}
         else { var by = cy + nsz * 0.36; x.fillText(nm, tx, by); if(l.res || (!hit && M.lab)){ var ex = tx + x.measureText(nm).width + 16; x.font = '700 ' + resz + 'px ' + F.cond; x.fillStyle = col; K.sdraw(lab, ex, by, resz * 0.12); } }
         x.restore();
         /* the ticket stub: what the leg was, a perforation, the green check (a void leg: gold, a dash) */
-        var sx = X + area.w - 12 - stw, sy = cy - sth / 2; x.fillStyle = rgba(INK, 0.16); K.rrect(sx, sy + 4, stw, sth, 6); x.fill();
+        if(stw > 0){ var sx = X + area.w - 12 - stw, sy = cy - sth / 2; x.fillStyle = rgba(INK, 0.16); K.rrect(sx, sy + 4, stw, sth, 6); x.fill();
         K.rrect(sx - 2.5, sy - 2.5, stw + 5, sth + 5, 8); x.fillStyle = col; x.fill(); x.save(); K.rrect(sx, sy, stw, sth, 6); x.clip(); x.fillStyle = STUB; x.fillRect(sx, sy, stw, sth);
         x.fillStyle = M.fill; x.fillRect(sx + stw - ckw, sy, ckw, sth);
         if(ckw){ if(hit) K.tick4(sx + stw - ckw / 2, cy, sth * 0.72, '#fff', sth * 0.085); else K.mark4(l.mark, sx + stw - ckw / 2, cy, sth * 0.8); }
         if(anySel){ x.strokeStyle = rgba(INK, 0.35); x.lineWidth = 2.5; if(ckw){ x.setLineDash([7, 5]); x.beginPath(); x.moveTo(sx + stw - ckw - 1, sy); x.lineTo(sx + stw - ckw - 1, sy + sth); x.stroke(); x.setLineDash([]); }
           var se = String(l.sel || '').toUpperCase(); x.fillStyle = col; x.font = 'italic 900 ' + bsz + 'px ' + F.head;
           if(smz){ x.fillText(se, sx + 18, cy + sth * 0.3); x.font = '700 ' + smz + 'px ' + F.cond; x.fillStyle = '#4d5a55'; K.sdraw(String(l.small || '').toUpperCase(), sx + 18, cy - sth * 0.16, smz * 0.14); } else x.fillText(se, sx + 18, cy + bsz * 0.36); }
-        x.restore(); });
-      return {bottom: area.y + used, type: nsz, sel: bsz, rh: rh, one: !two};
+        x.restore(); } });
+      return {bottom: area.y + used, type: nsz, sel: bsz, rh: rh, one: !two, stub: stw};
     };
     /* responsible gambling line, on every betting graphic */
     K.rg = function(y, pre){ var t = (pre ? pre + ' \u00b7 ' : '') + RG; x.font = '500 19px ' + F.cond; x.fillStyle = rgba(T.slate, 0.85); x.textAlign = 'center'; K.sdraw(t, (W - K.sw(t, 1.5)) / 2, y, 1.5); };
