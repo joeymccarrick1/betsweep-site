@@ -1,8 +1,43 @@
 {
  "news": [],
  "week": 15,
- "built": "Thu 12/17 12:22 PM",
- "checked": "2026-12-17T18:42:20Z",
- "legs_checked": 1666,
- "moves": []
+ "built": "Thu 12/17 12:27 PM",
+ "checked": "2026-12-17T19:12:14Z",
+ "legs_checked": 1661,
+ "moves": [
+  {
+   "key": "Christian McCaffrey|Receiving Yards|40",
+   "pl": "Christian McCaffrey",
+   "m": "Receiving Yards",
+   "ln": 40.0,
+   "gid": "LAC-SF",
+   "ko": 1797556500000,
+   "built": 110,
+   "now": 126.0,
+   "pts": -3.4,
+   "p": 0.4617,
+   "value": false,
+   "dir": "DRIFTED",
+   "tier": "",
+   "pulled": "2026-12-17 12:48",
+   "detail": "Christian McCaffrey rec yds 40+: FanDuel +110 at build -> +126 now (-3.4 implied pts against us)"
+  },
+  {
+   "key": "Christian McCaffrey|Longest Reception|20",
+   "pl": "Christian McCaffrey",
+   "m": "Longest Reception",
+   "ln": 20.0,
+   "gid": "LAC-SF",
+   "ko": 1797556500000,
+   "built": 160,
+   "now": 185.0,
+   "pts": -3.4,
+   "p": 0.3494,
+   "value": false,
+   "dir": "DRIFTED",
+   "tier": "",
+   "pulled": "2026-12-17 12:48",
+   "detail": "Christian McCaffrey long rec 20+: FanDuel +160 at build -> +185 now (-3.4 implied pts against us)"
+  }
+ ]
 }
