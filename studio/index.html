@@ -379,9 +379,10 @@ canvas{touch-action:none}
       else { x.lineWidth = s * 0.09; x.arc(cx, cy, s * 0.26, 0, 7); x.moveTo(cx, cy - s * 0.15); x.lineTo(cx, cy); x.lineTo(cx + s * 0.11, cy + s * 0.07); }
       x.stroke(); x.restore(); };
     K.legs4 = function(items, area, opt){
-      opt = opt || {}; var n = items.length, per = Math.max(n, opt.slots || 0), gap = per <= 5 ? 9 : 7, rh = Math.min(opt.maxH || 90, (area.h - gap * (per - 1)) / per), two = rh >= 70;
+      opt = opt || {}; var n = items.length, per = Math.max(n, opt.slots || 0), gap = per <= 5 ? 9 : 7, rh = Math.min(opt.maxH || 90, (area.h - gap * (per - 1)) / per), two = opt.two != null ? !!opt.two : rh >= 70;   /* opt.two: force the two-line row (name over its sub line) on a short row */
       var rail = Math.round(rh * 0.5), anyLogo = items.some(function(l){ return (l.codes || []).length; }), slot = anyLogo ? Math.min(rh * 1.02, 100) : 0, tx0 = rail + (anyLogo ? slot + 18 : 12);
-      var sth = Math.round(rh * 0.78), ckw = Math.round(sth * 0.92), bsz = Math.round(two ? rh * 0.34 : rh * 0.4), smz = Math.round(two ? rh * 0.18 : 0), stubMax = area.w * 0.46, stw = 0;
+      var sth = Math.round(rh * 0.78), ckw = opt.noMark ? 0 : Math.round(sth * 0.92),   /* opt.noMark: a narrow row keeps the stub but drops its mark tile */
+           bsz = Math.round(two ? rh * 0.34 : rh * 0.4), smz = Math.round(two ? rh * 0.18 : 0), stubMax = area.w * 0.46, stw = 0;
       items.forEach(function(l){ var se = String(l.sel || '').toUpperCase(); bsz = Math.min(bsz, K.fit(se || ' ', 'italic 900 SZpx ' + F.head, bsz, stubMax - ckw - 36, 15)); });
       items.forEach(function(l){ x.font = 'italic 900 ' + bsz + 'px ' + F.head; var a = x.measureText(String(l.sel || '').toUpperCase()).width, b = 0; if(smz){ x.font = '700 ' + smz + 'px ' + F.cond; b = K.sw(String(l.small || '').toUpperCase(), smz * 0.14); } stw = Math.max(stw, Math.max(a, b) + 36 + ckw); });
       var anySel = items.some(function(l){ return l.sel; }); if(!anySel) stw = ckw;
@@ -389,6 +390,7 @@ canvas{touch-action:none}
       var resz = Math.round(two ? rh * 0.21 : rh * 0.36);
       items.forEach(function(l){ var nm = String(l.name).toUpperCase(), extra = 0; if(!two && l.res){ x.font = '700 ' + resz + 'px ' + F.cond; extra = K.sw(String(l.res).toUpperCase(), resz * 0.12) + 16; }
         nsz = Math.min(nsz, K.fit(nm, '700 SZpx ' + F.cond, nsz, textMax - extra, 16)); });
+      (opt.fit || []).forEach(function(nm){ nsz = Math.min(nsz, K.fit(String(nm).toUpperCase(), '700 SZpx ' + F.cond, nsz, textMax, 16)); });   /* opt.fit: names in a sister column, so both columns set one size */
       var used = n * (rh + gap) - gap;
       items.forEach(function(l, j){ var X = area.x, y = area.y + j * (rh + gap), cy = y + rh / 2, M = MARK4[l.mark] || MARK4.win, vd = l.mark === 'void', hit = M === MARK4.win, col = M.col;
         x.save(); K.rrect(X, y, area.w, rh, 7); x.clip();
@@ -413,8 +415,8 @@ canvas{touch-action:none}
         var sx = X + area.w - 12 - stw, sy = cy - sth / 2; x.fillStyle = rgba(INK, 0.16); K.rrect(sx, sy + 4, stw, sth, 6); x.fill();
         K.rrect(sx - 2.5, sy - 2.5, stw + 5, sth + 5, 8); x.fillStyle = col; x.fill(); x.save(); K.rrect(sx, sy, stw, sth, 6); x.clip(); x.fillStyle = STUB; x.fillRect(sx, sy, stw, sth);
         x.fillStyle = M.fill; x.fillRect(sx + stw - ckw, sy, ckw, sth);
-        if(hit) K.tick4(sx + stw - ckw / 2, cy, sth * 0.72, '#fff', sth * 0.085); else K.mark4(l.mark, sx + stw - ckw / 2, cy, sth * 0.8);
-        if(anySel){ x.strokeStyle = rgba(INK, 0.35); x.lineWidth = 2.5; x.setLineDash([7, 5]); x.beginPath(); x.moveTo(sx + stw - ckw - 1, sy); x.lineTo(sx + stw - ckw - 1, sy + sth); x.stroke(); x.setLineDash([]);
+        if(ckw){ if(hit) K.tick4(sx + stw - ckw / 2, cy, sth * 0.72, '#fff', sth * 0.085); else K.mark4(l.mark, sx + stw - ckw / 2, cy, sth * 0.8); }
+        if(anySel){ x.strokeStyle = rgba(INK, 0.35); x.lineWidth = 2.5; if(ckw){ x.setLineDash([7, 5]); x.beginPath(); x.moveTo(sx + stw - ckw - 1, sy); x.lineTo(sx + stw - ckw - 1, sy + sth); x.stroke(); x.setLineDash([]); }
           var se = String(l.sel || '').toUpperCase(); x.fillStyle = col; x.font = 'italic 900 ' + bsz + 'px ' + F.head;
           if(smz){ x.fillText(se, sx + 18, cy + sth * 0.3); x.font = '700 ' + smz + 'px ' + F.cond; x.fillStyle = '#4d5a55'; K.sdraw(String(l.small || '').toUpperCase(), sx + 18, cy - sth * 0.16, smz * 0.14); } else x.fillText(se, sx + 18, cy + bsz * 0.36); }
         x.restore(); });
@@ -425,8 +427,8 @@ canvas{touch-action:none}
     return K;
   }
   /* frame: a picture the page took of one of its own cards (html2canvas), set in the brand frame - backdrop, the owner's lockup, the
-     title on the red brush plate, the card in a red-outlined panel, the tab + site footer, the 21+ line. o = {title, tag, site, story};
-     A = {lockup, tex} from load(). Feed: 1080 wide, as tall as the card needs. Story: 1080 x 1920, the card scaled to fit. */
+     title on the red brush, the card in the scorecard's edge, the tab + site footer, the 21+ line. o = {title, tag, site, story};
+     A = {lockup, tex, brush} from load(). Feed: 1080 wide, as tall as the card needs. Story: 1080 x 1920, the card scaled to fit. */
   function frame(src, o, A){
     o = o || {}; A = A || {}; var W = 1080, pad = 54, title = String(o.title || '').toUpperCase(), story = !!o.story;
     var hy = story ? 96 : 18, lw = story ? 500 : 380, lh = A.lockup && A.lockup.naturalWidth ? lw * A.lockup.naturalHeight / A.lockup.naturalWidth : 0;
@@ -435,14 +437,15 @@ canvas{touch-action:none}
     if(story){ H = 1920; k = Math.min(k, (H - foot - y0) / src.height); } else H = Math.round(y0 + src.height * k + foot);
     var cw = src.width * k, ch = src.height * k, cx = (W - cw) / 2, cy = story ? y0 + Math.max(0, (H - foot - y0 - ch) / 2) : y0;
     var c = document.createElement('canvas'); c.width = W; c.height = H; var x = c.getContext('2d'), K = kit(x, hash('frame|' + title + '|' + (o.tag || '')), W, H);
-    K.backdrop(A.tex); K.torn(false); K.torn(true); K.header(A.lockup, hy, lw);
-    if(title){ var bw = Math.min(W - 120, 300 + title.length * 34); K.brush(W / 2, py, bw, story ? 132 : 112, -0.03);
-      var hs = K.fit(title, 'italic 800 SZpx ' + F.head, story ? 96 : 84, bw - 110, 34); x.save(); x.translate(W / 2, py + hs * 0.36); x.rotate(-0.03); x.textAlign = 'center'; x.font = 'italic 800 ' + hs + 'px ' + F.head;
-      x.fillStyle = 'rgba(0,0,0,.5)'; x.fillText(title, 5, 6); x.fillStyle = T.cream; x.fillText(title, 0, 0); x.restore(); }
-    K.rrect(cx - 3, cy - 3, cw + 6, ch + 6, 18); x.fillStyle = T.midnight; x.shadowColor = rgba(T.red, 0.35); x.shadowBlur = 16; x.fill(); x.shadowColor = 'transparent'; x.shadowBlur = 0;
-    x.save(); K.rrect(cx, cy, cw, ch, 15); x.clip(); x.imageSmoothingQuality = 'high'; x.drawImage(src, cx, cy, cw, ch); x.restore();
-    K.rrect(cx - 3, cy - 3, cw + 6, ch + 6, 18); x.strokeStyle = rgba(T.red, 0.92); x.lineWidth = 3; x.stroke();
-    K.footer(o.tag || '', H - (story ? 200 : 118), o.site || 'betsweep.co');
+    /* owner 12/17 (every graphic in the Matchup Boards look): the midnight ground, the lockup and the title in heavy italic on his brush,
+       left-set; the page's card in the scorecard's edge (cream hairline, ink border, a red stripe over it); the week on the brush. */
+    K.ground4(A); K.header(A.lockup, hy, lw, 48 + lw / 2);
+    if(o.tag) K.caps4(o.tag, W - 64, hy + lh * 0.56, story ? 30 : 26, T.red, 0.24, null, 'right');
+    if(title) K.head4(A, title, 56, py + (story ? 40 : 34), story ? 104 : 88, W - 130);
+    x.save(); x.shadowColor = 'rgba(0,0,0,.8)'; x.shadowBlur = 40; x.shadowOffsetY = 22; K.rrect(cx, cy + 16, cw, ch - 16, 15); x.fillStyle = '#000'; x.fill(); x.restore();
+    K.rrect(cx - 6, cy - 6, cw + 12, ch + 12, 20); x.fillStyle = rgba(T.cream, 0.5); x.fill(); K.rrect(cx - 4, cy - 4, cw + 8, ch + 8, 18); x.fillStyle = T.midnight; x.fill();
+    x.save(); K.rrect(cx, cy, cw, ch, 15); x.clip(); x.imageSmoothingQuality = 'high'; x.drawImage(src, cx, cy, cw, ch); x.fillStyle = T.red; x.fillRect(cx, cy, cw, 6); x.restore();
+    K.footer3(A, o.tag || '', H - (story ? 236 : 150), o.site || 'betsweep.co', story ? {wx: 64, ww: 340, ux: 620, fs: 56} : {wx: 64, ww: 290, ux: 600, fs: 48});
     K.rg(story ? H - 90 : H - 24);
     c.__card = [Math.round(cx), Math.round(cy), Math.round(cw), Math.round(ch)];   // where the card sits (tests/page_fold.py)
     return c; }
