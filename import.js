@@ -1,22 +1,39 @@
 (function(){
   var TESS = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
   var NICK = {ARI:'Cardinals',ATL:'Falcons',BAL:'Ravens',BUF:'Bills',CAR:'Panthers',CHI:'Bears',CIN:'Bengals',CLE:'Browns',DAL:'Cowboys',DEN:'Broncos',DET:'Lions',GB:'Packers',HOU:'Texans',IND:'Colts',JAX:'Jaguars',KC:'Chiefs',LV:'Raiders',LAC:'Chargers',LA:'Rams',MIA:'Dolphins',MIN:'Vikings',NE:'Patriots',NO:'Saints',NYG:'Giants',NYJ:'Jets',PHI:'Eagles',PIT:'Steelers',SF:'49ers',SEA:'Seahawks',TB:'Buccaneers',TEN:'Titans',WAS:'Commanders'};
+  var CITY = {ARI:'Arizona',ATL:'Atlanta',BAL:'Baltimore',BUF:'Buffalo',CAR:'Carolina',CHI:'Chicago',CIN:'Cincinnati',CLE:'Cleveland',DAL:'Dallas',DEN:'Denver',DET:'Detroit',GB:'Green Bay',HOU:'Houston',IND:'Indianapolis',JAX:'Jacksonville',KC:'Kansas City',LV:'Las Vegas',LAC:'Los Angeles',LA:'Los Angeles',MIA:'Miami',MIN:'Minnesota',NE:'New England',NO:'New Orleans',NYG:'New York',NYJ:'New York',PHI:'Philadelphia',PIT:'Pittsburgh',SF:'San Francisco',SEA:'Seattle',TB:'Tampa Bay',TEN:'Tennessee',WAS:'Washington'};
+  // 12/17: the NFL team a game line names - its nickname, and the city before it when one is printed, so "Florida Panthers" (NHL) or
+  // "Charlotte 49ers" (college) is not read as Carolina or San Francisco. A city a letter or two off in the read still counts.
+  function nflTeam(title){ var t = nrm(title), w = t.split(' ');
+    return Object.keys(NICK).filter(function(k){ var nk = nrm(NICK[k]), i = (' ' + t + ' ').indexOf(' ' + nk + ' '); if (i < 0) return false;
+      var before = t.slice(0, i).trim(); if (!before) return true; var c = nrm(CITY[k]), bw = before.split(' '), cw = bw.slice(-c.split(' ').length).join(' ');
+      return 1 - lev(cw, c) / Math.max(cw.length, c.length) >= 0.6; })[0]; }
   function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
-  function nrm(s){ return String(s||'').toLowerCase().replace(/[^a-z ]+/g, ' ').replace(/\b(jr|sr|ii|iii|iv|v|ill)\b/g, ' ').replace(/\s+/g, ' ').trim(); }
+  function nrm(s){ return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[øØ]/g, 'o').replace(/ß/g, 'ss').toLowerCase().replace(/[^a-z ]+/g, ' ').replace(/\b(jr|sr|ii|iii|iv|v|ill)\b/g, ' ').replace(/\s+/g, ' ').trim(); }
   function lev(a, b){ if (a === b) return 0; var m = a.length, n = b.length, d = [], i, j; for (i = 0; i <= n; i++) d[i] = i;
     for (i = 1; i <= m; i++){ var p = d[0]; d[0] = i; for (j = 1; j <= n; j++){ var t = d[j]; d[j] = Math.min(d[j] + 1, d[j-1] + 1, p + (a[i-1] === b[j-1] ? 0 : 1)); p = t; } } return d[n]; }
   function legKey(l){ return l.pl + '|' + l.m + '|' + Math.round(l.ln || 1); }
 
   // ---- the parser (pure: text + builder data in, legs out) ----
-  var MK = [[/DRIVE|QUARTER|1ST HALF|FIRST HALF|2ND HALF/i, null], [/EITHER PLAYER/i, 'Either TD'], [/FIRST TOUCHDOWN|1ST TOUCHDOWN/i, 'First TD'],
-    [/TIME TOUCHDOWN|ANYTIME TD/i, 'Anytime TD'], [/RUSH(ING)?\s*\+\s*REC/i, 'Rush + Rec Yards'], [/LONGEST RECEPTION/i, 'Longest Reception'],
-    [/RECEPTIONS/i, 'Receptions'], [/RECEIV/i, 'Receiving Yards'], [/RUSHING\s*Y/i, 'Rushing Yards'], [/PASSING\s*Y/i, 'Passing Yards'],
-    [/MONEYLINE/i, 'Moneyline'], [/SPREAD/i, 'Spread'], [/TOTAL POINTS|GAME TOTAL/i, 'Total']];
-  function descriptor(line){   // the grey caps line under each leg title
+  // 12/17 (owner: "Importer needs to be better. It's not getting ever leg from Fanduel and I know our site has these lines. Also other
+  // sports need to be able to be imported"): a grey caps line this list did not know (PASSING TDS, TO SCORE 2+ TOUCHDOWNS, every NBA /
+  // NHL / soccer market) used to be skipped without a word, so the leg vanished from the count. Every caps line under a title is now a
+  // leg: a market below is read against this week's NFL board, anything else against the other sports' boards (/b/xlegs.json, xlegs.py),
+  // and what still finds nothing is listed as not imported, with the reason.
+  var MK = [[/DRIVE|QUARTER|1ST HALF|FIRST HALF|2ND HALF|SECOND HALF|1ST PERIOD|2ND PERIOD|3RD PERIOD|INNING|1ST 5/i, null], [/EITHER PLAYER/i, 'Either TD'], [/FIRST TOUCHDOWN|1ST TOUCHDOWN|FIRST TD|1ST TD/i, 'First TD'],
+    [/PASSING\s*(TDS?|TOUCHDOWN)|PASS(ING)?\s*TD/i, 'Passing TDs'], [/\b3\s*\+\s*(TOUCHDOWNS?|TDS?)\b/i, '3+ TD'], [/\b2\s*\+\s*(TOUCHDOWNS?|TDS?)\b/i, '2+ TD'],
+    [/TIME TOUCHDOWN|ANYTIME TD|ANY TIME TD|TOUCHDOWN SCORER/i, 'Anytime TD'], [/RUSH(ING)?\s*\+\s*REC/i, 'Rush + Rec Yards'], [/LONGEST RECEPTION/i, 'Longest Reception'],
+    [/RECEPTIONS/i, 'Receptions'], [/RECEIV/i, 'Receiving Yards'], [/RUSH(ING)?\s*Y/i, 'Rushing Yards'], [/PASS(ING)?\s*Y/i, 'Passing Yards'],
+    [/MONEY\s?LINE/i, 'Moneyline'], [/SPREAD/i, 'Spread'], [/TOTAL POINTS|GAME TOTAL/i, 'Total']];
+  // caps lines on a FanDuel screen that are not a leg's market
+  var NOTLEG = /SAME GAME|PARLAY|\bSGP\b|\bLEGS?\b|WAGER|PAYOUT|TO WIN\b(?!.*(MATCH|GAME))|CASH ?OUT|BET ?ID|PLACED|SETTLED|OPEN BETS|MY BETS|BETSLIP|BET SLIP|BOOST|NO SWEAT|SELECTIONS|REMOVE|PLACE BET|GAMBL|1-800|RESPONSIBL|DEPOSIT|ACCOUNT|SHARE|VIEW |SHOW |HIDE |STRAIGHT|ROUND ROBIN|TEASER|SINGLES|PROMOS?\b|ODDS CHANGE|ACCEPT|RECEIPT|STAKE|RETURNS|POTENTIAL|LIVE NOW|STARTS|FANDUEL|SPORTSBOOK/i;
+  function descriptor(line){   // the grey caps line under each leg title: its market (one of MK's), null (a drive / quarter / half prop), '?' (any other market)
     var letters = line.replace(/[^A-Za-z]/g, ''); if (letters.length < 6) return undefined;
     var caps = line.replace(/[^A-Z]/g, '').length / letters.length; if (caps < 0.7) return undefined;
+    if (HDR.test(line) || NOTLEG.test(line)) return undefined;
     for (var i = 0; i < MK.length; i++) if (MK[i][0].test(line)) return MK[i][1];
-    return undefined; }
+    return '?'; }
+  var HDR = / @ | v | vs\.? | at /i;   // the game header ("Minnesota Vikings @ Green Bay Packers", soccer "Brentford v Newcastle")
   function oddsIn(s){ var m = String(s).match(/(?:^|\s)([+\-−~“"]?)(\d{3,6})\s*$/); if (!m) return null; var sign = m[1] === '+' ? 1 : -1; return m[1] === '+' ? +m[2] : -m[2]; }
   function players(BS){ var P = {}; (BS.legs || []).forEach(function(l){ if (!l.gl && l.pl) P[l.pl] = 1; }); (BS.__names || []).forEach(function(n){ P[n] = 1; });   // __names: the Players directory, so legs FanDuel stopped pricing at kickoff still import
     return Object.keys(P).map(function(p){ return {pl: p, n: nrm(p)}; }); }
@@ -24,59 +41,155 @@
     var t = nrm(text); if (t.length < 4) return null; var best = null, bs = 0, words = t.split(' ');
     P.forEach(function(p){ var s = 0;
       if ((' ' + t + ' ').indexOf(' ' + p.n + ' ') >= 0) s = 100 + p.n.length;
-      else { var k = p.n.split(' ').length; for (var i = 0; i + k <= words.length; i++){ var w = words.slice(i, i + k).join(' '), d = lev(w, p.n), r = 1 - d / Math.max(w.length, p.n.length); if (r >= 0.8 && r * 100 > s) s = r * 100; } }
+      else { var k = p.n.split(' ').length; if (k < 2) return; for (var i = 0; i + k <= words.length; i++){ var w = words.slice(i, i + k).join(' '), d = lev(w, p.n), r = 1 - d / Math.max(w.length, p.n.length); if (r >= 0.8 && r * 100 > s) s = r * 100; } }
       if (s > bs){ bs = s; best = p.pl; } });
     return best; }
   // FanDuel's share link -> its share code (letters and digits only), or null. Nothing else is accepted, so a slip can never carry
   // a link to anywhere but FanDuel's own betslip page; the link is rebuilt from the code wherever it is shown.
   var FDSHARE = 'https://sportsbook.fanduel.com/addToBetslip?shareCode=';
   function fdCode(v){ var m = String(v == null ? '' : v).trim().match(/^https:\/\/(?:[a-z]{2}\.)?sportsbook\.fanduel\.com\/addToBetslip\/?\?(?:[A-Za-z0-9_.%\[\]=-]+&)*shareCode=([A-Za-z0-9]{4,16})(?:&[A-Za-z0-9_.%\[\]=-]*)*$/); return m ? m[1] : null; }
-  function parse(text, BS){
+
+  // ---- the other sports (12/17): /b/xlegs.json, every leg their boards' + buttons add (xlegs.py), read the way the slip reads a + ----
+  var XTAG = {nba: 'NBA', cfb: 'CFB', cbb: 'CBB', nhl: 'NHL', mlb: 'MLB', epl: 'EPL', bundesliga: 'BUN', laliga: 'LIGA', seriea: 'SERIE A', mls: 'MLS', ligue1: 'LIGUE 1', ucl: 'UCL', europa: 'UEL', conference: 'UECL', facup: 'FA CUP', carabao: 'EFL CUP', copadelrey: 'COPA', dfbpokal: 'POKAL', coppaitalia: 'COPPA'};
+  function statOf(s){   // a market in words -> one key, for a board's line words ("15+ points", "anytime goal") and a slip's caps line alike
+    s = String(s || '').toUpperCase();
+    s = s.replace(/^\s*\d+(\.\d+)?\s*\+\s*/, '');   // "15+ points": the number is not part of the market
+    if (/(PTS|POINTS?|REB(OUNDS)?|AST|ASSISTS?)\s*[+&]\s*(PTS|POINTS?|REB|AST)|\bPRA\b|\bP\s*\+\s*R\b|\bPR\b|\bPA\b|\bRA\b/.test(s)) return 'combo';
+    if (/SCORE OR ASSIST|GOAL OR ASSIST|GOALSCORER OR ASSIST/.test(s)) return 'ga';
+    if (/SHOTS?\s*ON\s*(TARGET|GOAL)|\bSOG\b|\bSOT\b/.test(s)) return 'sot';
+    if (/BLOCK/.test(s)) return 'blk';
+    if (/\bSAVES?\b/.test(s)) return 'sv';
+    if (/\bSHOTS?\b/.test(s)) return 'shots';
+    if (/THREE|3\s*-?\s*P(OINT|T)|MADE\s*3|\b3PM\b/.test(s)) return 'fg3';
+    if (/REBOUND|\bREB\b/.test(s)) return 'reb';
+    if (/ASSIST|\bAST\b/.test(s)) return 'ast';
+    if (/POINTS?\b|\bPTS\b/.test(s)) return 'pts';
+    if (/GOAL|TO SCORE\b/.test(s)) return 'goal';
+    if (/STRIKEOUT/.test(s)) return 'k'; if (/HOME RUN/.test(s)) return 'hr'; if (/\bHITS?\b/.test(s)) return 'hit';
+    return null; }
+  var XD = null;
+  function xData(){ if (XD) return XD;
+    return XD = fetch('/b/xlegs.json', {cache: 'no-cache'}).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){ return d ? xIndex(d) : null; }).catch(function(){ XD = null; return null; }); }
+  function xIndex(d){   // rows -> legs, the players by name, the teams by name
+    var G = d.games || [], X = {legs: [], P: [], T: [], byName: {}};
+    (d.legs || []).forEach(function(r){ var g = G[r[10]] || [], l = {sp: r[0], id: r[1], n: r[2], l: r[3], p: r[4], g: g[1] || '', gk: g[2] || '', ko: g[3] || 0};
+      if (r[5]){ l.o = r[5]; l.bn = r[6] || 'FanDuel'; } if (r[7]) l.fd = r[7]; if (r[8]) l.dk = r[8]; if (r[9]) l.hr = r[9];
+      var c = {x: l, full: r[11] || '', st: statOf(r[3]), ln: 0, side: ''}, m;
+      if ((m = /^(\d+)\+/.exec(r[3]))) c.ln = +m[1]; else if (/^anytime |to score or assist/.test(r[3])) c.ln = 1;
+      if ((m = /^(Over|Under) (\d+(?:\.\d+)?)$/.exec(r[2]))){ c.side = m[1]; c.ln = +m[2]; c.kind = 'tot'; }
+      else if (/moneyline|match result/.test(r[3])){ c.kind = 'ml'; c.ab = r[2] === 'Draw' ? 'Draw' : r[2].replace(/ to win$/, ''); }
+      else if (/spread|puck line|run line/.test(r[3]) && (m = /^(.+) ([+-]\d+(?:\.\d+)?)$/.exec(r[2]))){ c.kind = 'sp'; c.ab = m[1]; c.ln = +m[2]; }
+      else if (r[2] === 'Both teams to score'){ c.kind = 'btts'; c.side = r[3]; }
+      else if (c.st && c.ln){ c.kind = 'prop'; [r[2], r[11]].forEach(function(nm){ var k = nrm(nm); if (k.length < 4 || (k.indexOf(' ') < 0 && k.length < 5)) return; if (!X.byName[k]){ X.byName[k] = []; X.P.push({pl: k, n: k}); } X.byName[k].push(c); }); }
+      X.legs.push(c); });
+    Object.keys(d.teams || {}).forEach(function(sp){ var T = d.teams[sp]; Object.keys(T).forEach(function(ab){ (T[ab] || []).forEach(function(nm, j){ var k = nrm(nm); if (k.length >= 4) X.T.push({sp: sp, ab: ab, n: k, full: j === 0}); }); }); });
+    X.T.sort(function(a, b){ return (b.full - a.full) || (b.n.length - a.n.length); });
+    return X; }
+  function xTeams(text, X, fullOnly){   // the teams named in the text, full names first, each once
+    var t = ' ' + nrm(text) + ' ', out = [], took = '';
+    X.T.forEach(function(x){ if (fullOnly && !x.full) return; if (t.indexOf(' ' + x.n + ' ') < 0) return; if (out.some(function(o){ return o.sp === x.sp && o.ab === x.ab; })) return;
+      if (took.indexOf(' ' + x.n + ' ') >= 0) return; out.push(x); took += ' ' + x.n + ' '; });
+    return out; }
+  function inGk(c, ab){ return (' ' + c.x.gk + ' ').indexOf(' ' + ab + ' ') >= 0; }
+  function xPick(C, game, X){   // several boards' legs fit: the one in the slip's game, else the soonest
+    if (!C.length) return null; if (C.length > 1 && game){ var H = xTeams(game, X), inG = C.filter(function(c){ return H.some(function(h){ return h.sp === c.x.sp && inGk(c, h.ab); }); }); if (inG.length) C = inG; }
+    return C.slice().sort(function(a, b){ return (a.x.ko || 9e15) - (b.x.ko || 9e15); })[0]; }
+  function xOk(c, odds){ var x = c.full && c.kind === 'prop' ? Object.assign({}, c.x, {n: c.full}) : c.x, tag = XTAG[x.sp] || x.sp.toUpperCase(), w = c.kind === 'prop' ? x.n + ' ' + x.l : x.n + (c.kind === 'tot' ? ' ' + x.l + ' (' + x.gk + ')' : c.kind === 'btts' ? ': ' + x.l + ' (' + x.gk + ')' : c.kind === 'ml' && x.n === 'Draw' ? ' (' + x.gk + ')' : '');
+    return {ok: true, sp: x.sp, x: x, key: 'x|' + x.sp + '|' + x.id, label: tag + ' · ' + w, odds: odds || (x.o ? parseInt(x.o, 10) : null)}; }   // the price FanDuel showed wins over ours
+  function xLeg(title, desc, game, X, odds, raw){
+    if (!X) return null;
+    var txt = title + ' ' + desc, U = txt.toUpperCase(), num, m, C;
+    var ou = title.match(/\b(Over|Under)\s*\(?\s*\+?(\d+(?:\.\d+)?)/i), plus = title.match(/(\d+(?:\.\d+)?)\s*\+/) || desc.match(/(\d+(?:\.\d+)?)\s*\+/);
+    // a player's leg: his name on the caps line ("LEBRON JAMES - POINTS") or in the title
+    var cap = desc.split(/\s+-\s+/)[0], who = (cap && cap !== desc ? matchName(cap, X.P) : null) || matchName(title, X.P);
+    if (who){
+      var rest = U.replace(new RegExp(who.split(' ').join('|'), 'gi'), ' '), st = statOf(desc.indexOf(' - ') > 0 ? desc.slice(desc.indexOf(' - ') + 3) : desc) || statOf(rest);
+      if (st === 'combo') return {ok: false, raw: raw, why: 'combined stats (points + rebounds and the like) are not on our boards'};
+      if (!st) return {ok: false, raw: raw, why: 'we do not price this market'};
+      if (ou && /^u/i.test(ou[1])) return {ok: false, raw: raw, why: 'player unders are not on our ' + 'boards outside the NFL'};
+      num = ou ? Math.floor(+ou[2]) + 1 : plus ? Math.ceil(+plus[1]) : (st === 'goal' || st === 'ast' || st === 'ga') ? 1 : 0;
+      if (!num) return {ok: false, raw: raw, why: 'could not read the line'};
+      C = (X.byName[who] || []).filter(function(c){ return c.st === st && c.ln === num; });
+      var hit = xPick(C, game, X); if (hit) return xOk(hit, odds);
+      // his market is on the board at other numbers (the NBA ladder runs 2+, 4+, 6+ assists; FanDuel also sells 3+): the leg is saved and
+      // graded like the NFL's off-ladder legs - same id shape with this number, no chance or price, so it stays off the betslip
+      var sib = xPick((X.byName[who] || []).filter(function(c){ return c.st === st && /\|\d+$/.test(c.x.id) && /^\d+\+ /.test(c.x.l); }), game, X);
+      if (sib){ var y = {sp: sib.x.sp, id: sib.x.id.replace(/\|\d+$/, '|' + num), n: sib.x.n, l: sib.x.l.replace(/^\d+\+/, num + '+'), p: null, g: sib.x.g, gk: sib.x.gk, ko: sib.x.ko};
+        var u = xOk({x: y, kind: 'prop', full: sib.full}, odds); u.unpriced = true; return u; }
+      return {ok: false, raw: raw, why: 'that market is not on our board for him'}; }
+    // a game line
+    var kind = /BOTH TEAMS TO SCORE|\bBTTS\b/.test(U) ? 'btts' : /SPREAD|HANDICAP|PUCK\s*LINE|RUN\s*LINE/.test(U) ? 'sp' : ou && /TOTAL|OVER\s*\/\s*UNDER|GOALS|POINTS|RUNS/.test(U) ? 'tot' : /MONEY\s?LINE|TO WIN|RESULT|WIN.?DRAW.?WIN|1X2|60 MIN|REGULATION|MATCH ODDS|MATCH BETTING|WINNER/.test(U) || /^draw$/i.test(title.trim()) ? 'ml' : null;
+    if (!kind) return null;
+    var H = xTeams(game || '', X);
+    if (kind === 'tot' || kind === 'btts' || /^draw$/i.test(title.trim())){
+      C = X.legs.filter(function(c){ if (c.kind !== kind && !(kind === 'ml' && c.kind === 'ml' && c.ab === 'Draw')) return false; if (kind === 'ml' && c.ab !== 'Draw') return false;
+        if (kind === 'tot' && !(c.side.toLowerCase() === ou[1].toLowerCase() && c.ln === +ou[2])) return false;
+        if (kind === 'btts' && c.side !== (/\bno\b/i.test(title) ? 'no' : 'yes')) return false;
+        return H.filter(function(h){ return h.sp === c.x.sp && inGk(c, h.ab); }).length >= Math.min(2, H.length) && H.length; });
+      var hit2 = xPick(C, game, X); return hit2 ? xOk(hit2, odds) : {ok: false, raw: raw, why: H.length ? 'game line not on our board' : 'could not tell which game'}; }
+    var tm = xTeams(title, X); if (!tm.length) return {ok: false, raw: raw, why: 'could not tell which team'};
+    var sp = kind === 'sp' ? (title.replace(/[−–—~]/g, '-').match(/\(\s*([+-]?)\s*(\d+(?:\.\d+)?)\s*\)/) || title.replace(/[−–—~]/g, '-').match(/([+-]?)\s*(\d+(?:\.\d+)?)\s*$/)) : null;
+    if (kind === 'sp' && !sp) return {ok: false, raw: raw, why: 'could not read the line'};
+    C = X.legs.filter(function(c){ if (c.kind !== kind) return false; if (!tm.some(function(t){ return t.sp === c.x.sp && t.ab === c.ab; })) return false;
+      if (kind === 'sp') return sp[1] ? c.ln === +(sp[1] + sp[2]) : Math.abs(c.ln) === +sp[2]; return true; });
+    var hit3 = xPick(C, game, X); return hit3 ? xOk(hit3, odds) : {ok: false, raw: raw, why: 'game line not on our board'}; }
+
+  function parse(text, BS, X){
     var P = players(BS), legs = BS.legs || [], out = {legs: [], odds: null, stake: null};
     var L = String(text).split(/\n+/).map(function(s){ return s.replace(/[|]/g, ' ').replace(/\s+/g, ' ').trim(); }).filter(Boolean);
     L.forEach(function(s, i){ var h = s.match(/(\d+)\s*Leg[^+\-]*?([+-]\d{3,7})/i); if (h && out.odds == null) out.odds = +h[2];
-      if (/TOTAL WAGER/i.test(s) && i > 0){ var w = L[i-1].match(/\$\s*(\d+(?:\.\d{1,2})?)/); if (w) out.stake = +w[1]; } });
+      if (/TOTAL WAGER/i.test(s) && i > 0){ var w = L[i-1].match(/\$\s*(\d+(?:\.\d+)?)/); if (w) out.stake = +w[1]; } });
     var used = {}, hdr = '';
     L.forEach(function(s, i){
-      if (/ @ /.test(s)) hdr = s;   // 11/14: the game header sits above its legs; a total must come from that game, not the first "Over 40.5" on the board
+      if (HDR.test(s) && descriptor(s) === undefined) hdr = s;   // 11/14: the game header sits above its legs; a total must come from that game, not the first "Over 40.5" on the board
       var m = descriptor(s); if (m === undefined) return;
       // the title: the nearest line above with real words (skip lone odds / icon noise and the game line)
-      var t = '', j = i - 1; while (j >= 0 && j >= i - 3){ var c = L[j]; if (c.replace(/[^A-Za-z]/g, '').length >= 4 && !/ @ /.test(c) && descriptor(c) === undefined && !used[j]){ t = c; used[j] = 1; break; } j--; }
-      var game = (L[i+1] && / @ /.test(L[i+1])) ? L[i+1] : hdr;
+      var t = '', j = i - 1; while (j >= 0 && j >= i - 3){ var c = L[j]; if (c.replace(/[^A-Za-z]/g, '').length >= 4 && !HDR.test(c) && descriptor(c) === undefined && !used[j]){ t = c; used[j] = 1; break; } j--; }
+      if (m === '?' && !t) return;   // a caps line with no leg above it is screen furniture, not a leg
+      var game = (L[i+1] && HDR.test(L[i+1]) && descriptor(L[i+1]) === undefined) ? L[i+1] : hdr;
       var odds = oddsIn(t) || oddsIn(s) || (L[i-1] && /^[+\-−~“"]?\d{3,6}$/.test(L[i-1]) ? oddsIn(L[i-1]) : null);
       var title = t.replace(/\s*[+\-−~“"]?\d{3,6}\s*$/, '');
       var raw = (title || s).replace(/^[^A-Za-z]*(?:[A-Za-z]{1,2}[^A-Za-z]+)?/, '');
-      if (m === null){ out.legs.push({ok: false, raw: raw, why: 'drive / quarter props are not priced on BetSweep'}); return; }
+      if (m === null){ out.legs.push({ok: false, raw: raw, why: 'drive / quarter / half props are not priced on BetSweep'}); return; }
+      var r = null;
+      // a game line whose team is another sport's by its full name ("Florida Panthers", not the NFL's Panthers) goes to that sport first
+      if (X && (m === 'Moneyline' || m === 'Spread' || m === 'Total') && xTeams(title + ' ' + (m === 'Total' ? game : ''), X, true).length) r = xLeg(title, s, game, X, odds, raw);
+      if (!(r && r.ok) && m !== '?') { var n = nflLeg(m, title, s, game, odds, raw, P, legs); if (n.ok || !r) r = n; }
+      if (!(r && r.ok) && X){ var x = xLeg(title, s, game, X, odds, raw); if (x && (x.ok || !r || m === '?')) r = x; }
+      out.legs.push(r || {ok: false, raw: raw, why: 'we do not price this market'});
+    });
+    return out; }
+  function nflLeg(m, title, s, game, odds, raw, P, legs){   // one leg against this week's NFL board (the Parlay Builder's legs)
       if (m === 'Either TD'){ var two = title.split(/\s+or\s+/i); var a = two[0] && matchName(two[0], P), b = two[1] && matchName(two[1], P);
-        if (a && b) out.legs.push({ok: true, key: a + ' or ' + b + '|Either TD|1', label: a + ' or ' + b + ' anytime TD', odds: odds});
-        else out.legs.push({ok: false, raw: raw, why: 'could not read both names'}); return; }
+        if (a && b) return {ok: true, key: a + ' or ' + b + '|Either TD|1', label: a + ' or ' + b + ' anytime TD', odds: odds};
+        return {ok: false, raw: raw, why: 'could not read both names'}; }
       if (m === 'Moneyline' || m === 'Spread' || m === 'Total'){
         var gl = legs.filter(function(l){ return l.gl && l.m === m; }), hit = null;
         var inGame = function(l){ return !game || game.indexOf(NICK[l.g.split('-')[0]] || '~') >= 0 || game.indexOf(NICK[l.g.split('-')[1]] || '~') >= 0; };
         if (m === 'Total'){ var tm = title.match(/(Over|Under)\s*\(?\s*\+?(\d+(?:\.\d+)?)/i); if (tm){ var pl = tm[1][0].toUpperCase() + tm[1].slice(1).toLowerCase() + ' ' + (+tm[2]);
             hit = gl.filter(function(l){ return l.pl === pl && inGame(l); })[0]; } }
-        else { var ab = Object.keys(NICK).filter(function(k){ return title.indexOf(NICK[k]) >= 0; })[0];
+        else { var ab = nflTeam(title);
           if (ab){ if (m === 'Moneyline') hit = gl.filter(function(l){ return l.pl === NICK[ab] + ' ML'; })[0];
             else { var tt2 = title.replace(/[−–—~]/g, '-'), sp = tt2.match(/\(\s*([+-]?)\s*(\d+(?:\.\d+)?)\s*\)/) || tt2.match(/([+-]?)\s*(\d+(?:\.\d+)?)\s*$/);   // 11/14: the bracketed number wins wherever it sits - the odds after it can read as junk ("(+2.5) 1M" was -111)
               if (sp){ var num = +sp[2], cand = sp[1] ? [sp[1] + num] : ['+' + num, '-' + num];   // sign lost in the read: whichever of the two this team has
                 hit = gl.filter(function(l){ return cand.some(function(c){ return l.pl === ab + ' ' + c; }) && inGame(l); })[0]; } } } }
-        if (hit) out.legs.push({ok: true, key: legKey(hit), label: hit.pl + (m === 'Total' ? ' (' + hit.g + ')' : ''), odds: odds, leg: hit});
-        else out.legs.push({ok: false, raw: raw, why: 'game line not on this week\'s board'}); return; }
+        if (hit) return {ok: true, key: legKey(hit), label: hit.pl + (m === 'Total' ? ' (' + hit.g + ')' : ''), odds: odds, leg: hit};
+        return {ok: false, raw: raw, why: 'game line not on our boards'}; }
       // player props: name from the caps line (cleaner), else the title
       var capName = s.split(/\s+-\s+/)[0]; var who = (capName && capName !== s ? matchName(capName, P) : null) || matchName(title, P);
-      if (!who){ out.legs.push({ok: false, raw: raw, why: 'player not on this week\'s board'}); return; }
+      if (!who) return {ok: false, raw: raw, why: 'player not on our boards'};
       var ln = 1, mk = m, n;
-      if (m === 'Anytime TD' || m === 'First TD') ln = 1;
+      if (m === 'Anytime TD' || m === 'First TD' || m === '2+ TD' || m === '3+ TD') ln = 1;
       else if ((n = title.match(/(\d+(?:\.\d+)?)\s*\+/))) ln = +n[1];
-      else if ((n = title.match(/Over\s*\+?(\d+(?:\.\d+)?)/i))) ln = Math.ceil(+n[1]);
-      else if ((n = title.match(/Under\s*\+?(\d+(?:\.\d+)?)/i))){ ln = +n[1]; mk = 'Under ' + m; }
-      else { out.legs.push({ok: false, raw: raw, why: 'could not read the line'}); return; }
+      else if ((n = title.match(/Over\s*\(?\s*\+?(\d+(?:\.\d+)?)/i))) ln = Math.ceil(+n[1]);
+      else if ((n = title.match(/Under\s*\(?\s*\+?(\d+(?:\.\d+)?)/i))){ ln = +n[1]; mk = 'Under ' + m; }
+      else if (m === 'Passing TDs' && (n = s.match(/(\d+)\s*\+/))) ln = +n[1];
+      else return {ok: false, raw: raw, why: 'could not read the line'};
+      if (/^Under (Passing TDs|.*TD)$/.test(mk)) return {ok: false, raw: raw, why: 'touchdown unders are not on our boards'};
       var same = legs.filter(function(l){ return l.pl === who && l.m === mk && Math.round(l.ln || 1) === Math.round(ln || 1); })[0];
       var key = same ? legKey(same) : who + '|' + mk + '|' + Math.round(ln || 1);
-      var label = mk === 'Anytime TD' ? who + ' anytime TD' : mk === 'First TD' ? who + ' first TD' : /^Under /.test(mk) ? who + ' under ' + ln + ' ' + mk.slice(6).toLowerCase() : who + ' ' + ln + '+ ' + mk.toLowerCase();
-      out.legs.push({ok: true, key: key, label: label, odds: odds, leg: same, unpriced: !same});
-    });
-    return out; }
+      var label = mk === 'Anytime TD' ? who + ' anytime TD' : mk === 'First TD' ? who + ' first TD' : /^\d\+ TD$/.test(mk) ? who + ' ' + mk.replace(' TD', ' touchdowns') : mk === 'Passing TDs' ? who + ' ' + ln + '+ passing TDs' : /^Under /.test(mk) ? who + ' under ' + ln + ' ' + mk.slice(6).toLowerCase() : who + ' ' + ln + '+ ' + mk.toLowerCase();
+      return {ok: true, key: key, label: label, odds: odds, leg: same, unpriced: !same}; }
 
   // ---- image -> text, in the browser ----
   function loadTess(){ if (window.Tesseract) return Promise.resolve(window.Tesseract);
@@ -116,15 +229,28 @@
   // in the first game with that number (owner's 12-leg slip: seven totals all came back as DET-NE). gmapOf builds it from the matched legs.
   function gmapOf(BS, legs){ var n = {}; (BS.legs || []).forEach(function(l){ var k = legKey(l); (n[k] = n[k] || {})[l.g] = 1; });
     var g = {}; legs.forEach(function(x){ if (x && x.key && x.leg && x.leg.g && n[x.key] && (Object.keys(n[x.key]).length > 1 || x.leg.m === 'Total')) (g[x.key] = g[x.key] || []).push(x.leg.g); }); return g; }
-  function loadSlip(BS, keys, gm){
+  // 12/17: an imported leg from another sport goes on the one slip every sport shares (sport_slip.py bs_xslip, whole legs with their
+  // sport), so loading a mixed slip puts its NFL legs in the builder's list and the rest in that one; the slip on every page shows both.
+  function xSlipLeg(x){ var o = {}; ['id', 'n', 'l', 'p', 'g', 'gk', 'ko', 'o', 'bn', 'fd', 'dk', 'hr', 'sp'].forEach(function(k){ if (x[k] != null && x[k] !== '') o[k] = x[k]; }); return o; }
+  function loadSlip(BS, keys, gm, xl){
+    xl = (xl || []).filter(function(x){ return x && x.p > 0; });   /* the betslip prices every leg: an off-ladder leg stays on the saved slip only */ keys = keys.filter(function(k){ return !/^x\|/.test(k); });
+    try{ localStorage.setItem('bs_xslip', JSON.stringify(xl.map(xSlipLeg))); }catch(e){}
     var W = BS.week, have = {}; (BS.legs || []).forEach(function(l){ have[legKey(l)] = 1; });
     var on = keys.filter(function(k){ return have[k]; }), off = keys.length - on.length;
     try{ localStorage.setItem('bs_slipg_w' + W, JSON.stringify(gm || {}));   /* 11/15: never removeItem here - a removal undone by the account sync reloaded the page in a loop */ }catch(e){}
     try{ localStorage.setItem('bs_slipk_w' + W, JSON.stringify(on)); if (off) sessionStorage.setItem('bs_impnote', off + ' leg' + (off === 1 ? '' : 's') + ' from your FanDuel slip ' + (off === 1 ? 'is' : 'are') + ' not on the builder board (games already under way, either-player TDs or lines we do not price) - ' + (off === 1 ? 'it stays' : 'they stay') + ' on the saved slip.'); }catch(e){}
-    location.href = '/build/#slip'; }
-  window.BSLoadSlip = function(keys, gm){ return builderData().then(function(BS){ loadSlip(BS, keys, gm); }); };
+    location.href = keys.length || !xl.length ? '/build/#slip' : '/' + xl[0].sp + '/#bslip'; }
+  window.BSLoadSlip = function(keys, gm, xl){ return builderData().then(function(BS){ loadSlip(BS, keys, gm, xl); }); };
   // ---- the card on /me/ ----
   function am(o){ o = +o; return isNaN(o) || !o ? '' : (o > 0 ? '+' + o : String(o)); }
+  // ---- a mixed / other-sport slip's record (the shape sport_slip.py keep() writes, which My BetSweep grades and Tailgate posts) ----
+  function xList(){ try{ var a = JSON.parse(localStorage.getItem('bs_xslips') || '[]'); return Array.isArray(a) ? a : []; }catch(e){ return []; } }
+  function xRec(x){ var r = {id: x.id, sp: x.sp, n: x.n, l: x.l, p: x.p, g: x.g, gk: x.gk, ko: x.ko || null}; if (x.o) r.o = x.o; if (x.fd) r.fd = x.fd; return r; }
+  function nflRec(BS, l){ var L = l.leg || {}, k = l.key, g = L.g || '', G = (BS.games || []).filter(function(x){ return x.gid === g; })[0];
+    return {id: 'nfl|' + k, sp: 'nfl', k: k, n: L.pl || String(k).split('|')[0], l: String(l.label || '').replace(L.pl || String(k).split('|')[0], '').trim(), p: L.p || null, g: g ? 'nfl|' + g : '', gk: g.replace('-', ' @ '), ko: G ? G.ko : null}; }
+  function xKeyOf(l){ return l.sp === 'nfl' ? l.k : 'x|' + l.sp + '|' + l.id; }
+  function xStore(e){ var r = {}; Object.keys(e).forEach(function(k){ if (k !== 'keys' && k !== 'xl' && k !== 'mixed') r[k] = e[k]; }); return r; }
+  function sportsOf(L){ var t = []; L.forEach(function(l){ var s = l.sp === 'nfl' ? 'NFL' : XTAG[l.sp] || l.sp; if (t.indexOf(s) < 0) t.push(s); }); return t.join(' + '); }
   function setup(){
     var card = document.getElementById('import'); if (!card) return; var out = document.getElementById('impout'), inp = card.querySelector('input[type=file]');
     // owner 11/22 2:09 AM ("batch import multiple slips to save multiple betslips all at once"): PEND is the queue of screenshots read
@@ -136,7 +262,7 @@
     function board(){ var BS = null; PEND.forEach(function(x){ if (x.BS) BS = x.BS; }); return BS; }
     // one picture that never comes back must not jam the queue: 90 seconds, then it counts as unreadable and the next one is read
     function readT(f){ return new Promise(function(res, rej){ var over = 0, t = setTimeout(function(){ if (!over){ over = 1; rej(new Error('the reader took too long')); } }, 90000);
-      window.BSImport.read(f).then(function(r){ if (!over){ over = 1; clearTimeout(t); res(r); } }, function(e){ if (!over){ over = 1; clearTimeout(t); rej(e); } }); }); }
+      window.BSImport.read(f, {x: 1}).then(function(r){ if (!over){ over = 1; clearTimeout(t); res(r); } }, function(e){ if (!over){ over = 1; clearTimeout(t); rej(e); } }); }); }
     var WAIT = [];   // pictures that arrive while others are being read wait their turn
     function go(files){ files = (files && typeof files.length === 'number' ? [].slice.call(files) : [files]).filter(Boolean); if (!files.length) return;
       if (busy){ WAIT = WAIT.concat(files); return; }
@@ -149,7 +275,7 @@
         readT(files[i]).then(function(r){ PEND.push({R: r.R, BS: r.BS}); }, function(e){ PEND.push({err: String((e && e.message) || e || 'unknown')}); }).then(function(){ i++; next(); });
       })(); }
     function legRow(l, i, off){ return l.ok ? '<li><input type="checkbox"' + (off ? '' : ' checked') + ' data-i="' + i + '"><span>' + esc(l.label) + (l.odds ? ' <b>' + am(l.odds) + '</b>' : '') +
-        '<small class="' + (l.unpriced ? 'warn' : 'ok') + '">' + (l.unpriced ? 'saved and graded - not on our board at this exact line, so no model price' : 'matched to this week\'s board') + '</small></span></li>'
+        '<small class="' + (l.unpriced ? 'warn' : 'ok') + '">' + (l.unpriced ? 'saved and graded - not on our board at this exact line, so no model price' : l.x ? 'matched to our ' + (XTAG[l.sp] || '') + ' board' : 'matched to this week\'s board') + '</small></span></li>'
       : '<li class="no"><span>✗ ' + esc(l.raw) + '<small>' + esc(l.why) + ' - not imported</small></span></li>'; }
     // what is typed and ticked survives a repaint (another screenshot arriving)
     function sync(){ out.querySelectorAll('.impb[data-n]').forEach(function(b){ var x = PEND[+b.dataset.n]; if (!x) return; var on = b.querySelector('.impon'); if (on) x.inc = on.checked;
@@ -163,9 +289,10 @@
       if (!many){ var x0 = PEND[0], g0 = x0.R ? x0.R.legs.filter(function(l){ return l.ok; }) : [];   // one picture that came to nothing: the answers this card has always given
         if (x0.err){ PEND = []; say('Could not read that picture (' + esc(x0.err) + '). Try a full, uncropped screenshot of the slip.'); return; }
         if (!x0.R.legs.length){ PEND = []; say('No FanDuel legs found in that picture. Use a screenshot of the betslip or of the bet under My Bets, with the leg names showing.'); return; }
-        if (!g0.length){ PEND = []; out.innerHTML = '<p class="st">Found 0 of ' + x0.R.legs.length + ' legs.</p><ul>' + x0.R.legs.map(function(l, i){ return legRow(l, i); }).join('') + '</ul><p class="st">None of these legs are markets BetSweep prices, so there is nothing to save. Player yards, catches, touchdowns and game lines import fine.</p>'; return; } }
+        if (!g0.length){ PEND = []; out.innerHTML = '<p class="st">Found 0 of ' + x0.R.legs.length + ' legs.</p><ul>' + x0.R.legs.map(function(l, i){ return legRow(l, i); }).join('') + '</ul><p class="st">None of these legs are on our boards, so there is nothing to save. Player props and game lines import for every sport we cover.</p>'; return; } }
       var have = []; try{ have = JSON.parse(localStorage.getItem('bs_slips_w' + (BS ? BS.week : 0)) || '[]') || []; }catch(e){ have = []; }
       var seen = {}; have.forEach(function(s){ if (s && s.keys) seen[s.keys.slice().sort().join('||')] = '"' + (s.name || 'a saved slip') + '", which is already saved'; });
+      xList().forEach(function(s){ if (s && s.src === 'fanduel-screenshot' && s.legs) seen[s.legs.map(xKeyOf).sort().join('||')] = '"' + (s.name || 'a saved slip') + '", which is already saved'; });
       var h = '';
       PEND.forEach(function(x, n){
         var legs = x.R ? x.R.legs : [], good = legs.filter(function(l){ return l.ok; });
@@ -194,25 +321,36 @@
       out.querySelectorAll('.impb[data-n]').forEach(function(b){ var on = b.querySelector('.impon'); if (on && !on.checked) return; var lk = b.querySelector('.implink'), lv = lk ? lk.value.trim() : '';
         if (lv && !fdCode(lv) && badLink == null) badLink = +b.dataset.n; });
       if (badLink != null){ note((out.querySelectorAll('.impb[data-n]').length > 1 ? 'Screenshot ' + (badLink + 1) + ': that' : 'That') + ' is not a FanDuel share link. It should look like sportsbook.fanduel.com/addToBetslip?shareCode=… - fix it or clear the box.'); return; }
+      var xall = xList(), anyX = false;
       out.querySelectorAll('.impb[data-n]').forEach(function(b){ var on = b.querySelector('.impon'); if (on && !on.checked) return; var x = PEND[+b.dataset.n], tl = picked(b); if (!tl.length) return;
         var od = parseInt(String(b.querySelector('.impodds').value || '').replace(/[^0-9+-]/g, ''), 10); if (isNaN(od) || Math.abs(od) < 100) od = x.R.odds || null;
-        var e = {id: 'fd' + (t0 + saved.length), name: (b.querySelector('.impname').value || 'FanDuel slip').trim().slice(0, 60), keys: tl.map(function(l){ return l.key; }), g: gmapOf(BS, tl), odds: od, stake: x.R.stake || undefined, saved: t0, src: 'fanduel-screenshot'};
-        var lk = b.querySelector('.implink'), sc = lk ? fdCode(lk.value) : null; if (sc){ e.sc = sc; e.fd = FDSHARE + sc; }
-        all.push(e); saved.push(e); });
+        var nm = (b.querySelector('.impname').value || 'FanDuel slip').trim().slice(0, 60), lk = b.querySelector('.implink'), sc = lk ? fdCode(lk.value) : null, e;
+        if (tl.some(function(l){ return l.x; })){
+          // 12/17: a slip with another sport's leg is one record in the mixed list (sport_slip.py keep(): bs_xslips), graded leg by leg on
+          // this page from each sport's results; its NFL legs ride along by key with the week, as the sport pages save them
+          e = {id: 'x' + (t0 + saved.length).toString(36), name: nm, odds: od, saved: t0, src: 'fanduel-screenshot', legs: tl.map(function(l){ return l.x ? xRec(l.x) : nflRec(BS, l); })};
+          if (x.R.stake) e.wager = x.R.stake; if (tl.some(function(l){ return !l.x; })) e.w = BS.week; e.keys = tl.filter(function(l){ return !l.x; }).map(function(l){ return l.key; }); e.xl = tl.filter(function(l){ return l.x; }).map(function(l){ return l.x; }); e.mixed = 1;
+          if (sc){ e.sc = sc; e.fd = FDSHARE + sc; }
+          xall.push(xStore(e)); anyX = true; }
+        else { e = {id: 'fd' + (t0 + saved.length), name: nm, keys: tl.map(function(l){ return l.key; }), g: gmapOf(BS, tl), odds: od, stake: x.R.stake || undefined, saved: t0, src: 'fanduel-screenshot'};
+          if (sc){ e.sc = sc; e.fd = FDSHARE + sc; }
+          all.push(e); }
+        saved.push(e); });
       if (!saved.length){ note('Nothing ticked - nothing saved.'); return; }
-      try{ localStorage.setItem(k, JSON.stringify(all)); }catch(e){ note('Your browser would not let us save ' + (saved.length === 1 ? 'it' : 'them') + ' (private mode?).'); return; }
+      try{ localStorage.setItem(k, JSON.stringify(all)); if (anyX) localStorage.setItem('bs_xslips', JSON.stringify(xall.slice(-200))); }catch(e){ note('Your browser would not let us save ' + (saved.length === 1 ? 'it' : 'them') + ' (private mode?).'); return; }
       PEND = []; DONE = {}; DONEBS = BS; saved.forEach(function(e){ DONE[e.id] = e; });
       var one = saved.length === 1;
       out.innerHTML = '<p class="st"><span class="ok">Saved ' + (one ? '"' + esc(saved[0].name) + '" with ' + saved[0].keys.length + ' legs' : saved.length + ' slips') + '.</span> ' + (one ? 'It is' : 'They are') + ' in your list below, graded after the games, and your slip alerts now watch ' + (one ? 'it' : 'them') + '.</p><ul class="impdone">' +
-        saved.map(function(e){ return '<li><span><b>' + esc(e.name) + '</b><small>' + e.keys.length + ' leg' + (e.keys.length === 1 ? '' : 's') + (e.odds ? ' · ' + am(e.odds) : '') + '</small></span><span class="impdo"><button type="button" class="impsec" data-load="' + esc(e.id) + '">Load into betslip</button><button type="button" class="cta" data-psb data-w="' + W + '" data-id="' + esc(e.id) + '">Post to Tailgate</button></span></li>'; }).join('') + '</ul>';
+        saved.map(function(e){ var n = e.mixed ? e.legs.length : e.keys.length; return '<li><span><b>' + esc(e.name) + '</b><small>' + n + ' leg' + (n === 1 ? '' : 's') + (e.odds ? ' · ' + am(e.odds) : '') + (e.mixed ? ' · ' + esc(sportsOf(e.legs)) : '') + '</small></span><span class="impdo"><button type="button" class="impsec" data-load="' + esc(e.id) + '">Load into betslip</button>' +
+          (e.mixed ? '<a class="cta" href="/social/#postx=' + encodeURIComponent(e.id) + '">Post to Tailgate</a>' : '<button type="button" class="cta" data-psb data-w="' + W + '" data-id="' + esc(e.id) + '">Post to Tailgate</button>') + '</span></li>'; }).join('') + '</ul>';
       document.dispatchEvent(new CustomEvent('bs-account', {detail: {imported: true}})); }
     out.addEventListener('change', function(e){ if (e.target && e.target.type === 'checkbox') count(); });
     out.addEventListener('click', function(e){ var t = e.target.closest && e.target.closest('button'); if (!t) return;
       if (t.id === 'impmore'){ inp.click(); return; }
       if (t.id === 'impclear'){ PEND = []; out.innerHTML = ''; return; }
       if (t.id === 'impsave' || t.id === 'impsaveall'){ saveAll(); return; }
-      if (t.id === 'impload'){ var b = out.querySelector('.impb[data-n]'), ls = b ? picked(b) : []; if (!ls.length){ note('Nothing ticked - nothing to load.'); return; } var BS = board(); loadSlip(BS, ls.map(function(x){ return x.key; }), gmapOf(BS, ls)); return; }
-      var d = t.getAttribute('data-load'); if (d && DONE[d] && DONEBS) loadSlip(DONEBS, DONE[d].keys, DONE[d].g); });
+      if (t.id === 'impload'){ var b = out.querySelector('.impb[data-n]'), ls = b ? picked(b) : []; if (!ls.length){ note('Nothing ticked - nothing to load.'); return; } var BS = board(); loadSlip(BS, ls.filter(function(x){ return !x.x; }).map(function(x){ return x.key; }), gmapOf(BS, ls), ls.filter(function(x){ return x.x; }).map(function(x){ return x.x; })); return; }
+      var d = t.getAttribute('data-load'); if (d && DONE[d] && DONEBS) loadSlip(DONEBS, DONE[d].keys, DONE[d].g, DONE[d].xl); });
     inp.addEventListener('change', function(){ var fs = [].slice.call(inp.files || []); inp.value = ''; go(fs); });
     // owner 11/1 "paste import doesn't look like it works": phones only paste into something editable, so the Paste button reads the clipboard
     // directly (Safari shows its own Paste bubble), and when the browser will not allow that it opens a box to long-press and paste into
@@ -235,8 +373,10 @@
     window.addEventListener('hashchange', function(){ if (location.hash === '#import') reveal(); });
   }
   // owner 11/10 "Sweep my slip" (/sweep/): the same reader for another page - picture in, {R: parsed legs, BS: this week's board} out
-  window.BSImport = {fdCode: fdCode, parse: parse, data: builderData, gmap: gmapOf, read: function(file){
-    return Promise.all([builderData(), loadTess().then(function(T){ return prep(file).then(function(c){ return T.recognize(c, 'eng', {tessedit_pageseg_mode: '4'}); }); })])
-      .then(function(r){ return {R: parse(r[1].data.text || '', r[0]), BS: r[0]}; }); }};
+  // 12/17: read(file, {x: 1}) also matches the other sports' legs (My BetSweep's import card); without it a reader gets NFL legs only,
+  // as the pages that call it (Sweep my slip, Tailgate, Messages) price and post NFL legs only
+  window.BSImport = {fdCode: fdCode, parse: parse, data: builderData, xdata: xData, gmap: gmapOf, read: function(file, opt){
+    return Promise.all([builderData(), loadTess().then(function(T){ return prep(file).then(function(c){ return T.recognize(c, 'eng', {tessedit_pageseg_mode: '4'}); }); }), opt && opt.x ? xData() : null])
+      .then(function(r){ return {R: parse(r[1].data.text || '', r[0], r[2]), BS: r[0]}; }); }};
   if (typeof document !== 'undefined') { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setup); else setup(); }
 })();
