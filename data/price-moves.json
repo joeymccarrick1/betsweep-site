@@ -1,60 +1,8 @@
 {
  "news": [],
  "week": 15,
- "built": "Thu 12/17 2:49 PM",
- "checked": "2026-12-17T21:12:18Z",
- "legs_checked": 1669,
- "moves": [
-  {
-   "key": "Charlie Kolar|Longest Reception|10",
-   "pl": "Charlie Kolar",
-   "m": "Longest Reception",
-   "ln": 10.0,
-   "gid": "LAC-SF",
-   "ko": 1797556500000,
-   "built": 140,
-   "now": 200.0,
-   "pts": -8.3,
-   "p": 0.3883,
-   "value": true,
-   "dir": "DRIFTED",
-   "tier": "",
-   "pulled": "2026-12-17 14:47",
-   "detail": "Charlie Kolar long rec 10+: FanDuel +140 at build -> +200 now (-8.3 implied pts against us)"
-  },
-  {
-   "key": "Quentin Johnston|Longest Reception|30",
-   "pl": "Quentin Johnston",
-   "m": "Longest Reception",
-   "ln": 30.0,
-   "gid": "LAC-SF",
-   "ko": 1797556500000,
-   "built": 165,
-   "now": 210.0,
-   "pts": -5.5,
-   "p": 0.3352,
-   "value": false,
-   "dir": "DRIFTED",
-   "tier": "",
-   "pulled": "2026-12-17 14:47",
-   "detail": "Quentin Johnston long rec 30+: FanDuel +165 at build -> +210 now (-5.5 implied pts against us)"
-  },
-  {
-   "key": "Quentin Johnston|Receiving Yards|80",
-   "pl": "Quentin Johnston",
-   "m": "Receiving Yards",
-   "ln": 80.0,
-   "gid": "LAC-SF",
-   "ko": 1797556500000,
-   "built": 310,
-   "now": 390.0,
-   "pts": -4.0,
-   "p": 0.2138,
-   "value": false,
-   "dir": "DRIFTED",
-   "tier": "",
-   "pulled": "2026-12-17 14:47",
-   "detail": "Quentin Johnston rec yds 80+: FanDuel +310 at build -> +390 now (-4.0 implied pts against us)"
-  }
- ]
+ "built": "Thu 12/17 3:21 PM",
+ "checked": "2026-12-17T21:42:18Z",
+ "legs_checked": 1676,
+ "moves": []
 }

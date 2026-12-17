@@ -83,6 +83,81 @@
      "pulled": "2026-12-17 6:48"
     }
    }
+  },
+  "Darren Waller|2026-12-17T21:30": {
+   "pl": "Darren Waller",
+   "tm": "CAR",
+   "pos": "TE",
+   "st": "Doubtful",
+   "ts": "2026-12-17T21:30:28Z",
+   "legs": {
+    "Tetairoa McMillan|Receiving Yards|70": {
+     "pl": "Tetairoa McMillan",
+     "m": "Receiving Yards",
+     "ln": 70.0,
+     "built": 108,
+     "p": 0.4764,
+     "first": null,
+     "moved": null,
+     "now": 108.0,
+     "pulled": "2026-12-17 6:48"
+    },
+    "Tetairoa McMillan|Longest Reception|20": {
+     "pl": "Tetairoa McMillan",
+     "m": "Longest Reception",
+     "ln": 20.0,
+     "built": -230,
+     "p": 0.6664,
+     "first": null,
+     "moved": null,
+     "now": -230.0,
+     "pulled": "2026-12-17 6:48"
+    },
+    "Tetairoa McMillan|Receptions|5": {
+     "pl": "Tetairoa McMillan",
+     "m": "Receptions",
+     "ln": 5.0,
+     "built": -172,
+     "p": 0.5733,
+     "first": null,
+     "moved": null,
+     "now": -172.0,
+     "pulled": "2026-12-17 6:48"
+    },
+    "Jalen Coker|Receptions|6": {
+     "pl": "Jalen Coker",
+     "m": "Receptions",
+     "ln": 6.0,
+     "built": 290,
+     "p": 0.2323,
+     "first": null,
+     "moved": null,
+     "now": 290.0,
+     "pulled": "2026-12-17 6:48"
+    },
+    "Jalen Coker|Longest Reception|20": {
+     "pl": "Jalen Coker",
+     "m": "Longest Reception",
+     "ln": 20.0,
+     "built": -220,
+     "p": 0.6492,
+     "first": null,
+     "moved": null,
+     "now": -220.0,
+     "pulled": "2026-12-17 6:48"
+    },
+    "Jalen Coker|Receiving Yards|90": {
+     "pl": "Jalen Coker",
+     "m": "Receiving Yards",
+     "ln": 90.0,
+     "built": 290,
+     "p": 0.2165,
+     "first": null,
+     "moved": null,
+     "now": 290.0,
+     "pulled": "2026-12-17 6:48"
+    }
+   }
   }
  }
 }
