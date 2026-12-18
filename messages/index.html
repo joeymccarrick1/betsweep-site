@@ -373,14 +373,19 @@ window.bsChat = (function(){
     Promise.resolve(C.rpc('chat_settle', {p_msg: +id, p_result: st})).then(function(){ CREW = {}; if(oncrew) oncrew(); }, function(){}); }
   function tick(){ if(document.hidden) return; Object.keys(ASK).forEach(function(id){ var q = ASK[id]; if(q && !q.done && !q.busy) want(id, q.s); }); }
   var TAG = {NFL: 1};
-  function card(s, mine, id, foot, rx, me, name){ var ks = (s.k || []).slice(0, 25), n = ks.length, g = G[id], st = g ? g.st : 'open'; want(id, s);
+  // 12/18: another sport's legs (s.x, sweeper101's Lounge parlay) are listed as they are; this page reads NFL box scores only, so such a
+  // slip is not graded here (its legs grade on Tailgate and the sport's own pages)
+  function xl(s){ return Array.isArray(s.x) ? s.x.filter(function(l){ return l && l.sp && l.id; }).slice(0, 25) : []; }
+  function xrow(l){ var o = +l.o, t = String(l.sp).toUpperCase(); return '<li class="l-open"><i>' + esc(t.length > 4 ? t.slice(0, 4) : t) + '</i><span><b>' + esc(String(l.n || '') + (l.l && !/^(spread|ml|moneyline|total)$/i.test(l.l) ? ' ' + l.l : '')) + '</b></span><em>' +
+    esc(o ? (o > 0 ? '+' : '') + o : '') + '</em></li>'; }
+  function card(s, mine, id, foot, rx, me, name){ var X = xl(s), ks = (s.k || []).slice(0, 25 - X.length), n = ks.length + X.length, g = X.length ? null : G[id], st = g ? g.st : 'open'; if(!X.length) want(id, s);
     var call = n === 1 && +s.c === 1, wk = +s.w || W;
     var lab = call ? (st === 'cashed' ? 'Called it' : st === 'lost' ? 'Missed' : st === 'live' ? 'Call · riding' : 'Call your shot') : st === 'cashed' ? 'Cashed' : st === 'lost' ? (g.short ? 'One leg short' : 'Lost') : st === 'live' ? 'Riding · ' + g.home + ' of ' + n + ' in' : st === 'pre' ? 'Not started' : '';
     var h = '<div class="slip lv s-' + st + (call ? ' call' : '') + '" data-st="' + st + '">' + (st === 'cashed' && !call ? '<img class="cst" src="/s/brand/series/cashed.webp" alt="Cashed" width="150" height="38">' : '') +
-      '<header><small>' + esc(name ? '@' + name + ' · ' : '') + (lab || 'Slip') + '</small><b>' + (call ? 'On the record' : n + '-leg slip') + '</b>' + (s.p ? '<span>' + esc(s.p) + '</span>' : '') + '</header><ol>' +
+      '<header><small>' + esc(name ? '@' + name + ' · ' : '') + (lab || 'Slip') + '</small><b>' + (call ? 'On the record' : s.t ? esc(String(s.t).slice(0, 60)) : n + '-leg slip') + '</b>' + (s.p ? '<span>' + esc(s.p) + '</span>' : '') + '</header><ol>' +
       ks.map(function(k, i){ var l = g && g.legs[i] || {st: 'open', pct: 0, txt: ''};
         return '<li class="l-' + l.st + '"' + (CAPV >= 3 ? ' data-who="' + esc(k) + '" data-wk="' + wk + '" role="button" tabindex="0" title="Who’s on this?"' : '') + '><i>NFL</i><span><b>' + esc(words(k)) + '</b>' + (l.st === 'open' || l.st === 'pre' ? '' : '<u><s style="width:' + (+l.pct || 0) + '%"></s></u>') + '</span><em>' +
-          esc(l.st === 'pre' ? 'not started' : l.st === 'open' ? '' : l.txt) + '</em></li>'; }).join('') + '</ol>';
+          esc(l.st === 'pre' ? 'not started' : l.st === 'open' ? '' : l.txt) + '</em></li>'; }).join('') + X.map(xrow).join('') + '</ol>';
     if(call && (st === 'cashed' || st === 'lost')){ var wi = (rx || []).filter(function(r){ return r.emoji === 'tail'; }).length, ns = (rx || []).filter(function(r){ return r.emoji === 'fade'; }).length;
       h += '<p class="lsum"><b>' + (st === 'cashed' ? 'Called it.' : 'Missed.') + '</b> ' + (name ? '@' + esc(name) + ' said so first. ' : '') + (wi || ns ? wi + ' with it, ' + ns + ' said no shot.' : 'Nobody voted.') + '</p>'; }
     else if(st === 'cashed') h += '<p class="lsum"><b>Cashed' + (s.p ? ' ' + esc(s.p) : '') + '</b>' + cashFor(rx, name) + '</p>';
@@ -404,8 +409,14 @@ window.bsChat = (function(){
     Promise.resolve(C.rpc('msg_react', {p_msg: id, p_emoji: code})).then(function(){ if(done) done(); }, function(){ if(done) done(); }); }
   // Sweep drop: today's Daily Sweep on top of every group chat and the Lounge
   var DROP = null;
-  function sweep(){ return DROP || (DROP = j('/b/promos.json').then(function(d){ var a = (Array.isArray(d) ? d : []).filter(function(p){ return p && p.sweep && String(p.status || '').toUpperCase() === 'LIVE' && (p.legs || []).length; });
-    return a.length ? a[a.length - 1] : null; })); }
+  // owner 12/18 (Friday, Thursday's "Cross-sport Thu 12/17" still on top): a Sweep is its own Central day's only. Its day is its first
+  // start's (the posted date when that is missing); a past day's drops off at midnight Central, and a later day's waits for its morning.
+  function cday(t){ return new Intl.DateTimeFormat('en-CA', {timeZone: 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit'}).format(new Date(t)); }
+  function sweepDay(p){ var ko = +p.first_ko; if(ko > 0) return cday(ko); var d = String(p.posted || '').slice(0, 10); return /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : ''; }
+  function sweep(){ var today = cday(Date.now());
+    if(DROP && DROP.d === today) return DROP.p;   // a page left open past midnight reads the list again
+    DROP = {d: today, p: j('/b/promos.json').then(function(d){ var a = (Array.isArray(d) ? d : []).filter(function(p){ return p && p.sweep && String(p.status || '').toUpperCase() === 'LIVE' && (p.legs || []).length && sweepDay(p) === today; });
+    return a.length ? a[a.length - 1] : null; })}; return DROP.p; }
   function drop(host, kind){ if(!host) return; host.hidden = true; if(kind === 'dm' || kind === 'game') return;
     sweep().then(function(p){ if(!p || !host.isConnected) return; var key = 'w' + (+p.week || 0) + '-s' + (+p.slot || 0) + '-' + String(p.posted || '').slice(0, 10), fd = +p.fd, n = p.legs.length;
       var title = String(p.title || 'The Daily Sweep').replace(/^\s*DAILY SWEEP:\s*/i, '');
@@ -682,13 +693,25 @@ window.bsChat = (function(){
     return '<div class="slip shot"><header><b>🎟️ ' + esc(kind) + '</b>' + (s.p ? '<span>' + esc(s.p) + '</span>' : '') + '</header><p class="ssub">' + tag + sub + '</p><ol>' +
       l.map(function(x){ return '<li>' + esc(x && x.t) + (x && x.o ? ' <i>' + esc(x.o) + '</i>' : '') + '</li>'; }).join('') + '</ol>' +
       (tail ? '<footer><button type="button" data-tail>' + (mine ? 'Load it again' : 'Tail it') + '</button><a href="/build/" data-open>Open in Builder</a></footer>' : '<p class="snote">Read from a screenshot' + (s.live ? ' of a live bet' : '') + '</p>') + '</div>'; }
-  function slipCard(s, mine, m){ if(s && s.src === 'shot') return shotCard(s, mine); if(!s || !Array.isArray(s.k)) return ''; var n = s.k.length;
+  /* 12/18 (owner: "when sweeper101 posts can his parlay be attached in the chat?"): a slip may carry another sport's legs (x, kept the way
+     the sport pages keep them, sport_slip.py bs_xslip) next to the NFL keys (k). Tail loads each into its own slip, as Tailgate does
+     (social.py); a slip with no NFL leg opens its sport's page, where that slip lives. quiet: only store (the card's own link does the rest). */
+  function xOf(s){ return s && Array.isArray(s.x) ? s.x.filter(function(l){ return l && l.sp && l.id; }).slice(0, 25) : []; }
+  function loadSlip(s, quiet){ var xl = xOf(s), ks = Array.isArray(s.k) ? s.k : [];
+    try { if(xl.length) localStorage.setItem('bs_xslip', JSON.stringify(xl.map(function(l){ var x = {id: l.id, sp: l.sp, n: l.n || '', l: l.l || '', p: l.p > 0 && l.p <= 1 ? l.p : 0.5, g: l.g || null, gk: l.gk || '', ko: l.ko || null};
+        if(l.o != null) x.o = (+l.o > 0 ? '+' : '') + (+l.o); if(Array.isArray(l.fd) && l.fd[0] && l.fd[1]) x.fd = [String(l.fd[0]), String(l.fd[1])]; return x; })));
+      if(ks.length) localStorage.setItem('bs_slipk_w' + (s.w || W), JSON.stringify(ks)); } catch(x){}
+    if(quiet) return;
+    if(!ks.length && xl.length){ if(/^[a-z0-9]{2,12}$/.test(xl[0].sp)) location.href = '/' + xl[0].sp + '/'; return; }
+    if(window.bsDrawer && window.bsDrawer.open) window.bsDrawer.open(); else toast('In your slip'); }
+  function xLeg(l){ var o = +l.o; return String(l.n || '') + (l.l && !/^(spread|ml|moneyline|total)$/i.test(l.l) ? ' ' + l.l : '') + (o ? ' (' + (o > 0 ? '+' : '') + o + ')' : ''); }
+  function slipCard(s, mine, m){ if(s && s.src === 'shot') return shotCard(s, mine); if(!s || !Array.isArray(s.k)) return ''; var xl = xOf(s), n = s.k.length + xl.length;
     // 12/17: in the feed a slip is a live ticket (chats.py): same footer, the legs fill in from the box score
     if(m && window.bsChat) return window.bsChat.card(s, mine, m.id, slipFoot(s, mine), RX[m.id] || [], ME.id, (PROF[m.user_id] || {}).h);
-    return '<div class="slip"><header><b>🎟️ ' + (s.c ? 'Call your shot' : n + '-leg slip') + '</b>' + (s.p ? '<span>' + esc(s.p) + '</span>' : '') + '</header><ol>' + s.k.slice(0, 25).map(function(k){ return '<li>' + esc(plain(k)) + '</li>'; }).join('') + '</ol>' +
+    return '<div class="slip"><header><b>🎟️ ' + (s.c ? 'Call your shot' : s.t ? esc(String(s.t).slice(0, 60)) : n + '-leg slip') + '</b>' + (s.p ? '<span>' + esc(s.p) + '</span>' : '') + '</header><ol>' + s.k.slice(0, 25).map(function(k){ return '<li>' + esc(plain(k)) + '</li>'; }).join('') + xl.map(function(l){ return '<li>' + esc(xLeg(l)) + '</li>'; }).join('') + '</ol>' +
       slipFoot(s, mine) + '</div>'; }
   function slipFoot(s, mine){ return s.post ? '<footer class="soc"><button type="button" data-up aria-pressed="' + !!MYV[s.post] + '" aria-label="Upvote on Tailgate">▲ ' + ((SOC[s.post] || {}).score || 0) + '</button><button type="button" data-tail>' + (mine ? 'Load it again' : 'Tail it') + ((SOC[s.post] || {}).tails ? ' · ' + SOC[s.post].tails : '') + '</button><a href="/social/#p' + (+s.post) + '">On Tailgate</a></footer>'
-        : '<footer><button type="button" data-tail>' + (mine ? 'Load it again' : 'Tail it') + '</button><a href="/build/" data-open>Open in Builder</a></footer>'; }
+        : '<footer><button type="button" data-tail>' + (mine ? 'Load it again' : 'Tail it') + '</button>' + (!(s.k || []).length && xOf(s).length ? '<a href="/social/">On Tailgate</a>' : '<a href="/build/" data-open>Open in Builder</a>') + '</footer>'; }
   // owner 11/30 7:06 PM: "Slips posted in The Lounge should automatically get put into the Social page. You should be able to upvote and interact
   // straight from The Lounge and it carry over to Social page." A Lounge slip is posted to Social as the same feed post (feed_posts, built the
   // way the Builder's Post to Social builds it); the message carries its id (slip.post), and the card's upvote and tail write the post's own
@@ -746,7 +769,7 @@ window.bsChat = (function(){
     if(wh && BX && !t.closest('button,a')) return BX.who(wh.getAttribute('data-who'), wh.getAttribute('data-wk'), dlg, function(rid){ if(rid !== CUR) open(rid); }, ME.id);   // 12/17 part 3
     if(bx && BX && msg){ var code = bx.getAttribute('data-bx'), turnOn = bx.getAttribute('aria-pressed') !== 'true'; BX.react(id, code, RX[id] || [], ME.id, function(){ reacts(function(){ paint(); }); });
       if(!(code === 'tail' && turnOn && msg.slip && msg.user_id !== ME.id)) return;   // a Tail also loads the slip, like the Tail it button
-      try { localStorage.setItem('bs_slipk_w' + (msg.slip.w || W), JSON.stringify(msg.slip.k)); } catch(x){} if(window.bsDrawer && window.bsDrawer.open) window.bsDrawer.open(); else toast('In your slip'); return; }
+      return loadSlip(msg.slip); }
     if(t.closest('[data-tail]') && BX && BX.cap() && msg && msg.slip && Array.isArray(msg.slip.k) && msg.user_id !== ME.id && !(RX[id] || []).some(function(r){ return r.user_id === ME.id && r.emoji === 'tail'; }))
       BX.react(id, 'tail', RX[id] || [], ME.id, function(){ reacts(function(){ paint(); }); });
     var up = t.closest('[data-up]'), sp = msg && msg.slip && +msg.slip.post;
@@ -755,8 +778,8 @@ window.bsChat = (function(){
         if(r.error){ up.disabled = false; return toast(/kicked|closed/i.test(r.error.message || '') ? 'Voting has closed on this slip' : err(r.error)); }
         if(on) delete MYV[sp]; else MYV[sp] = 1; c0.score = Math.max(0, (c0.score || 0) + (on ? -1 : 1)); paint(); posts(function(d){ if(d) paint(); }); }); return; }
     if(t.closest('[data-tail]') && sp && !MYT[sp] && msg.user_id !== ME.id){ MYT[sp] = 1; C.from('feed_tails').insert({post_id: sp}).then(function(){ posts(function(d){ if(d) paint(); }); }); }
-    if(t.closest('[data-tail]') && msg && msg.slip){ var w = msg.slip.w || W; try { localStorage.setItem('bs_slipk_w' + w, JSON.stringify(msg.slip.k)); } catch(x){} if(window.bsDrawer && window.bsDrawer.open) window.bsDrawer.open(); else toast('In your slip'); return; }
-    if(t.closest('[data-open]') && msg && msg.slip){ try { localStorage.setItem('bs_slipk_w' + (msg.slip.w || W), JSON.stringify(msg.slip.k)); } catch(x){} return; }
+    if(t.closest('[data-tail]') && msg && msg.slip) return loadSlip(msg.slip);
+    if(t.closest('[data-open]') && msg && msg.slip){ loadSlip(msg.slip, true); return; }
     var op = t.closest('[data-op]'); if(!op){ if(m && 'ontouchstart' in window && !t.closest('a,button')){ [].forEach.call(document.querySelectorAll('.m.sel'), function(z){ if(z !== m) z.classList.remove('sel'); }); m.classList.toggle('sel'); } return; }
     var o = op.getAttribute('data-op');
     if(o === 'reply'){ REPLY = msg; BELL = false; bell(); var r = $('#rpto'); r.hidden = false; r.innerHTML = '↪ Replying to <b>' + esc((PROF[msg.user_id] || {}).h) + '</b><button type="button" aria-label="Cancel reply">✕</button>'; r.querySelector('button').onclick = function(){ REPLY = null; BELL = true; bell(); r.hidden = true; }; $('#txt').focus(); }
@@ -925,6 +948,6 @@ window.bsChat = (function(){
 })();
 </script><nav class="nx" aria-label="Where to next"><h2>Where to next</h2><div class="nxl"><a href="/social/"><b>Tailgate</b><small>Slips people posted this week</small></a><a href="/legs/"><b>Parlay Builder</b><small>Build a slip to share</small></a><a href="/live/"><b>Live</b><small>Sweat it with the box score</small></a></div></nav>
 <p style="max-width:1360px;margin:10px auto 40px;padding:0 16px;color:var(--mute);font-size:12px;line-height:1.5">Information and analysis only, not betting advice; no outcome is guaranteed. 21+ (18+ where permitted). Problem gambling help: 1-800-GAMBLER. BetSweep is not affiliated with FanDuel or the NFL. Follow <a href="https://x.com/bet_sweep" style="color:var(--ink)">@bet_sweep on X</a> and <a href="https://www.instagram.com/bet_sweep" style="color:var(--ink)">Instagram</a>. Questions, corrections or a leg that graded wrong: <a href="mailto:support@betsweep.co" style="color:var(--ink)">support@betsweep.co</a>. BetSweep may earn a commission when you bet through links on this site; it never changes a pick or a grade (<a href="/responsible-gambling/" style="color:var(--ink)">disclosures</a>). © 2026 BetSweep LLC. BetSweep™ is a trademark of BetSweep LLC (U.S. Serial No. 50169404). · <a href="/guide/" style="color:var(--ink)">How to read BetSweep</a> · <a href="/how/#data" style="color:var(--ink)">Data sources</a> · <a href="/terms/" style="color:var(--ink)">Terms</a> · <a href="/privacy/" style="color:var(--ink)">Privacy</a> · <a href="/responsible-gambling/" style="color:var(--ink)">Responsible gambling</a>.</p><nav class="apptabs" aria-label="app tabs"><a href="/" class=""><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/><circle cx="12" cy="12" r="9"/></svg><span>Builder</span></a><a href="/boards/" class=""><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg><span>Boards</span></a><a href="/team/" class=""><svg viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1.5A3.5 3.5 0 0 0 7.5 11M17 6h3v1.5A3.5 3.5 0 0 1 16.5 11"/><path d="M12 14v3M8.5 20h7M10 17h4v3h-4z"/></svg><span>Fantasy</span></a><a href="/live/" class=""><svg viewBox="0 0 24 24"><path d="M4 12h3l2-6 4 12 2-6h5"/></svg><span>Live</span></a><a href="/social/" class="on"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.5c2.6 0 4.3 1.6 4.8 4.5"/></svg><span>Tailgate</span></a></nav>
-<script src="/s/app-876a254b3e.js" defer></script>
+<script src="/s/app-538d8f46af.js" defer></script>
 </body>
 </html>
