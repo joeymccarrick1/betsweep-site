@@ -165,6 +165,23 @@ setTimeout(function(){if(!(v.currentTime>0))end();},1200);setTimeout(end,4600);
 <script>(function(){var n=document.getElementById("sitenav");if(window.matchMedia("(max-width:1240px)").matches){var c=n.querySelector(".dd.on");if(c)c.classList.add("open");}n.querySelectorAll(".ddb").forEach(function(b){b.addEventListener("click",function(e){e.stopPropagation();var dd=b.parentNode,o=!dd.classList.contains("open");n.querySelectorAll(".dd.open").forEach(function(x){x.classList.remove("open");x.querySelector(".ddb").setAttribute("aria-expanded","false");});if(o){dd.classList.add("open");b.setAttribute("aria-expanded","true");}});});document.addEventListener("click",function(e){if(e.target.closest&&(e.target.closest("#sitenav .tabs")||e.target.closest("#sitenav .menu")))return;n.querySelectorAll(".dd.open").forEach(function(x){x.classList.remove("open");});});document.addEventListener("keydown",function(e){if(e.key==="Escape")n.querySelectorAll(".dd.open").forEach(function(x){x.classList.remove("open");});});})();</script>
 <script>(function(){var n=document.getElementById("sitenav"),d=document.documentElement.style;d.setProperty("--bs-inset","0px");d.setProperty("--bs-top","0px");var r=n.getBoundingClientRect(),l=Math.round(r.left),t=Math.round(r.top+(window.scrollY||0));if(l>0)d.setProperty("--bs-inset",l+"px");if(t>0&&t<40)d.setProperty("--bs-top",t+"px");var a=n.querySelector(".tabs a.on"),tb=n.querySelector(".tabs");if(a&&tb&&tb.scrollWidth>tb.clientWidth)tb.scrollLeft=a.offsetLeft-tb.offsetLeft-40;})();</script>
 
+<style>
+.gx{padding:10px 14px 4px;border-bottom:1px solid var(--line)}
+.gx .gxc{display:block;width:100%;max-width:340px;height:auto;margin:0 auto;border-radius:9px}
+.gx p{margin:8px 0 0;font-size:12.5px;line-height:1.4;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
+.gx p > b{font-family:var(--display);font-weight:700;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.gx .gxl .q{font-family:var(--display);font-weight:700;color:var(--mute);white-space:nowrap} .gx .gxl .tx{flex:1 1 60%;min-width:0} .gx .gxs{font-family:var(--display);font-weight:700;white-space:nowrap}
+.gx .gxk span{white-space:nowrap} .gx .gxk i{font-style:normal;font-weight:800;margin-right:3px;color:var(--mute)} .gx .gxk .hit i{color:var(--good)} .gx .gxk .miss i{color:var(--bad)} .gx .gxk .live i{color:var(--red)} .gx .gxk small{color:var(--mute)}
+.gx .gxt{display:flex;gap:6px;margin:9px 0 6px} .gx .gxt button,.gx .gxtm button,.gx .gxmore{font:inherit;font-family:var(--display);font-weight:700;font-size:12.5px;letter-spacing:.04em;padding:5px 12px;border-radius:18px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;min-height:32px}
+.gx .gxt button.on,.gx .gxtm button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.gx .gxo{margin:0 0 8px} .gx .gxtm{display:flex;gap:6px;margin:0 0 6px}
+.gx .gxbw{overflow-x:auto} .gx table.gxb{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+.gx .gxb th{font-family:var(--display);font-weight:700;font-size:10.5px;letter-spacing:.06em;color:var(--mute);text-align:right;padding:4px 5px;border-bottom:1px solid var(--line)} .gx .gxb th:first-child,.gx .gxb td:first-child{text-align:left;white-space:nowrap}
+.gx .gxb td{text-align:right;padding:5px;border-bottom:1px dashed color-mix(in srgb,var(--line) 70%,transparent);white-space:nowrap} .gx .gxb tr.me td{background:color-mix(in srgb,var(--good) 12%,transparent)} .gx .gxb tr.me td:first-child{box-shadow:inset 3px 0 var(--good)}
+.gx ol.gxp{list-style:none;margin:0;padding:0} .gx .gxp li > span{margin:0;font:inherit;font-size:12.5px;white-space:normal} .gx .gxp li{display:flex;gap:8px;align-items:baseline;padding:5px 0;border-bottom:1px dashed color-mix(in srgb,var(--line) 70%,transparent);font-size:12.5px;line-height:1.35}
+.gx .gxp li > .q{font-family:var(--display);font-weight:700;color:var(--mute);white-space:nowrap;min-width:58px} .gx .gxp li > .gxs{margin-left:auto;font-family:var(--display);font-weight:700;white-space:nowrap} .gx .gxp .tx{flex:1;min-width:0} .gx .gxp li.s > .tx{font-weight:600} .gx .gxp li.me{box-shadow:inset 3px 0 var(--good);padding-left:7px}
+.gx .gxmore{margin:6px 0 0;font-size:12px}
+</style>
 <div class="top">
   <div class="mast">
     <h1><small>Premier League</small><b>Live</b></h1>
@@ -182,7 +199,7 @@ setTimeout(function(){if(!(v.currentTime>0))end();},1200);setTimeout(end,4600);
   /* ---- your saved slips, as the games stand (12/1; sport_slip.py keep() writes them to this device's bs_xslips) ----
      A slip with a leg in this sport is listed above the games. A leg here is read from the same ESPN data the page already draws; a leg from
      another sport shows its result once My BetSweep has graded it. Nothing is written back: My BetSweep does the grading of record. */
-  var SP = host.getAttribute('data-sp'), LV = {g: {}, p: {}, sum: {}, asked: {}}, TAGS = {nfl: 'NFL', nba: 'NBA', cfb: 'CFB', cbb: 'CBB', nhl: 'NHL', mlb: 'MLB', epl: 'EPL', bundesliga: 'BUN', laliga: 'LIGA', seriea: 'SERIE A', mls: 'MLS', ligue1: 'LIGUE 1', ucl: 'UCL', europa: 'UEL', conference: 'UECL', facup: 'FA CUP', carabao: 'EFL CUP', copadelrey: 'COPA', dfbpokal: 'POKAL', coppaitalia: 'COPPA'}, BID = {};
+  var SP = host.getAttribute('data-sp'), LV = {g: {}, p: {}, sum: {}, asked: {}, js: {}}, TAGS = {nfl: 'NFL', nba: 'NBA', cfb: 'CFB', cbb: 'CBB', nhl: 'NHL', mlb: 'MLB', epl: 'EPL', bundesliga: 'BUN', laliga: 'LIGA', seriea: 'SERIE A', mls: 'MLS', ligue1: 'LIGUE 1', ucl: 'UCL', europa: 'UEL', conference: 'UECL', facup: 'FA CUP', carabao: 'EFL CUP', copadelrey: 'COPA', dfbpokal: 'POKAL', coppaitalia: 'COPPA'}, BID = {};
   D.g.forEach(function(g){ BID[g.b || g.id] = g.id; });
   function mineOpen(){ try { var a = JSON.parse(localStorage.getItem('bs_xslips') || '[]'); return (Array.isArray(a) ? a : []).filter(function(s){ var L = s.legs || []; return L.some(function(l){ return l.sp === SP; }) && !L.every(function(l){ return l.r; }); }); } catch(e){ return []; } }
   function nm(a, b){ a = String(a || '').toLowerCase(); b = String(b || '').toLowerCase(); return !!a && !!b && (a === b || a.split(' ').pop() === b.split(' ').pop()); }
@@ -244,6 +261,56 @@ setTimeout(function(){if(!(v.currentTime>0))end();},1200);setTimeout(end,4600);
   function ds(){ var s = {}; D.g.forEach(function(g){ if(g.ko){ var d = new Date(g.ko); if(isNaN(d)) return; s[d.toISOString().slice(0, 10).replace(/-/g, '')] = 1;
       var e = ET ? ET.format(d).replace(/\D/g, '') : new Date(d.getTime() - 5 * 3600000).toISOString().slice(0, 10).replace(/-/g, ''); if(e.length === 8) s[e] = 1; } }); return Object.keys(s).sort(); }
   function ev(e){ var c = (e.competitions || [])[0] || {}, t = {}; (c.competitors || []).forEach(function(x){ t[x.homeAway] = x; }); return {c: c, h: t.home || {}, a: t.away || {}, st: (e.status || {}).type || {}}; }
+  /* ---- 12/18 (owner 12/17 8:34 PM CT: "Basketball can have a little court and ticket and box score and play by play"): under a started
+     NBA game's score, a small court with the last shots, the last play, a one-line ticket of the visitor's own legs in this game, and two
+     folded pills - Box score and Play by play - that open inside the card. Read from the same ESPN summary nbaBox already fetches.
+     Small on purpose (owner 12/17: "any integrations like this should be much smaller footprint"). ---- */
+  var GXO = {}, GXT = {};
+  function gxCourt(j){
+    var comp = ((j.header || {}).competitions || [])[0] || {}, cs = {}; (comp.competitors || []).forEach(function(c){ cs[c.homeAway] = c.team || {}; });
+    var A = cs.away || {}, H = cs.home || {}, col = function(t){ return '#' + (t.color || t.alternateColor || '667788'); };
+    var shots = (j.plays || []).filter(function(p){ var c = p.coordinate || {}; return p.shootingPlay && !/free throw/i.test((p.type || {}).text || p.text || '') && c.x >= 0 && c.x <= 50 && c.y >= 0 && c.y <= 47; }).slice(-14);
+    var s = '<svg class="gxc" viewBox="0 0 940 500" role="img" aria-label="The last shots on the court">'
+      + '<rect width="940" height="500" rx="14" fill="#c98f55"/><rect x="0" y="0" width="470" height="500" fill="#c48a50" opacity=".5"/>'
+      + '<g fill="none" stroke="rgba(255,255,255,.85)" stroke-width="4"><rect x="6" y="6" width="928" height="488" rx="10"/><line x1="470" y1="6" x2="470" y2="494"/><circle cx="470" cy="250" r="60"/>'
+      + '<rect x="6" y="170" width="190" height="160" fill="' + col(A) + '" fill-opacity=".55"/><rect x="744" y="170" width="190" height="160" fill="' + col(H) + '" fill-opacity=".55"/>'
+      + '<circle cx="196" cy="250" r="60"/><circle cx="744" cy="250" r="60"/>'
+      + '<path d="M6 30 H140 A237.5 237.5 0 0 1 140 470 H6"/><path d="M934 30 H800 A237.5 237.5 0 0 0 800 470 H934"/>'
+      + '<circle cx="52" cy="250" r="9"/><circle cx="888" cy="250" r="9"/></g>'
+      + '<circle cx="470" cy="250" r="56" fill="' + col(H) + '"/><text x="470" y="252" fill="#fff" font-size="40" font-weight="800" text-anchor="middle" dominant-baseline="middle" font-family="Barlow Condensed, Barlow, sans-serif">' + E(H.abbreviation || '') + '</text>'
+      + '<text x="448" y="44" fill="rgba(255,255,255,.92)" font-size="28" font-weight="800" text-anchor="end" font-family="Barlow Condensed, Barlow, sans-serif">' + E(A.abbreviation || '') + ' shots</text>'
+      + '<text x="492" y="44" fill="rgba(255,255,255,.92)" font-size="28" font-weight="800" font-family="Barlow Condensed, Barlow, sans-serif">' + E(H.abbreviation || '') + ' shots</text>';
+    shots.forEach(function(p, i){ var c = p.coordinate, home = String((p.team || {}).id) === String(H.id), t = home ? H : A;
+      var cx = home ? 940 - 52 - c.y * 10 : 52 + c.y * 10, cy = home ? 500 - c.x * 10 : c.x * 10, k = col(t), last = i === shots.length - 1;
+      cx = Math.max(16, Math.min(924, cx)); cy = Math.max(16, Math.min(484, cy));
+      s += p.scoringPlay ? '<circle cx="' + cx + '" cy="' + cy + '" r="15" fill="' + k + '" stroke="#fff" stroke-width="4"/>'
+        : '<path d="M' + (cx - 11) + ' ' + (cy - 11) + 'l22 22M' + (cx + 11) + ' ' + (cy - 11) + 'l-22 22" stroke="' + k + '" stroke-width="7" stroke-linecap="round"/>';
+      if(last) s += '<circle cx="' + cx + '" cy="' + cy + '" r="26" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="6 5"/>'; });
+    return s + '</svg>'; }
+  function gxPlay(p){ return '<span class="q">' + E((p.period || {}).displayValue ? 'Q' + p.period.number : '') + ' ' + E((p.clock || {}).displayValue || '') + '</span><span class="tx">' + E(p.text || '') + '</span>' + (p.scoringPlay ? '<span class="gxs">' + E(p.awayScore) + '\u2013' + E(p.homeScore) + '</span>' : ''); }
+  function gxMine(id){ var out = []; mineOpen().forEach(function(s){ (s.legs || []).forEach(function(l){ if(l.sp === SP && BID[l.g] === id) out.push(l); }); }); return out; }
+  function gxBox(j, id){ var T = (j.boxscore || {}).players || []; if(!T.length) return '<p class="none">No box score yet.</p>';
+    var pick = GXT[id] || ((T[0] || {}).team || {}).abbreviation, M = gxMine(id), h = '<div class="gxtm">';
+    T.forEach(function(t){ var ab = (t.team || {}).abbreviation || ''; h += '<button type="button" data-gt="' + E(ab) + '"' + (ab === pick ? ' class="on"' : '') + '>' + E(ab) + '</button>'; });
+    h += '</div>';
+    T.forEach(function(t){ if(((t.team || {}).abbreviation || '') !== pick) return; var st = (t.statistics || [])[0] || {}, L = st.labels || [], C = ['MIN', 'PTS', 'REB', 'AST', '3PT', 'FG', '+/-'].filter(function(x){ return L.indexOf(x) >= 0; });
+      h += '<div class="gxbw"><table class="gxb"><thead><tr><th></th>' + C.map(function(c){ return '<th>' + E(c) + '</th>'; }).join('') + '</tr></thead><tbody>'
+        + (st.athletes || []).filter(function(a){ return a.stats && a.stats.length; }).map(function(a){ var n = (a.athlete || {}).displayName || '', me = M.some(function(l){ return nm(l.n, n); });
+          return '<tr' + (me ? ' class="me"' : '') + '><td>' + E((a.athlete || {}).shortName || n) + '</td>' + C.map(function(c){ return '<td>' + E(a.stats[L.indexOf(c)]) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>'; });
+    return h; }
+  function gxPbp(j, id){ var P = (j.plays || []).slice().reverse(); if(!P.length) return '<p class="none">No plays yet.</p>';
+    var M = gxMine(id).map(function(l){ return String(l.n || '').split(' ').pop().toLowerCase(); }).filter(function(x){ return x.length > 2; });
+    return '<ol class="gxp">' + P.slice(0, GXO[id + 'all'] ? 400 : 12).map(function(p){ var t = String(p.text || '').toLowerCase(), me = M.some(function(m){ return t.indexOf(m) >= 0; });
+      return '<li class="' + (p.scoringPlay ? 's' : '') + (me ? ' me' : '') + '">' + gxPlay(p) + '</li>'; }).join('') + '</ol>' + (!GXO[id + 'all'] && P.length > 12 ? '<button type="button" class="gxmore" data-gm="1">Every play (' + P.length + ')</button>' : ''); }
+  function gx(id, sec, j){ if(!(j.plays || []).length && !((j.boxscore || {}).players || []).length) return; LV.js[id] = j; var P = j.plays || [], last = P[P.length - 1], M = gxMine(id), o = GXO[id] || '';
+    var h = '<div class="gx">' + gxCourt(j) + (last ? '<p class="gxl"><b>Last play</b>' + gxPlay(last) + '</p>' : '');
+    if(M.length) h += '<p class="gxk"><b>Your ticket</b>' + M.map(function(l){ var r = judge(l); return '<span class="' + r.s + '"><i>' + (r.s === 'hit' ? '\u2713' : r.s === 'miss' ? '\u2715' : '\u25cf') + '</i>' + E(String(l.n || '').split(' ').pop()) + ' ' + E(l.l || '') + (r.s === 'live' ? ' <small>' + E(String(r.t).split(' \u00b7 ')[0]) + '</small>' : '') + '</span>'; }).join('') + '</p>';
+    h += '<div class="gxt"><button type="button" data-go="box"' + (o === 'box' ? ' class="on"' : '') + '>Box score</button><button type="button" data-go="pbp"' + (o === 'pbp' ? ' class="on"' : '') + '>Play by play</button></div>'
+      + (o ? '<div class="gxo">' + (o === 'box' ? gxBox(j, id) : gxPbp(j, id)) + '</div>' : '') + '</div>';
+    var b = sec.querySelector('.gx'); if(b) b.outerHTML = h; else sec.querySelector('header').insertAdjacentHTML('afterend', h); }
+  host.addEventListener('click', function(e){ var b = e.target.closest('.gx button'); if(!b) return; var sec = b.closest('.spgame'), id = sec && sec.getAttribute('data-id'); if(!id || !LV.js[id]) return;
+    if(b.dataset.go) GXO[id] = GXO[id] === b.dataset.go ? '' : b.dataset.go; else if(b.dataset.gt) GXT[id] = b.dataset.gt; else if(b.dataset.gm) GXO[id + 'all'] = 1;
+    gx(id, sec, LV.js[id]); });
   function nbaBox(id, sec){ fetch(base + 'summary?event=' + id).then(function(r){ return r.json(); }).then(function(j){
       var rows = []; ((j.boxscore || {}).players || []).forEach(function(tm){ var st = (tm.statistics || [])[0] || {}, L = st.labels || st.names || [];
         var ix = function(n){ return L.indexOf(n); };
@@ -254,6 +321,7 @@ setTimeout(function(){if(!(v.currentTime>0))end();},1200);setTimeout(end,4600);
       rows.sort(function(x, y){ return y[0][2] - x[0][2]; });
       var h = '<div class="bx"><h3>Against the projection · pts / reb / ast / 3s</h3><ul>' + rows.slice(0, 10).map(function(r){ var p = r[0];
         return '<li class="' + (r[1] >= p[2] ? 'hit' : '') + '"><b>' + E(p[0]) + '</b><small>' + E(p[1]) + ' · ' + E(r[5]) + ' min</small><span>' + r[1] + '/' + r[2] + '/' + r[3] + '/' + r[4] + '<em>proj ' + p[2] + '/' + p[3] + '/' + p[4] + '/' + p[5] + '</em></span></li>'; }).join('') + '</ul></div>';
+      try { gx(id, sec, j); } catch(e){}   /* one odd field in ESPN's feed must not cost the card its projection list */
       box[id] = h; var b = sec.querySelector('.bx'); if(b) b.outerHTML = h; else sec.insertAdjacentHTML('beforeend', h); mine(); }).catch(function(){}); }
   function soccerBox(g, x, sec){ var gl = []; ((x.c || {}).details || []).forEach(function(d){ if(d.scoringPlay || /goal/i.test(((d.type || {}).text) || '')) (d.athletesInvolved || []).slice(0, 1).forEach(function(a){ gl.push([(a.displayName || ''), (d.clock || {}).displayValue || '']); }); });
     var mine = Object.keys(D.p).map(function(k){ return D.p[k]; }).filter(function(p){ return p[1] === g.h || p[1] === g.a; }).sort(function(a, b){ return b[2] - a[2]; }).slice(0, 6);
