@@ -168,6 +168,78 @@
    "gap": 3.6,
    "p": 0.3269,
    "seen": "2026-12-17 16:49"
+  },
+  "Jahmyr Gibbs|2+ TD|1": {
+   "pl": "Jahmyr Gibbs",
+   "m": "2+ TD",
+   "ln": 1,
+   "g": "DET-MIN",
+   "fd": 360.0,
+   "dk": 290.0,
+   "hr": 300.0,
+   "gap": 3.3,
+   "p": 0.2333,
+   "seen": "2026-12-17 18:48"
+  },
+  "Christian Watson|2+ TD|1": {
+   "pl": "Christian Watson",
+   "m": "2+ TD",
+   "ln": 1,
+   "g": "GB-MIA",
+   "fd": 490.0,
+   "dk": 400.0,
+   "hr": 375.0,
+   "gap": 3.1,
+   "p": 0.1077,
+   "seen": "2026-12-17 18:48"
+  },
+  "Jordan Addison|Receiving Yards|50": {
+   "pl": "Jordan Addison",
+   "m": "Receiving Yards",
+   "ln": 50.0,
+   "g": "DET-MIN",
+   "fd": 142.0,
+   "dk": 120.0,
+   "hr": 125.0,
+   "gap": 3.1,
+   "p": 0.4379,
+   "seen": "2026-12-17 18:48"
+  },
+  "David Njoku|Receiving Yards|40": {
+   "pl": "David Njoku",
+   "m": "Receiving Yards",
+   "ln": 40.0,
+   "g": "LAC-SF",
+   "fd": 310.0,
+   "dk": 260.0,
+   "hr": 260.0,
+   "gap": 3.4,
+   "p": 0.2582,
+   "seen": "2026-12-17 18:48"
+  },
+  "Andy Dalton|Passing Yards|250": {
+   "pl": "Andy Dalton",
+   "m": "Passing Yards",
+   "ln": 250.0,
+   "g": "ATL-WAS",
+   "fd": 250.0,
+   "dk": 213.0,
+   "hr": 200.0,
+   "gap": 3.4,
+   "p": 0.3055,
+   "seen": "2026-12-17 18:48"
+  },
+  "Ben Yurosek|Receptions|2": {
+   "pl": "Ben Yurosek",
+   "m": "Receptions",
+   "ln": 2.0,
+   "g": "DET-MIN",
+   "fd": 210.0,
+   "dk": 170.0,
+   "hr": 145.0,
+   "gap": 4.8,
+   "p": 0.2883,
+   "seen": "2026-12-17 18:48"
   }
  }
 }
