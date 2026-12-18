@@ -134,7 +134,7 @@ canvas{touch-action:none}
       <p class="hint"><button type="button" id="clearbg" style="padding:6px 10px;font-size:13px">Use BetSweep background</button></p>
     </fieldset>
     <div class="row">
-      <button class="go" id="save">Download PNG</button>
+      <button class="go" id="save">Download</button>
       <button class="go" id="share">Share</button>
     </div>
     <p class="hint">Every number comes from the model's FanDuel snapshot at post time. Check prices before posting; they move. The slip is BetSweep's own card and says so: the stake is an example, not a bet that was placed.</p>
@@ -843,10 +843,12 @@ function draw(){
 }
 
 /* ---------- export ---------- */
-function fileName(){return ('betsweep-'+($('title').value||'promo')+'-'+st.size).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/-+$/,'')+'.png'}
-function blob(){return new Promise(function(r){cv.toBlob(r,'image/png')})}
+function fileName(){return ('betsweep-'+($('title').value||'promo')+'-'+st.size).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/-+$/,'')+'.jpg'}
+/* 12/17 (plan item 19b): a JPEG under 600 KB instead of a 2-3 MB PNG (Instagram takes JPEG): quality 0.95, stepping down only as far as
+   the picture needs to fit (browsers halve colour detail in JPEG, so the first try is higher than promo_jpg.py's 92) */
+function blob(){return new Promise(function(r){var qs=[0.95,0.93,0.9,0.87,0.84,0.8];(function go(i){cv.toBlob(function(b){if(!b||b.size<=600000||i>=qs.length-1)r(b);else go(i+1)},'image/jpeg',qs[i])})(0)})}
 $('save').addEventListener('click',function(){blob().then(function(b){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fileName();document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},2000)})});
-$('share').addEventListener('click',function(){blob().then(function(b){var f=new File([b],fileName(),{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:$('title').value}).catch(function(){})}else{$('save').click()}})});
+$('share').addEventListener('click',function(){blob().then(function(b){var f=new File([b],fileName(),{type:'image/jpeg'});if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:$('title').value}).catch(function(){})}else{$('save').click()}})});
 
 var promptKind='blank';
 function updatePrompt(){$('prompt').value=buildPrompt(promptKind)}
