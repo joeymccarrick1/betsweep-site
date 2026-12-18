@@ -168,6 +168,7 @@ setTimeout(function(){if(!(v.currentTime>0))end();},1200);setTimeout(end,4600);
 <style>
 .gx{padding:10px 14px 4px;border-bottom:1px solid var(--line)}
 .gx .gxc{display:block;width:100%;max-width:340px;height:auto;margin:0 auto;border-radius:9px}
+.gx .gxf{max-width:100%} .gx p.gxd span{font-size:11.5px;color:var(--mute);white-space:nowrap} .gx i.gxlg{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:0} .gx p.gxd{margin:6px 0 0;justify-content:center} .gx p.gxd b{font-size:12px;color:var(--ink)}
 .gx p{margin:8px 0 0;font-size:12.5px;line-height:1.4;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
 .gx p > b{font-family:var(--display);font-weight:700;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
 .gx .gxl .q{font-family:var(--display);font-weight:700;color:var(--mute);white-space:nowrap} .gx .gxl .tx{flex:1 1 60%;min-width:0} .gx .gxs{font-family:var(--display);font-weight:700;white-space:nowrap}
@@ -288,25 +289,114 @@ setTimeout(function(){if(!(v.currentTime>0))end();},1200);setTimeout(end,4600);
         : '<path d="M' + (cx - 11) + ' ' + (cy - 11) + 'l22 22M' + (cx + 11) + ' ' + (cy - 11) + 'l-22 22" stroke="' + k + '" stroke-width="7" stroke-linecap="round"/>';
       if(last) s += '<circle cx="' + cx + '" cy="' + cy + '" r="26" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="6 5"/>'; });
     return s + '</svg>'; }
-  function gxPer(p){ var n = (p.period || {}).number; if(!n) return ''; return SP === 'cbb' ? (n <= 2 ? 'H' + n : 'OT' + (n > 3 ? n - 2 : '')) : n <= 4 ? 'Q' + n : 'OT' + (n > 5 ? n - 4 : ''); }
+  function gxPer(p){ var n = (p.period || {}).number; if(!n) return ''; return SP === 'cbb' ? (n <= 2 ? 'H' + n : 'OT' + (n > 3 ? n - 2 : '')) : SP === 'nhl' ? (n <= 3 ? 'P' + n : n === 5 ? 'SO' : 'OT') : n <= 4 ? 'Q' + n : 'OT' + (n > 5 ? n - 4 : ''); }
   function gxPlay(p){ return '<span class="q">' + E(gxPer(p)) + ' ' + E((p.clock || {}).displayValue || '') + '</span><span class="tx">' + E(p.text || '') + '</span>' + (p.scoringPlay ? '<span class="gxs">' + E(p.awayScore) + '\u2013' + E(p.homeScore) + '</span>' : ''); }
   function gxMine(id){ var out = []; mineOpen().forEach(function(s){ (s.legs || []).forEach(function(l){ if(l.sp === SP && BID[l.g] === id) out.push(l); }); }); return out; }
-  function gxBox(j, id){ var T = (j.boxscore || {}).players || []; if(!T.length) return '<p class="none">No box score yet.</p>';
+  /* 12/18: college football reads its plays from the drives, as the NFL Gamecast does; basketball has them flat */
+  function gxPl(j){ if(D.k === 'soccer'){ var C = (j.commentary || []).length ? j.commentary : (j.keyEvents || []);   /* soccer: ESPN's commentary, oldest first, else the key events */
+      return C.map(function(c){ return {text: c.text || (c.play || {}).text || '', clock: {displayValue: (c.time || c.clock || {}).displayValue || ''}, scoringPlay: !!(c.scoringPlay || ((c.play || {}).scoringPlay)), sequence: c.sequence}; })
+        .filter(function(c){ return c.text; }).sort(function(a, b){ return (a.sequence || 0) - (b.sequence || 0); }); }
+    if(SP !== 'cfb') return j.plays || []; var d = j.drives || {}, prev = d.previous || [], cur = d.current, out = [];
+    prev.forEach(function(x){ (x.plays || []).forEach(function(p){ out.push(p); }); }); if(cur && (!prev.length || prev[prev.length - 1].id !== cur.id)) (cur.plays || []).forEach(function(p){ out.push(p); }); return out; }
+  /* the field (college football, 12/18): the NFL Gamecast's field made small - away end zone on the left, home on the right, the ball
+     where the last play ended, the first-down line, and the drive so far. ESPN's yardLine counts from the home goal line. */
+  function gxField(j, id){
+    var comp = ((j.header || {}).competitions || [])[0] || {}, cs = {}; (comp.competitors || []).forEach(function(c){ cs[c.homeAway] = c.team || {}; });
+    var A = cs.away || {}, H = cs.home || {}, col = function(t){ return '#' + (t.color || t.alternateColor || '334455'); }, P = gxPl(j), last = P[P.length - 1], e = (last || {}).end || {};
+    var X = function(y){ return 1100 - y * 10; }, s = '<svg class="gxc gxf" viewBox="0 0 1200 230" role="img" aria-label="Field position"><rect width="1200" height="230" rx="10" fill="#2f6b3a"/>';
+    for(var i = 1; i < 10; i += 2) s += '<rect x="' + (100 + i * 100) + '" y="0" width="100" height="230" fill="#2a6234"/>';
+    s += '<rect x="0" y="0" width="100" height="230" fill="' + col(A) + '"/><rect x="1100" y="0" width="100" height="230" fill="' + col(H) + '"/>';
+    [[A, 50, -90], [H, 1150, 90]].forEach(function(z){ s += '<text x="' + z[1] + '" y="115" fill="#fff" font-size="40" font-weight="800" text-anchor="middle" dominant-baseline="middle" transform="rotate(' + z[2] + ' ' + z[1] + ' 115)" font-family="Barlow Condensed, Barlow, sans-serif">' + E(z[0].abbreviation || '') + '</text>'; });
+    for(var y = 10; y <= 90; y += 10) s += '<line x1="' + X(y) + '" y1="0" x2="' + X(y) + '" y2="230" stroke="rgba(255,255,255,.5)" stroke-width="2"/><text x="' + X(y) + '" y="38" fill="rgba(255,255,255,.75)" font-size="26" font-weight="700" text-anchor="middle" font-family="Barlow, sans-serif">' + (y <= 50 ? y : 100 - y) + '</text>';
+    s += '<line x1="100" y1="0" x2="100" y2="230" stroke="#fff" stroke-width="3"/><line x1="1100" y1="0" x2="1100" y2="230" stroke="#fff" stroke-width="3"/>';
+    var yl = typeof e.yardLine === 'number' ? e.yardLine : null, cur = (j.drives || {}).current, pid = String(((e.team || {}).id) || ((cur || {}).team || {}).id || ''), hp = pid && pid === String(H.id);
+    if(yl != null && pid){
+      var ds = cur && cur.start && typeof cur.start.yardLine === 'number' && String((cur.team || {}).id) === pid ? cur.start.yardLine : null;
+      if(ds != null){ var a0 = Math.min(X(ds), X(yl)), a1 = Math.max(X(ds), X(yl)); s += '<rect x="' + a0 + '" y="92" width="' + Math.max(4, a1 - a0) + '" height="46" rx="8" fill="rgba(255,255,255,.22)"/>'; }
+      if(e.distance && e.down){ var fd = Math.max(0, Math.min(100, hp ? yl + e.distance : yl - e.distance)); s += '<line x1="' + X(fd) + '" y1="0" x2="' + X(fd) + '" y2="230" stroke="#f5d33b" stroke-width="5"/>'; }
+      var bx = X(yl), dir = hp ? -1 : 1;
+      s += '<line x1="' + bx + '" y1="0" x2="' + bx + '" y2="230" stroke="#4aa3ff" stroke-width="5"/><ellipse cx="' + bx + '" cy="115" rx="22" ry="14" fill="#8a4b22" stroke="#fff" stroke-width="3"/><path d="M' + (bx + dir * 30) + ' 115 l' + (-dir * 14) + ' -11 v22 z" fill="#fff"/>';
+    }
+    return s + '</svg>' + (e.downDistanceText ? '<p class="gxd"><b>' + E(e.downDistanceText) + '</b></p>' : ''); }
+  /* 12/18 (owner: "Soccer can have a field and all the same"): a small pitch. Home side's half on the left, as the card reads home
+     first. Each half carries that side's shots and shots on target, the possession split sits in the centre circle, and each goal is a
+     ball by the goal it went in, with the minute. Read from the summary's box score (team stats) and key events. */
+  function gxSt(t, n){ var x = ((t || {}).statistics || []).filter(function(v){ return v.name === n; })[0]; return x ? x.displayValue : null; }
+  function gxPitch(j){
+    var T = (j.boxscore || {}).teams || [], comp = ((j.header || {}).competitions || [])[0] || {}, cs = {}, ts = {};
+    (comp.competitors || []).forEach(function(c){ cs[c.homeAway] = c.team || {}; });
+    T.forEach(function(t){ var id = String((t.team || {}).id); ts[id === String((cs.home || {}).id) ? 'h' : 'a'] = t; });
+    var H = cs.home || {}, A = cs.away || {}, col = function(t){ return '#' + (t.color || t.alternateColor || '445566'); };
+    var s = '<svg class="gxc gxf" viewBox="0 0 1050 400" role="img" aria-label="The pitch"><rect width="1050" height="400" rx="12" fill="#2f7a3e"/>';
+    for(var i = 0; i < 10; i += 2) s += '<rect x="' + (i * 105) + '" y="0" width="105" height="400" fill="#2b7139"/>';
+    s += '<g fill="none" stroke="rgba(255,255,255,.8)" stroke-width="4"><rect x="10" y="10" width="1030" height="380" rx="6"/><line x1="525" y1="10" x2="525" y2="390"/><circle cx="525" cy="200" r="92"/>'
+      + '<rect x="10" y="95" width="150" height="210"/><rect x="890" y="95" width="150" height="210"/><rect x="10" y="150" width="52" height="100"/><rect x="988" y="150" width="52" height="100"/></g>'
+      + '<rect x="0" y="168" width="10" height="64" fill="' + col(H) + '"/><rect x="1040" y="168" width="10" height="64" fill="' + col(A) + '"/>';
+    var pos = function(k){ var v = parseFloat(gxSt(ts[k], 'possessionPct')); return isFinite(v) ? Math.round(v) : null; }, ph = pos('h'), pa = pos('a');
+    if(ph != null && pa != null) s += '<text x="525" y="196" fill="#fff" font-size="38" font-weight="800" text-anchor="middle" font-family="Barlow Condensed, Barlow, sans-serif">' + ph + '% · ' + pa + '%</text><text x="525" y="236" fill="rgba(255,255,255,.8)" font-size="26" font-weight="700" text-anchor="middle" font-family="Barlow Condensed, Barlow, sans-serif">BALL</text>';
+    [['h', H, 262, 'end'], ['a', A, 788, 'start']].forEach(function(z){ var sh = gxSt(ts[z[0]], 'totalShots'), on = gxSt(ts[z[0]], 'shotsOnTarget'), x = z[0] === 'h' ? 380 : 670;
+      s += '<text x="' + x + '" y="66" fill="#fff" font-size="44" font-weight="800" text-anchor="middle" font-family="Barlow Condensed, Barlow, sans-serif">' + E(z[1].abbreviation || '') + '</text>';
+      if(sh != null) s += '<text x="' + x + '" y="360" fill="#fff" font-size="34" font-weight="700" text-anchor="middle" font-family="Barlow Condensed, Barlow, sans-serif">' + E(sh) + ' shots · ' + E(on == null ? '–' : on) + ' on</text>'; });
+    /* goals: a ball by the goal it went in (a home goal goes in the right-hand goal, the away side's in the left), the minute beside it */
+    var G = (j.keyEvents || []).filter(function(k){ return k.scoringPlay || /^goal/i.test((k.type || {}).text || ''); }), n = {h: 0, a: 0};
+    G.forEach(function(k){ var home = String((k.team || {}).id) === String(H.id), side = home ? 'h' : 'a', y = 118 + (n[side]++ % 4) * 56, x = home ? 960 : 90;
+      s += '<circle cx="' + x + '" cy="' + y + '" r="18" fill="#fff" stroke="' + col(home ? H : A) + '" stroke-width="5"/><text x="' + (home ? x - 30 : x + 30) + '" y="' + (y + 9) + '" fill="#fff" font-size="34" font-weight="800" text-anchor="' + (home ? 'end' : 'start') + '" font-family="Barlow Condensed, Barlow, sans-serif">' + E((k.clock || {}).displayValue || '') + '</text>'; });
+    return s + '</svg>'; }
+  /* 12/18 (owner: "NHL can have the ice"): a small rink with the last 14 shot attempts where ESPN put them (coordinate x -100..100 ft
+     along the ice, y -42.5..42.5 across): a goal is a filled team-colour dot, a shot on goal a ring, a miss or block a cross; the
+     newest is ringed. Teams switch ends each period, so the marks are where the shots were taken, not a side per team. */
+  function gxIce(j){
+    var comp = ((j.header || {}).competitions || [])[0] || {}, cs = {}; (comp.competitors || []).forEach(function(c){ cs[c.homeAway] = c.team || {}; });
+    var A = cs.away || {}, H = cs.home || {}, col = function(t){ return '#' + (t.color || t.alternateColor || '334455'); };
+    var shots = (j.plays || []).filter(function(p){ var c = p.coordinate || {}; return (p.shootingPlay || /shot|goal/i.test((p.type || {}).text || '')) && Math.abs(c.x) <= 100 && Math.abs(c.y) <= 42.5 && !(c.x === 0 && c.y === 0); }).slice(-14);
+    var X = function(x){ return 500 + x * 5; }, Y = function(y){ return 212.5 - y * 5; };
+    var s = '<svg class="gxc gxf" viewBox="0 0 1000 425" role="img" aria-label="The last shots on the ice"><rect x="2" y="2" width="996" height="421" rx="140" fill="#eef4f8" stroke="#9fb3c2" stroke-width="4"/>'
+      + '<line x1="500" y1="4" x2="500" y2="421" stroke="#d7332a" stroke-width="6"/><line x1="375" y1="4" x2="375" y2="421" stroke="#2f5fb3" stroke-width="7"/><line x1="625" y1="4" x2="625" y2="421" stroke="#2f5fb3" stroke-width="7"/>'
+      + '<line x1="55" y1="30" x2="55" y2="395" stroke="#d7332a" stroke-width="3"/><line x1="945" y1="30" x2="945" y2="395" stroke="#d7332a" stroke-width="3"/>'
+      + '<path d="M55 182 a30 30 0 0 1 0 61" fill="#bfe0f5" stroke="#d7332a" stroke-width="3"/><path d="M945 182 a30 30 0 0 0 0 61" fill="#bfe0f5" stroke="#d7332a" stroke-width="3"/>'
+      + '<g fill="none" stroke="#d7332a" stroke-width="3"><circle cx="500" cy="212" r="75"/><circle cx="155" cy="102" r="75"/><circle cx="155" cy="322" r="75"/><circle cx="845" cy="102" r="75"/><circle cx="845" cy="322" r="75"/></g>'
+      + '<circle cx="500" cy="212" r="52" fill="' + col(H) + '"/><text x="500" y="214" fill="#fff" font-size="40" font-weight="800" text-anchor="middle" dominant-baseline="middle" font-family="Barlow Condensed, Barlow, sans-serif">' + E(H.abbreviation || '') + '</text>';
+    shots.forEach(function(p, i){ var c = p.coordinate, t = String((p.team || {}).id) === String(H.id) ? H : A, k = col(t), cx = X(c.x), cy = Y(c.y), ty = (p.type || {}).text || '';
+      s += p.scoringPlay || /^goal/i.test(ty) ? '<circle cx="' + cx + '" cy="' + cy + '" r="15" fill="' + k + '" stroke="#fff" stroke-width="4"/>'
+        : /^shot/i.test(ty) ? '<circle cx="' + cx + '" cy="' + cy + '" r="12" fill="#fff" stroke="' + k + '" stroke-width="6"/>'
+        : '<path d="M' + (cx - 11) + ' ' + (cy - 11) + 'l22 22M' + (cx + 11) + ' ' + (cy - 11) + 'l-22 22" stroke="' + k + '" stroke-width="7" stroke-linecap="round"/>';
+      if(i === shots.length - 1) s += '<circle cx="' + cx + '" cy="' + cy + '" r="26" fill="none" stroke="#0d171e" stroke-width="3" stroke-dasharray="6 5"/>'; });
+    return s + '</svg><p class="gxd"><span><i class="gxlg" style="background:' + col(A) + '"></i>' + E(A.abbreviation || '') + '</span><span><i class="gxlg" style="background:' + col(H) + '"></i>' + E(H.abbreviation || '') + '</span><span>\u25cf goal \u25cb on goal \u2715 missed</span></p>'; }
+  function gxSoccerBox(j){ var T = (j.boxscore || {}).teams || [], comp = ((j.header || {}).competitions || [])[0] || {}, hid = '';
+    (comp.competitors || []).forEach(function(c){ if(c.homeAway === 'home') hid = String((c.team || {}).id); });
+    var H = T.filter(function(t){ return String((t.team || {}).id) === hid; })[0], A = T.filter(function(t){ return String((t.team || {}).id) !== hid; })[0]; if(!H || !A) return '<p class="none">No match stats yet.</p>';
+    var R = [['possessionPct', 'Possession', '%'], ['totalShots', 'Shots'], ['shotsOnTarget', 'On target'], ['wonCorners', 'Corners'], ['foulsCommitted', 'Fouls'], ['yellowCards', 'Yellow cards'], ['redCards', 'Red cards'], ['saves', 'Saves'], ['offsides', 'Offsides']];
+    return '<div class="gxbw"><table class="gxb gxss"><thead><tr><th>' + E((H.team || {}).abbreviation || '') + '</th><th></th><th>' + E((A.team || {}).abbreviation || '') + '</th></tr></thead><tbody>'
+      + R.filter(function(r){ return gxSt(H, r[0]) != null || gxSt(A, r[0]) != null; }).map(function(r){ var f = function(t){ var v = gxSt(t, r[0]); return v == null ? '–' : E(v) + (r[2] || ''); }; return '<tr><td>' + f(H) + '</td><th>' + r[1] + '</th><td>' + f(A) + '</td></tr>'; }).join('')
+      + '</tbody></table></div>'; }
+  function gxBox(j, id){ if(D.k === 'soccer') return gxSoccerBox(j); var T = (j.boxscore || {}).players || []; if(!T.length) return '<p class="none">No box score yet.</p>';
     var pick = GXT[id] || ((T[0] || {}).team || {}).abbreviation, M = gxMine(id), h = '<div class="gxtm">';
     T.forEach(function(t){ var ab = (t.team || {}).abbreviation || ''; h += '<button type="button" data-gt="' + E(ab) + '"' + (ab === pick ? ' class="on"' : '') + '>' + E(ab) + '</button>'; });
     h += '</div>';
+    if(SP === 'nhl'){ T.forEach(function(t){ if(((t.team || {}).abbreviation || '') !== pick) return;
+        (t.statistics || []).forEach(function(c){ var L = c.labels || [], goal = /goal/i.test(c.name || c.text || ''), C = (goal ? ['SA', 'GA', 'SV', 'SV%', 'TOI'] : ['G', 'A', '+/-', 'S', 'BS', 'PIM', 'TOI']).filter(function(x){ return L.indexOf(x) >= 0; });
+          var R = (c.athletes || []).filter(function(a){ return a.stats && a.stats.length; }); if(!R.length || !C.length) return;
+          h += '<div class="gxbw"><table class="gxb"><thead><tr><th>' + E(c.text || c.name || '') + '</th>' + C.map(function(x){ return '<th>' + E(x) + '</th>'; }).join('') + '</tr></thead><tbody>'
+            + R.map(function(a){ var n = (a.athlete || {}).displayName || '', me = M.some(function(l){ return String(l.id).split('|').length === 4 && nm(l.n, n); });
+              return '<tr' + (me ? ' class="me"' : '') + '><td>' + E((a.athlete || {}).shortName || n) + '</td>' + C.map(function(x){ return '<td>' + E(a.stats[L.indexOf(x)]) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>'; }); });
+      return h; }
+    if(SP === 'cfb'){ T.forEach(function(t){ if(((t.team || {}).abbreviation || '') !== pick) return;
+        (t.statistics || []).forEach(function(c){ if(['passing', 'rushing', 'receiving'].indexOf(c.name) < 0 || !(c.athletes || []).length) return; var L = c.labels || [];
+          h += '<div class="gxbw"><table class="gxb"><thead><tr><th>' + E(c.text || c.name) + '</th>' + L.map(function(x){ return '<th>' + E(x) + '</th>'; }).join('') + '</tr></thead><tbody>'
+            + c.athletes.map(function(a){ return '<tr><td>' + E((a.athlete || {}).shortName || (a.athlete || {}).displayName || '') + '</td>' + (a.stats || []).map(function(v){ return '<td>' + E(v) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>'; }); });
+      return h; }
     T.forEach(function(t){ if(((t.team || {}).abbreviation || '') !== pick) return; var st = (t.statistics || [])[0] || {}, L = st.labels || [], C = ['MIN', 'PTS', 'REB', 'AST', '3PT', 'FG', '+/-'].filter(function(x){ return L.indexOf(x) >= 0; });
       h += '<div class="gxbw"><table class="gxb"><thead><tr><th></th>' + C.map(function(c){ return '<th>' + E(c) + '</th>'; }).join('') + '</tr></thead><tbody>'
         + (st.athletes || []).filter(function(a){ return a.stats && a.stats.length; }).map(function(a){ var n = (a.athlete || {}).displayName || '', me = M.some(function(l){ return nm(l.n, n); });
           return '<tr' + (me ? ' class="me"' : '') + '><td>' + E((a.athlete || {}).shortName || n) + '</td>' + C.map(function(c){ return '<td>' + E(a.stats[L.indexOf(c)]) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>'; });
     return h; }
-  function gxPbp(j, id){ var P = (j.plays || []).slice().reverse(); if(!P.length) return '<p class="none">No plays yet.</p>';
-    var M = gxMine(id).map(function(l){ return String(l.n || '').split(' ').pop().toLowerCase(); }).filter(function(x){ return x.length > 2; });
+  function gxPbp(j, id){ var P = gxPl(j).slice().reverse(); if(!P.length) return '<p class="none">No plays yet.</p>';
+    var M = D.k !== 'nba' ? [] : gxMine(id).map(function(l){ return String(l.n || '').split(' ').pop().toLowerCase(); }).filter(function(x){ return x.length > 2; });
     return '<ol class="gxp">' + P.slice(0, GXO[id + 'all'] ? 400 : 12).map(function(p){ var t = String(p.text || '').toLowerCase(), me = M.some(function(m){ return t.indexOf(m) >= 0; });
       return '<li class="' + (p.scoringPlay ? 's' : '') + (me ? ' me' : '') + '">' + gxPlay(p) + '</li>'; }).join('') + '</ol>' + (!GXO[id + 'all'] && P.length > 12 ? '<button type="button" class="gxmore" data-gm="1">Every play (' + P.length + ')</button>' : ''); }
-  function gx(id, sec, j){ if(!(j.plays || []).length && !((j.boxscore || {}).players || []).length) return; LV.js[id] = j; var P = j.plays || [], last = P[P.length - 1], M = gxMine(id), o = GXO[id] || '';
-    var h = '<div class="gx">' + gxCourt(j) + (last ? '<p class="gxl"><b>Last play</b>' + gxPlay(last) + '</p>' : '');
-    if(M.length) h += '<p class="gxk"><b>Your ticket</b>' + M.map(function(l){ var r = judge(l); return '<span class="' + r.s + '"><i>' + (r.s === 'hit' ? '\u2713' : r.s === 'miss' ? '\u2715' : '\u25cf') + '</i>' + (D.k === 'nba' ? E(String(l.n || '').split(' ').pop()) + ' ' + E(l.l || '') : E(l.n || '')) + (r.s === 'live' && D.k === 'nba' ? ' <small>' + E(String(r.t).split(' \u00b7 ')[0]) + '</small>' : '') + '</span>'; }).join('') + '</p>';
+  function gx(id, sec, j){ var P = gxPl(j); if(!P.length && !((j.boxscore || {}).players || []).length && !((j.boxscore || {}).teams || []).length) return; LV.js[id] = j; var last = P[P.length - 1], M = gxMine(id), o = GXO[id] || '';
+    var h = '<div class="gx">' + (SP === 'cfb' ? gxField(j, id) : D.k === 'soccer' ? gxPitch(j) : SP === 'nhl' ? gxIce(j) : gxCourt(j)) + (last ? '<p class="gxl"><b>Last play</b>' + gxPlay(last) + '</p>' : '');
+    if(M.length) h += '<p class="gxk"><b>Your ticket</b>' + M.map(function(l){ var r = judge(l); return '<span class="' + r.s + '"><i>' + (r.s === 'hit' ? '\u2713' : r.s === 'miss' ? '\u2715' : '\u25cf') + '</i>' + (D.k === 'nba' ? E(String(l.n || '').split(' ').pop()) + ' ' + E(l.l || '') : String(l.id).split('|').length >= 4 ? E(l.n || '') + ' ' + E(l.l || '') : E(l.n || '')) + (r.s === 'live' && (D.k === 'nba' || String(l.id).split('|').length >= 4) ? ' <small>' + E(String(r.t).split(' \u00b7 ')[0]) + '</small>' : '') + '</span>'; }).join('') + '</p>';
     h += '<div class="gxt"><button type="button" data-go="box"' + (o === 'box' ? ' class="on"' : '') + '>Box score</button><button type="button" data-go="pbp"' + (o === 'pbp' ? ' class="on"' : '') + '>Play by play</button></div>'
       + (o ? '<div class="gxo">' + (o === 'box' ? gxBox(j, id) : gxPbp(j, id)) + '</div>' : '') + '</div>';
     var b = sec.querySelector('.gx'); if(b) b.outerHTML = h; else sec.querySelector('header').insertAdjacentHTML('afterend', h); }
@@ -342,7 +432,7 @@ setTimeout(function(){if(!(v.currentTime>0))end();},1200);setTimeout(end,4600);
   var GXV = {}, GXIO = ('IntersectionObserver' in window) ? new IntersectionObserver(function(es){ es.forEach(function(e){ var id = e.target.getAttribute('data-id'); GXV[id] = e.isIntersecting;
       if(e.isIntersecting && LV.g[id] && LV.g[id].st !== 'pre' && (LV.g[id].st === 'in' || !LV.js[id])) cbbSum(id, e.target); }); }, {rootMargin: '300px 0px'}) : null;
   function cbbSum(id, sec){ if(GXV[id + 'f']) return; GXV[id + 'f'] = 1; fetch(base + 'summary?event=' + id).then(function(r){ return r.json(); }).then(function(j){ GXV[id + 'f'] = 0; try { gx(id, sec, j); } catch(e){} }, function(){ GXV[id + 'f'] = 0; }); }
-  if(SP === 'cbb' && GXIO) [].forEach.call(host.querySelectorAll('.spgame'), function(s){ GXIO.observe(s); });
+  if((SP === 'cbb' || SP === 'cfb' || SP === 'nhl' || D.k === 'soccer') && GXIO) [].forEach.call(host.querySelectorAll('.spgame'), function(s){ GXIO.observe(s); });
   function draw(evs){ var by = {}; evs.forEach(function(e){ by[e.id] = e; }); var live = false;
     D.g.forEach(function(g){ var sec = host.querySelector('[data-id="' + g.id + '"]'), e = by[g.id]; if(!sec || !e) return; var x = ev(e), st = x.st.state;
       var mid = sec.querySelector('.mid'); if(st === 'pre') mid.innerHTML = '<b>–</b>' + E(g.t || x.st.shortDetail || '');
@@ -352,7 +442,7 @@ setTimeout(function(){if(!(v.currentTime>0))end();},1200);setTimeout(end,4600);
       LV.g[g.id] = {st: st, hs: +x.h.score || 0, as: +x.a.score || 0, H: g.h, A: g.a, d: x.st.shortDetail || '', sc: g.h + ' ' + (+x.h.score || 0) + '\u2013' + (+x.a.score || 0) + ' ' + g.a, gl: gl};
       if(D.k === 'soccer' && st !== 'pre' && (st === 'in' || !LV.sum[g.id]) && mineOpen().some(function(s){ return (s.legs || []).some(function(l){ return l.sp === SP && !l.r && BID[l.g] === g.id && String(l.id).split('|').length >= 4; }); })) soccerSum(g.id);
       if(SP === 'nhl' && st !== 'pre' && (st === 'in' || !LV.sum[g.id]) && mineOpen().some(function(s){ return (s.legs || []).some(function(l){ return l.sp === 'nhl' && !l.r && BID[l.g] === g.id && String(l.id).split('|').length === 4; }); })) nhlSum(g.id);
-      if(SP === 'cbb' && st !== 'pre' && (st === 'in' || !LV.js[g.id]) && (GXV[g.id] || !GXIO || gxMine(g.id).length)) cbbSum(g.id, sec);
+      if((SP === 'cbb' || SP === 'cfb' || SP === 'nhl' || D.k === 'soccer') && st !== 'pre' && (st === 'in' || !LV.js[g.id]) && (GXV[g.id] || !GXIO || gxMine(g.id).length)) cbbSum(g.id, sec);
       if(st !== 'pre'){ if(D.k === 'nba'){ if(st === 'in' || !box[g.id]) nbaBox(g.id, sec); } else if(D.k === 'soccer') soccerBox(g, x, sec); else cfbBox(g, x, sec); } });
     mine(); clearTimeout(timer); timer = setTimeout(tick, live ? 30000 : 300000); }
   function tick(){ var d = D.ds || ds(); Promise.all(d.map(function(x){ return fetch(base + 'scoreboard?dates=' + x + (D.q ? '&' + D.q : '')).then(function(r){ return r.json(); }).then(function(j){ return j.events || []; }, function(){ return []; }); }))
