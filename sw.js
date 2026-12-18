@@ -1,12 +1,13 @@
 // BetSweep service worker: app shell cached for instant open; pages are network-first so the data is always this build's,
-// with the last good copy served when the connection drops (stadium wifi). Version: 202612171723
-var V = 'bs-202612171723', SHELL = ['/', '/boards/', '/build/', '/live/', '/social/', '/team/', '/firsttd/', '/teasers/', '/beat/', '/teams/', '/dossier/', '/dfs/', '/receipts/', '/season/', '/player/', '/stocks/', '/usage/', '/benefits/', '/guide/', '/offline.html', '/wordmark.png', '/wordmark-ink.png', '/emblem.png', '/favicon.png', '/logo.png', '/banner.jpg', '/app/icon-192.png'];
+// with the last good copy served when the connection drops (stadium wifi). Version: 202612171822
+var V = 'bs-202612171822', SHELL = ['/', '/boards/', '/build/', '/live/', '/social/', '/team/', '/firsttd/', '/teasers/', '/beat/', '/teams/', '/dossier/', '/dfs/', '/receipts/', '/season/', '/player/', '/stocks/', '/usage/', '/benefits/', '/guide/', '/offline.html', '/wordmark.png', '/wordmark-ink.png', '/emblem.png', '/favicon.png', '/logo.png', '/banner.jpg', '/app/icon-192.png'];
 self.addEventListener('install', function(e){ e.waitUntil(caches.open(V).then(function(c){ return Promise.all(SHELL.map(function(u){ return c.add(u).catch(function(){}); })); }).then(function(){ return self.skipWaiting(); })); });
 self.addEventListener('activate', function(e){ e.waitUntil(caches.keys().then(function(ks){ return Promise.all(ks.filter(function(k){ return k !== V; }).map(function(k){ return caches.delete(k); })); }).then(function(){ return self.clients.claim(); })); });
 self.addEventListener('fetch', function(e){
   var req = e.request; if(req.method !== 'GET') return;
   var url = new URL(req.url);
   if(url.origin !== location.origin) return;   // ESPN, fonts, FanDuel links: straight to the network
+  if(/\.(mp4|webm|mov)$/.test(url.pathname)) return;   // 12/17 logo sting: Safari plays video by byte ranges; a cached whole file breaks it
   // 11/5: hourly files (risk notes, price moves) must not be pinned for a whole build. 12/4 (caching audit): nor any build file in JSON -
   // /b/slip.json and /b/slipbk.json (the betslip's prices and book links) were served cache-first, so a phone kept the first copy it
   // fetched until this worker was replaced, and the page that found the new worker still drew from the old copy: fresh page, old prices.

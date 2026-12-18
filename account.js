@@ -278,6 +278,11 @@ window.bsPushKeep = window.bsPushKeep || (function(){
         function(){ on.disabled = false; on.textContent = 'Turn on'; toast(typeof Notification !== 'undefined' && Notification.permission === 'denied' ? 'Notifications are off for BetSweep. Allow them in Settings.' : 'Alerts stay off.'); }); });
     if (K && K.keep && canPush) K.keep(false).then(function(res){ if (res && res.sub && on && dlg.contains(on)) on.outerHTML = '<b class="ok">On ✓</b>'; }, function(){}); }
   document.addEventListener('bs-account', function(e){ if (e.detail && e.detail.user) setTimeout(function(){ welcome(e.detail.user); }, 250); });
+  /* 12/17: a Google / Apple sign-in carries no metadata of ours, so the box's "By continuing you confirm 21+ and accept the Terms" is
+     written to the account once, like an email sign-in does it */
+  document.addEventListener('bs-account', function(e){ var u = e.detail && e.detail.user; if (!u || !sb.auth.updateUser) return; var m = u.user_metadata || {};
+    if (m.over21 || (u.app_metadata && u.app_metadata.provider === 'email')) return;
+    sb.auth.updateUser({data: {over21: true, accepted_terms_at: new Date().toISOString()}}).then(function(){}, function(){}); });
   function toast(t){ var el = document.createElement('div'); el.textContent = t; el.style.cssText = 'position:fixed;left:50%;bottom:70px;transform:translateX(-50%);background:#1b1a17;color:#fff;padding:9px 14px;border-radius:999px;font:13px IBM Plex Sans,system-ui,sans-serif;z-index:120;box-shadow:0 8px 24px rgba(0,0,0,.3)'; document.body.appendChild(el); setTimeout(function(){ el.remove(); }, 3500); }
   function onSession(s){ var u = s && s.user; if (u && (!user || user.id !== u.id)){ user = u; window.bsAccount.user = u; paint(); profLoad(); pull().then(function(changed){ ready = true; document.dispatchEvent(new CustomEvent('bs-account', {detail: {user: u, changed: changed}})); if (changed && !/\/me\//.test(location.pathname)){ toast('Synced from your account');
         // 11/15 (owner video: the builder "freaking out flashing"): a page that rewrote a synced key on load made every pull look like a change, so
