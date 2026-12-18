@@ -444,6 +444,10 @@ html.lgopen{overflow:hidden}
 .fzdots{display:inline-flex;gap:3px;margin-left:6px;vertical-align:2px} .fzdots i{width:6px;height:6px;border-radius:50%;background:color-mix(in srgb,var(--ink) 18%,var(--card))} .fzdots i.on{background:var(--good)}
 .fzadd.addmini{flex:none;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;min-height:36px;padding:0;border-radius:50%;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);font:700 20px/1 var(--body);cursor:pointer}
 .fzadd.addmini.in{background:var(--good);border-color:var(--good);color:#fff;font-size:16px}
+.fzpost{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin:14px 0 2px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.fzpost>div{flex:1;min-width:0} .fzpost b{display:block;font:italic 800 17px/1.2 Barlow,var(--display)} .fzpost small{display:block;color:var(--mute);font-size:13px;line-height:1.35;margin-top:3px}
+.fzpostb{flex:none;min-height:40px;padding:0 18px;border-radius:18px;border:0;background:var(--ink);color:var(--card);font:700 14px/1 var(--body);cursor:pointer}
+.fzpm{flex-basis:100%;margin:0;color:var(--red);font-size:13px}
 .fzbk{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;margin-top:8px} .fzbk .fdb{font-size:12px;padding:6px 10px}
 /* waiver tiers */
 .tm-wrap .waiv li{position:relative}
@@ -492,7 +496,7 @@ setTimeout(function(){if(!(v.currentTime>0))end();},1200);setTimeout(end,4600);
   <div class="mast">
     <img src="/logo.png" alt="BetSweep" loading="lazy" decoding="async">
     <h1><small>Week 15</small><b>Fantasy</b></h1>
-    <p>Import your Sleeper league and the model grades it: the lineup it would start under your league's scoring, how many points you are leaving on the bench, your matchup odds, and the best free agents available. 358 players projected for Week 15. Built Thu 12/17 6:21 PM CT.</p>
+    <p>Import your Sleeper league and the model grades it: the lineup it would start under your league's scoring, how many points you are leaving on the bench, your matchup odds, and the best free agents available. 358 players projected for Week 15. Built Thu 12/17 7:21 PM CT.</p>
   </div>
   <nav class="nav" aria-label="jump to game"><a href="/boards/" class="tool">Matchup Boards</a> <a href="/team/compare/">Who should I start?</a> <a href="/trade/">Trade calculator</a> <a href="/dfs/">DFS</a></nav>
   
@@ -586,7 +590,7 @@ setTimeout(function(){if(!(v.currentTime>0))end();},1200);setTimeout(end,4600);
   </div>
  </div>
 </div>
-<script src="/team/data-2aff007a2930.js"></script>
+<script src="/team/data-ac37039b64a0.js"></script>
 <script>
 (function(){
   function $(s, r){ return (r || document).querySelector(s); }
@@ -852,9 +856,23 @@ setTimeout(function(){if(!(v.currentTime>0))end();},1200);setTimeout(end,4600);
       return '<li class="fzrw"><div class="fzn"><b>' + esc(e.name) + ' ' + (b[6] === 't' ? 'anytime TD' : 'over ' + b[1] + ' ' + esc(b[0])) + '</b><small>' + (lv ? 'Their ' + esc(e.pos) + (e.mp.k ? ' \u00b7 ' + esc(e.mp.k) : '') : 'If it hits, your chance to win goes ' + pct(c.wp) + ' \u2192 <b style="display:inline;font:inherit;font-weight:700">' + pct(x.wpHit) + '</b>') + '</small></div>' +
         '<div class="fzpt"><b>' + (ik ? pct(ik[1]) : '') + '</b><small>' + am(b[2]) + '</small></div>' + (ik ? '<button type="button" class="addmini addbs fzadd" data-k="' + esc(ik[0]) + '" aria-label="Add ' + esc(e.name) + ' to your betslip">+</button>' : '') +
         '<div class="fzbk"><a class="fdb" href="' + x.url + '" target="_blank" rel="noopener">FanDuel</a>' + (window.bsBk3 ? bsBk3(b[2], b[8]) : '') + '</div></li>'; }).join('') + '</ul>';
+    // "Post your lineup": the Ride-your-guys legs go up on Tailgate as one slip through the site's own post form (social.py BSPostLegs),
+    // so the league sees the calls, tails them, and the feed grades them like any posted slip. Pre-game only; needs the post form on the page.
+    if(mine.length && !lv && window.BSPostLegs) h += '<div class="fzpost" id="fzpost"><div><b>Post your lineup</b><small>Your ' + mine.length + ' leg' + (mine.length === 1 ? '' : 's') + ' above go up on Tailgate, so your league sees your calls and can tail them.</small></div><button type="button" class="fzpostb" id="fzPostGo">Post</button><p class="fzpm" id="fzPostM" hidden></p></div>';
     box.innerHTML = h ? '<h3>Bet around your matchup</h3><p class="r">Legs tied to this matchup. The + adds one to the same slip as every other page.</p>' + h : '';
     box.hidden = !h;
+    var pg = $('#fzPostGo'); if(pg) pg.addEventListener('click', function(){ postLineup(c, mine.map(function(e){ return e.mp.tk[0]; })); });
     try { document.dispatchEvent(new Event('bs:slip')); } catch(e){}
+  }
+
+  function postLineup(c, keys){
+    var m = $('#fzPostM'); function say(t){ if(m){ m.textContent = t; m.hidden = !t; } }
+    // the legs join the shared slip first (the page's own + handler), so what goes up is exactly what the slip holds for them
+    [].forEach.call(document.querySelectorAll('#fzride .fzadd'), function(b){ if(!b.classList.contains('in')) b.click(); });
+    var ls = (window.bsSlipLegs ? window.bsSlipLegs() : []).filter(function(l){ return keys.indexOf(l.k) >= 0; });
+    if(!ls.length){ say('Those legs could not be read from the slip. Reload the page and try again.'); return; } say('');
+    var t = ((c.myName || 'My team') + ': my Week ' + c.wk + ' lineup').slice(0, 60);
+    window.BSPostLegs(ls, {week: c.wk, title: t, ko: function(g){ return window.bsGameKo ? window.bsGameKo(g) : null; }, say: say});
   }
 
   // ---------- last week's receipt ----------
@@ -2646,6 +2664,6 @@ document.addEventListener('click',go,true);document.addEventListener('keydown',g
   }
 })();</script><nav class="nx" aria-label="Where to next"><h2>Where to next</h2><div class="nxl"><a href="/team/compare/"><b>Who should I start?</b><small>Two players, one call</small></a><a href="/trade/"><b>Trade calculator</b><small>Rest-of-season values</small></a><a href="/dfs/"><b>DFS</b><small>Lineup builder</small></a></div></nav>
 <p style="max-width:1360px;margin:10px auto 40px;padding:0 16px;color:var(--mute);font-size:12px;line-height:1.5">Information and analysis only, not betting advice; no outcome is guaranteed. 21+ (18+ where permitted). Problem gambling help: 1-800-GAMBLER. BetSweep is not affiliated with FanDuel or the NFL. Follow <a href="https://x.com/bet_sweep" style="color:var(--ink)">@bet_sweep on X</a> and <a href="https://www.instagram.com/bet_sweep" style="color:var(--ink)">Instagram</a>. Questions, corrections or a leg that graded wrong: <a href="mailto:support@betsweep.co" style="color:var(--ink)">support@betsweep.co</a>. BetSweep may earn a commission when you bet through links on this site; it never changes a pick or a grade (<a href="/responsible-gambling/" style="color:var(--ink)">disclosures</a>). © 2026 BetSweep LLC. BetSweep™ is a trademark of BetSweep LLC (U.S. Serial No. 50169404). · <a href="/guide/" style="color:var(--ink)">How to read BetSweep</a> · <a href="/how/#data" style="color:var(--ink)">Data sources</a> · <a href="/terms/" style="color:var(--ink)">Terms</a> · <a href="/privacy/" style="color:var(--ink)">Privacy</a> · <a href="/responsible-gambling/" style="color:var(--ink)">Responsible gambling</a>.</p><nav class="apptabs" aria-label="app tabs"><a href="/" class=""><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/><circle cx="12" cy="12" r="9"/></svg><span>Builder</span></a><a href="/boards/" class=""><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg><span>Boards</span></a><a href="/team/" class="on"><svg viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1.5A3.5 3.5 0 0 0 7.5 11M17 6h3v1.5A3.5 3.5 0 0 1 16.5 11"/><path d="M12 14v3M8.5 20h7M10 17h4v3h-4z"/></svg><span>Fantasy</span></a><a href="/live/" class=""><svg viewBox="0 0 24 24"><path d="M4 12h3l2-6 4 12 2-6h5"/></svg><span>Live</span></a><a href="/social/" class=""><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.5c2.6 0 4.3 1.6 4.8 4.5"/></svg><span>Tailgate</span></a></nav>
-<script src="/s/app-f871059684.js" defer></script>
+<script src="/s/app-5445519867.js" defer></script>
 </body>
 </html>

@@ -220,6 +220,15 @@ setTimeout(function(){if(!(v.currentTime>0))end();},1200);setTimeout(end,4600);
      file holds finals, so such a leg reads open until its game is over: HIT / MISS / PUSH / VOID then, null before. ---- */
   var XRES = window.__bsXRES = window.__bsXRES || {};
   function isX(l){ return !!(l && l.sp && l.sp !== 'nfl'); }
+  // owner 12/17 6:03 PM CT ("Yes" to keeping Tailgate alive after the NFL season): the feed was "posts of NFL week W", so after the
+  // Super Bowl it would never fill again. Now it is this NFL week's posts (from the last 10 days) PLUS any post whose last game ended
+  // in the last 36 hours, any sport. feed_posts.week (1-23) is still written and still checked by the database; no SQL needed.
+  var WIN_H = 36, WIN_W = 10;
+  function winQ(q, W){ if(typeof q.or !== 'function') return q.eq('week', +W || 0);   // a client without or() (older test stubs): the week alone
+    var t = new Date(Date.now() - WIN_H * 36e5).toISOString(), t2 = new Date(Date.now() - WIN_W * 864e5).toISOString();
+    return q.or('and(week.eq.' + (+W || 0) + ',created_at.gte."' + t2 + '"),last_ko.gte."' + t + '"'); }
+  // "this slate": a post of this NFL week, or an other-sport post (no NFL leg: its legs grade from the sport's results) in the window
+  function curP(p, W){ if(+p.week === +W) return true; var lk = Date.parse(p.last_ko); return !!(p.legs && p.legs.length) && p.legs.every(isX) && lk >= Date.now() - WIN_H * 36e5; }
   function xText(l){ return String(l.n || l.pl || '') + (l.l ? ' ' + l.l : ''); }
   function xVal(l){ var R = XRES[l.sp]; if(!R || !R.g) return null; var id = String(l.id || '').split('|'), g, r, v, n;
     if(l.sp === 'nba' && id.length === 3){ g = R.g[l.g]; if(!g) return null; r = (R.p || {})[id[0] + '|' + l.g]; if(!r || r.dnp) return 'VOID'; v = r[id[1]]; if(v == null) return null; return v >= +id[2] ? 'HIT' : 'MISS'; }
@@ -438,6 +447,6 @@ setTimeout(function(){if(!(v.currentTime>0))end();},1200);setTimeout(end,4600);
       if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(all).then(done, function(){ prompt('Copy this link', all); }); else prompt('Copy this link', all); });   // copies the slip name + link, ready to paste into a text
   });
 })();</script><p style="max-width:1360px;margin:10px auto 40px;padding:0 16px;color:var(--mute);font-size:12px;line-height:1.5">Information and analysis only, not betting advice; no outcome is guaranteed. 21+ (18+ where permitted). Problem gambling help: 1-800-GAMBLER. BetSweep is not affiliated with FanDuel or the NFL. Follow <a href="https://x.com/bet_sweep" style="color:var(--ink)">@bet_sweep on X</a> and <a href="https://www.instagram.com/bet_sweep" style="color:var(--ink)">Instagram</a>. Questions, corrections or a leg that graded wrong: <a href="mailto:support@betsweep.co" style="color:var(--ink)">support@betsweep.co</a>. BetSweep may earn a commission when you bet through links on this site; it never changes a pick or a grade (<a href="/responsible-gambling/" style="color:var(--ink)">disclosures</a>). © 2026 BetSweep LLC. BetSweep™ is a trademark of BetSweep LLC (U.S. Serial No. 50169404). · <a href="/guide/" style="color:var(--ink)">How to read BetSweep</a> · <a href="/how/#data" style="color:var(--ink)">Data sources</a> · <a href="/terms/" style="color:var(--ink)">Terms</a> · <a href="/privacy/" style="color:var(--ink)">Privacy</a> · <a href="/responsible-gambling/" style="color:var(--ink)">Responsible gambling</a>.</p><nav class="apptabs" aria-label="app tabs"><a href="/" class=""><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/><circle cx="12" cy="12" r="9"/></svg><span>Builder</span></a><a href="/boards/" class=""><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg><span>Boards</span></a><a href="/team/" class=""><svg viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1.5A3.5 3.5 0 0 0 7.5 11M17 6h3v1.5A3.5 3.5 0 0 1 16.5 11"/><path d="M12 14v3M8.5 20h7M10 17h4v3h-4z"/></svg><span>Fantasy</span></a><a href="/live/" class=""><svg viewBox="0 0 24 24"><path d="M4 12h3l2-6 4 12 2-6h5"/></svg><span>Live</span></a><a href="/social/" class=""><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.5c2.6 0 4.3 1.6 4.8 4.5"/></svg><span>Tailgate</span></a></nav>
-<script src="/s/app-f871059684.js" defer></script>
+<script src="/s/app-5445519867.js" defer></script>
 </body>
 </html>
