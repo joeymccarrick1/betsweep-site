@@ -52,7 +52,7 @@ jobs:
       - uses: actions/cache@v4
         with: {path: ~/.cache/ms-playwright, key: playwright-chromium-v1}
       - run: |
-          pip install -q numpy scipy pillow playwright
+          pip install -q numpy scipy pillow playwright pandas
           # 11/11: Ubuntu's package mirror failed to resolve twice in a row and stopped two publishes before any build ran. The runner image
           # already carries Chrome's system libraries, so when the dependency step cannot reach the mirror the browser alone is enough.
           python -m playwright install --with-deps chromium >/dev/null || python -m playwright install chromium >/dev/null
