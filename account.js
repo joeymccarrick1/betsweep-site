@@ -152,9 +152,19 @@ window.bsPushKeep = window.bsPushKeep || (function(){
   var META_KEY = 'bs_sync_meta', meta = {}; try{ meta = JSON.parse(localStorage.getItem(META_KEY)||'{}')||{}; }catch(e){}
   function saveMeta(){ try{ localStorage.setItem(META_KEY, JSON.stringify(meta)); }catch(e){} }
   var user = null, pending = {}, timer = null, ready = false;
-  var _set = localStorage.setItem.bind(localStorage), _rm = localStorage.removeItem.bind(localStorage);
-  localStorage.setItem = function(k, v){ _set(k, v); if (SYNC.test(k)){ meta[k] = Date.now(); saveMeta(); if (user && ready){ pending[k] = String(v); schedule(); } } };
-  localStorage.removeItem = function(k){ _rm(k); if (SYNC.test(k)){ meta[k] = Date.now(); saveMeta(); if (user && ready){ pending[k] = null; schedule(); } } };
+  /* 12/19 (owner's iPhone recording: a slip cleared on the Builder came back on the Boards): the watch on writes used to be put on
+     localStorage itself (localStorage.setItem = ...). Safari follows the storage spec there: that line saves an item named "setItem" and
+     leaves the real method alone, so on an iPhone no slip change ever reached the account, and every page's pull brought the account's
+     old slip back over a clear. Chrome lets the line through, so tests there passed. The watch now sits on Storage.prototype, which every
+     browser honours (slipdrawer.py and slipclash.py already watch there), and only for localStorage. */
+  var SP = Storage.prototype, _setP = SP.setItem, _rmP = SP.removeItem;
+  function _set(k, v){ return _setP.call(localStorage, k, v); }
+  function _rm(k){ return _rmP.call(localStorage, k); }
+  function seen(k, v){ if (SYNC.test(k)){ meta[k] = Date.now(); saveMeta(); if (user && ready){ pending[k] = v; schedule(); } } }
+  try { SP.setItem = function(k, v){ var r = _setP.apply(this, arguments); if (this === localStorage) seen(String(k), String(v)); return r; };
+        SP.removeItem = function(k){ var r = _rmP.apply(this, arguments); if (this === localStorage) seen(String(k), null); return r; }; } catch(e){}
+  try { ['setItem', 'removeItem'].forEach(function(m){ if (typeof _getP(m) === 'string') _rmP.call(localStorage, m); }); } catch(e){}   // the stray items the old line left on iPhones
+  function _getP(k){ return SP.getItem.call(localStorage, k); }
   function schedule(){ clearTimeout(timer); timer = setTimeout(flush, 800); }
   window.addEventListener('pagehide', function(){ if (Object.keys(pending).length) flush(); });   // owner 10/28: push the slip before leaving the page, not 800 ms later
   function flush(){ if(!user) return; var rows = [], dels = []; Object.keys(pending).forEach(function(k){ if (pending[k]===null) dels.push(k); else rows.push({user_id: user.id, key: k, value: {v: pending[k]}, updated_at: new Date(meta[k]||Date.now()).toISOString()}); }); pending = {};
