@@ -1,8 +1,43 @@
 {
  "news": [],
  "week": 15,
- "built": "Sat 12/19 1:53 PM",
- "checked": "2026-12-19T20:42:21Z",
- "legs_checked": 1844,
- "moves": []
+ "built": "Sat 12/19 2:41 PM",
+ "checked": "2026-12-19T21:12:20Z",
+ "legs_checked": 1841,
+ "moves": [
+  {
+   "key": "Andy Dalton|Under Rushing Yards|1",
+   "pl": "Andy Dalton",
+   "m": "Under Rushing Yards",
+   "ln": 0.5,
+   "gid": "ATL-WAS",
+   "ko": 1797789600000,
+   "built": -120,
+   "now": 100.0,
+   "pts": -4.5,
+   "p": 0.54,
+   "value": true,
+   "dir": "DRIFTED",
+   "tier": "",
+   "pulled": "2026-12-19 14:48",
+   "detail": "Andy Dalton under rush yds 0.5: FanDuel -120 at build -> +100 now (-4.5 implied pts against us)"
+  },
+  {
+   "key": "Jameson Williams|Under Receptions|4",
+   "pl": "Jameson Williams",
+   "m": "Under Receptions",
+   "ln": 3.5,
+   "gid": "DET-MIN",
+   "ko": 1797816000000,
+   "built": 102,
+   "now": -112.0,
+   "pts": 3.3,
+   "p": 0.5497,
+   "value": false,
+   "dir": "SHORTENED",
+   "tier": "",
+   "pulled": "2026-12-19 14:48",
+   "detail": "Jameson Williams under rec 3.5: FanDuel +102 at build -> -112 now (+3.3 implied pts toward the model)"
+  }
+ ]
 }
