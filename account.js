@@ -158,17 +158,31 @@ window.bsPushKeep = window.bsPushKeep || (function(){
   function schedule(){ clearTimeout(timer); timer = setTimeout(flush, 800); }
   window.addEventListener('pagehide', function(){ if (Object.keys(pending).length) flush(); });   // owner 10/28: push the slip before leaving the page, not 800 ms later
   function flush(){ if(!user) return; var rows = [], dels = []; Object.keys(pending).forEach(function(k){ if (pending[k]===null) dels.push(k); else rows.push({user_id: user.id, key: k, value: {v: pending[k]}, updated_at: new Date(meta[k]||Date.now()).toISOString()}); }); pending = {};
-    if (rows.length) sb.from('user_state').upsert(rows, {onConflict: 'user_id,key'}).then(function(r){ if(r.error) console.warn('sync', r.error.message); });
-    if (dels.length) sb.from('user_state').delete().eq('user_id', user.id).in('key', dels).then(function(r){ if(r.error) console.warn('sync', r.error.message); }); }
+    /* 12/19 (owner: "several times I've cleared it from one page and then go to the builder and the legs are back"): a removal used to
+       delete the account's row. Another copy of this browser's storage - the home-screen app and Safari keep separate ones, so does an
+       in-app browser - then found no row, took its own old copy for "only here" and sent it back up: a cleared slip came back. A removal
+       is now a row with no value (a tombstone, dated like any write), so every copy learns of it and the newest write wins. */
+    dels.forEach(function(k){ rows.push({user_id: user.id, key: k, value: {v: null}, updated_at: new Date(meta[k]||Date.now()).toISOString()}); });
+    if (rows.length) sb.from('user_state').upsert(rows, {onConflict: 'user_id,key'}).then(function(r){ if(r.error) console.warn('sync', r.error.message); }); }
   function pull(){ return sb.from('user_state').select('key,value,updated_at').then(function(r){ if (r.error){ console.warn('sync', r.error.message); if (/relation|does not exist/i.test(r.error.message)) toast('Account storage is not set up yet (table missing).'); return false; }
-      var changed = false, remote = {}; (r.data||[]).forEach(function(x){ remote[x.key] = x; });
+      var changed = false, remote = {}, moved = []; (r.data||[]).forEach(function(x){ remote[x.key] = x; });
       // remote newer than local -> take it; local newer (or only local) -> push it
       Object.keys(remote).forEach(function(k){ var rt = Date.parse(remote[k].updated_at)||0, lt = meta[k]||0, lv = null; try{ lv = localStorage.getItem(k); }catch(e){}
-        var rv = remote[k].value && remote[k].value.v; if (rv == null) return;
+        var rv = remote[k].value && remote[k].value.v;
+        if (rv == null){   /* a removal made on another copy (see flush): newer than this copy's own write -> gone here too; older -> this copy's value goes up */
+          if (lv !== null && rt > lt){ _rm(k); meta[k] = rt; changed = true; moved.push(k); } else if (lv !== null && lt > rt) pending[k] = lv; return; }
         if (lv === null && lt > rt){ pending[k] = null; return; }   // 11/15: removed here after the account copy was written - push the removal, don't restore it
-        if (lv === null || rt > lt){ if (lv !== rv){ _set(k, rv); changed = true; } meta[k] = rt; } else if (lt > rt && lv !== rv){ pending[k] = lv; } });
+        if (lv === null || rt > lt){ if (lv !== rv){ _set(k, rv); changed = true; moved.push(k); } meta[k] = rt; } else if (lt > rt && lv !== rv){ pending[k] = lv; } });
       try{ for (var i=0;i<localStorage.length;i++){ var k = localStorage.key(i); if (SYNC.test(k) && !remote[k]) pending[k] = localStorage.getItem(k); } }catch(e){}
-      saveMeta(); flush(); return changed; }); }
+      saveMeta(); flush();
+      /* every slip on the page listens for its keys: what the account brought shows at once (the sync reload below is held to one in 2 minutes) */
+      moved.forEach(function(k){ try { window.dispatchEvent(new StorageEvent('storage', {key: k, newValue: localStorage.getItem(k)})); } catch(e){} });
+      return changed; }); }
+  /* 12/19: coming back to a page that stayed open (another tab, the home-screen app, back/forward) asks the account again, so a slip changed
+     on another copy shows here without a reload (pull() tells every slip what moved) */
+  var lastPull = 0;
+  function repull(){ if (!user || !ready || document.hidden || Date.now() - lastPull < 4000) return; lastPull = Date.now(); if (Object.keys(pending).length) flush(); pull(); }
+  document.addEventListener('visibilitychange', repull); window.addEventListener('pageshow', function(e){ if (e.persisted) repull(); }); window.addEventListener('focus', repull);
   // ---- UI ----
   function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
   var slot = document.getElementById('bsacct'); if(!slot) return;
@@ -289,7 +303,7 @@ window.bsPushKeep = window.bsPushKeep || (function(){
     if (m.over21 || (u.app_metadata && u.app_metadata.provider === 'email')) return;
     sb.auth.updateUser({data: {over21: true, accepted_terms_at: new Date().toISOString()}}).then(function(){}, function(){}); });
   function toast(t){ var el = document.createElement('div'); el.textContent = t; el.style.cssText = 'position:fixed;left:50%;bottom:70px;transform:translateX(-50%);background:#1b1a17;color:#fff;padding:9px 14px;border-radius:999px;font:13px IBM Plex Sans,system-ui,sans-serif;z-index:120;box-shadow:0 8px 24px rgba(0,0,0,.3)'; document.body.appendChild(el); setTimeout(function(){ el.remove(); }, 3500); }
-  function onSession(s){ var u = s && s.user; if (u && (!user || user.id !== u.id)){ user = u; window.bsAccount.user = u; paint(); profLoad(); pull().then(function(changed){ ready = true; document.dispatchEvent(new CustomEvent('bs-account', {detail: {user: u, changed: changed}})); if (changed && !/\/me\//.test(location.pathname)){ toast('Synced from your account');
+  function onSession(s){ var u = s && s.user; if (u && (!user || user.id !== u.id)){ user = u; window.bsAccount.user = u; paint(); profLoad(); lastPull = Date.now(); pull().then(function(changed){ ready = true; document.dispatchEvent(new CustomEvent('bs-account', {detail: {user: u, changed: changed}})); if (changed && !/\/me\//.test(location.pathname)){ toast('Synced from your account');
         // 11/15 (owner video: the builder "freaking out flashing"): a page that rewrote a synced key on load made every pull look like a change, so
         // the page reloaded itself over and over. One sync reload per tab per 2 minutes; past that the synced data shows on the next visit.
         var last = 0; try { last = +sessionStorage.getItem('bs_sync_rl') || 0; } catch(e){}
