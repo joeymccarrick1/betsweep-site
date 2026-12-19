@@ -1,8 +1,8 @@
 {
  "news": [],
  "week": 15,
- "built": "Sat 12/19 1:18 PM",
- "checked": "2026-12-19T19:47:28Z",
+ "built": "Sat 12/19 1:29 PM",
+ "checked": "2026-12-19T20:12:37Z",
  "legs_checked": 1671,
  "moves": [
   {
@@ -19,7 +19,7 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-12-19 13:28",
+   "pulled": "2026-12-19 13:48",
    "detail": "Kaytron Allen anytime TD: FanDuel +1200 at build -> +280 now (+18.6 implied pts toward the model)"
   },
   {
@@ -36,7 +36,7 @@
    "value": true,
    "dir": "DRIFTED",
    "tier": "",
-   "pulled": "2026-12-19 13:28",
+   "pulled": "2026-12-19 13:48",
    "detail": "Emari Demercado anytime TD: FanDuel +400 at build -> +2000 now (-15.2 implied pts against us)"
   },
   {
@@ -53,7 +53,7 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-12-19 13:28",
+   "pulled": "2026-12-19 13:48",
    "detail": "Jaylen Wright anytime TD: FanDuel +2200 at build -> +420 now (+14.9 implied pts toward the model)"
   },
   {
@@ -70,7 +70,7 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-12-19 13:28",
+   "pulled": "2026-12-19 13:48",
    "detail": "Antonio Williams under rec 3.5: FanDuel -114 at build -> -174 now (+10.2 implied pts toward the model)"
   },
   {
@@ -87,8 +87,25 @@
    "value": true,
    "dir": "DRIFTED",
    "tier": "",
-   "pulled": "2026-12-19 13:28",
+   "pulled": "2026-12-19 13:48",
    "detail": "DJ Giddens anytime TD: FanDuel +550 at build -> +1800 now (-10.1 implied pts against us)"
+  },
+  {
+   "key": "Bijan Robinson|Rushing Yards|110",
+   "pl": "Bijan Robinson",
+   "m": "Rushing Yards",
+   "ln": 110.0,
+   "gid": "ATL-WAS",
+   "ko": 1797789600000,
+   "built": 230,
+   "now": 350.0,
+   "pts": -8.1,
+   "p": 0.2717,
+   "value": true,
+   "dir": "DRIFTED",
+   "tier": "",
+   "pulled": "2026-12-19 13:48",
+   "detail": "Bijan Robinson rush yds 110+: FanDuel +230 at build -> +350 now (-8.1 implied pts against us)"
   },
   {
    "key": "Chase Brown|2+ TD|1",
@@ -104,7 +121,7 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-12-19 13:28",
+   "pulled": "2026-12-19 13:48",
    "detail": "Chase Brown 2+ TD: FanDuel +450 at build -> +290 now (+7.5 implied pts toward the model)"
   },
   {
@@ -121,7 +138,7 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-12-19 13:28",
+   "pulled": "2026-12-19 13:48",
    "detail": "Zach Ertz under rec 1.5: FanDuel -114 at build -> -154 now (+7.4 implied pts toward the model)"
   },
   {
@@ -138,7 +155,7 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-12-19 13:28",
+   "pulled": "2026-12-19 13:48",
    "detail": "Chase Brown rush yds 70+: FanDuel +250 at build -> +178 now (+7.4 implied pts toward the model)"
   },
   {
@@ -155,7 +172,7 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-12-19 13:28",
+   "pulled": "2026-12-19 13:48",
    "detail": "Carnell Tate under rec 6.5: FanDuel -148 at build -> -200 now (+7.0 implied pts toward the model)"
   },
   {
@@ -172,7 +189,7 @@
    "value": true,
    "dir": "DRIFTED",
    "tier": "",
-   "pulled": "2026-12-19 13:28",
+   "pulled": "2026-12-19 13:48",
    "detail": "Antonio Williams rec yds 60+: FanDuel +225 at build -> +320 now (-7.0 implied pts against us)"
   },
   {
@@ -189,25 +206,8 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-12-19 13:28",
+   "pulled": "2026-12-19 13:48",
    "detail": "Kedon Slovis rush yds 15+: FanDuel +210 at build -> +162 now (+5.9 implied pts toward the model)"
-  },
-  {
-   "key": "Bijan Robinson|Rushing Yards|110",
-   "pl": "Bijan Robinson",
-   "m": "Rushing Yards",
-   "ln": 110.0,
-   "gid": "ATL-WAS",
-   "ko": 1797789600000,
-   "built": 230,
-   "now": 310.0,
-   "pts": -5.9,
-   "p": 0.2717,
-   "value": false,
-   "dir": "DRIFTED",
-   "tier": "",
-   "pulled": "2026-12-19 13:28",
-   "detail": "Bijan Robinson rush yds 110+: FanDuel +230 at build -> +310 now (-5.9 implied pts against us)"
   },
   {
    "key": "Jalen McMillan|Under Receptions|2",
@@ -223,7 +223,7 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-12-19 13:28",
+   "pulled": "2026-12-19 13:48",
    "detail": "Jalen McMillan under rec 1.5: FanDuel -108 at build -> -136 now (+5.7 implied pts toward the model)"
   },
   {
@@ -240,7 +240,7 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-12-19 13:28",
+   "pulled": "2026-12-19 13:48",
    "detail": "Seth McGowan rush yds 15+: FanDuel -192 at build -> -250 now (+5.7 implied pts toward the model)"
   },
   {
@@ -257,7 +257,7 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-12-19 13:28",
+   "pulled": "2026-12-19 13:48",
    "detail": "Max Klare long rec 15+: FanDuel +260 at build -> +200 now (+5.6 implied pts toward the model)"
   },
   {
@@ -274,7 +274,7 @@
    "value": true,
    "dir": "DRIFTED",
    "tier": "",
-   "pulled": "2026-12-19 13:28",
+   "pulled": "2026-12-19 13:48",
    "detail": "Tommy Tremble under rec 3.5: FanDuel -106 at build -> +116 now (-5.2 implied pts against us)"
   },
   {
@@ -291,25 +291,8 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-12-19 13:28",
+   "pulled": "2026-12-19 13:48",
    "detail": "Josh Williams under rec 1.5: FanDuel +146 at build -> +118 now (+5.2 implied pts toward the model)"
-  },
-  {
-   "key": "Rhamondre Stevenson|Rushing Yards|70",
-   "pl": "Rhamondre Stevenson",
-   "m": "Rushing Yards",
-   "ln": 70.0,
-   "gid": "KC-NE",
-   "ko": 1797902100000,
-   "built": 350,
-   "now": 265.0,
-   "pts": 5.2,
-   "p": 0.1921,
-   "value": false,
-   "dir": "SHORTENED",
-   "tier": "",
-   "pulled": "2026-12-19 13:28",
-   "detail": "Rhamondre Stevenson rush yds 70+: FanDuel +350 at build -> +265 now (+5.2 implied pts toward the model)"
   },
   {
    "key": "Xavier Restrepo|Under Receptions|4",
@@ -325,7 +308,7 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-12-19 13:28",
+   "pulled": "2026-12-19 13:48",
    "detail": "Xavier Restrepo under rec 3.5: FanDuel -114 at build -> -140 now (+5.1 implied pts toward the model)"
   },
   {
@@ -342,7 +325,7 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-12-19 13:28",
+   "pulled": "2026-12-19 13:48",
    "detail": "Kaytron Allen first TD: FanDuel +8000 at build -> +1500 now (+5.0 implied pts toward the model)"
   },
   {
@@ -359,7 +342,7 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-12-19 13:28",
+   "pulled": "2026-12-19 13:48",
    "detail": "Ben Yurosek rec yds 20+: FanDuel +350 at build -> +270 now (+4.8 implied pts toward the model)"
   },
   {
@@ -376,7 +359,7 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-12-19 13:28",
+   "pulled": "2026-12-19 13:48",
    "detail": "DeMario Douglas rec yds 30+: FanDuel +174 at build -> +142 now (+4.8 implied pts toward the model)"
   },
   {
@@ -393,7 +376,7 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-12-19 13:28",
+   "pulled": "2026-12-19 13:48",
    "detail": "Tommy Tremble rec 6+: FanDuel +350 at build -> +270 now (+4.8 implied pts toward the model)"
   },
   {
@@ -410,7 +393,7 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-12-19 13:28",
+   "pulled": "2026-12-19 13:48",
    "detail": "Jacob Saylors anytime TD: FanDuel +4000 at build -> +1300 now (+4.7 implied pts toward the model)"
   },
   {
@@ -427,7 +410,7 @@
    "value": false,
    "dir": "DRIFTED",
    "tier": "",
-   "pulled": "2026-12-19 13:28",
+   "pulled": "2026-12-19 13:48",
    "detail": "James Cook long rec 15+: FanDuel +280 at build -> +360 now (-4.6 implied pts against us)"
   },
   {
@@ -444,7 +427,7 @@
    "value": true,
    "dir": "DRIFTED",
    "tier": "",
-   "pulled": "2026-12-19 13:28",
+   "pulled": "2026-12-19 13:48",
    "detail": "Justice Hill under rec 2.5: FanDuel +104 at build -> +124 now (-4.4 implied pts against us)"
   },
   {
@@ -461,7 +444,7 @@
    "value": true,
    "dir": "DRIFTED",
    "tier": "",
-   "pulled": "2026-12-19 13:28",
+   "pulled": "2026-12-19 13:48",
    "detail": "DeMario Douglas under rec 2.5: FanDuel -166 at build -> -138 now (-4.4 implied pts against us)"
   },
   {
@@ -478,7 +461,7 @@
    "value": true,
    "dir": "DRIFTED",
    "tier": "",
-   "pulled": "2026-12-19 13:28",
+   "pulled": "2026-12-19 13:48",
    "detail": "Jahmyr Gibbs under rec 3.5: FanDuel -136 at build -> -114 now (-4.4 implied pts against us)"
   },
   {
@@ -495,7 +478,7 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-12-19 13:28",
+   "pulled": "2026-12-19 13:48",
    "detail": "Jonnu Smith rec yds 30+: FanDuel +300 at build -> +240 now (+4.4 implied pts toward the model)"
   },
   {
@@ -512,7 +495,7 @@
    "value": false,
    "dir": "DRIFTED",
    "tier": "",
-   "pulled": "2026-12-19 13:28",
+   "pulled": "2026-12-19 13:48",
    "detail": "Jerry Jeudy anytime TD: FanDuel +440 at build -> +600 now (-4.2 implied pts against us)"
   },
   {
@@ -529,7 +512,7 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-12-19 13:28",
+   "pulled": "2026-12-19 13:48",
    "detail": "Chase Brown first TD: FanDuel +550 at build -> +410 now (+4.2 implied pts toward the model)"
   },
   {
@@ -546,7 +529,7 @@
    "value": false,
    "dir": "DRIFTED",
    "tier": "",
-   "pulled": "2026-12-19 13:28",
+   "pulled": "2026-12-19 13:48",
    "detail": "Woody Marks rush yds 60+: FanDuel +250 at build -> +310 now (-4.2 implied pts against us)"
   },
   {
@@ -563,8 +546,25 @@
    "value": false,
    "dir": "DRIFTED",
    "tier": "",
-   "pulled": "2026-12-19 13:28",
+   "pulled": "2026-12-19 13:48",
    "detail": "Blake Corum rush yds 125+: FanDuel +205 at build -> +250 now (-4.2 implied pts against us)"
+  },
+  {
+   "key": "Rhamondre Stevenson|Rushing Yards|70",
+   "pl": "Rhamondre Stevenson",
+   "m": "Rushing Yards",
+   "ln": 70.0,
+   "gid": "KC-NE",
+   "ko": 1797902100000,
+   "built": 350,
+   "now": 280.0,
+   "pts": 4.1,
+   "p": 0.1921,
+   "value": false,
+   "dir": "SHORTENED",
+   "tier": "",
+   "pulled": "2026-12-19 13:48",
+   "detail": "Rhamondre Stevenson rush yds 70+: FanDuel +350 at build -> +280 now (+4.1 implied pts toward the model)"
   },
   {
    "key": "Emari Demercado|First TD|1",
@@ -580,7 +580,7 @@
    "value": false,
    "dir": "DRIFTED",
    "tier": "",
-   "pulled": "2026-12-19 13:28",
+   "pulled": "2026-12-19 13:48",
    "detail": "Emari Demercado first TD: FanDuel +1800 at build -> +8000 now (-4.0 implied pts against us)"
   },
   {
@@ -597,7 +597,7 @@
    "value": false,
    "dir": "DRIFTED",
    "tier": "",
-   "pulled": "2026-12-19 13:28",
+   "pulled": "2026-12-19 13:48",
    "detail": "Calvin Ridley long rec 15+: FanDuel +200 at build -> +240 now (-3.9 implied pts against us)"
   },
   {
@@ -614,7 +614,7 @@
    "value": false,
    "dir": "DRIFTED",
    "tier": "",
-   "pulled": "2026-12-19 13:28",
+   "pulled": "2026-12-19 13:48",
    "detail": "Patrick Mahomes rush yds 20+: FanDuel +320 at build -> +400 now (-3.8 implied pts against us)"
   },
   {
@@ -631,7 +631,7 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-12-19 13:28",
+   "pulled": "2026-12-19 13:48",
    "detail": "Gunnar Helm under rec 3.5: FanDuel -154 at build -> -180 now (+3.7 implied pts toward the model)"
   },
   {
@@ -648,7 +648,7 @@
    "value": false,
    "dir": "DRIFTED",
    "tier": "",
-   "pulled": "2026-12-19 13:28",
+   "pulled": "2026-12-19 13:48",
    "detail": "Michael Mayer rec yds 40+: FanDuel +225 at build -> +270 now (-3.7 implied pts against us)"
   },
   {
@@ -665,7 +665,7 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-12-19 13:28",
+   "pulled": "2026-12-19 13:48",
    "detail": "Emeka Egbuka under rec 4.5: FanDuel -136 at build -> -158 now (+3.6 implied pts toward the model)"
   },
   {
@@ -682,7 +682,7 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-12-19 13:28",
+   "pulled": "2026-12-19 13:48",
    "detail": "DeMario Douglas rec 4+: FanDuel +280 at build -> +235 now (+3.5 implied pts toward the model)"
   },
   {
@@ -699,7 +699,7 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-12-19 13:28",
+   "pulled": "2026-12-19 13:48",
    "detail": "Chris Bell rec yds 25+: FanDuel -106 at build -> -122 now (+3.5 implied pts toward the model)"
   },
   {
@@ -716,7 +716,7 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-12-19 13:28",
+   "pulled": "2026-12-19 13:48",
    "detail": "Jonathon Brooks rush yds 15+: FanDuel +124 at build -> +108 now (+3.4 implied pts toward the model)"
   },
   {
@@ -733,7 +733,7 @@
    "value": false,
    "dir": "DRIFTED",
    "tier": "",
-   "pulled": "2026-12-19 13:28",
+   "pulled": "2026-12-19 13:48",
    "detail": "Tyler Allgeier 2+ TD: FanDuel +700 at build -> +1000 now (-3.4 implied pts against us)"
   },
   {
@@ -750,7 +750,7 @@
    "value": false,
    "dir": "DRIFTED",
    "tier": "",
-   "pulled": "2026-12-19 13:28",
+   "pulled": "2026-12-19 13:48",
    "detail": "Audric Estime rush yds 40+: FanDuel +260 at build -> +310 now (-3.4 implied pts against us)"
   },
   {
@@ -767,7 +767,7 @@
    "value": false,
    "dir": "DRIFTED",
    "tier": "",
-   "pulled": "2026-12-19 13:28",
+   "pulled": "2026-12-19 13:48",
    "detail": "Carnell Tate rec 9+: FanDuel +350 at build -> +430 now (-3.4 implied pts against us)"
   },
   {
@@ -784,7 +784,7 @@
    "value": true,
    "dir": "DRIFTED",
    "tier": "",
-   "pulled": "2026-12-19 13:28",
+   "pulled": "2026-12-19 13:48",
    "detail": "Zay Flowers under rec 5.5: FanDuel -114 at build -> +100 now (-3.3 implied pts against us)"
   },
   {
@@ -801,7 +801,7 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-12-19 13:28",
+   "pulled": "2026-12-19 13:48",
    "detail": "James Cook under rec 1.5: FanDuel -114 at build -> -130 now (+3.3 implied pts toward the model)"
   },
   {
@@ -818,7 +818,7 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-12-19 13:28",
+   "pulled": "2026-12-19 13:48",
    "detail": "Travis Kelce under rec 3.5: FanDuel +112 at build -> -102 now (+3.3 implied pts toward the model)"
   },
   {
@@ -835,7 +835,7 @@
    "value": true,
    "dir": "DRIFTED",
    "tier": "",
-   "pulled": "2026-12-19 13:28",
+   "pulled": "2026-12-19 13:48",
    "detail": "Germie Bernard rec yds 30+: FanDuel +158 at build -> +182 now (-3.3 implied pts against us)"
   },
   {
@@ -852,7 +852,7 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-12-19 13:28",
+   "pulled": "2026-12-19 13:48",
    "detail": "Ashton Dulin long rec 15+: FanDuel +120 at build -> +105 now (+3.3 implied pts toward the model)"
   },
   {
@@ -869,8 +869,25 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-12-19 13:28",
+   "pulled": "2026-12-19 13:48",
    "detail": "Tommy Tremble rec yds 60+: FanDuel +270 at build -> +230 now (+3.3 implied pts toward the model)"
+  },
+  {
+   "key": "Bijan Robinson|Anytime TD|1",
+   "pl": "Bijan Robinson",
+   "m": "Anytime TD",
+   "ln": 1.0,
+   "gid": "ATL-WAS",
+   "ko": 1797789600000,
+   "built": -155,
+   "now": -135.0,
+   "pts": -3.3,
+   "p": 0.5596,
+   "value": false,
+   "dir": "DRIFTED",
+   "tier": "",
+   "pulled": "2026-12-19 13:48",
+   "detail": "Bijan Robinson anytime TD: FanDuel -155 at build -> -135 now (-3.3 implied pts against us)"
   },
   {
    "key": "James Cook|Receiving Yards|5",
@@ -886,7 +903,7 @@
    "value": false,
    "dir": "DRIFTED",
    "tier": "",
-   "pulled": "2026-12-19 13:28",
+   "pulled": "2026-12-19 13:48",
    "detail": "James Cook rec yds 5+: FanDuel -250 at build -> -215 now (-3.2 implied pts against us)"
   },
   {
@@ -903,7 +920,7 @@
    "value": true,
    "dir": "DRIFTED",
    "tier": "",
-   "pulled": "2026-12-19 13:28",
+   "pulled": "2026-12-19 13:48",
    "detail": "Calvin Ridley rec yds 15+: FanDuel +130 at build -> +148 now (-3.2 implied pts against us)"
   },
   {
@@ -920,7 +937,7 @@
    "value": false,
    "dir": "DRIFTED",
    "tier": "",
-   "pulled": "2026-12-19 13:28",
+   "pulled": "2026-12-19 13:48",
    "detail": "Jaylen Warren rush yds 90+: FanDuel +270 at build -> +320 now (-3.2 implied pts against us)"
   },
   {
@@ -937,7 +954,7 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-12-19 13:28",
+   "pulled": "2026-12-19 13:48",
    "detail": "Andrei Iosivas under rec 1.5: FanDuel -200 at build -> -230 now (+3.0 implied pts toward the model)"
   }
  ]
