@@ -253,6 +253,10 @@
   function sportsOf(L){ var t = []; L.forEach(function(l){ var s = l.sp === 'nfl' ? 'NFL' : XTAG[l.sp] || l.sp; if (t.indexOf(s) < 0) t.push(s); }); return t.join(' + '); }
   function setup(){
     var card = document.getElementById('import'); if (!card) return; var out = document.getElementById('impout'), inp = card.querySelector('input[type=file]');
+    // 12/19: a visitor who already has saved slips knows the way - the card folds to one line (CARD_HTML)
+    try { var hasS = (JSON.parse(localStorage.getItem('bs_xslips') || '[]') || []).length > 0;
+      for (var ki = 0; !hasS && ki < localStorage.length; ki++){ var kk = localStorage.key(ki); if (/^bs_slips_w\d+$/.test(kk) && (JSON.parse(localStorage.getItem(kk) || '[]') || []).length) hasS = true; }
+      if (hasS && card.classList.contains('impbar')) card.classList.add('small'); } catch (eS) {}
     // owner 11/22 2:09 AM ("batch import multiple slips to save multiple betslips all at once"): PEND is the queue of screenshots read
     // and not saved yet. Several pictures can be chosen at once, or added one after another (a phone pastes one picture at a time);
     // one picture looks and works as it always has, two or more get a block each and a single "Save N slips" button.

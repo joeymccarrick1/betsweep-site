@@ -830,4 +830,37 @@ window.bsPushKeep = window.bsPushKeep || (function(){
       cb(m); }, function(){ cb({}); }); } catch(e){ cb({}); } };
 })();
 
+(function(){
+  if(typeof window === 'undefined' || window.__bsImpN) return; window.__bsImpN = 1;
+  var GO = 'bs_fdgo', REST = 'bs_impn', path = location.pathname.replace(/index\.html$/, ''), tap = 0;
+  function get(k){ try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch(e){ return null; } }
+  function set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+  function track(a, p){ try { if(window.bsTrack) window.bsTrack(a, p || {}); } catch(e){} }
+  /* a FanDuel link tapped (the Tailgate sheet's replay included) and then the page left for the book */
+  document.addEventListener('click', function(e){ var a = e.target && e.target.closest && e.target.closest('a[href]'); if(!a) return;
+    if(/^https?:\/\/[^\/]*fanduel\.com\//i.test(a.getAttribute('href') || '')) tap = Date.now(); }, true);
+  var wo = window.open; try { window.open = function(u){ if(/^https?:\/\/[^\/]*fanduel\.com\//i.test(String(u || ''))) tap = Date.now(); return wo.apply(window, arguments); }; } catch(e){}
+  function left(){ if(tap && Date.now() - tap < 15000){ set(GO, {t: tap}); tap = 0; } }
+  document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'hidden') left(); else setTimeout(back, 600); });
+  addEventListener('pagehide', left);
+  addEventListener('pageshow', function(){ setTimeout(back, 900); });
+  function asked(){ try { return !!sessionStorage.getItem('bs_went'); } catch(e){ return false; } }
+  var el = null;
+  function back(){ var g = get(GO); if(!g || !g.t || g.shown || el) return; var age = Date.now() - g.t;
+    if(age < 20000) return; if(age > 2 * 3600e3){ try { localStorage.removeItem(GO); } catch(e){} return; }
+    if(/^\/me\/?$/.test(path) || asked()) return;
+    var r = get(REST) || {}; if(r.until && Date.now() < r.until) return;
+    g.shown = 1; set(GO, g); show(); }
+  function show(){ var st = document.createElement('style'); st.textContent = "\n.impn{position:fixed;left:10px;right:10px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:130;max-width:500px;margin:0 auto;background:#0D171E;color:#fff;border-radius:16px;padding:14px 14px 12px;box-shadow:0 10px 30px rgba(0,0,0,.35);font-family:inherit;transform:translateY(12px);opacity:0;transition:transform .2s,opacity .2s}\n.impn.in{transform:none;opacity:1}\n@media (prefers-reduced-motion: reduce){.impn{transition:none}}\n.impn .r{display:flex;gap:12px;align-items:center} .impn .ic{font-size:28px;line-height:1} .impn b{display:block;font-size:16px;line-height:1.25}\n.impn .r span{font-size:13px;line-height:1.4;opacity:.85}\n.impn .f{display:flex;gap:8px;margin-top:12px} .impn .f a,.impn .f button{font:inherit;font-weight:800;font-size:15px;border-radius:10px;padding:11px 14px;text-align:center;cursor:pointer}\n.impn .f a{flex:1;background:#D23A2C;color:#fff;text-decoration:none} .impn .f button{background:none;color:#fff;border:1px solid rgba(255,255,255,.35)}\n"; (document.head || document.documentElement).appendChild(st);
+    el = document.createElement('div'); el.className = 'impn'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Placed it on FanDuel?');
+    el.innerHTML = '<div class="r"><div class="ic" aria-hidden="true">🧾</div><div><b>Placed it on FanDuel?</b><span>Screenshot the slip and add it. We\'ll sweat every leg on Live and grade it.</span></div></div>'
+      + '<div class="f"><a href="/me/#import" data-impn="add">Add screenshot</a><button type="button" data-impn="no">Not now</button></div>';
+    document.body.appendChild(el); requestAnimationFrame(function(){ el.classList.add('in'); }); track('imp_nudge_shown');
+    el.addEventListener('click', function(e){ var b = e.target.closest('[data-impn]'); if(!b) return; var a = b.getAttribute('data-impn'), r = get(REST) || {};
+      track('imp_nudge', {a: a});
+      if(a === 'no'){ r.no = (r.no || 0) + 1; if(r.no >= 2){ r.until = Date.now() + 7 * 864e5; r.no = 0; } set(REST, r); el.remove(); el = null; }
+      else { r.no = 0; set(REST, r); } }); }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(back, 900); }); else setTimeout(back, 900);
+})();
+
 (function(){var b=document.getElementById("bsswn");if(!b||!window.fetch)return;var a=b.parentNode,K="bs_sweepseen",onT=location.pathname.indexOf("/today/")===0;function cday(t){return new Intl.DateTimeFormat("en-CA",{timeZone:"America/Chicago",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(t));}function seen(){try{var s=JSON.parse(localStorage.getItem(K)||"[]");return Array.isArray(s)?s:[];}catch(e){return[];}}function mark(ks){var s=seen();ks.forEach(function(k){if(s.indexOf(k)<0)s.push(k);});try{localStorage.setItem(K,JSON.stringify(s.slice(-20)));}catch(e){}}fetch("/b/sweepdot.json").then(function(r){return r.ok?r.json():[];}).then(function(d){var now=+(new URLSearchParams(location.search).get("swnow"))||Date.now(),today=cday(now);var ks=(Array.isArray(d)?d:[]).filter(function(p){var day=+p.ko>0?cday(+p.ko):String(p.p||"").slice(0,10);return p&&p.k&&day===today;}).map(function(p){return p.k;});if(!ks.length)return;if(onT){mark(ks);return;}var s=seen();if(ks.every(function(k){return s.indexOf(k)>=0;}))return;b.hidden=false;a.setAttribute("aria-label","BetSweep: Today. New Daily Sweep posted");a.setAttribute("title","New Daily Sweep: tap for Today");a.addEventListener("click",function(){mark(ks);});}).catch(function(){});})();
