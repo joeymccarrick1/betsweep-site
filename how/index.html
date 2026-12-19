@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>/* owner 12/17: no page zoom on iPhone. Safari zooms in when a box under 16px gets a tap; maximum-scale stops that, and iOS still lets you pinch-zoom (Android left as is: it never zooms on a tap, and there the setting would block pinch) */try{if(/iP(hone|ad|od)/.test(navigator.platform+" "+navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)){var _vp=document.querySelector('meta[name="viewport"]');if(_vp)_vp.setAttribute("content",_vp.getAttribute("content")+", maximum-scale=1")}}catch(e){}</script>
-<meta name="description" content="How the BetSweep model prices FanDuel props, what the graded weeks showed, and how we build the slips we post.">
+<meta name="description" content="How the BetSweep model prices NFL props, what the graded weeks showed, and how we build the slips we post. Every other sport has its own page.">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -14,12 +14,12 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="BetSweep">
 <link rel="canonical" href="https://betsweep.co/how/">
 <meta property="og:type" content="website"><meta property="og:site_name" content="BetSweep">
-<meta property="og:title" content="How BetSweep picks"><meta property="og:description" content="How the BetSweep model prices FanDuel props, what the graded weeks showed, and how we build the slips we post.">
+<meta property="og:title" content="How BetSweep picks"><meta property="og:description" content="How the BetSweep model prices NFL props, what the graded weeks showed, and how we build the slips we post. Every other sport has its own page.">
 <meta property="og:url" content="https://betsweep.co/how/"><meta property="og:image" content="https://betsweep.co/og.jpg">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="How BetSweep picks">
-<meta name="twitter:description" content="How the BetSweep model prices FanDuel props, what the graded weeks showed, and how we build the slips we post."><meta name="twitter:image" content="https://betsweep.co/og.jpg">
+<meta name="twitter:description" content="How the BetSweep model prices NFL props, what the graded weeks showed, and how we build the slips we post. Every other sport has its own page."><meta name="twitter:image" content="https://betsweep.co/og.jpg">
 <script>window.__BS_ACCOUNT={url:"https://fuwiqijgkgbzvnfnsans.supabase.co",key:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ1d2lxaWpna2dienZuZm5zYW5zIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1NDMxNzMsImV4cCI6MjEwODExOTE3M30.cHHSmNne8GWkMvVO5n3DRIyrmC2D0hmpI8DNbOxs7eU",google:true,apple:false,phone:false};</script>
-<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script defer src="/account.js?v=5fae00f13c"></script><script defer src="/risk.js?v=2c7e7711db"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script defer src="/account.js?v=008732f48a"></script><script defer src="/risk.js?v=2c7e7711db"></script>
 <link rel="preload" href="/s/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/s/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin><title>How BetSweep picks</title>
 <style>
 /* Layout: BetSweep chalkboard. Dark navy ground with chalk play-diagram texture, cream type, one red swoosh per card.
@@ -63,7 +63,7 @@ a{color:var(--ink)}
 .how ul{margin:0 0 12px 18px;padding:0} .how li{margin:4px 0}
 .how .box{background:var(--chalk);border-left:3px solid var(--red);border-radius:0 8px 8px 0;padding:10px 14px;margin:10px 0 14px}
 .how a{color:var(--red);font-weight:700;text-decoration:none}
-.how .fine{font-size:12.5px;color:var(--mute)}
+.how .hsp{font-size:14px;color:var(--mute)} .how .fine{font-size:12.5px;color:var(--mute)}
 .how .src li{margin:7px 0} .how .lic{color:var(--mute);font-size:13px} .how .lic a{font-weight:600}
 </style>
 <link rel="stylesheet" href="/s/site-44111b1dd1.css"></head>
@@ -95,7 +95,8 @@ setTimeout(function(){if(!(v.currentTime>0))still();},1200);
 <script>(function(){var n=document.getElementById("sitenav"),d=document.documentElement.style;d.setProperty("--bs-inset","0px");d.setProperty("--bs-top","0px");var r=n.getBoundingClientRect(),l=Math.round(r.left),t=Math.round(r.top+(window.scrollY||0));if(l>0)d.setProperty("--bs-inset",l+"px");if(t>0&&t<40)d.setProperty("--bs-top",t+"px");var a=n.querySelector(".tabs a.on"),tb=n.querySelector(".tabs");if(a&&tb&&tb.scrollWidth>tb.clientWidth)tb.scrollLeft=a.offsetLeft-tb.offsetLeft-40;})();</script>
 <div class="how">
 <h1>How BetSweep picks</h1>
-<p class="lead">BetSweep is a projection model that prices every FanDuel prop. Everything on the site is graded every Tuesday against the box scores, in public, at the odds we showed. This page is what the grades say and how we pick.</p>
+<p class="lead">This is the NFL page. On the NFL boards BetSweep is a projection model that prices every player prop FanDuel posts, with DraftKings and Hard Rock beside it. Every NFL pick is graded every Tuesday against the box scores, in public, at the odds we showed. This page is what the grades say and how we pick.</p>
+<p class="hsp">Every sport has its own page, in its own terms: <a href="/nba/how/">NBA</a> · <a href="/nhl/how/">NHL</a> · <a href="/cbb/how/">College basketball</a> · <a href="/cfb/how/">College football</a> · <a href="/epl/how/">Soccer</a>. Picking a sport at the top brings you to its page.</p>
 
 <h2>Where the numbers come from</h2>
 <p>Every player gets a projection for the week: yards, catches, touchdowns, fantasy points. It starts from his own season and recent games, then adjusts for the literal matchup — how his offense ranks in that stat against how the opponent's defense ranks at allowing it — the game's expected script (FanDuel's spread and total, which beat our own formula at predicting endings), injuries and who fills in, weather at kickoff, and red-zone and snap usage.</p>
@@ -115,7 +116,8 @@ setTimeout(function(){if(!(v.currentTime>0))still();},1200);
 
 <h2>So this is how we pick</h2>
 <ul>
-<li><b>The slips we post are short and built from favorites.</b> About three legs priced between −130 and −199 that multiply to roughly +300. We used to build them from four heavier favorites at −300 to −200; through Week 10 the legs our model liked at −200 or shorter hit 60% against a 72% price, and the ones it liked at longer prices hit 76% (71 legs, a small sample), so from Week 11 we are trying the lighter shape and grading it in public. A favorite does not go in because it is a favorite: the matchup, the model's projection and the way we expect the game to go all have to point the same way, and the leg has to pass the builder's risk check. A leg tagged "some risk" or "high risk" stays out.</li>
+<li><b>The slips we post are short and built from favorites.</b> About three legs priced between −130 and −199 that multiply to roughly +300. We used to build them from four heavier favorites at −300 to −200; through Week 10 the legs our model liked at −200 or shorter hit 60% against a 72% price, and the ones it liked at longer prices hit 76% (71 legs, a small sample), so from Week 11 our slips use the lighter shape, graded in public. A favorite does not go in because it is a favorite: the matchup, the model's projection and the way we expect the game to go all have to point the same way, and the leg has to pass the builder's risk check. A leg tagged "some risk" or "high risk" stays out.</li>
+<li><b>The Daily Sweep is every sport.</b> Each day it looks at every game on the site, NFL included, for the best legs in that shape, and each leg has to be on FanDuel, DraftKings and Hard Rock so anyone can tail it. Thursday, Sunday and Monday night NFL games get their own primetime Sweep too.</li>
 <li><b>Overs by default, unders when the game calls for them.</b> When a game's "Sweep says" read is a low-scoring one, that game's slip takes unders.</li>
 <li><b>Touchdowns in the right spots.</b> A running back in a good matchup, or an either-or leg on a team's top two targets when we already like them for yards and catches.</li>
 <li><b>Model's Best is the plus-money list.</b> +150 or longer, model 5+ points over the price, in the markets that have paid. Even-money lines where the model is 8+ points over are shown and tracked, not pushed: so far those overs have hit 55% against a 53% price (294 legs).</li>
@@ -137,7 +139,7 @@ setTimeout(function(){if(!(v.currentTime>0))still();},1200);
 <ul class="src">
 <li><a href="https://github.com/nflverse/nflverse-data">nflverse</a>: NFL schedules, rosters, weekly player stats, play-by-play, snap counts and the league's injury file. <span class="lic">Shared under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</span></li>
 <li><a href="https://github.com/nflverse/nflverse-data/releases/tag/ftn_charting">FTN Data via nflverse</a>: play charting (blitzes, men in the box, play action, motion, screens and RPOs) on team pages and game previews. <span class="lic">Charting: FTN Data via nflverse (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>). Tables built from it are shared under the same license.</span></li>
-<li><a href="https://www.espn.com/">ESPN</a>: live scores and box scores, injury reports, inactives, depth charts and weekly fantasy projections, plus scores, lineups and match stats for the NBA, college football and soccer.</li>
+<li><a href="https://www.espn.com/">ESPN</a>: live scores and box scores, injury reports, inactives, depth charts and weekly fantasy projections, plus scores, lineups, injury reports and box scores for the NBA, NHL, MLB, college basketball, college football and soccer.</li>
 <li>News desk: player and team news from <a href="https://www.rotowire.com/">RotoWire</a>, <a href="https://www.espn.com/nfl/">ESPN</a>, <a href="https://www.cbssports.com/nfl/">CBS Sports</a>, <a href="https://sports.yahoo.com/nfl/">Yahoo Sports</a>, <a href="https://www.nbcsports.com/nfl/profootballtalk">ProFootballTalk</a> and <a href="https://www.nfl.com/">NFL.com</a>. Each note names its source and when it was posted.</li>
 <li><a href="https://sleeper.com/">Sleeper</a>: your leagues and rosters when you import them, and weekly projections. Sleeper's and ESPN's projections are the outside forecasts the model is compared with.</li>
 <li><a href="https://the-odds-api.com/">The Odds API</a>: sportsbook prices from FanDuel, DraftKings and Hard Rock.</li>
@@ -145,7 +147,10 @@ setTimeout(function(){if(!(v.currentTime>0))still();},1200);
 <li>Weekly WR-vs-CB matchups: which cornerback each receiver is expected to face.</li>
 <li><a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a>: kickoff forecasts for NFL and soccer games. <span class="lic">Shared under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</span></li>
 <li><a href="https://www.weather.gov/">National Weather Service</a>: a second NFL forecast, and the weather station reports we grade our forecasts against. <span class="lic">U.S. government data.</span></li>
-<li><a href="https://github.com/sportsdataverse/sportsdataverse-data">SportsDataverse</a>: NBA box scores and schedules, and college football schedules and final scores, compiled from ESPN.</li>
+<li><a href="https://github.com/sportsdataverse/sportsdataverse-data">SportsDataverse</a>: NBA and NHL box scores, rosters and schedules, and college basketball and college football schedules and final scores, compiled from ESPN.</li>
+<li><a href="https://www.mlb.com/">MLB</a>: box scores, lineups and probable pitchers for the MLB boards in season.</li>
+<li><a href="https://www.retrosheet.org/">Retrosheet</a>: MLB play-by-play history the MLB player model is built and tested on. <span class="lic">The information used here was obtained free of charge from and is copyrighted by Retrosheet. Interested parties may contact Retrosheet at "www.retrosheet.org".</span></li>
+<li>Past closing lines (SportsbookReviewsOnline): used only to test our NBA, NHL and MLB numbers against the market.</li>
 <li><a href="https://fantasy.premierleague.com/">Fantasy Premier League</a>: Premier League player availability, chance of playing and injury news.</li>
 <li><a href="https://github.com/olbauday/FPL-Elo-Insights">FPL-Elo-Insights</a>: Premier League match history, including goals, expected goals, shots and minutes.</li>
 </ul>
@@ -153,6 +158,6 @@ setTimeout(function(){if(!(v.currentTime>0))still();},1200);
 </div>
 <nav class="nx" aria-label="Where to next"><h2>Where to next</h2><div class="nxl"><a href="/guide/"><b>How to read BetSweep</b><small>Colors, ranks, edge</small></a><a href="/season/"><b>Season</b><small>The running record</small></a><a href="/best/"><b>Model&#x27;s Best</b><small>Start with the picks</small></a></div></nav>
 <p style="max-width:1360px;margin:10px auto 40px;padding:0 16px;color:var(--mute);font-size:12px;line-height:1.5">Information and analysis only, not betting advice; no outcome is guaranteed. 21+ (18+ where permitted). Problem gambling help: 1-800-GAMBLER. BetSweep is not affiliated with FanDuel or the NFL. Follow <a href="https://x.com/bet_sweep" style="color:var(--ink)">@bet_sweep on X</a> and <a href="https://www.instagram.com/bet_sweep" style="color:var(--ink)">Instagram</a>. Questions, corrections or a leg that graded wrong: <a href="mailto:support@betsweep.co" style="color:var(--ink)">support@betsweep.co</a>. BetSweep may earn a commission when you bet through links on this site; it never changes a pick or a grade (<a href="/responsible-gambling/" style="color:var(--ink)">disclosures</a>). © 2026 BetSweep LLC. BetSweep™ is a trademark of BetSweep LLC (U.S. Serial No. 50169404). · <a href="/guide/" style="color:var(--ink)">How to read BetSweep</a> · <a href="/how/#data" style="color:var(--ink)">Data sources</a> · <a href="/terms/" style="color:var(--ink)">Terms</a> · <a href="/privacy/" style="color:var(--ink)">Privacy</a> · <a href="/responsible-gambling/" style="color:var(--ink)">Responsible gambling</a>.</p><nav class="apptabs" aria-label="app tabs"><a href="/" class=""><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/><circle cx="12" cy="12" r="9"/></svg><span>Builder</span></a><a href="/boards/" class=""><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg><span>Boards</span></a><a href="/team/" class=""><svg viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1.5A3.5 3.5 0 0 0 7.5 11M17 6h3v1.5A3.5 3.5 0 0 1 16.5 11"/><path d="M12 14v3M8.5 20h7M10 17h4v3h-4z"/></svg><span>Fantasy</span></a><a href="/live/" class=""><svg viewBox="0 0 24 24"><path d="M4 12h3l2-6 4 12 2-6h5"/></svg><span>Live</span></a><a href="/social/" class=""><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.5c2.6 0 4.3 1.6 4.8 4.5"/></svg><span>Tailgate</span></a></nav>
-<script src="/s/app-e3b25824b0.js" defer></script>
+<script src="/s/app-02fc5afff1.js" defer></script>
 </body>
 </html>

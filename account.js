@@ -185,7 +185,8 @@ window.bsPushKeep = window.bsPushKeep || (function(){
       // way to the page from the menu, so the menu gets one line for it (the page works without an account: this browser's slips, record, theme).
       var tabs2 = document.querySelector('.sitenav .tabs'); if (tabs2 && !tabs2.querySelector('.mme')){ var mm = document.createElement('a'); mm.href = '/me/'; mm.className = 'mme' + (location.pathname.indexOf('/me/') === 0 ? ' on' : ''); mm.textContent = 'My BetSweep'; tabs2.appendChild(mm); } } }
   var dlg = null;
-  window.bsAccount.signIn = function(o){ openDlg(o || {}); };   // 11/30: Messages (and any page) can open the sign-in box
+  window.bsAccount.signIn = function(o){ openDlg(o || {}); };
+  window.bsAccount.oauth = function(provider, from){ if(!dlg) build(); window.bsAccount._oauth(provider, from); };   // 11/30: Messages (and any page) can open the sign-in box
   /* owner 12/17 ("rebuild the whole box", after "it seems very clunky"): one box for new and returning readers, in three steps.
      1. "Sign in or create your free account": what an account gets you, the email, "Email me a code", Google / Apple when switched on
         (GOOGLE / APPLE above, each needs its provider set up in Supabase), and "Use my phone number instead" when PHONE is on, and one line that continuing confirms 21+ and the Terms
@@ -202,7 +203,7 @@ window.bsPushKeep = window.bsPushKeep || (function(){
   var DLG_H = 'Sign in or create your free account', DLG_P = '', dlgFrom = 'header', CODE_LEN = 8, WELCOME = 'bs_si_welcome';
   var DLG_WHY = '<ul class="why"><li>Your saved slips on every device</li><li>A push the moment a slip cashes</li><li>Your record, graded every week</li></ul>';
   function strack(n, p){ try { if(window.bsTrack) window.bsTrack(n, p || {}); } catch(e){} }
-  function wantWelcome(){ try { if(dlgFrom === 'cash' || dlgFrom === 'watch') return; localStorage.setItem(WELCOME, JSON.stringify({t: Date.now()})); } catch(e){} }
+  function wantWelcome(){ try { if(dlgFrom === 'cash' || dlgFrom === 'watch' || dlgFrom === 'nudge') return;   /* tgnudge.py shows its own sheet after a sign-in it started */ localStorage.setItem(WELCOME, JSON.stringify({t: Date.now()})); } catch(e){} }
   function step(n){ if(!dlg) return; [].forEach.call(dlg.querySelectorAll('[data-step]'), function(el){ el.hidden = el.getAttribute('data-step') !== String(n); }); }
   function build(){ dlg = document.createElement('div'); dlg.className = 'bsdlg'; dlg.hidden = true;
     var soc = (CFG.google ? '<button class="g" type="button" id="bsgoogle"><b class="gl" aria-hidden="true">G</b>Continue with Google</button>' : '')
@@ -257,13 +258,17 @@ window.bsPushKeep = window.bsPushKeep || (function(){
     vin.addEventListener('input', function(){ var n = vin.value.replace(/\D/g, '').length; clearTimeout(W); msg('#bsmsg2', ''); if (n >= codeLen()) verify(); else if (n >= 6) W = setTimeout(verify, 1200); });
     function oauth(provider){ strack('sign_in_sent', {from: dlgFrom, via: provider}); try { localStorage.setItem('bs_si_from', JSON.stringify({from: dlgFrom, t: Date.now()})); } catch(e){} wantWelcome();
       sb.auth.signInWithOAuth({provider: provider, options: {redirectTo: location.origin + location.pathname}}); }
+    window.bsAccount._oauth = function(provider, from){ if (from) dlgFrom = String(from).slice(0, 20); oauth(provider); };   /* tgnudge.py: Google straight from its sheet */
     var g = dlg.querySelector('#bsgoogle'); if (g) g.addEventListener('click', function(){ oauth('google'); });
     var ap = dlg.querySelector('#bsapple'); if (ap) ap.addEventListener('click', function(){ oauth('apple'); }); }
   function openDlg(o){ o = o && o.from ? o : {from: 'header'}; dlgFrom = String(o.from).slice(0, 20); if(!dlg) build();
     dlg.querySelector('#bsh').textContent = o.title || DLG_H; var w = dlg.querySelector('#bswhy'), nw = document.createElement('div'); nw.innerHTML = o.lead ? '<p class="why"></p>' : DLG_WHY; nw = nw.firstChild; nw.id = 'bswhy'; if (o.lead) nw.textContent = o.lead; w.parentNode.replaceChild(nw, w);
     dlg.querySelector('#bsmsg').textContent = ''; step(1);
     strack('sign_in_open', {from: dlgFrom});
-    dlg.hidden = false; setTimeout(function(){ var i = dlg.querySelector('#bsemail'); if(i) i.focus(); }, 50); }
+    dlg.hidden = false;
+    /* tgnudge.py: an email typed in its sheet goes straight to the code step ({email, go}) */
+    if (o.email){ var ie = dlg.querySelector('#bsemail'); ie.value = String(o.email).slice(0, 120); if (o.go){ dlg.querySelector('#bsgo').click(); return; } }
+    setTimeout(function(){ var i = dlg.querySelector('#bsemail'); if(i) i.focus(); }, 50); }
   /* step 3 after a sign-in this box started (the code here, the email link in another tab, or the Google / Apple round trip) */
   function welcome(u){ var w = null; try { w = JSON.parse(localStorage.getItem(WELCOME) || 'null'); } catch(e){} if(!w || Date.now() - w.t > 3600e3) return;
     if(!dlg) build(); var n = 0; try { for (var i = 0; i < localStorage.length; i++){ var k = localStorage.key(i), v = localStorage.getItem(k); if (/^bs_(slips_w\d+|xslips)$/.test(k) && v && v.length > 4) try { n += (JSON.parse(v) || []).length || 0; } catch(x){} } } catch(e){}
@@ -614,4 +619,199 @@ window.bsPushKeep = window.bsPushKeep || (function(){
   window.addEventListener('pageshow', soon);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', soon); else soon();
   window.BSClash = {find: find, check: check};
+})();
+
+/* tgnudge.py (owner 12/18-19, "Get more people using Tailgate"): the popup before a slip goes to the sportsbook, and the small ads. See tgnudge.py. */
+(function(){
+  if(window.__bsNudge) return; window.__bsNudge = 1;
+  var CSS = "\n.tgscrim{position:fixed;inset:0;background:rgba(5,10,14,.62);z-index:140;opacity:0;transition:opacity .18s}\n.tgscrim.in{opacity:1}\n.tgs{position:fixed;left:0;right:0;bottom:0;z-index:141;max-width:520px;margin:0 auto;max-height:92vh;overflow:auto;background:#FFFCF4;color:#0D171E;border-radius:22px 22px 0 0;padding:10px 18px calc(20px + env(safe-area-inset-bottom));font-family:'IBM Plex Sans',system-ui,sans-serif;box-shadow:0 -10px 40px rgba(0,0,0,.4);transform:translateY(100%);transition:transform .22s ease-out;--ink:#0D171E;--mute:#5d6676;--line:rgba(13,23,30,.18)}\n.tgs.in{transform:none}\n@media (prefers-reduced-motion: reduce){.tgs,.tgscrim{transition:none}}\n.tgs .grab{width:40px;height:5px;border-radius:3px;background:rgba(13,23,30,.18);margin:0 auto 12px}\n.tgs .tgx{position:absolute;right:14px;top:12px;width:32px;height:32px;border-radius:50%;border:1px solid rgba(13,23,30,.2);background:none;font-size:15px;line-height:1;color:#5d6676;cursor:pointer}\n.tgs .kick{font:600 12px 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#5d6676}\n.tgs .kick.ok{color:#1f7a45}\n.tgs h3{font:italic 800 23px/1.1 'Barlow',sans-serif;margin:3px 40px 4px 0;letter-spacing:-.01em;color:#0D171E}\n.tgs p.lead{font-size:14px;line-height:1.4;color:#3c4654;margin:0 0 12px}\n.tgs .tk{border:1px solid rgba(13,23,30,.18);border-left:4px solid #2E8B57;border-radius:12px;padding:9px 12px;margin-bottom:12px;background:#fff}\n.tgs .tk .tgtop{display:flex;justify-content:space-between;align-items:center;font:700 13px 'Barlow Condensed',sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#5d6676;margin-bottom:5px}\n.tgs .tk .tgtop b{font:700 20px 'Barlow Condensed',sans-serif;color:#0D171E;letter-spacing:0}\n.tgs .tk .tglg{display:flex;justify-content:space-between;gap:10px;font:600 16px/1.35 'Barlow Condensed',sans-serif;color:#0D171E}\n.tgs .tk .tglg span{color:#5d6676;font-weight:500;flex:none}\n.tgs .tk .tgwho{display:flex;align-items:center;gap:8px;margin-top:7px;padding-top:7px;border-top:1px dashed rgba(13,23,30,.18);font-size:12.5px;line-height:1.35;color:#3c4654;text-align:left}\n.tgs .tk .tgwho[hidden]{display:none}\n.tgs .av{display:inline-flex;flex:none}\n.tgs .av i{width:22px;height:22px;border-radius:50%;border:2px solid #fff;margin-left:-7px;font:normal 700 11px/18px 'Barlow Condensed',sans-serif;text-align:center;color:#fff;text-transform:uppercase}\n.tgs .av i:first-child{margin-left:0}\n.tgs ul.get{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:8px}\n.tgs ul.get li{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.35;color:#0D171E}\n.tgs ul.get li em{flex:0 0 28px;height:28px;border-radius:50%;background:#EBF3E6;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:15px}\n.tgs ul.get li b{font-weight:600}\n.tgs .seg{display:flex;gap:6px;margin:0 0 4px}\n.tgs .seg button{flex:1;min-height:38px;border:1px solid rgba(13,23,30,.22);border-radius:19px;background:none;color:#0D171E;font:700 14px 'Barlow Condensed',sans-serif;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;padding:0 4px}\n.tgs .seg button.on{background:#0D171E;color:#FFFCF4;border-color:#0D171E}\n.tgs .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;border-radius:26px;font:700 16px 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;border:0;margin-top:8px;cursor:pointer}\n.tgs .btn.fd{background:#1493FF;color:#fff} .tgs .btn.dk{background:#53D337;color:#0D171E} .tgs .btn.hr{background:#6A2C91;color:#fff}\n.tgs .btn.g{background:#fff;color:#0D171E;border:1px solid rgba(13,23,30,.28)}\n.tgs .btn[disabled]{opacity:.6}\n.tgs .skip{display:block;width:100%;background:none;border:0;text-align:center;margin-top:10px;padding:6px 0;font:inherit;font-size:13.5px;color:#5d6676;text-decoration:underline;text-underline-offset:3px;cursor:pointer}\n.tgs .fine{font-size:11.5px;color:#7a8290;text-align:center;margin-top:6px}\n.tgs .or{display:flex;align-items:center;gap:8px;font-size:12px;color:#7a8290;margin:10px 0 2px}.tgs .or:before,.tgs .or:after{content:\"\";flex:1;height:1px;background:rgba(13,23,30,.14)}\n.tgs .mail{display:flex;gap:6px;margin-top:6px}\n.tgs .mail input{flex:1;min-width:0;border:1px solid rgba(13,23,30,.28);border-radius:22px;padding:11px 14px;font:inherit;font-size:16px;background:#fff;color:#0D171E}\n.tgs .mail button{flex:none;border:0;border-radius:22px;padding:0 16px;background:#0D171E;color:#FFFCF4;font:700 15px 'Barlow Condensed',sans-serif;letter-spacing:.05em;text-transform:uppercase;cursor:pointer}\n.tgs .tgmsg{font-size:13px;color:#b3261e;min-height:0;margin-top:6px}\n.tgs .tgmsg:empty{display:none}\n/* small ads */\n.bsad{position:relative;display:flex;gap:12px;align-items:center;background:#FFFCF4;color:#0D171E;border:1px solid rgba(13,23,30,.12);border-left:4px solid #2E8B57;border-radius:14px;padding:12px 14px;margin:12px 0;font-family:'IBM Plex Sans',system-ui,sans-serif;text-align:left}\n.bsad.cash{border-left-color:#E0A800}\n.bsad .e{font-size:26px;flex:none;line-height:1}\n.bsad .t{flex:1;min-width:0}\n.bsad .t b{font:italic 800 17px/1.15 'Barlow',sans-serif;display:block;color:#0D171E}\n.bsad .t span{font-size:13px;color:#3c4654;line-height:1.35;display:block;margin-top:2px}\n.bsad .go{flex:none;background:#0D171E;color:#FFFCF4;border:0;border-radius:18px;padding:9px 13px;font:700 13px 'Barlow Condensed',sans-serif;letter-spacing:.05em;text-transform:uppercase;text-decoration:none;cursor:pointer;white-space:nowrap}\n.bsad .adx{position:absolute;right:4px;top:2px;width:26px;height:26px;border:0;background:none;color:#8a909a;font-size:13px;cursor:pointer}\n.tgchip{display:inline-flex;gap:6px;align-items:center;background:#FFFCF4;color:#0D171E;border:1px solid rgba(13,23,30,.14);border-radius:14px;padding:2px 9px 2px 3px;font:600 13px 'Barlow Condensed',sans-serif;text-decoration:none;margin:4px 0 0;vertical-align:middle;white-space:nowrap}\n.tgchip .av{display:inline-flex}\n.tgchip .av i{width:18px;height:18px;border-radius:50%;border:2px solid #FFFCF4;margin-left:-6px;font:normal 700 10px/14px 'Barlow Condensed',sans-serif;text-align:center;color:#fff;text-transform:uppercase;display:inline-block}\n.tgchip .av i:first-child{margin-left:0}\n";
+  var st = document.createElement('style'); st.textContent = CSS; (document.head || document.documentElement).appendChild(st);
+  window.bsNudgeHooks = window.bsNudgeHooks || [];
+  var REST = 'bs_nudge', PEND = 'bs_nudge_pend', DAY = 864e5, BOOKS = {fd: 'FanDuel', dk: 'DraftKings', hr: 'Hard Rock'};
+  var AV = ['#E32920', '#2E8B57', '#1493FF', '#8A5CF6', '#E0A800', '#0D7C86'];
+  function get(k){ try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch(e){ return null; } }
+  function set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+  function del(k){ try { localStorage.removeItem(k); } catch(e){} }
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); }
+  function track(n, p){ try { if(window.bsTrack) window.bsTrack(n, p || {}); } catch(e){} }
+  function acct(){ return window.bsAccount || null; }
+  function user(){ var a = acct(); return a && a.user || null; }
+  function am(o){ o = +o; return !o || isNaN(o) ? '' : (o > 0 ? '+' + o : '\u2212' + Math.abs(o)); }
+  function pct(p){ p = +p; return p > 0 && p < 1 ? Math.round(p * 100) + '%' : ''; }
+  function bookOf(h){ h = String(h || ''); return /fanduel\./i.test(h) ? 'fd' : /draftkings\./i.test(h) ? 'dk' : /hardrock/i.test(h) ? 'hr' : ''; }
+  function initials(h){ return String(h || '?').replace(/[^A-Za-z0-9]/g, '').charAt(0) || '?'; }
+  function avs(hs){ return '<span class="av" aria-hidden="true">' + hs.slice(0, 4).map(function(h, i){ return '<i style="background:' + AV[i % AV.length] + '">' + esc(initials(h)) + '</i>'; }).join('') + '</span>'; }
+  window.bsNudgeAv = avs;
+
+  /* ---------- the slip behind a tapped book link ---------- */
+  function slipFor(a){ var H = window.bsNudgeHooks || []; for(var i = 0; i < H.length; i++){ try { var s = H[i](a); if(s && s.legs && s.legs.length) return s; } catch(e){} } return null; }
+  /* every slip of other-sport legs (sport pages' #bslip, the betslip sheet's mixed view) is window.BSX's (sport_slip.py) */
+  window.bsNudgeHooks.push(function(a){
+    var X = window.BSX; if(!X || !X.count || !X.count()) return null;
+    if(!a.closest('#bslip, .bsdr2')) return null;
+    if(!a.closest('.bsdr2')){ try { var w = +window.__BSW || 0, k = JSON.parse(localStorage.getItem('bs_slipk_w' + w) || '[]'); if(Array.isArray(k) && k.length) return null; } catch(e){} }   // NFL legs too: that slip posts from the Parlay Builder
+    var L = X.legs();
+    var dec = L.reduce(function(d, l){ var o = parseInt(String(l.o == null ? '' : l.o).replace('\u2212', '-'), 10); return !isNaN(o) && Math.abs(o) >= 100 ? d * (o > 0 ? 1 + o / 100 : 1 + 100 / -o) : NaN; }, 1);
+    var same = {}, sg = L.some(function(l){ var g = l.gk || l.g; if(!g) return false; if(same[g]) return true; same[g] = 1; return false; });
+    return {legs: L.map(function(l){ return {t: String(l.n || '') + (l.l ? ' ' + l.l : ''), p: l.p}; }), odds: isNaN(dec) || sg || dec <= 1 ? null : Math.round(dec >= 2 ? (dec - 1) * 100 : -100 / (dec - 1)),
+      key: L.map(function(l){ return l.id; }).sort().join('~'), save: function(){ return X.keep ? X.keep({}) : null; }};
+  });
+
+  /* ---------- rests ---------- */
+  function rest(){ return get(REST) || {}; }
+  function due(kind, key){ var r = rest(); if(r.asked === key && Date.now() - (r.t || 0) < DAY) return false;   // one ask per slip
+    var nk = kind + 'No', until = r[kind + 'Until'] || 0; return Date.now() > until; }
+  function spend(kind, key, no){ var r = rest(); r.asked = key; r.t = Date.now(); var nk = kind + 'No';
+    if(no){ r[nk] = (r[nk] || 0) + 1; if(r[nk] >= 2){ r[kind + 'Until'] = Date.now() + 3 * DAY; r[nk] = 0; } } else r[nk] = 0; set(REST, r); }
+
+  /* ---------- open the book from a tap in the sheet ---------- */
+  /* the page's own link is tapped again (page handlers such as "Did you place it?" still run; analytics skips the replay), else a new tab */
+  var held = null;
+  function openBook(href, tgt){ var a = held; held = null;
+    if(a && document.documentElement.contains(a) && a.getAttribute('href') === href){ a.__bsNudged = 1; try { a.click(); } finally { a.__bsNudged = 0; } return tgt !== '_self'; }
+    if(tgt === '_self'){ location.href = href; return false; }
+    var w = null; try { w = window.open(href, '_blank', 'noopener'); } catch(e){ w = null; }
+    if(!w){ location.href = href; return false; } return true; }
+
+  /* ---------- the sheet ---------- */
+  var cur = null;
+  function close(){ if(!cur) return; var c = cur; cur = null; c.sh.classList.remove('in'); c.sc.classList.remove('in'); setTimeout(function(){ c.sh.remove(); c.sc.remove(); }, 230); document.removeEventListener('keydown', onKey); }
+  function onKey(e){ if(e.key === 'Escape' && cur){ var f = cur.onDismiss; close(); if(f) f(); } }
+  function sheet(html, onDismiss){ close(); var sc = document.createElement('div'); sc.className = 'tgscrim'; var sh = document.createElement('div'); sh.className = 'tgs'; sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-modal', 'true');
+    sh.innerHTML = '<div class="grab" aria-hidden="true"></div><button type="button" class="tgx" aria-label="Close">\u2715</button>' + html;
+    document.body.appendChild(sc); document.body.appendChild(sh); cur = {sh: sh, sc: sc, onDismiss: onDismiss};
+    requestAnimationFrame(function(){ sc.classList.add('in'); sh.classList.add('in'); });
+    sc.addEventListener('click', function(){ close(); if(onDismiss) onDismiss(); }); sh.querySelector('.tgx').addEventListener('click', function(){ close(); if(onDismiss) onDismiss(); });
+    document.addEventListener('keydown', onKey); var h = sh.querySelector('h3'); if(h){ h.id = 'tgsh'; sh.setAttribute('aria-labelledby', 'tgsh'); } return sh; }
+  function ticket(s){ var n = s.legs.length;
+    return '<div class="tk"><div class="tgtop"><span>' + (n === 1 ? 'Single' : n + '-leg parlay') + '</span>' + (s.odds ? '<b>' + esc(am(s.odds)) + '</b>' : '') + '</div>'
+      + s.legs.slice(0, 6).map(function(l){ return '<div class="tglg">' + esc(l.t) + '<span>' + esc(pct(l.p)) + '</span></div>'; }).join('')
+      + (n > 6 ? '<div class="tglg">and ' + (n - 6) + ' more<span></span></div>' : '') + '<div class="tgwho" hidden></div></div>'; }
+
+  /* a real line about Tailgate today (posts since midnight Central): hidden when there is nothing to say */
+  function proof(sh){ var A = acct(); if(!A || !A.client) return; var box = sh.querySelector('.tgwho'); if(!box) return;
+    var now = new Date(), ct = new Date(now.toLocaleString('en-US', {timeZone: 'America/Chicago'})), mid = new Date(now.getTime() - ((ct.getHours() * 60 + ct.getMinutes()) * 60 + ct.getSeconds()) * 1000);
+    try { A.client.from('feed_posts').select('handle', {count: 'exact'}).gte('created_at', mid.toISOString()).order('created_at', {ascending: false}).limit(12).then(function(r){
+      if(!r || r.error) return; var n = r.count || (r.data || []).length, hs = []; (r.data || []).forEach(function(x){ if(x.handle && hs.indexOf(x.handle) < 0) hs.push(x.handle); });
+      if(n < 2 || !hs.length) return;
+      box.innerHTML = avs(hs) + '<span><b>' + n + ' slips posted on Tailgate today.</b> When yours cashes, it lands on your record.</span>'; box.hidden = false; }, function(){}); } catch(e){} }
+
+  function signedOut(a, s, href, tgt, book){
+    var key = s.key || '', A = acct(), G = !!(window.__BS_ACCOUNT && window.__BS_ACCOUNT.google);
+    var sh = sheet('<div class="kick">Before ' + esc(BOOKS[book]) + ' opens</div><h3>Track this slip for free</h3>'
+      + '<p class="lead">Make a free BetSweep account and this slip comes with you.</p>' + ticket(s)
+      + '<ul class="get"><li><em aria-hidden="true">\u2705</em><span><b>Graded leg by leg.</b> Your record builds on its own.</span></li>'
+      + '<li><em aria-hidden="true">\uD83D\uDD14</em><span><b>A push the second it cashes.</b></span></li>'
+      + '<li><em aria-hidden="true">\uD83D\uDD25</em><span><b>Join Tailgate.</b> Post it public, tail hot hands, chat with your crew.</span></li></ul>'
+      + (G ? '<button type="button" class="btn g tgg"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.7 13.2l7.8 6C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.5 28.8c-.5-1.4-.8-3-.8-4.8s.3-3.3.8-4.8l-7.8-6C1 16.5 0 20.1 0 24s1 7.5 2.7 10.8l7.8-6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.8 6C6.6 42.6 14.6 48 24 48z"/></svg>Continue with Google</button><div class="or">or email</div>' : '')
+      + '<div class="mail"><input type="email" class="tgem" placeholder="you@email.com" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" aria-label="Email"><button type="button" class="tgcode">Send code</button></div><div class="tgmsg" aria-live="polite"></div>'
+      + '<button type="button" class="skip tgjust">Just send it to ' + esc(BOOKS[book]) + '</button><div class="fine">Free \u00b7 21+ \u00b7 no password \u00b7 ' + esc(BOOKS[book]) + ' opens right after</div>',
+      function(){ track('nudge', {kind: 'account', a: 'close'}); });
+    track('nudge_shown', {kind: 'account'}); spend('account', key, false);
+    function hold(){ var rec = null; try { rec = s.save(); } catch(e){} set(PEND, {href: href, tgt: tgt, book: book, rec: rec && rec.id || null, path: location.pathname, t: Date.now()}); }
+    var g = sh.querySelector('.tgg'); if(g) g.addEventListener('click', function(){ track('nudge', {kind: 'account', a: 'google'}); hold(); if(A && A.oauth) A.oauth('google', 'nudge'); });
+    function code(){ var em = sh.querySelector('.tgem').value.trim(), m = sh.querySelector('.tgmsg'); if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){ m.textContent = 'Enter your email.'; return; }
+      track('nudge', {kind: 'account', a: 'email'}); hold(); close(); if(A && A.signIn) A.signIn({from: 'nudge', title: 'Track this slip for free', lead: 'Enter the code we just emailed you. ' + BOOKS[book] + ' opens right after.', email: em, go: true}); }
+    sh.querySelector('.tgcode').addEventListener('click', code);
+    sh.querySelector('.tgem').addEventListener('keydown', function(e){ if(e.key === 'Enter') code(); });
+    sh.querySelector('.tgjust').addEventListener('click', function(){ track('nudge', {kind: 'account', a: 'just'}); spend('account', key, true); close(); openBook(href, tgt); });
+  }
+
+  function signedIn(s, href, tgt, book, fresh){
+    var key = s.key || '', mode = 'all';
+    var LAB = {all: 'Post it + bet on ', crew: 'Send to my crew + bet on ', me: 'Save it + bet on '};
+    var sh = sheet('<div class="kick' + (fresh ? ' ok' : '') + '">' + (fresh ? 'You\u2019re in \u2713 \u00b7 your slip is saved' : 'Before ' + esc(BOOKS[book]) + ' opens') + '</div><h3>Post it to Tailgate?</h3>'
+      + '<p class="lead">Let people ride with you. When it cashes, it lands on your record for everyone to see.</p>' + ticket(s)
+      + '<div class="seg" role="radiogroup" aria-label="Who sees it"><button type="button" class="on" data-m="all" role="radio" aria-checked="true">Everyone</button><button type="button" data-m="crew" role="radio" aria-checked="false">My crew chat</button><button type="button" data-m="me" role="radio" aria-checked="false">Just me</button></div>'
+      + '<button type="button" class="btn ' + book + ' tggo"></button>'
+      + '<button type="button" class="skip tgjust">Just bet, don\u2019t post</button><div class="fine">Saved to My slips and graded either way</div>',
+      function(){ track('nudge', {kind: 'post', a: 'close'}); if(fresh) del(PEND); });
+    track('nudge_shown', {kind: fresh ? 'post_after_signin' : 'post'}); spend('post', key, false); proof(sh);
+    var go = sh.querySelector('.tggo'); function paint(){ go.textContent = LAB[mode] + BOOKS[book]; } paint();
+    [].forEach.call(sh.querySelectorAll('.seg button'), function(b){ b.addEventListener('click', function(){ mode = b.getAttribute('data-m');
+      [].forEach.call(sh.querySelectorAll('.seg button'), function(x){ var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-checked', on ? 'true' : 'false'); }); paint(); }); });
+    function rec(){ var p = get(PEND), r = null; if(fresh && p && p.rec){ var all = get('bs_xslips') || []; r = all.filter(function(x){ return x && x.id === p.rec; })[0] || null; } if(!r){ try { r = s.save(); } catch(e){ r = null; } } return r; }
+    go.addEventListener('click', function(){ var r = rec(); del(PEND); track('nudge', {kind: 'post', a: mode}); close();
+      var left = openBook(href, tgt);
+      if(!r || !r.id) return;
+      if(mode === 'all'){ var to = '/social/#postx=' + encodeURIComponent(r.id) + '&go=1'; if(left) setTimeout(function(){ location.href = to; }, 350); else set('bs_nudge_go', {to: to, t: Date.now()}); return; }
+      if(mode === 'crew'){ var txt = 'My slip' + (s.odds ? ' (' + am(s.odds) + ')' : '') + ': ' + s.legs.map(function(l){ return l.t; }).join(' \u00b7 '); try { sessionStorage.setItem('bs_chat_draft', txt.slice(0, 290)); } catch(e){}
+        if(left) setTimeout(function(){ location.href = '/messages/'; }, 350); return; }
+      toast('Saved to My slips. We grade it leg by leg.'); });
+    sh.querySelector('.tgjust').addEventListener('click', function(){ var r = rec(); del(PEND); track('nudge', {kind: 'post', a: 'just'}); spend('post', key, true); close(); openBook(href, tgt); });
+  }
+  function toast(t){ var el = document.createElement('div'); el.textContent = t; el.style.cssText = 'position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:#1b1a17;color:#fff;padding:9px 14px;border-radius:999px;font:13px IBM Plex Sans,system-ui,sans-serif;z-index:150;box-shadow:0 8px 24px rgba(0,0,0,.3);max-width:90vw;text-align:center'; document.body.appendChild(el); setTimeout(function(){ el.remove(); }, 3200); }
+
+  document.addEventListener('click', function(e){
+    if(e.defaultPrevented || e.button > 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target && e.target.closest && e.target.closest('a[href]'); if(!a || a.__bsNudged) return;
+    var href = a.getAttribute('href') || '', book = bookOf(href); if(!book || !/^https:\/\//i.test(href) || a.getAttribute('aria-disabled') === 'true') return;
+    if(a.closest('article.promo')) return;   // the house slips: account.py's cash ask is theirs
+    var A = acct(); if(!A || !A.client) return;
+    var s = slipFor(a); if(!s) return;
+    var kind = user() ? 'post' : 'account'; if(!due(kind, s.key || '')) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    held = a;
+    var tgt = (a.getAttribute('target') || '_self') === '_self' ? '_self' : '_blank';
+    if(kind === 'post') signedIn(s, href, tgt, book, false); else signedOut(a, s, href, tgt, book);
+  }, true);
+
+  /* back from Google, or the code typed in the sign-in box: the slip held before the sign-in comes back as the signed-in sheet */
+  function resume(){ var p = get(PEND); if(!p || !user()) return; if(Date.now() - (p.t || 0) > 30 * 60e3 || p.path !== location.pathname){ del(PEND); return; }
+    if(cur) return; var all = get('bs_xslips') || [], r = all.filter(function(x){ return x && x.id === p.rec; })[0];
+    var s = r ? {legs: (r.legs || []).map(function(l){ return {t: String(l.n || '') + (l.l ? ' ' + l.l : ''), p: l.p}; }), odds: r.odds, key: r.legs ? r.legs.map(function(l){ return l.id; }).sort().join('~') : '', save: function(){ return r; }} : null;
+    if(!s || !s.legs.length){ del(PEND); return; }
+    signedIn(s, p.href, p.tgt || '_blank', p.book || 'fd', true); }
+  document.addEventListener('bs-account', function(e){ if(e.detail && e.detail.user) setTimeout(resume, 400); });
+  /* the book opened in this tab (a blocked new tab): back here, the post goes up */
+  addEventListener('pageshow', function(){ var g = get('bs_nudge_go'); if(!g) return; del('bs_nudge_go'); if(Date.now() - (g.t || 0) < 30 * 60e3 && /^\/social\/#postx=/.test(g.to)) location.href = g.to; });
+
+  /* =================== small ads =================== */
+  var AD = 'bs_ads', path = location.pathname.replace(/index\.html$/, '');
+  function adOk(id){ var r = get(AD) || {}; return !(r[id] && Date.now() < r[id]); }
+  function adRest(id, days){ var r = get(AD) || {}; r[id] = Date.now() + days * DAY; set(AD, r); }
+  var shown = false;
+  function topOf(){ return document.querySelector('main h1') || document.querySelector('h1') || document.querySelector('main'); }
+  function card(id, o){ if(shown || !adOk(id) || !o.at) return null; shown = true;
+    var el = document.createElement('div'); el.className = 'bsad' + (o.cls ? ' ' + o.cls : ''); el.setAttribute('data-ad', id);
+    el.innerHTML = '<div class="e" aria-hidden="true">' + o.e + '</div><div class="t"><b>' + esc(o.t) + '</b><span>' + esc(o.s) + '</span></div>'
+      + (o.href ? '<a class="go" href="' + esc(o.href) + '">' + esc(o.b) + '</a>' : '<button type="button" class="go">' + esc(o.b) + '</button>') + '<button type="button" class="adx" aria-label="Hide this">\u2715</button>';
+    if(o.where === 'before') o.at.parentNode.insertBefore(el, o.at); else if(o.where === 'prepend') o.at.insertBefore(el, o.at.firstChild); else o.at.parentNode.insertBefore(el, o.at.nextSibling);
+    el.querySelector('.adx').addEventListener('click', function(){ adRest(id, 7); track('ad', {ad: id, a: 'close'}); el.remove(); });
+    el.querySelector('.go').addEventListener('click', function(ev){ track('ad', {ad: id, a: 'go'}); adRest(id, 2); if(o.go){ ev.preventDefault(); o.go(el); } });
+    track('ad_shown', {ad: id}); return el; }
+  function savedCount(){ var n = 0; try { for(var i = 0; i < localStorage.length; i++){ var k = localStorage.key(i); if(/^bs_(slips_w\d+|xslips)$/.test(k)){ var v = JSON.parse(localStorage.getItem(k) || '[]'); if(Array.isArray(v)) n += v.filter(function(x){ return x && !x.promo && !x.post; }).length; } } } catch(e){} return n; }
+  window.bsAdSlot = card;   // pages may place an ad themselves
+
+  /* signed out with saved slips: Today and My slips */
+  function hasSession(){ try { for(var i = 0; i < localStorage.length; i++) if(/^sb-.*-auth-token$/.test(localStorage.key(i))) return true; } catch(e){} return false; }
+  function phoneOnly(){ if(user() || hasSession() || !acct() || !acct().client) return; if(!/^\/(today\/)?$|^\/slips\/$/.test(path)) return;
+    var n = savedCount(); if(n < 2) return;
+    var at = document.querySelector('.bsreel') || topOf();
+    card('phone', {at: at, where: at && at.tagName === 'MAIN' ? 'prepend' : 'after', e: '\uD83D\uDCF1', t: n + ' slips live on this phone only', s: 'A free account keeps them on every device and grades every leg.', b: 'Keep them',
+      go: function(){ var A = acct(); if(A && A.signIn) A.signIn({from: 'ad_phone'}); }}); }
+  /* a saved slip that cashed (My slips' cashed tickets, My BetSweep's wins shelf; both carry a Share button, .wsb): share the win */
+  function cashed(){ if(!/^\/slips\/$/.test(path)) return;   /* My BetSweep's own wins shelf already sits near its top */ var t0 = Date.now(), iv = setInterval(function(){
+      var sh = document.querySelector('article.tk.win .wsb'); if(!sh && Date.now() - t0 < 8000) return; clearInterval(iv); if(!sh || shown) return;
+      var top = topOf();
+      card('cashed', {at: top, where: top && top.tagName === 'MAIN' ? 'prepend' : 'after', cls: 'cash', e: '\uD83D\uDCB0', t: 'It cashed!', s: 'Show it off. Winning slips get the CASHED card for your story.', b: 'Share it',
+        go: function(){ sh.scrollIntoView({block: 'center', behavior: 'smooth'}); setTimeout(function(){ sh.click(); }, 450); }}); }, 600); }
+  /* Live pages while one of that sport's games is on (the live ticker's /live-games.json: kicked off under 3 hours ago): the game rooms in Chats */
+  function liveRoom(){ var m = /^\/(?:([a-z0-9]+)\/)?live\/$/.exec(path); if(!m) return; var sp = m[1] || 'nfl';
+    fetch('/live-games.json', {cache: 'no-store'}).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){ if(!j || shown) return; var now = Date.now();
+      var on = (j.games || []).filter(function(g){ return g && g.sp === sp && +g.ko && now >= +g.ko && now < +g.ko + 3 * 3600e3; }); if(!on.length) return;
+      var g = on[0], top = topOf();
+      card('room', {at: top, where: top && top.tagName === 'MAIN' ? 'prepend' : 'after', e: '\uD83C\uDFDF\uFE0F', t: (on.length === 1 ? g.a + ' v ' + g.h + ' room is open' : 'Game rooms are open'), s: 'Sweat it with people in Chats. Your slip comes with you.', b: 'Join', href: '/messages/'}); }, function(){}); }
+  /* right after a Tailgate post (social.py says so with bs-posted): bring your crew */
+  document.addEventListener('bs-posted', function(e){ var at = (e.detail && e.detail.at) || document.querySelector('#savout') || document.querySelector('main'); if(!at) return; shown = false;
+    card('crew', {at: at, where: 'after', e: '\uD83D\uDC65', t: 'Bring your crew', s: 'Start a group chat and send the invite. Crew record, belt, streaks.', b: 'Invite', href: '/messages/#newgroup'}); });
+  function ads(){ phoneOnly(); cashed(); liveRoom(); }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(ads, 1200); }); else setTimeout(ads, 1200);
+
+  /* "N on Tailgate" on Parlay Builder legs posted in the last 36 hours (the post's leg id; NFL legs by player|market|line) */
+  window.bsTailgateCounts = function(cb){ var A = acct(); if(!A || !A.client){ cb({}); return; } try {
+    var since = new Date(Date.now() - 36 * 3600e3).toISOString();
+    A.client.from('feed_posts').select('handle,legs,last_ko').gte('last_ko', new Date().toISOString()).gte('created_at', since).limit(300).then(function(r){
+      var m = {}; if(r && !r.error) (r.data || []).forEach(function(p){ (p.legs || []).forEach(function(l){ var k = l && (l.id || l.k); if(!k) return; var x = m[k] = m[k] || {n: 0, h: []}; if(x.h.indexOf(p.handle) < 0){ x.n++; x.h.push(p.handle); } }); });
+      cb(m); }, function(){ cb({}); }); } catch(e){ cb({}); } };
 })();

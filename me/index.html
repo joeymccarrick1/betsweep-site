@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="My BetSweep">
 <meta name="twitter:description" content="Your saved betslips, fantasy teams, trade scenarios and Sleeper league - synced to your account when you sign in."><meta name="twitter:image" content="https://betsweep.co/og.jpg">
 <script>window.__BS_ACCOUNT={url:"https://fuwiqijgkgbzvnfnsans.supabase.co",key:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ1d2lxaWpna2dienZuZm5zYW5zIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1NDMxNzMsImV4cCI6MjEwODExOTE3M30.cHHSmNne8GWkMvVO5n3DRIyrmC2D0hmpI8DNbOxs7eU",google:true,apple:false,phone:false};</script>
-<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script defer src="/account.js?v=5fae00f13c"></script><script defer src="/risk.js?v=2c7e7711db"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script defer src="/account.js?v=008732f48a"></script><script defer src="/risk.js?v=2c7e7711db"></script>
 <link rel="preload" href="/s/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/s/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin><title>My BetSweep</title>
 <style>
 /* Layout: BetSweep chalkboard. Dark navy ground with chalk play-diagram texture, cream type, one red swoosh per card.
@@ -1613,7 +1613,7 @@ setTimeout(function(){if(!(v.currentTime>0))still();},1200);
      "Did you place it?" on a sport page or in the betslip sheet) is posted from its record - #postx=<record id>. Its other-sport legs go up
      as saved (a started one is left out and said so); its NFL legs are looked up on this week's board, as for any saved slip. */
   function xAll(){ try { var a = JSON.parse(localStorage.getItem('bs_xslips') || '[]'); return Array.isArray(a) ? a : []; } catch(e){ return []; } }
-  function startX(id, ui){
+  function startX(id, ui, auto){
     var s = xAll().filter(function(x){ return x && String(x.id) === String(id); })[0]; if(!s){ ui.say('That slip is not saved on this device.', 1); return; }
     if(s.posted){ ui.say('That slip is already on Tailgate.' + (s.posted === true ? '' : ' <a href="/social/#p' + esc(s.posted) + '">See it there</a>')); return; }
     var now = Date.now(), xo = [], no = [], N = [];
@@ -1626,7 +1626,12 @@ setTimeout(function(){if(!(v.currentTime>0))still();},1200);
       function post(){ if(!window.BSPostLegs){ ui.say('The post form did not load. Reload the page and try again.', 1); return; }
         window.BSPostLegs(ok, {week: (c && c.w) || W, ko: function(g){ return c && c.G[g] && c.G[g].ko ? +c.G[g].ko : null; }, title: '', odds: whole && s.placed && +s.odds ? +s.odds : null, say: function(t){ ui.say(esc(t), 1); },
           done: function(pid){ var all = xAll(), hit = 0; all.forEach(function(x){ if(x && String(x.id) === String(s.id)){ x.posted = pid || true; hit = 1; } }); if(hit){ try { localStorage.setItem('bs_xslips', JSON.stringify(all)); } catch(e){} }
-            ui.say('<span class="ok">Posted to Tailgate.</span>' + (pid ? ' <a href="/social/#p' + esc(pid) + '" data-seepost>See it</a> · <a href="/messages/" data-chat="' + esc(pid) + '">Send it to a chat</a>' : '')); }}); }
+            ui.say('<span class="ok">Posted to Tailgate.</span>' + (pid ? ' <a href="/social/#p' + esc(pid) + '" data-seepost>See it</a> · <a href="/messages/" data-chat="' + esc(pid) + '">Send it to a chat</a>' : ''));
+            try { document.dispatchEvent(new CustomEvent('bs-posted', {detail: {pid: pid || null, at: document.getElementById('savout')}})); } catch(e){} }});   /* tgnudge.py: "Bring your crew" */
+        /* 12/19 tgnudge.py: "Post it + bet on FanDuel" lands here as #postx=<id>&go=1 while the book is open - the whole slip, priced, posts
+           without another tap (anything the form would stop on, it still stops on) */
+        if(auto && whole){ var tries = 0, ti = setInterval(function(){ var g = document.getElementById('sdGo'), d = document.getElementById('sdlg'); if(++tries > 40){ clearInterval(ti); return; }
+          if(!g || !d || d.hidden || g.disabled || /…/.test((document.getElementById('sdH') || {}).textContent || '')) return; clearInterval(ti); g.click(); }, 150); } }
       if(!whole){ ui.ask(ok.length + ' of ' + (ok.length + out.length) + ' legs can be posted. Left out: ' + esc(out.join('; ')) + '.', 'Post the ' + (ok.length === 1 ? 'one leg' : ok.length + ' legs'), function(){ ui.say(''); post(); }); return; }
       ui.say(''); post(); }
     if(!N.length){ go(null); return; }
@@ -1637,11 +1642,11 @@ setTimeout(function(){if(!(v.currentTime>0))still();},1200);
   out.addEventListener('click', function(e){ var c = e.target.closest && e.target.closest('a[data-chat]'), sp = e.target.closest && e.target.closest('a[data-seepost]');
     if(c){ try { sessionStorage.setItem('bs_chat_draft', 'My slip on Tailgate: https://betsweep.co/b/?p=' + c.getAttribute('data-chat')); } catch(e2){} return; }
     if(sp){ e.preventDefault(); location.href = sp.getAttribute('href'); location.reload(); } });
-  function fromHashX(){ var m = /^#postx=([^&]+)$/.exec(location.hash || ''); if(!m) return; var id = decodeURIComponent(m[1]);
+  function fromHashX(){ var m = /^#postx=([^&]+)(&go=1)?$/.exec(location.hash || ''); if(!m) return; var id = decodeURIComponent(m[1]), auto = !!m[2];
     try { history.replaceState(null, '', location.pathname + location.search); } catch(e){}
     if(window.BSShotPanel) window.BSShotPanel(false); box.hidden = false; list.innerHTML = ''; try { box.scrollIntoView({block: 'nearest'}); } catch(e){}
     var ui = {say: say, ask: function(h, label, yes){ out.innerHTML = '<p class="st">' + h + '</p><div class="row"><button type="button" class="go">' + esc(label) + '</button></div>'; out.querySelector('button').addEventListener('click', yes); }};
-    var n = 0, t = setInterval(function(){ if((window.BSImport && window.BSImport.data && window.BSPostLegs) || ++n > 80){ clearInterval(t); startX(id, ui); } }, 100); }
+    var n = 0, t = setInterval(function(){ if((window.BSImport && window.BSImport.data && window.BSPostLegs) || ++n > 80){ clearInterval(t); startX(id, ui, auto); } }, 100); }
   window.addEventListener('hashchange', fromHash); fromHash(); window.addEventListener('hashchange', fromHashX); fromHashX();
 })();</script>
 <script>
@@ -1852,6 +1857,6 @@ window.bsPushKeep = window.bsPushKeep || (function(){
 })();
 </script><nav class="nx" aria-label="Where to next"><h2>Where to next</h2><div class="nxl"><a href="/live/"><b>Live</b><small>Your legs against the box score</small></a><a href="/legs/"><b>Parlay Builder</b><small>Build the next one</small></a><a href="/beat/"><b>Beat the model</b><small>Your five against its five</small></a></div></nav>
 <p style="max-width:1360px;margin:10px auto 40px;padding:0 16px;color:var(--mute);font-size:12px;line-height:1.5">Information and analysis only, not betting advice; no outcome is guaranteed. 21+ (18+ where permitted). Problem gambling help: 1-800-GAMBLER. BetSweep is not affiliated with FanDuel or the NFL. Follow <a href="https://x.com/bet_sweep" style="color:var(--ink)">@bet_sweep on X</a> and <a href="https://www.instagram.com/bet_sweep" style="color:var(--ink)">Instagram</a>. Questions, corrections or a leg that graded wrong: <a href="mailto:support@betsweep.co" style="color:var(--ink)">support@betsweep.co</a>. BetSweep may earn a commission when you bet through links on this site; it never changes a pick or a grade (<a href="/responsible-gambling/" style="color:var(--ink)">disclosures</a>). © 2026 BetSweep LLC. BetSweep™ is a trademark of BetSweep LLC (U.S. Serial No. 50169404). · <a href="/guide/" style="color:var(--ink)">How to read BetSweep</a> · <a href="/how/#data" style="color:var(--ink)">Data sources</a> · <a href="/terms/" style="color:var(--ink)">Terms</a> · <a href="/privacy/" style="color:var(--ink)">Privacy</a> · <a href="/responsible-gambling/" style="color:var(--ink)">Responsible gambling</a>.</p><nav class="apptabs" aria-label="app tabs"><a href="/" class=""><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/><circle cx="12" cy="12" r="9"/></svg><span>Builder</span></a><a href="/boards/" class=""><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg><span>Boards</span></a><a href="/team/" class=""><svg viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1.5A3.5 3.5 0 0 0 7.5 11M17 6h3v1.5A3.5 3.5 0 0 1 16.5 11"/><path d="M12 14v3M8.5 20h7M10 17h4v3h-4z"/></svg><span>Fantasy</span></a><a href="/live/" class=""><svg viewBox="0 0 24 24"><path d="M4 12h3l2-6 4 12 2-6h5"/></svg><span>Live</span></a><a href="/social/" class=""><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.5c2.6 0 4.3 1.6 4.8 4.5"/></svg><span>Tailgate</span></a></nav>
-<script>window.html2canvas=window.html2canvas||function(el,o){return (window.__bsh2c||(window.__bsh2c=new Promise(function(res,rej){var s=document.createElement("script");s.src="/s/html2canvas.min.js";s.onload=function(){res(window.html2canvas)};s.onerror=rej;document.head.appendChild(s)}))).then(function(h){return h(el,o)})};</script><script src="/s/app-e3b25824b0.js" defer></script>
+<script>window.html2canvas=window.html2canvas||function(el,o){return (window.__bsh2c||(window.__bsh2c=new Promise(function(res,rej){var s=document.createElement("script");s.src="/s/html2canvas.min.js";s.onload=function(){res(window.html2canvas)};s.onerror=rej;document.head.appendChild(s)}))).then(function(h){return h(el,o)})};</script><script src="/s/app-02fc5afff1.js" defer></script>
 </body>
 </html>

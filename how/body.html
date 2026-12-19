@@ -7,12 +7,13 @@
 .how ul{margin:0 0 12px 18px;padding:0} .how li{margin:4px 0}
 .how .box{background:var(--chalk);border-left:3px solid var(--red);border-radius:0 8px 8px 0;padding:10px 14px;margin:10px 0 14px}
 .how a{color:var(--red);font-weight:700;text-decoration:none}
-.how .fine{font-size:12.5px;color:var(--mute)}
+.how .hsp{font-size:14px;color:var(--mute)} .how .fine{font-size:12.5px;color:var(--mute)}
 .how .src li{margin:7px 0} .how .lic{color:var(--mute);font-size:13px} .how .lic a{font-weight:600}
 </style>
 <div class="how">
 <h1>How BetSweep picks</h1>
-<p class="lead">BetSweep is a projection model that prices every FanDuel prop. Everything on the site is graded every Tuesday against the box scores, in public, at the odds we showed. This page is what the grades say and how we pick.</p>
+<p class="lead">This is the NFL page. On the NFL boards BetSweep is a projection model that prices every player prop FanDuel posts, with DraftKings and Hard Rock beside it. Every NFL pick is graded every Tuesday against the box scores, in public, at the odds we showed. This page is what the grades say and how we pick.</p>
+<p class="hsp">Every sport has its own page, in its own terms: <a href="/nba/how/">NBA</a> · <a href="/nhl/how/">NHL</a> · <a href="/cbb/how/">College basketball</a> · <a href="/cfb/how/">College football</a> · <a href="/epl/how/">Soccer</a>. Picking a sport at the top brings you to its page.</p>
 
 <h2>Where the numbers come from</h2>
 <p>Every player gets a projection for the week: yards, catches, touchdowns, fantasy points. It starts from his own season and recent games, then adjusts for the literal matchup — how his offense ranks in that stat against how the opponent's defense ranks at allowing it — the game's expected script (FanDuel's spread and total, which beat our own formula at predicting endings), injuries and who fills in, weather at kickoff, and red-zone and snap usage.</p>
@@ -32,7 +33,8 @@
 
 <h2>So this is how we pick</h2>
 <ul>
-<li><b>The slips we post are short and built from favorites.</b> About three legs priced between −130 and −199 that multiply to roughly +300. We used to build them from four heavier favorites at −300 to −200; through Week 10 the legs our model liked at −200 or shorter hit 60% against a 72% price, and the ones it liked at longer prices hit 76% (71 legs, a small sample), so from Week 11 we are trying the lighter shape and grading it in public. A favorite does not go in because it is a favorite: the matchup, the model's projection and the way we expect the game to go all have to point the same way, and the leg has to pass the builder's risk check. A leg tagged "some risk" or "high risk" stays out.</li>
+<li><b>The slips we post are short and built from favorites.</b> About three legs priced between −130 and −199 that multiply to roughly +300. We used to build them from four heavier favorites at −300 to −200; through Week 10 the legs our model liked at −200 or shorter hit 60% against a 72% price, and the ones it liked at longer prices hit 76% (71 legs, a small sample), so from Week 11 our slips use the lighter shape, graded in public. A favorite does not go in because it is a favorite: the matchup, the model's projection and the way we expect the game to go all have to point the same way, and the leg has to pass the builder's risk check. A leg tagged "some risk" or "high risk" stays out.</li>
+<li><b>The Daily Sweep is every sport.</b> Each day it looks at every game on the site, NFL included, for the best legs in that shape, and each leg has to be on FanDuel, DraftKings and Hard Rock so anyone can tail it. Thursday, Sunday and Monday night NFL games get their own primetime Sweep too.</li>
 <li><b>Overs by default, unders when the game calls for them.</b> When a game's "Sweep says" read is a low-scoring one, that game's slip takes unders.</li>
 <li><b>Touchdowns in the right spots.</b> A running back in a good matchup, or an either-or leg on a team's top two targets when we already like them for yards and catches.</li>
 <li><b>Model's Best is the plus-money list.</b> +150 or longer, model 5+ points over the price, in the markets that have paid. Even-money lines where the model is 8+ points over are shown and tracked, not pushed: so far those overs have hit 55% against a 53% price (294 legs).</li>
@@ -54,7 +56,7 @@
 <ul class="src">
 <li><a href="https://github.com/nflverse/nflverse-data">nflverse</a>: NFL schedules, rosters, weekly player stats, play-by-play, snap counts and the league's injury file. <span class="lic">Shared under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</span></li>
 <li><a href="https://github.com/nflverse/nflverse-data/releases/tag/ftn_charting">FTN Data via nflverse</a>: play charting (blitzes, men in the box, play action, motion, screens and RPOs) on team pages and game previews. <span class="lic">Charting: FTN Data via nflverse (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>). Tables built from it are shared under the same license.</span></li>
-<li><a href="https://www.espn.com/">ESPN</a>: live scores and box scores, injury reports, inactives, depth charts and weekly fantasy projections, plus scores, lineups and match stats for the NBA, college football and soccer.</li>
+<li><a href="https://www.espn.com/">ESPN</a>: live scores and box scores, injury reports, inactives, depth charts and weekly fantasy projections, plus scores, lineups, injury reports and box scores for the NBA, NHL, MLB, college basketball, college football and soccer.</li>
 <li>News desk: player and team news from <a href="https://www.rotowire.com/">RotoWire</a>, <a href="https://www.espn.com/nfl/">ESPN</a>, <a href="https://www.cbssports.com/nfl/">CBS Sports</a>, <a href="https://sports.yahoo.com/nfl/">Yahoo Sports</a>, <a href="https://www.nbcsports.com/nfl/profootballtalk">ProFootballTalk</a> and <a href="https://www.nfl.com/">NFL.com</a>. Each note names its source and when it was posted.</li>
 <li><a href="https://sleeper.com/">Sleeper</a>: your leagues and rosters when you import them, and weekly projections. Sleeper's and ESPN's projections are the outside forecasts the model is compared with.</li>
 <li><a href="https://the-odds-api.com/">The Odds API</a>: sportsbook prices from FanDuel, DraftKings and Hard Rock.</li>
@@ -62,7 +64,10 @@
 <li>Weekly WR-vs-CB matchups: which cornerback each receiver is expected to face.</li>
 <li><a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a>: kickoff forecasts for NFL and soccer games. <span class="lic">Shared under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</span></li>
 <li><a href="https://www.weather.gov/">National Weather Service</a>: a second NFL forecast, and the weather station reports we grade our forecasts against. <span class="lic">U.S. government data.</span></li>
-<li><a href="https://github.com/sportsdataverse/sportsdataverse-data">SportsDataverse</a>: NBA box scores and schedules, and college football schedules and final scores, compiled from ESPN.</li>
+<li><a href="https://github.com/sportsdataverse/sportsdataverse-data">SportsDataverse</a>: NBA and NHL box scores, rosters and schedules, and college basketball and college football schedules and final scores, compiled from ESPN.</li>
+<li><a href="https://www.mlb.com/">MLB</a>: box scores, lineups and probable pitchers for the MLB boards in season.</li>
+<li><a href="https://www.retrosheet.org/">Retrosheet</a>: MLB play-by-play history the MLB player model is built and tested on. <span class="lic">The information used here was obtained free of charge from and is copyrighted by Retrosheet. Interested parties may contact Retrosheet at "www.retrosheet.org".</span></li>
+<li>Past closing lines (SportsbookReviewsOnline): used only to test our NBA, NHL and MLB numbers against the market.</li>
 <li><a href="https://fantasy.premierleague.com/">Fantasy Premier League</a>: Premier League player availability, chance of playing and injury news.</li>
 <li><a href="https://github.com/olbauday/FPL-Elo-Insights">FPL-Elo-Insights</a>: Premier League match history, including goals, expected goals, shots and minutes.</li>
 </ul>
