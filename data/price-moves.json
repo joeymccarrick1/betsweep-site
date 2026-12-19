@@ -2,59 +2,7 @@
  "news": [],
  "week": 15,
  "built": "Sat 12/19 3:26 PM",
- "checked": "2026-12-19T21:42:19Z",
- "legs_checked": 1835,
- "moves": [
-  {
-   "key": "Rhamondre Stevenson|Anytime TD|1",
-   "pl": "Rhamondre Stevenson",
-   "m": "Anytime TD",
-   "ln": 1.0,
-   "gid": "KC-NE",
-   "ko": 1797902100000,
-   "built": 190,
-   "now": 155.0,
-   "pts": 4.7,
-   "p": 0.322,
-   "value": false,
-   "dir": "SHORTENED",
-   "tier": "",
-   "pulled": "2026-12-19 13:48",
-   "detail": "Rhamondre Stevenson anytime TD: FanDuel +190 at build -> +155 now (+4.7 implied pts toward the model)"
-  },
-  {
-   "key": "Andy Dalton|Rushing Yards|1",
-   "pl": "Andy Dalton",
-   "m": "Rushing Yards",
-   "ln": 1.0,
-   "gid": "ATL-WAS",
-   "ko": 1797789600000,
-   "built": -128,
-   "now": -106.0,
-   "pts": -4.7,
-   "p": 0.5329,
-   "value": false,
-   "dir": "DRIFTED",
-   "tier": "",
-   "pulled": "2026-12-19 13:48",
-   "detail": "Andy Dalton rush yds 1+: FanDuel -128 at build -> -106 now (-4.7 implied pts against us)"
-  },
-  {
-   "key": "Jameson Williams|Receptions|4",
-   "pl": "Jameson Williams",
-   "m": "Receptions",
-   "ln": 4.0,
-   "gid": "DET-MIN",
-   "ko": 1797816000000,
-   "built": -118,
-   "now": -136.0,
-   "pts": 3.5,
-   "p": 0.4592,
-   "value": false,
-   "dir": "SHORTENED",
-   "tier": "",
-   "pulled": "2026-12-19 13:48",
-   "detail": "Jameson Williams rec 4+: FanDuel -118 at build -> -136 now (+3.5 implied pts toward the model)"
-  }
- ]
+ "checked": "2026-12-19T22:12:19Z",
+ "legs_checked": 1709,
+ "moves": []
 }
