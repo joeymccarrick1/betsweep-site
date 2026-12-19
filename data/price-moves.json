@@ -2,8 +2,8 @@
  "news": [],
  "week": 15,
  "built": "Sat 12/19 11:25 AM",
- "checked": "2026-12-19T17:42:17Z",
- "legs_checked": 1713,
+ "checked": "2026-12-19T18:12:20Z",
+ "legs_checked": 1712,
  "moves": [
   {
    "key": "Andrei Iosivas|Longest Reception|15",
@@ -293,6 +293,40 @@
    "tier": "",
    "pulled": "2026-12-18 6:48",
    "detail": "Emeka Egbuka rec 5+: FanDuel +118 at build -> +102 now (+3.6 implied pts toward the model)"
+  },
+  {
+   "key": "Zach Ertz|Under Receptions|2",
+   "pl": "Zach Ertz",
+   "m": "Under Receptions",
+   "ln": 1.5,
+   "gid": "PHI-SEA",
+   "ko": 1797717600000,
+   "built": -130,
+   "now": -114.0,
+   "pts": -3.3,
+   "p": 0.5096,
+   "value": false,
+   "dir": "DRIFTED",
+   "tier": "",
+   "pulled": "2026-12-19 11:48",
+   "detail": "Zach Ertz under rec 1.5: FanDuel -130 at build -> -114 now (-3.3 implied pts against us)"
+  },
+  {
+   "key": "Zach Ertz|Receiving Yards|25",
+   "pl": "Zach Ertz",
+   "m": "Receiving Yards",
+   "ln": 25.0,
+   "gid": "PHI-SEA",
+   "ko": 1797717600000,
+   "built": 270,
+   "now": 230.0,
+   "pts": 3.3,
+   "p": 0.2972,
+   "value": false,
+   "dir": "SHORTENED",
+   "tier": "",
+   "pulled": "2026-12-19 11:48",
+   "detail": "Zach Ertz rec yds 25+: FanDuel +270 at build -> +230 now (+3.3 implied pts toward the model)"
   },
   {
    "key": "Zachariah Branch|Longest Reception|15",
