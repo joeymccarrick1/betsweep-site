@@ -2,7 +2,59 @@
  "news": [],
  "week": 15,
  "built": "Sat 12/19 3:26 PM",
- "checked": "2026-12-19T22:58:31Z",
- "legs_checked": 1709,
- "moves": []
+ "checked": "2026-12-19T23:12:20Z",
+ "legs_checked": 1700,
+ "moves": [
+  {
+   "key": "Jacoby Brissett|Rushing Yards|10",
+   "pl": "Jacoby Brissett",
+   "m": "Rushing Yards",
+   "ln": 10.0,
+   "gid": "BAL-PIT",
+   "ko": 1797789600000,
+   "built": 210,
+   "now": 250.0,
+   "pts": -3.7,
+   "p": 0.2684,
+   "value": false,
+   "dir": "DRIFTED",
+   "tier": "",
+   "pulled": "2026-12-19 16:48",
+   "detail": "Jacoby Brissett rush yds 10+: FanDuel +210 at build -> +250 now (-3.7 implied pts against us)"
+  },
+  {
+   "key": "Trey McBride|Receptions|7",
+   "pl": "Trey McBride",
+   "m": "Receptions",
+   "ln": 7.0,
+   "gid": "ARI-NYJ",
+   "ko": 1797800700000,
+   "built": -158,
+   "now": -138.0,
+   "pts": -3.3,
+   "p": 0.5505,
+   "value": false,
+   "dir": "DRIFTED",
+   "tier": "",
+   "pulled": "2026-12-19 16:48",
+   "detail": "Trey McBride rec 7+: FanDuel -158 at build -> -138 now (-3.3 implied pts against us)"
+  },
+  {
+   "key": "Trey McBride|Under Receptions|7",
+   "pl": "Trey McBride",
+   "m": "Under Receptions",
+   "ln": 6.5,
+   "gid": "ARI-NYJ",
+   "ko": 1797800700000,
+   "built": 118,
+   "now": 104.0,
+   "pts": 3.1,
+   "p": 0.4806,
+   "value": false,
+   "dir": "SHORTENED",
+   "tier": "",
+   "pulled": "2026-12-19 16:48",
+   "detail": "Trey McBride under rec 6.5: FanDuel +118 at build -> +104 now (+3.1 implied pts toward the model)"
+  }
+ ]
 }
