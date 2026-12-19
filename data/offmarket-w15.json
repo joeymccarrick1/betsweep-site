@@ -324,6 +324,18 @@
    "gap": 3.3,
    "p": 0.4673,
    "seen": "2026-12-19 10:48"
+  },
+  "Dalton Kincaid|Longest Reception|20": {
+   "pl": "Dalton Kincaid",
+   "m": "Longest Reception",
+   "ln": 20.0,
+   "g": "BUF-CHI",
+   "fd": 110.0,
+   "dk": -109.0,
+   "hr": -115.0,
+   "gap": 4.5,
+   "p": 0.4414,
+   "seen": "2026-12-19 10:48"
   }
  }
 }
