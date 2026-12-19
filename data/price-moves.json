@@ -2,8 +2,8 @@
  "news": [],
  "week": 15,
  "built": "Sat 12/19 9:21 AM",
- "checked": "2026-12-19T15:51:59Z",
- "legs_checked": 1711,
+ "checked": "2026-12-19T16:12:17Z",
+ "legs_checked": 1707,
  "moves": [
   {
    "key": "Andrei Iosivas|Longest Reception|15",
@@ -72,23 +72,6 @@
    "tier": "",
    "pulled": "2026-12-18 6:48",
    "detail": "Andrei Iosivas rec yds 10+: FanDuel -114 at build -> -166 now (+9.1 implied pts toward the model)"
-  },
-  {
-   "key": "Zach Ertz|Longest Reception|15",
-   "pl": "Zach Ertz",
-   "m": "Longest Reception",
-   "ln": 15.0,
-   "gid": "PHI-SEA",
-   "ko": 1797717600000,
-   "built": 230,
-   "now": 350.0,
-   "pts": -8.1,
-   "p": 0.2766,
-   "value": true,
-   "dir": "DRIFTED",
-   "tier": "",
-   "pulled": "2026-12-18 6:48",
-   "detail": "Zach Ertz long rec 15+: FanDuel +230 at build -> +350 now (-8.1 implied pts against us)"
   },
   {
    "key": "Chase Brown|Anytime TD|1",
@@ -176,21 +159,21 @@
    "detail": "Jonnu Smith anytime TD: FanDuel +340 at build -> +500 now (-6.1 implied pts against us)"
   },
   {
-   "key": "Eli Stowers|Longest Reception|15",
-   "pl": "Eli Stowers",
-   "m": "Longest Reception",
-   "ln": 15.0,
+   "key": "Zach Ertz|Receiving Yards|20",
+   "pl": "Zach Ertz",
+   "m": "Receiving Yards",
+   "ln": 20.0,
    "gid": "PHI-SEA",
    "ko": 1797717600000,
-   "built": 185,
-   "now": 240.0,
-   "pts": -5.7,
-   "p": 0.3017,
+   "built": 235,
+   "now": 182.0,
+   "pts": 5.6,
+   "p": 0.3394,
    "value": false,
-   "dir": "DRIFTED",
+   "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-12-18 6:48",
-   "detail": "Eli Stowers long rec 15+: FanDuel +185 at build -> +240 now (-5.7 implied pts against us)"
+   "pulled": "2026-12-19 9:48",
+   "detail": "Zach Ertz rec yds 20+: FanDuel +235 at build -> +182 now (+5.6 implied pts toward the model)"
   },
   {
    "key": "Jalen McMillan|Receptions|2",
@@ -208,23 +191,6 @@
    "tier": "",
    "pulled": "2026-12-18 6:48",
    "detail": "Jalen McMillan rec 2+: FanDuel +102 at build -> -122 now (+5.5 implied pts toward the model)"
-  },
-  {
-   "key": "Emanuel Wilson|Anytime TD|1",
-   "pl": "Emanuel Wilson",
-   "m": "Anytime TD",
-   "ln": 1.0,
-   "gid": "PHI-SEA",
-   "ko": 1797717600000,
-   "built": 380,
-   "now": 550.0,
-   "pts": -5.4,
-   "p": 0.2658,
-   "value": true,
-   "dir": "DRIFTED",
-   "tier": "",
-   "pulled": "2026-12-18 6:48",
-   "detail": "Emanuel Wilson anytime TD: FanDuel +380 at build -> +550 now (-5.4 implied pts against us)"
   },
   {
    "key": "Josh Williams|Receptions|2",
@@ -261,6 +227,23 @@
    "detail": "Tommy DeVito pass yds 150+: FanDuel -154 at build -> -192 now (+5.1 implied pts toward the model)"
   },
   {
+   "key": "Elijah Moore|Longest Reception|15",
+   "pl": "Elijah Moore",
+   "m": "Longest Reception",
+   "ln": 15.0,
+   "gid": "PHI-SEA",
+   "ko": 1797717600000,
+   "built": 200,
+   "now": 160.0,
+   "pts": 5.1,
+   "p": 0.3057,
+   "value": false,
+   "dir": "SHORTENED",
+   "tier": "",
+   "pulled": "2026-12-19 9:48",
+   "detail": "Elijah Moore long rec 15+: FanDuel +200 at build -> +160 now (+5.1 implied pts toward the model)"
+  },
+  {
    "key": "Xavier Restrepo|Receptions|4",
    "pl": "Xavier Restrepo",
    "m": "Receptions",
@@ -295,23 +278,6 @@
    "detail": "Khalil Shakir rec 4+: FanDuel -235 at build -> -192 now (-4.4 implied pts against us)"
   },
   {
-   "key": "Elijah Moore|Longest Reception|15",
-   "pl": "Elijah Moore",
-   "m": "Longest Reception",
-   "ln": 15.0,
-   "gid": "PHI-SEA",
-   "ko": 1797717600000,
-   "built": 200,
-   "now": 165.0,
-   "pts": 4.4,
-   "p": 0.3057,
-   "value": false,
-   "dir": "SHORTENED",
-   "tier": "",
-   "pulled": "2026-12-18 6:48",
-   "detail": "Elijah Moore long rec 15+: FanDuel +200 at build -> +165 now (+4.4 implied pts toward the model)"
-  },
-  {
    "key": "Dawson Knox|Longest Reception|15",
    "pl": "Dawson Knox",
    "m": "Longest Reception",
@@ -327,6 +293,40 @@
    "tier": "",
    "pulled": "2026-12-18 6:48",
    "detail": "Dawson Knox long rec 15+: FanDuel +310 at build -> +250 now (+4.2 implied pts toward the model)"
+  },
+  {
+   "key": "Eli Stowers|Receiving Yards|30",
+   "pl": "Eli Stowers",
+   "m": "Receiving Yards",
+   "ln": 30.0,
+   "gid": "PHI-SEA",
+   "ko": 1797717600000,
+   "built": 350,
+   "now": 280.0,
+   "pts": 4.1,
+   "p": 0.2061,
+   "value": false,
+   "dir": "SHORTENED",
+   "tier": "",
+   "pulled": "2026-12-19 9:48",
+   "detail": "Eli Stowers rec yds 30+: FanDuel +350 at build -> +280 now (+4.1 implied pts toward the model)"
+  },
+  {
+   "key": "Emanuel Wilson|Rushing Yards|60",
+   "pl": "Emanuel Wilson",
+   "m": "Rushing Yards",
+   "ln": 60.0,
+   "gid": "PHI-SEA",
+   "ko": 1797717600000,
+   "built": 280,
+   "now": 230.0,
+   "pts": 4.0,
+   "p": 0.2424,
+   "value": false,
+   "dir": "SHORTENED",
+   "tier": "",
+   "pulled": "2026-12-19 9:48",
+   "detail": "Emanuel Wilson rush yds 60+: FanDuel +280 at build -> +230 now (+4.0 implied pts toward the model)"
   },
   {
    "key": "Woody Marks|Anytime TD|1",
@@ -414,23 +414,6 @@
    "detail": "Ben Yurosek rec 2+: FanDuel +178 at build -> +210 now (-3.7 implied pts against us)"
   },
   {
-   "key": "Zach Charbonnet|Anytime TD|1",
-   "pl": "Zach Charbonnet",
-   "m": "Anytime TD",
-   "ln": 1.0,
-   "gid": "PHI-SEA",
-   "ko": 1797717600000,
-   "built": -125,
-   "now": -145.0,
-   "pts": 3.6,
-   "p": 0.5526,
-   "value": false,
-   "dir": "SHORTENED",
-   "tier": "",
-   "pulled": "2026-12-18 6:48",
-   "detail": "Zach Charbonnet anytime TD: FanDuel -125 at build -> -145 now (+3.6 implied pts toward the model)"
-  },
-  {
    "key": "Emeka Egbuka|Receptions|5",
    "pl": "Emeka Egbuka",
    "m": "Receptions",
@@ -465,21 +448,21 @@
    "detail": "DJ Moore long rec 30+: FanDuel +175 at build -> +150 now (+3.6 implied pts toward the model)"
   },
   {
-   "key": "Cooper Kupp|Longest Reception|15",
-   "pl": "Cooper Kupp",
-   "m": "Longest Reception",
-   "ln": 15.0,
+   "key": "Elijah Moore|Receiving Yards|5",
+   "pl": "Elijah Moore",
+   "m": "Receiving Yards",
+   "ln": 5.0,
    "gid": "PHI-SEA",
    "ko": 1797717600000,
-   "built": 130,
-   "now": 150.0,
-   "pts": -3.5,
-   "p": 0.4093,
+   "built": -230,
+   "now": -270.0,
+   "pts": 3.3,
+   "p": 0.6768,
    "value": false,
-   "dir": "DRIFTED",
+   "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-12-18 6:48",
-   "detail": "Cooper Kupp long rec 15+: FanDuel +130 at build -> +150 now (-3.5 implied pts against us)"
+   "pulled": "2026-12-19 9:48",
+   "detail": "Elijah Moore rec yds 5+: FanDuel -230 at build -> -270 now (+3.3 implied pts toward the model)"
   },
   {
    "key": "Zachariah Branch|Longest Reception|15",
@@ -531,6 +514,23 @@
    "tier": "",
    "pulled": "2026-12-18 6:48",
    "detail": "Ty Johnson rec 2+: FanDuel -172 at build -> -198 now (+3.2 implied pts toward the model)"
+  },
+  {
+   "key": "Elijah Moore|Receptions|2",
+   "pl": "Elijah Moore",
+   "m": "Receptions",
+   "ln": 2.0,
+   "gid": "PHI-SEA",
+   "ko": 1797717600000,
+   "built": 132,
+   "now": 116.0,
+   "pts": 3.2,
+   "p": 0.4159,
+   "value": false,
+   "dir": "SHORTENED",
+   "tier": "",
+   "pulled": "2026-12-19 9:48",
+   "detail": "Elijah Moore rec 2+: FanDuel +132 at build -> +116 now (+3.2 implied pts toward the model)"
   },
   {
    "key": "Germie Bernard|Longest Reception|10",

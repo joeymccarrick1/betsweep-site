@@ -276,6 +276,42 @@
    "gap": 4.9,
    "p": 0.3632,
    "seen": "2026-12-18 6:48"
+  },
+  "Zach Charbonnet|2+ TD|1": {
+   "pl": "Zach Charbonnet",
+   "m": "2+ TD",
+   "ln": 1,
+   "g": "PHI-SEA",
+   "fd": 460.0,
+   "dk": 370.0,
+   "hr": 325.0,
+   "gap": 3.4,
+   "p": 0.1709,
+   "seen": "2026-12-19 9:48"
+  },
+  "Zach Charbonnet|Rushing Yards|100": {
+   "pl": "Zach Charbonnet",
+   "m": "Rushing Yards",
+   "ln": 100.0,
+   "g": "PHI-SEA",
+   "fd": 300.0,
+   "dk": 251.0,
+   "hr": 220.0,
+   "gap": 3.5,
+   "p": 0.2415,
+   "seen": "2026-12-19 9:48"
+  },
+  "Zach Charbonnet|Receptions|3": {
+   "pl": "Zach Charbonnet",
+   "m": "Receptions",
+   "ln": 3.0,
+   "g": "PHI-SEA",
+   "fd": 168.0,
+   "dk": 137.0,
+   "hr": 145.0,
+   "gap": 3.5,
+   "p": 0.3168,
+   "seen": "2026-12-19 9:48"
   }
  }
 }
