@@ -233,10 +233,13 @@
      "ln": 50.0,
      "built": -113,
      "p": 0.5775,
-     "first": null,
+     "first": [
+      "2026-12-19 18:48",
+      -113.0
+     ],
      "moved": null,
-     "now": -111.0,
-     "pulled": "2026-12-19 17:47"
+     "now": -113.0,
+     "pulled": "2026-12-19 18:48"
     },
     "Kyle Monangai|Receiving Yards|5": {
      "pl": "Kyle Monangai",
@@ -244,10 +247,13 @@
      "ln": 5.0,
      "built": -172,
      "p": 0.6225,
-     "first": null,
+     "first": [
+      "2026-12-19 18:48",
+      -174.0
+     ],
      "moved": null,
-     "now": -172.0,
-     "pulled": "2026-12-19 17:47"
+     "now": -174.0,
+     "pulled": "2026-12-19 18:48"
     },
     "Kyle Monangai|Receptions|1": {
      "pl": "Kyle Monangai",
@@ -255,10 +261,13 @@
      "ln": 1.0,
      "built": -340,
      "p": 0.7037,
-     "first": null,
+     "first": [
+      "2026-12-19 18:48",
+      -340.0
+     ],
      "moved": null,
-     "now": -350.0,
-     "pulled": "2026-12-19 17:47"
+     "now": -340.0,
+     "pulled": "2026-12-19 18:48"
     },
     "Kyle Monangai|Rushing Yards|40": {
      "pl": "Kyle Monangai",
@@ -266,10 +275,13 @@
      "ln": 40.0,
      "built": -106,
      "p": 0.4453,
-     "first": null,
+     "first": [
+      "2026-12-19 18:48",
+      -106.0
+     ],
      "moved": null,
-     "now": -108.0,
-     "pulled": "2026-12-19 17:47"
+     "now": -106.0,
+     "pulled": "2026-12-19 18:48"
     },
     "D'Andre Swift|Rush + Rec Yards|68": {
      "pl": "D'Andre Swift",
@@ -277,10 +289,13 @@
      "ln": 68.0,
      "built": -113,
      "p": 0.5105,
-     "first": null,
+     "first": [
+      "2026-12-19 18:48",
+      -113.0
+     ],
      "moved": null,
      "now": -113.0,
-     "pulled": "2026-12-19 17:47"
+     "pulled": "2026-12-19 18:48"
     },
     "D'Andre Swift|Receiving Yards|17": {
      "pl": "D'Andre Swift",
@@ -288,10 +303,13 @@
      "ln": 17.0,
      "built": -113,
      "p": 0.5079,
-     "first": null,
+     "first": [
+      "2026-12-19 18:48",
+      -113.0
+     ],
      "moved": null,
      "now": -113.0,
-     "pulled": "2026-12-19 17:47"
+     "pulled": "2026-12-19 18:48"
     },
     "D'Andre Swift|Receptions|3": {
      "pl": "D'Andre Swift",
@@ -299,10 +317,13 @@
      "ln": 3.0,
      "built": -112,
      "p": 0.5031,
-     "first": null,
+     "first": [
+      "2026-12-19 18:48",
+      -112.0
+     ],
      "moved": null,
      "now": -112.0,
-     "pulled": "2026-12-19 17:47"
+     "pulled": "2026-12-19 18:48"
     },
     "D'Andre Swift|Rushing Yards|47": {
      "pl": "D'Andre Swift",
@@ -310,10 +331,13 @@
      "ln": 47.0,
      "built": -113,
      "p": 0.4536,
-     "first": null,
+     "first": [
+      "2026-12-19 18:48",
+      -113.0
+     ],
      "moved": null,
      "now": -113.0,
-     "pulled": "2026-12-19 17:47"
+     "pulled": "2026-12-19 18:48"
     }
    }
   },
@@ -330,10 +354,13 @@
      "ln": 50.0,
      "built": -113,
      "p": 0.5775,
-     "first": null,
+     "first": [
+      "2026-12-19 18:48",
+      -113.0
+     ],
      "moved": null,
-     "now": -111.0,
-     "pulled": "2026-12-19 17:47"
+     "now": -113.0,
+     "pulled": "2026-12-19 18:48"
     },
     "Kyle Monangai|Receiving Yards|5": {
      "pl": "Kyle Monangai",
@@ -341,10 +368,13 @@
      "ln": 5.0,
      "built": -172,
      "p": 0.6225,
-     "first": null,
+     "first": [
+      "2026-12-19 18:48",
+      -174.0
+     ],
      "moved": null,
-     "now": -172.0,
-     "pulled": "2026-12-19 17:47"
+     "now": -174.0,
+     "pulled": "2026-12-19 18:48"
     },
     "Kyle Monangai|Receptions|1": {
      "pl": "Kyle Monangai",
@@ -352,10 +382,13 @@
      "ln": 1.0,
      "built": -340,
      "p": 0.7037,
-     "first": null,
+     "first": [
+      "2026-12-19 18:48",
+      -340.0
+     ],
      "moved": null,
-     "now": -350.0,
-     "pulled": "2026-12-19 17:47"
+     "now": -340.0,
+     "pulled": "2026-12-19 18:48"
     },
     "Kyle Monangai|Rushing Yards|40": {
      "pl": "Kyle Monangai",
@@ -363,10 +396,13 @@
      "ln": 40.0,
      "built": -106,
      "p": 0.4453,
-     "first": null,
+     "first": [
+      "2026-12-19 18:48",
+      -106.0
+     ],
      "moved": null,
-     "now": -108.0,
-     "pulled": "2026-12-19 17:47"
+     "now": -106.0,
+     "pulled": "2026-12-19 18:48"
     },
     "D'Andre Swift|Rush + Rec Yards|68": {
      "pl": "D'Andre Swift",
@@ -374,10 +410,13 @@
      "ln": 68.0,
      "built": -113,
      "p": 0.5105,
-     "first": null,
+     "first": [
+      "2026-12-19 18:48",
+      -113.0
+     ],
      "moved": null,
      "now": -113.0,
-     "pulled": "2026-12-19 17:47"
+     "pulled": "2026-12-19 18:48"
     },
     "D'Andre Swift|Receiving Yards|17": {
      "pl": "D'Andre Swift",
@@ -385,10 +424,13 @@
      "ln": 17.0,
      "built": -113,
      "p": 0.5079,
-     "first": null,
+     "first": [
+      "2026-12-19 18:48",
+      -113.0
+     ],
      "moved": null,
      "now": -113.0,
-     "pulled": "2026-12-19 17:47"
+     "pulled": "2026-12-19 18:48"
     },
     "D'Andre Swift|Receptions|3": {
      "pl": "D'Andre Swift",
@@ -396,10 +438,13 @@
      "ln": 3.0,
      "built": -112,
      "p": 0.5031,
-     "first": null,
+     "first": [
+      "2026-12-19 18:48",
+      -112.0
+     ],
      "moved": null,
      "now": -112.0,
-     "pulled": "2026-12-19 17:47"
+     "pulled": "2026-12-19 18:48"
     },
     "D'Andre Swift|Rushing Yards|47": {
      "pl": "D'Andre Swift",
@@ -407,12 +452,23 @@
      "ln": 47.0,
      "built": -113,
      "p": 0.4536,
-     "first": null,
+     "first": [
+      "2026-12-19 18:48",
+      -113.0
+     ],
      "moved": null,
      "now": -113.0,
-     "pulled": "2026-12-19 17:47"
+     "pulled": "2026-12-19 18:48"
     }
    }
+  },
+  "Zach Charbonnet|2026-12-20T00:50": {
+   "pl": "Zach Charbonnet",
+   "tm": "SEA",
+   "pos": "RB",
+   "st": "Out",
+   "ts": "2026-12-20T00:50:17Z",
+   "legs": {}
   }
  }
 }
