@@ -195,7 +195,7 @@
  ],
  "week": 15,
  "built": "Sat 12/19 3:26 PM",
- "checked": "2026-12-20T03:42:34Z",
+ "checked": "2026-12-20T04:12:27Z",
  "legs_checked": 1552,
  "moves": [
   {
@@ -212,7 +212,7 @@
    "value": false,
    "dir": "DRIFTED",
    "tier": "",
-   "pulled": "2026-12-19 20:48",
+   "pulled": "2026-12-19 21:48",
    "detail": "Malik Willis rush yds 30+: FanDuel -113 at build -> +102 now (-3.5 implied pts against us)"
   },
   {
@@ -246,7 +246,7 @@
    "value": false,
    "dir": "DRIFTED",
    "tier": "",
-   "pulled": "2026-12-19 20:48",
+   "pulled": "2026-12-19 21:48",
    "detail": "Josh Williams rec 2+: FanDuel -158 at build -> -138 now (-3.3 implied pts against us)"
   },
   {
@@ -263,7 +263,7 @@
    "value": false,
    "dir": "DRIFTED",
    "tier": "",
-   "pulled": "2026-12-19 20:48",
+   "pulled": "2026-12-19 21:48",
    "detail": "Trey McBride rec 7+: FanDuel -158 at build -> -138 now (-3.3 implied pts against us)"
   },
   {
@@ -314,7 +314,7 @@
    "value": false,
    "dir": "DRIFTED",
    "tier": "",
-   "pulled": "2026-12-19 20:48",
+   "pulled": "2026-12-19 21:48",
    "detail": "Seth McGowan rush yds 25+: FanDuel -113 at build -> +100 now (-3.1 implied pts against us)"
   }
  ]
