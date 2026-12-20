@@ -242,26 +242,8 @@
   }
  ],
  "week": 15,
- "built": "Sun 12/20 12:21 PM",
- "checked": "2026-12-20T19:12:19Z",
- "legs_checked": 594,
- "moves": [
-  {
-   "key": "Rhamondre Stevenson|Anytime TD|1",
-   "pl": "Rhamondre Stevenson",
-   "m": "Anytime TD",
-   "ln": 1.0,
-   "gid": "KC-NE",
-   "ko": 1797902100000,
-   "built": 195,
-   "now": 160.0,
-   "pts": 4.6,
-   "p": 0.3161,
-   "value": false,
-   "dir": "SHORTENED",
-   "tier": "",
-   "pulled": "2026-12-20 12:47",
-   "detail": "Rhamondre Stevenson anytime TD: FanDuel +195 at build -> +160 now (+4.6 implied pts toward the model)"
-  }
- ]
+ "built": "Sun 12/20 1:21 PM",
+ "checked": "2026-12-20T20:11:31Z",
+ "legs_checked": 593,
+ "moves": []
 }
