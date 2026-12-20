@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>/* owner 12/17: no page zoom on iPhone. Safari zooms in when a box under 16px gets a tap; maximum-scale stops that, and iOS still lets you pinch-zoom (Android left as is: it never zooms on a tap, and there the setting would block pinch) */try{if(/iP(hone|ad|od)/.test(navigator.platform+" "+navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)){var _vp=document.querySelector('meta[name="viewport"]');if(_vp)_vp.setAttribute("content",_vp.getAttribute("content")+", maximum-scale=1")}}catch(e){}</script>
-<meta name="description" content="Every Serie A game still to start on one screen: each side a tile, sized by the book&#x27;s win chance and coloured by the model&#x27;s edge.">
+<meta name="description" content="The Serie A heat map: it fills in when the next games have posted lines.">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -14,10 +14,10 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="BetSweep">
 <link rel="canonical" href="https://betsweep.co/seriea/heat/">
 <meta property="og:type" content="website"><meta property="og:site_name" content="BetSweep">
-<meta property="og:title" content="Serie A Heat Map · BetSweep"><meta property="og:description" content="Every Serie A game still to start on one screen: each side a tile, sized by the book&#x27;s win chance and coloured by the model&#x27;s edge.">
+<meta property="og:title" content="Serie A Heat Map · BetSweep"><meta property="og:description" content="The Serie A heat map: it fills in when the next games have posted lines.">
 <meta property="og:url" content="https://betsweep.co/seriea/heat/"><meta property="og:image" content="https://betsweep.co/og.jpg">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Serie A Heat Map · BetSweep">
-<meta name="twitter:description" content="Every Serie A game still to start on one screen: each side a tile, sized by the book&#x27;s win chance and coloured by the model&#x27;s edge."><meta name="twitter:image" content="https://betsweep.co/og.jpg">
+<meta name="twitter:description" content="The Serie A heat map: it fills in when the next games have posted lines."><meta name="twitter:image" content="https://betsweep.co/og.jpg">
 <script>window.__BS_ACCOUNT={url:"https://fuwiqijgkgbzvnfnsans.supabase.co",key:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ1d2lxaWpna2dienZuZm5zYW5zIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1NDMxNzMsImV4cCI6MjEwODExOTE3M30.cHHSmNne8GWkMvVO5n3DRIyrmC2D0hmpI8DNbOxs7eU",google:true,apple:false,phone:false};</script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script defer src="/account.js?v=724b1d8d54"></script><script defer src="/risk.js?v=2c7e7711db"></script>
 <link rel="preload" href="/s/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/s/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin><title>Serie A Heat Map · BetSweep</title>
@@ -209,12 +209,12 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
 <div class="top">
   <div class="mast">
     <h1><small>Serie A</small><b>Heat Map</b></h1>
-    <p>Every Serie A game still to start on one screen: each side a tile, sized by the book&#x27;s win chance and coloured by the model&#x27;s edge.</p>
+    <p>The Serie A heat map: it fills in when the next games have posted lines.</p>
   </div>
   <nav class="nav" aria-label="jump to"></nav>
 </div>
 <div class="spwrap">
-<section class="hm" id="hm"><div class="hm-bar" id="hmbar" role="group" aria-label="Colour the map by"><button type="button" data-m="edge" aria-pressed="true">Model edge</button><p class="hm-what" id="hmwhat"></p></div><div class="hm-map" id="hmmap" aria-label="Heat map of 1 game"></div><div class="hm-key" aria-hidden="true"><span id="hmkl"></span><i></i><span id="hmkr"></span></div><div class="hm-pick" id="hmpick" hidden aria-live="polite"></div><p class="hm-foot">Tap a tile for its numbers. The chances are the model's, not guarantees. 21+ | Gamble responsibly.</p></section><script>window.__HM = {"kind":"soccer","cap":{"pts":6.0,"pct":8.0,"tot":8.0,"mv":3.0,"hot":30.0},"modes":[["edge","Model edge"]],"games":[{"k":"ATA-NAP","t":"NAP @ ATA","ko":"Sun 12/20 1:45 PM","by":"DraftKings","side":[{"ab":"ATA","nm":"Atalanta","w":0.37859573151871323,"e":-5.5,"u":"pct","ln":"Atalanta +145","bk":38.0,"md":32.0},{"ab":"DRAW","nm":"Draw","w":0.25765542839467986,"e":0.1,"u":"pct","ln":"Draw +260","bk":26.0,"md":26.0},{"ab":"NAP","nm":"Napoli","w":0.36374884008660685,"e":5.4,"u":"pct","ln":"Napoli +155","bk":36.0,"md":42.0}],"tot":[],"mt":"model 3.2 goals"}],"players":[],"oneday":true,"root":"/seriea/"};</script>
+<section class="hm" id="hm"><div class="hm-bar" id="hmbar" role="group" aria-label="Colour the map by"><button type="button" data-m="edge" aria-pressed="true">Model edge</button><p class="hm-what" id="hmwhat"></p></div><div class="hm-map" id="hmmap" aria-label="Heat map of 0 games"></div><div class="hm-key" aria-hidden="true"><span id="hmkl"></span><i></i><span id="hmkr"></span></div><div class="hm-pick" id="hmpick" hidden aria-live="polite"></div><p class="hm-foot">Tap a tile for its numbers. The chances are the model's, not guarantees. 21+ | Gamble responsibly.</p></section><script>window.__HM = {"kind":"soccer","cap":{"pts":6.0,"pct":8.0,"tot":8.0,"mv":3.0,"hot":30.0},"modes":[["edge","Model edge"]],"games":[],"players":[],"oneday":true,"root":"/seriea/"};</script>
 </div>
 <script>
 (function(){
