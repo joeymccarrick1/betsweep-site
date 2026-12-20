@@ -533,6 +533,147 @@
      "pulled": "2026-12-20 9:47"
     }
    }
+  },
+  "Justin Jefferson|2026-12-20T16:42": {
+   "pl": "Justin Jefferson",
+   "tm": "MIN",
+   "pos": "WR",
+   "st": "Inactive",
+   "ts": "2026-12-20T16:42:23Z",
+   "legs": {
+    "Jordan Addison|Receiving Yards|50": {
+     "pl": "Jordan Addison",
+     "m": "Receiving Yards",
+     "ln": 50.0,
+     "built": 130,
+     "p": 0.4517,
+     "first": [
+      "2026-12-20 10:48",
+      114.0
+     ],
+     "moved": [
+      "2026-12-20 10:48",
+      114.0
+     ],
+     "now": 114.0,
+     "pulled": "2026-12-20 10:48"
+    },
+    "Ben Yurosek|Receiving Yards|15": {
+     "pl": "Ben Yurosek",
+     "m": "Receiving Yards",
+     "ln": 15.0,
+     "built": 178,
+     "p": 0.346,
+     "first": [
+      "2026-12-20 10:48",
+      182.0
+     ],
+     "moved": null,
+     "now": 182.0,
+     "pulled": "2026-12-20 10:48"
+    },
+    "Jordan Addison|Receptions|5": {
+     "pl": "Jordan Addison",
+     "m": "Receptions",
+     "ln": 5.0,
+     "built": 210,
+     "p": 0.2953,
+     "first": [
+      "2026-12-20 10:48",
+      182.0
+     ],
+     "moved": [
+      "2026-12-20 10:48",
+      182.0
+     ],
+     "now": 182.0,
+     "pulled": "2026-12-20 10:48"
+    },
+    "Ben Yurosek|Longest Reception|15": {
+     "pl": "Ben Yurosek",
+     "m": "Longest Reception",
+     "ln": 15.0,
+     "built": 290,
+     "p": 0.225,
+     "first": [
+      "2026-12-20 10:48",
+      290.0
+     ],
+     "moved": null,
+     "now": 290.0,
+     "pulled": "2026-12-20 10:48"
+    },
+    "Jordan Addison|Longest Reception|15": {
+     "pl": "Jordan Addison",
+     "m": "Longest Reception",
+     "ln": 15.0,
+     "built": -270,
+     "p": 0.6967,
+     "first": [
+      "2026-12-20 10:48",
+      -300.0
+     ],
+     "moved": null,
+     "now": -300.0,
+     "pulled": "2026-12-20 10:48"
+    },
+    "Ben Yurosek|Receptions|2": {
+     "pl": "Ben Yurosek",
+     "m": "Receptions",
+     "ln": 2.0,
+     "built": 174,
+     "p": 0.3231,
+     "first": [
+      "2026-12-20 10:48",
+      178.0
+     ],
+     "moved": null,
+     "now": 178.0,
+     "pulled": "2026-12-20 10:48"
+    }
+   }
+  },
+  "Jam Miller|2026-12-20T16:57": {
+   "pl": "Jam Miller",
+   "tm": "ATL",
+   "pos": "RB",
+   "st": "Inactive",
+   "ts": "2026-12-20T16:57:21Z",
+   "legs": {
+    "Bijan Robinson|Receiving Yards|40": {
+     "pl": "Bijan Robinson",
+     "m": "Receiving Yards",
+     "ln": 40.0,
+     "built": 230,
+     "p": 0.3267,
+     "first": null,
+     "moved": null,
+     "now": 182.0,
+     "pulled": "2026-12-20 10:48"
+    },
+    "Bijan Robinson|Rushing Yards|110": {
+     "pl": "Bijan Robinson",
+     "m": "Rushing Yards",
+     "ln": 110.0,
+     "built": 320,
+     "p": 0.2207,
+     "first": null,
+     "moved": null,
+     "now": 320.0,
+     "pulled": "2026-12-20 10:48"
+    },
+    "Bijan Robinson|Receptions|6": {
+     "pl": "Bijan Robinson",
+     "m": "Receptions",
+     "ln": 6.0,
+     "built": 350,
+     "p": 0.2009,
+     "first": null,
+     "moved": null,
+     "now": 350.0,
+     "pulled": "2026-12-20 10:48"
+    }
+   }
   }
  }
 }
