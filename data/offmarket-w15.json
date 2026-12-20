@@ -360,6 +360,30 @@
    "gap": 4.2,
    "p": 0.1551,
    "seen": "2026-12-19 17:47"
+  },
+  "Derrick Henry|2+ TD|1": {
+   "pl": "Derrick Henry",
+   "m": "2+ TD",
+   "ln": 1,
+   "g": "BAL-PIT",
+   "fd": 550.0,
+   "dk": 425.0,
+   "hr": 400.0,
+   "gap": 3.7,
+   "p": 0.1615,
+   "seen": "2026-12-20 2:48"
+  },
+  "Zay Flowers|Anytime TD|1": {
+   "pl": "Zay Flowers",
+   "m": "Anytime TD",
+   "ln": 1.0,
+   "g": "BAL-PIT",
+   "fd": 220.0,
+   "dk": 175.0,
+   "hr": 190.0,
+   "gap": 3.2,
+   "p": 0.2935,
+   "seen": "2026-12-20 2:48"
   }
  }
 }
