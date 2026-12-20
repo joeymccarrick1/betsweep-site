@@ -660,6 +660,18 @@
    "gap": 3.2,
    "p": 0.3758,
    "seen": "2026-12-20 10:48"
+  },
+  "Courtland Sutton|Receiving Yards|40": {
+   "pl": "Courtland Sutton",
+   "m": "Receiving Yards",
+   "ln": 40.0,
+   "g": "DEN-LV",
+   "fd": 280.0,
+   "dk": 229.0,
+   "hr": 240.0,
+   "gap": 3.1,
+   "p": 0.2901,
+   "seen": "2026-12-20 12:47"
   }
  }
 }
