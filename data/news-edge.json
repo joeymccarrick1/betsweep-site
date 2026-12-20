@@ -469,6 +469,70 @@
    "st": "Out",
    "ts": "2026-12-20T00:50:17Z",
    "legs": {}
+  },
+  "MarShawn Lloyd|2026-12-20T16:40": {
+   "pl": "MarShawn Lloyd",
+   "tm": "GB",
+   "pos": "RB",
+   "st": "Out",
+   "ts": "2026-12-20T16:40:23Z",
+   "legs": {
+    "Josh Jacobs|Receptions|3": {
+     "pl": "Josh Jacobs",
+     "m": "Receptions",
+     "ln": 3.0,
+     "built": -166,
+     "p": 0.6049,
+     "first": null,
+     "moved": null,
+     "now": -166.0,
+     "pulled": "2026-12-20 9:47"
+    },
+    "Chris Brooks|Rushing Yards|5": {
+     "pl": "Chris Brooks",
+     "m": "Rushing Yards",
+     "ln": 5.0,
+     "built": 104,
+     "p": 0.4526,
+     "first": null,
+     "moved": null,
+     "now": 104.0,
+     "pulled": "2026-12-20 9:47"
+    },
+    "Josh Jacobs|Receiving Yards|10": {
+     "pl": "Josh Jacobs",
+     "m": "Receiving Yards",
+     "ln": 10.0,
+     "built": -310,
+     "p": 0.7073,
+     "first": null,
+     "moved": null,
+     "now": -310.0,
+     "pulled": "2026-12-20 9:47"
+    },
+    "Josh Jacobs|Rushing Yards|90": {
+     "pl": "Josh Jacobs",
+     "m": "Rushing Yards",
+     "ln": 90.0,
+     "built": 265,
+     "p": 0.2349,
+     "first": null,
+     "moved": null,
+     "now": 265.0,
+     "pulled": "2026-12-20 9:47"
+    },
+    "Josh Jacobs|Rush + Rec Yards|90": {
+     "pl": "Josh Jacobs",
+     "m": "Rush + Rec Yards",
+     "ln": 90.0,
+     "built": -113,
+     "p": 0.4597,
+     "first": null,
+     "moved": null,
+     "now": -113.0,
+     "pulled": "2026-12-20 9:47"
+    }
+   }
   }
  }
 }
