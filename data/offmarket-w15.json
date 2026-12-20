@@ -480,6 +480,18 @@
    "gap": 3.8,
    "p": 0.4575,
    "seen": "2026-12-20 6:48"
+  },
+  "Bijan Robinson|Receiving Yards|25": {
+   "pl": "Bijan Robinson",
+   "m": "Receiving Yards",
+   "ln": 25.0,
+   "g": "ATL-WAS",
+   "fd": -120.0,
+   "dk": -137.0,
+   "hr": -140.0,
+   "gap": 3.3,
+   "p": 0.5385,
+   "seen": "2026-12-20 7:47"
   }
  }
 }
