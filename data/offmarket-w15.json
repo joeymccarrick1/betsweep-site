@@ -492,6 +492,18 @@
    "gap": 3.3,
    "p": 0.5385,
    "seen": "2026-12-20 7:47"
+  },
+  "Jayden Daniels|Rushing Yards|40": {
+   "pl": "Jayden Daniels",
+   "m": "Rushing Yards",
+   "ln": 40.0,
+   "g": "ATL-WAS",
+   "fd": 225.0,
+   "dk": 196.0,
+   "hr": 185.0,
+   "gap": 3.0,
+   "p": 0.2628,
+   "seen": "2026-12-20 7:47"
   }
  }
 }
