@@ -243,7 +243,42 @@
  ],
  "week": 15,
  "built": "Sun 12/20 2:21 PM",
- "checked": "2026-12-20T20:42:31Z",
- "legs_checked": 622,
- "moves": []
+ "checked": "2026-12-20T21:12:19Z",
+ "legs_checked": 494,
+ "moves": [
+  {
+   "key": "Javonte Williams|Rushing Yards|90",
+   "pl": "Javonte Williams",
+   "m": "Rushing Yards",
+   "ln": 90.0,
+   "gid": "DAL-LA",
+   "ko": 1797801900000,
+   "built": 280,
+   "now": 360.0,
+   "pts": -4.6,
+   "p": 0.2262,
+   "value": false,
+   "dir": "DRIFTED",
+   "tier": "",
+   "pulled": "2026-12-20 14:48",
+   "detail": "Javonte Williams rush yds 90+: FanDuel +280 at build -> +360 now (-4.6 implied pts against us)"
+  },
+  {
+   "key": "Evan Engram|Under Receptions|3",
+   "pl": "Evan Engram",
+   "m": "Under Receptions",
+   "ln": 2.5,
+   "gid": "DEN-LV",
+   "ko": 1797801900000,
+   "built": -166,
+   "now": -194.0,
+   "pts": 3.6,
+   "p": 0.6298,
+   "value": false,
+   "dir": "SHORTENED",
+   "tier": "",
+   "pulled": "2026-12-20 14:48",
+   "detail": "Evan Engram under rec 2.5: FanDuel -166 at build -> -194 now (+3.6 implied pts toward the model)"
+  }
+ ]
 }
