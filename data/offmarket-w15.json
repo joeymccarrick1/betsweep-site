@@ -384,6 +384,18 @@
    "gap": 3.2,
    "p": 0.2935,
    "seen": "2026-12-20 2:48"
+  },
+  "Justice Hill|Receptions|4": {
+   "pl": "Justice Hill",
+   "m": "Receptions",
+   "ln": 4.0,
+   "g": "BAL-PIT",
+   "fd": 174.0,
+   "dk": 150.0,
+   "hr": 145.0,
+   "gap": 3.5,
+   "p": 0.3287,
+   "seen": "2026-12-20 5:48"
   }
  }
 }
