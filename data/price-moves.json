@@ -195,8 +195,8 @@
  ],
  "week": 15,
  "built": "Sat 12/19 3:26 PM",
- "checked": "2026-12-20T06:42:27Z",
- "legs_checked": 1543,
+ "checked": "2026-12-20T07:12:20Z",
+ "legs_checked": 1540,
  "moves": [
   {
    "key": "Josh Williams|Longest Reception|15",
@@ -212,7 +212,7 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-12-19 23:48",
+   "pulled": "2026-12-20 0:48",
    "detail": "Josh Williams long rec 15+: FanDuel +280 at build -> +220 now (+4.9 implied pts toward the model)"
   },
   {
@@ -229,7 +229,7 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-12-19 23:48",
+   "pulled": "2026-12-20 0:48",
    "detail": "Sam LaPorta under rec 3.5: FanDuel -106 at build -> -122 now (+3.5 implied pts toward the model)"
   },
   {
@@ -246,7 +246,7 @@
    "value": false,
    "dir": "DRIFTED",
    "tier": "",
-   "pulled": "2026-12-19 23:48",
+   "pulled": "2026-12-20 0:48",
    "detail": "Malik Willis rush yds 30+: FanDuel -113 at build -> +102 now (-3.5 implied pts against us)"
   },
   {
@@ -263,7 +263,7 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-12-19 23:48",
+   "pulled": "2026-12-20 0:48",
    "detail": "Denzel Boston under rec 2.5: FanDuel -114 at build -> -130 now (+3.3 implied pts toward the model)"
   },
   {
@@ -280,7 +280,7 @@
    "value": false,
    "dir": "DRIFTED",
    "tier": "",
-   "pulled": "2026-12-19 23:48",
+   "pulled": "2026-12-20 0:48",
    "detail": "Josh Williams rec 2+: FanDuel -158 at build -> -138 now (-3.3 implied pts against us)"
   },
   {
@@ -297,7 +297,7 @@
    "value": false,
    "dir": "DRIFTED",
    "tier": "",
-   "pulled": "2026-12-19 23:48",
+   "pulled": "2026-12-20 0:48",
    "detail": "Trey McBride rec 7+: FanDuel -158 at build -> -138 now (-3.3 implied pts against us)"
   },
   {
@@ -314,7 +314,7 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-12-19 23:48",
+   "pulled": "2026-12-20 0:48",
    "detail": "Trey McBride under rec 6.5: FanDuel +118 at build -> +104 now (+3.1 implied pts toward the model)"
   },
   {
@@ -331,7 +331,7 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-12-19 23:48",
+   "pulled": "2026-12-20 0:48",
    "detail": "Josh Williams under rec 1.5: FanDuel +118 at build -> +104 now (+3.1 implied pts toward the model)"
   },
   {
@@ -348,7 +348,7 @@
    "value": false,
    "dir": "DRIFTED",
    "tier": "",
-   "pulled": "2026-12-19 23:48",
+   "pulled": "2026-12-20 0:48",
    "detail": "Seth McGowan rush yds 25+: FanDuel -113 at build -> +100 now (-3.1 implied pts against us)"
   },
   {
@@ -365,7 +365,7 @@
    "value": false,
    "dir": "DRIFTED",
    "tier": "",
-   "pulled": "2026-12-19 23:48",
+   "pulled": "2026-12-20 0:48",
    "detail": "Sam LaPorta rec 4+: FanDuel -122 at build -> -108 now (-3.0 implied pts against us)"
   }
  ]
