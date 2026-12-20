@@ -243,7 +243,25 @@
  ],
  "week": 15,
  "built": "Sun 12/20 11:27 AM",
- "checked": "2026-12-20T17:42:21Z",
- "legs_checked": 1638,
- "moves": []
+ "checked": "2026-12-20T18:12:38Z",
+ "legs_checked": 622,
+ "moves": [
+  {
+   "key": "Rhamondre Stevenson|Rushing Yards|60",
+   "pl": "Rhamondre Stevenson",
+   "m": "Rushing Yards",
+   "ln": 60.0,
+   "gid": "KC-NE",
+   "ko": 1797902100000,
+   "built": 230,
+   "now": 270.0,
+   "pts": -3.3,
+   "p": 0.2604,
+   "value": false,
+   "dir": "DRIFTED",
+   "tier": "",
+   "pulled": "2026-12-20 11:48",
+   "detail": "Rhamondre Stevenson rush yds 60+: FanDuel +230 at build -> +270 now (-3.3 implied pts against us)"
+  }
+ ]
 }
