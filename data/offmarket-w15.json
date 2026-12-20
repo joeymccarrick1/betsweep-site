@@ -528,6 +528,18 @@
    "gap": 4.4,
    "p": 0.2367,
    "seen": "2026-12-20 8:48"
+  },
+  "Blake Corum|Receiving Yards|25": {
+   "pl": "Blake Corum",
+   "m": "Receiving Yards",
+   "ln": 25.0,
+   "g": "DAL-LA",
+   "fd": 280.0,
+   "dk": 213.0,
+   "hr": 225.0,
+   "gap": 4.5,
+   "p": 0.2386,
+   "seen": "2026-12-20 8:48"
   }
  }
 }
