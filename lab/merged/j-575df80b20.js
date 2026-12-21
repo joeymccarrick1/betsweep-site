@@ -977,7 +977,7 @@
     var gm = {}; ls.forEach(function(x){ if(x.m === 'Total'){ gm[x.g] = gm[x.g] || {}; gm[x.g][x.gl.side] = 1; } });
     if(Object.keys(gm).some(function(g){ return gm[g].OVER && gm[g].UNDER; })) note('fix', 'over and under on the same game can never both hit', 'This slip has the over and the under on the same game. Only one of them can hit, so the slip cannot win - remove one.');
     var cons = ls.filter(function(l){ return l.src === 'cons'; });
-    if(cons.length) note('info', cons.length + ' game line' + (cons.length>1?'s are':' is') + ' priced off the consensus market, not FanDuel, and cannot be sent to FanDuel - add ' + (cons.length>1?'them':'it') + ' by hand at FanDuel\'s number',
+    if(cons.length) note('info', cons.length + (cons.every(isGL) ? ' game line' : ' leg') + (cons.length>1?'s are':' is') + ' priced off the wider market (DraftKings / Hard Rock / consensus), not FanDuel, and cannot be sent to FanDuel - add ' + (cons.length>1?'them':'it') + ' by hand at FanDuel\'s number',
       nm(un(cons.map(function(l){ return l.pl; }))) + ' ' + (cons.length > 1 ? 'are' : 'is') + ' priced off the wider market, not FanDuel, so ' + (cons.length > 1 ? 'they' : 'it') + ' won\'t load into the FanDuel slip - add ' + (cons.length > 1 ? 'them' : 'it') + ' by hand.');
     var gone = ls.filter(function(l){ return started(l.g); });
     if(gone.length){ flags.unshift(gone.length + ' leg' + (gone.length>1?'s are':' is') + ' from a game that already kicked off - FanDuel will not take ' + (gone.length>1?'them':'it') + ', so ' + (gone.length>1?'they are':'it is') + ' left out of the FanDuel slip; remove ' + (gone.length>1?'them':'it'));
