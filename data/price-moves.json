@@ -242,8 +242,43 @@
   }
  ],
  "week": 15,
- "built": "Mon 12/21 12:21 PM",
- "checked": "2026-12-21T18:42:19Z",
- "legs_checked": 131,
- "moves": []
+ "built": "Mon 12/21 12:32 PM",
+ "checked": "2026-12-21T19:12:36Z",
+ "legs_checked": 129,
+ "moves": [
+  {
+   "key": "Emmett Johnson|Longest Reception|15",
+   "pl": "Emmett Johnson",
+   "m": "Longest Reception",
+   "ln": 15.0,
+   "gid": "KC-NE",
+   "ko": 1797902100000,
+   "built": 210,
+   "now": 160.0,
+   "pts": 6.2,
+   "p": 0.3044,
+   "value": false,
+   "dir": "SHORTENED",
+   "tier": "",
+   "pulled": "2026-12-21 12:48",
+   "detail": "Emmett Johnson long rec 15+: FanDuel +210 at build -> +160 now (+6.2 implied pts toward the model)"
+  },
+  {
+   "key": "Emmett Johnson|Receiving Yards|15",
+   "pl": "Emmett Johnson",
+   "m": "Receiving Yards",
+   "ln": 15.0,
+   "gid": "KC-NE",
+   "ko": 1797902100000,
+   "built": -102,
+   "now": -125.0,
+   "pts": 5.1,
+   "p": 0.5578,
+   "value": false,
+   "dir": "SHORTENED",
+   "tier": "",
+   "pulled": "2026-12-21 12:48",
+   "detail": "Emmett Johnson rec yds 15+: FanDuel -102 at build -> -125 now (+5.1 implied pts toward the model)"
+  }
+ ]
 }
