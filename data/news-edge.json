@@ -790,6 +790,156 @@
      "pulled": "2026-12-20 13:48"
     }
    }
+  },
+  "Justin Jefferson|2026-12-21T00:06": {
+   "pl": "Justin Jefferson",
+   "tm": "MIN",
+   "pos": "WR",
+   "st": "Out",
+   "ts": "2026-12-21T00:06:17Z",
+   "legs": {
+    "Jordan Addison|Receiving Yards|60": {
+     "pl": "Jordan Addison",
+     "m": "Receiving Yards",
+     "ln": 60.0,
+     "built": 178,
+     "p": 0.3687,
+     "first": null,
+     "moved": null,
+     "now": 174.0,
+     "pulled": "2026-12-20 17:48"
+    },
+    "Ben Yurosek|Receiving Yards|15": {
+     "pl": "Ben Yurosek",
+     "m": "Receiving Yards",
+     "ln": 15.0,
+     "built": 178,
+     "p": 0.346,
+     "first": null,
+     "moved": null,
+     "now": 172.0,
+     "pulled": "2026-12-20 17:48"
+    },
+    "Ben Yurosek|Longest Reception|15": {
+     "pl": "Ben Yurosek",
+     "m": "Longest Reception",
+     "ln": 15.0,
+     "built": 290,
+     "p": 0.225,
+     "first": null,
+     "moved": null,
+     "now": 230.0,
+     "pulled": "2026-12-20 17:48"
+    },
+    "Jordan Addison|Receptions|5": {
+     "pl": "Jordan Addison",
+     "m": "Receptions",
+     "ln": 5.0,
+     "built": 198,
+     "p": 0.3043,
+     "first": null,
+     "moved": null,
+     "now": 200.0,
+     "pulled": "2026-12-20 17:48"
+    },
+    "Jordan Addison|Longest Reception|15": {
+     "pl": "Jordan Addison",
+     "m": "Longest Reception",
+     "ln": 15.0,
+     "built": -310,
+     "p": 0.7219,
+     "first": null,
+     "moved": null,
+     "now": -320.0,
+     "pulled": "2026-12-20 17:48"
+    },
+    "Ben Yurosek|Receptions|2": {
+     "pl": "Ben Yurosek",
+     "m": "Receptions",
+     "ln": 2.0,
+     "built": 174,
+     "p": 0.3231,
+     "first": null,
+     "moved": null,
+     "now": 210.0,
+     "pulled": "2026-12-20 17:48"
+    }
+   }
+  },
+  "Justin Jefferson|2026-12-21T00:09": {
+   "pl": "Justin Jefferson",
+   "tm": "MIN",
+   "pos": "WR",
+   "st": "Out",
+   "ts": "2026-12-21T00:09:16Z",
+   "legs": {
+    "Jordan Addison|Receiving Yards|60": {
+     "pl": "Jordan Addison",
+     "m": "Receiving Yards",
+     "ln": 60.0,
+     "built": 178,
+     "p": 0.3687,
+     "first": null,
+     "moved": null,
+     "now": 174.0,
+     "pulled": "2026-12-20 17:48"
+    },
+    "Ben Yurosek|Receiving Yards|15": {
+     "pl": "Ben Yurosek",
+     "m": "Receiving Yards",
+     "ln": 15.0,
+     "built": 178,
+     "p": 0.346,
+     "first": null,
+     "moved": null,
+     "now": 172.0,
+     "pulled": "2026-12-20 17:48"
+    },
+    "Ben Yurosek|Longest Reception|15": {
+     "pl": "Ben Yurosek",
+     "m": "Longest Reception",
+     "ln": 15.0,
+     "built": 290,
+     "p": 0.225,
+     "first": null,
+     "moved": null,
+     "now": 230.0,
+     "pulled": "2026-12-20 17:48"
+    },
+    "Jordan Addison|Receptions|5": {
+     "pl": "Jordan Addison",
+     "m": "Receptions",
+     "ln": 5.0,
+     "built": 198,
+     "p": 0.3043,
+     "first": null,
+     "moved": null,
+     "now": 200.0,
+     "pulled": "2026-12-20 17:48"
+    },
+    "Jordan Addison|Longest Reception|15": {
+     "pl": "Jordan Addison",
+     "m": "Longest Reception",
+     "ln": 15.0,
+     "built": -310,
+     "p": 0.7219,
+     "first": null,
+     "moved": null,
+     "now": -320.0,
+     "pulled": "2026-12-20 17:48"
+    },
+    "Ben Yurosek|Receptions|2": {
+     "pl": "Ben Yurosek",
+     "m": "Receptions",
+     "ln": 2.0,
+     "built": 174,
+     "p": 0.3231,
+     "first": null,
+     "moved": null,
+     "now": 210.0,
+     "pulled": "2026-12-20 17:48"
+    }
+   }
   }
  }
 }
