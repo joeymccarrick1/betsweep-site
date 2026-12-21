@@ -6,6 +6,8 @@
 #   schedule ........ hourly on game days (Thu / Sun / Mon), every three hours otherwise, 6:20 AM - 11:20 PM Central. Publishes only
 #                     when at least three player props or main game lines moved (each publish adds a few MB to this repo's history,
 #                     so alternate-ladder noise does not earn one)
+#   on news ......... the sheet-mirror job starts this one (publish = changed) right after it writes or lifts a rule-out (12/21); the
+#                     build then publishes on the status change alone (reprice.py news_moves), whatever the price count
 #   Run workflow .... publish = all (a full rebuild on demand), changed (same as the schedule) or none (build and check only)
 # Turn it off: Actions > reprice > "..." > Disable workflow. The rebuild sessions keep working either way.
 name: reprice

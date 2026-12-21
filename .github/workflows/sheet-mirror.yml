@@ -4,7 +4,7 @@ name: sheet-mirror
 on:
   schedule: [{cron: "5,35 * * * *"}]
   workflow_dispatch: {}
-permissions: {contents: write}
+permissions: {contents: write, actions: write}   # actions: write only so the last step can start the reprice job
 concurrency: {group: sheet-mirror, cancel-in-progress: true}
 jobs:
   mirror:
@@ -29,3 +29,15 @@ jobs:
           git init -q -b sheet-mirror && git config user.name BetSweep && git config user.email support@betsweep.co
           git add -A && git commit -qm "Sheet mirror $(date -u +%FT%TZ)"
           git push -qf "https://x-access-token:${{ secrets.ENGINE_TOKEN || github.token }}@github.com/${{ vars.ENGINE_REPO || github.repository }}.git" sheet-mirror
+      # owner 12/21 ("Can we do more real time changes to stats and projections when there's injury or news related stuff"; picked
+      # "Rebuild when news lands"): when the availability step above wrote or lifted a rule-out, the mirror just pushed already holds
+      # the recalculated projections, so the reprice job is started now instead of at its next :20 (up to three hours away on a
+      # Tuesday, Wednesday, Friday or Saturday). Quiet runs start nothing. It can never fail this job. Remove this step to turn it off.
+      - name: News landed - start a reprice now
+        if: always()
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          n=$(python3 -c "import json; print(len(json.load(open('out/in/AVAIL_AUTO.json')).get('wrote') or []))" 2>/dev/null || echo 0)
+          if [ "${n:-0}" -gt 0 ]; then
+            gh workflow run reprice.yml --repo "${{ github.repository }}" --ref main -f publish=changed && echo "reprice started: $n availability change(s)" || echo "could not start the reprice (it runs at its next :20 anyway)"
+          else echo "no availability change: nothing started"; fi
