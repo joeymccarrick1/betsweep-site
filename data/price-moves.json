@@ -242,60 +242,8 @@
   }
  ],
  "week": 15,
- "built": "Mon 12/21 6:21 AM",
- "checked": "2026-12-21T13:12:19Z",
- "legs_checked": 129,
- "moves": [
-  {
-   "key": "Eli Raridon|Longest Reception|15",
-   "pl": "Eli Raridon",
-   "m": "Longest Reception",
-   "ln": 15.0,
-   "gid": "KC-NE",
-   "ko": 1797902100000,
-   "built": 190,
-   "now": 155.0,
-   "pts": 4.7,
-   "p": 0.3167,
-   "value": false,
-   "dir": "SHORTENED",
-   "tier": "",
-   "pulled": "2026-12-21 6:48",
-   "detail": "Eli Raridon long rec 15+: FanDuel +190 at build -> +155 now (+4.7 implied pts toward the model)"
-  },
-  {
-   "key": "Emmett Johnson|Rushing Yards|40",
-   "pl": "Emmett Johnson",
-   "m": "Rushing Yards",
-   "ln": 40.0,
-   "gid": "KC-NE",
-   "ko": 1797902100000,
-   "built": 750,
-   "now": 520.0,
-   "pts": 4.4,
-   "p": 0.1133,
-   "value": false,
-   "dir": "SHORTENED",
-   "tier": "",
-   "pulled": "2026-12-21 6:48",
-   "detail": "Emmett Johnson rush yds 40+: FanDuel +750 at build -> +520 now (+4.4 implied pts toward the model)"
-  },
-  {
-   "key": "Eli Raridon|Receiving Yards|25",
-   "pl": "Eli Raridon",
-   "m": "Receiving Yards",
-   "ln": 25.0,
-   "gid": "KC-NE",
-   "ko": 1797902100000,
-   "built": 168,
-   "now": 142.0,
-   "pts": 4.0,
-   "p": 0.3934,
-   "value": false,
-   "dir": "SHORTENED",
-   "tier": "",
-   "pulled": "2026-12-21 6:48",
-   "detail": "Eli Raridon rec yds 25+: FanDuel +168 at build -> +142 now (+4.0 implied pts toward the model)"
-  }
- ]
+ "built": "Mon 12/21 7:21 AM",
+ "checked": "2026-12-21T13:42:20Z",
+ "legs_checked": 131,
+ "moves": []
 }
