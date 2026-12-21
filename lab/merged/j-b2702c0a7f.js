@@ -83,8 +83,8 @@
   (function(){
     var MODE = (function(){ try { var q = new URLSearchParams(location.search).get('deck'); if(q === 'over' || q === 'card'){ localStorage.setItem('bs_deck', q); return q; } return localStorage.getItem('bs_deck') === 'over' ? 'over' : 'card'; } catch(e){ return 'card'; } })();
     var UP = '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M9.5 2.5h4v4M13.5 2.5 9 7M6.5 13.5h-4v-4M2.5 13.5 7 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-    var L5 = null, L5P = null;
-    function games(){ if(!L5P) L5P = fetch('/b/last5.json', {cache: 'no-cache'}).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }).then(function(d){ L5 = (d && d.p) || {}; return L5; }); return L5P; }
+    var L5 = null, L5P = null, L5D = {}, L5C = '';
+    function games(){ if(!L5P) L5P = fetch('/b/last5.json', {cache: 'no-cache'}).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }).then(function(d){ L5 = (d && d.p) || {}; L5D = (d && d.def) || {}; L5C = (d && d.credit) || ''; return L5; }); return L5P; }
     function esc(t){ return String(t == null ? '' : t).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
     function am(o){ o = Math.round(+o); return isNaN(o) ? '' : (o > 0 ? '+' + o : '−' + Math.abs(o)); }
     var TDS = {'TD': 1, 'rush TD': 1, 'rec TD': 1, 'pass TD': 1}, STN = {'pass yds': 'passing yards', 'pass TD': 'passing TDs', 'rush yds': 'rushing yards', 'rec yds': 'receiving yards', 'rec': 'catches', 'TD': 'touchdowns', 'rush TD': 'touchdowns', 'rec TD': 'receiving TDs'};
@@ -100,14 +100,14 @@
         return; }
       dk.remove(); }
     function load(dk, d){
-      games().then(function(){ if(!dk.isConnected) return; var p = L5[d.pl]; dk.__s.g = p && p[d.st] ? p[d.st] : {l5: [], all: []}; paint(dk); });
+      games().then(function(){ if(!dk.isConnected) return; var p = L5[d.pl]; dk.__s.g = p && p[d.st] ? p[d.st] : {l5: [], all: []}; dk.__s.m = (p && p._) || {}; paint(dk); });
       var B = shared(); if(B && d.k) B.load().then(function(){ if(!dk.isConnected) return; var ks = null; try { ks = B.ladder(d.k); } catch(e){ ks = null; } if(ks && ks.length > 1 && dk.__s.ks.length < 2){ var cur = dk.__s.ks[dk.__s.i] || d.k; dk.__s.ks = ks; dk.__s.i = Math.max(0, ks.indexOf(cur)); } paint(dk); }).catch(function(){}); }
     function openSheet(tile, carry){
       var old = document.querySelector('.stsh .stdk'); if(old) closeDk(old, true);
       var d = tile.dataset, ov = document.createElement('div'); ov.className = 'stsh';
       ov.innerHTML = '<div class="stshb"></div>';
       var dk = document.createElement('div'); dk.className = 'stdk big'; dk.__t = tile; dk.setAttribute('role', 'dialog'); dk.setAttribute('aria-modal', 'true'); dk.setAttribute('aria-label', d.pl + ' ' + d.st);
-      dk.__s = carry ? {pl: carry.pl, st: carry.st, k: carry.k, ks: carry.ks.slice(), i: carry.i, g: carry.g} : {pl: d.pl, st: d.st, k: d.k || '', ks: d.k ? [d.k] : [], i: 0, g: null};
+      dk.__s = carry ? {pl: carry.pl, st: carry.st, k: carry.k, ks: carry.ks.slice(), i: carry.i, g: carry.g, m: carry.m} : {pl: d.pl, st: d.st, k: d.k || '', ks: d.k ? [d.k] : [], i: 0, g: null};
       ov.appendChild(dk); document.body.appendChild(ov); document.documentElement.classList.add('stshon'); tile.setAttribute('aria-expanded', 'true');
       try { history.pushState({stdk: 1}, ''); } catch(e){}
       paint(dk); if(!carry || !carry.g || carry.ks.length < 2) load(dk, d);
@@ -121,11 +121,11 @@
       dk.setAttribute('aria-label', d.pl + ' ' + d.st);
       tile.setAttribute('aria-expanded', 'true'); place(dk, tile); paint(dk); load(dk, d);
     }
-    function chart(S, ln, big){
-      var g = (S.g && S.g.l5) || [], W = 320, H = big ? 176 : 132, top = 18, bot = 24, n = g.length;
+    function chart(S, ln, big, gs){
+      var g = gs || (S.g && S.g.l5) || [], W = 320, H = big ? 176 : 132, top = 18, bot = 24, n = g.length;
       if(!n) return '<p class="sdke">' + (S.g ? 'No games logged for him yet this season.' : 'Reading his games…') + '</p>';
       var vals = g.map(function(x){ return x[2] == null ? 0 : +x[2]; }), mx = Math.max.apply(null, vals.concat([ln != null ? ln * 1.2 : 1, 1])), sc = function(v){ return (H - top - bot) * v / mx; };
-      var bw = Math.min(46, (W - 40) / n - 12), gap = (W - 40 - bw * n) / Math.max(1, n), out = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Last ' + n + ' games">';
+      var bw = Math.min(46, (W - 40) / n - 12), gap = (W - 40 - bw * n) / Math.max(1, n), out = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + (gs ? 'His ' + n + ' games against similar defenses' : 'Last ' + n + ' games') + '">';
       g.forEach(function(x, j){ var v = x[2] == null ? null : +x[2], h = v == null ? 0 : Math.max(2, sc(v)), X = 4 + gap / 2 + j * (bw + gap), Y = H - bot - h, hit = v != null && ln != null && v >= ln;
         out += '<rect class="sdkb' + (hit ? ' hit' : '') + '" x="' + X.toFixed(1) + '" y="' + Y.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="4"/>'
           + '<text x="' + (X + bw / 2).toFixed(1) + '" y="' + (Y - 5).toFixed(1) + '" text-anchor="middle">' + (v == null ? '–' : esc(v)) + '</text>'
@@ -144,6 +144,34 @@
           + '<button type="button" class="addbs sdkra' + (on ? ' on' : '') + '" data-k="' + esc(k) + '" aria-pressed="' + on + '" aria-label="' + (on ? 'In your slip: ' : 'Add to your slip: ') + esc(S.pl) + ' ' + (td && ln === 1 ? 'anytime TD' : esc(fmt(ln)) + '+') + '">' + (on ? '✓' : '+') + '</button></div>'; }).join('');
       return '<div class="sdkrh" aria-hidden="true"><span>Line</span><span>FanDuel</span><span>Model</span><span>Last 5</span><span>Season</span><span></span></div><div class="sdkr" role="list">' + rows + '</div>'
         + '<p class="sdkn">Tap a line to see it on the chart. Model is our chance; Last 5 and Season count the games at or over the line.</p>'; }
+    /* owner 12/21 12:09 AM CT ("2nd page Matchups of similar defenses and how that stat did"): the deck's second page. The same bars and
+       the same line as page one, over his games against the defenses nearest this week's opponent in what they allow his position in
+       THIS stat (simstat.py; /b/last5.json "sim"), then what this defense itself has let the position do in the stat. A minus is plain
+       grey, never red (owner 12/18), and the words say what happened, not what will. */
+    var POSN = {QB: 'QBs', RB: 'backs', WR: 'receivers', TE: 'tight ends'};
+    function pct(r){ var v = Math.round(r * 100); return '<span class="sdkpc' + (v > 0 ? ' up' : '') + '">' + (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v) + '%</span>'; }
+    function simpage(S, ln, td, big, d){
+      var G = S.g, M = S.m || {}, x = G && G.sim, opp = M.opp || d.opp || 'this defense', what = td ? 'touchdowns' : (STN[S.st] || S.st), pos = POSN[M.ps] || '';
+      if(!G) return '<p class="sdke">Reading his games…</p>';
+      if(!x) return '<p class="sdke">Not enough games yet to match ' + esc(opp) + ' against the defenses he has faced.</p>';
+      var out = '';
+      if(x.g && x.g.length){ var n = x.g.length, c = ln != null ? count(x.g.map(function(q){ return q[2]; }), ln) : null;
+        out += '<p class="sdksh">His ' + n + ' games against the defenses most like <b>' + esc(opp) + '</b>' + (pos ? ' for ' + esc(pos) + '’ ' + esc(what) : '') + '</p>' + chart(S, ln, big, x.g)
+          + '<div class="sdkm sdksm">' + (c && c.n ? '<div><span>' + (td && ln === 1 ? 'Games with a TD' : 'Over ' + esc(fmt(ln)) + '+') + '</span><b>' + c.h + ' of ' + c.n + '</b></div>' : '')
+          + (x.s > 0 ? '<div><span>' + (td ? 'TDs a game' : 'Average') + ' in these<small>season ' + esc(fmt(x.s)) + '</small></span><b>' + esc(fmt(x.v)) + pct(x.v / x.s - 1) + '</b></div>' : ''); }
+      else out += '<p class="sdksh">He has not faced enough other defenses for a look-alike set yet.</p><div class="sdkm sdksm">';
+      if(x.lk) out += '<div><span>' + esc(opp) + ' vs ' + esc(pos || 'his position') + '<small>' + esc(what) + ', against their own averages</small></span><b>#' + x.rk + ' of ' + x.of + pct(x.lk - 1) + '</b></div>';
+      /* 12/21 1:09 AM CT ("packages, stronger safeties, wr/cb matchups, blitz percentages, trenches ... defensive fronts like 3-4 or 4-3"):
+         his corner this week (the row's own Matchup tile, receivers only) and how this defense plays - the same numbers the match uses */
+      var mx = S.t && S.t.parentNode ? S.t.parentNode.querySelector('.mxt .mr') : null, lab = mx && mx.querySelector('.ml small');
+      if(mx && lab && lab.textContent.trim() === 'WR/CB'){ var mp = mx.querySelector('.mp'), mt = mx.querySelector('.ml').textContent.replace('WR/CB', '').trim(), v = mp ? parseFloat(mp.textContent.replace('−', '-').replace(/[^\d.+-]/g, '')) : NaN;
+        out += '<div><span>His corner<small>targets against him vs usual</small></span><b>' + esc(mt.replace(/^vs /, '')) + (isNaN(v) ? '' : pct(v / 100)) + '</b></div>'; }
+      out += '</div>';
+      var rush = S.st === 'rush yds' || S.st === 'rush TD' || (M.ps === 'RB' && td), P = (L5D[opp] || {})[rush ? 'rush' : 'pass'];
+      if(P && P.length) out += '<p class="sdksh sdkhw">How <b>' + esc(opp) + '</b> plays ' + (rush ? 'the run' : 'the pass') + '</p><div class="sdkhp">' + P.map(function(r){
+        return '<span><small>' + esc(r[0]) + '</small><b>' + esc(r[1]) + (r[2] ? '<i>#' + r[2] + '</i>' : '') + '</b></span>'; }).join('') + '</div>';
+      return out + '<p class="sdkn">Similar = closest in what a defense allows ' + esc(pos || 'his position') + ' in this stat' + (x.sch ? ' and in how it plays' : '') + '. Not a pick: five games is a small sample.'
+        + (P && P.length ? ' # is the rank of 32, 1 the most.' + (L5C ? ' <span class="sdkcr">' + esc(L5C) + '</span>' : '') : '') + '</p>'; }
     function count(arr, ln){ var a = (arr || []).filter(function(v){ return v != null; }); return {h: a.filter(function(v){ return v >= ln; }).length, n: a.length}; }
     function paint(dk){
       var S = dk.__s, t = dk.__t, d = t.dataset, td = !!TDS[S.st], B = shared(), k = S.ks[S.i] || '', L = null, rk = null, big = dk.classList.contains('big');
@@ -174,6 +202,7 @@
         + '</div>' + (d.r || d.o ? '<p class="sdkn">Ranks: 1 = produces or allows the most, so a low defense number is a soft matchup.</p>' : '');
       var lad = big ? ladder(S, td, B) : '';
       var pages = [['Last 5', '<section class="sdkg" aria-label="Last games and the line">' + chart(S, ln, big) + note + add + '</section>']];
+      S.t = t; pages.push(['Similar D’s', '<section class="sdkg" aria-label="This stat against similar defenses">' + simpage(S, ln, td, big, d) + '</section>']);
       if(big) pages.push(['Every line', '<section class="sdkg" aria-label="Every FanDuel line">' + lad + '</section>']);
       pages.push(['Matchup', '<section class="sdkg" aria-label="Matchup and season">' + mk + '</section>']);
       var sub = esc(td ? 'touchdowns' : STN[S.st] || S.st) + (big && d.opp ? ' · ' + (d.tm ? esc(d.tm) + ' ' : '') + 'vs ' + esc(d.opp) : '');
