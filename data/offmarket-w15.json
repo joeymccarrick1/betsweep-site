@@ -696,6 +696,18 @@
    "gap": 4.4,
    "p": 0.3934,
    "seen": "2026-12-20 18:48"
+  },
+  "Patrick Mahomes|Rushing Yards|25": {
+   "pl": "Patrick Mahomes",
+   "m": "Rushing Yards",
+   "ln": 25.0,
+   "g": "KC-NE",
+   "fd": 850.0,
+   "dk": 487.0,
+   "hr": 425.0,
+   "gap": 6.5,
+   "p": 0.0947,
+   "seen": "2026-12-21 11:48"
   }
  }
 }
