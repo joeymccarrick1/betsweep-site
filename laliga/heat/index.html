@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>/* owner 12/17: no page zoom on iPhone. Safari zooms in when a box under 16px gets a tap; maximum-scale stops that, and iOS still lets you pinch-zoom (Android left as is: it never zooms on a tap, and there the setting would block pinch) */try{if(/iP(hone|ad|od)/.test(navigator.platform+" "+navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)){var _vp=document.querySelector('meta[name="viewport"]');if(_vp)_vp.setAttribute("content",_vp.getAttribute("content")+", maximum-scale=1")}}catch(e){}</script>
-<meta name="description" content="Every La Liga game still to start on one screen: each side a tile, sized by the book&#x27;s win chance and coloured by the model&#x27;s edge.">
+<meta name="description" content="The La Liga heat map: it fills in when the next games have posted lines.">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -14,10 +14,10 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="BetSweep">
 <link rel="canonical" href="https://betsweep.co/laliga/heat/">
 <meta property="og:type" content="website"><meta property="og:site_name" content="BetSweep">
-<meta property="og:title" content="La Liga Heat Map · BetSweep"><meta property="og:description" content="Every La Liga game still to start on one screen: each side a tile, sized by the book&#x27;s win chance and coloured by the model&#x27;s edge.">
+<meta property="og:title" content="La Liga Heat Map · BetSweep"><meta property="og:description" content="The La Liga heat map: it fills in when the next games have posted lines.">
 <meta property="og:url" content="https://betsweep.co/laliga/heat/"><meta property="og:image" content="https://betsweep.co/og.jpg">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="La Liga Heat Map · BetSweep">
-<meta name="twitter:description" content="Every La Liga game still to start on one screen: each side a tile, sized by the book&#x27;s win chance and coloured by the model&#x27;s edge."><meta name="twitter:image" content="https://betsweep.co/og.jpg">
+<meta name="twitter:description" content="The La Liga heat map: it fills in when the next games have posted lines."><meta name="twitter:image" content="https://betsweep.co/og.jpg">
 <script>window.__BS_ACCOUNT={url:"https://fuwiqijgkgbzvnfnsans.supabase.co",key:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ1d2lxaWpna2dienZuZm5zYW5zIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1NDMxNzMsImV4cCI6MjEwODExOTE3M30.cHHSmNne8GWkMvVO5n3DRIyrmC2D0hmpI8DNbOxs7eU",google:true,apple:false,phone:false};</script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script defer src="/account.js?v=724b1d8d54"></script><script defer src="/risk.js?v=2c7e7711db"></script>
 <link rel="preload" href="/s/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/s/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin><title>La Liga Heat Map · BetSweep</title>
@@ -218,12 +218,12 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
 <div class="top">
   <div class="mast">
     <h1><small>La Liga</small><b>Heat Map</b></h1>
-    <p>Every La Liga game still to start on one screen: each side a tile, sized by the book&#x27;s win chance and coloured by the model&#x27;s edge.</p>
+    <p>The La Liga heat map: it fills in when the next games have posted lines.</p>
   </div>
   <nav class="nav" aria-label="jump to"></nav>
 </div>
 <div class="spwrap">
-<section class="hm" id="hm"><div class="hm-bar" id="hmbar" role="group" aria-label="Colour the map by"><button type="button" data-m="edge" aria-pressed="true">Model edge</button><button type="button" data-m="tot" aria-pressed="false">Totals</button><p class="hm-what" id="hmwhat"></p></div><div class="hm-map" id="hmmap" aria-label="Heat map of 1 game"></div><div class="hm-key" aria-hidden="true"><span id="hmkl"></span><i></i><span id="hmkr"></span></div><div class="hm-pick" id="hmpick" hidden aria-live="polite"></div><p class="hm-foot">Tap a tile for its numbers. The chances are the model's, not guarantees. 21+ | Gamble responsibly.</p></section><script>window.__HM = {"kind":"soccer","cap":{"pts":6.0,"pct":8.0,"tot":8.0,"mv":3.0,"hot":30.0},"modes":[["edge","Model edge"],["tot","Totals"]],"games":[{"k":"ATH-BET","t":"BET @ ATH","ko":"Mon 12/21 2:00 PM","by":"DraftKings","side":[{"ab":"ATH","nm":"Athletic","w":0.49880668257756566,"e":-0.2,"u":"pct","ln":"Athletic -110","bk":50.0,"md":50.0},{"ab":"DRAW","nm":"Draw","w":0.25059665871121717,"e":0.2,"u":"pct","ln":"Draw +280","bk":25.0,"md":25.0},{"ab":"BET","nm":"Betis","w":0.25059665871121717,"e":0.0,"u":"pct","ln":"Betis +280","bk":25.0,"md":25.0}],"tot":[{"ab":"O","nm":"Over 2.5","w":0.5,"e":0.2,"u":"pct","bk":60.0,"md":60.0},{"ab":"U","nm":"Under 2.5","w":0.5,"e":-0.2,"u":"pct","bk":40.0,"md":40.0}],"mt":"model 3.1 goals"}],"players":[],"oneday":true,"root":"/laliga/"};</script>
+<section class="hm" id="hm"><div class="hm-bar" id="hmbar" role="group" aria-label="Colour the map by"><button type="button" data-m="edge" aria-pressed="true">Model edge</button><p class="hm-what" id="hmwhat"></p></div><div class="hm-map" id="hmmap" aria-label="Heat map of 0 games"></div><div class="hm-key" aria-hidden="true"><span id="hmkl"></span><i></i><span id="hmkr"></span></div><div class="hm-pick" id="hmpick" hidden aria-live="polite"></div><p class="hm-foot">Tap a tile for its numbers. The chances are the model's, not guarantees. 21+ | Gamble responsibly.</p></section><script>window.__HM = {"kind":"soccer","cap":{"pts":6.0,"pct":8.0,"tot":8.0,"mv":3.0,"hot":30.0},"modes":[["edge","Model edge"]],"games":[],"players":[],"oneday":true,"root":"/laliga/"};</script>
 </div>
 <script>
 (function(){
