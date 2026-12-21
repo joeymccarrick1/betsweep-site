@@ -242,43 +242,8 @@
   }
  ],
  "week": 15,
- "built": "Sun 12/20 7:02 PM",
- "checked": "2026-12-21T01:12:20Z",
- "legs_checked": 232,
- "moves": [
-  {
-   "key": "Aaron Jones|Rushing Yards|50",
-   "pl": "Aaron Jones",
-   "m": "Rushing Yards",
-   "ln": 50.0,
-   "gid": "DET-MIN",
-   "ko": 1797816000000,
-   "built": 265,
-   "now": 225.0,
-   "pts": 3.4,
-   "p": 0.2335,
-   "value": false,
-   "dir": "SHORTENED",
-   "tier": "",
-   "pulled": "2026-12-20 18:48",
-   "detail": "Aaron Jones rush yds 50+: FanDuel +265 at build -> +225 now (+3.4 implied pts toward the model)"
-  },
-  {
-   "key": "Kirk Cousins|Passing Yards|275",
-   "pl": "Kirk Cousins",
-   "m": "Passing Yards",
-   "ln": 275.0,
-   "gid": "DET-MIN",
-   "ko": 1797816000000,
-   "built": 168,
-   "now": 148.0,
-   "pts": 3.0,
-   "p": 0.3855,
-   "value": false,
-   "dir": "SHORTENED",
-   "tier": "plus",
-   "pulled": "2026-12-20 18:48",
-   "detail": "Kirk Cousins pass yds 275+: FanDuel +168 at build -> +148 now (+3.0 implied pts toward the model)"
-  }
- ]
+ "built": "Sun 12/20 7:25 PM",
+ "checked": "2026-12-21T01:32:24Z",
+ "legs_checked": 130,
+ "moves": []
 }
