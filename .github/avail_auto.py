@@ -21,7 +21,7 @@ Every run leaves out/in/AVAIL_AUTO.json in the mirror: what it wrote, what it he
 sheet as EDITOR; as Viewer it reads, reports "needs Editor" and changes nothing.
 Usage: python3 .github/avail_auto.py            (in the workflow)        python3 .github/avail_auto.py --selftest
 """
-import json, os, re, sys, time, base64, datetime as dt, urllib.request, urllib.parse, urllib.error
+import json, os, re, sys, time, base64, datetime as dt, urllib.request, urllib.parse, urllib.error, http.client
 SHEET = "1Tmt5vp--RhvErt6ZGm6vIje7hcrf-aFXovpRrUjENI8"
 TAB = "AUTO - Weekly Availability"
 FEEDS = "https://raw.githubusercontent.com/joeymccarrick1/betsweep-site/feeds/"
@@ -175,6 +175,10 @@ def _open(req, tries=3, wait=8, _sleep=time.sleep, _urlopen=None):
                 raise
         except urllib.error.URLError:
             if n == tries - 1: raise
+        except (OSError, http.client.HTTPException) as e:
+            # 12/22: a read that times out mid-answer is a TimeoutError, not a URLError, and was never retried (it stopped the game-day
+            # job on 12/20). Same rule as a 503. Every write this file makes sets fixed cells, so sending one twice changes nothing.
+            if n == tries - 1: raise type(e)(f"{type(e).__name__} ({host}, {tries} tries)") from None
         _sleep(wait * (n + 1))
 def token(sa, scope):
     from cryptography.hazmat.primitives import hashes, serialization
@@ -315,7 +319,20 @@ def selftest():
     u3, calls3 = flaky([403, 200]); c3 = 0
     try: _open("https://sheets.googleapis.com/x", _sleep=lambda s: None, _urlopen=u3)
     except urllib.error.HTTPError as e: c3 = e.code
-    for c, what in ((r1 == {"ok": 1} and len(calls) == 3, "retry: two 503s then an answer is an answer"),
+    def slow(n_bad):
+        calls = []
+        def u(req, timeout=60):
+            calls.append(1)
+            if len(calls) <= n_bad: raise TimeoutError("The read operation timed out")
+            return io.BytesIO(b'{"ok": 2}')
+        return u, calls
+    u4, calls4 = slow(2); r4 = _open("https://sheets.googleapis.com/x", _sleep=lambda s: None, _urlopen=u4)
+    u5, calls5 = slow(9); msg5 = ""
+    try: _open("https://sheets.googleapis.com/x?key=SECRET", _sleep=lambda s: None, _urlopen=u5)
+    except TimeoutError as e: msg5 = str(e)
+    for c, what in ((r4 == {"ok": 2} and len(calls4) == 3, "retry: two timed-out reads then an answer is an answer"),
+                    (len(calls5) == 3 and "sheets.googleapis.com" in msg5 and "SECRET" not in msg5, "retry: three timed-out reads give up and name the host, never the URL"),
+                    (r1 == {"ok": 1} and len(calls) == 3, "retry: two 503s then an answer is an answer"),
                     (len(calls2) == 3 and "sheets.googleapis.com" in msg and "SECRET" not in msg, "retry: three 503s give up and name the host, never the URL"),
                     (c3 == 403 and len(calls3) == 1, "retry: a 403 is not retried")):
         print(("ok   " if c else "FAIL ") + what); bad += 0 if c else 1
