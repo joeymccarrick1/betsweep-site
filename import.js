@@ -137,8 +137,7 @@
   function parse(text, BS, X){
     var P = players(BS), legs = BS.legs || [], out = {legs: [], odds: null, stake: null};
     var L = String(text).split(/\n+/).map(function(s){ return s.replace(/[|]/g, ' ').replace(/\s+/g, ' ').trim(); }).filter(Boolean);
-    L.forEach(function(s, i){ var h = s.match(/(\d+)\s*Leg[^+\-]*?([+-]\d{3,7})/i); if (h && out.odds == null) out.odds = +h[2];
-      if (/TOTAL WAGER/i.test(s) && i > 0){ var w = L[i-1].match(/\$\s*(\d+(?:\.\d+)?)/); if (w) out.stake = +w[1]; } });
+    money(L, out);
     var used = {}, hdr = '';
     L.forEach(function(s, i){
       if (HDR.test(s) && descriptor(s) === undefined) hdr = s;   // 11/14: the game header sits above its legs; a total must come from that game, not the first "Over 40.5" on the board
@@ -158,7 +157,40 @@
       if (!(r && r.ok) && X){ var x = xLeg(title, s, game, X, odds, raw); if (x && (x.ok || !r || m === '?')) r = x; }
       out.legs.push(r || {ok: false, raw: raw, why: 'we do not price this market'});
     });
+    if (out.odds == null && out.legs.length === 1 && out.legs[0].odds) out.odds = out.legs[0].odds;   // a straight bet: its one price is the slip's
+    settle(out);
     return out; }
+  // 12/22 (owner: "do a better job at importing the price (+6564) and how much you spend ($100) and make ($6664) based off of the betslip"):
+  // the slip's price, wager and payout. Header "Same Game Parlay +6564 +8206" / "7 Leg Parlay +2002": the first price is the slip's own,
+  // a second, higher one is FanDuel's boosted price. Money comes as "$100.00 $8,306.97" over "TOTAL WAGER TOTAL PAYOUT" (My Bets), or
+  // "Total wager $10.00" / "Potential payout $210.00" / "To win $200.00" on one line or with the amount on the line below (the betslip).
+  var MLAB = /TOTAL\s*WAGER|WAGER|STAKE|TOTAL\s*PAYOUT|POTENTIAL\s*PAYOUT|PAYOUT|TOTAL\s*RETURNS?|POTENTIAL\s*RETURNS?|RETURNS|TO\s*WIN\b(?!.*(MATCH|GAME))/gi;
+  function cash(s){ var r = [], re = /\$\s*(\d[\d,]*(?:\.\d{1,2})?)/g, m; while ((m = re.exec(s))) r.push(+m[1].replace(/,/g, '')); return r; }
+  function prices(s){ var r = [], re = /(?:^|[\s(\u201d"])([+\-\u2212])\s?(\d{3,6})(?![\d.%])/g, m; s = String(s).replace(/\u2122/g, ' ');
+    while ((m = re.exec(s))) r.push(m[1] === '+' ? +m[2] : -m[2]); return r; }
+  function money(L, out){
+    var first = L.length; L.some(function(s, i){ if (descriptor(s) !== undefined){ first = i; return true; } return false; });
+    L.forEach(function(s, i){
+      if (out.odds == null && i < first && /\bLEGS?\b|PARLAY|\bSGP|SAME GAME|STRAIGHT|SINGLE|ROUND ROBIN|TEASER/i.test(s) && !HDR.test(s)){ var ps = prices(s);
+        if (ps.length){ out.odds = ps[0]; if (ps.length > 1 && ps[0] > 0 && ps[1] > ps[0]) out.bodds = ps[1]; } }
+      var bp = s.match(/BOOST\D{0,12}(\d{1,3})\s*%/i) || s.match(/(\d{1,3})\s*%\s*(?:PROFIT\s*)?BOOST/i); if (bp && out.bpct == null && +bp[1] > 0 && +bp[1] <= 300) out.bpct = +bp[1];
+      var labs = s.match(MLAB); if (!labs) return;
+      var amt = cash(s); if (!amt.length && i > 0 && !L[i-1].match(MLAB)) amt = cash(L[i-1]); if (!amt.length && L[i+1] && !L[i+1].match(MLAB)) amt = cash(L[i+1]);
+      labs.forEach(function(lb, j){ var v = amt[j]; if (!(v > 0)) return; lb = lb.toUpperCase();
+        if (/WAGER|STAKE/.test(lb)){ if (out.stake == null) out.stake = v; } else if (/TO\s*WIN/.test(lb)){ if (out.towin == null) out.towin = v; } else if (out.fdpay == null) out.fdpay = v; }); }); }
+  function dec(o){ return o > 0 ? 1 + o / 100 : o < 0 ? 1 + 100 / -o : 0; }
+  function settle(out){
+    var st = out.stake, fp = out.fdpay != null ? out.fdpay : (st && out.towin ? st + out.towin : null), r2 = function(v){ return Math.round(v * 100) / 100; };
+    if (out.odds == null && st && fp && fp > st){ var d0 = fp / st; out.odds = d0 >= 2 ? Math.round((d0 - 1) * 100) : -Math.round(100 / (d0 - 1)); }   // no price in the shot: the one its money says
+    // only the boosted price was read and the boost is named: the slip's own price is that profit without the boost
+    if (out.odds > 0 && !out.bodds && out.bpct && st && fp && Math.abs(st * dec(out.odds) - fp) <= Math.max(1, fp * 0.002)){ out.bodds = out.odds; out.odds = Math.floor(out.odds / (1 + out.bpct / 100)); }
+    if (st && out.odds) out.pay = r2(st * dec(out.odds));
+    // a boost: FanDuel paying more than the price does, or a second price in the header
+    var bpay = fp && out.pay && fp > out.pay * 1.005 + 0.01 ? fp : null;
+    if (bpay || out.bodds){ var bo = out.bodds || Math.floor((bpay / st - 1) * 100);
+      out.boost = {odds: bo, pct: out.bpct || (out.odds > 0 ? Math.round((bo / out.odds - 1) * 100) : null), pay: bpay || (st ? r2(st * dec(bo)) : null)}; }
+    if (out.pay == null && fp && !out.boost) out.pay = r2(fp);
+    delete out.bodds; delete out.bpct; delete out.fdpay; delete out.towin; }
   function nflLeg(m, title, s, game, odds, raw, P, legs){   // one leg against this week's NFL board (the Parlay Builder's legs)
       if (m === 'Either TD'){ var two = title.split(/\s+or\s+/i); var a = two[0] && matchName(two[0], P), b = two[1] && matchName(two[1], P);
         if (a && b) return {ok: true, key: a + ' or ' + b + '|Either TD|1', label: a + ' or ' + b + ' anytime TD', odds: odds};
@@ -243,6 +275,10 @@
   window.BSLoadSlip = function(keys, gm, xl){ return builderData().then(function(BS){ loadSlip(BS, keys, gm, xl); }); };
   // ---- the card on /me/ ----
   function am(o){ o = +o; return isNaN(o) || !o ? '' : (o > 0 ? '+' + o : String(o)); }
+  function usd(v){ v = Math.round(+v * 100) / 100; return v.toLocaleString('en-US', {minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2}); }
+  function oddsOf(v){ var o = parseInt(String(v == null ? '' : v).replace(/[\u2212\u2013]/g, '-').replace(/[^0-9+-]/g, ''), 10); return isNaN(o) || Math.abs(o) < 100 ? null : o; }
+  function stakeOf(v){ var n = parseFloat(String(v == null ? '' : v).replace(/[^0-9.]/g, '')); return n > 0 && n <= 1e6 ? Math.round(n * 100) / 100 : null; }
+  function payTxt(o, st){ o = oddsOf(o); st = stakeOf(st); return o && st ? '$' + usd(st * dec(o)) : '–'; }
   // ---- a mixed / other-sport slip's record (the shape sport_slip.py keep() writes, which My BetSweep grades and Tailgate posts) ----
   function xList(){ try{ var a = JSON.parse(localStorage.getItem('bs_xslips') || '[]'); return Array.isArray(a) ? a : []; }catch(e){ return []; } }
   function xRec(x){ var r = {id: x.id, sp: x.sp, n: x.n, l: x.l, p: x.p, g: x.g, gk: x.gk, ko: x.ko || null}; if (x.o) r.o = x.o; if (x.fd) r.fd = x.fd; return r; }
@@ -283,7 +319,7 @@
       : '<li class="no"><span>✗ ' + esc(l.raw) + '<small>' + esc(l.why) + ' - not imported</small></span></li>'; }
     // what is typed and ticked survives a repaint (another screenshot arriving)
     function sync(){ out.querySelectorAll('.impb[data-n]').forEach(function(b){ var x = PEND[+b.dataset.n]; if (!x) return; var on = b.querySelector('.impon'); if (on) x.inc = on.checked;
-      x.nm = b.querySelector('.impname').value; x.od = b.querySelector('.impodds').value; var lk0 = b.querySelector('.implink'); x.lk = lk0 ? lk0.value : ''; x.un = {}; b.querySelectorAll('li input[type=checkbox]').forEach(function(c){ if (!c.checked) x.un[c.dataset.i] = 1; }); var d = b.querySelector('details'); x.open = !!(d && d.open); }); }
+      x.nm = b.querySelector('.impname').value; x.od = b.querySelector('.impodds').value; var st0 = b.querySelector('.impst'); if (st0) x.st = st0.value; var lk0 = b.querySelector('.implink'); x.lk = lk0 ? lk0.value : ''; x.un = {}; b.querySelectorAll('li input[type=checkbox]').forEach(function(c){ if (!c.checked) x.un[c.dataset.i] = 1; }); var d = b.querySelector('details'); x.open = !!(d && d.open); }); }
     function picked(b){ var x = PEND[+b.dataset.n], ls = []; b.querySelectorAll('li input[type=checkbox]').forEach(function(c){ if (c.checked) ls.push(x.R.legs[+c.dataset.i]); }); return ls; }
     function count(){ var sb = document.getElementById('impsaveall'); if (!sb) return; var n = 0; out.querySelectorAll('.impb[data-n]').forEach(function(b){ var on = b.querySelector('.impon'); if ((!on || on.checked) && picked(b).length) n++; });
       sb.textContent = 'Save ' + (n === 1 ? '1 slip' : n + ' slips'); sb.disabled = !n; }
@@ -308,7 +344,12 @@
           '<p class="st">Found ' + good.length + ' of ' + legs.length + ' legs' + (x.R.odds ? ' · FanDuel ' + am(x.R.odds) : '') + '.' + (many ? '' : ' Untick anything that is wrong.') + '</p>' +
           (dup ? '<small class="warn dup">Same legs as ' + esc(dup) + (many ? ' - left out unless you tick it.' : '.') + '</small>' : '') +
           (many ? '<details' + (odd || x.open || (x.un && Object.keys(x.un).length) ? ' open' : '') + '><summary>Check the legs</summary>' : '') + '<ul>' + legs.map(function(l, i){ return legRow(l, i, x.un && x.un[i]); }).join('') + '</ul>' + (many ? '</details>' : '') +
-          '<div class="row"><input type="text" class="impname"' + (many ? '' : ' id="impname"') + ' maxlength="60" aria-label="Slip name" value="' + esc(x.nm != null ? x.nm : dn) + '"><input type="text" class="impodds"' + (many ? '' : ' id="impodds"') + ' inputmode="text" maxlength="9" aria-label="FanDuel odds" style="flex:0 0 110px;min-width:0" placeholder="Odds +650" value="' + esc(x.od != null ? x.od : (x.R.odds ? am(x.R.odds) : '')) + '"></div>' +
+          '<div class="row"><input type="text" class="impname"' + (many ? '' : ' id="impname"') + ' maxlength="60" aria-label="Slip name" value="' + esc(x.nm != null ? x.nm : dn) + '"></div>' +
+          // 12/22: the slip's price, wager and what it pays, read off the screenshot; editing the price or wager redoes the payout
+          '<div class="impm"><label><small>Price</small><input type="text" class="impodds"' + (many ? '' : ' id="impodds"') + ' inputmode="text" maxlength="9" aria-label="FanDuel odds" placeholder="+650" value="' + esc(x.od != null ? x.od : (x.R.odds ? am(x.R.odds) : '')) + '"></label>' +
+          '<label><small>Wager</small><input type="text" class="impst"' + (many ? '' : ' id="impst"') + ' inputmode="decimal" maxlength="10" aria-label="Wager in dollars" placeholder="$10" value="' + esc(x.st != null ? x.st : (x.R.stake ? '$' + usd(x.R.stake) : '')) + '"></label>' +
+          '<span class="imppay"><small>Pays</small><b>' + payTxt(x.od != null ? x.od : x.R.odds, x.st != null ? x.st : x.R.stake) + '</b></span></div>' +
+          (x.R.boost ? '<small class="implh impbo">FanDuel\'s ' + (x.R.boost.pct ? x.R.boost.pct + '% ' : '') + 'profit boost makes it ' + am(x.R.boost.odds) + (x.R.boost.pay ? ', paying $' + usd(x.R.boost.pay) : '') + '. Saved at ' + am(x.R.odds) + ' so it grades at the slip\'s own price.</small>' : '') +
           '<div class="row"><input type="url" class="implink"' + (many ? '' : ' id="implink"') + ' inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" maxlength="200" aria-label="FanDuel share link (optional)" placeholder="FanDuel share link (optional)" value="' + esc(x.lk || '') + '"></div>' +
           '<small class="implh">Paste the link from the Share button on your FanDuel slip. If you post this slip to Tailgate, people open your exact slip on FanDuel.</small></div>'; });
       var full = PEND.length >= MAXB;
@@ -327,16 +368,16 @@
       if (badLink != null){ note((out.querySelectorAll('.impb[data-n]').length > 1 ? 'Screenshot ' + (badLink + 1) + ': that' : 'That') + ' is not a FanDuel share link. It should look like sportsbook.fanduel.com/addToBetslip?shareCode=… - fix it or clear the box.'); return; }
       var xall = xList(), anyX = false;
       out.querySelectorAll('.impb[data-n]').forEach(function(b){ var on = b.querySelector('.impon'); if (on && !on.checked) return; var x = PEND[+b.dataset.n], tl = picked(b); if (!tl.length) return;
-        var od = parseInt(String(b.querySelector('.impodds').value || '').replace(/[^0-9+-]/g, ''), 10); if (isNaN(od) || Math.abs(od) < 100) od = x.R.odds || null;
+        var od = oddsOf(b.querySelector('.impodds').value) || x.R.odds || null, sv = b.querySelector('.impst'), stk = stakeOf(sv ? sv.value : '') || (sv && sv.value.trim() === '' ? null : x.R.stake) || null, py = od && stk ? Math.round(stk * dec(od) * 100) / 100 : null;
         var nm = (b.querySelector('.impname').value || 'FanDuel slip').trim().slice(0, 60), lk = b.querySelector('.implink'), sc = lk ? fdCode(lk.value) : null, e;
         if (tl.some(function(l){ return l.x; })){
           // 12/17: a slip with another sport's leg is one record in the mixed list (sport_slip.py keep(): bs_xslips), graded leg by leg on
           // this page from each sport's results; its NFL legs ride along by key with the week, as the sport pages save them
           e = {id: 'x' + (t0 + saved.length).toString(36), name: nm, odds: od, saved: t0, src: 'fanduel-screenshot', legs: tl.map(function(l){ return l.x ? xRec(l.x) : nflRec(BS, l); })};
-          if (x.R.stake) e.wager = x.R.stake; if (tl.some(function(l){ return !l.x; })) e.w = BS.week; e.keys = tl.filter(function(l){ return !l.x; }).map(function(l){ return l.key; }); e.xl = tl.filter(function(l){ return l.x; }).map(function(l){ return l.x; }); e.mixed = 1;
+          if (stk){ e.wager = stk; e.pay = py; } if (x.R.boost && od === x.R.odds) e.boost = x.R.boost; if (tl.some(function(l){ return !l.x; })) e.w = BS.week; e.keys = tl.filter(function(l){ return !l.x; }).map(function(l){ return l.key; }); e.xl = tl.filter(function(l){ return l.x; }).map(function(l){ return l.x; }); e.mixed = 1;
           if (sc){ e.sc = sc; e.fd = FDSHARE + sc; }
           xall.push(xStore(e)); anyX = true; }
-        else { e = {id: 'fd' + (t0 + saved.length), name: nm, keys: tl.map(function(l){ return l.key; }), g: gmapOf(BS, tl), odds: od, stake: x.R.stake || undefined, saved: t0, src: 'fanduel-screenshot'};
+        else { e = {id: 'fd' + (t0 + saved.length), name: nm, keys: tl.map(function(l){ return l.key; }), g: gmapOf(BS, tl), odds: od, stake: stk || undefined, pay: py || undefined, saved: t0, src: 'fanduel-screenshot'}; if (x.R.boost && od === x.R.odds) e.boost = x.R.boost;
           if (sc){ e.sc = sc; e.fd = FDSHARE + sc; }
           all.push(e); }
         saved.push(e); });
@@ -345,10 +386,12 @@
       PEND = []; DONE = {}; DONEBS = BS; saved.forEach(function(e){ DONE[e.id] = e; });
       var one = saved.length === 1;
       out.innerHTML = '<p class="st"><span class="ok">Saved ' + (one ? '"' + esc(saved[0].name) + '" with ' + saved[0].keys.length + ' legs' : saved.length + ' slips') + '.</span> ' + (one ? 'It is' : 'They are') + ' in your list below, graded after the games, and your slip alerts now watch ' + (one ? 'it' : 'them') + '.</p><ul class="impdone">' +
-        saved.map(function(e){ var n = e.mixed ? e.legs.length : e.keys.length; return '<li><span><b>' + esc(e.name) + '</b><small>' + n + ' leg' + (n === 1 ? '' : 's') + (e.odds ? ' · ' + am(e.odds) : '') + (e.mixed ? ' · ' + esc(sportsOf(e.legs)) : '') + '</small></span><span class="impdo"><button type="button" class="impsec" data-load="' + esc(e.id) + '">Load into betslip</button>' +
+        saved.map(function(e){ var n = e.mixed ? e.legs.length : e.keys.length; return '<li><span><b>' + esc(e.name) + '</b><small>' + n + ' leg' + (n === 1 ? '' : 's') + (e.odds ? ' · ' + am(e.odds) : '') + ((e.wager || e.stake) ? ' · $' + usd(e.wager || e.stake) + (e.pay ? ' pays $' + usd(e.pay) : '') : '') + (e.mixed ? ' · ' + esc(sportsOf(e.legs)) : '') + '</small></span><span class="impdo"><button type="button" class="impsec" data-load="' + esc(e.id) + '">Load into betslip</button>' +
           (e.mixed ? '<a class="cta" href="/social/#postx=' + encodeURIComponent(e.id) + '">Post to Tailgate</a>' : '<button type="button" class="cta" data-psb data-w="' + W + '" data-id="' + esc(e.id) + '">Post to Tailgate</button>') + '</span></li>'; }).join('') + '</ul>';
       document.dispatchEvent(new CustomEvent('bs-account', {detail: {imported: true}})); }
     out.addEventListener('change', function(e){ if (e.target && e.target.type === 'checkbox') count(); });
+    out.addEventListener('input', function(e){ var t = e.target, b = t && t.closest && t.closest('.impb'); if (!b || !t.matches('.impodds,.impst')) return;
+      var p = b.querySelector('.imppay b'); if (p) p.textContent = payTxt(b.querySelector('.impodds').value, b.querySelector('.impst').value); });
     out.addEventListener('click', function(e){ var t = e.target.closest && e.target.closest('button'); if (!t) return;
       if (t.id === 'impmore'){ inp.click(); return; }
       if (t.id === 'impclear'){ PEND = []; out.innerHTML = ''; return; }
