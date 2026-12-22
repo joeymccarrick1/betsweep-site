@@ -243,26 +243,9 @@
  ],
  "week": 15,
  "built": "Mon 12/21 2:21 PM",
- "checked": "2026-12-21T23:42:21Z",
- "legs_checked": 128,
+ "checked": "2026-12-22T00:12:34Z",
+ "legs_checked": 125,
  "moves": [
-  {
-   "key": "Rhamondre Stevenson|Under Receptions|4",
-   "pl": "Rhamondre Stevenson",
-   "m": "Under Receptions",
-   "ln": 3.5,
-   "gid": "KC-NE",
-   "ko": 1797902100000,
-   "built": -148,
-   "now": -122.0,
-   "pts": -4.7,
-   "p": 0.6392,
-   "value": true,
-   "dir": "DRIFTED",
-   "tier": "",
-   "pulled": "2026-12-21 16:48",
-   "detail": "Rhamondre Stevenson under rec 3.5: FanDuel -148 at build -> -122 now (-4.7 implied pts against us)"
-  },
   {
    "key": "Romeo Doubs|Under Receptions|3",
    "pl": "Romeo Doubs",
@@ -277,25 +260,8 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-12-21 16:48",
+   "pulled": "2026-12-21 17:48",
    "detail": "Romeo Doubs under rec 2.5: FanDuel -114 at build -> -130 now (+3.3 implied pts toward the model)"
-  },
-  {
-   "key": "Rhamondre Stevenson|Longest Reception|15",
-   "pl": "Rhamondre Stevenson",
-   "m": "Longest Reception",
-   "ln": 15.0,
-   "gid": "KC-NE",
-   "ko": 1797902100000,
-   "built": 270,
-   "now": 230.0,
-   "pts": 3.3,
-   "p": 0.2456,
-   "value": false,
-   "dir": "SHORTENED",
-   "tier": "",
-   "pulled": "2026-12-21 16:48",
-   "detail": "Rhamondre Stevenson long rec 15+: FanDuel +270 at build -> +230 now (+3.3 implied pts toward the model)"
   }
  ]
 }
