@@ -1,0 +1,77 @@
+{
+ "week": 16,
+ "legs": {
+  "Kyren Williams|Receiving Yards|25": {
+   "pl": "Kyren Williams",
+   "m": "Receiving Yards",
+   "ln": 25.0,
+   "g": "LA-SEA",
+   "fd": 220.0,
+   "dk": 152.0,
+   "hr": 160.0,
+   "gap": 7.2,
+   "p": 0.3337,
+   "seen": "2026-12-22 6:48"
+  },
+  "Mark Andrews|Receiving Yards|40": {
+   "pl": "Mark Andrews",
+   "m": "Receiving Yards",
+   "ln": 40.0,
+   "g": "BAL-CLE",
+   "fd": 270.0,
+   "dk": 220.0,
+   "hr": 225.0,
+   "gap": 3.7,
+   "p": 0.2856,
+   "seen": "2026-12-22 6:48"
+  },
+  "Rashid Shaheed|Receiving Yards|25": {
+   "pl": "Rashid Shaheed",
+   "m": "Receiving Yards",
+   "ln": 25.0,
+   "g": "LA-SEA",
+   "fd": 178.0,
+   "dk": 140.0,
+   "hr": 145.0,
+   "gap": 4.8,
+   "p": 0.358,
+   "seen": "2026-12-22 6:48"
+  },
+  "Jordan Love|Passing TDs|3": {
+   "pl": "Jordan Love",
+   "m": "Passing TDs",
+   "ln": 3.0,
+   "g": "CHI-GB",
+   "fd": 310.0,
+   "dk": 258.0,
+   "hr": 250.0,
+   "gap": 3.5,
+   "p": 0.2354,
+   "seen": "2026-12-22 6:48"
+  },
+  "Anthony Richardson|Rushing Yards|80": {
+   "pl": "Anthony Richardson",
+   "m": "Rushing Yards",
+   "ln": 80.0,
+   "g": "CIN-IND",
+   "fd": 750.0,
+   "dk": 523.0,
+   "hr": 575.0,
+   "gap": 3.1,
+   "p": 0.0983,
+   "seen": "2026-12-22 6:48"
+  },
+  "Samaje Perine|2+ TD|1": {
+   "pl": "Samaje Perine",
+   "m": "2+ TD",
+   "ln": 1,
+   "g": "CIN-IND",
+   "fd": 340.0,
+   "dk": 245.0,
+   "hr": 275.0,
+   "gap": 3.9,
+   "p": 0.1371,
+   "seen": "2026-12-22 6:48"
+  }
+ }
+}
