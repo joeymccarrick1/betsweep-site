@@ -1,0 +1,46 @@
+# Nightly database backup + restore drill (owner 12/22: "Sure" to the pre-App Store fix list; Supabase's free plan keeps no backups).
+# What it does, once a night and on demand:
+#   1. dumps the Supabase database (the public and auth schemas, structure + rows, and the list of timed jobs) with pg_dump 17;
+#   2. RESTORE DRILL: loads that dump into an empty throw-away Postgres 17 on the runner and checks every table came back with the
+#      same number of rows. A backup that fails the drill is not saved and the job fails (GitHub's "Run failed" e-mail);
+#   3. saves it to the orphan branch `db-backup` of the PRIVATE engine repository (vars.ENGINE_REPO), keeping the newest 14 nights,
+#      as one force-pushed commit (no history, so the repository does not grow).
+# The dump holds e-mail addresses and the timed jobs' secrets, so it is NEVER saved to this public repository, never uploaded as an
+# artifact here, and no row is ever printed. The job refuses to save unless the target repository answers "private".
+# Does nothing until the secret SUPABASE_DB_URL exists (Supabase > Connect > Session pooler connection string, with the password).
+# Scripts: .github/db_backup.sh, .github/db_restore_drill.sh. To restore for real: RESTORE.md on the db-backup branch.
+name: db-backup
+on:
+  schedule: [{cron: "17 9 * * *"}]   # 3:17 AM Central
+  workflow_dispatch: {}
+permissions: {contents: read}
+concurrency: {group: db-backup, cancel-in-progress: false}
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      drill:
+        image: postgres:17
+        env: {POSTGRES_PASSWORD: drill, POSTGRES_DB: drill}
+        ports: ["54329:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dump
+        id: dump
+        env: {SUPABASE_DB_URL: "${{ secrets.SUPABASE_DB_URL }}"}
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ]; then echo "no SUPABASE_DB_URL secret yet: nothing to do"; echo "skip=1" >> "$GITHUB_OUTPUT"; exit 0; fi
+          bash .github/db_backup.sh bk
+      - name: Restore drill
+        if: steps.dump.outputs.skip != '1'
+        run: bash .github/db_restore_drill.sh bk "postgresql://postgres:drill@127.0.0.1:54329/drill"
+      - name: Save to the private engine repository
+        if: steps.dump.outputs.skip != '1'
+        env:
+          TOKEN: "${{ secrets.ENGINE_TOKEN }}"
+          REPO: "${{ vars.ENGINE_REPO }}"
+          KEEP: "14"
+        run: bash .github/db_backup.sh --save bk
