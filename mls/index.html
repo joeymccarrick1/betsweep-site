@@ -284,6 +284,27 @@ body.compact .card:not(.expanded) > .eplmk{display:grid} body.compact .card:not(
 .nbladf > summary i{font-style:normal;color:var(--mute);white-space:nowrap}
 .nbladf[open] > summary i{opacity:.6}
 .nbladf > .nblad{margin:0;padding:0 10px 10px}
+
+/* deckmotion.py: the stat panel's small motion. Keyframes only: without the script the panel is as it was. */
+@media (prefers-reduced-motion: no-preference){
+.stdk svg.sdkin .sdkb{transform-box:fill-box;transform-origin:50% 100%;animation:sdkgrow .32s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*45ms - var(--e,0)*1ms)}
+.stdk svg.sdkin .sdkb.hit{animation:sdkgrow .32s cubic-bezier(.2,.8,.2,1) both,sdkhit .22s ease-out both;animation-delay:calc(var(--i,0)*45ms - var(--e,0)*1ms),calc(var(--d,0)*1ms + 380ms - var(--e,0)*1ms)}
+.stdk svg.sdkin text.v{animation:sdkfade .18s ease-out both;animation-delay:calc(var(--i,0)*45ms + 190ms - var(--e,0)*1ms)}
+.stdk svg.sdkin text.x{animation:sdkfade .18s ease-out both;animation-delay:calc(var(--i,0)*45ms - var(--e,0)*1ms)}
+.stdk svg.sdkin text.lt{animation:sdkfade .16s ease-out both;animation-delay:calc(var(--d,0)*1ms + 520ms - var(--e,0)*1ms)}
+.stdk svg.sdkin .ln{vector-effect:non-scaling-stroke;transform-box:fill-box;transform-origin:0 50%;animation:sdkdraw .26s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--d,0)*1ms + 180ms - var(--e,0)*1ms)}
+.stdk svg.sdkmv .ln,.stdk svg.sdkmv text.lt{animation:sdkslide .16s ease-out both;animation-delay:calc(0ms - var(--e,0)*1ms)}
+.stdk .sdkg.sdkrin .sdkm > div,.stdk .sdkg.sdkrin .sdkri,.stdk .sdkg.sdkrin .sdkhp > *{animation:sdkup .2s ease-out both;animation-delay:calc(var(--i,0)*28ms - var(--e,0)*1ms)}
+.stdk .sdkg.sdkrin .sdkm > div > b{animation:sdkpop .22s cubic-bezier(.2,.9,.3,1.2) both;animation-delay:calc(var(--i,0)*28ms + 90ms - var(--e,0)*1ms)}
+.stdk .sdkn.sdkcn b{animation:sdkfade .2s ease-out both;animation-delay:calc(var(--d,0)*1ms + 520ms - var(--e,0)*1ms)}
+}
+@keyframes sdkgrow{from{transform:scaleY(.02)}to{transform:scaleY(1)}}
+@keyframes sdkhit{from{fill:color-mix(in srgb,var(--mute) 38%,transparent)}to{fill:var(--good)}}
+@keyframes sdkdraw{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes sdkfade{from{opacity:0}to{opacity:1}}
+@keyframes sdkslide{from{transform:translateY(var(--dy,0))}to{transform:none}}
+@keyframes sdkup{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes sdkpop{from{opacity:0;transform:translateX(6px)}to{opacity:1;transform:none}}
 </style>
 <style>
 .pl .pdetail .sl .sc.scga{grid-column:1 / -1} .pl .pdetail .sc.scga .gaest{display:block;margin-top:2px;font-size:12.5px;line-height:1.45;color:var(--mute);white-space:normal} .pl .pdetail .sc.scga .gaest b{color:var(--ink);font-variant-numeric:tabular-nums}
