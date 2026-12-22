@@ -43,7 +43,36 @@ def token(sa):
     key = serialization.load_pem_private_key(sa["private_key"].encode(), password=None)
     sig = b64(key.sign(hdr + b"." + clm, padding.PKCS1v15(), hashes.SHA256()))
     body = urllib.parse.urlencode({"grant_type": "urn:ietf:params:oauth:grant-type:jwt-bearer", "assertion": (hdr + b"." + clm + b"." + sig).decode()}).encode()
-    return json.load(urllib.request.urlopen(urllib.request.Request(sa["token_uri"], data=body)))["access_token"]
+    # 12/22: the token call had no timeout and no second try; one slow answer from Google stopped the whole copy before it read a tab
+    for n in range(3):
+        try: return json.load(urllib.request.urlopen(urllib.request.Request(sa["token_uri"], data=body), timeout=60))["access_token"]
+        except urllib.error.HTTPError as e:
+            if e.code not in (429, 500, 502, 503, 504) or n == 2: raise
+        except OSError:
+            if n == 2: raise
+        time.sleep(8 * (n + 1))
+
+GAMES = ("https://github.com/nflverse/nflverse-data/releases/download/schedules/games.csv",
+         "https://raw.githubusercontent.com/nflverse/nfldata/master/data/games.csv")
+def games_ok(path):
+    """The schedule file is whole: nflverse's header and at least 5,000 games (7,548 on 12/22; a cut-off download must never pass)."""
+    try:
+        with open(path, encoding="utf-8", errors="replace") as f: head = f.readline(); n = sum(1 for _ in f)
+        return head.startswith("game_id,season,game_type,week,gameday") and n >= 5000
+    except Exception: return False
+def fetch_games(dest, _run=subprocess.run, _ok=games_ok):
+    """12/22: the NFL schedule file. Four of the six days to 12/19 lost a whole Sheet copy to one failed download of this file, after
+    every tab had been read (curl exit 22 three times, 28 once, no second try). curl now tries each address four times, and when
+    nflverse's release page will not answer the same file is taken from nflverse's own source repository (the two were the same
+    7,548 rows, column for column, on 12/22). A download that is not the whole file counts as a miss. -> the address used, or None."""
+    for url in GAMES:
+        tmp = dest + ".part"
+        r = _run(["curl", "-sSLf", "--retry", "4", "--retry-all-errors", "--retry-delay", "5", "--connect-timeout", "20", "--max-time", "90", "-o", tmp, url])
+        if r.returncode == 0 and _ok(tmp): os.replace(tmp, dest); return url
+        print(f"schedule file: {urllib.parse.urlparse(url).netloc} did not give a whole file (curl exit {r.returncode})")
+        try: os.remove(tmp)
+        except OSError: pass
+    return None
 
 def main():
     sa_json = os.environ.get("SHEETS_SA_JSON", "").strip()
@@ -86,9 +115,38 @@ def main():
                 have.append([w, k, x["pl"], x["m"], x["ln"], x["o"], x["imp"], x["pulled"], x["ko"], x.get("cap", "")]); add += 1
         json.dump({"values": have}, open("out/in/closing.json", "w")); rows["closing.json"] = len(have); print("closing lines from data/:", add, "rows added")
     except Exception as e: print("closing merge skipped:", e)
-    subprocess.run(["curl", "-sSLf", "-o", "out/in/games.csv", "https://github.com/nflverse/nflverse-data/releases/download/schedules/games.csv"], check=True)
+    src = fetch_games("out/in/games.csv")
+    if not src:
+        # no mirror without the schedule: every kickoff, lock and live window on the site reads it. The reason goes to the top of the run's page.
+        print("::error title=Sheet copy stopped::the NFL schedule file could not be downloaded from either nflverse address; every Sheet tab was read, nothing was pushed, the copy before stays")
+        return 1
+    if src != GAMES[0]: print("schedule file taken from nflverse's source repository (the release page did not answer)")
     json.dump({"pulled": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "ranges": len(RANGES), "rows": rows}, open("out/in/MIRROR.json", "w"), indent=1)
     print("mirrored", len(rows), "ranges:", {k: v for k, v in rows.items()})
     return 0
 
-if __name__ == "__main__": sys.exit(main())
+def selftest():
+    import tempfile
+    d = tempfile.mkdtemp(); bad = 0; whole = "game_id,season,game_type,week,gameday,weekday\n" + "x\n" * 6000
+    class R:
+        def __init__(s, c): s.returncode = c
+    def runner(plan):          # plan: per address, (curl's exit, the text it leaves)
+        calls = []
+        def run(cmd):
+            code, text = plan[len(calls)]; calls.append(cmd)
+            if text is not None: open(cmd[cmd.index("-o") + 1], "w").write(text)
+            return R(code)
+        return run, calls
+    dest = os.path.join(d, "games.csv")
+    run, calls = runner([(0, whole)]); a = fetch_games(dest, _run=run)
+    c1 = a == GAMES[0] and len(calls) == 1 and games_ok(dest) and "--retry" in calls[0] and "--retry-all-errors" in calls[0] and "--max-time" in calls[0]
+    os.remove(dest); run, calls = runner([(22, None), (0, whole)]); a = fetch_games(dest, _run=run)
+    c2 = a == GAMES[1] and len(calls) == 2 and games_ok(dest)
+    os.remove(dest); run, calls = runner([(0, "<html>rate limited</html>"), (0, whole[:2000])]); a = fetch_games(dest, _run=run)
+    c3 = a is None and not os.path.exists(dest) and not os.path.exists(dest + ".part")
+    for c, what in ((c1, "schedule: the release page answers - one download, with retries and a time limit on the call"),
+                    (c2, "schedule: the release page fails - the same file is taken from nflverse's source repository"),
+                    (c3, "schedule: a page that is not the file, or a cut-off file, is a miss and leaves nothing behind")):
+        print(("ok   " if c else "FAIL ") + what); bad += 0 if c else 1
+    print("sheet copy selftest:", "ok" if not bad else f"{bad} FAILED"); return bad
+if __name__ == "__main__": sys.exit(selftest() if "--selftest" in sys.argv else main())
