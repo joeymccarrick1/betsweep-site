@@ -410,6 +410,16 @@ ul.chg{list-style:none;margin:0;padding:0} ul.chg li{display:grid;grid-template-
 .vd{display:inline-block;margin:0 4px 0 0;padding:0 6px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;vertical-align:1px;white-space:nowrap}
 .vd.bb{background:color-mix(in srgb,#c98a12 25%,transparent);color:#f0c45a} .vd.br{background:color-mix(in srgb,#d7332a 25%,transparent);color:#ff7b72} .vd.cl{background:color-mix(in srgb,#8a94a6 25%,transparent);color:#c7cedb} .vd.ea{background:color-mix(in srgb,#2fae6a 25%,transparent);color:#5fd18b} .vd.lk{background:color-mix(in srgb,#6a7cff 25%,transparent);color:#a8b3ff}
 .wxr.high{background:var(--bad)} .wxr.moderate{background:#c98a12}
+/* 12/23 simulated game strip (owner: small footprint; the ball is the possession football, level - "Can you not put it on a tilt?") */
+.simg{margin:10px 12px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:9px 11px;font-size:12px;color:var(--ink)}
+.simg .stp{display:flex;align-items:center;gap:8px} .simg .stp b{font-weight:700;font-size:12.5px} .simg .stp small{color:var(--mute);font-size:11px;margin-left:auto}
+.simg .sgo{border:0;border-radius:999px;background:var(--ink);color:var(--card);font:inherit;font-weight:700;font-size:11.5px;line-height:1;padding:7px 12px;cursor:pointer}
+.simg .sfld{position:relative;height:26px;margin:9px 0 6px;border-radius:5px;background:repeating-linear-gradient(90deg,#3f7d4e 0 9.9%,#4a8a59 9.9% 10%);overflow:hidden}
+.simg .sez{position:absolute;top:0;bottom:0;width:8%;color:#fff;font-weight:700;font-size:9px;line-height:26px;font-style:normal;text-align:center;letter-spacing:.04em}
+.simg .strl{position:absolute;top:10px;height:6px;border-radius:3px;opacity:.9}
+.simg .sball{position:absolute;top:3px;width:31px;height:20px;margin-left:-15.5px;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 26'%3E%3Cellipse cx='20' cy='13' rx='19' ry='12' fill='%238a4a1f' stroke='%23ffffff' stroke-width='1.5'/%3E%3Cpath d='M13 13h14' stroke='%23fff' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M16 10v6M19 10v6M22 10v6M25 10v6' stroke='%23fff' stroke-width='1.6' stroke-linecap='round'/%3E%3Cpath d='M5 6c2 4 2 10 0 14M35 6c-2 4-2 10 0 14' stroke='%23fff' stroke-width='1.5' fill='none'/%3E%3C/svg%3E")}
+.simg .srow{display:flex;align-items:baseline;gap:8px} .simg .ssc{font-weight:700;font-size:13px;white-space:nowrap} .simg .scap{color:var(--mute);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0} .simg .sck{color:var(--mute);font-size:11px;white-space:nowrap}
+.simg .sfin{margin-top:6px;padding-top:6px;border-top:1px solid var(--line);color:var(--mute);font-size:11.5px;line-height:1.45} .simg .sfin b{color:var(--ink);font-weight:600}
 .gdet{display:flex;flex-wrap:wrap;gap:6px 14px;padding:10px 14px;border-bottom:1px solid var(--line);font-size:12px;color:var(--mute);background:color-mix(in srgb,var(--chalk) 60%,var(--card))}
 .gdet span{white-space:nowrap} .gdet b{font-family:var(--display);font-weight:700;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);margin-right:5px}
 @media (max-width:560px){ .gdet{padding:9px 10px;gap:5px 12px;font-size:11.5px} .gdet span{white-space:normal} }
@@ -517,7 +527,7 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
   <div class="mast">
     <img src="/logo.png" alt="BetSweep" loading="lazy" decoding="async">
     <h1><small>Week 16</small><b class="bsttlb"><span class="bsttl " style="width:clamp(92px,25vw,116px)"><span class="bsvh">Live</span><svg aria-hidden="true" focusable="false" class="bsttl-live" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90.7 43.9"><path class="tt" fill="currentColor" fill-rule="evenodd" d="M6.1 31.2C6.1 31.1 7.2 26.7 9.6 17.6C11.4 10.8 13.8 2.3 14.0 2.2C14.1 2.0 21.5 1.9 21.5 2.1C21.6 2.1 21.0 4.3 20.3 7.0C19.1 11.4 18.5 13.5 16.4 21.4C16.0 23.2 15.7 24.3 15.8 24.3C15.9 24.4 17.8 24.4 21.1 24.3C23.9 24.2 26.3 24.2 26.3 24.3C26.4 24.3 26.0 25.8 25.0 29.7L24.7 30.8L20.4 30.9C11.2 31.1 6.2 31.2 6.1 31.2ZM63.5 31.1C60.0 30.6 57.5 28.5 56.5 25.3C56.2 24.2 56.1 21.3 56.4 19.9C57.6 14.5 61.4 10.0 66.0 8.6C68.8 7.7 71.8 7.8 74.0 8.8C77.6 10.6 78.5 15.0 75.8 18.0C73.9 20.0 70.1 21.2 63.8 21.8L63.0 21.9L63.0 22.2C63.0 23.1 63.7 24.2 64.5 24.8C66.2 25.8 68.9 25.3 70.8 23.7C71.1 23.4 71.3 23.2 71.4 23.2C71.5 23.2 74.5 26.7 74.6 26.9C74.6 27.1 73.8 28.0 73.0 28.6C70.4 30.6 66.6 31.6 63.5 31.1ZM26.2 30.6C26.2 30.4 27.0 26.9 28.5 20.6C30.4 12.6 30.9 10.2 31.0 10.1C31.1 10.1 31.5 10.0 32.0 10.0C32.5 9.9 34.0 9.8 35.4 9.7C36.7 9.6 37.9 9.5 37.9 9.6C38.0 9.7 37.6 11.3 35.5 20.8C33.5 30.0 33.4 30.3 33.3 30.4C33.3 30.5 31.9 30.6 30.3 30.6C26.4 30.7 26.3 30.7 26.2 30.6ZM40.5 30.2C40.3 30.0 39.7 22.7 38.7 11.6C38.6 10.4 38.6 9.5 38.6 9.5C38.8 9.3 44.9 9.3 45.0 9.4C45.0 9.5 45.2 12.6 45.5 18.4C45.7 21.8 45.8 22.6 45.9 22.6C46.0 22.6 49.6 15.9 52.1 11.1C52.6 10.1 53.1 9.3 53.1 9.2C53.2 9.1 60.2 8.9 60.3 9.0C60.4 9.0 60.3 9.1 60.3 9.2C59.9 9.8 55.3 17.9 52.7 22.7C50.5 26.8 48.7 29.9 48.6 30.0C48.3 30.2 40.6 30.4 40.5 30.2ZM65.6 17.3C68.9 16.9 70.6 15.7 70.5 14.1C70.3 12.8 68.5 12.5 66.8 13.5C65.8 14.1 64.7 15.4 64.2 16.6C63.8 17.6 63.8 17.6 65.6 17.3ZM34.2 8.0C31.5 7.1 30.9 3.8 33.1 1.7C35.0 -0.3 38.5 -0.1 39.6 2.1C40.8 4.3 39.2 7.4 36.5 8.0C35.9 8.1 34.7 8.1 34.2 8.0Z"/><path class="ts" fill="#E32920" fill-rule="evenodd" d="M5.0 43.5C0.5 42.7 -1.2 37.3 2.0 34.1C4.2 31.9 7.7 31.9 10.0 34.1C10.7 34.7 11.4 35.9 11.4 36.3C11.4 36.5 11.5 36.5 12.1 36.3C13.0 36.1 17.6 35.3 19.5 35.1C23.3 34.6 27.3 34.5 31.6 34.6C34.7 34.7 35.4 34.7 41.6 35.4C48.5 36.0 49.4 36.1 52.3 36.2C63.9 36.4 72.0 33.0 81.1 24.1C82.9 22.3 83.2 21.9 82.7 22.0C82.5 22.1 81.9 22.1 81.2 22.2C79.4 22.3 78.9 22.1 78.9 21.2C78.9 20.4 79.1 20.3 83.8 18.4C89.6 16.1 89.4 16.2 90.1 16.8C90.5 17.2 90.4 17.4 89.5 21.2C89.1 23.0 88.6 25.0 88.4 25.7C88.2 27.0 88.0 27.3 87.5 27.5C86.9 27.7 86.2 27.5 86.0 27.0C85.8 26.7 85.6 25.3 85.6 24.5C85.6 24.2 85.6 24.0 85.5 24.0C85.5 23.9 84.9 24.5 84.3 25.2C76.5 34.2 67.3 39.2 57.1 40.1C53.9 40.4 48.6 40.1 42.2 39.2C39.9 39.0 35.4 38.5 32.5 38.3C30.3 38.1 23.2 38.1 21.3 38.3C17.6 38.6 13.8 39.1 12.0 39.5C11.5 39.6 11.5 39.6 11.1 40.4C10.1 42.6 7.4 43.9 5.0 43.5ZM7.3 40.4C9.0 39.5 9.3 37.4 8.0 36.0C6.7 34.7 4.3 35.1 3.4 36.8C3.2 37.3 3.2 38.6 3.4 39.1C4.1 40.5 5.9 41.1 7.3 40.4Z"/></svg></span></b></h1><style>.bsttl{display:block;position:relative;flex:none;max-width:100%;line-height:0}.bsttl svg{display:block;width:100%;height:auto;overflow:visible}.bsvh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.mast h1 b.bsttlb{display:block;margin-top:4px}</style>
-    <p>What the model likes that has not happened yet. Every tracked Week 16 leg against the live box score, with the model's chance from here. Built Wed 12/23 4:11 PM CT.</p>
+    <p>What the model likes that has not happened yet. Every tracked Week 16 leg against the live box score, with the model's chance from here. Built Wed 12/23 5:41 PM CT.</p>
   </div>
   <nav class="nav" aria-label="jump to game"><a href="/build/" class="tool">Every Bet</a> <a href="#lv-HOU-PHI">PHI·HOU</a> <a href="#lv-CHI-GB">CHI·GB</a> <a href="#lv-BUF-DEN">DEN·BUF</a> <a href="#lv-LA-SEA">SEA·LA</a> <a href="#lv-CIN-IND">IND·CIN</a> <a href="#lv-MIN-WAS">MIN·WAS</a> <a href="#lv-ARI-NO">NO·ARI</a> <a href="#lv-ATL-TB">ATL·TB</a> <a href="#lv-BAL-CLE">BAL·CLE</a> <a href="#lv-CAR-PIT">PIT·CAR</a> <a href="#lv-LAC-MIA">MIA·LAC</a> <a href="#lv-NE-NYJ">NYJ·NE</a> <a href="#lv-LV-TEN">LV·TEN</a> <a href="#lv-KC-SF">KC·SF</a> <a href="#lv-DAL-JAX">DAL·JAX</a> <a href="#lv-DET-NYG">DET·NYG</a></nav>
   
@@ -536,8 +546,8 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
  <div id="lvdrill" hidden></div>
 
 </div>
-<script src="/live/data-17e33d35dfa5.js"></script>
-<script>window.__LVM = "/live/data-087d7981ef7c.js";</script>
+<script src="/live/data-df7725df6e36.js"></script>
+<script>window.__LVM = "/live/data-c371d9c4428b.js";</script>
 <script>
 window.BSLive = (function(){
   var ESPN = {WSH:'WAS', LAR:'LA'};
@@ -1883,7 +1893,7 @@ function lvApp(){
       // they now come last, folded. Before kickoff they stay where they were - that is when they are read.
       var notes = '';
       if(isOpen && s.st !== 'pre'){ var nov = (gid + '|notes') in OPEN ? OPEN[gid + '|notes'] : false; notes = '<h4 class="subtog" data-g="' + gid + '|notes" aria-expanded="' + nov + '">Pregame notes<i>' + (nov ? '▴' : '▾') + '</i></h4>' + (nov ? details(g, s) : ''); }
-      var sec = '<section class="lg2 ' + (s.st === 'in' ? 'live' : s.st) + (rzb ? ' inrz' : '') + (g.info && g.info.po ? ' atpo' : '') + (isOpen ? ' open' : '') + '" id="lv-' + gid + '">' + head + (isOpen ? (s.st === 'pre' ? details(g, s) : '') + sit + drill + teamBar + body + notes : '') + '</section>';
+      var sec = '<section class="lg2 ' + (s.st === 'in' ? 'live' : s.st) + (rzb ? ' inrz' : '') + (g.info && g.info.po ? ' atpo' : '') + (isOpen ? ' open' : '') + '" id="lv-' + gid + '">' + head + (isOpen ? (s.st === 'pre' ? details(g, s) + simStrip(gid) : '') + sit + drill + teamBar + body + notes : '') + '</section>';
       if(s.st === 'post') FIN.push([gid, sec, hit.length, dead.length, open.length]); else if(s.st === 'pre' && liveG.length && !favG(gid)) UP.push([gid, sec, g]); else parts.push([gid, sec]);
     });
     if(UP.length){   // owner 11/5: "more collapsible" - while a game is live, the rest of the week folds into one group
@@ -2153,6 +2163,46 @@ function lvApp(){
     if(i.ref) d.push(['Referee', esc(i.ref)]);
     if(w && w.upd && wxText(w) && !/Indoors|No forecast/.test(wxText(w))) d.push(['Forecast', 'kickoff hour, updated ' + esc(String(w.upd).replace(/^\d{4}-\d\d-\d\d /, ''))]);
     return '<div class="gdet">' + d.map(function(x){ return '<span><b>' + x[0] + '</b>' + x[1] + '</span>'; }).join('') + '</div>'; }
+  /* ---- 12/23 simulated game strip: one of the build's runs of this game, drive by drive (simgame.py). Before kickoff only - the
+     section draws it for s.st === 'pre' and nothing else, so it is gone the moment the real game is live. The runs file is fetched on
+     the first Watch tap. SIMS[gid] = {r: run shown, t: drives done (a fraction = the ball part-way), on: playing}. ---- */
+  var SIMG = ["ARI-NO", "ATL-TB", "BAL-CLE", "BUF-DEN", "CAR-PIT", "CHI-GB", "CIN-IND", "DAL-JAX", "DET-NYG", "HOU-PHI", "KC-SF", "LA-SEA", "LAC-MIA", "LV-TEN", "MIN-WAS", "NE-NYJ"], SIMD = null, SIMWAIT = false, SIMS = {}, SIMTICK = null;
+  function simClock(d){ if(d[0] === 3) return 'OT'; var late = d[1] <= 900, q = d[0] === 1 ? (late ? 2 : 1) : (late ? 4 : 3), sec = late ? d[1] : d[1] - 900; return 'Q' + q + ' ' + Math.floor(sec / 60) + ':' + ('0' + (sec % 60)).slice(-2); }
+  function simInner(gid){
+    var st = SIMS[gid], G = SIMD && SIMD.games && SIMD.games[gid], top = '<b>Simulated game</b>';
+    if(!st || !G) return '<div class="stp">' + top + '<small>' + (st && SIMWAIT ? 'Loading…' : 'Before kickoff') + '</small><button type="button" class="sgo" data-sim="' + esc(gid) + '">▶ Watch</button></div>';
+    var run = G.runs[st.r % G.runs.length], n = run.length, end = st.t >= n, i = Math.min(Math.floor(st.t), n - 1), f = end ? 1 : Math.min(1, (st.t - i) / .6), d = run[i];
+    var A = G.away, H = G.home, g = null; D.games.forEach(function(x){ if(x.gid === gid) g = x; });
+    var colOf = function(t){ var c = g && (t === g.a ? g.ca : g.cb); return (c && c[0]) || '#334'; };
+    var right = d[2] === 0, a0 = right ? 100 - d[3] : d[3], a1 = right ? a0 + d[6] * f : a0 - d[6] * f, X = function(y){ return 8 + Math.max(0, Math.min(100, y)) * .84; };
+    var sc = f >= 1 ? [d[7], d[8]] : (i > 0 ? [run[i - 1][7], run[i - 1][8]] : [0, 0]), tm = d[2] === 0 ? A : H, res = SIMD.res[d[4]];
+    var cap = f < 1 ? tm + ' ball · play ' + Math.max(1, Math.round(d[5] * f)) + ' of ' + d[5]
+      : (res === 'Touchdown' ? tm + ' touchdown' + (d[9] ? ' · ' + d[9].split(' ').slice(1).join(' ') : '') : res === 'Opp touchdown' ? (d[2] === 0 ? H : A) + ' defensive touchdown' : tm + ' · ' + res.toLowerCase()) + ' · ' + d[5] + (d[5] === 1 ? ' play, ' : ' plays, ') + d[6] + ' yds';
+    if(f >= 1 && res === 'End of half') cap = d[0] === 1 ? 'Halftime' : 'End of regulation';
+    if(end) cap = 'Final in this run';
+    var pc = function(w){ return Math.round(100 * w / G.n); };
+    return '<div class="stp">' + top + '<small>1 of ' + Number(G.n).toLocaleString('en-US') + ' runs</small>' + (end ? '<button type="button" class="sgo" data-sim="' + esc(gid) + '">↻ Another</button>' : '') + '</div>'
+      + '<div class="sfld"><i class="sez" style="left:0;background:' + colOf(A) + '">' + esc(A) + '</i><i class="sez" style="right:0;background:' + colOf(H) + '">' + esc(H) + '</i>'
+      + '<i class="strl" style="left:' + X(Math.min(a0, a1)) + '%;width:' + Math.abs(X(a1) - X(a0)) + '%;background:' + (right ? '#ffd24a' : '#fff') + '"></i><i class="sball" style="left:' + X(a1) + '%"></i></div>'
+      + '<div class="srow"><span class="ssc">' + esc(A) + ' ' + sc[0] + ' · ' + esc(H) + ' ' + sc[1] + '</span><span class="scap">' + esc(cap) + '</span><span class="sck">' + (end ? 'Final' : simClock(d)) + '</span></div>'
+      + (end ? '<div class="sfin">All ' + Number(G.n).toLocaleString('en-US') + ' runs: <b>' + esc(A) + ' won ' + pc(G.wa) + '%, ' + esc(H) + ' ' + pc(G.wb) + '%</b> · average score ' + esc(A) + ' ' + G.ma.toFixed(1) + ', ' + esc(H) + ' ' + G.mb.toFixed(1) + '. One way the game can go, not a prediction.</div>' : '');
+  }
+  function simStrip(gid){ return SIMG.indexOf(gid) < 0 ? '' : '<div class="simg" data-simg="' + esc(gid) + '">' + simInner(gid) + '</div>'; }
+  function simPaint(gid){ var el = document.querySelector('.simg[data-simg="' + gid + '"]'); if(el) el.innerHTML = simInner(gid); return !!el; }
+  function simStep(){ var any = false;
+    Object.keys(SIMS).forEach(function(gid){ var st = SIMS[gid], G = SIMD && SIMD.games && SIMD.games[gid]; if(!st.on || !G) return;
+      st.t += .1; if(st.t >= G.runs[st.r % G.runs.length].length) st.on = false; else any = true;
+      if(!simPaint(gid)) st.on = false; });   // the card closed or the game went live: the strip is gone, so the run stops
+    if(!any && SIMTICK){ clearInterval(SIMTICK); SIMTICK = null; } }
+  function simGo(gid){
+    var st = SIMS[gid]; if(st && st.on) return;
+    SIMS[gid] = {r: st ? st.r + 1 : 0, t: 0, on: true};
+    var start = function(){ simPaint(gid); if(!SIMTICK) SIMTICK = setInterval(simStep, window.__BSSIMMS || 150); };
+    if(SIMD) return start();
+    if(SIMWAIT) return; SIMWAIT = true; simPaint(gid);
+    fetch('/b/simruns.json').then(function(r){ return r.ok ? r.json() : null; }).then(function(j){ SIMWAIT = false; if(j && j.games && String(j.week) === String(D.week)){ SIMD = j; start(); } else { delete SIMS[gid]; simPaint(gid); } })
+      .catch(function(){ SIMWAIT = false; delete SIMS[gid]; simPaint(gid); }); }
+  document.addEventListener('click', function(ev){ var b = ev.target.closest && ev.target.closest('.sgo'); if(b){ ev.preventDefault(); ev.stopPropagation(); simGo(b.getAttribute('data-sim')); } }, true);
   function pullWx(){ try { fetch(WXURL, {cache: 'no-store'}).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
       if(!j || !j.rows || String(j.week) !== String(D.week)) return; var ch = false;
       j.rows.forEach(function(r){ var k = pairK(r[2], r[3]), v = {roof: r[5], t: r[8], w: r[9], gu: r[10], pt: r[11], pc: r[12], risk: r[14], upd: r[7]}; if(JSON.stringify(WXL[k]) !== JSON.stringify(v)){ WXL[k] = v; ch = true; } });
@@ -2841,6 +2891,36 @@ document.addEventListener('click', function(e){
 })();
 </script>
 <script>(function(){
+  if(window.bsNbaLink) return;
+  var LK = {"pts|reb":0.22,"pts|ast":0.14,"pts|fg3":0.67,"pts|pra":0.9,"pts|pr":0.94,"pts|pa":0.95,"pts|ra":0.24,"reb|ast":0.18,"reb|pra":0.53,"reb|pr":0.53,"reb|pa":0.26,"reb|ra":0.82,"ast|pra":0.4,"ast|pr":0.17,"ast|pa":0.4,"ast|ra":0.69,"fg3|pra":0.57,"fg3|pr":0.59,"fg3|pa":0.63,"pra|pr":0.97,"pra|pa":0.95,"pra|ra":0.61,"pr|pa":0.91,"pr|ra":0.47,"pa|ra":0.41}, STAT = {pts: 1, reb: 1, ast: 1, fg3: 1, pra: 1, pr: 1, pa: 1, ra: 1};
+  function Phi(x){ var t = 1 / (1 + .2316419 * Math.abs(x)), d = .3989422804014327 * Math.exp(-x * x / 2), q = d * t * (.31938153 + t * (-.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429)))); return x >= 0 ? 1 - q : q; }
+  function Inv(p){ p = Math.min(1 - 1e-9, Math.max(1e-9, p)); var a = [-39.69683028665376, 220.9460984245205, -275.9285104469687, 138.357751867269, -30.66479806614716, 2.506628277459239], b = [-54.47609879822406, 161.5858368580409, -155.6989798598866, 66.80131188771972, -13.28068155288572],
+      c = [-.007784894002430293, -.3223964580411365, -2.400758277161838, -2.549732539343734, 4.374664141464968, 2.938163982698783], d = [.007784695709041462, .3224671290700398, 2.445134137142996, 3.754408661907416], q, r;
+    if(p < .02425){ q = Math.sqrt(-2 * Math.log(p)); return (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1); }
+    if(p > 1 - .02425){ q = Math.sqrt(-2 * Math.log(1 - p)); return -(((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1); }
+    q = p - .5; r = q * q; return (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q / (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1); }
+  function key(l){ if(!l || l.sp !== 'nba') return null; var m = /^(\d+)\|([a-z0-9]+)\|/.exec(String(l.id || '')); return m && STAT[m[2]] ? [m[1], m[2]] : null; }
+  function rho(a, b){ return a === b ? .985 : (LK[a + '|' + b] || LK[b + '|' + a] || 0); }   // two lines of one stat: the higher one carries the lower
+  function two(pa, pb, r){ if(!r) return pa * pb; var za = Inv(pa), zb = Inv(pb), s = Math.sqrt(1 - r * r), lo = -8, n = 400, h = (za - lo) / n, t = 0;
+    for(var i = 0; i <= n; i++){ var x = lo + i * h, f = .3989422804014327 * Math.exp(-x * x / 2) * Phi((zb - r * x) / s); t += f * (i === 0 || i === n ? 1 : i % 2 ? 4 : 2); }
+    return Math.max(0, Math.min(Math.min(pa, pb), t * h / 3)); }
+  function many(ps, R){ var k = ps.length, z = ps.map(Inv), L = null, sh = 1;
+    for(var tr = 0; tr < 12 && !L; tr++){ L = []; for(var i = 0; i < k && L; i++){ L.push([]); for(var j = 0; j <= i; j++){ var v = i === j ? 1 : R[i][j] * sh; for(var m = 0; m < j; m++) v -= L[i][m] * L[j][m];
+          if(i === j){ if(v <= 1e-9){ L = null; break; } L[i][j] = Math.sqrt(v); } else L[i][j] = v / L[j][j]; } } sh *= .93; }
+    if(!L) return ps.reduce(function(a, b){ return a * b; }, 1);
+    var seed = 20261223, rnd = function(){ seed = (seed + 0x6D2B79F5) | 0; var t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return (((t ^ (t >>> 14)) >>> 0) + .5) / 4294967296; }, N = 60000, hit = 0, e = [];
+    for(var q = 0; q < N; q++){ for(var c = 0; c < k; c++) e[c] = Math.sqrt(-2 * Math.log(rnd())) * Math.cos(6.283185307179586 * rnd());
+      var ok = true; for(var r = 0; r < k && ok; r++){ var x = 0; for(var w = 0; w <= r; w++) x += L[r][w] * e[w]; if(x > z[r]) ok = false; } if(ok) hit++; }
+    return hit / N; }
+  /* the legs' joined chance over the legs multiplied: 1 when no two NBA legs are on one player */
+  function adj(legs){ var by = {}, f = 1, n = 0; (legs || []).forEach(function(l){ var k = key(l); if(k && l.p > 0 && l.p < 1) (by[k[0]] = by[k[0]] || []).push([k[1], l.p]); });
+    Object.keys(by).forEach(function(pid){ var G = by[pid]; if(G.length < 2) return; var ps = G.map(function(x){ return x[1]; }), R = G.map(function(a){ return G.map(function(b){ return rho(a[0], b[0]); }); });
+      if(!R.some(function(row, i){ return row.some(function(v, j){ return i !== j && v; }); })) return;
+      var prod = ps.reduce(function(a, b){ return a * b; }, 1), j = G.length === 2 ? two(ps[0], ps[1], R[0][1]) : many(ps, R); j = Math.max(prod, Math.min(Math.min.apply(null, ps), j)); f *= j / prod; n += G.length; });
+    return {f: f, n: n}; }
+  window.bsNbaLink = {adj: adj, two: two, rho: rho};
+})();
+(function(){
   if(window.bsXAlt) return;
   var F = {}, A = {}, subs = [];
   function pre(id){ var a = String(id == null ? '' : id).split('|'); if(a.length < 3 || !/^\d+(\.\d+)?$/.test(a[a.length - 1])) return null; a.pop(); return a.join('|'); }
@@ -2925,6 +3005,7 @@ document.addEventListener('click', function(e){
         + '<em class="o2"' + (l.o && !st ? '' : ' style="font-size:13px;color:var(--mute)"') + '>' + (st ? 'started' : l.o ? E(l.o) : 'fair ' + fair(l.p)) + '</em><button class="x" type="button" data-xid="' + E(l.id) + '" aria-label="remove">✕</button>' + (st ? '' : altUI(l)) + '</li>'; }).join(''));
     var late = X.filter(started).length; X = X.filter(function(l){ return !started(l); });
     var px = 1, dx = 1, priced = true, gm = {}, same = false, nun = 0, du = 1; X.forEach(function(l){ px *= l.p; if(gm[l.g]) same = true; gm[l.g] = 1; var d = l.o ? dec(l.o) : null; if(d) dx *= d; else { priced = false; nun++; du *= 1 / l.p; } });
+    if(window.bsNbaLink) px *= window.bsNbaLink.adj(X).f;   /* 12/23: NBA legs on one player joined, not multiplied */
     /* 12/17: a leg with no saved book price no longer blanks the price - the slip shows an estimate, that leg at the fair price of the model's
        chance, and says so (no edge then: an edge against our own number means nothing) */
     var hasN = N.count > 0, okN = !hasN || (N.priced && N.fair > 0 && N.dec > 1), p = okN ? (hasN ? N.fair : 1) * px : null, d = okN && priced && !same ? (hasN ? N.dec : 1) * dx : null, n = N.count + X.length, npr = N.count + X.length - nun;
@@ -2977,6 +3058,6 @@ document.addEventListener('click', function(e){
 
 <nav class="nx" aria-label="Where to next"><h2>Where to next</h2><div class="nxl"><a href="/me/"><b>My BetSweep</b><small>Your slips, record and bankroll</small></a><a href="/receipts/"><b>Receipts</b><small>How every week graded</small></a><a href="/social/"><b>Tailgate</b><small>Slips people posted this week</small></a></div></nav>
 <p style="max-width:1360px;margin:10px auto 40px;padding:0 16px;color:var(--mute);font-size:12px;line-height:1.5">Information and analysis only, not betting advice; no outcome is guaranteed. 21+ (18+ where permitted). Problem gambling help: 1-800-GAMBLER. BetSweep is not affiliated with any sportsbook, league or team. Follow <a href="https://x.com/bet_sweep" style="color:var(--ink)">@bet_sweep on X</a> and <a href="https://www.instagram.com/bet_sweep" style="color:var(--ink)">Instagram</a>. Questions, corrections or a leg that graded wrong: <a href="mailto:support@betsweep.co" style="color:var(--ink)">support@betsweep.co</a>. BetSweep may earn a commission when you bet through links on this site; it never changes a pick or a grade (<a href="/responsible-gambling/" style="color:var(--ink)">disclosures</a>). © 2026 BetSweep LLC. BetSweep™ is a trademark of BetSweep LLC (U.S. Serial No. 50169404). · <a href="/guide/" style="color:var(--ink)">How to read BetSweep</a> · <a href="/how/#data" style="color:var(--ink)">Data sources</a> · <a href="/terms/" style="color:var(--ink)">Terms</a> · <a href="/privacy/" style="color:var(--ink)">Privacy</a> · <a href="/responsible-gambling/" style="color:var(--ink)">Responsible gambling</a>.</p><nav class="apptabs" aria-label="app tabs"><a href="/" class=""><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/><circle cx="12" cy="12" r="9"/></svg><span>Builder</span></a><a href="/boards/" class=""><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg><span>Boards</span></a><a href="/team/" class=""><svg viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1.5A3.5 3.5 0 0 0 7.5 11M17 6h3v1.5A3.5 3.5 0 0 1 16.5 11"/><path d="M12 14v3M8.5 20h7M10 17h4v3h-4z"/></svg><span>Fantasy</span></a><a href="/live/" class="on"><svg viewBox="0 0 24 24"><path d="M4 12h3l2-6 4 12 2-6h5"/></svg><span>Live</span></a><a href="/social/" class=""><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.5c2.6 0 4.3 1.6 4.8 4.5"/></svg><span>Tailgate</span></a></nav>
-<script src="/s/app-d3dd7c2bfd.js" defer></script>
+<script src="/s/app-1faaaa482f.js" defer></script>
 </body>
 </html>
