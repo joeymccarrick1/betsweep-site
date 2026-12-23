@@ -216,6 +216,42 @@
    "gap": 3.3,
    "p": 0.1585,
    "seen": "2026-12-23 6:48"
+  },
+  "Chris Brooks|Anytime TD|1": {
+   "pl": "Chris Brooks",
+   "m": "Anytime TD",
+   "ln": 1,
+   "g": "CHI-GB",
+   "fd": 800.0,
+   "dk": 500.0,
+   "hr": 575.0,
+   "gap": 3.7,
+   "p": 0.13,
+   "seen": "2026-12-23 7:48"
+  },
+  "Breece Hall|Receiving Yards|25": {
+   "pl": "Breece Hall",
+   "m": "Receiving Yards",
+   "ln": 25.0,
+   "g": "NE-NYJ",
+   "fd": 188.0,
+   "dk": 157.0,
+   "hr": 165.0,
+   "gap": 3.0,
+   "p": 0.3786,
+   "seen": "2026-12-23 7:48"
+  },
+  "Noah Gray|Receiving Yards|40": {
+   "pl": "Noah Gray",
+   "m": "Receiving Yards",
+   "ln": 40.0,
+   "g": "KC-SF",
+   "fd": 490.0,
+   "dk": 390.0,
+   "hr": 375.0,
+   "gap": 3.5,
+   "p": 0.173,
+   "seen": "2026-12-23 7:48"
   }
  }
 }
