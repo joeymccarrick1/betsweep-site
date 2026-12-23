@@ -276,6 +276,42 @@
    "gap": 3.1,
    "p": 0.0373,
    "seen": "2026-12-23 10:48"
+  },
+  "Dak Prescott|Passing TDs|3": {
+   "pl": "Dak Prescott",
+   "m": "Passing TDs",
+   "ln": 3.0,
+   "g": "DAL-JAX",
+   "fd": 280.0,
+   "dk": 241.0,
+   "hr": 240.0,
+   "gap": 3.0,
+   "p": 0.2772,
+   "seen": "2026-12-23 11:48"
+  },
+  "Ty Johnson|Receiving Yards|25": {
+   "pl": "Ty Johnson",
+   "m": "Receiving Yards",
+   "ln": 25.0,
+   "g": "BUF-DEN",
+   "fd": 225.0,
+   "dk": 183.0,
+   "hr": 190.0,
+   "gap": 3.7,
+   "p": 0.3717,
+   "seen": "2026-12-23 11:48"
+  },
+  "Bo Nix|Passing Yards|250": {
+   "pl": "Bo Nix",
+   "m": "Passing Yards",
+   "ln": 250.0,
+   "g": "BUF-DEN",
+   "fd": 152.0,
+   "dk": 132.0,
+   "hr": 130.0,
+   "gap": 3.4,
+   "p": 0.4212,
+   "seen": "2026-12-23 11:48"
   }
  }
 }

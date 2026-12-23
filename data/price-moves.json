@@ -1,9 +1,94 @@
 {
- "news": [],
+ "news": [
+  {
+   "key": "CeeDee Lamb|Receiving Yards|150",
+   "pl": "CeeDee Lamb",
+   "m": "Receiving Yards",
+   "out": "Jake Ferguson",
+   "st": "Out",
+   "news": "2026-12-23T17:10:19Z",
+   "built": 680,
+   "now": 680.0,
+   "pulled": "2026-12-23 11:48",
+   "detail": "Jake Ferguson ruled out after the build - FanDuel has re-pulled CeeDee Lamb since and the price has not moved (+680 -> +680)"
+  },
+  {
+   "key": "George Pickens|Receptions|9",
+   "pl": "George Pickens",
+   "m": "Receptions",
+   "out": "Jake Ferguson",
+   "st": "Out",
+   "news": "2026-12-23T17:10:19Z",
+   "built": 630,
+   "now": 580.0,
+   "pulled": "2026-12-23 11:48",
+   "detail": "Jake Ferguson ruled out after the build - FanDuel has re-pulled George Pickens since and the price has not moved (+630 -> +580)"
+  },
+  {
+   "key": "CeeDee Lamb|Receptions|12",
+   "pl": "CeeDee Lamb",
+   "m": "Receptions",
+   "out": "Jake Ferguson",
+   "st": "Out",
+   "news": "2026-12-23T17:10:19Z",
+   "built": 880,
+   "now": 880.0,
+   "pulled": "2026-12-23 11:48",
+   "detail": "Jake Ferguson ruled out after the build - FanDuel has re-pulled CeeDee Lamb since and the price has not moved (+880 -> +880)"
+  },
+  {
+   "key": "Ryan Flournoy|Longest Reception|10",
+   "pl": "Ryan Flournoy",
+   "m": "Longest Reception",
+   "out": "Jake Ferguson",
+   "st": "Out",
+   "news": "2026-12-23T17:10:19Z",
+   "built": -340,
+   "now": -370.0,
+   "pulled": "2026-12-23 11:48",
+   "detail": "Jake Ferguson ruled out after the build - FanDuel has re-pulled Ryan Flournoy since and the price has not moved (-340 -> -370)"
+  },
+  {
+   "key": "George Pickens|Receiving Yards|150",
+   "pl": "George Pickens",
+   "m": "Receiving Yards",
+   "out": "Jake Ferguson",
+   "st": "Out",
+   "news": "2026-12-23T17:10:19Z",
+   "built": 920,
+   "now": 920.0,
+   "pulled": "2026-12-23 11:48",
+   "detail": "Jake Ferguson ruled out after the build - FanDuel has re-pulled George Pickens since and the price has not moved (+920 -> +920)"
+  },
+  {
+   "key": "CeeDee Lamb|Longest Reception|20",
+   "pl": "CeeDee Lamb",
+   "m": "Longest Reception",
+   "out": "Jake Ferguson",
+   "st": "Out",
+   "news": "2026-12-23T17:10:19Z",
+   "built": -330,
+   "now": -330.0,
+   "pulled": "2026-12-23 11:48",
+   "detail": "Jake Ferguson ruled out after the build - FanDuel has re-pulled CeeDee Lamb since and the price has not moved (-330 -> -330)"
+  },
+  {
+   "key": "George Pickens|Longest Reception|20",
+   "pl": "George Pickens",
+   "m": "Longest Reception",
+   "out": "Jake Ferguson",
+   "st": "Out",
+   "news": "2026-12-23T17:10:19Z",
+   "built": -310,
+   "now": -300.0,
+   "pulled": "2026-12-23 11:48",
+   "detail": "Jake Ferguson ruled out after the build - FanDuel has re-pulled George Pickens since and the price has not moved (-310 -> -300)"
+  }
+ ],
  "week": 16,
  "built": "Wed 12/23 9:22 AM",
- "checked": "2026-12-23T17:42:20Z",
- "legs_checked": 1554,
+ "checked": "2026-12-23T18:12:22Z",
+ "legs_checked": 1539,
  "moves": [
   {
    "key": "Ryan Flournoy|Under Receptions|3",
@@ -19,7 +104,7 @@
    "value": true,
    "dir": "DRIFTED",
    "tier": "",
-   "pulled": "2026-12-23 10:48",
+   "pulled": "2026-12-23 11:48",
    "detail": "Ryan Flournoy under rec 2.5: FanDuel +108 at build -> +148 now (-7.8 implied pts against us)"
   },
   {
@@ -36,8 +121,25 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-12-23 10:48",
+   "pulled": "2026-12-23 11:48",
    "detail": "Ryan Flournoy rec 3+: FanDuel -144 at build -> -200 now (+7.7 implied pts toward the model)"
+  },
+  {
+   "key": "Chig Okonkwo|Under Receptions|4",
+   "pl": "Chig Okonkwo",
+   "m": "Under Receptions",
+   "ln": 3.5,
+   "gid": "MIN-WAS",
+   "ko": 1798333200000,
+   "built": -152,
+   "now": -114.0,
+   "pts": -7.0,
+   "p": 0.624,
+   "value": true,
+   "dir": "DRIFTED",
+   "tier": "",
+   "pulled": "2026-12-23 11:48",
+   "detail": "Chig Okonkwo under rec 3.5: FanDuel -152 at build -> -114 now (-7.0 implied pts against us)"
   },
   {
    "key": "Will Howard|Anytime TD|1",
@@ -53,7 +155,7 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-12-23 10:48",
+   "pulled": "2026-12-23 11:48",
    "detail": "Will Howard anytime TD: FanDuel +460 at build -> +310 now (+6.5 implied pts toward the model)"
   },
   {
@@ -70,8 +172,25 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-12-23 10:48",
+   "pulled": "2026-12-23 11:48",
    "detail": "Will Howard rush yds 40+: FanDuel +920 at build -> +520 now (+6.3 implied pts toward the model)"
+  },
+  {
+   "key": "RJ Harvey|Rushing Yards|5",
+   "pl": "RJ Harvey",
+   "m": "Rushing Yards",
+   "ln": 5.0,
+   "gid": "BUF-DEN",
+   "ko": 1798234200000,
+   "built": -600,
+   "now": -1000.0,
+   "pts": 5.2,
+   "p": 0.8021,
+   "value": false,
+   "dir": "SHORTENED",
+   "tier": "",
+   "pulled": "2026-12-23 11:48",
+   "detail": "RJ Harvey rush yds 5+: FanDuel -600 at build -> -1000 now (+5.2 implied pts toward the model)"
   },
   {
    "key": "Chris Brooks|Receiving Yards|15",
@@ -87,8 +206,25 @@
    "value": false,
    "dir": "DRIFTED",
    "tier": "",
-   "pulled": "2026-12-23 10:48",
+   "pulled": "2026-12-23 11:48",
    "detail": "Chris Brooks rec yds 15+: FanDuel +136 at build -> +168 now (-5.1 implied pts against us)"
+  },
+  {
+   "key": "Chig Okonkwo|Longest Reception|20",
+   "pl": "Chig Okonkwo",
+   "m": "Longest Reception",
+   "ln": 20.0,
+   "gid": "MIN-WAS",
+   "ko": 1798333200000,
+   "built": 280,
+   "now": 220.0,
+   "pts": 4.9,
+   "p": 0.2407,
+   "value": false,
+   "dir": "SHORTENED",
+   "tier": "",
+   "pulled": "2026-12-23 11:48",
+   "detail": "Chig Okonkwo long rec 20+: FanDuel +280 at build -> +220 now (+4.9 implied pts toward the model)"
   },
   {
    "key": "Chris Brooks|Longest Reception|10",
@@ -104,7 +240,7 @@
    "value": false,
    "dir": "DRIFTED",
    "tier": "",
-   "pulled": "2026-12-23 10:48",
+   "pulled": "2026-12-23 11:48",
    "detail": "Chris Brooks long rec 10+: FanDuel +115 at build -> +140 now (-4.8 implied pts against us)"
   },
   {
@@ -121,8 +257,25 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-12-23 10:48",
+   "pulled": "2026-12-23 11:48",
    "detail": "Jonathan Taylor under rec 3.5: FanDuel -114 at build -> -138 now (+4.7 implied pts toward the model)"
+  },
+  {
+   "key": "Dawson Knox|Longest Reception|15",
+   "pl": "Dawson Knox",
+   "m": "Longest Reception",
+   "ln": 15.0,
+   "gid": "BUF-DEN",
+   "ko": 1798234200000,
+   "built": 260,
+   "now": 330.0,
+   "pts": -4.5,
+   "p": 0.2475,
+   "value": false,
+   "dir": "DRIFTED",
+   "tier": "",
+   "pulled": "2026-12-23 11:48",
+   "detail": "Dawson Knox long rec 15+: FanDuel +260 at build -> +330 now (-4.5 implied pts against us)"
   },
   {
    "key": "Myles Price|Under Receptions|2",
@@ -138,25 +291,25 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-12-23 10:48",
+   "pulled": "2026-12-23 11:48",
    "detail": "Myles Price under rec 1.5: FanDuel +104 at build -> -114 now (+4.3 implied pts toward the model)"
   },
   {
-   "key": "RJ Harvey|Rushing Yards|5",
-   "pl": "RJ Harvey",
-   "m": "Rushing Yards",
-   "ln": 5.0,
+   "key": "Jonah Coleman|Longest Reception|10",
+   "pl": "Jonah Coleman",
+   "m": "Longest Reception",
+   "ln": 10.0,
    "gid": "BUF-DEN",
    "ko": 1798234200000,
-   "built": -600,
-   "now": -900.0,
-   "pts": 4.3,
-   "p": 0.8021,
+   "built": 165,
+   "now": 140.0,
+   "pts": 3.9,
+   "p": 0.3658,
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-12-23 10:48",
-   "detail": "RJ Harvey rush yds 5+: FanDuel -600 at build -> -900 now (+4.3 implied pts toward the model)"
+   "pulled": "2026-12-23 11:48",
+   "detail": "Jonah Coleman long rec 10+: FanDuel +165 at build -> +140 now (+3.9 implied pts toward the model)"
   },
   {
    "key": "Jordan Addison|Receiving Yards|50",
@@ -172,25 +325,42 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-12-23 10:48",
+   "pulled": "2026-12-23 11:48",
    "detail": "Jordan Addison rec yds 50+: FanDuel +106 at build -> -110 now (+3.8 implied pts toward the model)"
   },
   {
-   "key": "Josh Jacobs|Receptions|3",
-   "pl": "Josh Jacobs",
-   "m": "Receptions",
-   "ln": 3.0,
-   "gid": "CHI-GB",
-   "ko": 1798221600000,
-   "built": -178,
-   "now": -154.0,
+   "key": "Dawson Knox|Receiving Yards|15",
+   "pl": "Dawson Knox",
+   "m": "Receiving Yards",
+   "ln": 15.0,
+   "gid": "BUF-DEN",
+   "ko": 1798234200000,
+   "built": 134,
+   "now": 154.0,
    "pts": -3.4,
-   "p": 0.5781,
+   "p": 0.427,
    "value": false,
    "dir": "DRIFTED",
    "tier": "",
-   "pulled": "2026-12-23 10:48",
-   "detail": "Josh Jacobs rec 3+: FanDuel -178 at build -> -154 now (-3.4 implied pts against us)"
+   "pulled": "2026-12-23 11:48",
+   "detail": "Dawson Knox rec yds 15+: FanDuel +134 at build -> +154 now (-3.4 implied pts against us)"
+  },
+  {
+   "key": "Ty Johnson|Longest Reception|15",
+   "pl": "Ty Johnson",
+   "m": "Longest Reception",
+   "ln": 15.0,
+   "gid": "BUF-DEN",
+   "ko": 1798234200000,
+   "built": 200,
+   "now": 230.0,
+   "pts": -3.0,
+   "p": 0.3091,
+   "value": false,
+   "dir": "DRIFTED",
+   "tier": "",
+   "pulled": "2026-12-23 11:48",
+   "detail": "Ty Johnson long rec 15+: FanDuel +200 at build -> +230 now (-3.0 implied pts against us)"
   }
  ]
 }
