@@ -372,6 +372,42 @@
    "gap": 3.5,
    "p": 0.0883,
    "seen": "2026-12-23 12:48"
+  },
+  "Brevyn Spann-Ford|Anytime TD|1": {
+   "pl": "Brevyn Spann-Ford",
+   "m": "Anytime TD",
+   "ln": 1.0,
+   "g": "DAL-JAX",
+   "fd": 490.0,
+   "dk": 280.0,
+   "hr": 375.0,
+   "gap": 4.1,
+   "p": 0.1455,
+   "seen": "2026-12-23 15:48"
+  },
+  "Raheim Sanders|First TD|1": {
+   "pl": "Raheim Sanders",
+   "m": "First TD",
+   "ln": 1,
+   "g": "BAL-CLE",
+   "fd": 2500.0,
+   "dk": 1100.0,
+   "hr": 1200.0,
+   "gap": 3.8,
+   "p": 0.0968,
+   "seen": "2026-12-23 15:48"
+  },
+  "Brian Robinson|2+ TD|1": {
+   "pl": "Brian Robinson",
+   "m": "2+ TD",
+   "ln": 1,
+   "g": "ATL-TB",
+   "fd": 400.0,
+   "dk": 300.0,
+   "hr": 300.0,
+   "gap": 5.0,
+   "p": 0.1325,
+   "seen": "2026-12-23 15:48"
   }
  }
 }

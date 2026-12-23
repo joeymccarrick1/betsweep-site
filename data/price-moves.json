@@ -86,8 +86,43 @@
   }
  ],
  "week": 16,
- "built": "Wed 12/23 3:22 PM",
- "checked": "2026-12-23T21:42:33Z",
- "legs_checked": 1658,
- "moves": []
+ "built": "Wed 12/23 3:40 PM",
+ "checked": "2026-12-23T22:12:20Z",
+ "legs_checked": 1653,
+ "moves": [
+  {
+   "key": "Raheim Sanders|First TD|1",
+   "pl": "Raheim Sanders",
+   "m": "First TD",
+   "ln": 1,
+   "gid": "BAL-CLE",
+   "ko": 1798394400000,
+   "built": 700,
+   "now": 2500.0,
+   "pts": -8.7,
+   "p": 0.0968,
+   "value": true,
+   "dir": "DRIFTED",
+   "tier": "",
+   "pulled": "2026-12-23 15:48",
+   "detail": "Raheim Sanders first TD: FanDuel +700 at build -> +2500 now (-8.7 implied pts against us)"
+  },
+  {
+   "key": "Caleb Williams|Passing TDs|3",
+   "pl": "Caleb Williams",
+   "m": "Passing TDs",
+   "ln": 3.0,
+   "gid": "CHI-GB",
+   "ko": 1798221600000,
+   "built": 240,
+   "now": 280.0,
+   "pts": -3.1,
+   "p": 0.2865,
+   "value": false,
+   "dir": "DRIFTED",
+   "tier": "",
+   "pulled": "2026-12-23 15:48",
+   "detail": "Caleb Williams Passing TDs 3+: FanDuel +240 at build -> +280 now (-3.1 implied pts against us)"
+  }
+ ]
 }
