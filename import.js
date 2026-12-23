@@ -73,7 +73,7 @@
   function xIndex(d){   // rows -> legs, the players by name, the teams by name
     var G = d.games || [], X = {legs: [], P: [], T: [], byName: {}};
     (d.legs || []).forEach(function(r){ var g = G[r[10]] || [], l = {sp: r[0], id: r[1], n: r[2], l: r[3], p: r[4], g: g[1] || '', gk: g[2] || '', ko: g[3] || 0};
-      if (r[5]){ l.o = r[5]; l.bn = r[6] || 'FanDuel'; } if (r[7]) l.fd = r[7]; if (r[8]) l.dk = r[8]; if (r[9]) l.hr = r[9];
+      if (r[5]){ l.o = r[5]; l.bn = r[6] || 'FanDuel'; } if (r[7]) l.fd = r[7]; if (r[8]){ l.dk = r[8].slice(0, 2); if (r[8].length > 2) l.dkx = r[8][2]; } if (r[9]){ l.hr = r[9].slice(0, 2); if (r[9].length > 2) l.hrx = r[9][2]; }   // 12/23: a third item is the book's own number where it hangs another
       var c = {x: l, full: r[11] || '', st: statOf(r[3]), ln: 0, side: ''}, m;
       if ((m = /^(\d+)\+/.exec(r[3]))) c.ln = +m[1]; else if (/^anytime |to score or assist/.test(r[3])) c.ln = 1;
       if ((m = /^(Over|Under) (\d+(?:\.\d+)?)$/.exec(r[2]))){ c.side = m[1]; c.ln = +m[2]; c.kind = 'tot'; }
