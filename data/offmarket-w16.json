@@ -144,6 +144,78 @@
    "gap": 4.4,
    "p": 0.0304,
    "seen": "2026-12-23 6:48"
+  },
+  "Jonnu Smith|Receiving Yards|25": {
+   "pl": "Jonnu Smith",
+   "m": "Receiving Yards",
+   "ln": 25.0,
+   "g": "CHI-GB",
+   "fd": 265.0,
+   "dk": 209.0,
+   "hr": 210.0,
+   "gap": 4.9,
+   "p": 0.2889,
+   "seen": "2026-12-23 6:48"
+  },
+  "Jaylen Warren|Receiving Yards|25": {
+   "pl": "Jaylen Warren",
+   "m": "Receiving Yards",
+   "ln": 25.0,
+   "g": "CAR-PIT",
+   "fd": 164.0,
+   "dk": 144.0,
+   "hr": 140.0,
+   "gap": 3.1,
+   "p": 0.3902,
+   "seen": "2026-12-23 6:48"
+  },
+  "Geno Smith|Anytime TD|1": {
+   "pl": "Geno Smith",
+   "m": "Anytime TD",
+   "ln": 1,
+   "g": "NE-NYJ",
+   "fd": 1300.0,
+   "dk": 600.0,
+   "hr": 600.0,
+   "gap": 7.1,
+   "p": 0.0748,
+   "seen": "2026-12-23 6:48"
+  },
+  "Jaylen Wright|Anytime TD|1": {
+   "pl": "Jaylen Wright",
+   "m": "Anytime TD",
+   "ln": 1.0,
+   "g": "LAC-MIA",
+   "fd": 500.0,
+   "dk": 340.0,
+   "hr": 400.0,
+   "gap": 3.3,
+   "p": 0.167,
+   "seen": "2026-12-23 6:48"
+  },
+  "Cade Otton|Receptions|4": {
+   "pl": "Cade Otton",
+   "m": "Receptions",
+   "ln": 4.0,
+   "g": "ATL-TB",
+   "fd": 136.0,
+   "dk": 106.0,
+   "hr": 120.0,
+   "gap": 3.1,
+   "p": 0.4168,
+   "seen": "2026-12-23 6:48"
+  },
+  "Josh Williams|Anytime TD|1": {
+   "pl": "Josh Williams",
+   "m": "Anytime TD",
+   "ln": 1.0,
+   "g": "ATL-TB",
+   "fd": 500.0,
+   "dk": 360.0,
+   "hr": 400.0,
+   "gap": 3.3,
+   "p": 0.1585,
+   "seen": "2026-12-23 6:48"
   }
  }
 }
