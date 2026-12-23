@@ -86,8 +86,43 @@
   }
  ],
  "week": 16,
- "built": "Wed 12/23 12:22 PM",
- "checked": "2026-12-23T18:42:19Z",
- "legs_checked": 1625,
- "moves": []
+ "built": "Wed 12/23 1:02 PM",
+ "checked": "2026-12-23T19:12:20Z",
+ "legs_checked": 1618,
+ "moves": [
+  {
+   "key": "Josh Williams|Under Receptions|3",
+   "pl": "Josh Williams",
+   "m": "Under Receptions",
+   "ln": 2.5,
+   "gid": "ATL-TB",
+   "ko": 1798394400000,
+   "built": -114,
+   "now": 118.0,
+   "pts": -7.4,
+   "p": 0.5697,
+   "value": true,
+   "dir": "DRIFTED",
+   "tier": "",
+   "pulled": "2026-12-23 12:48",
+   "detail": "Josh Williams under rec 2.5: FanDuel -114 at build -> +118 now (-7.4 implied pts against us)"
+  },
+  {
+   "key": "Ty Johnson|Longest Reception|15",
+   "pl": "Ty Johnson",
+   "m": "Longest Reception",
+   "ln": 15.0,
+   "gid": "BUF-DEN",
+   "ko": 1798234200000,
+   "built": 230,
+   "now": 200.0,
+   "pts": 3.0,
+   "p": 0.2831,
+   "value": false,
+   "dir": "SHORTENED",
+   "tier": "",
+   "pulled": "2026-12-23 12:48",
+   "detail": "Ty Johnson long rec 15+: FanDuel +230 at build -> +200 now (+3.0 implied pts toward the model)"
+  }
+ ]
 }

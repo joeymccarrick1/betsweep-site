@@ -348,6 +348,30 @@
    "gap": 3.2,
    "p": 0.0923,
    "seen": "2026-12-23 11:48"
+  },
+  "MarShawn Lloyd|Anytime TD|1": {
+   "pl": "MarShawn Lloyd",
+   "m": "Anytime TD",
+   "ln": 1,
+   "g": "CHI-GB",
+   "fd": 1800.0,
+   "dk": 850.0,
+   "hr": 1100.0,
+   "gap": 3.1,
+   "p": 0.1047,
+   "seen": "2026-12-23 12:48"
+  },
+  "Brandin Cooks|Anytime TD|1": {
+   "pl": "Brandin Cooks",
+   "m": "Anytime TD",
+   "ln": 1,
+   "g": "KC-SF",
+   "fd": 1700.0,
+   "dk": 1000.0,
+   "hr": 900.0,
+   "gap": 3.5,
+   "p": 0.0883,
+   "seen": "2026-12-23 12:48"
   }
  }
 }
