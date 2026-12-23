@@ -312,6 +312,42 @@
    "gap": 3.4,
    "p": 0.4212,
    "seen": "2026-12-23 11:48"
+  },
+  "Emeka Egbuka|Receiving Yards|50": {
+   "pl": "Emeka Egbuka",
+   "m": "Receiving Yards",
+   "ln": 50.0,
+   "g": "ATL-TB",
+   "fd": 200.0,
+   "dk": 167.0,
+   "hr": 175.0,
+   "gap": 3.0,
+   "p": 0.3562,
+   "seen": "2026-12-23 11:48"
+  },
+  "Dallas Goedert|Receiving Yards|40": {
+   "pl": "Dallas Goedert",
+   "m": "Receiving Yards",
+   "ln": 40.0,
+   "g": "HOU-PHI",
+   "fd": 230.0,
+   "dk": 189.0,
+   "hr": 200.0,
+   "gap": 3.0,
+   "p": 0.303,
+   "seen": "2026-12-23 11:48"
+  },
+  "Baker Mayfield|Rushing Yards|40": {
+   "pl": "Baker Mayfield",
+   "m": "Rushing Yards",
+   "ln": 40.0,
+   "g": "ATL-TB",
+   "fd": 800.0,
+   "dk": 560.0,
+   "hr": 600.0,
+   "gap": 3.2,
+   "p": 0.0923,
+   "seen": "2026-12-23 11:48"
   }
  }
 }
