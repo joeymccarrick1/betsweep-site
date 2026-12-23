@@ -108,7 +108,7 @@ a{color:var(--ink)}
 .pp tr.mk td .mup{margin-left:8px;vertical-align:1px}
 .pp tr.mk td .mvt{font-family:var(--body);font-weight:500;letter-spacing:0;text-transform:none;color:var(--mute);font-size:12px;margin-left:4px}   /* 12/4: how the line / projection moved this week (projtrail.py) */
 .pp .e.up{color:var(--good);font-weight:700} .pp .e.dn{color:var(--bad)}
-.pp .hr{color:var(--mute)} .pp .hr b{color:var(--ink)}
+.pp .hr{color:var(--mute)} .pp .hr b{color:var(--ink)} .pp .hr small.po{display:block;font-size:11px;white-space:nowrap} .l10c .pjc.po small{color:var(--mute)}
 .pp .bk a{display:inline-block;font-size:12px;font-weight:700;text-decoration:none;padding:4px 9px;border-radius:6px;margin-left:4px;color:#fff;background:#1493ff}
 @media (pointer:coarse){ .pp .bk a{padding:9px 11px;margin:2px 0 2px 5px} }
 .pp .bk a.dkb{background:#53d337;color:#0b1a07} .pp .bk a.hrb{background:#5b2d8e} .pp .bk a.best{outline:2px solid var(--good);outline-offset:1px}

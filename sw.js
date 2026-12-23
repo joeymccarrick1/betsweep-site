@@ -1,6 +1,7 @@
 // BetSweep service worker: app shell cached for instant open; pages are network-first so the data is always this build's,
-// with the last good copy served when the connection drops (stadium wifi). Version: 202612221823
-var V = 'bs-202612221823', SHELL = ['/', '/boards/', '/today/', '/live/', '/social/', '/me/', '/offline.html', '/wordmark.png', '/wordmark-ink.png', '/emblem.png', '/favicon.png', '/logo.png', '/banner.jpg', '/app/icon-192.png'];
+// with the last good copy served when the connection drops (stadium wifi). Version: 202612221928
+var V = 'bs-202612221928', SHELL = ['/', '/boards/', '/today/', '/live/', '/social/', '/me/', '/offline.html', '/wordmark.png', '/wordmark-ink.png', '/emblem.png', '/favicon.png', '/logo.png', '/banner.jpg', '/app/icon-192.png'];
+var OFFAT = {};   // 12/22 (offnote.py): address -> when its page was last answered from the saved copy
 self.addEventListener('install', function(e){ e.waitUntil(caches.open(V).then(function(c){ return Promise.all(SHELL.map(function(u){ return c.add(u).catch(function(){}); })); }).then(function(){ return self.skipWaiting(); })); });
 self.addEventListener('activate', function(e){ e.waitUntil(caches.keys().then(function(ks){ return Promise.all(ks.filter(function(k){ return k !== V; }).map(function(k){ return caches.delete(k); })); }).then(function(){ return self.clients.claim(); })); });
 self.addEventListener('fetch', function(e){
@@ -13,10 +14,10 @@ self.addEventListener('fetch', function(e){
   // fetched until this worker was replaced, and the page that found the new worker still drew from the old copy: fresh page, old prices.
   // A page that asks to revalidate (no-cache) gets the network too.
   if(url.pathname.indexOf('/data/') === 0 || /\.json$/.test(url.pathname) || req.cache === 'no-store' || req.cache === 'reload' || req.cache === 'no-cache'){
-    e.respondWith(fetch(req).then(function(r){ if(r && r.ok){ var copy = r.clone(); caches.open(V).then(function(c){ c.put(req, copy); }); } return r; }).catch(function(){ return caches.match(req); })); return; }
+    e.respondWith(fetch(req).then(function(r){ if(req.mode === 'navigate') delete OFFAT[url.pathname]; if(r && r.ok){ var copy = r.clone(); caches.open(V).then(function(c){ c.put(req, copy); }); } return r; }).catch(function(){ return caches.match(req).then(function(r){ if(req.mode !== 'navigate') return r; if(r){ OFFAT[url.pathname] = Date.now(); } return r || caches.match('/offline.html'); }); })); return; }
   if(req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/')){
-    e.respondWith(fetch(req).then(function(r){ if(r && r.ok){ var copy = r.clone(); caches.open(V).then(function(c){ c.put(req, copy); }); } return r; })
-      .catch(function(){ return caches.match(req).then(function(r){ return r || caches.match('/offline.html'); }); }));
+    e.respondWith(fetch(req).then(function(r){ if(req.mode === 'navigate') delete OFFAT[url.pathname]; if(r && r.ok){ var copy = r.clone(); caches.open(V).then(function(c){ c.put(req, copy); }); } return r; })
+      .catch(function(){ return caches.match(req).then(function(r){ if(r){ OFFAT[url.pathname] = Date.now(); } return r || caches.match('/offline.html'); }); }));
     return;
   }
   e.respondWith(caches.match(req).then(function(r){ return r || fetch(req).then(function(res){ if(res && res.ok){ var copy = res.clone(); caches.open(V).then(function(c){ c.put(req, copy); }); } return res;   /* 11/15: never keep a 404 or an error page (a script missing for a moment would stay missing until the next build) */ }); }));
@@ -35,4 +36,11 @@ self.addEventListener('notificationclick', function(e){
   e.waitUntil(self.clients.matchAll({type: 'window', includeUncontrolled: true}).then(function(cs){
     for (var i = 0; i < cs.length; i++){ if ('focus' in cs[i]) { cs[i].navigate(u); return cs[i].focus(); } }
     return self.clients.openWindow(u); }));
+});
+// 12/22 (offnote.py): a page asks whether it was drawn from the saved copy, and when that copy was fetched
+self.addEventListener('message', function(e){
+  var d = e.data || {}; if(d.bs !== 'saved?' || !e.ports || !e.ports[0]) return;
+  var p = ''; try { p = new URL(d.url).pathname; } catch(x){}
+  var off = !!(OFFAT[p] && Date.now() - OFFAT[p] < 120000), port = e.ports[0];
+  e.waitUntil(caches.match(d.url, {ignoreSearch: true}).then(function(r){ var at = 0; try { at = r ? Date.parse(r.headers.get('date') || '') || 0 : 0; } catch(x){} port.postMessage({off: off, at: at}); }, function(){ port.postMessage({off: off, at: 0}); }));
 });

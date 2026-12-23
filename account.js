@@ -879,7 +879,7 @@ window.bsPushKeep = window.bsPushKeep || (function(){
 
 (function(){
   var root = document.querySelector('.bl'); if(!root || !window.MutationObserver) return;
-  var CSS = "/s/cashed-ticket.css?v=f3c24c02", link = null, ready = false;
+  var CSS = "/s/cashed-ticket.css?v=800110c5", link = null, ready = false;
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
   function won(){ var h = root.querySelector('#blhow'), st = root.querySelector('.hd .st');
     return (h && h.getAttribute('data-how') === 'won') || (st && st.classList.contains('won')); }
@@ -910,6 +910,12 @@ window.bsPushKeep = window.bsPushKeep || (function(){
   ticket();
   new MutationObserver(soon).observe(root, {childList: true, subtree: true, attributes: true, attributeFilter: ['data-how', 'class']});
 })();
+
+;(function(){try{
+  if(!('IntersectionObserver' in window) || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+  var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.remove('atw'); io.unobserve(e.target); } }); }, {threshold: .5});
+  [].forEach.call(document.querySelectorAll('.card.bb .atm.night'), function(el){ el.classList.add('atw'); io.observe(el); });
+}catch(e){}})();
 
 (function(){
   if(!window.requestAnimationFrame||!document.body) return;
