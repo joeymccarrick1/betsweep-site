@@ -100,3 +100,20 @@
     });
   });
 })();
+
+(function(){
+  var sec = document.getElementById('pnews'), btn = document.querySelector('.pp .acts a.pnbtn'); if(!sec || !btn) return;
+  var slug = btn.getAttribute('data-slug') || location.pathname, latest = sec.getAttribute('data-latest') || '', KEY = 'bs_pnr', R = {};
+  try { R = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch(e){ R = {}; }
+  var seen = R[slug] || '';
+  function paint(){ var u = !!latest && latest > seen; btn.classList.toggle('lit', u); btn.classList.toggle('read', !u && !!latest); btn.title = u ? 'New news on him' : latest ? 'News (read)' : 'No news this week'; }
+  [].forEach.call(sec.querySelectorAll('.pni'), function(a){ if((a.getAttribute('data-ts') || '') > seen) a.classList.add('new'); });
+  function shown(){ return !!(sec.offsetWidth || sec.offsetHeight || sec.getClientRects().length); }
+  function mark(){ if(!latest || latest <= seen || !shown()) return; seen = latest; R[slug] = latest;
+    var ks = Object.keys(R); if(ks.length > 400) ks.slice(0, ks.length - 400).forEach(function(k){ delete R[k]; });
+    try { localStorage.setItem(KEY, JSON.stringify(R)); } catch(e){} paint(); }
+  paint(); mark();
+  window.addEventListener('hashchange', function(){ setTimeout(mark, 60); });
+  document.addEventListener('click', function(){ setTimeout(mark, 120); });
+  window.bsPlayerNews = {paint: paint, mark: mark};
+})();
