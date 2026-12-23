@@ -108,6 +108,42 @@
    "gap": 3.9,
    "p": 0.1567,
    "seen": "2026-12-22 6:48"
+  },
+  "Jonathon Brooks|Anytime TD|1": {
+   "pl": "Jonathon Brooks",
+   "m": "Anytime TD",
+   "ln": 1,
+   "g": "CAR-PIT",
+   "fd": 650.0,
+   "dk": 425.0,
+   "hr": 500.0,
+   "gap": 3.3,
+   "p": 0.1535,
+   "seen": "2026-12-23 6:48"
+  },
+  "Jonnu Smith|Receiving Yards|40": {
+   "pl": "Jonnu Smith",
+   "m": "Receiving Yards",
+   "ln": 40.0,
+   "g": "CHI-GB",
+   "fd": 750.0,
+   "dk": 552.0,
+   "hr": 550.0,
+   "gap": 3.6,
+   "p": 0.1503,
+   "seen": "2026-12-23 6:48"
+  },
+  "Samaje Perine|3+ TD|1": {
+   "pl": "Samaje Perine",
+   "m": "3+ TD",
+   "ln": 1,
+   "g": "CIN-IND",
+   "fd": 1700.0,
+   "dk": 700.0,
+   "hr": 900.0,
+   "gap": 4.4,
+   "p": 0.0304,
+   "seen": "2026-12-23 6:48"
   }
  }
 }
