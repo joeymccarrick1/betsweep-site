@@ -72,6 +72,42 @@
    "gap": 3.9,
    "p": 0.1371,
    "seen": "2026-12-22 6:48"
+  },
+  "Adam Trautman|Receiving Yards|25": {
+   "pl": "Adam Trautman",
+   "m": "Receiving Yards",
+   "ln": 25.0,
+   "g": "BUF-DEN",
+   "fd": 490.0,
+   "dk": 356.0,
+   "hr": 375.0,
+   "gap": 4.1,
+   "p": 0.1864,
+   "seen": "2026-12-22 6:48"
+  },
+  "Mark Andrews|Receiving Yards|50": {
+   "pl": "Mark Andrews",
+   "m": "Receiving Yards",
+   "ln": 50.0,
+   "g": "BAL-CLE",
+   "fd": 490.0,
+   "dk": 375.0,
+   "hr": 375.0,
+   "gap": 4.1,
+   "p": 0.1831,
+   "seen": "2026-12-22 6:48"
+  },
+  "Kyren Williams|Receiving Yards|40": {
+   "pl": "Kyren Williams",
+   "m": "Receiving Yards",
+   "ln": 40.0,
+   "g": "LA-SEA",
+   "fd": 580.0,
+   "dk": 438.0,
+   "hr": 375.0,
+   "gap": 3.9,
+   "p": 0.1567,
+   "seen": "2026-12-22 6:48"
   }
  }
 }
