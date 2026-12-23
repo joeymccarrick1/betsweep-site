@@ -1066,3 +1066,18 @@ window.bsPushKeep = window.bsPushKeep || (function(){
     window.addEventListener('hashchange', soon); document.addEventListener('bs-founder', function(e){ var A = acc(); if(e.detail && e.detail.num != null && A && A.user){ NUM[A.user.id] = +e.detail.num; ASKED[A.user.id] = 1; } soon(); });
     setTimeout(scan, 900); })();
 })();
+
+(function(){ if(window.bsSaid) return; var K = 'bs_said', MS = 3200, TEXT = {"saved": "Bet saved", "posted": "Bet posted to Tailgate"}, timer = null;
+  function style(){ if(document.getElementById('bssaidcss')) return; var s = document.createElement('style'); s.id = 'bssaidcss'; s.textContent = ".bssaid{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 62px);transform:translateX(-50%);z-index:2147483000;display:flex;align-items:center;gap:8px;max-width:90vw;padding:10px 16px 10px 12px;border-radius:999px;background:#141a24;color:#fff;border:1px solid rgba(255,255,255,.16);box-shadow:0 10px 28px rgba(0,0,0,.35);font:700 14.5px/1.25 'IBM Plex Sans',system-ui,sans-serif;white-space:nowrap;pointer-events:none;animation:bssaidin .22s ease-out}.bssaid i{flex:none;width:20px;height:20px;border-radius:50%;background:#1f9d57;display:grid;place-items:center}.bssaid i svg{width:12px;height:12px;display:block}@keyframes bssaidin{from{opacity:0;transform:translate(-50%,-10px)}to{opacity:1;transform:translate(-50%,0)}}@media (prefers-reduced-motion:reduce){.bssaid{animation:none}}"; document.head.appendChild(s); }
+  function show(text, ms){ style(); var old = document.querySelector('.bssaid'); if(old) old.remove(); clearTimeout(timer);
+    var el = document.createElement('div'); el.className = 'bssaid'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite');
+    el.innerHTML = '<i aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.4l2.3 2.3 4.7-5.2"/></svg></i><span></span>';
+    el.querySelector('span').textContent = text; document.body.appendChild(el);
+    timer = setTimeout(function(){ el.remove(); try { sessionStorage.removeItem(K); } catch(e){} }, ms); }
+  window.bsSaid = function(kind, opt){ var text = (opt && opt.t) || TEXT[kind]; if(!text) return;
+    try { sessionStorage.setItem(K, JSON.stringify({t: text, u: Date.now() + MS})); } catch(e){}
+    show(text, MS); };
+  document.addEventListener('bs-said', function(e){ var d = e.detail || {}; window.bsSaid(d.k, d); });
+  /* the page moved on while the pill was up (a post opens Tailgate, My BetSweep reloads): show the rest of it here */
+  try { var p = JSON.parse(sessionStorage.getItem(K) || 'null'); if(p && p.t && +p.u > Date.now() - 1500){ show(String(p.t).slice(0, 60), Math.max(1800, +p.u - Date.now())); } else if(p) sessionStorage.removeItem(K); } catch(e){}
+})();
