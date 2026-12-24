@@ -87,9 +87,26 @@
  ],
  "week": 16,
  "built": "Thu 12/24 12:26 AM",
- "checked": "2026-12-24T09:42:20Z",
- "legs_checked": 1716,
+ "checked": "2026-12-24T10:12:19Z",
+ "legs_checked": 1710,
  "moves": [
+  {
+   "key": "Jonnu Smith|Longest Reception|15",
+   "pl": "Jonnu Smith",
+   "m": "Longest Reception",
+   "ln": 15.0,
+   "gid": "CHI-GB",
+   "ko": 1798221600000,
+   "built": 170,
+   "now": 145.0,
+   "pts": 3.8,
+   "p": 0.3327,
+   "value": false,
+   "dir": "SHORTENED",
+   "tier": "",
+   "pulled": "2026-12-24 3:48",
+   "detail": "Jonnu Smith long rec 15+: FanDuel +170 at build -> +145 now (+3.8 implied pts toward the model)"
+  },
   {
    "key": "Javonte Williams|Receptions|3",
    "pl": "Javonte Williams",
@@ -104,8 +121,25 @@
    "value": false,
    "dir": "DRIFTED",
    "tier": "",
-   "pulled": "2026-12-24 2:49",
+   "pulled": "2026-12-24 3:48",
    "detail": "Javonte Williams rec 3+: FanDuel -125 at build -> -108 now (-3.6 implied pts against us)"
+  },
+  {
+   "key": "Javonte Williams|Under Receptions|3",
+   "pl": "Javonte Williams",
+   "m": "Under Receptions",
+   "ln": 2.5,
+   "gid": "DAL-JAX",
+   "ko": 1798420800000,
+   "built": -106,
+   "now": -122.0,
+   "pts": 3.5,
+   "p": 0.5219,
+   "value": false,
+   "dir": "SHORTENED",
+   "tier": "",
+   "pulled": "2026-12-24 3:48",
+   "detail": "Javonte Williams under rec 2.5: FanDuel -106 at build -> -122 now (+3.5 implied pts toward the model)"
   }
  ]
 }
