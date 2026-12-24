@@ -86,60 +86,8 @@
   }
  ],
  "week": 16,
- "built": "Wed 12/23 5:41 PM",
- "checked": "2026-12-24T00:12:29Z",
- "legs_checked": 1708,
- "moves": [
-  {
-   "key": "Spencer Rattler|Anytime TD|1",
-   "pl": "Spencer Rattler",
-   "m": "Anytime TD",
-   "ln": 1.0,
-   "gid": "ARI-NO",
-   "ko": 1798394400000,
-   "built": 380,
-   "now": 280.0,
-   "pts": 5.5,
-   "p": 0.2009,
-   "value": false,
-   "dir": "SHORTENED",
-   "tier": "",
-   "pulled": "2026-12-23 17:48",
-   "detail": "Spencer Rattler anytime TD: FanDuel +380 at build -> +280 now (+5.5 implied pts toward the model)"
-  },
-  {
-   "key": "Caleb Douglas|Under Receptions|4",
-   "pl": "Caleb Douglas",
-   "m": "Under Receptions",
-   "ln": 3.5,
-   "gid": "LAC-MIA",
-   "ko": 1798394400000,
-   "built": -148,
-   "now": -130.0,
-   "pts": -3.2,
-   "p": 0.6046,
-   "value": false,
-   "dir": "DRIFTED",
-   "tier": "",
-   "pulled": "2026-12-23 17:48",
-   "detail": "Caleb Douglas under rec 3.5: FanDuel -148 at build -> -130 now (-3.2 implied pts against us)"
-  },
-  {
-   "key": "Pat Bryant|Anytime TD|1",
-   "pl": "Pat Bryant",
-   "m": "Anytime TD",
-   "ln": 1.0,
-   "gid": "BUF-DEN",
-   "ko": 1798234200000,
-   "built": 195,
-   "now": 170.0,
-   "pts": 3.1,
-   "p": 0.301,
-   "value": false,
-   "dir": "SHORTENED",
-   "tier": "",
-   "pulled": "2026-12-23 17:48",
-   "detail": "Pat Bryant anytime TD: FanDuel +195 at build -> +170 now (+3.1 implied pts toward the model)"
-  }
- ]
+ "built": "Wed 12/23 6:22 PM",
+ "checked": "2026-12-24T00:42:19Z",
+ "legs_checked": 1717,
+ "moves": []
 }
