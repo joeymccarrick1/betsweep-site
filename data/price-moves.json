@@ -87,7 +87,7 @@
  ],
  "week": 16,
  "built": "Thu 12/24 12:26 AM",
- "checked": "2026-12-24T11:42:19Z",
+ "checked": "2026-12-24T12:12:23Z",
  "legs_checked": 1709,
  "moves": [
   {
@@ -104,7 +104,7 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-12-24 4:48",
+   "pulled": "2026-12-24 5:48",
    "detail": "Jonnu Smith long rec 15+: FanDuel +170 at build -> +145 now (+3.8 implied pts toward the model)"
   },
   {
@@ -121,7 +121,7 @@
    "value": false,
    "dir": "DRIFTED",
    "tier": "",
-   "pulled": "2026-12-24 4:48",
+   "pulled": "2026-12-24 5:48",
    "detail": "Javonte Williams rec 3+: FanDuel -125 at build -> -108 now (-3.6 implied pts against us)"
   },
   {
@@ -138,7 +138,7 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-12-24 4:48",
+   "pulled": "2026-12-24 5:48",
    "detail": "Javonte Williams under rec 2.5: FanDuel -106 at build -> -122 now (+3.5 implied pts toward the model)"
   }
  ]
