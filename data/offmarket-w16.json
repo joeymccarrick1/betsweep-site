@@ -516,6 +516,18 @@
    "gap": 3.4,
    "p": 0.1679,
    "seen": "2026-12-24 6:48"
+  },
+  "Zay Flowers|Receiving Yards|80": {
+   "pl": "Zay Flowers",
+   "m": "Receiving Yards",
+   "ln": 80.0,
+   "g": "BAL-CLE",
+   "fd": 138.0,
+   "dk": 122.0,
+   "hr": 120.0,
+   "gap": 3.0,
+   "p": 0.4213,
+   "seen": "2026-12-24 8:48"
   }
  }
 }
