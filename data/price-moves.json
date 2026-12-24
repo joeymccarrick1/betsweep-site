@@ -1,60 +1,8 @@
 {
  "news": [],
  "week": 16,
- "built": "Thu 12/24 11:22 AM",
- "checked": "2026-12-24T18:12:35Z",
- "legs_checked": 1800,
- "moves": [
-  {
-   "key": "Dallas Goedert|Longest Reception|10",
-   "pl": "Dallas Goedert",
-   "m": "Longest Reception",
-   "ln": 10.0,
-   "gid": "HOU-PHI",
-   "ko": 1798161300000,
-   "built": -270,
-   "now": -330.0,
-   "pts": 3.8,
-   "p": 0.705,
-   "value": false,
-   "dir": "SHORTENED",
-   "tier": "",
-   "pulled": "2026-12-24 11:48",
-   "detail": "Dallas Goedert long rec 10+: FanDuel -270 at build -> -330 now (+3.8 implied pts toward the model)"
-  },
-  {
-   "key": "Dallas Goedert|Under Receptions|4",
-   "pl": "Dallas Goedert",
-   "m": "Under Receptions",
-   "ln": 3.5,
-   "gid": "HOU-PHI",
-   "ko": 1798161300000,
-   "built": -194,
-   "now": -166.0,
-   "pts": -3.6,
-   "p": 0.6508,
-   "value": false,
-   "dir": "DRIFTED",
-   "tier": "",
-   "pulled": "2026-12-24 11:48",
-   "detail": "Dallas Goedert under rec 3.5: FanDuel -194 at build -> -166 now (-3.6 implied pts against us)"
-  },
-  {
-   "key": "Dallas Goedert|Receiving Yards|30",
-   "pl": "Dallas Goedert",
-   "m": "Receiving Yards",
-   "ln": 30.0,
-   "gid": "HOU-PHI",
-   "ko": 1798161300000,
-   "built": 118,
-   "now": 102.0,
-   "pts": 3.6,
-   "p": 0.459,
-   "value": false,
-   "dir": "SHORTENED",
-   "tier": "",
-   "pulled": "2026-12-24 11:48",
-   "detail": "Dallas Goedert rec yds 30+: FanDuel +118 at build -> +102 now (+3.6 implied pts toward the model)"
-  }
- ]
+ "built": "Thu 12/24 12:27 PM",
+ "checked": "2026-12-24T18:42:35Z",
+ "legs_checked": 1804,
+ "moves": []
 }
