@@ -1,43 +1,8 @@
 {
  "news": [],
  "week": 16,
- "built": "Thu 12/24 4:22 PM",
- "checked": "2026-12-24T23:12:22Z",
- "legs_checked": 1806,
- "moves": [
-  {
-   "key": "Dalton Schultz|Receiving Yards|30",
-   "pl": "Dalton Schultz",
-   "m": "Receiving Yards",
-   "ln": 30.0,
-   "gid": "HOU-PHI",
-   "ko": 1798161300000,
-   "built": 168,
-   "now": 140.0,
-   "pts": 4.4,
-   "p": 0.4052,
-   "value": false,
-   "dir": "SHORTENED",
-   "tier": "",
-   "pulled": "2026-12-24 16:48",
-   "detail": "Dalton Schultz rec yds 30+: FanDuel +168 at build -> +140 now (+4.4 implied pts toward the model)"
-  },
-  {
-   "key": "Foster Moreau|Under Receptions|1",
-   "pl": "Foster Moreau",
-   "m": "Under Receptions",
-   "ln": 0.5,
-   "gid": "HOU-PHI",
-   "ko": 1798161300000,
-   "built": 120,
-   "now": 104.0,
-   "pts": 3.6,
-   "p": 0.4234,
-   "value": false,
-   "dir": "SHORTENED",
-   "tier": "",
-   "pulled": "2026-12-24 16:48",
-   "detail": "Foster Moreau under rec 0.5: FanDuel +120 at build -> +104 now (+3.6 implied pts toward the model)"
-  }
- ]
+ "built": "Thu 12/24 5:34 PM",
+ "checked": "2026-12-24T23:42:20Z",
+ "legs_checked": 1814,
+ "moves": []
 }

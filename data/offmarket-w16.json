@@ -540,6 +540,18 @@
    "gap": 4.4,
    "p": 0.2579,
    "seen": "2026-12-24 13:48"
+  },
+  "Eli Stowers|Receiving Yards|25": {
+   "pl": "Eli Stowers",
+   "m": "Receiving Yards",
+   "ln": 25.0,
+   "g": "HOU-PHI",
+   "fd": 360.0,
+   "dk": 270.0,
+   "hr": 300.0,
+   "gap": 3.3,
+   "p": 0.2151,
+   "seen": "2026-12-24 16:48"
   }
  }
 }
