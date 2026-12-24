@@ -1,26 +1,8 @@
 {
  "news": [],
  "week": 16,
- "built": "Thu 12/24 1:22 PM",
- "checked": "2026-12-24T20:12:20Z",
- "legs_checked": 1802,
- "moves": [
-  {
-   "key": "Nico Collins|Receptions|8",
-   "pl": "Nico Collins",
-   "m": "Receptions",
-   "ln": 8.0,
-   "gid": "HOU-PHI",
-   "ko": 1798161300000,
-   "built": 700,
-   "now": 520.0,
-   "pts": 3.6,
-   "p": 0.1155,
-   "value": false,
-   "dir": "SHORTENED",
-   "tier": "",
-   "pulled": "2026-12-24 13:48",
-   "detail": "Nico Collins rec 8+: FanDuel +700 at build -> +520 now (+3.6 implied pts toward the model)"
-  }
- ]
+ "built": "Thu 12/24 2:22 PM",
+ "checked": "2026-12-24T20:42:25Z",
+ "legs_checked": 1812,
+ "moves": []
 }
