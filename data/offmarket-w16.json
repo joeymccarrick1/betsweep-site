@@ -432,6 +432,30 @@
    "gap": 4.1,
    "p": 0.0957,
    "seen": "2026-12-23 18:48"
+  },
+  "George Kittle|Receiving Yards|80": {
+   "pl": "George Kittle",
+   "m": "Receiving Yards",
+   "ln": 80.0,
+   "g": "KC-SF",
+   "fd": 220.0,
+   "dk": 182.0,
+   "hr": 185.0,
+   "gap": 3.8,
+   "p": 0.3172,
+   "seen": "2026-12-23 20:48"
+  },
+  "Kenyon Sadiq|Receiving Yards|50": {
+   "pl": "Kenyon Sadiq",
+   "m": "Receiving Yards",
+   "ln": 50.0,
+   "g": "NE-NYJ",
+   "fd": 630.0,
+   "dk": 458.0,
+   "hr": 475.0,
+   "gap": 3.7,
+   "p": 0.137,
+   "seen": "2026-12-23 20:48"
   }
  }
 }
