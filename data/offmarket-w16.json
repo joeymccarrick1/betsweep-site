@@ -492,6 +492,30 @@
    "gap": 3.1,
    "p": 0.3229,
    "seen": "2026-12-24 5:48"
+  },
+  "Kenyon Sadiq|Receiving Yards|40": {
+   "pl": "Kenyon Sadiq",
+   "m": "Receiving Yards",
+   "ln": 40.0,
+   "g": "NE-NYJ",
+   "fd": 350.0,
+   "dk": 257.0,
+   "hr": 275.0,
+   "gap": 4.4,
+   "p": 0.222,
+   "seen": "2026-12-24 6:48"
+  },
+  "Chase Brown|2+ TD|1": {
+   "pl": "Chase Brown",
+   "m": "2+ TD",
+   "ln": 1,
+   "g": "CIN-IND",
+   "fd": 350.0,
+   "dk": 290.0,
+   "hr": 260.0,
+   "gap": 3.4,
+   "p": 0.1679,
+   "seen": "2026-12-24 6:48"
   }
  }
 }
