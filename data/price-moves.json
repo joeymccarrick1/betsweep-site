@@ -86,43 +86,8 @@
   }
  ],
  "week": 16,
- "built": "Thu 12/24 6:22 AM",
- "checked": "2026-12-24T13:12:19Z",
- "legs_checked": 1753,
- "moves": [
-  {
-   "key": "Dallas Goedert|Under Receptions|4",
-   "pl": "Dallas Goedert",
-   "m": "Under Receptions",
-   "ln": 3.5,
-   "gid": "HOU-PHI",
-   "ko": 1798161300000,
-   "built": -154,
-   "now": -194.0,
-   "pts": 5.4,
-   "p": 0.6133,
-   "value": false,
-   "dir": "SHORTENED",
-   "tier": "",
-   "pulled": "2026-12-24 6:48",
-   "detail": "Dallas Goedert under rec 3.5: FanDuel -154 at build -> -194 now (+5.4 implied pts toward the model)"
-  },
-  {
-   "key": "Juwan Johnson|Under Receptions|4",
-   "pl": "Juwan Johnson",
-   "m": "Under Receptions",
-   "ln": 3.5,
-   "gid": "ARI-NO",
-   "ko": 1798394400000,
-   "built": -130,
-   "now": -106.0,
-   "pts": -5.1,
-   "p": 0.5581,
-   "value": true,
-   "dir": "DRIFTED",
-   "tier": "",
-   "pulled": "2026-12-24 6:48",
-   "detail": "Juwan Johnson under rec 3.5: FanDuel -130 at build -> -106 now (-5.1 implied pts against us)"
-  }
- ]
+ "built": "Thu 12/24 7:22 AM",
+ "checked": "2026-12-24T13:42:19Z",
+ "legs_checked": 1777,
+ "moves": []
 }
