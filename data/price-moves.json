@@ -86,60 +86,8 @@
   }
  ],
  "week": 16,
- "built": "Wed 12/23 8:42 PM",
- "checked": "2026-12-24T03:12:34Z",
- "legs_checked": 1717,
- "moves": [
-  {
-   "key": "Pat Bryant|Under Receptions|5",
-   "pl": "Pat Bryant",
-   "m": "Under Receptions",
-   "ln": 4.5,
-   "gid": "BUF-DEN",
-   "ko": 1798234200000,
-   "built": 116,
-   "now": -102.0,
-   "pts": 4.2,
-   "p": 0.5109,
-   "value": false,
-   "dir": "SHORTENED",
-   "tier": "",
-   "pulled": "2026-12-23 20:48",
-   "detail": "Pat Bryant under rec 4.5: FanDuel +116 at build -> -102 now (+4.2 implied pts toward the model)"
-  },
-  {
-   "key": "Mark Andrews|Under Receptions|3",
-   "pl": "Mark Andrews",
-   "m": "Under Receptions",
-   "ln": 2.5,
-   "gid": "BAL-CLE",
-   "ko": 1798394400000,
-   "built": 116,
-   "now": -102.0,
-   "pts": 4.2,
-   "p": 0.4748,
-   "value": false,
-   "dir": "SHORTENED",
-   "tier": "",
-   "pulled": "2026-12-23 20:48",
-   "detail": "Mark Andrews under rec 2.5: FanDuel +116 at build -> -102 now (+4.2 implied pts toward the model)"
-  },
-  {
-   "key": "Laquon Treadwell|Under Receptions|3",
-   "pl": "Laquon Treadwell",
-   "m": "Under Receptions",
-   "ln": 2.5,
-   "gid": "CIN-IND",
-   "ko": 1798320600000,
-   "built": 112,
-   "now": -102.0,
-   "pts": 3.3,
-   "p": 0.5357,
-   "value": false,
-   "dir": "SHORTENED",
-   "tier": "",
-   "pulled": "2026-12-23 20:48",
-   "detail": "Laquon Treadwell under rec 2.5: FanDuel +112 at build -> -102 now (+3.3 implied pts toward the model)"
-  }
- ]
+ "built": "Wed 12/23 9:22 PM",
+ "checked": "2026-12-24T03:42:20Z",
+ "legs_checked": 1723,
+ "moves": []
 }
