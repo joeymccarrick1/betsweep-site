@@ -1,43 +1,8 @@
 {
  "news": [],
  "week": 16,
- "built": "Thu 12/24 2:22 PM",
- "checked": "2026-12-24T21:12:24Z",
- "legs_checked": 1799,
- "moves": [
-  {
-   "key": "Woody Marks|Anytime TD|1",
-   "pl": "Woody Marks",
-   "m": "Anytime TD",
-   "ln": 1.0,
-   "gid": "HOU-PHI",
-   "ko": 1798161300000,
-   "built": 170,
-   "now": 145.0,
-   "pts": 3.8,
-   "p": 0.37,
-   "value": false,
-   "dir": "SHORTENED",
-   "tier": "td",
-   "pulled": "2026-12-24 14:48",
-   "detail": "Woody Marks anytime TD: FanDuel +170 at build -> +145 now (+3.8 implied pts toward the model)"
-  },
-  {
-   "key": "Emari Demercado|Anytime TD|1",
-   "pl": "Emari Demercado",
-   "m": "Anytime TD",
-   "ln": 1,
-   "gid": "HOU-PHI",
-   "ko": 1798161300000,
-   "built": 1200,
-   "now": 800.0,
-   "pts": 3.4,
-   "p": 0.1049,
-   "value": false,
-   "dir": "SHORTENED",
-   "tier": "",
-   "pulled": "2026-12-24 14:48",
-   "detail": "Emari Demercado anytime TD: FanDuel +1200 at build -> +800 now (+3.4 implied pts toward the model)"
-  }
- ]
+ "built": "Thu 12/24 3:22 PM",
+ "checked": "2026-12-24T21:29:57Z",
+ "legs_checked": 1807,
+ "moves": []
 }
