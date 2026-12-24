@@ -761,7 +761,7 @@ aside.bslip .ssask .ssab.ss2{margin-bottom:8px} aside.bslip .ssask .ssab.ss2 a{f
     var list = []; try { list = JSON.parse(localStorage.getItem(XS) || '[]'); if(!Array.isArray(list)) list = []; } catch(e){ list = []; }
     var est = LAST.book ? +dam(LAST.book).replace('+', '') : null, o = odds != null ? odds : est;
     var rec = {id: 'x' + Date.now().toString(36), name: 'Slip ' + (list.length + 1) + (o != null ? ' · ' + (o > 0 ? '+' : '') + o : ''), odds: o, fair: LAST.p != null ? Math.round(LAST.p * 10000) / 10000 : null, saved: Date.now(),
-      legs: ALL.map(function(l){ var x = {id: l.id, sp: l.sp, n: l.n, l: l.l, p: l.p, g: l.g, gk: l.gk, ko: l.ko || null}; if(l.o) x.o = l.o; if(l.k) x.k = l.k; if(l.fd && l.sp !== 'nfl') x.fd = l.fd;   /* 12/17: FanDuel's numbers ride along, so a post made from this record can be tailed */ return x; })};
+      legs: ALL.map(function(l){ var x = {id: l.id, sp: l.sp, n: l.n, l: l.l, p: l.p, g: l.g, gk: l.gk, ko: l.ko || null}; if(l.o) x.o = l.o; if(l.k) x.k = l.k; if(l.fd && l.sp !== 'nfl') x.fd = l.fd;   /* 12/17: FanDuel's numbers ride along, so a post made from this record can be tailed */ if(l.sp !== 'nfl') ['dk', 'hr', 'dkx', 'hrx'].forEach(function(k){ if(l[k] != null) x[k] = l[k]; });   /* 12/24: DraftKings' and Hard Rock's too */ return x; })};
     if(placed) rec.placed = Date.now(); if(wager > 0) rec.wager = Math.round(wager * 100) / 100;
     if(ALL.some(function(l){ return l.sp === 'nfl'; })) rec.w = nflWeek();
     list.push(rec); if(list.length > 200) list = list.slice(-200);
@@ -1174,10 +1174,15 @@ aside.bslip .ssask .ssab.ss2{margin-bottom:8px} aside.bslip .ssask .ssab.ss2 a{f
   /* 12/17 (owner: "I want social to be way more prominent"; plan part 3, Tailgate takes every sport): the open slip's legs from the other
      sports (sport_slip.XJS: window.BSX) post with the NFL ones. Such a leg goes up as its own page wrote it - {id, sp, n, l, p, g, gk, ko} plus
      pl/m/o for the code that reads NFL legs - and is graded from its sport's results file (GRADE_JS xVal), the way My BetSweep grades it. */
+  /* 12/24 (owner: "we only have a tail on Fanduel link on tailgate slips. We need hardrock and draftkings too"): the slip's own
+     DraftKings / Hard Rock ids ([id, price] and, at the book's nearest line, its number in dkx / hrx) ride on the post the way FanDuel's
+     do - {s: id, o: price, ln: the book's own number} - the shape the slip page (shortlinks.py bookBtns) already reads. */
+  function bkPack(v, x){ if(!v || v[0] == null || !/^[A-Za-z0-9#_-]{1,120}$/.test(String(v[0]))) return null; var o = {s: String(v[0])}; if(v[1] != null && isFinite(+v[1])) o.o = Math.round(+v[1]); if(x != null && /^[+-]?[0-9]+(\.[0-9]+)?$/.test(String(x))) o.ln = +x; return o; }
+  window.bsBkPack = bkPack;
   function xLegs(){ var a = []; try { a = window.BSX && BSX.legs ? BSX.legs() : []; } catch(e){ a = []; }
     return a.filter(function(l){ return l && l.id && l.sp && l.sp !== 'nfl'; }).map(function(l){ var o = parseInt(String(l.o == null ? '' : l.o).replace('\u2212', '-'), 10), f = l.fd;
       return {x: 1, k: l.id, id: l.id, sp: l.sp, pl: l.n, m: l.l || '', n: l.n, l: l.l || '', p: l.p, o: !isNaN(o) && Math.abs(o) >= 100 ? o : null, g: l.g || null, gk: l.gk || '', ko: l.ko || null,
-        fd: f && f[0] && f[1] ? {m: String(f[0]), s: String(f[1])} : null}; }); }
+        fd: f && f[0] && f[1] ? {m: String(f[0]), s: String(f[1])} : null, dk: bkPack(l.dk, l.dkx), hr: bkPack(l.hr, l.hrx)}; }); }
   function legsNow(){ return SRC ? SRC.legs : (window.bsSlipLegs ? window.bsSlipLegs() : []).concat(xLegs()); }
   function koOf(l){ if(l && l.x) return l.ko ? +l.ko : null; var g = l && l.g; return SRC && SRC.ko ? SRC.ko(g) : (window.bsGameKo ? window.bsGameKo(g) : null); }
   /* a sport page's slip shows the NFL legs but cannot post them (their games and FanDuel numbers are the Parlay Builder's): the whole slip is
@@ -1227,7 +1232,7 @@ aside.bslip .ssask .ssab.ss2{margin-bottom:8px} aside.bslip .ssask .ssab.ss2 a{f
     var odds = o ? parseInt(o, 10) : null; if(o && (isNaN(odds) || Math.abs(odds) < 100)){ msg('Price looks off - use American odds like +650 or -120.', true); return; }
     var kos = ls.map(koOf).filter(Boolean);
     if(!kos.length || ls.some(function(l){ return l.x && !l.ko; })){ msg('Could not read the start times for these legs.', true); return; }
-    var legs = ls.map(function(l){ if(l.x) return {k: l.k, id: l.id, sp: l.sp, pl: l.pl, m: l.m, n: l.n, l: l.l, p: l.p, o: l.o, g: l.g, gk: l.gk, ko: l.ko, fd: l.fd};
+    var legs = ls.map(function(l){ if(l.x){ var xr = {k: l.k, id: l.id, sp: l.sp, pl: l.pl, m: l.m, n: l.n, l: l.l, p: l.p, o: l.o, g: l.g, gk: l.gk, ko: l.ko, fd: l.fd}; if(l.dk) xr.dk = l.dk; if(l.hr) xr.hr = l.hr; return xr; }
       return {k: l.pl + '|' + l.m + '|' + Math.round(l.ln || 1), pl: l.pl, m: l.m, ms: l.ms, ln: l.ln, o: l.o, g: l.g, tm: l.tm, opp: l.opp,
       fd: l.fd && l.fd.m && l.fd.s ? {m: l.fd.m, s: l.fd.s} : null, gl: l.gl ? {k: l.gl.k, side: l.gl.side} : null, ko: koOf(l), ob: l.ob ? 1 : undefined}; });
     var fc = fdCode($('sdF').value); if(fc === null){ msg('That is not a FanDuel share link - copy it from FanDuel\'s betslip (Share), like https://sportsbook.fanduel.com/addToBetslip?shareCode=…', true); return; }
@@ -1277,6 +1282,6 @@ aside.bslip .ssask .ssab.ss2{margin-bottom:8px} aside.bslip .ssask .ssab.ss2 a{f
   }
 })();</script><nav class="nx" aria-label="Where to next"><h2>Where to next</h2><div class="nxl"><a href="/seriea/shop/"><b>Line shop</b><small>FanDuel against DraftKings</small></a><a href="/seriea/boost/"><b>Boost finder</b><small>The best slip for a boost</small></a><a href="/seriea/fantasy/"><b>Fantasy</b><small>Who to start this round</small></a></div></nav>
 <p style="max-width:1360px;margin:10px auto 40px;padding:0 16px;color:var(--mute);font-size:12px;line-height:1.5">Information and analysis only, not betting advice; no outcome is guaranteed. 21+ (18+ where permitted). Problem gambling help: 1-800-GAMBLER. BetSweep is not affiliated with any sportsbook, league or team. Follow <a href="https://x.com/bet_sweep" style="color:var(--ink)">@bet_sweep on X</a> and <a href="https://www.instagram.com/bet_sweep" style="color:var(--ink)">Instagram</a>. Questions, corrections or a leg that graded wrong: <a href="mailto:support@betsweep.co" style="color:var(--ink)">support@betsweep.co</a>. BetSweep may earn a commission when you bet through links on this site; it never changes a pick or a grade (<a href="/responsible-gambling/" style="color:var(--ink)">disclosures</a>). © 2026 BetSweep LLC. BetSweep™ is a trademark of BetSweep LLC (U.S. Serial No. 50169404). · <a href="/guide/" style="color:var(--ink)">How to read BetSweep</a> · <a href="/how/#data" style="color:var(--ink)">Data sources</a> · <a href="/terms/" style="color:var(--ink)">Terms</a> · <a href="/privacy/" style="color:var(--ink)">Privacy</a> · <a href="/responsible-gambling/" style="color:var(--ink)">Responsible gambling</a>.</p><nav class="apptabs" aria-label="app tabs"><a href="/" class=""><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/><circle cx="12" cy="12" r="9"/></svg><span>Builder</span></a><a href="/boards/" class=""><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg><span>Boards</span></a><a href="/team/" class=""><svg viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1.5A3.5 3.5 0 0 0 7.5 11M17 6h3v1.5A3.5 3.5 0 0 1 16.5 11"/><path d="M12 14v3M8.5 20h7M10 17h4v3h-4z"/></svg><span>Fantasy</span></a><a href="/live/" class=""><svg viewBox="0 0 24 24"><path d="M4 12h3l2-6 4 12 2-6h5"/></svg><span>Live</span></a><a href="/social/" class=""><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.5c2.6 0 4.3 1.6 4.8 4.5"/></svg><span>Tailgate</span></a></nav>
-<script src="/s/app-979c9903a6.js" defer></script>
+<script src="/s/app-4c869bf8a3.js" defer></script>
 </body>
 </html>
