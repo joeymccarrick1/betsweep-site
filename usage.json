@@ -1,18 +1,18 @@
 {
  "2026-12": {
-  "epl": 778,
+  "epl": 786,
   "cbb": 144,
-  "nba": 138,
-  "nba_props": 3256,
+  "nba": 141,
+  "nba_props": 3336,
   "nhl": 84,
-  "cfb": 102,
+  "cfb": 105,
   "nhl_props": 1843,
-  "nfl": 93,
+  "nfl": 96,
   "sea": 161,
   "bun": 93,
   "mls": 17,
   "lal": 161
  },
- "updated": "2026-12-25T09:09:37Z",
- "account_left": 74810
+ "updated": "2026-12-25T11:37:39Z",
+ "account_left": 74713
 }
