@@ -2,7 +2,25 @@
  "news": [],
  "week": 16,
  "built": "Thu 12/24 5:34 PM",
- "checked": "2026-12-24T23:42:20Z",
- "legs_checked": 1814,
- "moves": []
+ "checked": "2026-12-25T00:12:21Z",
+ "legs_checked": 1808,
+ "moves": [
+  {
+   "key": "Xavier Hutchinson|Anytime TD|1",
+   "pl": "Xavier Hutchinson",
+   "m": "Anytime TD",
+   "ln": 1.0,
+   "gid": "HOU-PHI",
+   "ko": 1798161300000,
+   "built": 350,
+   "now": 290.0,
+   "pts": 3.4,
+   "p": 0.2099,
+   "value": false,
+   "dir": "SHORTENED",
+   "tier": "",
+   "pulled": "2026-12-24 17:48",
+   "detail": "Xavier Hutchinson anytime TD: FanDuel +350 at build -> +290 now (+3.4 implied pts toward the model)"
+  }
+ ]
 }
