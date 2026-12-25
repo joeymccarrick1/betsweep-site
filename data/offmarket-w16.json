@@ -552,6 +552,66 @@
    "gap": 3.3,
    "p": 0.2151,
    "seen": "2026-12-24 16:48"
+  },
+  "Josh Allen|Passing TDs|3": {
+   "pl": "Josh Allen",
+   "m": "Passing TDs",
+   "ln": 3.0,
+   "g": "BUF-DEN",
+   "fd": 290.0,
+   "dk": 240.0,
+   "hr": 240.0,
+   "gap": 3.8,
+   "p": 0.2993,
+   "seen": "2026-12-24 18:48"
+  },
+  "Ja'Marr Chase|3+ TD|1": {
+   "pl": "Ja'Marr Chase",
+   "m": "3+ TD",
+   "ln": 1,
+   "g": "CIN-IND",
+   "fd": 1600.0,
+   "dk": 1000.0,
+   "hr": 1000.0,
+   "gap": 3.2,
+   "p": 0.0461,
+   "seen": "2026-12-24 18:48"
+  },
+  "Chase Brown|Anytime TD|1": {
+   "pl": "Chase Brown",
+   "m": "Anytime TD",
+   "ln": 1.0,
+   "g": "CIN-IND",
+   "fd": -130.0,
+   "dk": -185.0,
+   "hr": -155.0,
+   "gap": 4.3,
+   "p": 0.5933,
+   "seen": "2026-12-24 18:48"
+  },
+  "Samaje Perine|First TD|1": {
+   "pl": "Samaje Perine",
+   "m": "First TD",
+   "ln": 1,
+   "g": "CIN-IND",
+   "fd": 1000.0,
+   "dk": 650.0,
+   "hr": 650.0,
+   "gap": 4.2,
+   "p": 0.1137,
+   "seen": "2026-12-24 18:48"
+  },
+  "Ja'Marr Chase|2+ TD|1": {
+   "pl": "Ja'Marr Chase",
+   "m": "2+ TD",
+   "ln": 1,
+   "g": "CIN-IND",
+   "fd": 310.0,
+   "dk": 255.0,
+   "hr": 250.0,
+   "gap": 3.8,
+   "p": 0.1922,
+   "seen": "2026-12-24 18:48"
   }
  }
 }

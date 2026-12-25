@@ -260,6 +260,136 @@
      "pulled": "2026-12-24 17:48"
     }
    }
+  },
+  "Tank Dell|2026-12-25T00:51": {
+   "pl": "Tank Dell",
+   "tm": "HOU",
+   "pos": "WR",
+   "st": "Inactive",
+   "ts": "2026-12-25T00:51:18Z",
+   "legs": {
+    "Foster Moreau|Receiving Yards|4": {
+     "pl": "Foster Moreau",
+     "m": "Receiving Yards",
+     "ln": 4.0,
+     "built": -102,
+     "p": 0.5442,
+     "first": null,
+     "moved": null,
+     "now": -102.0,
+     "pulled": "2026-12-24 18:48"
+    },
+    "Dalton Schultz|Receiving Yards|40": {
+     "pl": "Dalton Schultz",
+     "m": "Receiving Yards",
+     "ln": 40.0,
+     "built": 270,
+     "p": 0.2945,
+     "first": null,
+     "moved": null,
+     "now": 270.0,
+     "pulled": "2026-12-24 18:48"
+    },
+    "Nico Collins|Receiving Yards|60": {
+     "pl": "Nico Collins",
+     "m": "Receiving Yards",
+     "ln": 60.0,
+     "built": 136,
+     "p": 0.4408,
+     "first": null,
+     "moved": null,
+     "now": 138.0,
+     "pulled": "2026-12-24 18:48"
+    },
+    "Foster Moreau|Receptions|3": {
+     "pl": "Foster Moreau",
+     "m": "Receptions",
+     "ln": 3.0,
+     "built": 880,
+     "p": 0.1118,
+     "first": null,
+     "moved": null,
+     "now": 920.0,
+     "pulled": "2026-12-24 18:48"
+    },
+    "Dalton Schultz|Receptions|5": {
+     "pl": "Dalton Schultz",
+     "m": "Receptions",
+     "ln": 5.0,
+     "built": 370,
+     "p": 0.2153,
+     "first": null,
+     "moved": null,
+     "now": 320.0,
+     "pulled": "2026-12-24 18:48"
+    },
+    "Xavier Hutchinson|Receiving Yards|80": {
+     "pl": "Xavier Hutchinson",
+     "m": "Receiving Yards",
+     "ln": 80.0,
+     "built": 880,
+     "p": 0.0919,
+     "first": null,
+     "moved": null,
+     "now": 700.0,
+     "pulled": "2026-12-24 18:48"
+    },
+    "Nico Collins|Receptions|9": {
+     "pl": "Nico Collins",
+     "m": "Receptions",
+     "ln": 9.0,
+     "built": 850,
+     "p": 0.0888,
+     "first": null,
+     "moved": null,
+     "now": 880.0,
+     "pulled": "2026-12-24 18:48"
+    },
+    "Xavier Hutchinson|Receptions|7": {
+     "pl": "Xavier Hutchinson",
+     "m": "Receptions",
+     "ln": 7.0,
+     "built": 920,
+     "p": 0.0792,
+     "first": null,
+     "moved": null,
+     "now": 880.0,
+     "pulled": "2026-12-24 18:48"
+    },
+    "Nico Collins|Longest Reception|15": {
+     "pl": "Nico Collins",
+     "m": "Longest Reception",
+     "ln": 15.0,
+     "built": -320,
+     "p": 0.7392,
+     "first": null,
+     "moved": null,
+     "now": -320.0,
+     "pulled": "2026-12-24 18:48"
+    },
+    "Dalton Schultz|Longest Reception|10": {
+     "pl": "Dalton Schultz",
+     "m": "Longest Reception",
+     "ln": 10.0,
+     "built": -260,
+     "p": 0.6973,
+     "first": null,
+     "moved": null,
+     "now": -250.0,
+     "pulled": "2026-12-24 18:48"
+    },
+    "Xavier Hutchinson|Longest Reception|20": {
+     "pl": "Xavier Hutchinson",
+     "m": "Longest Reception",
+     "ln": 20.0,
+     "built": 150,
+     "p": 0.3677,
+     "first": null,
+     "moved": null,
+     "now": 125.0,
+     "pulled": "2026-12-24 18:48"
+    }
+   }
   }
  }
 }
