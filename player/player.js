@@ -1,4 +1,10 @@
 
+// 12/25: a market's header row inside a prop group folds and opens its lines (links and pills inside the row keep their own tap)
+(function(){function tg(e){var r=e.target.closest&&e.target.closest('.pp tbody.mkb>tr.mk');if(!r||e.target.closest('a,button'))return;
+  if(e.type==='keydown'){if(e.key!=='Enter'&&e.key!==' ')return;e.preventDefault()}
+  var s=r.parentNode.classList.toggle('shut');r.setAttribute('aria-expanded',s?'false':'true')}
+document.addEventListener('click',tg);document.addEventListener('keydown',tg)})();
+
 (function(){
   /* owner 11/28 1:20 PM: a star keeps a player in "your players" - on this device only (bs_favp: [{s, n, t}]), like your team */
   var KEY = 'bs_favp';

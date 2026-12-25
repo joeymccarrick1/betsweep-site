@@ -106,6 +106,12 @@ a{color:var(--ink)}
 .pp thead th{font-family:var(--display);font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:11.5px;color:var(--mute)}
 .pp tr.mk td{background:color-mix(in srgb,var(--chalk) 70%,transparent);font-family:var(--display);font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:12px;text-align:left;padding:6px 10px}
 .pp tr.mk td .mup{margin-left:8px;vertical-align:1px}
+.pp tbody.mkb>tr.mk{cursor:pointer} .pp table.props tbody.mkb>tr.mk td{padding-top:11px;padding-bottom:11px}   /* 12/25: a market folds on a tap of its header row */
+.pp tbody.mkb>tr.mk td::before{content:"\25B8";display:inline-block;margin-right:7px;color:var(--red);transform:rotate(90deg);transition:transform .15s}
+.pp tbody.mkb.shut>tr.mk td::before{transform:none}
+.pp table.props tbody.mkb.shut>tr:not(.mk){display:none}
+.pp tr.mk td .mkn{font-family:var(--body);font-weight:500;letter-spacing:0;text-transform:none;color:var(--mute);font-size:12px}
+.pp tbody.mkb>tr.mk:focus-visible{outline:2px solid var(--red);outline-offset:-2px}
 .pp tr.mk td .mvt{font-family:var(--body);font-weight:500;letter-spacing:0;text-transform:none;color:var(--mute);font-size:12px;margin-left:4px}   /* 12/4: how the line / projection moved this week (projtrail.py) */
 .pp .e.up{color:var(--good);font-weight:700} .pp .e.dn{color:var(--bad)}
 .pp .hr{color:var(--mute)} .pp .hr b{color:var(--ink)} .pp .hr small.po{display:block;font-size:11px;white-space:nowrap} .l10c .pjc.po small{color:var(--mute)}
