@@ -2,7 +2,25 @@
  "news": [],
  "week": 16,
  "built": "Fri 12/25 7:13 AM",
- "checked": "2026-12-25T14:42:20Z",
- "legs_checked": 1733,
- "moves": []
+ "checked": "2026-12-25T15:12:22Z",
+ "legs_checked": 1731,
+ "moves": [
+  {
+   "key": "Emanuel Wilson|Rushing Yards|125",
+   "pl": "Emanuel Wilson",
+   "m": "Rushing Yards",
+   "ln": 125.0,
+   "gid": "LA-SEA",
+   "ko": 1798247700000,
+   "built": 920,
+   "now": 1400.0,
+   "pts": -3.1,
+   "p": 0.0965,
+   "value": false,
+   "dir": "DRIFTED",
+   "tier": "",
+   "pulled": "2026-12-25 8:48",
+   "detail": "Emanuel Wilson rush yds 125+: FanDuel +920 at build -> +1400 now (-3.1 implied pts against us)"
+  }
+ ]
 }
