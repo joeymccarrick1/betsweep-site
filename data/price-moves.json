@@ -1,60 +1,8 @@
 {
  "news": [],
  "week": 16,
- "built": "Fri 12/25 9:22 AM",
- "checked": "2026-12-25T18:12:31Z",
- "legs_checked": 1580,
- "moves": [
-  {
-   "key": "Emanuel Wilson|Anytime TD|1",
-   "pl": "Emanuel Wilson",
-   "m": "Anytime TD",
-   "ln": 1.0,
-   "gid": "LA-SEA",
-   "ko": 1798247700000,
-   "built": 105,
-   "now": 160.0,
-   "pts": -10.3,
-   "p": 0.4566,
-   "value": true,
-   "dir": "DRIFTED",
-   "tier": "",
-   "pulled": "2026-12-25 11:48",
-   "detail": "Emanuel Wilson anytime TD: FanDuel +105 at build -> +160 now (-10.3 implied pts against us)"
-  },
-  {
-   "key": "Emanuel Wilson|First TD|1",
-   "pl": "Emanuel Wilson",
-   "m": "First TD",
-   "ln": 1,
-   "gid": "LA-SEA",
-   "ko": 1798247700000,
-   "built": 490,
-   "now": 700.0,
-   "pts": -4.4,
-   "p": 0.1595,
-   "value": false,
-   "dir": "DRIFTED",
-   "tier": "",
-   "pulled": "2026-12-25 11:48",
-   "detail": "Emanuel Wilson first TD: FanDuel +490 at build -> +700 now (-4.4 implied pts against us)"
-  },
-  {
-   "key": "Emanuel Wilson|2+ TD|1",
-   "pl": "Emanuel Wilson",
-   "m": "2+ TD",
-   "ln": 1,
-   "gid": "LA-SEA",
-   "ko": 1798247700000,
-   "built": 750,
-   "now": 1100.0,
-   "pts": -3.4,
-   "p": 0.1089,
-   "value": false,
-   "dir": "DRIFTED",
-   "tier": "",
-   "pulled": "2026-12-25 11:48",
-   "detail": "Emanuel Wilson 2+ TD: FanDuel +750 at build -> +1100 now (-3.4 implied pts against us)"
-  }
- ]
+ "built": "Fri 12/25 12:22 PM",
+ "checked": "2026-12-25T18:42:19Z",
+ "legs_checked": 1590,
+ "moves": []
 }
