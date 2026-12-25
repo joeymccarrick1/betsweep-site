@@ -1,43 +1,8 @@
 {
  "news": [],
  "week": 16,
- "built": "Fri 12/25 1:41 PM",
- "checked": "2026-12-25T20:12:20Z",
- "legs_checked": 1591,
- "moves": [
-  {
-   "key": "AJ Barner|Longest Reception|15",
-   "pl": "AJ Barner",
-   "m": "Longest Reception",
-   "ln": 15.0,
-   "gid": "LA-SEA",
-   "ko": 1798247700000,
-   "built": 160,
-   "now": 240.0,
-   "pts": -9.0,
-   "p": 0.3477,
-   "value": true,
-   "dir": "DRIFTED",
-   "tier": "",
-   "pulled": "2026-12-25 13:48",
-   "detail": "AJ Barner long rec 15+: FanDuel +160 at build -> +240 now (-9.0 implied pts against us)"
-  },
-  {
-   "key": "AJ Barner|Receiving Yards|50",
-   "pl": "AJ Barner",
-   "m": "Receiving Yards",
-   "ln": 50.0,
-   "gid": "LA-SEA",
-   "ko": 1798247700000,
-   "built": 750,
-   "now": 1100.0,
-   "pts": -3.4,
-   "p": 0.1077,
-   "value": false,
-   "dir": "DRIFTED",
-   "tier": "",
-   "pulled": "2026-12-25 13:48",
-   "detail": "AJ Barner rec yds 50+: FanDuel +750 at build -> +1100 now (-3.4 implied pts against us)"
-  }
- ]
+ "built": "Fri 12/25 2:09 PM",
+ "checked": "2026-12-25T20:42:21Z",
+ "legs_checked": 1593,
+ "moves": []
 }
