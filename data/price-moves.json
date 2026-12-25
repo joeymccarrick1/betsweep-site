@@ -1,26 +1,8 @@
 {
  "news": [],
  "week": 16,
- "built": "Fri 12/25 3:41 PM",
- "checked": "2026-12-25T23:12:27Z",
- "legs_checked": 1431,
- "moves": [
-  {
-   "key": "Max Klare|Longest Reception|20",
-   "pl": "Max Klare",
-   "m": "Longest Reception",
-   "ln": 20.0,
-   "gid": "LA-SEA",
-   "ko": 1798247700000,
-   "built": 290,
-   "now": 380.0,
-   "pts": -4.8,
-   "p": 0.2142,
-   "value": false,
-   "dir": "DRIFTED",
-   "tier": "",
-   "pulled": "2026-12-25 16:48",
-   "detail": "Max Klare long rec 20+: FanDuel +290 at build -> +380 now (-4.8 implied pts against us)"
-  }
- ]
+ "built": "Fri 12/25 5:09 PM",
+ "checked": "2026-12-25T23:42:24Z",
+ "legs_checked": 1428,
+ "moves": []
 }
