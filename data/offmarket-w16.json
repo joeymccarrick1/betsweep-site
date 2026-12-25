@@ -648,6 +648,42 @@
    "gap": 3.5,
    "p": 0.5868,
    "seen": "2026-12-24 19:48"
+  },
+  "Caleb Williams|Passing TDs|2": {
+   "pl": "Caleb Williams",
+   "m": "Passing TDs",
+   "ln": 2.0,
+   "g": "CHI-GB",
+   "fd": -115.0,
+   "dk": -140.0,
+   "hr": -130.0,
+   "gap": 3.0,
+   "p": 0.5573,
+   "seen": "2026-12-24 20:47"
+  },
+  "Caleb Williams|Passing Yards|250": {
+   "pl": "Caleb Williams",
+   "m": "Passing Yards",
+   "ln": 250.0,
+   "g": "CHI-GB",
+   "fd": 136.0,
+   "dk": 112.0,
+   "hr": 115.0,
+   "gap": 4.1,
+   "p": 0.4523,
+   "seen": "2026-12-24 20:47"
+  },
+  "Matthew Golden|Receiving Yards|80": {
+   "pl": "Matthew Golden",
+   "m": "Receiving Yards",
+   "ln": 80.0,
+   "g": "CHI-GB",
+   "fd": 124.0,
+   "dk": 102.0,
+   "hr": 100.0,
+   "gap": 4.9,
+   "p": 0.463,
+   "seen": "2026-12-24 20:47"
   }
  }
 }
