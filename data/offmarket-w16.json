@@ -720,6 +720,18 @@
    "gap": 3.1,
    "p": 0.1613,
    "seen": "2026-12-25 10:48"
+  },
+  "AJ Barner|Receiving Yards|50": {
+   "pl": "AJ Barner",
+   "m": "Receiving Yards",
+   "ln": 50.0,
+   "g": "LA-SEA",
+   "fd": 1100.0,
+   "dk": 750.0,
+   "hr": 750.0,
+   "gap": 3.4,
+   "p": 0.1077,
+   "seen": "2026-12-25 13:48"
   }
  }
 }

@@ -1,26 +1,43 @@
 {
  "news": [],
  "week": 16,
- "built": "Fri 12/25 12:45 PM",
- "checked": "2026-12-25T19:42:18Z",
- "legs_checked": 1587,
+ "built": "Fri 12/25 1:41 PM",
+ "checked": "2026-12-25T20:12:20Z",
+ "legs_checked": 1591,
  "moves": [
   {
-   "key": "Tyler Higbee|Under Receptions|3",
-   "pl": "Tyler Higbee",
-   "m": "Under Receptions",
-   "ln": 2.5,
+   "key": "AJ Barner|Longest Reception|15",
+   "pl": "AJ Barner",
+   "m": "Longest Reception",
+   "ln": 15.0,
    "gid": "LA-SEA",
    "ko": 1798247700000,
-   "built": 132,
-   "now": 116.0,
-   "pts": 3.2,
-   "p": 0.4685,
-   "value": false,
-   "dir": "SHORTENED",
+   "built": 160,
+   "now": 240.0,
+   "pts": -9.0,
+   "p": 0.3477,
+   "value": true,
+   "dir": "DRIFTED",
    "tier": "",
-   "pulled": "2026-12-25 12:48",
-   "detail": "Tyler Higbee under rec 2.5: FanDuel +132 at build -> +116 now (+3.2 implied pts toward the model)"
+   "pulled": "2026-12-25 13:48",
+   "detail": "AJ Barner long rec 15+: FanDuel +160 at build -> +240 now (-9.0 implied pts against us)"
+  },
+  {
+   "key": "AJ Barner|Receiving Yards|50",
+   "pl": "AJ Barner",
+   "m": "Receiving Yards",
+   "ln": 50.0,
+   "gid": "LA-SEA",
+   "ko": 1798247700000,
+   "built": 750,
+   "now": 1100.0,
+   "pts": -3.4,
+   "p": 0.1077,
+   "value": false,
+   "dir": "DRIFTED",
+   "tier": "",
+   "pulled": "2026-12-25 13:48",
+   "detail": "AJ Barner rec yds 50+: FanDuel +750 at build -> +1100 now (-3.4 implied pts against us)"
   }
  ]
 }
