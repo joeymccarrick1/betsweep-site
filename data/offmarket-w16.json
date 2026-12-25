@@ -684,6 +684,30 @@
    "gap": 4.9,
    "p": 0.463,
    "seen": "2026-12-24 20:47"
+  },
+  "Emanuel Wilson|First TD|1": {
+   "pl": "Emanuel Wilson",
+   "m": "First TD",
+   "ln": 1,
+   "g": "LA-SEA",
+   "fd": 650.0,
+   "dk": 475.0,
+   "hr": 450.0,
+   "gap": 4.1,
+   "p": 0.1595,
+   "seen": "2026-12-25 9:48"
+  },
+  "Emanuel Wilson|Anytime TD|1": {
+   "pl": "Emanuel Wilson",
+   "m": "Anytime TD",
+   "ln": 1.0,
+   "g": "LA-SEA",
+   "fd": 145.0,
+   "dk": 100.0,
+   "hr": 100.0,
+   "gap": 9.2,
+   "p": 0.4566,
+   "seen": "2026-12-25 9:48"
   }
  }
 }
