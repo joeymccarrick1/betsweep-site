@@ -1,8 +1,26 @@
 {
  "news": [],
  "week": 16,
- "built": "Fri 12/25 12:22 PM",
- "checked": "2026-12-25T18:42:19Z",
- "legs_checked": 1590,
- "moves": []
+ "built": "Fri 12/25 12:45 PM",
+ "checked": "2026-12-25T19:12:17Z",
+ "legs_checked": 1587,
+ "moves": [
+  {
+   "key": "Tyler Higbee|Under Receptions|3",
+   "pl": "Tyler Higbee",
+   "m": "Under Receptions",
+   "ln": 2.5,
+   "gid": "LA-SEA",
+   "ko": 1798247700000,
+   "built": 132,
+   "now": 116.0,
+   "pts": 3.2,
+   "p": 0.4685,
+   "value": false,
+   "dir": "SHORTENED",
+   "tier": "",
+   "pulled": "2026-12-25 12:48",
+   "detail": "Tyler Higbee under rec 2.5: FanDuel +132 at build -> +116 now (+3.2 implied pts toward the model)"
+  }
+ ]
 }
