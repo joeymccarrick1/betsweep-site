@@ -1,6 +1,6 @@
 // BetSweep service worker: app shell cached for instant open; pages are network-first so the data is always this build's,
-// with the last good copy served when the connection drops (stadium wifi). Version: 202612260020
-var V = 'bs-202612260020', SHELL = ['/', '/boards/', '/today/', '/live/', '/social/', '/me/', '/offline.html', '/wordmark.png', '/wordmark-ink.png', '/emblem.png', '/favicon.png', '/logo.png', '/banner.jpg', '/app/icon-192.png'];
+// with the last good copy served when the connection drops (stadium wifi). Version: 202612260543
+var V = 'bs-202612260543', SHELL = ['/', '/boards/', '/today/', '/live/', '/social/', '/me/', '/offline.html', '/wordmark.png', '/wordmark-ink.png', '/emblem.png', '/favicon.png', '/logo.png', '/banner.jpg', '/app/icon-192.png'];
 var OFFAT = {};   // 12/22 (offnote.py): address -> when its page was last answered from the saved copy
 self.addEventListener('install', function(e){ e.waitUntil(caches.open(V).then(function(c){ return Promise.all(SHELL.map(function(u){ return c.add(u).catch(function(){}); })); }).then(function(){ return self.skipWaiting(); })); });
 self.addEventListener('activate', function(e){ e.waitUntil(caches.keys().then(function(ks){ return Promise.all(ks.filter(function(k){ return k !== V; }).map(function(k){ return caches.delete(k); })); }).then(function(){ return self.clients.claim(); })); });
