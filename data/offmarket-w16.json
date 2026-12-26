@@ -804,6 +804,18 @@
    "gap": 3.3,
    "p": 0.2068,
    "seen": "2026-12-26 11:47"
+  },
+  "Kimani Vidal|Anytime TD|1": {
+   "pl": "Kimani Vidal",
+   "m": "Anytime TD",
+   "ln": 1,
+   "g": "LAC-MIA",
+   "fd": 900.0,
+   "dk": 475.0,
+   "hr": 600.0,
+   "gap": 4.3,
+   "p": 0.1472,
+   "seen": "2026-12-26 11:47"
   }
  }
 }
