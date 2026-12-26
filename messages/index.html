@@ -718,7 +718,9 @@ window.bsChat = (function(){
   function xOf(s){ return s && Array.isArray(s.x) ? s.x.filter(function(l){ return l && l.sp && l.id; }).slice(0, 25) : []; }
   function loadSlip(s, quiet){ var xl = xOf(s), ks = Array.isArray(s.k) ? s.k : [];
     try { if(xl.length) localStorage.setItem('bs_xslip', JSON.stringify(xl.map(function(l){ var x = {id: l.id, sp: l.sp, n: l.n || '', l: l.l || '', p: l.p > 0 && l.p <= 1 ? l.p : 0.5, g: l.g || null, gk: l.gk || '', ko: l.ko || null};
-        if(l.o != null) x.o = (+l.o > 0 ? '+' : '') + (+l.o); if(Array.isArray(l.fd) && l.fd[0] && l.fd[1]) x.fd = [String(l.fd[0]), String(l.fd[1])]; return x; })));
+        if(l.o != null) x.o = (+l.o > 0 ? '+' : '') + (+l.o); if(Array.isArray(l.fd) && l.fd[0] && l.fd[1]) x.fd = [String(l.fd[0]), String(l.fd[1])];
+        ['dk', 'hr'].forEach(function(b){ var v = l[b]; if(Array.isArray(v) && /^[A-Za-z0-9#_-]{1,120}$/.test(String(v[0]))){ x[b] = [String(v[0]), v[1] != null && isFinite(+v[1]) ? +v[1] : null]; if(l[b + 'x'] != null && /^[+-]?[0-9]+(\.[0-9]+)?$/.test(String(l[b + 'x']))) x[b + 'x'] = String(l[b + 'x']); } });   // 12/26
+        return x; })));
       if(ks.length) localStorage.setItem('bs_slipk_w' + (s.w || W), JSON.stringify(ks)); } catch(x){}
     if(quiet) return;
     if(!ks.length && xl.length){ if(/^[a-z0-9]{2,12}$/.test(xl[0].sp)) location.href = '/' + xl[0].sp + '/'; return; }

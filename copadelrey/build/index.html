@@ -1023,6 +1023,7 @@ aside.bslip .ssask .ssab.ss2{margin-bottom:8px} aside.bslip .ssask .ssab.ss2 a{f
     });
   }
   window.BSPitch = {role: role, fine: fine, detailed: detailed, layout: layout, fold: fold, find: find, shortName: shortName, draw: draw, take: take, watch: watch, close: close, host: function(h){ for(var k in h) HOST[k] = h[k]; }, X: X};
+  document.addEventListener('bs:game', function(e){ var c = e.detail, id = c && c.getAttribute && c.getAttribute('data-xi-id'); if(id && X.m[id] && c.querySelector('.ptv')) draw(id); });   /* 12/26 (gamelater.py): a lower game's rows just arrived: draw his chances on the pitch */
   function start(){ Object.keys(X.m).forEach(function(id){ var box = HOST.box(id); if(box && box.querySelector('.ptv')) draw(id); }); watch(); setInterval(watch, 20000); document.addEventListener('visibilitychange', watch); }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else setTimeout(start, 0);
 })();

@@ -676,7 +676,7 @@ document.addEventListener('click', function(e){
        Open his game card, his row and that stat's deck, on the chip and line the sender was looking at. A player or chip that is gone
        (a new week, a scratch) opens what is still there and nothing else. */
     function fromLink(){ var m = /^#rs=(.+)$/.exec(location.hash || ''); if(!m) return; var q = m[1].split(';').map(function(x){ try { return decodeURIComponent(x); } catch(e){ return ''; } });
-      var li = [].filter.call(document.querySelectorAll('section.card li.pl'), function(l){ return l.getAttribute('data-pl') === q[0]; })[0]; if(!li) return;
+      var li = [].filter.call(document.querySelectorAll('section.card li.pl'), function(l){ return l.getAttribute('data-pl') === q[0]; })[0]; if(!li){ if(window.bsGames && window.bsGamesLeft() && !fromLink.w){ fromLink.w = 1; window.bsGames().then(fromLink); } return; }   /* 12/26 (gamelater.py): his game is still on its way */
       var c = li.closest('section.card'), v = c.querySelector(':scope > .vbtns .vbtn[data-view="proj"]'); if(v && c.getAttribute('data-view') !== 'proj') v.click(); else c.classList.add('expanded');
       if(li.classList.contains('xtra')) c.classList.add('open');
       var pr = li.querySelector(':scope > .prow'); if(pr && pr.getAttribute('aria-expanded') !== 'true') pr.click();
@@ -722,13 +722,15 @@ document.addEventListener('click', function(e){
       d.removeAttribute('data-pd'); d.innerHTML = a[+k] || ''; try { document.dispatchEvent(new CustomEvent('bs:fill', {detail: d})); } catch(e){} return d; },
       function(){ d.__pdw = null; d.removeAttribute('aria-busy'); d.classList.add('pderr'); d.innerHTML = '<button type="button" class="pdre" onclick="event.stopPropagation();location.reload()">Reload the board</button>'; return d; })); }
   // every row under root (default: the page) written now; resolves once they are in. Suites and the screenshot tools call it before they read closed rows.
-  window.bsFill = function(root){ return Promise.all([].map.call((root || document).querySelectorAll('.pdetail[data-pd]'), pdFill)); };
+  window.bsFill = function(root){ if(!root && window.bsGames && window.bsGamesLeft()) return window.bsGames().then(function(){ return window.bsFill(document); });   /* 12/26 (gamelater.py): every game first, then every row */
+    return Promise.all([].map.call((root || document).querySelectorAll('.pdetail[data-pd]'), pdFill)); };
   function pdAhead(el){ var p = pdFile(pdKey(el)); if(p) p['catch'](function(){}); }
   document.addEventListener('pointerdown', function(e){ var t = e.target && e.target.closest && e.target.closest('.card[data-ko] .hd, .vbtn[data-view], li.pl'); if(t) pdAhead(t); }, true);
   // Player rows: tap the name line to open his stats, flags and best leg.
-  document.querySelectorAll('.pl .prow').forEach(function(b){
+  function rowTaps(root){ root.querySelectorAll('.pl .prow').forEach(function(b){ if(b.__row) return; b.__row = 1;
     b.addEventListener('click', function(ev){ if(ev.target.closest && ev.target.closest('.bbq[data-k]')) return; /* 12/16: the row's ticket adds a leg, it does not open the row */ ev.stopPropagation(); var d = b.parentNode.querySelector('.pdetail'); if(!d) return; if(d.hidden) pdFill(d); d.hidden = !d.hidden; b.setAttribute('aria-expanded', String(!d.hidden)); });
-  });
+  }); }
+  rowTaps(document); document.addEventListener('bs:game', function(e){ rowTaps(e.detail); });   // 12/26 (gamelater.py): a lower game's rows arrive after the page
   // Script bar: tap a slice to swap in that game script's plays and slip.
   document.querySelectorAll('.scripts i[data-sc]').forEach(function(seg){
     function pick(){

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>/* owner 12/17: no page zoom on iPhone. Safari zooms in when a box under 16px gets a tap; maximum-scale stops that, and iOS still lets you pinch-zoom (Android left as is: it never zooms on a tap, and there the setting would block pinch) */try{if(/iP(hone|ad|od)/.test(navigator.platform+" "+navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)){var _vp=document.querySelector('meta[name="viewport"]');if(_vp)_vp.setAttribute("content",_vp.getAttribute("content")+", maximum-scale=1")}}catch(e){}</script>
-<meta name="description" content="Built Sat 12/26 11:47 AM CT. How the model has done week by week: projection error by position and the FanDuel leg record, all from snapshots frozen before…">
+<meta name="description" content="Built Sat 12/26 12:23 PM CT. How the model has done week by week: projection error by position and the FanDuel leg record, all from snapshots frozen before…">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -14,10 +14,10 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="BetSweep">
 <link rel="canonical" href="https://betsweep.co/season/">
 <meta property="og:type" content="website"><meta property="og:site_name" content="BetSweep">
-<meta property="og:title" content="NFL betting model record this season · BetSweep"><meta property="og:description" content="Built Sat 12/26 11:47 AM CT. How the model has done week by week: projection error by position and the FanDuel leg record, all from snapshots frozen before…">
+<meta property="og:title" content="NFL betting model record this season · BetSweep"><meta property="og:description" content="Built Sat 12/26 12:23 PM CT. How the model has done week by week: projection error by position and the FanDuel leg record, all from snapshots frozen before…">
 <meta property="og:url" content="https://betsweep.co/season/"><meta property="og:image" content="https://betsweep.co/og.jpg">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="NFL betting model record this season · BetSweep">
-<meta name="twitter:description" content="Built Sat 12/26 11:47 AM CT. How the model has done week by week: projection error by position and the FanDuel leg record, all from snapshots frozen before…"><meta name="twitter:image" content="https://betsweep.co/og.jpg">
+<meta name="twitter:description" content="Built Sat 12/26 12:23 PM CT. How the model has done week by week: projection error by position and the FanDuel leg record, all from snapshots frozen before…"><meta name="twitter:image" content="https://betsweep.co/og.jpg">
 <script>window.__BS_ACCOUNT={url:"https://fuwiqijgkgbzvnfnsans.supabase.co",key:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ1d2lxaWpna2dienZuZm5zYW5zIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1NDMxNzMsImV4cCI6MjEwODExOTE3M30.cHHSmNne8GWkMvVO5n3DRIyrmC2D0hmpI8DNbOxs7eU",google:true,apple:false,phone:false};</script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script defer src="/account.js?v=3b1bd4788a"></script><script defer src="/risk.js?v=2c7e7711db"></script>
 <link rel="preload" href="/s/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/s/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin><meta charset="utf-8">
@@ -205,7 +205,7 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
   <div class="mast">
     <img src="/logo.png" alt="BetSweep" loading="lazy" decoding="async">
     <h1><small>2026</small><b>Season Receipt</b></h1>
-    <p>Built Sat 12/26 11:47 AM CT. How the model has done week by week: projection error by position and the FanDuel leg record, all from snapshots frozen before kickoff.</p>
+    <p>Built Sat 12/26 12:23 PM CT. How the model has done week by week: projection error by position and the FanDuel leg record, all from snapshots frozen before kickoff.</p>
   </div>
   <nav class="nav" aria-label="jump to game"><a href="/boards/">← This week's boards</a></nav>
   
@@ -692,7 +692,7 @@ document.addEventListener('click', function(e){
        Open his game card, his row and that stat's deck, on the chip and line the sender was looking at. A player or chip that is gone
        (a new week, a scratch) opens what is still there and nothing else. */
     function fromLink(){ var m = /^#rs=(.+)$/.exec(location.hash || ''); if(!m) return; var q = m[1].split(';').map(function(x){ try { return decodeURIComponent(x); } catch(e){ return ''; } });
-      var li = [].filter.call(document.querySelectorAll('section.card li.pl'), function(l){ return l.getAttribute('data-pl') === q[0]; })[0]; if(!li) return;
+      var li = [].filter.call(document.querySelectorAll('section.card li.pl'), function(l){ return l.getAttribute('data-pl') === q[0]; })[0]; if(!li){ if(window.bsGames && window.bsGamesLeft() && !fromLink.w){ fromLink.w = 1; window.bsGames().then(fromLink); } return; }   /* 12/26 (gamelater.py): his game is still on its way */
       var c = li.closest('section.card'), v = c.querySelector(':scope > .vbtns .vbtn[data-view="proj"]'); if(v && c.getAttribute('data-view') !== 'proj') v.click(); else c.classList.add('expanded');
       if(li.classList.contains('xtra')) c.classList.add('open');
       var pr = li.querySelector(':scope > .prow'); if(pr && pr.getAttribute('aria-expanded') !== 'true') pr.click();
@@ -738,13 +738,15 @@ document.addEventListener('click', function(e){
       d.removeAttribute('data-pd'); d.innerHTML = a[+k] || ''; try { document.dispatchEvent(new CustomEvent('bs:fill', {detail: d})); } catch(e){} return d; },
       function(){ d.__pdw = null; d.removeAttribute('aria-busy'); d.classList.add('pderr'); d.innerHTML = '<button type="button" class="pdre" onclick="event.stopPropagation();location.reload()">Reload the board</button>'; return d; })); }
   // every row under root (default: the page) written now; resolves once they are in. Suites and the screenshot tools call it before they read closed rows.
-  window.bsFill = function(root){ return Promise.all([].map.call((root || document).querySelectorAll('.pdetail[data-pd]'), pdFill)); };
+  window.bsFill = function(root){ if(!root && window.bsGames && window.bsGamesLeft()) return window.bsGames().then(function(){ return window.bsFill(document); });   /* 12/26 (gamelater.py): every game first, then every row */
+    return Promise.all([].map.call((root || document).querySelectorAll('.pdetail[data-pd]'), pdFill)); };
   function pdAhead(el){ var p = pdFile(pdKey(el)); if(p) p['catch'](function(){}); }
   document.addEventListener('pointerdown', function(e){ var t = e.target && e.target.closest && e.target.closest('.card[data-ko] .hd, .vbtn[data-view], li.pl'); if(t) pdAhead(t); }, true);
   // Player rows: tap the name line to open his stats, flags and best leg.
-  document.querySelectorAll('.pl .prow').forEach(function(b){
+  function rowTaps(root){ root.querySelectorAll('.pl .prow').forEach(function(b){ if(b.__row) return; b.__row = 1;
     b.addEventListener('click', function(ev){ if(ev.target.closest && ev.target.closest('.bbq[data-k]')) return; /* 12/16: the row's ticket adds a leg, it does not open the row */ ev.stopPropagation(); var d = b.parentNode.querySelector('.pdetail'); if(!d) return; if(d.hidden) pdFill(d); d.hidden = !d.hidden; b.setAttribute('aria-expanded', String(!d.hidden)); });
-  });
+  }); }
+  rowTaps(document); document.addEventListener('bs:game', function(e){ rowTaps(e.detail); });   // 12/26 (gamelater.py): a lower game's rows arrive after the page
   // Script bar: tap a slice to swap in that game script's plays and slip.
   document.querySelectorAll('.scripts i[data-sc]').forEach(function(seg){
     function pick(){
