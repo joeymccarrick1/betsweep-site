@@ -763,7 +763,8 @@ window.bsChat = (function(){
       if(odds == null) odds = dec > 1 ? Math.round(dec >= 2 ? (dec - 1) * 100 : -100 / (dec - 1)) : null;
       var t = body && body.length <= 60 ? body : null;
       function ins(title){ return C.from('feed_posts').insert({handle: 'sweeper', title: title, week: +s.w, legs: legs, fd_odds: odds, first_ko: new Date(Math.min.apply(null, kos)).toISOString(), last_ko: new Date(Math.max.apply(null, kos)).toISOString()}).select('id'); }
-      return ins(t).then(function(r){ return r.error && t ? ins(null) : r; }).then(function(r){
+      return ins(t).then(function(r){ return r.error && t && r.error.hint !== 'feed_dup' ? ins(null) : r; }).then(function(r){
+        if(r.error && r.error.hint === 'feed_dup') return {why: String(r.error.message || '').replace(/^You /, 'you ').replace(/^This /, 'this ').replace(/ on Tailgate$/, '')};   // 12/26: the same bet is already up (sql/social_v6_no_repeats.sql)
         if(r.error) return {why: /Posting limit/.test(r.error.message || '') ? 'you have hit the 10-a-day Tailgate limit' : 'Tailgate said no (' + (r.error.message || 'error') + ')'};
         var id = r.data && r.data[0] && r.data[0].id; return id ? {id: id} : {why: 'Tailgate did not answer'}; }); })
     .catch(function(){ return {why: 'the board data did not load'}; }); }
