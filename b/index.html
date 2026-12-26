@@ -19,7 +19,14 @@
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="BetSweep bet links">
 <meta name="twitter:description" content="Short links for every bet BetSweep posts: the legs, the model&#x27;s number and one tap to FanDuel."><meta name="twitter:image" content="https://betsweep.co/og.jpg">
 <script>window.__BS_ACCOUNT={url:"https://fuwiqijgkgbzvnfnsans.supabase.co",key:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ1d2lxaWpna2dienZuZm5zYW5zIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1NDMxNzMsImV4cCI6MjEwODExOTE3M30.cHHSmNne8GWkMvVO5n3DRIyrmC2D0hmpI8DNbOxs7eU",google:true,apple:false,phone:false};</script>
-<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script defer src="/account.js?v=3b1bd4788a"></script><script defer src="/risk.js?v=2c7e7711db"></script>
+<script>(function(){ try {
+  var q = new URLSearchParams(location.search), p = (q.get('p') || '').replace(/[^0-9]/g, ''), s = p ? '' : (q.get('s') || location.hash.replace(/^#/, '') || '').toLowerCase().replace(/[^a-z0-9]/g, ''), C = window.__BS_ACCOUNT;
+  if(!(p || s) || !C || !C.url) return;
+  var o = {}, t = localStorage.getItem('sb-' + C.url.split('//')[1].split('.')[0] + '-auth-token');
+  if(t){ t = JSON.parse(t); if(!t || !t.access_token || !(t.expires_at * 1000 > Date.now() + 30000)) return; o.headers = {authorization: 'Bearer ' + t.access_token}; }
+  window.__BSB = fetch(C.url + '/rest/v1/' + (p ? 'feed_posts?select=id,handle,title,week,legs,fd_odds,last_ko,result&id=eq.' + p : 'short_links?select=code,week,title,legs,fd_odds,link&code=eq.' + s) + '&limit=1&apikey=' + encodeURIComponent(C.key), o)
+    .then(function(r){ return r.ok ? r.json() : null; }).then(function(j){ return j && j[0] || null; }).catch(function(){ return null; });
+} catch(e){} })();</script><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script defer src="/account.js?v=3b1bd4788a"></script><script defer src="/risk.js?v=2c7e7711db"></script>
 <link rel="preload" href="/s/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/s/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin><title>BetSweep bet links</title>
 <style>
 /* Layout: BetSweep chalkboard. Dark navy ground with chalk play-diagram texture, cream type, one red swoosh per card.
@@ -358,15 +365,21 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
   }
   /* 12/26 owner, on a texted Tailgate slip ("There isn't hard rock for this"): both books had all five legs. A post's ids come from
      /b/books.json, and when that one request failed (a weak signal) the page drew FanDuel alone and said nothing. Now the slip shows
-     after 2.5 seconds at most without waiting for the file, the file is asked for three times, the buttons go in when it lands, and
+     at once without waiting for the file, the file is asked for three times, the buttons go in when it lands, and
      if it never does the page says so with a Try again. st: 'ok' | 'wait' | 'fail'. */
-  function withMap(r, cb){ var legs = r.legs || [], n = 0, up = false, over = false;
-    if(!post && legs.every(function(l){ return l.dk && l.hr; })) return cb(null, 'ok');
+  // Same day ("it takes a little long to load"): the ids come from the slip's own games' files, /b/bk/<game>.json (book_files), and from
+  // books.json only when one of those is missing. A slip no file can help (every leg another sport's, or its games started) asks for none.
+  function idsOf(r){ var gs = [], own = true; (r.legs || []).forEach(function(l){ if(isX(l)) return; if(!/^[A-Z]{2,3}-[A-Z]{2,3}$/.test(l.g || '')) own = false; else if(gs.indexOf(l.g) < 0) gs.push(l.g); });
+    function get(u){ return fetch(u, {cache: 'no-cache'}).then(function(x){ if(x.status === 404) return null; if(!x.ok) throw new Error(x.status); return x.json(); }); }
+    function wk(j){ return j && String(j.week) === String(r.week) ? j.m : null; }
+    function all(){ return get('/b/books.json').then(function(j){ if(!j) throw new Error(404); return wk(j); }); }
+    return !own ? all() : Promise.all(gs.map(function(g){ return get('/b/bk/' + g + '.json').then(wk); })).then(function(ms){ return ms.every(Boolean) ? Object.assign.apply(null, [{}].concat(ms)) : all(); }); }
+  function withMap(r, cb){ var legs = r.legs || [], n = 0, up = false, over = false, last = Math.max.apply(null, legs.map(function(l){ return +l.ko || 0; }));
+    if(legs.every(isX) || r.result === 'won' || (last && Date.now() > last) || (!post && legs.every(function(l){ return l.dk && l.hr; }))) return cb(null, 'ok');
     function say(m, st){ if(over) return; if(st === 'ok') over = true; if(!up){ up = true; cb(m, st, again); } else books(r, m, st, again); }
-    function ask(){ n++; fetch('/b/books.json', {cache: 'no-cache'}).then(function(x){ if(!x.ok) throw new Error(x.status); return x.json(); }).then(function(j){ return j && String(j.week) === String(r.week) ? j.m : null; })
-      .then(function(m){ say(m, 'ok'); }, function(){ if(n < 3){ say(null, 'wait'); setTimeout(ask, n * 1500); } else say(null, 'fail'); }); }
+    function ask(){ n++; idsOf(r).then(function(m){ say(m, 'ok'); }, function(){ if(n < 3){ say(null, 'wait'); setTimeout(ask, n * 1500); } else say(null, 'fail'); }); }
     function again(){ n = 0; say(null, 'wait'); ask(); }
-    setTimeout(function(){ if(!up) say(null, 'wait'); }, 2500); ask(); }
+    say(null, 'wait'); ask(); }
   function fdLink(r, map){ var legs = r.legs || [];
     // FanDuel re-issues prop ids during the week: rebuild the link from this week's ids (books.json) when every leg is there
     if(map && legs.length && legs.every(function(l){ var m = at(map, l); return m && m.fd; })) r.link = 'https://sportsbook.fanduel.com/addToBetslip?' + legs.map(function(l, i){ return 'marketId[' + i + ']=' + encodeURIComponent(at(map, l).fd[0]) + '&selectionId[' + i + ']=' + encodeURIComponent(at(map, l).fd[1]); }).join('&');
@@ -423,34 +436,38 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
     if(!won && first && Date.now() > first) fileRead(W).then(function(){ return liveRead(legs, 4, 4000); }).then(how, how);
     box.querySelectorAll('[data-copy]').forEach(function(b){ b.addEventListener('click', function(){ var t = b.dataset.copy; function done(){ b.textContent = 'Copied'; setTimeout(function(){ b.textContent = 'Copy'; }, 1400); }
       if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, function(){ prompt('Copy this link', t); }); else prompt('Copy this link', t); }); });
-    try { var CFG = window.__BS_ACCOUNT || {}; if(window.supabase && CFG.url) window.supabase.createClient(CFG.url, CFG.key).rpc('link_hit', {c: code}).then(function(){}, function(){}); } catch(e){}
+    (function hit(n){ try { var CFG = window.__BS_ACCOUNT || {}; if(window.supabase && CFG.url) window.supabase.createClient(CFG.url, CFG.key).rpc('link_hit', {c: code}).then(function(){}, function(){}); else if(n < 100) setTimeout(function(){ hit(n + 1); }, 300); } catch(e){} })(0);   // 12/26: the slip can be up before the library is
   }
-  var tries = 0; (function tick(){ var CFG = window.__BS_ACCOUNT || {};
+    // owner 11/23 12:12 PM ("Once a leg from a slip that someone posted on social loses please take the slip off the site"): the
+    // slip's own link goes with it. Lost on record -> gone. Otherwise, when a leg has kicked off, the page reads the week's box
+    // file and (for games in play or just over) ESPN, and says the slip is off when a leg is known to have lost. A touchdown leg
+    // only the box file calls dead does not count (unsure(): the file has no return touchdowns); what cannot be read shows the slip.
+    var cols = 'id,handle,title,week,legs,fd_odds,last_ko', gone = function(t){ box.innerHTML = '<div class="none">' + t + ' <a href="/social/" style="color:var(--ink)">See what is open →</a></div>'; };
+  function gotPost(r){
+    if(!r || r.error || !r.data){ gone('This post is gone - a slip leaves Tailgate once a leg loses or its games end.'); return; }
+    var d = r.data, LOST = 'This slip is off Tailgate - one of its legs lost.'; (d.legs || []).forEach(function(l){ if(l && l.ko) l.ko = +l.ko; });
+    if(d.result === 'lost'){ gone(LOST); return; }
+    var row = {week: d.week, title: d.title || ('@' + d.handle + '\'s slip'), legs: d.legs || [], fd_odds: d.fd_odds, link: null, result: d.result || null, handle: d.handle};
+    var show = function(){ withMap(row, function(m, st, again){ render(row, m, st, again); }); }, now = Date.now();
+    if(d.result || !(d.legs || []).some(function(l){ return l && l.ko && now >= l.ko; })){ show(); return; }   // on record as a winner, or nothing has kicked off
+    fileRead(d.week).then(function(){ return liveRead(d.legs, 4, 4000); }).then(function(){
+      if((d.legs || []).some(function(l){ return gradeLeg(l) === 'dead' && !unsure(l); })) gone(LOST); else show(); }).then(null, show);
+  }
+  function gotLink(r){
+    if(r.error){ box.innerHTML = '<div class="none">' + (/relation|does not exist/i.test(r.error.message) ? 'Short links are still being set up - try again soon.' : esc(r.error.message)) + '</div>'; return; }
+    if(!r.data){ box.innerHTML = '<div class="none">No slip at this link. <a href="/build/" style="color:var(--ink)">Build one →</a></div>'; return; }
+    withMap(r.data, function(m, st, again){ render(r.data, m, st, again); });
+  }
+  var in_ = false; function got(r){ if(in_) return; in_ = true; (post ? gotPost : gotLink)(r); }
+  var tries = 0; function tick(){ var CFG = window.__BS_ACCOUNT || {}; if(in_) return;
     if(window.supabase && CFG.url){
       var sb = window.supabase.createClient(CFG.url, CFG.key);
-      if(post){
-        // owner 11/23 12:12 PM ("Once a leg from a slip that someone posted on social loses please take the slip off the site"): the
-        // slip's own link goes with it. Lost on record -> gone. Otherwise, when a leg has kicked off, the page reads the week's box
-        // file and (for games in play or just over) ESPN, and says the slip is off when a leg is known to have lost. A touchdown leg
-        // only the box file calls dead does not count (unsure(): the file has no return touchdowns); what cannot be read shows the slip.
-        var cols = 'id,handle,title,week,legs,fd_odds,last_ko', gone = function(t){ box.innerHTML = '<div class="none">' + t + ' <a href="/social/" style="color:var(--ink)">See what is open →</a></div>'; };
-        var one = function(c){ return sb.from('feed_posts').select(c).eq('id', +post).maybeSingle(); };
-        one(cols + ',result').then(function(r){ return r && r.error ? one(cols) : r; }).then(function(r){   // a database without the result column
-          if(!r || r.error || !r.data){ gone('This post is gone - a slip leaves Tailgate once a leg loses or its games end.'); return; }
-          var d = r.data, LOST = 'This slip is off Tailgate - one of its legs lost.'; (d.legs || []).forEach(function(l){ if(l && l.ko) l.ko = +l.ko; });
-          if(d.result === 'lost'){ gone(LOST); return; }
-          var row = {week: d.week, title: d.title || ('@' + d.handle + '\'s slip'), legs: d.legs || [], fd_odds: d.fd_odds, link: null, result: d.result || null, handle: d.handle};
-          var show = function(){ withMap(row, function(m, st, again){ render(row, m, st, again); }); }, now = Date.now();
-          if(d.result || !(d.legs || []).some(function(l){ return l && l.ko && now >= l.ko; })){ show(); return; }   // on record as a winner, or nothing has kicked off
-          fileRead(d.week).then(function(){ return liveRead(d.legs, 4, 4000); }).then(function(){
-            if((d.legs || []).some(function(l){ return gradeLeg(l) === 'dead' && !unsure(l); })) gone(LOST); else show(); }).then(null, show);
-        }); return; }
-      sb.from('short_links').select('code,week,title,legs,fd_odds,link').eq('code', code).maybeSingle().then(function(r){
-        if(r.error){ box.innerHTML = '<div class="none">' + (/relation|does not exist/i.test(r.error.message) ? 'Short links are still being set up - try again soon.' : esc(r.error.message)) + '</div>'; return; }
-        if(!r.data){ box.innerHTML = '<div class="none">No slip at this link. <a href="/build/" style="color:var(--ink)">Build one →</a></div>'; return; }
-        withMap(r.data, function(m, st, again){ render(r.data, m, st, again); });
-      }); return; }
-    if(++tries < 60) setTimeout(tick, 100); else box.innerHTML = '<div class="none">Could not load the slip - check your connection and reload.</div>'; })();
+      if(post){ var one = function(c){ return sb.from('feed_posts').select(c).eq('id', +post).maybeSingle(); };
+        one(cols + ',result').then(function(r){ return r && r.error ? one(cols) : r; }).then(got); return; }   // a database without the result column
+      sb.from('short_links').select('code,week,title,legs,fd_odds,link').eq('code', code).maybeSingle().then(got); return; }
+    if(++tries < 60) setTimeout(tick, 100); else box.innerHTML = '<div class="none">Could not load the slip - check your connection and reload.</div>'; }
+  // the page's head has already asked (EARLY_JS); with no answer from it, or none after eight seconds, ask through the account library
+  if(window.__BSB){ var late = setTimeout(tick, 8000); window.__BSB.then(function(d){ clearTimeout(late); if(d) got({data: d}); else tick(); }); } else tick();
 })();</script><script>(function(){
   function sameSet(a, b){ if(a.length !== b.length) return false; var m = {}; a.forEach(function(k){ m[k] = 1; }); return b.every(function(k){ return m[k]; }); }
   function get(w){ try { var a = JSON.parse(localStorage.getItem('bs_slips_w' + w) || '[]'); return Array.isArray(a) ? a : []; } catch(e){ return []; } }

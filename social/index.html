@@ -76,6 +76,8 @@ a{color:var(--ink)}
 /* a gift-wrapped Christmas slip (seriescard.gift_wrap): room over the row for its bow, the thief between the foot's two ends */
 .soc .hrow:has(.gift){padding-top:26px} .soc .hfoot .gfx{right:40%;bottom:0;height:48px}
 @media (min-width:761px){ .soc .hcard,.soc .hcard:only-child{flex-basis:360px} }
+.soc .hrow .post{flex:0 0 93%;box-sizing:border-box;scroll-snap-align:start;display:flex;flex-direction:column;margin:0} .soc .hrow .post:only-child{flex-basis:100%} .soc .hrow .post .pf{display:grid;margin-top:auto} .soc .hrow .post .pa{display:grid} .soc .hrow .post .pa a,.soc .hrow .post .pa button{min-width:0;padding:5px 8px} .soc .hrow .post .pm{gap:0 6px} .soc .hrow .post .pm .pl{gap:10px}
+@media (min-width:761px){ .soc .hrow .post,.soc .hrow .post:only-child{flex-basis:360px} }
 @media (hover:hover) and (pointer:fine){ .soc .house .hrow{scrollbar-width:thin;scrollbar-color:var(--line) transparent;padding-bottom:8px} .soc .house .hrow::-webkit-scrollbar{display:block;height:8px} .soc .house .hrow::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px} }   /* a mouse has no swipe: give it the bar */
 .soc .skel{display:block;height:92px;border-radius:14px;margin:0 0 10px;background:linear-gradient(90deg,var(--card) 25%,var(--line) 50%,var(--card) 75%);background-size:200% 100%;animation:bsskel 1.2s ease-in-out infinite} @keyframes bsskel{0%{background-position:200% 0}100%{background-position:-200% 0}} @media (prefers-reduced-motion:reduce){.soc .skel{animation:none}}
 .soc a:active,.soc button:active{transform:scale(.98)}
@@ -307,6 +309,7 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
   <div class="row"><button type="button" id="savx">Close</button></div>
  </section>
  <section class="house"><div class="fhd"><h2>House slips</h2><p class="lede">Picked by BetSweep</p></div><div class="hrow" tabindex="0" role="group" aria-label="House slips, swipe to see each"><article class="hcard" id="h16-9"><header><div><small>Daily Sweep</small><h3>NBA Sat 12/26</h3></div><span class="px">+302</span></header><ul><li data-i="0"><span class="dot"></span><span>Cameron Boozer <i class="ltm">MEM</i> · Assists 3+</span><em>-166</em></li><li data-i="1"><span class="dot"></span><span>Desmond Bane <i class="ltm">ORL</i> · Threes Made 3+</span><em>-186</em></li><li data-i="2"><span class="dot"></span><span>IND to win (IND @ UTAH) · NBA Moneyline</span><em>-158</em></li></ul><div class="hfoot"><span class="hst open" data-pre="3 legs">3 legs</span><a href="/today/#promo-16-9">See it on Today</a></div><div class="hacts"><a class="tail" href="https://sportsbook.fanduel.com/addToBetslip?marketId[0]=42.636942306&amp;selectionId[0]=90748927&amp;marketId[1]=42.636932900&amp;selectionId[1]=26969962&amp;marketId[2]=42.636502614&amp;selectionId[2]=237481" target="_blank" rel="noopener" aria-label="Tail on FanDuel">FanDuel</a><a class="bk dk" href="https://sportsbook.draftkings.com/?outcomes=0QA400046972%232416921052_13L42648Q1-1776130718Q20+0QA400034384%232416861943_13L42648Q1-1551344353Q20+0ML87798322_3" target="_blank" rel="noopener" aria-label="Tail on DraftKings">DraftKings</a><a class="bk hr" href="hardrock://betslip/4024560749906100626,6393980699713601936,5230601278305993114" target="_blank" rel="noopener" aria-label="Tail on Hard Rock">Hard Rock</a></div><p class="hmv">FanDuel moved a line after we posted this. Its button now opens Cameron Boozer assists 4+ (+112), not 3+.</p></article><article class="hcard" id="h16-14"><header><div><small>House slip</small><h3>O Skoly Night</h3></div><span class="px"></span></header><ul><li data-i="0"><span class="dot"></span><span><i class="hm" data-hm="MIN" role="img" aria-label="MIN"></i>Kirk Cousins <i class="ltm">MIN</i> 250+ passing yards</span><em>+100</em></li><li data-i="1"><span class="dot"></span><span><i class="hm" data-hm="MIN" role="img" aria-label="MIN"></i>Jordan Addison <i class="ltm">MIN</i> 40+ receiving yards</span><em>-198</em></li><li data-i="2"><span class="dot"></span><span>MIN -7.5 (Spread)</span><em>+102</em></li></ul><div class="hfoot"><span class="hst open" data-pre="graded chance about 22%">graded chance about 22%</span><a href="/today/#promo-16-14">See it on Today</a></div><div class="hacts"><a class="tail" href="https://sportsbook.fanduel.com/addToBetslip?marketId[0]=42.636149891&amp;selectionId[0]=40905932&amp;marketId[1]=42.636149920&amp;selectionId[1]=48335526&amp;marketId[2]=42.636147800&amp;selectionId[2]=12213232" target="_blank" rel="noopener" aria-label="Tail on FanDuel">FanDuel</a><a class="bk dk" href="https://sportsbook.draftkings.com/?outcomes=0QA399336741%232413202209_13L88808Q1-2079442314Q20+0QA399336457%232413200476_13L88808Q1627513418Q20+0HC87778357N750_1" target="_blank" rel="noopener" aria-label="Tail on DraftKings">DraftKings</a><a class="bk hr" href="hardrock://betslip/2059656912372367757,373359499632837000,4923125465119588749" target="_blank" rel="noopener" aria-label="Tail on Hard Rock">Hard Rock</a></div></article><article class="hcard" id="h16-13"><header><div><small>House slip</small><h3>Three Wise Men</h3></div><span class="px">+361</span></header><ul><li data-i="0"><span class="dot"></span><span>RJ Barrett <i class="ltm">TOR</i> · Assists 4+</span><em>-112</em></li><li data-i="1"><span class="dot"></span><span>Jordan Addison <i class="ltm">MIN</i> · Receiving Yards 40+</span><em>-198</em></li><li data-i="2"><span class="dot"></span><span>Cameron Boozer <i class="ltm">MEM</i> · Rebounds 6+</span><em>-162</em></li></ul><div class="hfoot"><span class="hst open" data-pre="model 25% to hit">model 25% to hit</span><a href="/today/#promo-16-13">See it on Today</a></div><div class="hacts"><a class="tail" href="https://sportsbook.fanduel.com/addToBetslip?marketId[0]=42.636932824&amp;selectionId[0]=24729449&amp;marketId[1]=42.636149920&amp;selectionId[1]=48335526&amp;marketId[2]=42.636939060&amp;selectionId[2]=91099691" target="_blank" rel="noopener" aria-label="Tail on FanDuel">FanDuel</a><a class="bk dk" href="https://sportsbook.draftkings.com/?outcomes=0QA400034096%232416861393_13L42648Q1-1851975937Q20+0QA399336457%232413200476_13L88808Q1627513418Q20+0QA400047283%232416922429_13L42648Q1-1108369128Q20" target="_blank" rel="noopener" aria-label="Tail on DraftKings">DraftKings</a><a class="bk hr" href="hardrock://betslip/4489872851010191756,373359499632837000,5371482560018907538" target="_blank" rel="noopener" aria-label="Tail on Hard Rock">Hard Rock</a></div></article></div></section><script>window.__BS_HOUSE = [{"id":"16-14","legs":[{"g":"MIN-WAS","ko":1798333200000.0,"o":100.0,"pl":"Kirk Cousins","m":"Passing Yards","ln":250.0},{"g":"MIN-WAS","ko":1798333200000.0,"o":-198.0,"pl":"Jordan Addison","m":"Receiving Yards","ln":40.0},{"g":"MIN-WAS","ko":1798333200000.0,"o":102.0,"pl":"MIN -7.5","m":"Spread","ln":-7.5,"gl":{"k":"M","side":"MIN"}}]}];</script>
+ <section class="house" id="botsec" hidden><div class="fhd"><h2>sweeper101’s slips</h2><p class="lede">Picked by our AI account</p></div><div class="hrow" id="botrow" tabindex="0" role="group" aria-label="sweeper101’s slips, swipe to see each"></div></section>
  <div class="sfown" id="sfown" hidden></div>
  <div class="fhd" id="crowdh"><h2>From the crowd</h2><p class="lede" id="feedinfo"></p></div>
  <div class="seg"><button type="button" data-s="top">Top</button> <button type="button" data-s="new">New</button> <button type="button" data-s="following">Following</button> <button type="button" data-s="cashed">Cashed</button> <button type="button" data-s="sharp">Sharps</button></div>
@@ -332,7 +335,7 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
   var sort = 'top', POSTS = [], MYV = {}, A = null, G = {}, BOX = {}, FIRST = {}, SUMOK = {};
   // alpha step 2 (11/16, after the owner ran sql/social_v3.sql): people. V3 turns false if the database does not have the new columns,
   // and the page then behaves exactly as before.
-  var V3 = true, PROF = {}, HOT = {}, HOT_DAYS = 7, MYT = {}, MYRX = {}, FOL = {}, VIEW = null, UPOSTS = null;
+  var V3 = true, BOTS = {}, PROF = {}, HOT = {}, HOT_DAYS = 7, MYT = {}, MYRX = {}, FOL = {}, VIEW = null, UPOSTS = null;
   // alpha step 5 (11/16): a game card on Boards links here with #g=<game>; the feed then shows only slips with a leg in that game
   var GF = (function(){ var m = location.hash.match(/^#g=([A-Z]{2,3}-[A-Z]{2,3})$/); return m ? m[1] : null; })();
   function inGame(p){ if(!GF) return true; var alt = GF.split('-').reverse().join('-'); return (p.legs || []).some(function(l){ return !isX(l) && (l.g === GF || l.g === alt); }); }
@@ -547,22 +550,33 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
   }
   function sig(){ return sort + '|' + POSTS.map(function(p){ var x = stateOf(p); return p.id + x.st + x.hits + (held(p) ? 'h' : '') + (MYV[p.id] ? 'v' : '') + p.score + (MYT[p.id] ? 't' : '') + (p.tails || 0) + (MYRX[p.id] || '') + JSON.stringify(p.rx || {}) + (FOL[p.user_id] ? 'f' : ''); }).join(',') + '|' + (LAST ? LAST.posts.length : '-') + '|' + (ALLW ? ALLW.length : '-'); }
   var SIG = null;
+  /* 12/26 owner ("We can make sweeper 101s bets on tailgate sliding sideways instead of down as well"): the AI account's open slips are a
+     swipe row of their own over the crowd, next to start first, and the list under "From the crowd" is people only. One game's slips (GF)
+     and a profile keep everybody in one list; what he has cashed stays under Cashed. */
+  function inRow(p){ return !GF && !!BOTS[p.user_id]; }
+  function botRow(me){
+    var sec = document.getElementById('botsec'), row = document.getElementById('botrow'); if(!sec || !row) return;
+    var ps = VIEW || GF ? [] : POSTS.filter(function(p){ if(!inRow(p)) return false; if(held(p)){ holdTimer(); return false; } var st = fate(p); return st === 'open' || st === 'live'; })
+      .sort(function(a, b){ return new Date(a.first_ko) - new Date(b.first_ko); });
+    var x = row.scrollLeft; row.innerHTML = ps.map(function(p){ return card(p, me); }).join(''); sec.hidden = !ps.length; row.scrollLeft = x;   // a redraw keeps the reader's place
+  }
   function render(){ setTimeout(cashPop, 60);
-    var hb = document.querySelector('.soc .house'); if(hb) hb.hidden = false;   // 12/26: the row is a section of its own, so it stays on every tab; a profile or one game's slips put it away
+    var hb = document.querySelector('.soc .house:not(#botsec)'); if(hb) hb.hidden = false;   // 12/26: the row is a section of its own, so it stays on every tab; a profile or one game's slips put it away
     var ch = document.getElementById('crowdh'); if(ch) ch.hidden = !!VIEW;
+    botRow(A && A.user ? A.user.id : null);
     if(VIEW){ SIG = null; if(hb) hb.hidden = true; profile(); return; }
     if(sort === 'sharp'){ SIG = null; sharps(); return; }
     SIG = sig();
     var me = A && A.user ? A.user.id : null, by = sort === 'new' ? function(a, b){ return new Date(b.created_at) - new Date(a.created_at); } : function(a, b){ return (b.score - a.score) || (new Date(b.created_at) - new Date(a.created_at)); };
-    var open = [], won = [], wait = 0;   // owner 11/23: nothing else is drawn - see fate()
-    POSTS.filter(inGame).sort(by).forEach(function(p){ if(held(p)){ wait++; return; } var st = fate(p); if(st === 'cashed') won.push(p); else if(st === 'open' || st === 'live') open.push(p); });
+    var open = [], won = [], wait = 0, up = 0;   // owner 11/23: nothing else is drawn - see fate()
+    POSTS.filter(inGame).sort(by).forEach(function(p){ if(held(p)){ if(!inRow(p)) wait++; return; } var st = fate(p); if(st === 'cashed') won.push(p); else if(inRow(p)) up++; else if(st === 'open' || st === 'live') open.push(p); });
     if(wait) holdTimer();
     var SK = wait ? SKEL : '';
     if(sort === 'following'){
       var mine = open.filter(function(p){ return FOL[p.user_id]; }), nf = Object.keys(FOL).length;
       info.textContent = !me ? 'Sign in to follow people' : nf ? 'Open slips from the ' + nf + ' ' + (nf === 1 ? 'person' : 'people') + ' you follow' : 'You are not following anyone yet';
       list.innerHTML = mine.length ? mine.map(function(p){ return card(p, me); }).join('') + SK : wait ? SK
-        : '<div class="empty"><b>' + (!me ? 'Follow the people whose slips you like.' : nf ? 'Nobody you follow has an open slip.' : 'Nobody followed yet.') + '</b>' + (!me ? 'Sign in, then tap a name on any slip to see their record and follow them.' : 'Tap a name on any slip to see their record and follow them.') + '<a class="act" href="#" data-go="top">See the top slips</a></div>';
+        : '<div class="empty"><b>' + (!me ? 'Follow the people whose slips you like.' : nf ? 'Nobody you follow has an open slip' + (up && Object.keys(FOL).some(function(u){ return BOTS[u]; }) ? ' besides sweeper101, in the row above.' : '.') : 'Nobody followed yet.') + '</b>' + (!me ? 'Sign in, then tap a name on any slip to see their record and follow them.' : 'Tap a name on any slip to see their record and follow them.') + '<a class="act" href="#" data-go="top">See the top slips</a></div>';
       return;
     }
     won.sort(function(a, b){ return (+b.fd_odds || 0) - (+a.fd_odds || 0); });
@@ -630,7 +644,7 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
   function pick(){ var f = document.getElementById('pedit'); if(!f) return null; var a = document.activeElement;
     return {c: (f.querySelector('input[name=c]:checked') || {}).value, e: (f.querySelector('input[name=e]:checked') || {}).value, h: f.h.value, foc: a && a.id === 'peh' ? [a.selectionStart, a.selectionEnd] : null}; }
   function pvw(){ var k = pick(), a = list.querySelector('.prof .phd > .av'); if(!k || !a) return;
-    var em = k.e || '', h = (k.h || '').replace(/^\s+|\s+$/g, '') || (PROF[A.user.id] || {}).handle || 'user';
+    var em = k.e || '', h = (k.h || '').replace(/^[\s@]+|\s+$/g, '') || (PROF[A.user.id] || {}).handle || 'user';
     a.className = 'av big c' + (+k.c || 0) + (em ? ' em' : ''); a.textContent = em || inits(h); }
   function put(k){ var f = document.getElementById('pedit'); if(!f || !k) return;
     [['c', k.c], ['e', k.e]].forEach(function(x){ if(x[1] == null) return; [].forEach.call(f.querySelectorAll('input[name=' + x[0] + ']'), function(i){ i.checked = i.value === x[1]; }); });
@@ -640,14 +654,14 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
   list.addEventListener('change', function(e){ var t = e.target; if(t && t.form && t.form.id === 'pedit' && (t.name === 'c' || t.name === 'e')) pvw(); });
   list.addEventListener('input', function(e){ if(e.target && e.target.id === 'peh') pvw(); });
   function editForm(h){ var q = PROF[A.user.id] || {}, c = q.color == null ? hcol({user_id: A.user.id, handle: h}) : q.color;
-    return '<form class="pedit" id="pedit" autocomplete="off"><label for="peh">Username</label><input id="peh" name="h" value="' + esc(h) + '" maxlength="20" inputmode="text" autocapitalize="off" spellcheck="false">' +
+    return '<form class="pedit" id="pedit" autocomplete="off"><label for="peh">Username</label><input id="peh" name="h" value="' + esc(h) + '" maxlength="21" inputmode="text" autocapitalize="off" spellcheck="false">' +
       '<p class="hint">3 to 20 letters, numbers or underscores. You can change it once every 30 days.</p>' +
       '<fieldset><legend>Colour</legend><div class="sw">' + [0,1,2,3,4,5,6,7].map(function(i){ return '<label><input type="radio" name="c" value="' + i + '"' + (i === c ? ' checked' : '') + '><i class="av c' + i + '" aria-hidden="true"></i><span class="sr">Colour ' + (i + 1) + '</span></label>'; }).join('') + '</div></fieldset>' +
       '<fieldset><legend>Avatar</legend><div class="em"><label><input type="radio" name="e" value=""' + (!q.emoji ? ' checked' : '') + '><i>Aa</i><span class="sr">My initials</span></label>' + EMOJI.map(function(x){ return '<label><input type="radio" name="e" value="' + x + '"' + (q.emoji === x ? ' checked' : '') + '><i>' + x + '</i></label>'; }).join('') + '</div></fieldset>' +
       '<fieldset><legend>Team</legend><div class="em">' + TEAMS.map(function(t){ return '<label title="' + t[0] + '"><input type="radio" name="e" value="' + t[1] + '"' + (q.emoji === t[1] ? ' checked' : '') + '><i>' + t[1] + '</i><span class="sr">' + t[0] + '</span></label>'; }).join('') + '</div></fieldset>' +
       '<p class="msg" id="pemsg" role="status"></p><div class="pbtn"><button type="submit" class="sv">Save profile</button><button type="button" data-edit="0">Cancel</button></div></form>'; }
   list.addEventListener('submit', function(e){ if(e.target.id !== 'pedit') return; e.preventDefault();
-    var f = e.target, msg = document.getElementById('pemsg'), h = f.h.value.trim(), c = +(f.querySelector('input[name=c]:checked') || {}).value || 0, em = (f.querySelector('input[name=e]:checked') || {}).value || null, sv = f.querySelector('.sv');
+    var f = e.target, msg = document.getElementById('pemsg'), h = f.h.value.trim().replace(/^@+\s*/, ''), c = +(f.querySelector('input[name=c]:checked') || {}).value || 0, em = (f.querySelector('input[name=e]:checked') || {}).value || null, sv = f.querySelector('.sv');
     if(!/^[A-Za-z0-9_]{3,20}$/.test(h)){ msg.textContent = 'Usernames are 3 to 20 letters, numbers or underscores.'; msg.className = 'msg err'; return; }
     sv.disabled = true; msg.textContent = 'Saving…'; msg.className = 'msg';
     A.client.rpc('feed_profile_set', {p_handle: h, p_color: c, p_emoji: em}).then(function(r){ sv.disabled = false;
@@ -676,6 +690,7 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
     var ids = {}; POSTS.forEach(function(p){ ids[p.user_id] = 1; }); ids = Object.keys(ids); var me = A.user ? A.user.id : null, jobs = [];
     if(!V3 || !ids.length){ done(); return; }
     jobs.push(hotQ().in('user_id', ids).limit(400).then(function(r){ HOT = {}; hotOf(r && r.data); hotOf(POSTS); }));
+    jobs.push(A.client.from('feed_profiles').select('user_id,is_bot').eq('is_bot', true).then(function(r){ if(r && !r.error){ BOTS = {}; (r.data || []).forEach(function(x){ if(x.is_bot === true) BOTS[x.user_id] = 1; }); } }));
     jobs.push(profs(me && ids.indexOf(me) < 0 ? ids.concat([me]) : ids));
     if(me){ var pids = POSTS.map(function(p){ return p.id; });
       jobs.push(A.client.from('feed_tails').select('post_id').eq('user_id', me).in('post_id', pids).then(function(r){ MYT = {}; (r.data || []).forEach(function(x){ MYT[x.post_id] = 1; }); }));
@@ -760,10 +775,11 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
       if(!args) return; [].forEach.call(d.querySelectorAll('button'), function(b){ b.disabled = true; });
       A.client.rpc('mod_act', args).then(function(r){ if(r && r.error){ sfX(); toast('That did not save: ' + (r.error.message || 'try again')); return; }
         toast(args.p_act === 'hide' ? 'Removed' : args.p_act === 'keep' ? 'Kept' : args.p_act === 'ban' ? 'Account banned' : 'Ban lifted'); sfQueue(true); if(args.p_kind === 'post' || args.p_act === 'ban') load(); }, function(){ sfX(); toast('That did not save. Try again.'); }); }); }
-  list.addEventListener('click', function(e){
+  function sfTap(e){
     var m = e.target.closest('[data-more]'); if(m){ e.preventDefault(); sfMenu({pid: +m.getAttribute('data-more') || null, uid: m.getAttribute('data-uid'), h: m.getAttribute('data-h') || 'member'}); return; }
     var ub = e.target.closest('[data-unb]'); if(ub){ sfBlock({uid: ub.getAttribute('data-unb'), h: ub.getAttribute('data-h') || 'member'}, false); return; }
-    if(e.target.closest('[data-blkl]')) sfList(); });
+    if(e.target.closest('[data-blkl]')) sfList(); }
+  [list, document.getElementById('botrow')].forEach(function(b){ if(b) b.addEventListener('click', sfTap); });   // sweeper101's row is outside the feed (12/26)
   document.addEventListener('click', function(e){ if(e.target.closest && e.target.closest('#sfown [data-modq]')) sfReview(); });
   function meBtn(){ var b = document.getElementById('mebtn'); if(b) b.hidden = !(V3 && A && A.user); }
   function load(){
@@ -780,7 +796,7 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
       });
   }
   function needSignIn(){ var s = document.querySelector('#bsacct button'); if(s) s.click(); }
-  list.addEventListener('click', function(e){
+  function onTap(e){
     var go = e.target.closest('[data-go]'); if(go){ e.preventDefault(); if(go.dataset.go === 'back') closeUser(); else if(go.dataset.go === 'allgames'){ GF = null; try { history.replaceState({}, '', location.pathname); } catch(e2){} render(); } else { var tb = document.querySelector('.soc .seg button[data-s="' + go.dataset.go + '"]'); if(tb) tb.click(); } return; }
     var hu = e.target.closest('b.h[data-u]'); if(hu){ openUser(hu.dataset.u); return; }
     var ed = e.target.closest('[data-edit]'); if(ed){ EDIT = ed.dataset.edit === '1'; render(); if(EDIT){ var i0 = document.getElementById('peh'); if(i0) i0.focus(); } return; }
@@ -831,7 +847,8 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
         if(Object.keys(gm).length) localStorage.setItem('bs_slipg_w' + W, JSON.stringify(gm)); else localStorage.removeItem('bs_slipg_w' + W); } catch(err){}
       location.href = '/build/'; return; }
     if(del){ if(!confirmInline(del, 'Delete?')) return; A.client.from('feed_posts').delete().eq('id', +del.dataset.del).then(function(r){ if(!r.error){ POSTS = POSTS.filter(function(x){ return x.id !== +del.dataset.del; }); render(); } }); return; }
-  });
+  }
+  [list, document.getElementById('botrow')].forEach(function(b){ if(b) b.addEventListener('click', onTap); });
   function confirmInline(b, q){ if(b.dataset.armed) return true; b.dataset.armed = 1; var t = b.textContent; b.textContent = q + ' tap again'; setTimeout(function(){ delete b.dataset.armed; if(!b.disabled) b.textContent = t; }, 3000); return false; }
   document.querySelectorAll('.soc .seg button').forEach(function(b){ b.classList.toggle('on', b.dataset.s === sort); b.addEventListener('click', function(){ sort = b.dataset.s; try { localStorage.setItem('bs_social_sort', sort); } catch(e){}
     document.querySelectorAll('.soc .seg button').forEach(function(x){ x.classList.toggle('on', x === b); }); if(VIEW){ VIEW = null; try { history.replaceState({}, '', location.pathname); } catch(e){} } render(); }); });
@@ -997,17 +1014,18 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
 <script>(function(){
   /* 11/30: the AI picks account (sweeper101) wears an AI badge, and a post's "take" (a line under the title, sql/bot_v1.sql) shows on its card.
      Both are read on their own so the feed still works before that SQL is run. */
-  var feed = document.getElementById('feed'), BOT = null, TAKE = {}, asked = {};
+  var ROOTS = ['feed', 'botrow'].map(function(i){ return document.getElementById(i); }).filter(Boolean), feed = ROOTS[0], BOT = null, TAKE = {}, asked = {};
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); }
   function client(cb, n){ n = n || 0; if(window.bsAccount && window.bsAccount.client) return cb(window.bsAccount.client); if(n < 60) setTimeout(function(){ client(cb, n + 1); }, 200); }
-  function deco(){ if(!feed) return; [].forEach.call(feed.querySelectorAll('article.post[data-id]'), function(a){ var id = a.getAttribute('data-id'), h = a.querySelector('.who b');
+  function arts(){ return ROOTS.reduce(function(o, r){ return o.concat([].slice.call(r.querySelectorAll('article.post[data-id]'))); }, []); }
+  function deco(){ if(!feed) return; arts().forEach(function(a){ var id = a.getAttribute('data-id'), h = a.querySelector('.who b');
       var u = h && h.getAttribute('data-u'); if(BOT && h && (BOT[u] || BOT['@' + h.textContent.replace(/^@/, '').toLowerCase()]) && !a.querySelector('.ai')) h.insertAdjacentHTML('afterend', '<span class="ai" title="BetSweep’s AI picks account, not a person">AI</span>');
       if(TAKE[id] && !a.querySelector('.take')){ var ph = a.querySelector('.ph'); if(ph) ph.insertAdjacentHTML('afterend', '<p class="take">' + esc(TAKE[id]) + '</p>'); } }); }
-  function more(){ if(!feed) return; var ids = [].map.call(feed.querySelectorAll('article.post[data-id]'), function(a){ return a.getAttribute('data-id'); }).filter(function(id){ return !asked[id]; });
+  function more(){ if(!feed) return; var ids = arts().map(function(a){ return a.getAttribute('data-id'); }).filter(function(id){ return !asked[id]; });
     if(!ids.length) return deco(); ids.forEach(function(id){ asked[id] = 1; });
     client(function(C){ try { C.from('feed_posts').select('id,take').in('id', ids).then(function(r){ if(r && !r.error) (r.data || []).forEach(function(x){ if(x.take) TAKE[x.id] = x.take; }); deco(); }, function(){}); } catch(e){} }); }
   client(function(C){ try { C.from('feed_profiles').select('user_id,handle,is_bot').eq('is_bot', true).then(function(r){ BOT = {}; if(r && !r.error) (r.data || []).forEach(function(x){ if(x.is_bot === true){ BOT[x.user_id] = 1; BOT['@' + String(x.handle).toLowerCase()] = 1; } }); deco(); }, function(){}); } catch(e){} });
-  var T = null; if(feed && window.MutationObserver) new MutationObserver(function(){ clearTimeout(T); T = setTimeout(more, 120); }).observe(feed, {childList: true, subtree: true});
+  var T = null; if(feed && window.MutationObserver){ var MO = new MutationObserver(function(){ clearTimeout(T); T = setTimeout(more, 120); }); ROOTS.forEach(function(r){ MO.observe(r, {childList: true, subtree: true}); }); }
 })();</script><script>(function(){
   var $ = function(id){ return document.getElementById(id); }, btn = $('shotbtn'), box = $('shot'), f = $('shotf'), out = $('shotout'); if(!btn || !box) return;
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); }
