@@ -1,60 +1,8 @@
 {
  "news": [],
  "week": 16,
- "built": "Fri 12/25 5:38 PM",
- "checked": "2026-12-26T00:12:32Z",
- "legs_checked": 1425,
- "moves": [
-  {
-   "key": "Cooper Kupp|Longest Reception|20",
-   "pl": "Cooper Kupp",
-   "m": "Longest Reception",
-   "ln": 20.0,
-   "gid": "LA-SEA",
-   "ko": 1798247700000,
-   "built": 280,
-   "now": 220.0,
-   "pts": 4.9,
-   "p": 0.2418,
-   "value": false,
-   "dir": "SHORTENED",
-   "tier": "",
-   "pulled": "2026-12-25 17:48",
-   "detail": "Cooper Kupp long rec 20+: FanDuel +280 at build -> +220 now (+4.9 implied pts toward the model)"
-  },
-  {
-   "key": "AJ Barner|Longest Reception|15",
-   "pl": "AJ Barner",
-   "m": "Longest Reception",
-   "ln": 15.0,
-   "gid": "LA-SEA",
-   "ko": 1798247700000,
-   "built": 260,
-   "now": 210.0,
-   "pts": 4.5,
-   "p": 0.2561,
-   "value": false,
-   "dir": "SHORTENED",
-   "tier": "",
-   "pulled": "2026-12-25 17:48",
-   "detail": "AJ Barner long rec 15+: FanDuel +260 at build -> +210 now (+4.5 implied pts toward the model)"
-  },
-  {
-   "key": "Cooper Kupp|Receiving Yards|50",
-   "pl": "Cooper Kupp",
-   "m": "Receiving Yards",
-   "ln": 50.0,
-   "gid": "LA-SEA",
-   "ko": 1798247700000,
-   "built": 550,
-   "now": 410.0,
-   "pts": 4.2,
-   "p": 0.147,
-   "value": false,
-   "dir": "SHORTENED",
-   "tier": "",
-   "pulled": "2026-12-25 17:48",
-   "detail": "Cooper Kupp rec yds 50+: FanDuel +550 at build -> +410 now (+4.2 implied pts toward the model)"
-  }
- ]
+ "built": "Fri 12/25 6:22 PM",
+ "checked": "2026-12-26T00:42:20Z",
+ "legs_checked": 1423,
+ "moves": []
 }
