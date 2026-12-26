@@ -1,8 +1,8 @@
 {
  "news": [],
- "week": 16,
- "built": "Fri 12/25 9:44 PM",
- "checked": "2026-12-26T04:12:19Z",
- "legs_checked": 1300,
+ "week": null,
+ "built": null,
+ "checked": "2026-12-26T04:42:20Z",
+ "legs_checked": 0,
  "moves": []
 }
