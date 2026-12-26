@@ -72,7 +72,7 @@ a{color:var(--ink)}
 .bl .go a,.bl .go button{display:block;text-align:center;padding:14px 16px;border-radius:10px;font:inherit;font-weight:700;font-size:16px;text-decoration:none;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 .bl .go a.fd{background:#1493ff;border-color:#1493ff;color:#fff;font-size:18px}
 /* owner 10/30: DraftKings + Hard Rock on every short-link page */
-.bl .go .bks{display:grid;grid-template-columns:1fr 1fr;gap:8px} .bl .go .bks[hidden]{display:none} .bl .go .bks a:only-child{grid-column:1/-1}
+.bl .go .bks{display:grid;grid-template-columns:1fr 1fr;gap:8px} .bl .go .bks[hidden]{display:none} .bl .go .bks a:only-child{grid-column:1/-1} .bl .go #blbooks{display:grid;gap:8px} .bl .go #blbooks:empty{display:none} .bl .go .bks a small{display:block;font-size:12px;font-weight:600;opacity:.85}
 .bl .go a.dk{background:#53d337;border-color:#53d337;color:#0b1a07} .bl .go a.hr{background:#5b2d8e;border-color:#5b2d8e;color:#fff}
 .bl .go .bknote{margin:-2px 0 0;font-size:11.5px;color:var(--mute);line-height:1.4;text-align:center}
 .bl .go .row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px} .bl .go button.sv{border-color:var(--red)} .bl .go button.sv.on{background:var(--red);color:#fff}
@@ -342,19 +342,41 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
   function lnTxt(l){ if(l.gl) return l.ms || l.m; if(l.m === 'Anytime TD') return 'anytime TD'; if(l.m === 'First TD') return 'first TD'; if(/^\d\+ TD$/.test(l.m)) return l.m; var n = l.ln == null ? '' : (l.u ? 'under ' + l.ln : Math.round(l.ln) + '+'); return ((l.ms || l.m || '').replace(/^Under /i, '').toLowerCase() + ' ' + n).trim(); }
   var BN = {dk: 'DraftKings', hr: 'Hard Rock'};
   function bookUrl(ids, b){ if(!ids.length) return null; if(b === 'dk') return 'https://sportsbook.draftkings.com/?outcomes=' + ids.map(encodeURIComponent).join('+'); return ids.length > 1 ? 'hardrock://betslip/' + ids.join(',') : 'https://share.hardrock.bet/Pt0T/bet?deep_link_value=hardrock://betslip/' + ids[0]; }
+  function at(map, l){ return !map || !l.k ? null : /\|Total\|/.test(l.k) ? map[l.k + '@' + l.g] || null : map[l.k] || null; }   // this week's ids of a leg; a total only by its own game
   function bookBtns(legs, map){   // stored ids first (links made from 10/30 on), else this week's ids from /b/books.json
+    // 12/26: like the slips (12/23) and the Tailgate cards (12/24), a book opens with the legs it has and the note names the ones to add
+    // by hand. Before, one leg a book did not have took that book's button off the page.
     var out = '', notes = [];
-    ['dk', 'hr'].forEach(function(b){ var ids = [], subs = [];
-      var ok = legs.every(function(l){ var x = l[b], q = !x && map && map[l.k] && map[l.k][b] ? {s: map[l.k][b][0], ln: map[l.k][b][2]} : x; if(!q || !q.s) return false; ids.push(q.s); if(q.ln != null) subs.push((l.pl || '') + ' ' + q.ln + (l.gl ? '' : '+')); return true; });
-      if(ok && ids.length){ out += '<a class="' + b + '" href="' + esc(bookUrl(ids, b)) + '" target="_blank" rel="noopener">Bet it on ' + BN[b] + '</a>'; if(subs.length) notes.push(BN[b] + ' uses its nearest line: ' + subs.join('; ') + '.'); } });
+    ['dk', 'hr'].forEach(function(b){ var ids = [], subs = [], miss = [];
+      legs.forEach(function(l){ var x = l[b], m = at(map, l), v = m && m[b], q = x && x.s ? x : v ? {s: v[0], ln: v[2]} : null, nm = isX(l) ? [l.n || l.pl, l.l].filter(Boolean).join(' ') : l.gl ? (l.pl || lnTxt(l)) : (l.pl || '') + ' ' + lnTxt(l);
+        if(!q || !q.s){ miss.push(nm); return; } ids.push(q.s); if(q.ln != null) subs.push((isX(l) ? l.n || l.pl || '' : l.pl || '') + ' ' + q.ln + (l.gl || isX(l) ? '' : '+')); });
+      if(ids.length){ out += '<a class="' + b + '" href="' + esc(bookUrl(ids, b)) + '" target="_blank" rel="noopener">Bet it on ' + BN[b] + (miss.length ? '<small>' + ids.length + ' of ' + legs.length + ' legs</small>' : '') + '</a>';
+        if(miss.length) notes.push('Add by hand at ' + BN[b] + ': ' + miss.join('; ') + '.');
+        if(subs.length) notes.push(BN[b] + ' uses its nearest line: ' + subs.join('; ') + '.'); } });
     if(!out) return '';
     return '<div class="bks">' + out + '</div><p class="bknote">' + esc(notes.join(' ') + (notes.length ? ' ' : '') + 'Prices shown are FanDuel\'s; the other books price the parlay themselves.') + '</p>';
   }
-  var BMAP = null;
-  function withMap(r, cb){ var legs = r.legs || [];
-    if(!post && legs.every(function(l){ return l.dk && l.hr; })) return cb(null);
-    fetch('/b/books.json', {cache: 'no-cache'}).then(function(x){ return x.json(); }).then(function(j){ cb(j && String(j.week) === String(r.week) ? j.m : null); }, function(){ cb(null); }); }
-  function render(r, map){
+  /* 12/26 owner, on a texted Tailgate slip ("There isn't hard rock for this"): both books had all five legs. A post's ids come from
+     /b/books.json, and when that one request failed (a weak signal) the page drew FanDuel alone and said nothing. Now the slip shows
+     after 2.5 seconds at most without waiting for the file, the file is asked for three times, the buttons go in when it lands, and
+     if it never does the page says so with a Try again. st: 'ok' | 'wait' | 'fail'. */
+  function withMap(r, cb){ var legs = r.legs || [], n = 0, up = false, over = false;
+    if(!post && legs.every(function(l){ return l.dk && l.hr; })) return cb(null, 'ok');
+    function say(m, st){ if(over) return; if(st === 'ok') over = true; if(!up){ up = true; cb(m, st, again); } else books(r, m, st, again); }
+    function ask(){ n++; fetch('/b/books.json', {cache: 'no-cache'}).then(function(x){ if(!x.ok) throw new Error(x.status); return x.json(); }).then(function(j){ return j && String(j.week) === String(r.week) ? j.m : null; })
+      .then(function(m){ say(m, 'ok'); }, function(){ if(n < 3){ say(null, 'wait'); setTimeout(ask, n * 1500); } else say(null, 'fail'); }); }
+    function again(){ n = 0; say(null, 'wait'); ask(); }
+    setTimeout(function(){ if(!up) say(null, 'wait'); }, 2500); ask(); }
+  function fdLink(r, map){ var legs = r.legs || [];
+    // FanDuel re-issues prop ids during the week: rebuild the link from this week's ids (books.json) when every leg is there
+    if(map && legs.length && legs.every(function(l){ var m = at(map, l); return m && m.fd; })) r.link = 'https://sportsbook.fanduel.com/addToBetslip?' + legs.map(function(l, i){ return 'marketId[' + i + ']=' + encodeURIComponent(at(map, l).fd[0]) + '&selectionId[' + i + ']=' + encodeURIComponent(at(map, l).fd[1]); }).join('&');
+    else if(!r.link && legs.length && legs.every(function(l){ return l.fd && l.fd.m && l.fd.s; })) r.link = 'https://sportsbook.fanduel.com/addToBetslip?' + legs.map(function(l, i){ return 'marketId[' + i + ']=' + encodeURIComponent(l.fd.m) + '&selectionId[' + i + ']=' + encodeURIComponent(l.fd.s); }).join('&'); }
+  function bookRow(legs, map, st){ return bookBtns(legs, map) + (st === 'wait' ? '<p class="bknote" role="status">Loading DraftKings and Hard Rock\u2026</p>'
+    : st === 'fail' ? '<p class="bknote" role="status">DraftKings and Hard Rock didn\'t load.</p><button type="button" class="bkagain">Try again</button>' : ''); }
+  function books(r, map, st, again){ var el = document.getElementById('blbooks'); if(!el) return;   // no row: the games have started
+    fdLink(r, map); var a = box.querySelector('.go > a.fd'); if(!a && r.link){ a = document.createElement('a'); a.className = 'fd'; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Bet it on FanDuel'; el.parentNode.insertBefore(a, el); } if(a && r.link) a.href = r.link;
+    el.innerHTML = bookRow(r.legs || [], map, st); var t = el.querySelector('.bkagain'); if(t) t.addEventListener('click', again); }
+  function render(r, map, st, again){
     var legs = r.legs || [], W = r.week || '', mixed = legs.some(isX);   // 12/17: a Tailgate post may hold another sport's legs
     var dec = legs.reduce(function(a, l){ return a * (l.o > 0 ? 1 + l.o / 100 : 1 + 100 / -l.o); }, 1);
     var odds = r.fd_odds != null ? r.fd_odds : (legs.every(function(l){ return l.o != null; }) ? Math.round(dec >= 2 ? (dec - 1) * 100 : -100 / (dec - 1)) : null);
@@ -362,9 +384,7 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
     var keys = legs.map(function(l){ return l.k; }).filter(Boolean); var build = keys.length === legs.length ? '/build/?' + legs.map(function(l){ return 'add=' + encodeURIComponent(l.gl && l.g ? l.k + '@' + l.g : l.k); }).join('&') + '&full=1' : '/build/';   // 11/14: game lines carry their game; 12/16 full=1: Easy mode must not send a loaded slip to /easy/
     var last = Math.max.apply(null, legs.map(function(l){ return +l.ko || 0; }));
     var url = post ? 'https://go.betsweep.co/' + post : 'https://betsweep.co/b/?s=' + code;
-    // FanDuel re-issues prop ids during the week: rebuild the link from this week's ids (books.json) when every leg is there
-    if(map && legs.length && legs.every(function(l){ return l.k && map[l.k] && map[l.k].fd; })) r.link = 'https://sportsbook.fanduel.com/addToBetslip?' + legs.map(function(l, i){ return 'marketId[' + i + ']=' + encodeURIComponent(map[l.k].fd[0]) + '&selectionId[' + i + ']=' + encodeURIComponent(map[l.k].fd[1]); }).join('&');
-    else if(!r.link && legs.length && legs.every(function(l){ return l.fd && l.fd.m && l.fd.s; })) r.link = 'https://sportsbook.fanduel.com/addToBetslip?' + legs.map(function(l, i){ return 'marketId[' + i + ']=' + encodeURIComponent(l.fd.m) + '&selectionId[' + i + ']=' + encodeURIComponent(l.fd.s); }).join('&');
+    fdLink(r, map);
     var stext = (r.title ? r.title + ' · ' : '') + legs.length + '-leg parlay' + (odds != null ? ' · FanDuel ' + am(odds) : '');   // owner 11/9: share anywhere
     try { document.title = (r.title || (legs.length + '-leg parlay')) + ' · BetSweep'; } catch(e){}   // audit 11/10: the tab said only "BetSweep"
     // owner 12/6 11:22 PM ("When you share a slip from a winning post on tailgate that's in the past it leads to no where"): once its games
@@ -383,9 +403,10 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
           return '<li' + (won ? ' class="hit"' : '') + '><b>' + (won ? '<i class="ck" aria-label="hit">\u2713</i>' : '') + esc(l.pl) + (l.tm && !l.gl ? ' <i class="ltm">' + esc(l.tm) + '</i>' : '') + '</b><span class="o">' + am(l.o) + '</span><small>' + esc(sub) + '</small>' + (l.p != null ? '<span class="mp">model ' + Math.round(l.p * 100) + '%</span>' : '') + '</li>'; }).join('') + '</ul>'
       + '<div class="pf"><div class="big"><small>' + (won ? 'Paid' : 'FanDuel') + '</small>' + (odds != null ? am(odds) : '<span style="font-size:16px;font-weight:600">price on FanDuel</span>') + '</div><div class="md">' + (done ? (won ? '<b>Cashed</b> at FanDuel\'s price' : 'Final') : p == null ? 'Model price not available for every leg' : p < 0.03 ? '<b>Longshot</b> · model ' + (p < 0.01 ? 'under 1' : Math.round(p * 100)) + '% to hit' : '<b>Model ' + (p * 100).toFixed(1) + '%</b> to hit (legs multiplied)') + '</div></div>'
       + (done ? '<div class="go"><a class="fd" href="/social/">See the open slips on Tailgate</a><div class="row two"><a href="/build/">Build a slip</a><button type="button" class="shb" data-st="' + esc((won ? 'Cashed: ' : '') + stext) + '" data-su="' + esc(url) + '">Share</button></div></div>'
-        : '<div class="go">' + fd + (last && Date.now() > last ? '' : bookBtns(legs, map)) + '<div class="row">' + (mixed ? '' : keys.length === legs.length ? '<button type="button" class="sv" data-slip="' + esc(JSON.stringify({w: +W, n: r.title || (legs.length + '-leg parlay'), k: keys, o: odds, fd: r.link || null})) + '">Save slip</button>' : '') + (mixed ? '<a href="/social/' + (post ? '#p' + esc(post) : '') + '">Save or load it on Tailgate</a>' : '<a href="' + esc(build) + '">Load into the builder</a>') + '<button type="button" class="shb" data-st="' + esc(stext) + '" data-su="' + esc(url) + '">Share</button></div></div>')
+        : '<div class="go">' + fd + (last && Date.now() > last ? '' : '<div id="blbooks">' + bookRow(legs, map, st) + '</div>') + '<div class="row">' + (mixed ? '' : keys.length === legs.length ? '<button type="button" class="sv" data-slip="' + esc(JSON.stringify({w: +W, n: r.title || (legs.length + '-leg parlay'), k: keys, o: odds, fd: r.link || null})) + '">Save slip</button>' : '') + (mixed ? '<a href="/social/' + (post ? '#p' + esc(post) : '') + '">Save or load it on Tailgate</a>' : '<a href="' + esc(build) + '">Load into the builder</a>') + '<button type="button" class="shb" data-st="' + esc(stext) + '" data-su="' + esc(url) + '">Share</button></div></div>')
       + '<p class="svnote" id="svnote" hidden></p><div class="lk">Short link <code>' + esc(url.replace('https://', '')) + '</code><button type="button" data-copy="' + esc(url) + '">Copy</button></div>'
       + '<p class="fn">Made with the <a href="/build/" style="color:var(--ink)">Every Bet</a>. 21+ · information, not advice · 1-800-GAMBLER.</p>';
+    var ag = box.querySelector('.bkagain'); if(ag) ag.addEventListener('click', again);
     root.dataset.code = code; root.dataset.lastKo = last || ''; if(window.bsPaintSave) window.bsPaintSave();
     // 12/16 (new-user list, item 6): one plain line on how the slip is doing, and What's next (firststep.py). Once a game has kicked
     // off the legs are graded here the way Tailgate grades them: the week's box file, then ESPN for games in play.
@@ -419,7 +440,7 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
           var d = r.data, LOST = 'This slip is off Tailgate - one of its legs lost.'; (d.legs || []).forEach(function(l){ if(l && l.ko) l.ko = +l.ko; });
           if(d.result === 'lost'){ gone(LOST); return; }
           var row = {week: d.week, title: d.title || ('@' + d.handle + '\'s slip'), legs: d.legs || [], fd_odds: d.fd_odds, link: null, result: d.result || null, handle: d.handle};
-          var show = function(){ withMap(row, function(m){ render(row, m); }); }, now = Date.now();
+          var show = function(){ withMap(row, function(m, st, again){ render(row, m, st, again); }); }, now = Date.now();
           if(d.result || !(d.legs || []).some(function(l){ return l && l.ko && now >= l.ko; })){ show(); return; }   // on record as a winner, or nothing has kicked off
           fileRead(d.week).then(function(){ return liveRead(d.legs, 4, 4000); }).then(function(){
             if((d.legs || []).some(function(l){ return gradeLeg(l) === 'dead' && !unsure(l); })) gone(LOST); else show(); }).then(null, show);
@@ -427,7 +448,7 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
       sb.from('short_links').select('code,week,title,legs,fd_odds,link').eq('code', code).maybeSingle().then(function(r){
         if(r.error){ box.innerHTML = '<div class="none">' + (/relation|does not exist/i.test(r.error.message) ? 'Short links are still being set up - try again soon.' : esc(r.error.message)) + '</div>'; return; }
         if(!r.data){ box.innerHTML = '<div class="none">No slip at this link. <a href="/build/" style="color:var(--ink)">Build one →</a></div>'; return; }
-        withMap(r.data, function(m){ render(r.data, m); });
+        withMap(r.data, function(m, st, again){ render(r.data, m, st, again); });
       }); return; }
     if(++tries < 60) setTimeout(tick, 100); else box.innerHTML = '<div class="none">Could not load the slip - check your connection and reload.</div>'; })();
 })();</script><script>(function(){
