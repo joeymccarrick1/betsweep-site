@@ -91,6 +91,81 @@
    "st": "Out",
    "ts": "2026-12-25T20:50:18Z",
    "legs": {}
+  },
+  "Michael Mayer|2026-12-26T00:00": {
+   "pl": "Michael Mayer",
+   "tm": "LV",
+   "pos": "TE",
+   "st": "Out",
+   "ts": "2026-12-26T00:00:19Z",
+   "legs": {
+    "Brock Bowers|Receptions|7": {
+     "pl": "Brock Bowers",
+     "m": "Receptions",
+     "ln": 7.0,
+     "built": 126,
+     "p": 0.4034,
+     "first": null,
+     "moved": null,
+     "now": 126.0,
+     "pulled": "2026-12-25 10:48"
+    },
+    "Tre Tucker|Receptions|4": {
+     "pl": "Tre Tucker",
+     "m": "Receptions",
+     "ln": 4.0,
+     "built": 230,
+     "p": 0.3382,
+     "first": null,
+     "moved": null,
+     "now": 230.0,
+     "pulled": "2026-12-25 10:48"
+    },
+    "Tre Tucker|Receiving Yards|25": {
+     "pl": "Tre Tucker",
+     "m": "Receiving Yards",
+     "ln": 25.0,
+     "built": -166,
+     "p": 0.624,
+     "first": null,
+     "moved": null,
+     "now": -166.0,
+     "pulled": "2026-12-25 10:48"
+    },
+    "Brock Bowers|Receiving Yards|150": {
+     "pl": "Brock Bowers",
+     "m": "Receiving Yards",
+     "ln": 150.0,
+     "built": 880,
+     "p": 0.0951,
+     "first": null,
+     "moved": null,
+     "now": 880.0,
+     "pulled": "2026-12-25 10:48"
+    },
+    "Tre Tucker|Longest Reception|15": {
+     "pl": "Tre Tucker",
+     "m": "Longest Reception",
+     "ln": 15.0,
+     "built": -180,
+     "p": 0.6208,
+     "first": null,
+     "moved": null,
+     "now": -180.0,
+     "pulled": "2026-12-25 10:48"
+    },
+    "Brock Bowers|Longest Reception|20": {
+     "pl": "Brock Bowers",
+     "m": "Longest Reception",
+     "ln": 20.0,
+     "built": -340,
+     "p": 0.7414,
+     "first": null,
+     "moved": null,
+     "now": -340.0,
+     "pulled": "2026-12-25 10:48"
+    }
+   }
   }
  }
 }
