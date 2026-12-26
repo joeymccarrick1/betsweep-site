@@ -780,6 +780,30 @@
    "gap": 4.8,
    "p": 0.172,
    "seen": "2026-12-26 10:48"
+  },
+  "Corey Kiner|Anytime TD|1": {
+   "pl": "Corey Kiner",
+   "m": "Anytime TD",
+   "ln": 1,
+   "g": "NE-NYJ",
+   "fd": 600.0,
+   "dk": 450.0,
+   "hr": 475.0,
+   "gap": 3.1,
+   "p": 0.1528,
+   "seen": "2026-12-26 11:47"
+  },
+  "Khalil Herbert|Anytime TD|1": {
+   "pl": "Khalil Herbert",
+   "m": "Anytime TD",
+   "ln": 1.0,
+   "g": "ATL-TB",
+   "fd": 500.0,
+   "dk": 340.0,
+   "hr": 400.0,
+   "gap": 3.3,
+   "p": 0.2068,
+   "seen": "2026-12-26 11:47"
   }
  }
 }
