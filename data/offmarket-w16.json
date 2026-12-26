@@ -756,6 +756,18 @@
    "gap": 3.5,
    "p": 0.1073,
    "seen": "2026-12-25 17:48"
+  },
+  "Brenton Strange|Receiving Yards|40": {
+   "pl": "Brenton Strange",
+   "m": "Receiving Yards",
+   "ln": 40.0,
+   "g": "DAL-JAX",
+   "fd": 188.0,
+   "dk": 148.0,
+   "hr": 165.0,
+   "gap": 3.0,
+   "p": 0.3681,
+   "seen": "2026-12-26 6:48"
   }
  }
 }
