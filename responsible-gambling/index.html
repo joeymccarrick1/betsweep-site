@@ -100,7 +100,7 @@ aside.bslip .bswatch{display:flex;align-items:center;justify-content:center;gap:
 .stdk .sdkx{flex:none;width:36px;height:36px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:16px;line-height:1;cursor:pointer}
 .stdk .sdkp{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch} .stdk .sdkp::-webkit-scrollbar{display:none}
 .stdk .sdkg{flex:0 0 100%;min-width:0;scroll-snap-align:start;padding:2px 12px 10px;box-sizing:border-box}
-.stdk svg{display:block;width:100%;height:auto;overflow:visible}
+.stdk svg{display:block;width:100%;height:auto;overflow:visible} .stdk .sdkup svg{width:15px;height:15px}
 .stdk svg .sdkb{fill:color-mix(in srgb,var(--mute) 38%,transparent)} .stdk svg .sdkb.hit{fill:var(--good)}
 .stdk svg .ln{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:5 4} .stdk svg text{fill:var(--ink);font-size:11px;font-family:inherit} .stdk svg text.x{fill:var(--mute);font-size:11px} .stdk svg text.lt{font-weight:700;font-size:11px}
 .stdk .sdkn{margin:4px 0 8px;font-size:12.5px;color:var(--mute)} .stdk .sdkn b{color:var(--ink)}
@@ -128,7 +128,8 @@ aside.bslip .bswatch{display:flex;align-items:center;justify-content:center;gap:
 .stdk .sdkc button i{font-style:normal;font-weight:500;color:var(--mute);margin-left:6px;font-size:11.5px;font-variant-numeric:tabular-nums}
 .stdk .sdkc button[aria-pressed="true"]{background:var(--ink);color:var(--card,var(--bg));border-color:var(--ink)} .stdk .sdkc button[aria-pressed="true"] i{color:inherit;opacity:.75}
 .stdk .sdkcn small{display:block;margin-top:2px;font-size:11.5px}
-.stdk .sdksh{display:block;margin:6px 0 0;padding:0;min-height:32px;background:none;border:0;color:var(--mute);font:inherit;font-size:12.5px;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer;text-align:left}
+.stdk .sdkbt{margin:4px 0 12px}
+.stdk button.sdksh{display:block;margin:6px 0 0;padding:0;min-height:32px;background:none;border:0;color:var(--mute);font:inherit;font-size:12.5px;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer;text-align:left}
 .stdk .sdkc.scr{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin-right:-10px;padding-right:10px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent)} .stdk .sdkc.scr::-webkit-scrollbar{display:none} .stdk .sdkc.scr button{flex:none}
 .stdk .sdkpc.up{background:color-mix(in srgb,var(--good) 18%,transparent);color:var(--good)}
 .stdk .sdkhw{margin-top:10px} .stdk .sdkhp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 10px;margin:0 0 8px;padding:8px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
@@ -163,7 +164,7 @@ html.stshon{overflow:hidden}
 @media (prefers-reduced-motion: reduce){ .stsh .stdk.big{animation:none} }
 </style>
 
-<link rel="stylesheet" href="/s/site-7c9378b700.css"></head>
+<link rel="stylesheet" href="/s/site-3fe14f79cc.css"></head>
 <body>
 <style>#bssting{position:fixed;inset:0;z-index:2147483000;background:#121e24;display:flex;align-items:center;justify-content:center;opacity:1;transition:opacity .35s ease;cursor:pointer;-webkit-tap-highlight-color:transparent}#bssting.out{opacity:0;pointer-events:none}#bssting video,#bssting img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#121e24}#bssting img{opacity:0;transition:opacity .3s ease}#bssting.still img{opacity:1}#bssting.still video{display:none}@media (min-aspect-ratio:3/4){#bssting video,#bssting img{object-fit:contain}}#bssting span{position:absolute;left:0;right:0;bottom:calc(22px + env(safe-area-inset-bottom));text-align:center;font:600 12px/1 'IBM Plex Sans',system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:rgba(241,232,215,.45)}html.bsstinging{overflow:hidden}</style><script>(function(){try{
 var d=document,w=window,q=location.search,force=/[?&]sting(&|=|$)/.test(q),ls=null,ss=null,t0=0;
@@ -525,13 +526,16 @@ document.addEventListener('click', function(e){
     function simpage(S, ln, td, big, d){
       var G = S.g, M = S.m || {}, x = G && G.sim, opp = M.opp || d.opp || 'this defense', what = td ? 'touchdowns' : (STN[S.st] || S.st), pos = POSN[M.ps] || '';
       if(!G) return '<p class="sdke">Reading his games…</p>';
-      if(!x) return '<p class="sdke">Not enough games yet to match ' + esc(opp) + ' against the defenses he has faced.</p>';
+      /* owner 12/25 7:30 PM CT ("I'd like to also bet on this page"): page one's own bet row (the line and its arrows, FanDuel's price, + Add,
+         the three books) right under these bars, so a step of the line moves both charts and the pick goes to the same slip */
+      var bet = S.add ? '<div class="sdkbt">' + S.add + '</div>' : '';
+      if(!x) return '<p class="sdke">Not enough games yet to match ' + esc(opp) + ' against the defenses he has faced.</p>' + bet;
       var out = '';
       if(x.g && x.g.length){ var n = x.g.length, c = ln != null ? count(x.g.map(function(q){ return q[2]; }), ln) : null;
-        out += '<p class="sdksh">His ' + n + ' games against the defenses most like <b>' + esc(opp) + '</b>' + (pos ? ' for ' + esc(pos) + '’ ' + esc(what) : '') + '</p>' + chart(S, ln, big, x.g)
+        out += '<p class="sdksh">His ' + n + ' games against the defenses most like <b>' + esc(opp) + '</b>' + (pos ? ' for ' + esc(pos) + '’ ' + esc(what) : '') + '</p>' + chart(S, ln, big, x.g) + bet
           + '<div class="sdkm sdksm">' + (c && c.n ? '<div><span>' + (td && ln === 1 ? 'Games with a TD' : 'Over ' + esc(fmt(ln)) + '+') + '</span><b>' + c.h + ' of ' + c.n + '</b></div>' : '')
           + (x.s > 0 ? '<div><span>' + (td ? 'TDs a game' : 'Average') + ' in these<small>season ' + esc(fmt(x.s)) + '</small></span><b>' + esc(fmt(x.v)) + pct(x.v / x.s - 1) + '</b></div>' : ''); }
-      else out += '<p class="sdksh">He has not faced enough other defenses for a look-alike set yet.</p><div class="sdkm sdksm">';
+      else out += '<p class="sdksh">He has not faced enough other defenses for a look-alike set yet.</p>' + bet + '<div class="sdkm sdksm">';
       if(x.lk) out += '<div><span>' + esc(opp) + ' vs ' + esc(pos || 'his position') + '<small>' + esc(what) + ', against their own averages</small></span><b>#' + x.rk + ' of ' + x.of + pct(x.lk - 1) + '</b></div>';
       /* 12/21 1:09 AM CT ("packages, stronger safeties, wr/cb matchups, blitz percentages, trenches ... defensive fronts like 3-4 or 4-3"):
          his corner this week (the row's own Matchup tile, receivers only) and how this defense plays - the same numbers the match uses */
@@ -544,6 +548,9 @@ document.addEventListener('click', function(e){
         return '<span><small>' + esc(r[0]) + '</small><b>' + esc(r[1]) + (r[2] ? '<i>#' + r[2] + '</i>' : '') + '</b></span>'; }).join('') + '</div>';
       return out + '<p class="sdkn">Similar = closest in what a defense allows ' + esc(pos || 'his position') + ' in this stat' + (x.sch ? ' and in how it plays' : '') + '. Not a pick: five games is a small sample.'
         + (P && P.length ? ' # is the rank of 32, 1 the most.' + (L5C ? ' <span class="sdkcr">' + esc(L5C) + '</span>' : '') : '') + '</p>'; }
+    /* the deck page on screen, and a control on it: the bet row sits on two pages, so focus after a repaint stays on the one he tapped */
+    function pageOn(dk){ var p = dk.querySelector('.sdkp'); return p ? p.children[Math.round(p.scrollLeft / Math.max(1, p.clientWidth))] || null : null; }
+    function onPage(dk, sel){ var g = pageOn(dk); return (g && g.querySelector(sel)) || dk.querySelector(sel); }
     function count(arr, ln){ var a = (arr || []).filter(function(v){ return v != null; }); return {h: a.filter(function(v){ return v >= ln; }).length, n: a.length}; }
     function paint(dk){
       /* a shared research view (#rs=..., below) opens on its chip and its line once the games and the ladder are in */
@@ -592,6 +599,7 @@ document.addEventListener('click', function(e){
         add = ou + '<div class="sdkl">' + (S.ks.length > 1 ? '<span class="lad"><button type="button" data-dd="-1"' + (S.i <= 0 ? ' disabled' : '') + ' aria-label="Easier line">‹</button><b>' + lab + '</b><button type="button" data-dd="1"' + (S.i >= S.ks.length - 1 ? ' disabled' : '') + ' aria-label="Longer line">›</button></span>' : '')
           + '<span class="px"><b>' + (L ? 'FanDuel ' + am(L.o) : (S.ks.length > 1 || !B ? 'FanDuel' : '')) + '</b><small>' + (L && L.p ? 'model ' + Math.round(L.p * 100) + '%' : (L && L.nm ? 'no model read' : '')) + risk + '</small></span>'
           + '<button type="button" class="addbs sdka' + (on ? ' on' : '') + '" data-k="' + esc(k) + '" aria-pressed="' + on + '" aria-label="' + (on ? 'In your slip: ' : 'Add to your slip: ') + esc(S.pl) + ' ' + (td && ln === 1 ? 'anytime TD' : lab + ' ' + esc(STN[S.st] || S.st)) + '">' + (on ? 'In slip ✓' : '+ Add') + '</button></div><div class="bbbk" data-k="' + esc(k) + '"></div>'; k = k0; }
+      S.add = add;   // simpage() shows the same row
       var pj = d.pj, mk = '<div class="sdkm">'
         + (d.tm && d.o ? '<div><span>' + esc(d.tm) + ' offense, ' + esc(STN[S.st] || S.st) + '</span><b>#' + esc(d.o) + (d.o3 ? ' · last 3 #' + esc(d.o3) : '') + '</b></div>' : '')
         + (d.opp && d.r ? '<div><span>' + esc(d.opp) + ' defense allows</span><b>#' + esc(d.r) + (d.r3 ? ' · last 3 #' + esc(d.r3) : '') + '</b></div>' : '')
@@ -624,10 +632,10 @@ document.addEventListener('click', function(e){
        sharepic.py's kit pictures and shown in "Share this picture?" before anything leaves the page. */
     function sharePic(dk, btn){ if(!window.bsShare) return; var S = dk.__s, d = dk.__t.dataset, td = !!TDS[S.st], B = shared(), k = S.ks[S.i] || '', L = null, ln = k ? lineOf(k) : (td ? 1 : null), G = S.g || {}, M = S.m || {};
       if(B && k){ try { L = B.leg(k); } catch(e){ L = null; } } if(!L && k){ var own = ((window.__BSL || {}).legs || []).filter(function(x){ return x.k === k; })[0]; if(own) L = {o: own.o, p: own.p}; }
-      var p = dk.querySelector('.sdkp'), pg = p ? Math.round(p.scrollLeft / Math.max(1, p.clientWidth)) : 0, wk = (window.__BSL || {}).week || '', what = td ? 'touchdowns' : (STN[S.st] || S.st), opp = M.opp || d.opp || '';
+      var p = dk.querySelector('.sdkp'), pg = p ? Math.round(p.scrollLeft / Math.max(1, p.clientWidth)) : 0, on = pageOn(dk), sim = !!on && (on.getAttribute('aria-label') || '').indexOf('similar defenses') >= 0, wk = (window.__BSL || {}).week || '', what = td ? 'touchdowns' : (STN[S.st] || S.st), opp = M.opp || d.opp || '';
       var stat = what.charAt(0).toUpperCase() + what.slice(1), card = dk.__t.closest('.card'), gid = card && card.id ? card.id : '', url = 'betsweep.co/boards/' + (gid ? '#' + gid : '');
       var o = {pl: S.pl, stat: stat, tm: d.tm || '', opp: opp, week: wk, ln: ln, td: td, site: 'betsweep.co/boards'}, SP = M.sp || [], GW = M.gw || [], cut = null, lab = '';
-      if(pg === 1 && G.sim && G.sim.g && G.sim.g.length){ cut = G.sim.g; lab = 'against defenses like ' + opp; }
+      if(sim && G.sim && G.sim.g && G.sim.g.length){ cut = G.sim.g; lab = 'against defenses like ' + opp; }
       else if(pg === 0 && S.sp != null && SP[S.sp] && G.all && GW.length === G.all.length){ var C = SP[S.sp]; cut = []; GW.forEach(function(q, j){ if(C.w.indexOf(q[0]) >= 0 && G.all[j] != null) cut.push([q[0], q[1], G.all[j]]); });
         lab = C.k === 'tot' ? 'with a total near ' + C.t.replace(/^\D+/, '') : C.k === 'fav' ? 'as a favorite' : C.k === 'dog' ? 'as an underdog' : C.t.charAt(0).toLowerCase() + C.t.slice(1); }
       var a = (G.all || []).filter(function(v){ return v != null; }), sv = a.length ? a.reduce(function(x, y){ return x + y; }, 0) / a.length : null, slug = S.pl + ' ' + S.st + ' week ' + wk;
@@ -641,8 +649,8 @@ document.addEventListener('click', function(e){
       var dk = t.closest('.stdk');
       if(dk){ if(t.closest('.sdksh2')){ sharePic(dk, t.closest('.sdksh2')); return; }
         if(t.closest('.sdkx')){ var tl = dk.__t; closeDk(dk); if(tl) try { tl.focus({preventScroll: true}); } catch(e){} return; }
-        var ouB = t.closest('[data-ou]'); if(ouB){ dk.__s.u = ouB.dataset.ou === '1'; paint(dk); var ob = dk.querySelector('[data-ou="' + ouB.dataset.ou + '"]'); if(ob) ob.focus({preventScroll: true}); return; }
-        var shB = t.closest('.sdksh'); if(shB){ var nn = dk.querySelector('.sdkp > .sdkg .sdkn'), cl = nn ? nn.cloneNode(true) : null; if(cl) [].forEach.call(cl.querySelectorAll('small'), function(x){ x.remove(); });
+        var ouB = t.closest('[data-ou]'); if(ouB){ dk.__s.u = ouB.dataset.ou === '1'; paint(dk); var ob = onPage(dk, '[data-ou="' + ouB.dataset.ou + '"]'); if(ob) ob.focus({preventScroll: true}); return; }
+        var shB = t.closest('button.sdksh'); if(shB){ var nn = dk.querySelector('.sdkp > .sdkg .sdkn'), cl = nn ? nn.cloneNode(true) : null; if(cl) [].forEach.call(cl.querySelectorAll('small'), function(x){ x.remove(); });
           var S9 = dk.__s, lab9 = shB.getAttribute('data-shl') || '';
           try { localStorage.setItem('bs_rshare', JSON.stringify({at: Date.now(), t: S9.pl + ' \u00b7 ' + (STN[S9.st] || S9.st) + ' \u00b7 ' + (lab9 || 'Last 5'), l: cl ? cl.textContent.replace(/\s+/g, ' ').trim() : '',
             u: location.pathname + '#rs=' + [S9.pl, S9.st, lab9, shB.getAttribute('data-shx') || ''].map(encodeURIComponent).join(';')})); } catch(e){}
@@ -651,7 +659,7 @@ document.addEventListener('click', function(e){
         var qrB = t.closest('[data-qr]'); if(qrB){ dk.__s.qr = !dk.__s.qr; paint(dk); var qb2 = dk.querySelector('[data-qr]'); if(qb2) qb2.focus({preventScroll: true}); return; }
         var qdB = t.closest('[data-qd]'); if(qdB && !qdB.disabled){ var S7 = dk.__s, k7 = S7.st + S7.qv, st7 = TDS[S7.st] ? 1 : (QSTEP[S7.st] || 1), qs7 = dk.querySelector('.sdkqs'); S7.ql[k7] = Math.max(st7, S7.ql[k7] + st7 * (+qdB.dataset.qd)); S7.qsx = qs7 ? qs7.scrollLeft : null; paint(dk); var qb3 = dk.querySelector('[data-qd="' + qdB.dataset.qd + '"]'); if(qb3 && !qb3.disabled) qb3.focus({preventScroll: true}); return; }
         var spB = t.closest('[data-sp]'); if(spB){ var sv = +spB.dataset.sp; dk.__s.sp = sv < 0 || dk.__s.sp === sv ? null : sv; paint(dk); var sb = dk.querySelector('[data-sp="' + (dk.__s.sp == null ? -1 : sv) + '"]'); if(sb) sb.focus({preventScroll: true}); return; }
-        var st = t.closest('[data-dd]'); if(st && !st.disabled){ var S = dk.__s; S.i = Math.max(0, Math.min(S.ks.length - 1, S.i + (+st.dataset.dd))); paint(dk); var nb = dk.querySelector('[data-dd="' + st.dataset.dd + '"]'); if(nb && !nb.disabled) nb.focus({preventScroll: true}); return; }
+        var st = t.closest('[data-dd]'); if(st && !st.disabled){ var S = dk.__s; S.i = Math.max(0, Math.min(S.ks.length - 1, S.i + (+st.dataset.dd))); paint(dk); var nb = onPage(dk, '[data-dd="' + st.dataset.dd + '"]'); if(nb && !nb.disabled) nb.focus({preventScroll: true}); return; }
         if(t.closest('.sdkup')){ var tl2 = dk.__t, S2 = dk.__s; closeDk(dk); openSheet(tl2, S2); return; }
         var ri = t.closest('[data-ri]'); if(ri){ dk.__s.i = +ri.dataset.ri; paint(dk); var b2 = dk.querySelector('[data-ri="' + ri.dataset.ri + '"]'); if(b2) b2.focus({preventScroll: true}); return; }
         var pg = t.closest('[data-pg]'); if(pg){ var p = dk.querySelector('.sdkp'); p.scrollTo({left: +pg.dataset.pg * p.clientWidth, behavior: 'smooth'}); return; }
