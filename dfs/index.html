@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="NFL DFS lineup builder: projections &amp; salaries · BetSweep">
 <meta name="twitter:description" content="Build DraftKings and FanDuel lineups against the BetSweep model - classic, or single game with an MVP / Captain at 1.5x: load the site&#x27;s player list, see…"><meta name="twitter:image" content="https://betsweep.co/og.jpg">
 <script>window.__BS_ACCOUNT={url:"https://fuwiqijgkgbzvnfnsans.supabase.co",key:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ1d2lxaWpna2dienZuZm5zYW5zIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1NDMxNzMsImV4cCI6MjEwODExOTE3M30.cHHSmNne8GWkMvVO5n3DRIyrmC2D0hmpI8DNbOxs7eU",google:true,apple:false,phone:false};</script>
-<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script defer src="/account.js?v=3b1bd4788a"></script><script defer src="/risk.js?v=2c7e7711db"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script defer src="/account.js?v=d5b2da5336"></script><script defer src="/risk.js?v=2c7e7711db"></script>
 <link rel="preload" href="/s/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/s/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin><meta charset="utf-8">
 <title>NFL DFS lineup builder: projections &amp; salaries · BetSweep</title>
 <link rel="stylesheet" href="/s/tpl-fed1394687.css">
@@ -208,7 +208,7 @@ html.stshon{overflow:hidden}
 .dfs td.act button.x.on{background:var(--bad);color:var(--bg);border-color:var(--bad)}
 @media (pointer:coarse){ .dfs td.act button{min-height:36px;min-width:40px;padding:6px 10px;font-size:13px;margin:2px 0 2px 4px} }
 .dfs .tag{display:inline-block;max-width:none;gap:0;font-family:var(--body);text-transform:none;font-size:11px;font-weight:700;letter-spacing:.04em;border-radius:4px;padding:1px 5px;margin:0 0 0 4px;vertical-align:middle;background:var(--chalk);color:var(--mute)}
-.dfs .tag.out{background:var(--bad);color:#fff} .dfs .tag.q{background:var(--warn);color:#000} .dfs .tag.sd{background:#fde7c8;color:#7a4b00} .dfs .tag.ftd{background:#e8f0ff;color:#1a3f8a}
+.dfs .tag.out{background:var(--bad);color:var(--card)} .dfs .tag.q{background:var(--warn);color:#000} .dfs .tag.sd{background:#fde7c8;color:#7a4b00} .dfs .tag.ftd{background:#e8f0ff;color:#1a3f8a}
 .dfs .more{display:block;width:100%;text-align:left;font:inherit;font-size:13px;color:var(--red);background:none;border:0;padding:10px 14px;cursor:pointer}
 .dfs .lu{position:sticky;top:120px}
 .dfs .cap{padding:10px 14px;border-bottom:1px solid var(--line)}
@@ -303,7 +303,7 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
   <div class="mast">
     <img src="/logo.png" alt="BetSweep" loading="lazy" decoding="async">
     <h1><small>Week 16</small><b>DFS Lineup Builder</b></h1>
-    <p>Build DraftKings and FanDuel lineups against the BetSweep model - classic, or single game with an MVP / Captain at 1.5x: load the site's player list, see every player's projection in that site's scoring and his points per $1K, tap players in or let the optimizer fill the lineup under the cap, then download the upload file. Built Sat 12/26 9:21 PM CT.</p>
+    <p>Build DraftKings and FanDuel lineups against the BetSweep model - classic, or single game with an MVP / Captain at 1.5x: load the site's player list, see every player's projection in that site's scoring and his points per $1K, tap players in or let the optimizer fill the lineup under the cap, then download the upload file. Built Sat 12/26 10:42 PM CT.</p>
   </div>
   <nav class="nav" aria-label="jump to game"></nav>
   
@@ -323,7 +323,7 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
    <div class="msg" id="srcMsg" hidden></div>
   </div>
   </details>
-  <div class="status"><span id="srcStat"></span><span>Week 16 model · 348 active players · built Sat 12/26 9:21 PM CT</span></div>
+  <div class="status"><span id="srcStat"></span><span>Week 16 model · 348 active players · built Sat 12/26 10:42 PM CT</span></div>
  </section>
  <div id="dfTabs"></div>
  <div class="grid2">
@@ -374,7 +374,7 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
   <dl><dt>Proj</dt><dd>projected fantasy points in the site's rules</dd><dt>Pts / $1K</dt><dd>projected points per $1,000 of salary - the value column; sort by it to find the cheap plays the model likes</dd><dt>Lock</dt><dd>keep this player when you re-optimize</dd><dt>✕</dt><dd>exclude from the optimizer (he stays in the list)</dd><dt>Single game (MVP)</dt><dd>for Showdown / single-game contests: pick the game, and the lineup is one MVP (Captain on DraftKings) plus FLEX slots, any position including K and D/ST. The MVP scores 1.5x and costs 1.5x salary on both sites (read straight from the player list when it has the MVP / Captain salary). The optimizer tries every realistic MVP, fills the rest exactly under the cap, and keeps at least one player from each team. A DraftKings Showdown file switches this on by itself. ★ on a FLEX row makes that player the MVP.</dd><dt>Upload file</dt><dd>a one-lineup CSV in the site's import format, built from the IDs in the list you loaded - import it on the contest's upload page instead of clicking nine players</dd></dl>
  </div></section>
 </div>
-<script src="/dfs/data-6af42d4a521f.js"></script>
+<script src="/dfs/data-c89429cef62d.js"></script>
 <script>
 (function(){
   function $(s, r){ return (r || document).querySelector(s); }

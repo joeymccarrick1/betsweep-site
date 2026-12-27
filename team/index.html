@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="BetSweep Fantasy">
 <meta name="twitter:description" content="Import your Sleeper league and the model grades it: the lineup it would start under your league&#x27;s scoring, how many points you are leaving on the bench, your…"><meta name="twitter:image" content="https://betsweep.co/og.jpg">
 <script>window.__BS_ACCOUNT={url:"https://fuwiqijgkgbzvnfnsans.supabase.co",key:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ1d2lxaWpna2dienZuZm5zYW5zIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1NDMxNzMsImV4cCI6MjEwODExOTE3M30.cHHSmNne8GWkMvVO5n3DRIyrmC2D0hmpI8DNbOxs7eU",google:true,apple:false,phone:false};</script>
-<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script defer src="/account.js?v=3b1bd4788a"></script><script defer src="/risk.js?v=2c7e7711db"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script defer src="/account.js?v=d5b2da5336"></script><script defer src="/risk.js?v=2c7e7711db"></script>
 <link rel="preload" href="/s/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/s/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin><meta charset="utf-8">
 <title>BetSweep Fantasy</title>
 <link rel="stylesheet" href="/s/tpl-fed1394687.css">
@@ -229,7 +229,7 @@ body:has(#tmTabs) .top .nav{position:static}   /* the page-links row scrolls awa
 .lineup .was{grid-column:2/-1;font-size:12px;color:var(--mute);padding:2px 0 0}
 .lineup .was b{color:var(--good);font-weight:600}
 .bt{display:inline-block;font-family:var(--display);font-weight:700;font-size:11px;letter-spacing:.06em;padding:1px 5px;border-radius:3px;margin-left:5px;vertical-align:1px;text-transform:uppercase}
-.bt.sos.up{background:color-mix(in srgb,var(--good) 22%,transparent);color:var(--good);border:1px solid color-mix(in srgb,var(--good) 50%,transparent)} .bt.sos.dn{background:color-mix(in srgb,var(--bad) 18%,transparent);color:var(--bad);border:1px solid color-mix(in srgb,var(--bad) 45%,transparent)} .bt.out{background:var(--bad);color:#fff} .bt.q{background:var(--warn);color:var(--card)} .bt.bye{background:var(--line);color:var(--ink)} .bt.np{background:var(--line);color:var(--mute)} .bt.hot{background:var(--red);color:#fff} .bt.sd{background:var(--warn);color:var(--card)}
+.bt.sos.up{background:color-mix(in srgb,var(--good) 22%,transparent);color:var(--good);border:1px solid color-mix(in srgb,var(--good) 50%,transparent)} .bt.sos.dn{background:color-mix(in srgb,var(--bad) 18%,transparent);color:var(--bad);border:1px solid color-mix(in srgb,var(--bad) 45%,transparent)} .bt.out{background:var(--bad);color:var(--card)} .bt.q{background:var(--warn);color:var(--card)} .bt.bye{background:var(--line);color:var(--ink)} .bt.np{background:var(--line);color:var(--mute)} .bt.hot{background:var(--red);color:#fff} .bt.sd{background:var(--warn);color:var(--card)}
 .dpill{display:inline-flex;align-items:center;font-family:var(--display);font-weight:700;font-size:11px;letter-spacing:.04em;padding:1px 5px;border-radius:3px;color:#fff;white-space:nowrap;vertical-align:1px;margin-left:5px} .mup{display:inline-flex;align-items:stretch;border-radius:4px;overflow:hidden;font-family:var(--display);font-weight:700;font-size:11px;letter-spacing:.03em;white-space:nowrap;vertical-align:middle;border:1px solid var(--line);margin-left:5px} .mup i{font-style:normal;color:#fff;padding:1px 6px;display:flex;align-items:center} .mup b{font-weight:600;font-size:11px;padding:0 4px;background:var(--chalk,rgba(127,127,127,.15));color:var(--mute);display:flex;align-items:center}
 .roster{list-style:none;margin:0;padding:0;columns:2;column-gap:0}
 .roster li{break-inside:avoid;display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:7px 14px;border-bottom:1px solid var(--line);font-size:13px}
@@ -406,7 +406,7 @@ html.lgopen{overflow:hidden}
 .fzn{flex:1;min-width:0} .fzn b{display:block;font:700 17px/1.2 var(--ctl,var(--display))} .fzn small{display:block;font-size:12px;color:var(--mute);line-height:1.35}
 .fzpt{flex:none;text-align:right} .fzpt b{display:block;font:700 20px/1 var(--ctl,var(--display))} .fzpt small{display:block;font-size:11.5px;color:var(--mute);margin-top:2px}
 .fzt{display:inline-block;font:700 11px/1 var(--ctl,var(--display));font-style:normal;letter-spacing:.06em;text-transform:uppercase;border-radius:18px;padding:3px 7px;margin-left:6px;vertical-align:2px;border:1px solid transparent}
-.fzt.st{background:var(--good);color:#fff} .fzt.gd{border-color:color-mix(in srgb,var(--good) 55%,transparent);color:var(--good)}
+.fzt.st{background:var(--good);color:var(--card)} .fzt.gd{border-color:color-mix(in srgb,var(--good) 55%,transparent);color:var(--good)}
 .fzt.tu{border-color:#c9a24a;color:#8a6a14} :root[data-theme="dark"] .fzt.tu{color:#e0c98a}
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .fzt.tu{color:#e0c98a} }
 .fzt.bn{border-color:var(--line);color:var(--mute)}
@@ -464,7 +464,7 @@ html.lgopen{overflow:hidden}
 .tm-wrap .ins li .fzpt b{font-size:18px}
 .fzdots{display:inline-flex;gap:3px;margin-left:6px;vertical-align:2px} .fzdots i{width:6px;height:6px;border-radius:50%;background:color-mix(in srgb,var(--ink) 18%,var(--card))} .fzdots i.on{background:var(--good)}
 .fzadd.addmini{flex:none;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;min-height:36px;padding:0;border-radius:50%;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);font:700 20px/1 var(--body);cursor:pointer}
-.fzadd.addmini.in{background:var(--good);border-color:var(--good);color:#fff;font-size:16px}
+.fzadd.addmini.in{background:var(--good);border-color:var(--good);color:var(--card);font-size:16px}
 .fzpost{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin:14px 0 2px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
 .fzpost>div{flex:1;min-width:0} .fzpost b{display:block;font:italic 800 17px/1.2 Barlow,var(--display)} .fzpost small{display:block;color:var(--mute);font-size:13px;line-height:1.35;margin-top:3px}
 .fzpostb{flex:none;min-height:40px;padding:0 18px;border-radius:18px;border:0;background:var(--ink);color:var(--card);font:700 14px/1 var(--body);cursor:pointer}
@@ -532,7 +532,7 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
   <div class="mast">
     <img src="/logo.png" alt="BetSweep" loading="lazy" decoding="async">
     <h1><small>Week 16</small><b>Fantasy</b></h1>
-    <p>Import your Sleeper league and the model grades it: the lineup it would start under your league's scoring, how many points you are leaving on the bench, your matchup odds, and the best free agents available. 348 players projected for Week 16. Built Sat 12/26 9:21 PM CT.</p>
+    <p>Import your Sleeper league and the model grades it: the lineup it would start under your league's scoring, how many points you are leaving on the bench, your matchup odds, and the best free agents available. 348 players projected for Week 16. Built Sat 12/26 10:42 PM CT.</p>
   </div>
   <nav class="nav" aria-label="jump to game"><a href="/boards/" class="tool">Matchup Boards</a> <a href="/team/compare/">Who should I start?</a> <a href="/trade/">Trade calculator</a> <a href="/dfs/">DFS</a></nav>
   
@@ -626,7 +626,7 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
   </div>
  </div>
 </div>
-<script src="/team/data-ec36e410e397.js"></script>
+<script src="/team/data-9723f9ff9e0a.js"></script>
 <script>
 (function(){
   function $(s, r){ return (r || document).querySelector(s); }

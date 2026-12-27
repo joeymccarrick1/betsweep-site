@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>/* owner 12/17: no page zoom on iPhone. Safari zooms in when a box under 16px gets a tap; maximum-scale stops that, and iOS still lets you pinch-zoom (Android left as is: it never zooms on a tap, and there the setting would block pinch) */try{if(/iP(hone|ad|od)/.test(navigator.platform+" "+navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)){var _vp=document.querySelector('meta[name="viewport"]');if(_vp)_vp.setAttribute("content",_vp.getAttribute("content")+", maximum-scale=1")}}catch(e){}</script>
-<meta name="description" content="Every NBA game still to start on one screen: each side a tile, sized by the book&#x27;s win chance and coloured by the model&#x27;s edge.">
+<meta name="description" content="The NBA heat map: it fills in when the next games have posted lines.">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -14,12 +14,12 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="BetSweep">
 <link rel="canonical" href="https://betsweep.co/nba/heat/">
 <meta property="og:type" content="website"><meta property="og:site_name" content="BetSweep">
-<meta property="og:title" content="NBA Heat Map · BetSweep"><meta property="og:description" content="Every NBA game still to start on one screen: each side a tile, sized by the book&#x27;s win chance and coloured by the model&#x27;s edge.">
+<meta property="og:title" content="NBA Heat Map · BetSweep"><meta property="og:description" content="The NBA heat map: it fills in when the next games have posted lines.">
 <meta property="og:url" content="https://betsweep.co/nba/heat/"><meta property="og:image" content="https://betsweep.co/og.jpg">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="NBA Heat Map · BetSweep">
-<meta name="twitter:description" content="Every NBA game still to start on one screen: each side a tile, sized by the book&#x27;s win chance and coloured by the model&#x27;s edge."><meta name="twitter:image" content="https://betsweep.co/og.jpg">
+<meta name="twitter:description" content="The NBA heat map: it fills in when the next games have posted lines."><meta name="twitter:image" content="https://betsweep.co/og.jpg">
 <script>window.__BS_ACCOUNT={url:"https://fuwiqijgkgbzvnfnsans.supabase.co",key:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ1d2lxaWpna2dienZuZm5zYW5zIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1NDMxNzMsImV4cCI6MjEwODExOTE3M30.cHHSmNne8GWkMvVO5n3DRIyrmC2D0hmpI8DNbOxs7eU",google:true,apple:false,phone:false};</script>
-<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script defer src="/account.js?v=3b1bd4788a"></script><script defer src="/risk.js?v=2c7e7711db"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script defer src="/account.js?v=d5b2da5336"></script><script defer src="/risk.js?v=2c7e7711db"></script>
 <link rel="preload" href="/s/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/s/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin><title>NBA Heat Map · BetSweep</title>
 <link rel="stylesheet" href="/s/tpl-fed1394687.css">
 <style>/*LIVECSS*/
@@ -162,7 +162,7 @@ html.stshon{overflow:hidden}
 .stsh button:focus-visible,.stdk .sdkup:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 @media (prefers-reduced-motion: reduce){ .stsh .stdk.big{animation:none} }
 </style>
-<link rel="stylesheet" href="/s/sp-64d5f3e3a8.css">
+<link rel="stylesheet" href="/s/sp-5cbb53a2c2.css">
 <link rel="stylesheet" href="/s/site-06ffa56f1d.css"></head>
 <body>
 <style>#bssting{position:fixed;inset:0;z-index:2147483000;background:#121e24;display:flex;align-items:center;justify-content:center;opacity:1;transition:opacity .35s ease;cursor:pointer;-webkit-tap-highlight-color:transparent}#bssting.out{opacity:0;pointer-events:none}#bssting video,#bssting img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#121e24}#bssting img{opacity:0;transition:opacity .3s ease}#bssting.still img{opacity:1}#bssting.still video{display:none}@media (min-aspect-ratio:3/4){#bssting video,#bssting img{object-fit:contain}}#bssting span{position:absolute;left:0;right:0;bottom:calc(22px + env(safe-area-inset-bottom));text-align:center;font:600 12px/1 'IBM Plex Sans',system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:rgba(241,232,215,.45)}html.bsstinging{overflow:hidden}</style><script>(function(){try{
@@ -231,12 +231,12 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
 <div class="top">
   <div class="mast">
     <h1><small>NBA</small><b>Heat Map</b></h1>
-    <p>Every NBA game still to start on one screen: each side a tile, sized by the book&#x27;s win chance and coloured by the model&#x27;s edge.</p>
+    <p>The NBA heat map: it fills in when the next games have posted lines.</p>
   </div>
   <nav class="nav" aria-label="jump to"></nav>
 </div>
 <div class="spwrap">
-<section class="hm" id="hm"><div class="hm-bar" id="hmbar" role="group" aria-label="Colour the map by"><button type="button" data-m="edge" aria-pressed="true">Model edge</button><button type="button" data-m="tot" aria-pressed="false">Totals</button><button type="button" data-m="mv" aria-pressed="false">Line move</button><button type="button" data-m="pl" aria-pressed="false">Players</button><p class="hm-what" id="hmwhat"></p></div><div class="hm-map" id="hmmap" aria-label="Heat map of 1 game"></div><div class="hm-key" aria-hidden="true"><span id="hmkl"></span><i></i><span id="hmkr"></span></div><div class="hm-pick" id="hmpick" hidden aria-live="polite"></div><p class="hm-foot">Tap a tile for its numbers. The chances are the model's, not guarantees. 21+ | Gamble responsibly.</p></section><script>window.__HM = {"kind":"nba","cap":{"pts":6.0,"pct":8.0,"tot":8.0,"mv":3.0,"hot":30.0},"modes":[["edge","Model edge"],["tot","Totals"],["mv","Line move"],["pl","Players"]],"games":[{"k":"MEM-LAC","t":"MEM @ LAC","ko":"Sat 12/26 9:30 PM","by":"FanDuel","side":[{"ab":"LAC","nm":"LA Clippers","w":0.24678111587982832,"e":-1.8,"u":"pts","ln":"LAC +9.5","bk":25.0,"mm":-11.3,"mv":-1.0,"was":"LAC +8.5"},{"ab":"MEM","nm":"Memphis Grizzlies","w":0.7532188841201717,"e":1.8,"u":"pts","ln":"MEM -9.5","bk":75.0,"mm":11.3,"mv":1.0,"was":"MEM -8.5"}],"tot":[{"ab":"O","nm":"Over 221.5","w":0.5,"e":2.4,"u":"tot","mt":223.9},{"ab":"U","nm":"Under 221.5","w":0.5,"e":-2.4,"u":"tot","mt":223.9}]}],"players":[{"k":"MEM","t":"MEM","side":[{"ab":"Cedric Coward","id":"4903027","w":18.1,"e":21.8,"u":"hot","pj":18.1,"av":17.9,"l10":21.8,"k":"MEM-LAC"},{"ab":"Cam Spencer","id":"4433083","w":16.4,"e":26.4,"u":"hot","pj":16.4,"av":14.0,"l10":17.7,"k":"MEM-LAC"},{"ab":"Cameron Boozer","id":"5041935","w":13.6,"e":-3.2,"u":"hot","pj":13.6,"av":15.8,"l10":15.3,"k":"MEM-LAC"},{"ab":"Jerami Grant","id":"2991070","w":11.2,"e":-6.3,"u":"hot","pj":11.2,"av":11.1,"l10":10.4,"k":"MEM-LAC"},{"ab":"Isaiah Stewart","id":"4432810","w":9.7,"e":-3.8,"u":"hot","pj":9.7,"av":10.5,"l10":10.1,"k":"MEM-LAC"},{"ab":"Zach Edey","id":"4600663","w":9.2,"e":4.5,"u":"hot","pj":9.2,"av":8.8,"l10":9.2,"k":"MEM-LAC"},{"ab":"Jaylen Wells","id":"5112087","w":8.9,"e":-22.8,"u":"hot","pj":8.9,"av":10.1,"l10":7.8,"k":"MEM-LAC"}]},{"k":"LAC","t":"LAC","side":[{"ab":"Brandon Ingram","id":"3913176","w":15.0,"e":-0.6,"u":"hot","pj":15.0,"av":15.8,"l10":15.7,"k":"MEM-LAC"},{"ab":"Keaton Wagler","id":"5254165","w":13.6,"e":5.4,"u":"hot","pj":13.6,"av":11.2,"l10":11.8,"k":"MEM-LAC"},{"ab":"Brook Lopez","id":"3448","w":12.4,"e":-18.9,"u":"hot","pj":12.4,"av":13.2,"l10":10.7,"k":"MEM-LAC"},{"ab":"Aaron Gordon","id":"3064290","w":10.5,"e":-22.9,"u":"hot","pj":10.5,"av":10.5,"l10":8.1,"k":"MEM-LAC"},{"ab":"Max Strus","id":"4065778","w":10.3,"e":-1.2,"u":"hot","pj":10.3,"av":8.4,"l10":8.3,"k":"MEM-LAC"},{"ab":"Baba Miller","id":"5075626","w":10.1,"e":40.4,"u":"hot","pj":10.1,"av":5.2,"l10":7.3,"k":"MEM-LAC"},{"ab":"Kobe Sanders","id":"4702352","w":9.0,"e":-4.4,"u":"hot","pj":9.0,"av":6.8,"l10":6.5,"k":"MEM-LAC"}]}],"oneday":true,"root":"/nba/"};</script>
+<section class="hm" id="hm"><div class="hm-bar" id="hmbar" role="group" aria-label="Colour the map by"><button type="button" data-m="edge" aria-pressed="true">Model edge</button><p class="hm-what" id="hmwhat"></p></div><div class="hm-map" id="hmmap" aria-label="Heat map of 0 games"></div><div class="hm-key" aria-hidden="true"><span id="hmkl"></span><i></i><span id="hmkr"></span></div><div class="hm-pick" id="hmpick" hidden aria-live="polite"></div><p class="hm-foot">Tap a tile for its numbers. The chances are the model's, not guarantees. 21+ | Gamble responsibly.</p></section><script>window.__HM = {"kind":"nba","cap":{"pts":6.0,"pct":8.0,"tot":8.0,"mv":3.0,"hot":30.0},"modes":[["edge","Model edge"]],"games":[],"players":[],"oneday":true,"root":"/nba/"};</script>
 </div>
 <script>
 (function(){

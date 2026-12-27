@@ -879,7 +879,7 @@ window.bsPushKeep = window.bsPushKeep || (function(){
 
 (function(){
   var root = document.querySelector('.bl'); if(!root || !window.MutationObserver) return;
-  var CSS = "/s/cashed-ticket.css?v=800110c5", link = null, ready = false;
+  var CSS = "/s/cashed-ticket.css?v=d9ba1aed", link = null, ready = false;
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
   function won(){ var h = root.querySelector('#blhow'), st = root.querySelector('.hd .st');
     return (h && h.getAttribute('data-how') === 'won') || (st && st.classList.contains('won')); }

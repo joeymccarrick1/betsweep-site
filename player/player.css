@@ -76,7 +76,7 @@ a{color:var(--ink)}
 .pp header .sub .jnum{font-family:var(--display);font-weight:700;color:var(--ink)}
 /* owner 11/28 1:20 PM: status band, bio row, favorite star */
 .pp .pband{margin:0 0 -1px;padding:7px 14px;border:1px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0;font-size:13.5px;font-weight:600;color:var(--ink);background:var(--chalk);display:flex;align-items:center;gap:8px}
-.pp .pband b{font-family:var(--display);font-weight:800;font-size:13px;letter-spacing:.06em;padding:1px 8px;border-radius:999px;color:#fff;background:var(--bad)}
+.pp .pband b{font-family:var(--display);font-weight:800;font-size:13px;letter-spacing:.06em;padding:1px 8px;border-radius:999px;color:var(--card);background:var(--bad)}
 .pp .pband.q b{background:#c98a12} .pp .pband.dbt b{background:#d0602a}
 .pp .pband + header{border-top-left-radius:0;border-top-right-radius:0}
 .pp header .pbio{grid-column:1 / -1;display:flex;gap:0;margin:6px 0 2px;padding:0} .pp header .pbio div{flex:1;min-width:0;padding:0 10px;border-left:1px solid var(--line)} .pp header .pbio div:first-child{padding-left:0;border-left:0}
