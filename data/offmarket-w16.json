@@ -852,6 +852,30 @@
    "gap": 3.1,
    "p": 0.4032,
    "seen": "2026-12-27 6:48"
+  },
+  "Zay Flowers|Receiving Yards|100": {
+   "pl": "Zay Flowers",
+   "m": "Receiving Yards",
+   "ln": 100.0,
+   "g": "BAL-CLE",
+   "fd": 300.0,
+   "dk": 256.0,
+   "hr": 240.0,
+   "gap": 3.1,
+   "p": 0.2573,
+   "seen": "2026-12-27 6:48"
+  },
+  "Justin Herbert|Rushing Yards|50": {
+   "pl": "Justin Herbert",
+   "m": "Rushing Yards",
+   "ln": 50.0,
+   "g": "LAC-MIA",
+   "fd": 750.0,
+   "dk": 540.0,
+   "hr": 575.0,
+   "gap": 3.1,
+   "p": 0.1038,
+   "seen": "2026-12-27 6:48"
   }
  }
 }
