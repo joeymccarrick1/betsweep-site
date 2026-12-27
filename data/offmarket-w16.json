@@ -876,6 +876,18 @@
    "gap": 3.1,
    "p": 0.1038,
    "seen": "2026-12-27 6:48"
+  },
+  "Cade Otton|Receiving Yards|40": {
+   "pl": "Cade Otton",
+   "m": "Receiving Yards",
+   "ln": 40.0,
+   "g": "ATL-TB",
+   "fd": 290.0,
+   "dk": 239.0,
+   "hr": 240.0,
+   "gap": 3.8,
+   "p": 0.3165,
+   "seen": "2026-12-27 7:48"
   }
  }
 }
