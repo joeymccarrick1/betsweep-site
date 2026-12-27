@@ -2,7 +2,42 @@
  "news": [],
  "week": 16,
  "built": "Sun 12/27 1:21 PM",
- "checked": "2026-12-27T19:42:20Z",
- "legs_checked": 459,
- "moves": []
+ "checked": "2026-12-27T20:12:23Z",
+ "legs_checked": 453,
+ "moves": [
+  {
+   "key": "Cam Ward|Passing Yards|225",
+   "pl": "Cam Ward",
+   "m": "Passing Yards",
+   "ln": 225.0,
+   "gid": "LV-TEN",
+   "ko": 1798405500000,
+   "built": -130,
+   "now": -154.0,
+   "pts": 4.1,
+   "p": 0.565,
+   "value": false,
+   "dir": "SHORTENED",
+   "tier": "",
+   "pulled": "2026-12-27 13:48",
+   "detail": "Cam Ward pass yds 225+: FanDuel -130 at build -> -154 now (+4.1 implied pts toward the model)"
+  },
+  {
+   "key": "Brevyn Spann-Ford|Receptions|5",
+   "pl": "Brevyn Spann-Ford",
+   "m": "Receptions",
+   "ln": 5.0,
+   "gid": "DAL-JAX",
+   "ko": 1798420800000,
+   "built": 750,
+   "now": 550.0,
+   "pts": 3.6,
+   "p": 0.0835,
+   "value": false,
+   "dir": "SHORTENED",
+   "tier": "",
+   "pulled": "2026-12-27 13:48",
+   "detail": "Brevyn Spann-Ford rec 5+: FanDuel +750 at build -> +550 now (+3.6 implied pts toward the model)"
+  }
+ ]
 }
