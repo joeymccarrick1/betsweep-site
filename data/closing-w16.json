@@ -6045,11 +6045,11 @@
 "pl": "Bhayshul Tuten",
 "m": "Anytime TD",
 "ln": "1",
-"o": -180.0,
-"imp": 0.6429,
-"pulled": "2026-12-27 11:48",
+"o": -185.0,
+"imp": 0.6491,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "bhayshul tuten|longest reception|10": {
 "pl": "Bhayshul Tuten",
@@ -6057,9 +6057,9 @@
 "ln": "10",
 "o": -125.0,
 "imp": 0.5556,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "bhayshul tuten|longest reception|15": {
 "pl": "Bhayshul Tuten",
@@ -6067,19 +6067,19 @@
 "ln": "15",
 "o": 200.0,
 "imp": 0.3333,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "bhayshul tuten|receiving yards|10": {
 "pl": "Bhayshul Tuten",
 "m": "Receiving Yards",
 "ln": "10",
-"o": -178.0,
-"imp": 0.6403,
-"pulled": "2026-12-27 11:48",
+"o": -180.0,
+"imp": 0.6429,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "bhayshul tuten|receiving yards|14": {
 "pl": "Bhayshul Tuten",
@@ -6087,9 +6087,9 @@
 "ln": "14",
 "o": -113.0,
 "imp": 0.5305,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "bhayshul tuten|receiving yards|15": {
 "pl": "Bhayshul Tuten",
@@ -6097,19 +6097,19 @@
 "ln": "15",
 "o": -102.0,
 "imp": 0.505,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "bhayshul tuten|receiving yards|20": {
 "pl": "Bhayshul Tuten",
 "m": "Receiving Yards",
 "ln": "20",
-"o": 152.0,
-"imp": 0.3968,
-"pulled": "2026-12-27 11:48",
+"o": 154.0,
+"imp": 0.3937,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "bhayshul tuten|receiving yards|25": {
 "pl": "Bhayshul Tuten",
@@ -6117,9 +6117,9 @@
 "ln": "25",
 "o": 220.0,
 "imp": 0.3125,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "bhayshul tuten|receptions|2": {
 "pl": "Bhayshul Tuten",
@@ -6127,9 +6127,9 @@
 "ln": "2",
 "o": -152.0,
 "imp": 0.6032,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "bhayshul tuten|receptions|3": {
 "pl": "Bhayshul Tuten",
@@ -6137,9 +6137,9 @@
 "ln": "3",
 "o": 198.0,
 "imp": 0.3356,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "bhayshul tuten|rushing yards|50": {
 "pl": "Bhayshul Tuten",
@@ -6147,19 +6147,19 @@
 "ln": "50",
 "o": -320.0,
 "imp": 0.7619,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "bhayshul tuten|rushing yards|60": {
 "pl": "Bhayshul Tuten",
 "m": "Rushing Yards",
 "ln": "60",
-"o": -188.0,
-"imp": 0.6528,
-"pulled": "2026-12-27 11:48",
+"o": -192.0,
+"imp": 0.6575,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "bhayshul tuten|rushing yards|66": {
 "pl": "Bhayshul Tuten",
@@ -6177,9 +6177,9 @@
 "ln": "70",
 "o": -113.0,
 "imp": 0.5305,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "bhayshul tuten|rushing yards|80": {
 "pl": "Bhayshul Tuten",
@@ -6187,49 +6187,49 @@
 "ln": "80",
 "o": 136.0,
 "imp": 0.4237,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "brenton strange|anytime td|1": {
 "pl": "Brenton Strange",
 "m": "Anytime TD",
 "ln": "1",
-"o": 320.0,
-"imp": 0.2381,
-"pulled": "2026-12-27 11:48",
+"o": 310.0,
+"imp": 0.2439,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "brenton strange|longest reception|15": {
 "pl": "Brenton Strange",
 "m": "Longest Reception",
 "ln": "15",
-"o": -155.0,
-"imp": 0.6078,
-"pulled": "2026-12-27 11:48",
+"o": -150.0,
+"imp": 0.6,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "brenton strange|longest reception|20": {
 "pl": "Brenton Strange",
 "m": "Longest Reception",
 "ln": "20",
-"o": 165.0,
-"imp": 0.3774,
-"pulled": "2026-12-27 11:48",
+"o": 170.0,
+"imp": 0.3704,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "brenton strange|receiving yards|20": {
 "pl": "Brenton Strange",
 "m": "Receiving Yards",
 "ln": "20",
-"o": -250.0,
-"imp": 0.7143,
-"pulled": "2026-12-27 11:48",
+"o": -245.0,
+"imp": 0.7101,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "brenton strange|receiving yards|25": {
 "pl": "Brenton Strange",
@@ -6237,9 +6237,9 @@
 "ln": "25",
 "o": -166.0,
 "imp": 0.6241,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "brenton strange|receiving yards|30": {
 "pl": "Brenton Strange",
@@ -6247,19 +6247,19 @@
 "ln": "30",
 "o": -113.0,
 "imp": 0.5305,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "brenton strange|receiving yards|40": {
 "pl": "Brenton Strange",
 "m": "Receiving Yards",
 "ln": "40",
-"o": 162.0,
-"imp": 0.3817,
-"pulled": "2026-12-27 11:48",
+"o": 168.0,
+"imp": 0.3731,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "brenton strange|receptions|3": {
 "pl": "Brenton Strange",
@@ -6267,29 +6267,29 @@
 "ln": "3",
 "o": -148.0,
 "imp": 0.5968,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "brenton strange|receptions|4": {
 "pl": "Brenton Strange",
 "m": "Receptions",
 "ln": "4",
-"o": 174.0,
-"imp": 0.365,
-"pulled": "2026-12-27 11:48",
+"o": 164.0,
+"imp": 0.3788,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "brevyn spann-ford|anytime td|1": {
 "pl": "Brevyn Spann-Ford",
 "m": "Anytime TD",
 "ln": "1",
-"o": 460.0,
-"imp": 0.1786,
-"pulled": "2026-12-27 11:48",
+"o": 450.0,
+"imp": 0.1818,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "brevyn spann-ford|longest reception|10": {
 "pl": "Brevyn Spann-Ford",
@@ -6297,29 +6297,29 @@
 "ln": "10",
 "o": -160.0,
 "imp": 0.6154,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "brevyn spann-ford|longest reception|15": {
 "pl": "Brevyn Spann-Ford",
 "m": "Longest Reception",
 "ln": "15",
-"o": 185.0,
-"imp": 0.3509,
-"pulled": "2026-12-27 11:48",
+"o": 180.0,
+"imp": 0.3571,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "brevyn spann-ford|receiving yards|10": {
 "pl": "Brevyn Spann-Ford",
 "m": "Receiving Yards",
 "ln": "10",
-"o": -260.0,
-"imp": 0.7222,
-"pulled": "2026-12-27 11:48",
+"o": -250.0,
+"imp": 0.7143,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "brevyn spann-ford|receiving yards|15": {
 "pl": "Brevyn Spann-Ford",
@@ -6327,9 +6327,9 @@
 "ln": "15",
 "o": -144.0,
 "imp": 0.5902,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "brevyn spann-ford|receiving yards|17": {
 "pl": "Brevyn Spann-Ford",
@@ -6337,19 +6337,19 @@
 "ln": "17",
 "o": -113.0,
 "imp": 0.5305,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "brevyn spann-ford|receiving yards|20": {
 "pl": "Brevyn Spann-Ford",
 "m": "Receiving Yards",
 "ln": "20",
-"o": 116.0,
-"imp": 0.463,
-"pulled": "2026-12-27 11:48",
+"o": 118.0,
+"imp": 0.4587,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "brevyn spann-ford|receiving yards|25": {
 "pl": "Brevyn Spann-Ford",
@@ -6357,9 +6357,9 @@
 "ln": "25",
 "o": 178.0,
 "imp": 0.3597,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "brevyn spann-ford|receptions|2": {
 "pl": "Brevyn Spann-Ford",
@@ -6367,19 +6367,19 @@
 "ln": "2",
 "o": -210.0,
 "imp": 0.6774,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "brevyn spann-ford|receptions|3": {
 "pl": "Brevyn Spann-Ford",
 "m": "Receptions",
 "ln": "3",
-"o": 152.0,
-"imp": 0.3968,
-"pulled": "2026-12-27 11:48",
+"o": 154.0,
+"imp": 0.3937,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "ceedee lamb|anytime td|1": {
 "pl": "CeeDee Lamb",
@@ -6387,9 +6387,9 @@
 "ln": "1",
 "o": -120.0,
 "imp": 0.5455,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "ceedee lamb|longest reception|20": {
 "pl": "CeeDee Lamb",
@@ -6397,29 +6397,29 @@
 "ln": "20",
 "o": -310.0,
 "imp": 0.7561,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "ceedee lamb|longest reception|30": {
 "pl": "CeeDee Lamb",
 "m": "Longest Reception",
 "ln": "30",
-"o": 150.0,
-"imp": 0.4,
-"pulled": "2026-12-27 11:48",
+"o": 145.0,
+"imp": 0.4082,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "ceedee lamb|receiving yards|70": {
 "pl": "CeeDee Lamb",
 "m": "Receiving Yards",
 "ln": "70",
-"o": -225.0,
-"imp": 0.6923,
-"pulled": "2026-12-27 11:48",
+"o": -230.0,
+"imp": 0.697,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "ceedee lamb|receiving yards|80": {
 "pl": "CeeDee Lamb",
@@ -6427,9 +6427,9 @@
 "ln": "80",
 "o": -146.0,
 "imp": 0.5935,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "ceedee lamb|receiving yards|86": {
 "pl": "CeeDee Lamb",
@@ -6437,9 +6437,9 @@
 "ln": "86",
 "o": -113.0,
 "imp": 0.5305,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "ceedee lamb|receiving yards|90": {
 "pl": "CeeDee Lamb",
@@ -6447,19 +6447,19 @@
 "ln": "90",
 "o": 102.0,
 "imp": 0.495,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "ceedee lamb|receiving yards|100": {
 "pl": "CeeDee Lamb",
 "m": "Receiving Yards",
 "ln": "100",
-"o": 152.0,
-"imp": 0.3968,
-"pulled": "2026-12-27 11:48",
+"o": 146.0,
+"imp": 0.4065,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "ceedee lamb|receptions|6": {
 "pl": "CeeDee Lamb",
@@ -6467,9 +6467,9 @@
 "ln": "6",
 "o": -310.0,
 "imp": 0.7561,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "ceedee lamb|receptions|7": {
 "pl": "CeeDee Lamb",
@@ -6477,9 +6477,9 @@
 "ln": "7",
 "o": -166.0,
 "imp": 0.6241,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "ceedee lamb|receptions|8": {
 "pl": "CeeDee Lamb",
@@ -6487,9 +6487,9 @@
 "ln": "8",
 "o": 110.0,
 "imp": 0.4762,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "ceedee lamb|receptions|9": {
 "pl": "CeeDee Lamb",
@@ -6497,39 +6497,39 @@
 "ln": "9",
 "o": 188.0,
 "imp": 0.3472,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "dak prescott|anytime td|1": {
 "pl": "Dak Prescott",
 "m": "Anytime TD",
 "ln": "1",
-"o": 380.0,
-"imp": 0.2083,
-"pulled": "2026-12-27 11:48",
+"o": 370.0,
+"imp": 0.2128,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "dak prescott|passing yards|225": {
 "pl": "Dak Prescott",
 "m": "Passing Yards",
 "ln": "225",
-"o": -275.0,
-"imp": 0.7333,
-"pulled": "2026-12-27 11:48",
+"o": -290.0,
+"imp": 0.7436,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "dak prescott|passing yards|250": {
 "pl": "Dak Prescott",
 "m": "Passing Yards",
 "ln": "250",
-"o": -154.0,
-"imp": 0.6063,
-"pulled": "2026-12-27 11:48",
+"o": -158.0,
+"imp": 0.6124,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "dak prescott|passing yards|262": {
 "pl": "Dak Prescott",
@@ -6545,21 +6545,21 @@
 "pl": "Dak Prescott",
 "m": "Passing Yards",
 "ln": "275",
-"o": 118.0,
-"imp": 0.4587,
-"pulled": "2026-12-27 11:48",
+"o": 114.0,
+"imp": 0.4673,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "dak prescott|passing yards|300": {
 "pl": "Dak Prescott",
 "m": "Passing Yards",
 "ln": "300",
-"o": 205.0,
-"imp": 0.3279,
-"pulled": "2026-12-27 11:48",
+"o": 194.0,
+"imp": 0.3401,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "dak prescott|rushing yards|10": {
 "pl": "Dak Prescott",
@@ -6567,9 +6567,9 @@
 "ln": "10",
 "o": -178.0,
 "imp": 0.6403,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "dak prescott|rushing yards|13": {
 "pl": "Dak Prescott",
@@ -6577,29 +6577,29 @@
 "ln": "13",
 "o": -113.0,
 "imp": 0.5305,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "dak prescott|rushing yards|15": {
 "pl": "Dak Prescott",
 "m": "Rushing Yards",
 "ln": "15",
-"o": 114.0,
-"imp": 0.4673,
-"pulled": "2026-12-27 11:48",
+"o": 112.0,
+"imp": 0.4717,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "dak prescott|rushing yards|20": {
 "pl": "Dak Prescott",
 "m": "Rushing Yards",
 "ln": "20",
-"o": 198.0,
-"imp": 0.3356,
-"pulled": "2026-12-27 11:48",
+"o": 194.0,
+"imp": 0.3401,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "george pickens|anytime td|1": {
 "pl": "George Pickens",
@@ -6607,29 +6607,29 @@
 "ln": "1",
 "o": 125.0,
 "imp": 0.4444,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "george pickens|longest reception|20": {
 "pl": "George Pickens",
 "m": "Longest Reception",
 "ln": "20",
-"o": -280.0,
-"imp": 0.7368,
-"pulled": "2026-12-27 11:48",
+"o": -290.0,
+"imp": 0.7436,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "george pickens|longest reception|30": {
 "pl": "George Pickens",
 "m": "Longest Reception",
 "ln": "30",
-"o": 140.0,
-"imp": 0.4167,
-"pulled": "2026-12-27 11:48",
+"o": 135.0,
+"imp": 0.4255,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "george pickens|receiving yards|50": {
 "pl": "George Pickens",
@@ -6637,9 +6637,9 @@
 "ln": "50",
 "o": -320.0,
 "imp": 0.7619,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "george pickens|receiving yards|60": {
 "pl": "George Pickens",
@@ -6647,19 +6647,19 @@
 "ln": "60",
 "o": -205.0,
 "imp": 0.6721,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "george pickens|receiving yards|70": {
 "pl": "George Pickens",
 "m": "Receiving Yards",
 "ln": "70",
-"o": -130.0,
-"imp": 0.5652,
-"pulled": "2026-12-27 11:48",
+"o": -132.0,
+"imp": 0.569,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "george pickens|receiving yards|73": {
 "pl": "George Pickens",
@@ -6667,29 +6667,29 @@
 "ln": "73",
 "o": -113.0,
 "imp": 0.5305,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "george pickens|receiving yards|80": {
 "pl": "George Pickens",
 "m": "Receiving Yards",
 "ln": "80",
-"o": 116.0,
-"imp": 0.463,
-"pulled": "2026-12-27 11:48",
+"o": 114.0,
+"imp": 0.4673,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "george pickens|receptions|5": {
 "pl": "George Pickens",
 "m": "Receptions",
 "ln": "5",
-"o": -220.0,
-"imp": 0.6875,
-"pulled": "2026-12-27 11:48",
+"o": -215.0,
+"imp": 0.6825,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "george pickens|receptions|6": {
 "pl": "George Pickens",
@@ -6697,9 +6697,9 @@
 "ln": "6",
 "o": -102.0,
 "imp": 0.505,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "george pickens|receptions|7": {
 "pl": "George Pickens",
@@ -6707,9 +6707,9 @@
 "ln": "7",
 "o": 182.0,
 "imp": 0.3546,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "george pickens|receptions|8": {
 "pl": "George Pickens",
@@ -6717,19 +6717,19 @@
 "ln": "8",
 "o": 320.0,
 "imp": 0.2381,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "jakobi meyers|anytime td|1": {
 "pl": "Jakobi Meyers",
 "m": "Anytime TD",
 "ln": "1",
-"o": 160.0,
-"imp": 0.3846,
-"pulled": "2026-12-27 11:48",
+"o": 155.0,
+"imp": 0.3922,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "jakobi meyers|longest reception|15": {
 "pl": "Jakobi Meyers",
@@ -6737,9 +6737,9 @@
 "ln": "15",
 "o": -310.0,
 "imp": 0.7561,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "jakobi meyers|longest reception|20": {
 "pl": "Jakobi Meyers",
@@ -6747,19 +6747,19 @@
 "ln": "20",
 "o": -135.0,
 "imp": 0.5745,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "jakobi meyers|longest reception|30": {
 "pl": "Jakobi Meyers",
 "m": "Longest Reception",
 "ln": "30",
-"o": 260.0,
-"imp": 0.2778,
-"pulled": "2026-12-27 11:48",
+"o": 270.0,
+"imp": 0.2703,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "jakobi meyers|receiving yards|30": {
 "pl": "Jakobi Meyers",
@@ -6767,9 +6767,9 @@
 "ln": "30",
 "o": -300.0,
 "imp": 0.75,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "jakobi meyers|receiving yards|40": {
 "pl": "Jakobi Meyers",
@@ -6777,9 +6777,9 @@
 "ln": "40",
 "o": -160.0,
 "imp": 0.6154,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "jakobi meyers|receiving yards|48": {
 "pl": "Jakobi Meyers",
@@ -6795,21 +6795,21 @@
 "pl": "Jakobi Meyers",
 "m": "Receiving Yards",
 "ln": "50",
-"o": 106.0,
-"imp": 0.4854,
-"pulled": "2026-12-27 11:48",
+"o": 108.0,
+"imp": 0.4808,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "jakobi meyers|receiving yards|60": {
 "pl": "Jakobi Meyers",
 "m": "Receiving Yards",
 "ln": "60",
-"o": 168.0,
-"imp": 0.3731,
-"pulled": "2026-12-27 11:48",
+"o": 172.0,
+"imp": 0.3676,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "jakobi meyers|receptions|4": {
 "pl": "Jakobi Meyers",
@@ -6817,9 +6817,9 @@
 "ln": "4",
 "o": -144.0,
 "imp": 0.5902,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "jakobi meyers|receptions|5": {
 "pl": "Jakobi Meyers",
@@ -6827,19 +6827,19 @@
 "ln": "5",
 "o": 154.0,
 "imp": 0.3937,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "jakobi meyers|receptions|6": {
 "pl": "Jakobi Meyers",
 "m": "Receptions",
 "ln": "6",
-"o": 300.0,
-"imp": 0.25,
-"pulled": "2026-12-27 11:48",
+"o": 310.0,
+"imp": 0.2439,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "javonte williams|anytime td|1": {
 "pl": "Javonte Williams",
@@ -6847,39 +6847,39 @@
 "ln": "1",
 "o": -210.0,
 "imp": 0.6774,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "javonte williams|longest reception|10": {
 "pl": "Javonte Williams",
 "m": "Longest Reception",
 "ln": "10",
-"o": 110.0,
-"imp": 0.4762,
-"pulled": "2026-12-27 11:48",
+"o": 105.0,
+"imp": 0.4878,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "javonte williams|longest reception|15": {
 "pl": "Javonte Williams",
 "m": "Longest Reception",
 "ln": "15",
-"o": 340.0,
-"imp": 0.2273,
-"pulled": "2026-12-27 11:48",
+"o": 330.0,
+"imp": 0.2326,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "javonte williams|receiving yards|10": {
 "pl": "Javonte Williams",
 "m": "Receiving Yards",
 "ln": "10",
-"o": -172.0,
-"imp": 0.6324,
-"pulled": "2026-12-27 11:48",
+"o": -174.0,
+"imp": 0.635,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "javonte williams|receiving yards|13": {
 "pl": "Javonte Williams",
@@ -6887,9 +6887,9 @@
 "ln": "13",
 "o": -113.0,
 "imp": 0.5305,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "javonte williams|receiving yards|15": {
 "pl": "Javonte Williams",
@@ -6897,9 +6897,9 @@
 "ln": "15",
 "o": 108.0,
 "imp": 0.4808,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "javonte williams|receiving yards|20": {
 "pl": "Javonte Williams",
@@ -6907,89 +6907,89 @@
 "ln": "20",
 "o": 178.0,
 "imp": 0.3597,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "javonte williams|receptions|2": {
 "pl": "Javonte Williams",
 "m": "Receptions",
 "ln": "2",
-"o": -300.0,
-"imp": 0.75,
-"pulled": "2026-12-27 11:48",
+"o": -280.0,
+"imp": 0.7368,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "javonte williams|receptions|3": {
 "pl": "Javonte Williams",
 "m": "Receptions",
 "ln": "3",
-"o": -108.0,
-"imp": 0.5192,
-"pulled": "2026-12-27 11:48",
+"o": -106.0,
+"imp": 0.5146,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "javonte williams|receptions|4": {
 "pl": "Javonte Williams",
 "m": "Receptions",
 "ln": "4",
-"o": 235.0,
-"imp": 0.2985,
-"pulled": "2026-12-27 11:48",
+"o": 240.0,
+"imp": 0.2941,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "javonte williams|rushing yards|40": {
 "pl": "Javonte Williams",
 "m": "Rushing Yards",
 "ln": "40",
-"o": -250.0,
-"imp": 0.7143,
-"pulled": "2026-12-27 11:48",
+"o": -260.0,
+"imp": 0.7222,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "javonte williams|rushing yards|50": {
 "pl": "Javonte Williams",
 "m": "Rushing Yards",
 "ln": "50",
-"o": -136.0,
-"imp": 0.5763,
-"pulled": "2026-12-27 11:48",
+"o": -144.0,
+"imp": 0.5902,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "javonte williams|rushing yards|60": {
 "pl": "Javonte Williams",
 "m": "Rushing Yards",
 "ln": "60",
-"o": 124.0,
-"imp": 0.4464,
-"pulled": "2026-12-27 11:48",
+"o": 118.0,
+"imp": 0.4587,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "javonte williams|rushing yards|70": {
 "pl": "Javonte Williams",
 "m": "Rushing Yards",
 "ln": "70",
-"o": 188.0,
-"imp": 0.3472,
-"pulled": "2026-12-27 11:48",
+"o": 182.0,
+"imp": 0.3546,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "josh cameron|anytime td|1": {
 "pl": "Josh Cameron",
 "m": "Anytime TD",
 "ln": "1",
-"o": 400.0,
-"imp": 0.2,
-"pulled": "2026-12-27 11:48",
+"o": 390.0,
+"imp": 0.2041,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "josh cameron|longest reception|10": {
 "pl": "Josh Cameron",
@@ -6997,9 +6997,9 @@
 "ln": "10",
 "o": -180.0,
 "imp": 0.6429,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "josh cameron|longest reception|15": {
 "pl": "Josh Cameron",
@@ -7007,9 +7007,9 @@
 "ln": "15",
 "o": 115.0,
 "imp": 0.4651,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "josh cameron|longest reception|20": {
 "pl": "Josh Cameron",
@@ -7017,19 +7017,19 @@
 "ln": "20",
 "o": 230.0,
 "imp": 0.303,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "josh cameron|receiving yards|10": {
 "pl": "Josh Cameron",
 "m": "Receiving Yards",
 "ln": "10",
-"o": -220.0,
-"imp": 0.6875,
-"pulled": "2026-12-27 11:48",
+"o": -225.0,
+"imp": 0.6923,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "josh cameron|receiving yards|15": {
 "pl": "Josh Cameron",
@@ -7037,9 +7037,9 @@
 "ln": "15",
 "o": -138.0,
 "imp": 0.5798,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "josh cameron|receiving yards|17": {
 "pl": "Josh Cameron",
@@ -7047,9 +7047,9 @@
 "ln": "17",
 "o": -113.0,
 "imp": 0.5305,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "josh cameron|receiving yards|20": {
 "pl": "Josh Cameron",
@@ -7057,9 +7057,9 @@
 "ln": "20",
 "o": 110.0,
 "imp": 0.4762,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "josh cameron|receiving yards|25": {
 "pl": "Josh Cameron",
@@ -7067,9 +7067,9 @@
 "ln": "25",
 "o": 158.0,
 "imp": 0.3876,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "josh cameron|receptions|2": {
 "pl": "Josh Cameron",
@@ -7077,9 +7077,9 @@
 "ln": "2",
 "o": -118.0,
 "imp": 0.5413,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "josh cameron|receptions|3": {
 "pl": "Josh Cameron",
@@ -7087,9 +7087,9 @@
 "ln": "3",
 "o": 250.0,
 "imp": 0.2857,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "nate boerkircher|longest reception|10": {
 "pl": "Nate Boerkircher",
@@ -7097,9 +7097,9 @@
 "ln": "10",
 "o": 120.0,
 "imp": 0.4545,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "nate boerkircher|longest reception|15": {
 "pl": "Nate Boerkircher",
@@ -7107,9 +7107,9 @@
 "ln": "15",
 "o": 240.0,
 "imp": 0.2941,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "nate boerkircher|receiving yards|5": {
 "pl": "Nate Boerkircher",
@@ -7117,9 +7117,9 @@
 "ln": "5",
 "o": -152.0,
 "imp": 0.6032,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "nate boerkircher|receiving yards|9": {
 "pl": "Nate Boerkircher",
@@ -7137,19 +7137,19 @@
 "ln": "10",
 "o": 116.0,
 "imp": 0.463,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "nate boerkircher|receiving yards|15": {
 "pl": "Nate Boerkircher",
 "m": "Receiving Yards",
 "ln": "15",
-"o": 178.0,
-"imp": 0.3597,
-"pulled": "2026-12-27 11:48",
+"o": 182.0,
+"imp": 0.3546,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "nate boerkircher|receiving yards|20": {
 "pl": "Nate Boerkircher",
@@ -7157,9 +7157,9 @@
 "ln": "20",
 "o": 270.0,
 "imp": 0.2703,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "nate boerkircher|receptions|1": {
 "pl": "Nate Boerkircher",
@@ -7167,99 +7167,99 @@
 "ln": "1",
 "o": -188.0,
 "imp": 0.6528,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "nate boerkircher|receptions|2": {
 "pl": "Nate Boerkircher",
 "m": "Receptions",
 "ln": "2",
-"o": 235.0,
-"imp": 0.2985,
-"pulled": "2026-12-27 11:48",
+"o": 240.0,
+"imp": 0.2941,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "parker washington|anytime td|1": {
 "pl": "Parker Washington",
 "m": "Anytime TD",
 "ln": "1",
-"o": 110.0,
-"imp": 0.4762,
-"pulled": "2026-12-27 11:48",
+"o": 100.0,
+"imp": 0.5,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "parker washington|longest reception|20": {
 "pl": "Parker Washington",
 "m": "Longest Reception",
 "ln": "20",
-"o": -425.0,
-"imp": 0.8095,
-"pulled": "2026-12-27 11:48",
+"o": -450.0,
+"imp": 0.8182,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "parker washington|longest reception|30": {
 "pl": "Parker Washington",
 "m": "Longest Reception",
 "ln": "30",
-"o": 100.0,
-"imp": 0.5,
-"pulled": "2026-12-27 11:48",
+"o": -110.0,
+"imp": 0.5238,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "parker washington|receiving yards|50": {
 "pl": "Parker Washington",
 "m": "Receiving Yards",
 "ln": "50",
-"o": -380.0,
-"imp": 0.7917,
-"pulled": "2026-12-27 11:48",
+"o": -420.0,
+"imp": 0.8077,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "parker washington|receiving yards|60": {
 "pl": "Parker Washington",
 "m": "Receiving Yards",
 "ln": "60",
-"o": -240.0,
-"imp": 0.7059,
-"pulled": "2026-12-27 11:48",
+"o": -260.0,
+"imp": 0.7222,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "parker washington|receiving yards|70": {
 "pl": "Parker Washington",
 "m": "Receiving Yards",
 "ln": "70",
-"o": -158.0,
-"imp": 0.6124,
-"pulled": "2026-12-27 11:48",
+"o": -172.0,
+"imp": 0.6324,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "parker washington|receiving yards|80": {
 "pl": "Parker Washington",
 "m": "Receiving Yards",
 "ln": "80",
-"o": -106.0,
-"imp": 0.5146,
-"pulled": "2026-12-27 11:48",
+"o": -113.0,
+"imp": 0.5305,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "parker washington|receptions|5": {
 "pl": "Parker Washington",
 "m": "Receptions",
 "ln": "5",
-"o": -172.0,
-"imp": 0.6324,
-"pulled": "2026-12-27 11:48",
+"o": -174.0,
+"imp": 0.635,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "parker washington|receptions|6": {
 "pl": "Parker Washington",
@@ -7267,9 +7267,9 @@
 "ln": "6",
 "o": 120.0,
 "imp": 0.4545,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "parker washington|receptions|7": {
 "pl": "Parker Washington",
@@ -7277,19 +7277,19 @@
 "ln": "7",
 "o": 225.0,
 "imp": 0.3077,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "ryan flournoy|anytime td|1": {
 "pl": "Ryan Flournoy",
 "m": "Anytime TD",
 "ln": "1",
-"o": 320.0,
-"imp": 0.2381,
-"pulled": "2026-12-27 11:48",
+"o": 310.0,
+"imp": 0.2439,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "ryan flournoy|longest reception|15": {
 "pl": "Ryan Flournoy",
@@ -7297,19 +7297,19 @@
 "ln": "15",
 "o": -130.0,
 "imp": 0.5652,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "ryan flournoy|longest reception|20": {
 "pl": "Ryan Flournoy",
 "m": "Longest Reception",
 "ln": "20",
-"o": 190.0,
-"imp": 0.3448,
-"pulled": "2026-12-27 11:48",
+"o": 185.0,
+"imp": 0.3509,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "ryan flournoy|receiving yards|20": {
 "pl": "Ryan Flournoy",
@@ -7317,19 +7317,19 @@
 "ln": "20",
 "o": -250.0,
 "imp": 0.7143,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "ryan flournoy|receiving yards|25": {
 "pl": "Ryan Flournoy",
 "m": "Receiving Yards",
 "ln": "25",
-"o": -172.0,
-"imp": 0.6324,
-"pulled": "2026-12-27 11:48",
+"o": -168.0,
+"imp": 0.6269,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "ryan flournoy|receiving yards|30": {
 "pl": "Ryan Flournoy",
@@ -7337,19 +7337,19 @@
 "ln": "30",
 "o": -113.0,
 "imp": 0.5305,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "ryan flournoy|receiving yards|40": {
 "pl": "Ryan Flournoy",
 "m": "Receiving Yards",
 "ln": "40",
-"o": 168.0,
-"imp": 0.3731,
-"pulled": "2026-12-27 11:48",
+"o": 164.0,
+"imp": 0.3788,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "ryan flournoy|receptions|3": {
 "pl": "Ryan Flournoy",
@@ -7357,49 +7357,49 @@
 "ln": "3",
 "o": -200.0,
 "imp": 0.6667,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "ryan flournoy|receptions|4": {
 "pl": "Ryan Flournoy",
 "m": "Receptions",
 "ln": "4",
-"o": 130.0,
-"imp": 0.4348,
-"pulled": "2026-12-27 11:48",
+"o": 128.0,
+"imp": 0.4386,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "ryan flournoy|receptions|5": {
 "pl": "Ryan Flournoy",
 "m": "Receptions",
 "ln": "5",
-"o": 280.0,
-"imp": 0.2632,
-"pulled": "2026-12-27 11:48",
+"o": 270.0,
+"imp": 0.2703,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "trevor lawrence|anytime td|1": {
 "pl": "Trevor Lawrence",
 "m": "Anytime TD",
 "ln": "1",
-"o": 380.0,
-"imp": 0.2083,
-"pulled": "2026-12-27 11:48",
+"o": 370.0,
+"imp": 0.2128,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "trevor lawrence|passing yards|225": {
 "pl": "Trevor Lawrence",
 "m": "Passing Yards",
 "ln": "225",
-"o": -230.0,
-"imp": 0.697,
-"pulled": "2026-12-27 11:48",
+"o": -225.0,
+"imp": 0.6923,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "trevor lawrence|passing yards|250": {
 "pl": "Trevor Lawrence",
@@ -7407,9 +7407,9 @@
 "ln": "250",
 "o": -125.0,
 "imp": 0.5556,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "trevor lawrence|passing yards|253": {
 "pl": "Trevor Lawrence",
@@ -7417,9 +7417,9 @@
 "ln": "253",
 "o": -113.0,
 "imp": 0.5305,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "trevor lawrence|passing yards|275": {
 "pl": "Trevor Lawrence",
@@ -7427,9 +7427,9 @@
 "ln": "275",
 "o": 146.0,
 "imp": 0.4065,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "trevor lawrence|rushing yards|5": {
 "pl": "Trevor Lawrence",
@@ -7437,9 +7437,9 @@
 "ln": "5",
 "o": -350.0,
 "imp": 0.7778,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "trevor lawrence|rushing yards|10": {
 "pl": "Trevor Lawrence",
@@ -7447,9 +7447,9 @@
 "ln": "10",
 "o": -154.0,
 "imp": 0.6063,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "trevor lawrence|rushing yards|12": {
 "pl": "Trevor Lawrence",
@@ -7457,29 +7457,29 @@
 "ln": "12",
 "o": -113.0,
 "imp": 0.5305,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "trevor lawrence|rushing yards|15": {
 "pl": "Trevor Lawrence",
 "m": "Rushing Yards",
 "ln": "15",
-"o": 128.0,
-"imp": 0.4386,
-"pulled": "2026-12-27 11:48",
+"o": 126.0,
+"imp": 0.4425,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "trevor lawrence|rushing yards|20": {
 "pl": "Trevor Lawrence",
 "m": "Rushing Yards",
 "ln": "20",
-"o": 220.0,
-"imp": 0.3125,
-"pulled": "2026-12-27 11:48",
+"o": 210.0,
+"imp": 0.3226,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 19:20",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "caleb douglas|anytime td|1": {
 "pl": "Caleb Douglas",
@@ -10095,31 +10095,31 @@
 "pl": "Brandin Cooks",
 "m": "Receptions",
 "ln": "2",
-"o": 320.0,
-"imp": 0.2381,
-"pulled": "2026-12-27 11:48",
+"o": 350.0,
+"imp": 0.2222,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "brock purdy|passing yards|225": {
 "pl": "Brock Purdy",
 "m": "Passing Yards",
 "ln": "225",
-"o": -250.0,
-"imp": 0.7143,
-"pulled": "2026-12-27 11:48",
+"o": -245.0,
+"imp": 0.7101,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "brock purdy|passing yards|250": {
 "pl": "Brock Purdy",
 "m": "Passing Yards",
 "ln": "250",
-"o": -136.0,
-"imp": 0.5763,
-"pulled": "2026-12-27 11:48",
+"o": -132.0,
+"imp": 0.569,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "brock purdy|passing yards|256": {
 "pl": "Brock Purdy",
@@ -10127,9 +10127,9 @@
 "ln": "256",
 "o": -113.0,
 "imp": 0.5305,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "brock purdy|passing yards|275": {
 "pl": "Brock Purdy",
@@ -10137,19 +10137,19 @@
 "ln": "275",
 "o": 140.0,
 "imp": 0.4167,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "brock purdy|rushing yards|10": {
 "pl": "Brock Purdy",
 "m": "Rushing Yards",
 "ln": "10",
-"o": -330.0,
-"imp": 0.7674,
-"pulled": "2026-12-27 11:48",
+"o": -340.0,
+"imp": 0.7727,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "brock purdy|rushing yards|15": {
 "pl": "Brock Purdy",
@@ -10157,9 +10157,9 @@
 "ln": "15",
 "o": -166.0,
 "imp": 0.6241,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "brock purdy|rushing yards|18": {
 "pl": "Brock Purdy",
@@ -10167,9 +10167,9 @@
 "ln": "18",
 "o": -113.0,
 "imp": 0.5305,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "brock purdy|rushing yards|20": {
 "pl": "Brock Purdy",
@@ -10177,9 +10177,9 @@
 "ln": "20",
 "o": 110.0,
 "imp": 0.4762,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "brock purdy|rushing yards|25": {
 "pl": "Brock Purdy",
@@ -10187,39 +10187,39 @@
 "ln": "25",
 "o": 182.0,
 "imp": 0.3546,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "christian mccaffrey|anytime td|1": {
 "pl": "Christian McCaffrey",
 "m": "Anytime TD",
 "ln": "1",
-"o": -170.0,
-"imp": 0.6296,
-"pulled": "2026-12-27 11:48",
+"o": -165.0,
+"imp": 0.6226,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "christian mccaffrey|longest reception|15": {
 "pl": "Christian McCaffrey",
 "m": "Longest Reception",
 "ln": "15",
-"o": -190.0,
-"imp": 0.6552,
-"pulled": "2026-12-27 11:48",
+"o": -195.0,
+"imp": 0.661,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "christian mccaffrey|longest reception|20": {
 "pl": "Christian McCaffrey",
 "m": "Longest Reception",
 "ln": "20",
-"o": 115.0,
-"imp": 0.4651,
-"pulled": "2026-12-27 11:48",
+"o": 110.0,
+"imp": 0.4762,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "christian mccaffrey|longest reception|30": {
 "pl": "Christian McCaffrey",
@@ -10227,19 +10227,19 @@
 "ln": "30",
 "o": 380.0,
 "imp": 0.2083,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "christian mccaffrey|receiving yards|30": {
 "pl": "Christian McCaffrey",
 "m": "Receiving Yards",
 "ln": "30",
-"o": -260.0,
-"imp": 0.7222,
-"pulled": "2026-12-27 11:48",
+"o": -270.0,
+"imp": 0.7297,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "christian mccaffrey|receiving yards|40": {
 "pl": "Christian McCaffrey",
@@ -10247,9 +10247,9 @@
 "ln": "40",
 "o": -138.0,
 "imp": 0.5798,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "christian mccaffrey|receiving yards|43": {
 "pl": "Christian McCaffrey",
@@ -10257,19 +10257,19 @@
 "ln": "43",
 "o": -113.0,
 "imp": 0.5305,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "christian mccaffrey|receiving yards|50": {
 "pl": "Christian McCaffrey",
 "m": "Receiving Yards",
 "ln": "50",
-"o": 128.0,
-"imp": 0.4386,
-"pulled": "2026-12-27 11:48",
+"o": 130.0,
+"imp": 0.4348,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "christian mccaffrey|receiving yards|60": {
 "pl": "Christian McCaffrey",
@@ -10277,9 +10277,9 @@
 "ln": "60",
 "o": 205.0,
 "imp": 0.3279,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "christian mccaffrey|receptions|4": {
 "pl": "Christian McCaffrey",
@@ -10287,9 +10287,9 @@
 "ln": "4",
 "o": -230.0,
 "imp": 0.697,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "christian mccaffrey|receptions|5": {
 "pl": "Christian McCaffrey",
@@ -10297,9 +10297,9 @@
 "ln": "5",
 "o": -102.0,
 "imp": 0.505,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "christian mccaffrey|receptions|6": {
 "pl": "Christian McCaffrey",
@@ -10307,19 +10307,19 @@
 "ln": "6",
 "o": 178.0,
 "imp": 0.3597,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "christian mccaffrey|rushing yards|50": {
 "pl": "Christian McCaffrey",
 "m": "Rushing Yards",
 "ln": "50",
-"o": -200.0,
-"imp": 0.6667,
-"pulled": "2026-12-27 11:48",
+"o": -198.0,
+"imp": 0.6644,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "christian mccaffrey|rushing yards|59": {
 "pl": "Christian McCaffrey",
@@ -10327,9 +10327,9 @@
 "ln": "59",
 "o": -113.0,
 "imp": 0.5305,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "christian mccaffrey|rushing yards|60": {
 "pl": "Christian McCaffrey",
@@ -10337,19 +10337,19 @@
 "ln": "60",
 "o": -108.0,
 "imp": 0.5192,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "christian mccaffrey|rushing yards|70": {
 "pl": "Christian McCaffrey",
 "m": "Rushing Yards",
 "ln": "70",
-"o": 154.0,
-"imp": 0.3937,
-"pulled": "2026-12-27 11:48",
+"o": 158.0,
+"imp": 0.3876,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "cyrus allen|longest reception|10": {
 "pl": "Cyrus Allen",
@@ -10357,9 +10357,9 @@
 "ln": "10",
 "o": -195.0,
 "imp": 0.661,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "cyrus allen|longest reception|15": {
 "pl": "Cyrus Allen",
@@ -10367,19 +10367,19 @@
 "ln": "15",
 "o": 100.0,
 "imp": 0.5,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "cyrus allen|longest reception|20": {
 "pl": "Cyrus Allen",
 "m": "Longest Reception",
 "ln": "20",
-"o": 195.0,
-"imp": 0.339,
-"pulled": "2026-12-27 11:48",
+"o": 190.0,
+"imp": 0.3448,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "cyrus allen|receiving yards|10": {
 "pl": "Cyrus Allen",
@@ -10387,9 +10387,9 @@
 "ln": "10",
 "o": -235.0,
 "imp": 0.7015,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "cyrus allen|receiving yards|15": {
 "pl": "Cyrus Allen",
@@ -10397,9 +10397,9 @@
 "ln": "15",
 "o": -146.0,
 "imp": 0.5935,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "cyrus allen|receiving yards|18": {
 "pl": "Cyrus Allen",
@@ -10407,9 +10407,9 @@
 "ln": "18",
 "o": -113.0,
 "imp": 0.5305,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "cyrus allen|receiving yards|20": {
 "pl": "Cyrus Allen",
@@ -10417,9 +10417,9 @@
 "ln": "20",
 "o": 102.0,
 "imp": 0.495,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "cyrus allen|receiving yards|25": {
 "pl": "Cyrus Allen",
@@ -10427,9 +10427,9 @@
 "ln": "25",
 "o": 146.0,
 "imp": 0.4065,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "cyrus allen|receptions|2": {
 "pl": "Cyrus Allen",
@@ -10437,9 +10437,9 @@
 "ln": "2",
 "o": -108.0,
 "imp": 0.5192,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "cyrus allen|receptions|3": {
 "pl": "Cyrus Allen",
@@ -10447,19 +10447,19 @@
 "ln": "3",
 "o": 280.0,
 "imp": 0.2632,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "demarcus robinson|anytime td|1": {
 "pl": "Demarcus Robinson",
 "m": "Anytime TD",
 "ln": "1",
-"o": 550.0,
-"imp": 0.1538,
-"pulled": "2026-12-27 11:48",
+"o": 600.0,
+"imp": 0.1429,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "demarcus robinson|longest reception|10": {
 "pl": "Demarcus Robinson",
@@ -10467,9 +10467,9 @@
 "ln": "10",
 "o": -180.0,
 "imp": 0.6429,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "demarcus robinson|longest reception|15": {
 "pl": "Demarcus Robinson",
@@ -10477,19 +10477,19 @@
 "ln": "15",
 "o": 115.0,
 "imp": 0.4651,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "demarcus robinson|longest reception|20": {
 "pl": "Demarcus Robinson",
 "m": "Longest Reception",
 "ln": "20",
-"o": 220.0,
-"imp": 0.3125,
-"pulled": "2026-12-27 11:48",
+"o": 230.0,
+"imp": 0.303,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "demarcus robinson|receiving yards|10": {
 "pl": "Demarcus Robinson",
@@ -10497,9 +10497,9 @@
 "ln": "10",
 "o": -220.0,
 "imp": 0.6875,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "demarcus robinson|receiving yards|15": {
 "pl": "Demarcus Robinson",
@@ -10507,19 +10507,19 @@
 "ln": "15",
 "o": -136.0,
 "imp": 0.5763,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "demarcus robinson|receiving yards|20": {
 "pl": "Demarcus Robinson",
 "m": "Receiving Yards",
 "ln": "20",
-"o": 110.0,
-"imp": 0.4762,
-"pulled": "2026-12-27 11:48",
+"o": 112.0,
+"imp": 0.4717,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "demarcus robinson|receiving yards|25": {
 "pl": "Demarcus Robinson",
@@ -10527,9 +10527,9 @@
 "ln": "25",
 "o": 154.0,
 "imp": 0.3937,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "demarcus robinson|receptions|2": {
 "pl": "Demarcus Robinson",
@@ -10537,19 +10537,19 @@
 "ln": "2",
 "o": -114.0,
 "imp": 0.5327,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "demarcus robinson|receptions|3": {
 "pl": "Demarcus Robinson",
 "m": "Receptions",
 "ln": "3",
-"o": 240.0,
-"imp": 0.2941,
-"pulled": "2026-12-27 11:48",
+"o": 250.0,
+"imp": 0.2857,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "emmett johnson|longest reception|10": {
 "pl": "Emmett Johnson",
@@ -10557,9 +10557,9 @@
 "ln": "10",
 "o": 140.0,
 "imp": 0.4167,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "emmett johnson|longest reception|15": {
 "pl": "Emmett Johnson",
@@ -10567,19 +10567,19 @@
 "ln": "15",
 "o": 330.0,
 "imp": 0.2326,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "emmett johnson|receiving yards|5": {
 "pl": "Emmett Johnson",
 "m": "Receiving Yards",
 "ln": "5",
-"o": -230.0,
-"imp": 0.697,
-"pulled": "2026-12-27 11:48",
+"o": -220.0,
+"imp": 0.6875,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "emmett johnson|receiving yards|9": {
 "pl": "Emmett Johnson",
@@ -10587,9 +10587,9 @@
 "ln": "9",
 "o": -120.0,
 "imp": 0.5455,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "emmett johnson|receiving yards|10": {
 "pl": "Emmett Johnson",
@@ -10597,9 +10597,9 @@
 "ln": "10",
 "o": -102.0,
 "imp": 0.505,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "emmett johnson|receiving yards|15": {
 "pl": "Emmett Johnson",
@@ -10607,9 +10607,9 @@
 "ln": "15",
 "o": 168.0,
 "imp": 0.3731,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "emmett johnson|receptions|2": {
 "pl": "Emmett Johnson",
@@ -10617,9 +10617,9 @@
 "ln": "2",
 "o": 118.0,
 "imp": 0.4587,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "emmett johnson|receptions|3": {
 "pl": "Emmett Johnson",
@@ -10627,19 +10627,19 @@
 "ln": "3",
 "o": 320.0,
 "imp": 0.2381,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "emmett johnson|rushing yards|5": {
 "pl": "Emmett Johnson",
 "m": "Rushing Yards",
 "ln": "5",
-"o": -250.0,
-"imp": 0.7143,
-"pulled": "2026-12-27 11:48",
+"o": -245.0,
+"imp": 0.7101,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "emmett johnson|rushing yards|9": {
 "pl": "Emmett Johnson",
@@ -10647,9 +10647,9 @@
 "ln": "9",
 "o": -113.0,
 "imp": 0.5305,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "emmett johnson|rushing yards|10": {
 "pl": "Emmett Johnson",
@@ -10657,39 +10657,39 @@
 "ln": "10",
 "o": 102.0,
 "imp": 0.495,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "emmett johnson|rushing yards|15": {
 "pl": "Emmett Johnson",
 "m": "Rushing Yards",
 "ln": "15",
-"o": 188.0,
-"imp": 0.3472,
-"pulled": "2026-12-27 11:48",
+"o": 194.0,
+"imp": 0.3401,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "george kittle|anytime td|1": {
 "pl": "George Kittle",
 "m": "Anytime TD",
 "ln": "1",
-"o": 120.0,
-"imp": 0.4545,
-"pulled": "2026-12-27 11:48",
+"o": 125.0,
+"imp": 0.4444,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "george kittle|longest reception|20": {
 "pl": "George Kittle",
 "m": "Longest Reception",
 "ln": "20",
-"o": -230.0,
-"imp": 0.697,
-"pulled": "2026-12-27 11:48",
+"o": -220.0,
+"imp": 0.6875,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "george kittle|longest reception|30": {
 "pl": "George Kittle",
@@ -10697,9 +10697,9 @@
 "ln": "30",
 "o": 200.0,
 "imp": 0.3333,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "george kittle|receiving yards|50": {
 "pl": "George Kittle",
@@ -10707,9 +10707,9 @@
 "ln": "50",
 "o": -290.0,
 "imp": 0.7436,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "george kittle|receiving yards|60": {
 "pl": "George Kittle",
@@ -10717,29 +10717,29 @@
 "ln": "60",
 "o": -174.0,
 "imp": 0.635,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "george kittle|receiving yards|70": {
 "pl": "George Kittle",
 "m": "Receiving Yards",
 "ln": "70",
-"o": -110.0,
-"imp": 0.5238,
-"pulled": "2026-12-27 11:48",
+"o": -108.0,
+"imp": 0.5192,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "george kittle|receiving yards|80": {
 "pl": "George Kittle",
 "m": "Receiving Yards",
 "ln": "80",
-"o": 140.0,
-"imp": 0.4167,
-"pulled": "2026-12-27 11:48",
+"o": 142.0,
+"imp": 0.4132,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "george kittle|receptions|5": {
 "pl": "George Kittle",
@@ -10747,9 +10747,9 @@
 "ln": "5",
 "o": -250.0,
 "imp": 0.7143,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "george kittle|receptions|6": {
 "pl": "George Kittle",
@@ -10757,19 +10757,19 @@
 "ln": "6",
 "o": -118.0,
 "imp": 0.5413,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "george kittle|receptions|7": {
 "pl": "George Kittle",
 "m": "Receptions",
 "ln": "7",
-"o": 154.0,
-"imp": 0.3937,
-"pulled": "2026-12-27 11:48",
+"o": 152.0,
+"imp": 0.3968,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "george kittle|receptions|8": {
 "pl": "George Kittle",
@@ -10777,9 +10777,9 @@
 "ln": "8",
 "o": 270.0,
 "imp": 0.2703,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "jordan watkins|anytime td|1": {
 "pl": "Jordan Watkins",
@@ -10787,9 +10787,9 @@
 "ln": "1",
 "o": 430.0,
 "imp": 0.1887,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "josh downs|anytime td|1": {
 "pl": "Josh Downs",
@@ -10797,9 +10797,9 @@
 "ln": "1",
 "o": 310.0,
 "imp": 0.2439,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "josh downs|longest reception|15": {
 "pl": "Josh Downs",
@@ -10807,9 +10807,9 @@
 "ln": "15",
 "o": -210.0,
 "imp": 0.6774,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "josh downs|longest reception|20": {
 "pl": "Josh Downs",
@@ -10817,9 +10817,9 @@
 "ln": "20",
 "o": 105.0,
 "imp": 0.4878,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "josh downs|longest reception|30": {
 "pl": "Josh Downs",
@@ -10827,9 +10827,9 @@
 "ln": "30",
 "o": 340.0,
 "imp": 0.2273,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "josh downs|receiving yards|20": {
 "pl": "Josh Downs",
@@ -10837,9 +10837,9 @@
 "ln": "20",
 "o": -360.0,
 "imp": 0.7826,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "josh downs|receiving yards|25": {
 "pl": "Josh Downs",
@@ -10847,9 +10847,9 @@
 "ln": "25",
 "o": -245.0,
 "imp": 0.7101,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "josh downs|receiving yards|30": {
 "pl": "Josh Downs",
@@ -10857,9 +10857,9 @@
 "ln": "30",
 "o": -174.0,
 "imp": 0.635,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "josh downs|receiving yards|37": {
 "pl": "Josh Downs",
@@ -10867,29 +10867,29 @@
 "ln": "37",
 "o": -113.0,
 "imp": 0.5305,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "josh downs|receiving yards|40": {
 "pl": "Josh Downs",
 "m": "Receiving Yards",
 "ln": "40",
-"o": 102.0,
-"imp": 0.495,
-"pulled": "2026-12-27 11:48",
+"o": 104.0,
+"imp": 0.4902,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "josh downs|receptions|3": {
 "pl": "Josh Downs",
 "m": "Receptions",
 "ln": "3",
-"o": -210.0,
-"imp": 0.6774,
-"pulled": "2026-12-27 11:48",
+"o": -215.0,
+"imp": 0.6825,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "josh downs|receptions|4": {
 "pl": "Josh Downs",
@@ -10897,9 +10897,9 @@
 "ln": "4",
 "o": 120.0,
 "imp": 0.4545,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "josh downs|receptions|5": {
 "pl": "Josh Downs",
@@ -10907,19 +10907,19 @@
 "ln": "5",
 "o": 250.0,
 "imp": 0.2857,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "kaelon black|anytime td|1": {
 "pl": "Kaelon Black",
 "m": "Anytime TD",
 "ln": "1",
-"o": 320.0,
-"imp": 0.2381,
-"pulled": "2026-12-27 11:48",
+"o": 330.0,
+"imp": 0.2326,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "kaelon black|rushing yards|20": {
 "pl": "Kaelon Black",
@@ -10927,19 +10927,19 @@
 "ln": "20",
 "o": -280.0,
 "imp": 0.7368,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "kaelon black|rushing yards|25": {
 "pl": "Kaelon Black",
 "m": "Rushing Yards",
 "ln": "25",
-"o": -174.0,
-"imp": 0.635,
-"pulled": "2026-12-27 11:48",
+"o": -178.0,
+"imp": 0.6403,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "kaelon black|rushing yards|30": {
 "pl": "Kaelon Black",
@@ -10947,9 +10947,9 @@
 "ln": "30",
 "o": -113.0,
 "imp": 0.5305,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "kaelon black|rushing yards|40": {
 "pl": "Kaelon Black",
@@ -10957,9 +10957,9 @@
 "ln": "40",
 "o": 174.0,
 "imp": 0.365,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "keenan allen|anytime td|1": {
 "pl": "Keenan Allen",
@@ -10967,9 +10967,9 @@
 "ln": "1",
 "o": 220.0,
 "imp": 0.3125,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "keenan allen|longest reception|15": {
 "pl": "Keenan Allen",
@@ -10977,9 +10977,9 @@
 "ln": "15",
 "o": -240.0,
 "imp": 0.7059,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "keenan allen|longest reception|20": {
 "pl": "Keenan Allen",
@@ -10987,9 +10987,9 @@
 "ln": "20",
 "o": 105.0,
 "imp": 0.4878,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "keenan allen|receiving yards|30": {
 "pl": "Keenan Allen",
@@ -10997,9 +10997,9 @@
 "ln": "30",
 "o": -290.0,
 "imp": 0.7436,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "keenan allen|receiving yards|40": {
 "pl": "Keenan Allen",
@@ -11007,19 +11007,19 @@
 "ln": "40",
 "o": -154.0,
 "imp": 0.6063,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "keenan allen|receiving yards|50": {
 "pl": "Keenan Allen",
 "m": "Receiving Yards",
 "ln": "50",
-"o": 114.0,
-"imp": 0.4673,
-"pulled": "2026-12-27 11:48",
+"o": 116.0,
+"imp": 0.463,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "keenan allen|receiving yards|60": {
 "pl": "Keenan Allen",
@@ -11027,9 +11027,9 @@
 "ln": "60",
 "o": 188.0,
 "imp": 0.3472,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "keenan allen|receptions|4": {
 "pl": "Keenan Allen",
@@ -11037,9 +11037,9 @@
 "ln": "4",
 "o": -230.0,
 "imp": 0.697,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "keenan allen|receptions|5": {
 "pl": "Keenan Allen",
@@ -11047,9 +11047,9 @@
 "ln": "5",
 "o": -102.0,
 "imp": 0.505,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "keenan allen|receptions|6": {
 "pl": "Keenan Allen",
@@ -11057,9 +11057,9 @@
 "ln": "6",
 "o": 188.0,
 "imp": 0.3472,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "noah gray|longest reception|10": {
 "pl": "Noah Gray",
@@ -11067,9 +11067,9 @@
 "ln": "10",
 "o": -150.0,
 "imp": 0.6,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "noah gray|longest reception|15": {
 "pl": "Noah Gray",
@@ -11077,19 +11077,19 @@
 "ln": "15",
 "o": 185.0,
 "imp": 0.3509,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "noah gray|receiving yards|10": {
 "pl": "Noah Gray",
 "m": "Receiving Yards",
 "ln": "10",
-"o": -230.0,
-"imp": 0.697,
-"pulled": "2026-12-27 11:48",
+"o": -225.0,
+"imp": 0.6923,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "noah gray|receiving yards|15": {
 "pl": "Noah Gray",
@@ -11097,9 +11097,9 @@
 "ln": "15",
 "o": -128.0,
 "imp": 0.5614,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "noah gray|receiving yards|20": {
 "pl": "Noah Gray",
@@ -11107,9 +11107,9 @@
 "ln": "20",
 "o": 130.0,
 "imp": 0.4348,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "noah gray|receiving yards|25": {
 "pl": "Noah Gray",
@@ -11117,9 +11117,9 @@
 "ln": "25",
 "o": 194.0,
 "imp": 0.3401,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "noah gray|receptions|2": {
 "pl": "Noah Gray",
@@ -11127,9 +11127,9 @@
 "ln": "2",
 "o": -172.0,
 "imp": 0.6324,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "noah gray|receptions|3": {
 "pl": "Noah Gray",
@@ -11137,29 +11137,29 @@
 "ln": "3",
 "o": 178.0,
 "imp": 0.3597,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "patrick mahomes|passing yards|200": {
 "pl": "Patrick Mahomes",
 "m": "Passing Yards",
 "ln": "200",
-"o": -350.0,
-"imp": 0.7778,
-"pulled": "2026-12-27 11:48",
+"o": -340.0,
+"imp": 0.7727,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "patrick mahomes|passing yards|225": {
 "pl": "Patrick Mahomes",
 "m": "Passing Yards",
 "ln": "225",
-"o": -186.0,
-"imp": 0.6503,
-"pulled": "2026-12-27 11:48",
+"o": -182.0,
+"imp": 0.6454,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "patrick mahomes|passing yards|243": {
 "pl": "Patrick Mahomes",
@@ -11167,9 +11167,9 @@
 "ln": "243",
 "o": -113.0,
 "imp": 0.5305,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "patrick mahomes|passing yards|250": {
 "pl": "Patrick Mahomes",
@@ -11177,29 +11177,29 @@
 "ln": "250",
 "o": 104.0,
 "imp": 0.4902,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "patrick mahomes|passing yards|275": {
 "pl": "Patrick Mahomes",
 "m": "Passing Yards",
 "ln": "275",
-"o": 182.0,
-"imp": 0.3546,
-"pulled": "2026-12-27 11:48",
+"o": 188.0,
+"imp": 0.3472,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "patrick mahomes|rushing yards|10": {
 "pl": "Patrick Mahomes",
 "m": "Rushing Yards",
 "ln": "10",
-"o": -158.0,
-"imp": 0.6124,
-"pulled": "2026-12-27 11:48",
+"o": -154.0,
+"imp": 0.6063,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "patrick mahomes|rushing yards|12": {
 "pl": "Patrick Mahomes",
@@ -11207,9 +11207,9 @@
 "ln": "12",
 "o": -113.0,
 "imp": 0.5305,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "patrick mahomes|rushing yards|15": {
 "pl": "Patrick Mahomes",
@@ -11217,9 +11217,9 @@
 "ln": "15",
 "o": 128.0,
 "imp": 0.4386,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "patrick mahomes|rushing yards|20": {
 "pl": "Patrick Mahomes",
@@ -11227,9 +11227,9 @@
 "ln": "20",
 "o": 220.0,
 "imp": 0.3125,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "rashee rice|anytime td|1": {
 "pl": "Rashee Rice",
@@ -11237,19 +11237,19 @@
 "ln": "1",
 "o": 320.0,
 "imp": 0.2381,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "rashee rice|longest reception|15": {
 "pl": "Rashee Rice",
 "m": "Longest Reception",
 "ln": "15",
-"o": -195.0,
-"imp": 0.661,
-"pulled": "2026-12-27 11:48",
+"o": -190.0,
+"imp": 0.6552,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "rashee rice|longest reception|20": {
 "pl": "Rashee Rice",
@@ -11257,19 +11257,19 @@
 "ln": "20",
 "o": 120.0,
 "imp": 0.4545,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "rashee rice|receiving yards|25": {
 "pl": "Rashee Rice",
 "m": "Receiving Yards",
 "ln": "25",
-"o": -275.0,
-"imp": 0.7333,
-"pulled": "2026-12-27 11:48",
+"o": -270.0,
+"imp": 0.7297,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "rashee rice|receiving yards|30": {
 "pl": "Rashee Rice",
@@ -11277,9 +11277,9 @@
 "ln": "30",
 "o": -192.0,
 "imp": 0.6575,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "rashee rice|receiving yards|38": {
 "pl": "Rashee Rice",
@@ -11287,9 +11287,9 @@
 "ln": "38",
 "o": -113.0,
 "imp": 0.5305,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "rashee rice|receiving yards|40": {
 "pl": "Rashee Rice",
@@ -11297,29 +11297,29 @@
 "ln": "40",
 "o": 100.0,
 "imp": 0.5,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "rashee rice|receiving yards|50": {
 "pl": "Rashee Rice",
 "m": "Receiving Yards",
 "ln": "50",
-"o": 172.0,
-"imp": 0.3676,
-"pulled": "2026-12-27 11:48",
+"o": 174.0,
+"imp": 0.365,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "rashee rice|receptions|3": {
 "pl": "Rashee Rice",
 "m": "Receptions",
 "ln": "3",
-"o": -300.0,
-"imp": 0.75,
-"pulled": "2026-12-27 11:48",
+"o": -310.0,
+"imp": 0.7561,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "rashee rice|receptions|4": {
 "pl": "Rashee Rice",
@@ -11327,9 +11327,9 @@
 "ln": "4",
 "o": -118.0,
 "imp": 0.5413,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "rashee rice|receptions|5": {
 "pl": "Rashee Rice",
@@ -11337,29 +11337,29 @@
 "ln": "5",
 "o": 182.0,
 "imp": 0.3546,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "travis kelce|anytime td|1": {
 "pl": "Travis Kelce",
 "m": "Anytime TD",
 "ln": "1",
-"o": 170.0,
-"imp": 0.3704,
-"pulled": "2026-12-27 11:48",
+"o": 165.0,
+"imp": 0.3774,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "travis kelce|longest reception|20": {
 "pl": "Travis Kelce",
 "m": "Longest Reception",
 "ln": "20",
-"o": -175.0,
-"imp": 0.6364,
-"pulled": "2026-12-27 11:48",
+"o": -180.0,
+"imp": 0.6429,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "travis kelce|longest reception|30": {
 "pl": "Travis Kelce",
@@ -11367,19 +11367,19 @@
 "ln": "30",
 "o": 230.0,
 "imp": 0.303,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "travis kelce|receiving yards|40": {
 "pl": "Travis Kelce",
 "m": "Receiving Yards",
 "ln": "40",
-"o": -310.0,
-"imp": 0.7561,
-"pulled": "2026-12-27 11:48",
+"o": -320.0,
+"imp": 0.7619,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "travis kelce|receiving yards|50": {
 "pl": "Travis Kelce",
@@ -11387,9 +11387,9 @@
 "ln": "50",
 "o": -180.0,
 "imp": 0.6429,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "travis kelce|receiving yards|59": {
 "pl": "Travis Kelce",
@@ -11397,9 +11397,9 @@
 "ln": "59",
 "o": -113.0,
 "imp": 0.5305,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "travis kelce|receiving yards|60": {
 "pl": "Travis Kelce",
@@ -11407,29 +11407,29 @@
 "ln": "60",
 "o": -108.0,
 "imp": 0.5192,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "travis kelce|receiving yards|70": {
 "pl": "Travis Kelce",
 "m": "Receiving Yards",
 "ln": "70",
-"o": 146.0,
-"imp": 0.4065,
-"pulled": "2026-12-27 11:48",
+"o": 142.0,
+"imp": 0.4132,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "travis kelce|receptions|4": {
 "pl": "Travis Kelce",
 "m": "Receptions",
 "ln": "4",
-"o": -340.0,
-"imp": 0.7727,
-"pulled": "2026-12-27 11:48",
+"o": -350.0,
+"imp": 0.7778,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "travis kelce|receptions|5": {
 "pl": "Travis Kelce",
@@ -11437,9 +11437,9 @@
 "ln": "5",
 "o": -158.0,
 "imp": 0.6124,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "travis kelce|receptions|6": {
 "pl": "Travis Kelce",
@@ -11447,19 +11447,19 @@
 "ln": "6",
 "o": 134.0,
 "imp": 0.4274,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "travis kelce|receptions|7": {
 "pl": "Travis Kelce",
 "m": "Receptions",
 "ln": "7",
-"o": 235.0,
-"imp": 0.2985,
-"pulled": "2026-12-27 11:48",
+"o": 230.0,
+"imp": 0.303,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "xavier worthy|longest reception|10": {
 "pl": "Xavier Worthy",
@@ -11467,19 +11467,19 @@
 "ln": "10",
 "o": -130.0,
 "imp": 0.5652,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "xavier worthy|longest reception|15": {
 "pl": "Xavier Worthy",
 "m": "Longest Reception",
 "ln": "15",
-"o": 170.0,
-"imp": 0.3704,
-"pulled": "2026-12-27 11:48",
+"o": 165.0,
+"imp": 0.3774,
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "xavier worthy|longest reception|20": {
 "pl": "Xavier Worthy",
@@ -11487,9 +11487,9 @@
 "ln": "20",
 "o": 320.0,
 "imp": 0.2381,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "xavier worthy|receiving yards|5": {
 "pl": "Xavier Worthy",
@@ -11497,9 +11497,9 @@
 "ln": "5",
 "o": -270.0,
 "imp": 0.7297,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "xavier worthy|receiving yards|10": {
 "pl": "Xavier Worthy",
@@ -11507,9 +11507,9 @@
 "ln": "10",
 "o": -148.0,
 "imp": 0.5968,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "xavier worthy|receiving yards|13": {
 "pl": "Xavier Worthy",
@@ -11517,9 +11517,9 @@
 "ln": "13",
 "o": -106.0,
 "imp": 0.5146,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "xavier worthy|receiving yards|15": {
 "pl": "Xavier Worthy",
@@ -11527,9 +11527,9 @@
 "ln": "15",
 "o": 112.0,
 "imp": 0.4717,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "xavier worthy|receiving yards|20": {
 "pl": "Xavier Worthy",
@@ -11537,9 +11537,9 @@
 "ln": "20",
 "o": 168.0,
 "imp": 0.3731,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "xavier worthy|receptions|2": {
 "pl": "Xavier Worthy",
@@ -11547,9 +11547,9 @@
 "ln": "2",
 "o": 130.0,
 "imp": 0.4348,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:25",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "baker mayfield|passing yards|175": {
 "pl": "Baker Mayfield",
@@ -12717,9 +12717,9 @@
 "ln": "1",
 "o": -175.0,
 "imp": 0.6364,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "ashton jeanty|longest reception|15": {
 "pl": "Ashton Jeanty",
@@ -12727,9 +12727,9 @@
 "ln": "15",
 "o": -115.0,
 "imp": 0.5349,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "ashton jeanty|longest reception|20": {
 "pl": "Ashton Jeanty",
@@ -12737,9 +12737,9 @@
 "ln": "20",
 "o": 200.0,
 "imp": 0.3333,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "ashton jeanty|receiving yards|25": {
 "pl": "Ashton Jeanty",
@@ -12747,9 +12747,9 @@
 "ln": "25",
 "o": -220.0,
 "imp": 0.6875,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "ashton jeanty|receiving yards|30": {
 "pl": "Ashton Jeanty",
@@ -12757,9 +12757,9 @@
 "ln": "30",
 "o": -152.0,
 "imp": 0.6032,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "ashton jeanty|receiving yards|40": {
 "pl": "Ashton Jeanty",
@@ -12767,9 +12767,9 @@
 "ln": "40",
 "o": 130.0,
 "imp": 0.4348,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "ashton jeanty|receiving yards|50": {
 "pl": "Ashton Jeanty",
@@ -12777,9 +12777,9 @@
 "ln": "50",
 "o": 220.0,
 "imp": 0.3125,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "ashton jeanty|receptions|4": {
 "pl": "Ashton Jeanty",
@@ -12787,9 +12787,9 @@
 "ln": "4",
 "o": -158.0,
 "imp": 0.6124,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "ashton jeanty|receptions|5": {
 "pl": "Ashton Jeanty",
@@ -12797,9 +12797,9 @@
 "ln": "5",
 "o": 128.0,
 "imp": 0.4386,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "ashton jeanty|receptions|6": {
 "pl": "Ashton Jeanty",
@@ -12807,9 +12807,9 @@
 "ln": "6",
 "o": 225.0,
 "imp": 0.3077,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "ashton jeanty|rushing yards|30": {
 "pl": "Ashton Jeanty",
@@ -12817,9 +12817,9 @@
 "ln": "30",
 "o": -320.0,
 "imp": 0.7619,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "ashton jeanty|rushing yards|40": {
 "pl": "Ashton Jeanty",
@@ -12827,9 +12827,9 @@
 "ln": "40",
 "o": -180.0,
 "imp": 0.6429,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "ashton jeanty|rushing yards|50": {
 "pl": "Ashton Jeanty",
@@ -12837,9 +12837,9 @@
 "ln": "50",
 "o": -102.0,
 "imp": 0.505,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "ashton jeanty|rushing yards|60": {
 "pl": "Ashton Jeanty",
@@ -12847,9 +12847,9 @@
 "ln": "60",
 "o": 154.0,
 "imp": 0.3937,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "brock bowers|anytime td|1": {
 "pl": "Brock Bowers",
@@ -12857,9 +12857,9 @@
 "ln": "1",
 "o": -120.0,
 "imp": 0.5455,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "brock bowers|longest reception|20": {
 "pl": "Brock Bowers",
@@ -12867,9 +12867,9 @@
 "ln": "20",
 "o": -290.0,
 "imp": 0.7436,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "brock bowers|longest reception|30": {
 "pl": "Brock Bowers",
@@ -12877,9 +12877,9 @@
 "ln": "30",
 "o": 165.0,
 "imp": 0.3774,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "brock bowers|receiving yards|60": {
 "pl": "Brock Bowers",
@@ -12887,9 +12887,9 @@
 "ln": "60",
 "o": -300.0,
 "imp": 0.75,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "brock bowers|receiving yards|70": {
 "pl": "Brock Bowers",
@@ -12897,9 +12897,9 @@
 "ln": "70",
 "o": -188.0,
 "imp": 0.6528,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "brock bowers|receiving yards|80": {
 "pl": "Brock Bowers",
@@ -12907,9 +12907,9 @@
 "ln": "80",
 "o": -122.0,
 "imp": 0.5495,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "brock bowers|receiving yards|90": {
 "pl": "Brock Bowers",
@@ -12917,9 +12917,9 @@
 "ln": "90",
 "o": 122.0,
 "imp": 0.4505,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "brock bowers|receiving yards|100": {
 "pl": "Brock Bowers",
@@ -12927,9 +12927,9 @@
 "ln": "100",
 "o": 178.0,
 "imp": 0.3597,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "brock bowers|receptions|5": {
 "pl": "Brock Bowers",
@@ -12937,9 +12937,9 @@
 "ln": "5",
 "o": -490.0,
 "imp": 0.8305,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "brock bowers|receptions|6": {
 "pl": "Brock Bowers",
@@ -12947,9 +12947,9 @@
 "ln": "6",
 "o": -245.0,
 "imp": 0.7101,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "brock bowers|receptions|7": {
 "pl": "Brock Bowers",
@@ -12957,9 +12957,9 @@
 "ln": "7",
 "o": -114.0,
 "imp": 0.5327,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "brock bowers|receptions|8": {
 "pl": "Brock Bowers",
@@ -12967,9 +12967,9 @@
 "ln": "8",
 "o": 142.0,
 "imp": 0.4132,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "calvin ridley|anytime td|1": {
 "pl": "Calvin Ridley",
@@ -12977,9 +12977,9 @@
 "ln": "1",
 "o": 470.0,
 "imp": 0.1754,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "calvin ridley|longest reception|15": {
 "pl": "Calvin Ridley",
@@ -12987,9 +12987,9 @@
 "ln": "15",
 "o": -175.0,
 "imp": 0.6364,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "calvin ridley|longest reception|20": {
 "pl": "Calvin Ridley",
@@ -12997,9 +12997,9 @@
 "ln": "20",
 "o": 115.0,
 "imp": 0.4651,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "calvin ridley|longest reception|30": {
 "pl": "Calvin Ridley",
@@ -13007,9 +13007,9 @@
 "ln": "30",
 "o": 310.0,
 "imp": 0.2439,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "calvin ridley|receiving yards|15": {
 "pl": "Calvin Ridley",
@@ -13017,9 +13017,9 @@
 "ln": "15",
 "o": -300.0,
 "imp": 0.75,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "calvin ridley|receiving yards|20": {
 "pl": "Calvin Ridley",
@@ -13027,9 +13027,9 @@
 "ln": "20",
 "o": -200.0,
 "imp": 0.6667,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "calvin ridley|receiving yards|25": {
 "pl": "Calvin Ridley",
@@ -13037,9 +13037,9 @@
 "ln": "25",
 "o": -140.0,
 "imp": 0.5833,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "calvin ridley|receiving yards|28": {
 "pl": "Calvin Ridley",
@@ -13047,9 +13047,9 @@
 "ln": "28",
 "o": -113.0,
 "imp": 0.5305,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "calvin ridley|receiving yards|30": {
 "pl": "Calvin Ridley",
@@ -13057,9 +13057,9 @@
 "ln": "30",
 "o": -102.0,
 "imp": 0.505,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "calvin ridley|receptions|2": {
 "pl": "Calvin Ridley",
@@ -13067,9 +13067,9 @@
 "ln": "2",
 "o": -240.0,
 "imp": 0.7059,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "calvin ridley|receptions|3": {
 "pl": "Calvin Ridley",
@@ -13077,9 +13077,9 @@
 "ln": "3",
 "o": 134.0,
 "imp": 0.4274,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "calvin ridley|receptions|4": {
 "pl": "Calvin Ridley",
@@ -13087,9 +13087,9 @@
 "ln": "4",
 "o": 320.0,
 "imp": 0.2381,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "cam ward|anytime td|1": {
 "pl": "Cam Ward",
@@ -13097,9 +13097,9 @@
 "ln": "1",
 "o": 270.0,
 "imp": 0.2703,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "cam ward|passing yards|200": {
 "pl": "Cam Ward",
@@ -13107,9 +13107,9 @@
 "ln": "200",
 "o": -250.0,
 "imp": 0.7143,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "cam ward|passing yards|225": {
 "pl": "Cam Ward",
@@ -13117,9 +13117,9 @@
 "ln": "225",
 "o": -130.0,
 "imp": 0.5652,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "cam ward|passing yards|250": {
 "pl": "Cam Ward",
@@ -13127,9 +13127,9 @@
 "ln": "250",
 "o": 142.0,
 "imp": 0.4132,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "cam ward|rushing yards|10": {
 "pl": "Cam Ward",
@@ -13137,9 +13137,9 @@
 "ln": "10",
 "o": -270.0,
 "imp": 0.7297,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "cam ward|rushing yards|15": {
 "pl": "Cam Ward",
@@ -13147,9 +13147,9 @@
 "ln": "15",
 "o": -136.0,
 "imp": 0.5763,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "cam ward|rushing yards|20": {
 "pl": "Cam Ward",
@@ -13157,9 +13157,9 @@
 "ln": "20",
 "o": 124.0,
 "imp": 0.4464,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "cam ward|rushing yards|25": {
 "pl": "Cam Ward",
@@ -13167,9 +13167,9 @@
 "ln": "25",
 "o": 200.0,
 "imp": 0.3333,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "daniel bellinger|longest reception|10": {
 "pl": "Daniel Bellinger",
@@ -13177,9 +13177,9 @@
 "ln": "10",
 "o": 155.0,
 "imp": 0.3922,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "daniel bellinger|receiving yards|5": {
 "pl": "Daniel Bellinger",
@@ -13187,9 +13187,9 @@
 "ln": "5",
 "o": -245.0,
 "imp": 0.7101,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "daniel bellinger|receiving yards|10": {
 "pl": "Daniel Bellinger",
@@ -13197,9 +13197,9 @@
 "ln": "10",
 "o": -102.0,
 "imp": 0.505,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "daniel bellinger|receiving yards|15": {
 "pl": "Daniel Bellinger",
@@ -13207,9 +13207,9 @@
 "ln": "15",
 "o": 182.0,
 "imp": 0.3546,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "daniel bellinger|receiving yards|20": {
 "pl": "Daniel Bellinger",
@@ -13217,9 +13217,9 @@
 "ln": "20",
 "o": 310.0,
 "imp": 0.2439,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "daniel bellinger|receptions|2": {
 "pl": "Daniel Bellinger",
@@ -13227,9 +13227,9 @@
 "ln": "2",
 "o": -130.0,
 "imp": 0.5652,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "daniel bellinger|receptions|3": {
 "pl": "Daniel Bellinger",
@@ -13237,9 +13237,9 @@
 "ln": "3",
 "o": 235.0,
 "imp": 0.2985,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "elic ayomanor|anytime td|1": {
 "pl": "Elic Ayomanor",
@@ -13247,9 +13247,9 @@
 "ln": "1",
 "o": 210.0,
 "imp": 0.3226,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "elic ayomanor|longest reception|20": {
 "pl": "Elic Ayomanor",
@@ -13257,9 +13257,9 @@
 "ln": "20",
 "o": -165.0,
 "imp": 0.6226,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "elic ayomanor|longest reception|30": {
 "pl": "Elic Ayomanor",
@@ -13267,9 +13267,9 @@
 "ln": "30",
 "o": 200.0,
 "imp": 0.3333,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "elic ayomanor|receiving yards|40": {
 "pl": "Elic Ayomanor",
@@ -13277,9 +13277,9 @@
 "ln": "40",
 "o": -240.0,
 "imp": 0.7059,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "elic ayomanor|receiving yards|50": {
 "pl": "Elic Ayomanor",
@@ -13287,9 +13287,9 @@
 "ln": "50",
 "o": -140.0,
 "imp": 0.5833,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "elic ayomanor|receiving yards|60": {
 "pl": "Elic Ayomanor",
@@ -13297,9 +13297,9 @@
 "ln": "60",
 "o": 116.0,
 "imp": 0.463,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "elic ayomanor|receiving yards|70": {
 "pl": "Elic Ayomanor",
@@ -13307,9 +13307,9 @@
 "ln": "70",
 "o": 174.0,
 "imp": 0.365,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "elic ayomanor|receptions|4": {
 "pl": "Elic Ayomanor",
@@ -13317,9 +13317,9 @@
 "ln": "4",
 "o": -220.0,
 "imp": 0.6875,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "elic ayomanor|receptions|5": {
 "pl": "Elic Ayomanor",
@@ -13327,9 +13327,9 @@
 "ln": "5",
 "o": 102.0,
 "imp": 0.495,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "elic ayomanor|receptions|6": {
 "pl": "Elic Ayomanor",
@@ -13337,9 +13337,9 @@
 "ln": "6",
 "o": 200.0,
 "imp": 0.3333,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "fernando mendoza|anytime td|1": {
 "pl": "Fernando Mendoza",
@@ -13347,9 +13347,9 @@
 "ln": "1",
 "o": 250.0,
 "imp": 0.2857,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "fernando mendoza|passing yards|200": {
 "pl": "Fernando Mendoza",
@@ -13357,9 +13357,9 @@
 "ln": "200",
 "o": -245.0,
 "imp": 0.7101,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "fernando mendoza|passing yards|225": {
 "pl": "Fernando Mendoza",
@@ -13367,9 +13367,9 @@
 "ln": "225",
 "o": -130.0,
 "imp": 0.5652,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "fernando mendoza|passing yards|250": {
 "pl": "Fernando Mendoza",
@@ -13377,9 +13377,9 @@
 "ln": "250",
 "o": 146.0,
 "imp": 0.4065,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "fernando mendoza|rushing yards|15": {
 "pl": "Fernando Mendoza",
@@ -13387,9 +13387,9 @@
 "ln": "15",
 "o": -205.0,
 "imp": 0.6721,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "fernando mendoza|rushing yards|20": {
 "pl": "Fernando Mendoza",
@@ -13397,9 +13397,9 @@
 "ln": "20",
 "o": -113.0,
 "imp": 0.5305,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "fernando mendoza|rushing yards|25": {
 "pl": "Fernando Mendoza",
@@ -13407,9 +13407,9 @@
 "ln": "25",
 "o": 140.0,
 "imp": 0.4167,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "fernando mendoza|rushing yards|30": {
 "pl": "Fernando Mendoza",
@@ -13417,9 +13417,9 @@
 "ln": "30",
 "o": 205.0,
 "imp": 0.3279,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "gunnar helm|anytime td|1": {
 "pl": "Gunnar Helm",
@@ -13427,9 +13427,9 @@
 "ln": "1",
 "o": 190.0,
 "imp": 0.3448,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "gunnar helm|longest reception|15": {
 "pl": "Gunnar Helm",
@@ -13437,9 +13437,9 @@
 "ln": "15",
 "o": -140.0,
 "imp": 0.5833,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "gunnar helm|longest reception|20": {
 "pl": "Gunnar Helm",
@@ -13447,9 +13447,9 @@
 "ln": "20",
 "o": 200.0,
 "imp": 0.3333,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "gunnar helm|receiving yards|25": {
 "pl": "Gunnar Helm",
@@ -13457,9 +13457,9 @@
 "ln": "25",
 "o": -280.0,
 "imp": 0.7368,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "gunnar helm|receiving yards|30": {
 "pl": "Gunnar Helm",
@@ -13467,9 +13467,9 @@
 "ln": "30",
 "o": -192.0,
 "imp": 0.6575,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "gunnar helm|receiving yards|40": {
 "pl": "Gunnar Helm",
@@ -13477,9 +13477,9 @@
 "ln": "40",
 "o": 106.0,
 "imp": 0.4854,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "gunnar helm|receiving yards|50": {
 "pl": "Gunnar Helm",
@@ -13487,9 +13487,9 @@
 "ln": "50",
 "o": 194.0,
 "imp": 0.3401,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "gunnar helm|receptions|4": {
 "pl": "Gunnar Helm",
@@ -13497,9 +13497,9 @@
 "ln": "4",
 "o": -205.0,
 "imp": 0.6721,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "gunnar helm|receptions|5": {
 "pl": "Gunnar Helm",
@@ -13507,9 +13507,9 @@
 "ln": "5",
 "o": 112.0,
 "imp": 0.4717,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "gunnar helm|receptions|6": {
 "pl": "Gunnar Helm",
@@ -13517,9 +13517,9 @@
 "ln": "6",
 "o": 210.0,
 "imp": 0.3226,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "jack bech|anytime td|1": {
 "pl": "Jack Bech",
@@ -13527,9 +13527,9 @@
 "ln": "1",
 "o": 390.0,
 "imp": 0.2041,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "jack bech|longest reception|10": {
 "pl": "Jack Bech",
@@ -13537,9 +13537,9 @@
 "ln": "10",
 "o": -280.0,
 "imp": 0.7368,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "jack bech|longest reception|15": {
 "pl": "Jack Bech",
@@ -13547,9 +13547,9 @@
 "ln": "15",
 "o": -115.0,
 "imp": 0.5349,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "jack bech|longest reception|20": {
 "pl": "Jack Bech",
@@ -13557,9 +13557,9 @@
 "ln": "20",
 "o": 200.0,
 "imp": 0.3333,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "jack bech|receiving yards|15": {
 "pl": "Jack Bech",
@@ -13567,9 +13567,9 @@
 "ln": "15",
 "o": -250.0,
 "imp": 0.7143,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "jack bech|receiving yards|20": {
 "pl": "Jack Bech",
@@ -13577,9 +13577,9 @@
 "ln": "20",
 "o": -158.0,
 "imp": 0.6124,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "jack bech|receiving yards|25": {
 "pl": "Jack Bech",
@@ -13587,9 +13587,9 @@
 "ln": "25",
 "o": -102.0,
 "imp": 0.505,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "jack bech|receiving yards|30": {
 "pl": "Jack Bech",
@@ -13597,9 +13597,9 @@
 "ln": "30",
 "o": 136.0,
 "imp": 0.4237,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "jack bech|receiving yards|40": {
 "pl": "Jack Bech",
@@ -13607,9 +13607,9 @@
 "ln": "40",
 "o": 235.0,
 "imp": 0.2985,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "jack bech|receptions|2": {
 "pl": "Jack Bech",
@@ -13617,9 +13617,9 @@
 "ln": "2",
 "o": -270.0,
 "imp": 0.7297,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "jack bech|receptions|3": {
 "pl": "Jack Bech",
@@ -13627,9 +13627,9 @@
 "ln": "3",
 "o": 116.0,
 "imp": 0.463,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "jack bech|receptions|4": {
 "pl": "Jack Bech",
@@ -13637,9 +13637,9 @@
 "ln": "4",
 "o": 280.0,
 "imp": 0.2632,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "jalen nailor|anytime td|1": {
 "pl": "Jalen Nailor",
@@ -13647,9 +13647,9 @@
 "ln": "1",
 "o": 450.0,
 "imp": 0.1818,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "jalen nailor|longest reception|10": {
 "pl": "Jalen Nailor",
@@ -13657,9 +13657,9 @@
 "ln": "10",
 "o": -165.0,
 "imp": 0.6226,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "jalen nailor|longest reception|15": {
 "pl": "Jalen Nailor",
@@ -13667,9 +13667,9 @@
 "ln": "15",
 "o": 135.0,
 "imp": 0.4255,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "jalen nailor|longest reception|20": {
 "pl": "Jalen Nailor",
@@ -13677,9 +13677,9 @@
 "ln": "20",
 "o": 260.0,
 "imp": 0.2778,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "jalen nailor|receiving yards|10": {
 "pl": "Jalen Nailor",
@@ -13687,9 +13687,9 @@
 "ln": "10",
 "o": -205.0,
 "imp": 0.6721,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "jalen nailor|receiving yards|15": {
 "pl": "Jalen Nailor",
@@ -13697,9 +13697,9 @@
 "ln": "15",
 "o": -125.0,
 "imp": 0.5556,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "jalen nailor|receiving yards|16": {
 "pl": "Jalen Nailor",
@@ -13707,9 +13707,9 @@
 "ln": "16",
 "o": -113.0,
 "imp": 0.5305,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "jalen nailor|receiving yards|20": {
 "pl": "Jalen Nailor",
@@ -13717,9 +13717,9 @@
 "ln": "20",
 "o": 120.0,
 "imp": 0.4545,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "jalen nailor|receiving yards|25": {
 "pl": "Jalen Nailor",
@@ -13727,9 +13727,9 @@
 "ln": "25",
 "o": 172.0,
 "imp": 0.3676,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "jalen nailor|receptions|2": {
 "pl": "Jalen Nailor",
@@ -13737,9 +13737,9 @@
 "ln": "2",
 "o": -108.0,
 "imp": 0.5192,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "jalen nailor|receptions|3": {
 "pl": "Jalen Nailor",
@@ -13747,9 +13747,9 @@
 "ln": "3",
 "o": 255.0,
 "imp": 0.2817,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "tony pollard|anytime td|1": {
 "pl": "Tony Pollard",
@@ -13757,9 +13757,9 @@
 "ln": "1",
 "o": -220.0,
 "imp": 0.6875,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "tony pollard|longest reception|10": {
 "pl": "Tony Pollard",
@@ -13767,9 +13767,9 @@
 "ln": "10",
 "o": 100.0,
 "imp": 0.5,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "tony pollard|longest reception|15": {
 "pl": "Tony Pollard",
@@ -13777,9 +13777,9 @@
 "ln": "15",
 "o": 350.0,
 "imp": 0.2222,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "tony pollard|receiving yards|10": {
 "pl": "Tony Pollard",
@@ -13787,9 +13787,9 @@
 "ln": "10",
 "o": -245.0,
 "imp": 0.7101,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "tony pollard|receiving yards|15": {
 "pl": "Tony Pollard",
@@ -13797,9 +13797,9 @@
 "ln": "15",
 "o": -130.0,
 "imp": 0.5652,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "tony pollard|receiving yards|16": {
 "pl": "Tony Pollard",
@@ -13807,9 +13807,9 @@
 "ln": "16",
 "o": -113.0,
 "imp": 0.5305,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "tony pollard|receiving yards|20": {
 "pl": "Tony Pollard",
@@ -13817,9 +13817,9 @@
 "ln": "20",
 "o": 134.0,
 "imp": 0.4274,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "tony pollard|receiving yards|25": {
 "pl": "Tony Pollard",
@@ -13827,9 +13827,9 @@
 "ln": "25",
 "o": 210.0,
 "imp": 0.3226,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "tony pollard|receptions|3": {
 "pl": "Tony Pollard",
@@ -13837,9 +13837,9 @@
 "ln": "3",
 "o": -166.0,
 "imp": 0.6241,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "tony pollard|receptions|4": {
 "pl": "Tony Pollard",
@@ -13847,9 +13847,9 @@
 "ln": "4",
 "o": 144.0,
 "imp": 0.4098,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "tony pollard|receptions|5": {
 "pl": "Tony Pollard",
@@ -13857,9 +13857,9 @@
 "ln": "5",
 "o": 290.0,
 "imp": 0.2564,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "tony pollard|rushing yards|70": {
 "pl": "Tony Pollard",
@@ -13867,9 +13867,9 @@
 "ln": "70",
 "o": -290.0,
 "imp": 0.7436,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "tony pollard|rushing yards|80": {
 "pl": "Tony Pollard",
@@ -13877,9 +13877,9 @@
 "ln": "80",
 "o": -188.0,
 "imp": 0.6528,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "tony pollard|rushing yards|90": {
 "pl": "Tony Pollard",
@@ -13887,9 +13887,9 @@
 "ln": "90",
 "o": -125.0,
 "imp": 0.5556,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "tony pollard|rushing yards|100": {
 "pl": "Tony Pollard",
@@ -13897,9 +13897,9 @@
 "ln": "100",
 "o": 118.0,
 "imp": 0.4587,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "tre tucker|anytime td|1": {
 "pl": "Tre Tucker",
@@ -13907,9 +13907,9 @@
 "ln": "1",
 "o": 250.0,
 "imp": 0.2857,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "tre tucker|longest reception|15": {
 "pl": "Tre Tucker",
@@ -13917,9 +13917,9 @@
 "ln": "15",
 "o": -240.0,
 "imp": 0.7059,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "tre tucker|longest reception|20": {
 "pl": "Tre Tucker",
@@ -13927,9 +13927,9 @@
 "ln": "20",
 "o": -110.0,
 "imp": 0.5238,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "tre tucker|longest reception|30": {
 "pl": "Tre Tucker",
@@ -13937,9 +13937,9 @@
 "ln": "30",
 "o": 280.0,
 "imp": 0.2632,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "tre tucker|receiving yards|20": {
 "pl": "Tre Tucker",
@@ -13947,9 +13947,9 @@
 "ln": "20",
 "o": -330.0,
 "imp": 0.7674,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "tre tucker|receiving yards|25": {
 "pl": "Tre Tucker",
@@ -13957,9 +13957,9 @@
 "ln": "25",
 "o": -230.0,
 "imp": 0.697,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "tre tucker|receiving yards|30": {
 "pl": "Tre Tucker",
@@ -13967,9 +13967,9 @@
 "ln": "30",
 "o": -168.0,
 "imp": 0.6269,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "tre tucker|receiving yards|37": {
 "pl": "Tre Tucker",
@@ -13977,9 +13977,9 @@
 "ln": "37",
 "o": -113.0,
 "imp": 0.5305,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "tre tucker|receiving yards|40": {
 "pl": "Tre Tucker",
@@ -13987,9 +13987,9 @@
 "ln": "40",
 "o": 104.0,
 "imp": 0.4902,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "tre tucker|receptions|3": {
 "pl": "Tre Tucker",
@@ -13997,9 +13997,9 @@
 "ln": "3",
 "o": -140.0,
 "imp": 0.5833,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "tre tucker|receptions|4": {
 "pl": "Tre Tucker",
@@ -14007,9 +14007,9 @@
 "ln": "4",
 "o": 172.0,
 "imp": 0.3676,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "xavier restrepo|anytime td|1": {
 "pl": "Xavier Restrepo",
@@ -14017,9 +14017,9 @@
 "ln": "1",
 "o": 185.0,
 "imp": 0.3509,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "xavier restrepo|longest reception|15": {
 "pl": "Xavier Restrepo",
@@ -14027,9 +14027,9 @@
 "ln": "15",
 "o": -240.0,
 "imp": 0.7059,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "xavier restrepo|longest reception|20": {
 "pl": "Xavier Restrepo",
@@ -14037,9 +14037,9 @@
 "ln": "20",
 "o": 105.0,
 "imp": 0.4878,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "xavier restrepo|longest reception|30": {
 "pl": "Xavier Restrepo",
@@ -14047,9 +14047,9 @@
 "ln": "30",
 "o": 400.0,
 "imp": 0.2,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "xavier restrepo|receiving yards|40": {
 "pl": "Xavier Restrepo",
@@ -14057,9 +14057,9 @@
 "ln": "40",
 "o": -205.0,
 "imp": 0.6721,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "xavier restrepo|receiving yards|50": {
 "pl": "Xavier Restrepo",
@@ -14067,9 +14067,9 @@
 "ln": "50",
 "o": -113.0,
 "imp": 0.5305,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "xavier restrepo|receiving yards|60": {
 "pl": "Xavier Restrepo",
@@ -14077,9 +14077,9 @@
 "ln": "60",
 "o": 144.0,
 "imp": 0.4098,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "xavier restrepo|receiving yards|70": {
 "pl": "Xavier Restrepo",
@@ -14087,9 +14087,9 @@
 "ln": "70",
 "o": 220.0,
 "imp": 0.3125,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "xavier restrepo|receptions|5": {
 "pl": "Xavier Restrepo",
@@ -14097,9 +14097,9 @@
 "ln": "5",
 "o": -188.0,
 "imp": 0.6528,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "xavier restrepo|receptions|6": {
 "pl": "Xavier Restrepo",
@@ -14107,9 +14107,9 @@
 "ln": "6",
 "o": 106.0,
 "imp": 0.4854,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "xavier restrepo|receptions|7": {
 "pl": "Xavier Restrepo",
@@ -14117,9 +14117,9 @@
 "ln": "7",
 "o": 188.0,
 "imp": 0.3472,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "xavier restrepo|receptions|8": {
 "pl": "Xavier Restrepo",
@@ -14127,9 +14127,9 @@
 "ln": "8",
 "o": 310.0,
 "imp": 0.2439,
-"pulled": "2026-12-27 11:48",
+"pulled": "2026-12-27 12:47",
 "ko": "2026-12-27 15:05",
-"cap": "2026-12-27 12:42"
+"cap": "2026-12-27 13:12"
 },
 "jeremiyah love|rushing yards|31": {
 "pl": "Jeremiyah Love",
@@ -14152,5 +14152,5 @@
 "cap": "2026-12-27 12:42"
 }
 },
-"updated": "2026-12-27 12:42"
+"updated": "2026-12-27 13:12"
 }
