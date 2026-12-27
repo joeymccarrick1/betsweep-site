@@ -271,7 +271,7 @@
     var on = keys.filter(function(k){ return have[k]; }), off = keys.length - on.length;
     try{ localStorage.setItem('bs_slipg_w' + W, JSON.stringify(gm || {}));   /* 11/15: never removeItem here - a removal undone by the account sync reloaded the page in a loop */ }catch(e){}
     try{ localStorage.setItem('bs_slipk_w' + W, JSON.stringify(on)); if (off) sessionStorage.setItem('bs_impnote', off + ' leg' + (off === 1 ? '' : 's') + ' from your FanDuel slip ' + (off === 1 ? 'is' : 'are') + ' not on the builder board (games already under way, either-player TDs or lines we do not price) - ' + (off === 1 ? 'it stays' : 'they stay') + ' on the saved slip.'); }catch(e){}
-    location.href = keys.length || !xl.length ? '/build/#slip' : '/' + xl[0].sp + '/#bslip'; }
+    location.href = keys.length || !xl.length ? '/legs/#slip' : '/' + xl[0].sp + '/#bslip'; }
   window.BSLoadSlip = function(keys, gm, xl){ return builderData().then(function(BS){ loadSlip(BS, keys, gm, xl); }); };
   // ---- the card on /me/ ----
   function am(o){ o = +o; return isNaN(o) || !o ? '' : (o > 0 ? '+' + o : String(o)); }
