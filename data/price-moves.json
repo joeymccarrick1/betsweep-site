@@ -1,43 +1,8 @@
 {
  "news": [],
  "week": 16,
- "built": "Sat 12/26 5:35 PM",
- "checked": "2026-12-27T00:12:20Z",
- "legs_checked": 1285,
- "moves": [
-  {
-   "key": "Myles Price|Longest Reception|15",
-   "pl": "Myles Price",
-   "m": "Longest Reception",
-   "ln": 15.0,
-   "gid": "MIN-WAS",
-   "ko": 1798333200000,
-   "built": 175,
-   "now": 220.0,
-   "pts": -5.1,
-   "p": 0.3244,
-   "value": false,
-   "dir": "DRIFTED",
-   "tier": "",
-   "pulled": "2026-12-26 17:48",
-   "detail": "Myles Price long rec 15+: FanDuel +175 at build -> +220 now (-5.1 implied pts against us)"
-  },
-  {
-   "key": "Myles Price|Under Receptions|2",
-   "pl": "Myles Price",
-   "m": "Under Receptions",
-   "ln": 1.5,
-   "gid": "MIN-WAS",
-   "ko": 1798333200000,
-   "built": -108,
-   "now": -122.0,
-   "pts": 3.0,
-   "p": 0.5515,
-   "value": false,
-   "dir": "SHORTENED",
-   "tier": "",
-   "pulled": "2026-12-26 17:48",
-   "detail": "Myles Price under rec 1.5: FanDuel -108 at build -> -122 now (+3.0 implied pts toward the model)"
-  }
- ]
+ "built": "Sat 12/26 6:22 PM",
+ "checked": "2026-12-27T00:42:36Z",
+ "legs_checked": 1289,
+ "moves": []
 }
