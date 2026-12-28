@@ -494,6 +494,13 @@ ul.chg{list-style:none;margin:0;padding:0} ul.chg li{display:grid;grid-template-
 .atchip{display:block;width:fit-content;margin:4px 0 0;padding:2px 7px 1px;border-radius:3px;font:800 11px/1.3 var(--display,'Barlow Condensed',sans-serif);font-style:normal;letter-spacing:.14em;text-transform:uppercase;color:#3A2C08!important;background:linear-gradient(115deg,#C9A84E,#F6E7AE 45%,#C39E44 70%,#EBD893)}
 .card.bb>.hd>.bbtop:has(.atchip)>b{white-space:nowrap} .ghd2 .mid .atchip{display:table;margin:4px auto 0}
 
+.hn{margin-top:9px;border:1px solid var(--line);border-radius:9px;background:var(--chalk);line-height:1.3;overflow:hidden}
+.lg2 .hn h4.subtog{margin:0;padding:9px 10px;font-size:13px;min-height:40px;box-sizing:border-box}
+.hnr{display:flex;align-items:center;gap:10px;padding:7px 10px;border-top:1px solid var(--line)} .hnr>span{flex:1 1 auto;min-width:0} .hnr b{font-size:13.5px} .hnr small{display:block;font-size:12px;color:var(--mute)} .hnr small.hw{color:var(--ink)}
+.hnr button{flex:none;min-height:44px;min-width:66px;padding:0 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-family:var(--display);font-weight:700;font-size:14px;white-space:nowrap;cursor:pointer} .hnr button small{font-size:12.5px;color:inherit}
+.hnr button[aria-pressed="true"]{border-color:#1f9d55;background:rgba(31,157,85,.14)}
+.hnf{margin:0;padding:7px 10px;border-top:1px solid var(--line);font-size:11.5px;color:var(--mute)}
+
 </style>
 
 <link rel="stylesheet" href="/s/site-ec11a217a5.css"></head>
@@ -536,7 +543,7 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
   <div class="mast">
     <img src="/logo.png" alt="BetSweep" loading="lazy" decoding="async">
     <span class="bspth" hidden></span><style>.bsttl{display:block;position:relative;flex:none;max-width:100%;line-height:0}.bsttl svg{display:block;width:100%;height:auto;overflow:visible}.bsvh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.mast h1 b.bsttlb{display:block;margin-top:4px}</style>
-    <p>What the model likes that has not happened yet. Every tracked Week 16 leg against the live box score, with the model's chance from here. Built Mon 12/28 8:21 AM CT.</p>
+    <p>What the model likes that has not happened yet. Every tracked Week 16 leg against the live box score, with the model's chance from here. Built Mon 12/28 9:21 AM CT.</p>
   </div>
   <nav class="nav" aria-label="jump to game"><a href="/build/" class="tool">Every Bet</a> <a href="#lv-HOU-PHI">PHI·HOU</a> <a href="#lv-CHI-GB">CHI·GB</a> <a href="#lv-BUF-DEN">DEN·BUF</a> <a href="#lv-LA-SEA">SEA·LA</a> <a href="#lv-CIN-IND">IND·CIN</a> <a href="#lv-MIN-WAS">MIN·WAS</a> <a href="#lv-ARI-NO">NO·ARI</a> <a href="#lv-ATL-TB">ATL·TB</a> <a href="#lv-BAL-CLE">BAL·CLE</a> <a href="#lv-CAR-PIT">PIT·CAR</a> <a href="#lv-LAC-MIA">MIA·LAC</a> <a href="#lv-NE-NYJ">NYJ·NE</a> <a href="#lv-LV-TEN">LV·TEN</a> <a href="#lv-KC-SF">KC·SF</a> <a href="#lv-DAL-JAX">DAL·JAX</a> <a href="#lv-DET-NYG">DET·NYG</a></nav>
   
@@ -555,8 +562,8 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
  <div id="lvdrill" hidden></div>
 
 </div>
-<script src="/live/data-6be9328ec8e7.js"></script>
-<script>window.__LVM = "/live/data-e9a6cd94014b.js";</script>
+<script src="/live/data-1a875b832d15.js"></script>
+<script>window.__LVM = "/live/data-ce094064d9d6.js";</script>
 <script>
 window.BSLive = (function(){
   var ESPN = {WSH:'WAS', LAR:'LA'};
@@ -1387,7 +1394,7 @@ function lvApp(){
   try { if(localStorage.getItem('bs_live_setlopen') === '1') OPEN.__setl = true; } catch(e){}   // the Settled fold inside Your slips: shut unless the reader opened it
   // owner 11/8: What changed / Your slips / My week / My season share one box with a sliding tab row - one panel open at a time, remembered
   var HUB = ''; try { HUB = localStorage.getItem('bs_live_hub') || ''; } catch(e){}
-  var HUBK = ['__chg', '__slips', 'log', 'season'], HUBO = {__chg: '__chg', __slips: '__slips', log: '__log', season: '__season'}, HUBN = {__chg: 'What changed', __slips: 'Your slips', log: 'My week', season: 'My season'};
+  var HUBK = ['__heat', '__chg', '__slips', 'log', 'season'], HUBO = {__heat: '__heat', __chg: '__chg', __slips: '__slips', log: '__log', season: '__season'}, HUBN = {__heat: 'Heating up', __chg: 'What changed', __slips: 'Your slips', log: 'My week', season: 'My season'};
   var PREV = {}, FLASH = {};   // status per leg from the last render, to flash what just changed   // OPEN[gid] = true/false once the user has toggled; otherwise live games open, others closed
   // ---- ESPN game summary -> per-player box + first TD scorer ----
   function parseBox(js){
@@ -1547,7 +1554,7 @@ function lvApp(){
     var right = b.un ? (b.cur > b.L ? 'Over ' + b.L : (Math.round((b.L - b.cur) * 10) / 10) + ' to spare') : b.past ? b.L + '+ reached' : 'Needs ' + Math.ceil(b.L - b.cur);
     t.style.setProperty('--c1', b.c || '#E32920'); t.innerHTML = '<i></i><b>' + esc(b.n) + '</b><span><u>+' + d + '</u>' + esc(b.cur + ' ' + b.m) + '</span><em' + (b.past && !b.un ? ' class="tr"' : '') + '>' + esc(right) + '</em>';
     void t.offsetWidth; t.classList.add('on'); setTimeout(function(){ t.classList.remove('on'); setTimeout(function(){ T3BUSY = false; thirdNext(); }, 500); }, 3800); }
-  window.bsTouch = {carry: carryBack, chance: live, pass: touchPass, seen: function(){ return TPREV; }, sw: TCH, box: function(){ Object.keys(STATE).forEach(function(g){ if(STATE[g] && STATE[g].st === 'in'){ lastBox[g] = 0; pullBox(g); } }); }};   // for the tests (box: ask for the box scores now, not at the next 11 s turn)
+  window.bsTouch = {carry: carryBack, heat: heatOf, parse: parseBox, chance: live, pass: touchPass, seen: function(){ return TPREV; }, sw: TCH, box: function(){ Object.keys(STATE).forEach(function(g){ if(STATE[g] && STATE[g].st === 'in'){ lastBox[g] = 0; pullBox(g); } }); }};   // for the tests (box: ask for the box scores now, not at the next 11 s turn)
   function legText(l){ if(l.gl) return l.pl; return l.pl + ' ' + (l.m === 'First TD' ? 'first TD' : l.m === 'Anytime TD' ? 'anytime TD' : (l.m === '2+ TD' || l.m === '3+ TD') ? l.m : String(l.ms || l.m || '').toLowerCase() + ' ' + ((l.u || /^Under /.test(l.m || '')) ? 'under ' + l.ln : Math.round(l.ln) + '+')); }
   function liked(l){ return l.bp || (l.e >= 0.05 && !l.w) || (l.m === 'Anytime TD' && l.e >= 0.03 && !l.w); }
   function pickScore(l){ return (legSlips(l) ? 400 : 0) + (isStar(l) ? 300 : 0) + (l.bp ? 200 : 0) + (l.e || 0) * 100; }
@@ -1801,12 +1808,14 @@ function lvApp(){
             tbl('By market', mks) + tbl('By price', bands, ['-200 or shorter', '-199 to -111', '-110 to +110', '+111 to +250', '+251 and longer']) : '') + '</section>']);
       }
     } catch(e){}
+    try { var hAll = heatAll(); if(hAll) parts.unshift(['__heat', hAll]); } catch(htErr){}
     try {
       var hp = parts.filter(function(p){ return HUBK.indexOf(p[0]) >= 0; });
       // 11/17: with no slips, no pinned legs and nothing new the hub was a box holding one tab that said "nothing new" - it pushed the game down the screen
       if(hp.length === 1 && hp[0][0] === '__chg' && !/class="chgn"/.test(hp[0][1]) && HUB !== '__chg'){ parts = parts.filter(function(p){ return p[0] !== '__chg'; }); hp = []; }
       if(hp.length){
         var hsum = function(k, h){ var m;
+          if(k === '__heat'){ m = h.match(/<b>(\d+ players?)<\/b>/); return m ? m[1] : ''; }
           if(k === '__chg'){ m = h.match(/class="chgn">(\d+)</); return m ? m[1] + ' new' : 'nothing new'; }
           if(k === '__slips'){ m = h.match(/<span class="tog">([^<]+)</); var n = h.match(/<span class="t">Your slips<small>(\d+) slip/); return m ? m[1] : (n ? n[1] + ' slip' + (n[1] === '1' ? '' : 's') : ''); }
           m = h.match(/<span class="mid"><b>([^<]+)<\/b>/); return m ? m[1] : ''; };
@@ -2053,6 +2062,7 @@ function lvApp(){
       if(e.down >= 1 && e.yardsToEndzone > 0) at = e;   // a timeout or a review carries no down: the ball is where the last snap left it
       if(/no play/i.test(t) || /two-point/i.test(t)) return;
       var rv = t.search(/REVERSED\.?/); if(rv >= 0) t = t.slice(rv).replace(/^REVERSED\.?\s*/, '');
+      t = t.replace(/^.*?reported in as eligible\.\s*/, '');   // an extra lineman, usually at the goal line
       var m = /^\s*(?:\([^)]*\)\s*)*(?:Direct snap to [^ ]+(?: (?:Jr|Sr|II|III|IV)\.)?\s+)?(?:\d+-)?([A-Z][A-Za-z.']*?)\.\s?([A-Z][\w'’. -]*?) (?:up the middle|(?:left|right) (?:end|tackle|guard))\b/.exec(t); if(!m) return;
       var y = /\bfor (-?\d+) yards?\b/.exec(t), k = m[1].charAt(0) + '|' + m[2].toLowerCase().replace(/[^a-z]/g, ''), r = by[k] || (by[k] = {k: k, c: 0, y: 0});
       r.c++; r.y += y ? +y[1] : 0;
@@ -2077,6 +2087,57 @@ function lvApp(){
   }
   function carryLine(js, gid, cur, possId){ var r = STATE[gid] && STATE[gid].st === 'in' ? carryBack(js, cur, possId) : null; if(!r) return '';
     return '<div class="gc-carry"><span><b>' + esc(r.n) + ' is carrying this drive</b><small>' + r.c + ' for ' + r.y + ' yards, no TD yet. Backs here score on the drive about 1 in ' + Math.round(1 / r.p) + '.</small></span><span class="fo"><b>+' + r.o + '</b><small>break-even</small></span></div>'; }
+
+  var HNF = D.hn || {p: {}, d: {}}, HNMAX = 4, HNT = {WSH: 'WAS', LAR: 'LA', JAC: 'JAX', HST: 'HOU', CLV: 'CLE', BLT: 'BAL', ARZ: 'ARI'};   // the plays spell some teams the league's way
+  function hnKey(n){ var w = String(n).replace(/\s+(jr|sr|ii|iii|iv|v)\.?$/i, '').split(' '); return [w[0].toLowerCase().replace(/[^a-z]/g, ''), w.slice(1).join('').toLowerCase().replace(/[^a-z]/g, '')]; }
+  /* the play's "Bri.Thomas" or "22-J.Williams" -> the one player on that team it can be, else null */
+  function hnWho(t, list){ var m = /^\s*(?:\d+-)?([A-Z][A-Za-z']*)\.\s?([A-Z].*)$/.exec(t); if(!m) return null; var a = m[1].toLowerCase().replace(/[^a-z]/g, ''), hit = [], len = 0;
+    list.forEach(function(c){ if(c.k[0].indexOf(a) !== 0 || !c.k[1]) return; var i = 0, j = 0, s = m[2]; while(j < c.k[1].length && i < s.length){ var ch = s.charAt(i).toLowerCase(); if(/[a-z]/.test(ch)){ if(ch !== c.k[1].charAt(j)) return; j++; } else if(!/[ .'\u2019-]/.test(ch)) return; i++; }
+      if(j < c.k[1].length || /[A-Za-z]/.test(s.charAt(i))) return; if(j > len){ hit = [c]; len = j; } else if(j === len) hit.push(c); });
+    return hit.length === 1 ? hit[0] : null; }
+  function heatOf(js, gid, s, box){
+    var g = games[gid], f = remainingFrac(s), el = 1 - f; if(!g || !js || s.st !== 'in' || (s.period || 1) > 4 || el < 0.05 || f*3600 <= 300) return [];
+    var seen = {}, L = [], by = {};
+    legs.concat(D.extra || []).forEach(function(l){ var p = l.pos || HNF.p[l.pl]; if(l.g !== gid || l.gl || l.u || l.m !== 'Anytime TD' || seen[l.pl] || !/^(RB|FB|WR|TE)$/.test(p || '')) return;
+      seen[l.pl] = 1; var c = {l: l, n: l.pl, tm: l.tm, pos: p === 'FB' ? 'RB' : p, k: hnKey(l.pl), rz: 0, dc: 0, dy: 0, u: D.vol && D.vol[l.pl]}; L.push(c); (by[l.tm] = by[l.tm] || []).push(c); });
+    var T = {}; (((js.header || {}).competitions || [{}])[0].competitors || []).forEach(function(c){ var a = c.team && c.team.abbreviation; T[c.team && c.team.id] = HNT[a] || a; });
+    var dr = ((js.drives || {}).previous || []).slice(), cur = (js.drives || {}).current, hurt = {}; if(cur){ dr = dr.filter(function(d){ return d.id == null || d.id !== cur.id; }); dr.push(cur); }
+    dr.forEach(function(d){ (d.plays || []).forEach(function(p){ var t = String(p.text || ''), st = p.start || {}, tm = T[(st.team && st.team.id) || (d.team && d.team.id)], m, w;
+      t.replace(/([A-Z]{2,3})-([^,;:]+?) was injured during the play/g, function(z, a, n){ w = hnWho(n, by[HNT[a] || a] || []); if(w) hurt[w.n] = p.period && p.period.number || 1; return z; });
+      t.replace(/([A-Z]{2,3})-([^,;:]+?) has returned to the game/g, function(z, a, n){ w = hnWho(n, by[HNT[a] || a] || []); if(w) delete hurt[w.n]; return z; });
+      if(!tm || /no play/i.test(t) || /two-point/i.test(t)) return; var rv = t.search(/REVERSED\.?/); if(rv >= 0) t = t.slice(rv).replace(/^REVERSED\.?\s*/, '');
+      var run = false; m = /\bpass\b.*?\b(?:to|intended for) (.+)$/.exec(t); if(m) w = hnWho(m[1], by[tm] || []);
+      else { t = t.replace(/^.*?reported in as eligible\.\s*/, '').replace(/^\s*(?:\([^)]*\)\s*)*(?:Direct snap to [^ ]+(?: (?:Jr|Sr|II|III|IV)\.)?\s+)?/, ''); w = / (?:up the middle|(?:left|right) (?:end|tackle|guard))\b/.test(t) ? hnWho(t, by[tm] || []) : null; run = true; }
+      if(!w) return; delete hurt[w.n];
+      if(st.yardsToEndzone > 0 && st.yardsToEndzone <= 20) w.rz++;
+      if(run && d === cur && !d.displayResult && !d.result && !d.isScore){ var y = /\bfor (-?\d+) yards?\b/.exec(t); w.dc++; w.dy += y ? +y[1] : 0; } }); });
+    var out = [];
+    L.forEach(function(c){ var b = box[norm(c.n)]; if(!b || b.td || inactive(c.l, g) || hurt[c.n]) return; var looks = (b.ratt || 0) + (b.tgt || 0), u = c.u ? c.u[0] + c.u[1] : 0, xp = u*el, W = [], S = [];
+      var ypg = 0; legs.concat(D.extra || []).some(function(l){ if(l.pl === c.n && l.m === 'Receiving Yards' && l.proj != null){ ypg = l.proj; return true; } return false; });
+      if(c.dc >= 2 && c.dy >= 10) W.push(c.dc + ' for ' + c.dy + ' yards on this drive');
+      if(c.rz >= 2) W.push(c.rz + ' looks inside the 20');
+      if(b.ratt >= 5 && b.rush >= 6*b.ratt) W.push(b.ratt + ' runs for ' + b.rush + ' yards'); else if(b.rec >= 3 && b.recy >= 50 && b.recy >= 1.5*ypg*el) W.push(b.rec + ' catches for ' + b.recy + ' yards');
+      if(c.u && looks >= 3 && looks >= 1.6*xp && looks - xp >= 2) W.push(looks + ' ' + (c.pos === 'RB' ? 'carries and targets' : 'targets') + ', usually about ' + Math.round(xp) + ' by now');
+      if(!W.length) return;
+      var opp = c.l.opp || (c.tm === g.a ? g.b : g.a), rk = (HNF.d[opp] || {})[c.pos], mine = c.tm === g.a ? s.sa - s.sb : s.sb - s.sa;
+      if(c.l.o >= 550) S.push('long price before the game');
+      if(rk && rk <= 8) S.push(opp + ' allows the ' + (rk === 1 ? '' : rk + (rk === 2 ? 'nd ' : rk === 3 ? 'rd ' : 'th ')) + 'most TDs to ' + c.pos + 's');
+      var h = Object.keys(hurt).filter(function(n){ var o = seen[n] && L.filter(function(x){ return x.n === n; })[0]; return o && o.tm === c.tm && (o.pos === 'RB') === (c.pos === 'RB') && o.u && o.u[0] + o.u[1] >= 4; })[0]; if(h) S.push(h + ' got hurt');
+      if((s.period || 1) >= 3 && mine <= -4 && mine >= -8) S.push(c.tm + ' needs a TD');
+      out.push({n: c.n, tm: c.tm, pos: c.pos, l: c.l, why: W, also: S, sc: W.length + S.length*0.5}); });
+    return out.sort(function(a, b){ return b.sc - a.sc || a.l.o - b.l.o; }); }
+  function heat(gid){ try { return heatOf(SUMM[gid], gid, STATE[gid] || {}, BOX); } catch(e){ try { console.error('BetSweep heating up ' + gid, e); } catch(e2){} return []; } }
+  function hnRow(r){ var k = legKey(r.l), V = window.BSLV, P = window.bsLivePick, on = !!(P && P.has && window.bsSlip && P.has({k: k, g: r.l.g}));
+    return '<div class="hnr"><span><b>' + esc(r.n) + '</b> <small style="display:inline">' + esc(r.tm + ' ' + r.pos) + ' · ' + 'was ' + (r.l.o > 0 ? '+' : '') + r.l.o + '</small><small class="hw">' + esc(r.why.slice(0, 2).join(' · ')) + '</small>' + (r.also.length ? '<small>' + esc(r.also.join(' · ')) + '</small>' : '') + '</span>' +
+      '<button type="button" class="hnb" data-k="' + esc(k) + '" data-g="' + esc(r.l.g) + '" aria-pressed="' + on + '" aria-label="Add ' + esc(r.n) + ' anytime touchdown to your slip">' + (on ? '✓ TD' : '+ TD') + ' ' + (V && V.chip ? V.chip(V.q({k: k, g: r.l.g, tm: r.l.tm}, 'nfl')) : '') + '</button></div>'; }
+  var HNNOTE = '<p class="hnf">Hunches, not proven picks. In 96 games this season these players scored about as often as the live price said.</p>';
+  function heatBox(gid){ var a = heat(gid); if(!a.length) return ''; var k = gid + '|heat', o = k in OPEN ? OPEN[k] : true;
+    return '<div class="hn"><h4 class="subtog" data-g="' + gid + '|heat" aria-expanded="' + o + '">Heating up · ' + a.length + '<i>' + (o ? '▴' : '▾') + '</i></h4>' + (o ? a.slice(0, HNMAX).map(hnRow).join('') + HNNOTE : '') + '</div>'; }
+  /* every live game in one list: a tab beside "Your slips", only when two or more games are on */
+  function heatAll(){ var n = 0, a = []; order.forEach(function(gid){ if((STATE[gid] || {}).st !== 'in' || !SUMM[gid]) return; n++; heat(gid).forEach(function(r){ a.push(r); }); }); if(n < 2 || !a.length) return '';
+    a.sort(function(x, y){ return y.sc - x.sc || x.l.o - y.l.o; }); return '<span class="mid" hidden="hidden"><b>' + a.length + ' player' + (a.length === 1 ? '' : 's') + '</b></span><div class="hn" style="margin-top:0">' + a.slice(0, 10).map(hnRow).join('') + HNNOTE + '</div>'; }
+  document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('button.hnb'), P = window.bsLivePick; if(!b || !P || !P.flip || !window.bsSlip) return; e.preventDefault(); e.stopPropagation(); P.flip({k: b.dataset.k, g: b.dataset.g}); loadSlips(); render(true); }, true);
+
   function gamecast(gid){
     var js = SUMM[gid]; if(!js) return '';
     var comp = (js.header && js.header.competitions && js.header.competitions[0]) || {}, cs = {}; (comp.competitors || []).forEach(function(c){ cs[c.homeAway] = c; });
@@ -2147,7 +2208,7 @@ function lvApp(){
     return '<div class="gcw"><div class="gc-top"><div class="gc-dd">' + (poss ? esc(poss) + ' ball' : 'Between plays') + (dd ? '<small>' + esc(dd) + '</small>' : '') + '</div>' +
       (wp != null ? '<div class="gc-wp">Win chance ' + (wpa > wph ? '<b>' + wpat + '</b>' : wpat) + ' · ' + (wph >= wpa ? '<b>' + wpht + '</b>' : wpht) + '<div class="gc-wpbar"><i style="width:' + wpa + '%;background:' + col(away, '999') + '"></i><i style="width:' + wph + '%;background:' + col(home, '555') + '"></i></div></div>' : '') + '</div>' + svg + drv + wpl +
       (last ? '<div class="gc-last"><b>Last play</b>' + esc(last.text || '') + '</div>' : '') + (cur && cur.description ? '<div class="gc-last"><b>Drive</b>' + esc((cur.team && cur.team.abbreviation ? cur.team.abbreviation + ' · ' : '') + cur.description) + '</div>' : '') +
-      carryLine(js, gid, cur, possId) +
+      carryLine(js, gid, cur, possId) + heatBox(gid) +
       (tick ? '<div class="gc-tick">' + tick + '</div>' : '') + '</div>';
   }
   // owner 11/5: "show both scores ... it's confusing when we say model CIN by 10+ but the projection says CIN by 3" - the model's projected score
@@ -3257,6 +3318,6 @@ document.addEventListener('click', function(e){
 
 <nav class="nx" aria-label="Where to next"><h2>Where to next</h2><div class="nxl"><a href="/me/" data-opt><b>My BetSweep</b><small>Your slips, record and bankroll</small></a><a href="/receipts/" data-opt><b>Receipts</b><small>How every week graded</small></a><a href="/social/" data-opt><b>Tailgate</b><small>Slips people posted this week</small></a></div></nav>
 <p style="max-width:1360px;margin:10px auto 40px;padding:0 16px;color:var(--mute);font-size:12px;line-height:1.5">Information and analysis only, not betting advice; no outcome is guaranteed. 21+ (18+ where permitted). Problem gambling help: 1-800-GAMBLER. BetSweep is not affiliated with any sportsbook, league or team. Follow <a href="https://x.com/bet_sweep" style="color:var(--ink)">@bet_sweep on X</a> and <a href="https://www.instagram.com/bet_sweep" style="color:var(--ink)">Instagram</a>. Questions, corrections or a leg that graded wrong: <a href="mailto:support@betsweep.co" style="color:var(--ink)">support@betsweep.co</a>. BetSweep may earn a commission when you bet through links on this site; it never changes a pick or a grade (<a href="/responsible-gambling/" style="color:var(--ink)">disclosures</a>). © 2026 BetSweep LLC. BetSweep™ is a trademark of BetSweep LLC (U.S. Serial No. 50169404). · <a href="/guide/" style="color:var(--ink)">How to read BetSweep</a> · <a href="/how/#data" style="color:var(--ink)">Data sources</a> · <a href="/terms/" style="color:var(--ink)">Terms</a> · <a href="/privacy/" style="color:var(--ink)">Privacy</a> · <a href="/responsible-gambling/" style="color:var(--ink)">Responsible gambling</a>.</p><nav class="apptabs" aria-label="app tabs"><a href="/" class=""><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/><circle cx="12" cy="12" r="9"/></svg><span>Builder</span></a><a href="/boards/" class=""><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg><span>Boards</span></a><a href="/team/" class=""><svg viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1.5A3.5 3.5 0 0 0 7.5 11M17 6h3v1.5A3.5 3.5 0 0 1 16.5 11"/><path d="M12 14v3M8.5 20h7M10 17h4v3h-4z"/></svg><span>Fantasy</span></a><a href="/live/" class="on"><svg viewBox="0 0 24 24"><path d="M4 12h3l2-6 4 12 2-6h5"/></svg><span>Live</span></a><a href="/social/" class=""><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.5c2.6 0 4.3 1.6 4.8 4.5"/></svg><span>Tailgate</span></a></nav>
-<script src="/s/app-e597b06815.js" defer></script>
+<script src="/s/app-011f1939f8.js" defer></script>
 </body>
 </html>
