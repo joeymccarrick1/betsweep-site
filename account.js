@@ -148,7 +148,7 @@ window.bsPushKeep = window.bsPushKeep || (function(){
   document.addEventListener('bs-account', function(e){ if(e.detail && e.detail.user && window.bsPushKeep && location.pathname.indexOf('/me/') !== 0) setTimeout(function(){ window.bsPushKeep.keep(false); }, 1500); });
   document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'visible' && window.bsAccount && window.bsAccount.user && window.bsPushKeep && location.pathname.indexOf('/me/') !== 0) window.bsPushKeep.keep(false); });
   // ---- which browser-storage keys follow the account (everything a person builds; not caches) ----
-  var SYNC = /^bs_(bankroll(?:_plan)?|clv_w\d+|log_w\d+|slips?_w\d+|slipk_w\d+|slipg_w\d+|slipmeta_w\d+|xslips?|trade_\d+|manual|teams|team_cur|sleeper_user|sleeper_league|team_mode|tip|tracked.*|dfs_saved|dfs_lu_.*|dfs_site|dfs_fmt|dfs_sal_.*|handle|follow|survivor|watch|level)$/;   /* 12/16 watch: winwatch.py; 12/17 level: level.py (how much you bet) */
+  var SYNC = /^bs_(bankroll(?:_plan)?|clv_w\d+|log_w\d+|slips?_w\d+|slipk_w\d+|slipg_w\d+|slipmeta_w\d+|xslips?|trade_\d+|manual|teams|team_cur|sleeper_user|sleeper_league|team_mode|tip|tracked.*|dfs_saved|dfs_lu_.*|dfs_site|dfs_fmt|dfs_sal_.*|handle|follow|survivor|watch|heat|livestar_w\d+|level)$/;   /* 12/28 heat + livestar: the heating up alert (push/slip-alerts.ts heatUp) reads the switch and the Live stars; 12/16 watch: winwatch.py; 12/17 level: level.py (how much you bet) */
   var META_KEY = 'bs_sync_meta', meta = {}; try{ meta = JSON.parse(localStorage.getItem(META_KEY)||'{}')||{}; }catch(e){}
   function saveMeta(){ try{ localStorage.setItem(META_KEY, JSON.stringify(meta)); }catch(e){} }
   var user = null, pending = {}, timer = null, ready = false;
@@ -840,6 +840,74 @@ window.bsPushKeep = window.bsPushKeep || (function(){
       cb(m); }, function(){ cb({}); }); } catch(e){ cb({}); } };
 })();
 
+(function(){ if(window.bsAutoSave) return;
+  var K = 'bs_auto', MS = 9000, DAY = 864e5, BOOK = /^(https?:\/\/[^\/]*(fanduel|draftkings|hardrock)[^\/]*\/|hardrock:)/i, card = null, timer = null;
+  function arr(k){ try { var a = JSON.parse(localStorage.getItem(k) || '[]'); return Array.isArray(a) ? a : []; } catch(e){ return []; } }
+  function put(k, a){ window.bsAutoSaving = 1; try { localStorage.setItem(k, JSON.stringify(a)); return true; } catch(e){ return false; } finally { window.bsAutoSaving = 0; } }
+  function pend(v){ try { if(v === undefined) return JSON.parse(sessionStorage.getItem(K) || 'null'); if(v){ sessionStorage.setItem(K, JSON.stringify(v)); sessionStorage.setItem('bs_auto_t', String(v.t)); } else sessionStorage.removeItem(K); } catch(e){} return null; }
+  function track(n, p){ try { if(window.bsTrack) window.bsTrack(n, p || {}); } catch(e){} }
+  function told(k){ try { window.dispatchEvent(new StorageEvent('storage', {key: k, newValue: null})); } catch(e){} try { if(window.bsPaintSave) window.bsPaintSave(); } catch(e){} }
+  function lists(){ var o = []; try { for(var i = 0; i < localStorage.length; i++){ var k = localStorage.key(i) || ''; if(k === 'bs_xslips' || /^bs_slips_w\d+$/.test(k)) o.push(k); } } catch(e){} return o; }
+  /* one slip, whichever list holds it: the same legs read the same (an NFL leg by its board key, any other by its results id) */
+  function sig(r){ return (r.keys ? r.keys.map(String) : (r.legs || []).map(function(l){ return String(l.k || l.id || l.n + l.l); })).slice().sort().join('\n'); }
+  function where(id){ var hit = null; lists().forEach(function(k){ arr(k).forEach(function(s){ if(s && s.id === id) hit = {k: k, s: s}; }); }); return hit; }
+  function drop(id){ var w = where(id); if(!w) return false; put(w.k, arr(w.k).filter(function(s){ return !s || s.id !== id; })); told(w.k); return true; }
+  /* run a save; what it wrote is kept unless the same slip is already there. {id, again} or null */
+  function run(f){ var had = {}, r = null; lists().forEach(function(k){ arr(k).forEach(function(s){ if(s && s.id) had[s.id] = 1; }); });
+    window.bsAutoSaving = 1; try { r = f(); } catch(e){ r = null; } finally { window.bsAutoSaving = 0; }
+    if(!r || !r.id) return null; var w = where(r.id); if(!w) return null; if(had[r.id]) return {id: r.id, again: 1};
+    var me = sig(w.s), old = null; lists().forEach(function(k){ arr(k).forEach(function(s){ if(s && s.id !== r.id && had[s.id] && Date.now() - (+(s.saved || s.placed) || 0) < 1.5 * DAY && sig(s) === me) old = s; }); });
+    if(old){ drop(r.id); return {id: old.id, again: 1}; }
+    var a = arr(w.k); a.forEach(function(s){ if(s && s.id === r.id) s.tap = 1; }); put(w.k, a); return {id: r.id, again: 0}; }
+  /* a promoted slip's own record: the slip page's Save (shortlinks.py SAVE_JS) */
+  function promo(d){ var x = d.x && d.x.length && d.c, k = x ? 'bs_xslips' : 'bs_slips_w' + d.w; if(!x && !(d.w && d.k && d.k.length)) return null;
+    var r = x ? {id: 'b' + Date.now().toString(36), name: d.n || 'Slip', odds: d.o != null ? d.o : null, fair: d.p != null ? d.p : null, saved: Date.now(), from: 'link', code: d.c, fd: d.fd || null, legs: d.x}
+      : {id: 'b' + Date.now().toString(36), name: d.n || 'Slip', keys: d.k, odds: d.o != null ? d.o : null, stake: 1, fd: d.fd || null, saved: Date.now(), from: 'link'};
+    if(x && d.w && d.x.some(function(l){ return l.sp === 'nfl'; })) r.w = d.w; if(d.g) r.g = d.g;
+    var a = arr(k); a.push(r); if(x && a.length > 200) a = a.slice(-200); return put(k, a) ? r : null; }
+  function js(s){ try { return JSON.parse(s || 'null'); } catch(e){ return null; } }
+  function find(a, href){ var el = a.closest('[data-bsslip]'), d = el && js(el.getAttribute('data-bsslip')); if(d) return {from: 'promo', f: function(){ return promo(d); }};
+    el = a.closest('.bl'); el = el && a.closest('.go') && el.querySelector('.sv[data-slip]'); d = el && js(el.getAttribute('data-slip')); if(d) return {from: 'link', f: function(){ return promo(d); }};
+    el = a.closest('article.post[data-id]'); if(el && window.bsPostSave) return {from: 'tailgate', f: function(){ return window.bsPostSave(+el.getAttribute('data-id')); }};
+    if(a.closest('.bsreel')){ var hit = null; [].forEach.call(document.querySelectorAll('[data-bsslip]'), function(c){ if(!hit) [].forEach.call(c.querySelectorAll('a[href]'), function(l){ if(l.getAttribute('href') === href) hit = js(c.getAttribute('data-bsslip')); }); });
+      if(!hit) [].forEach.call(document.querySelectorAll('script.rl-feed'), function(s){ (js(s.textContent) || []).forEach(function(r){ for(var b in (r.links || {})) if(r.links[b] === href && r.sv) hit = r.sv; }); });
+      return hit ? {from: 'promo', f: function(){ return promo(hit); }} : null; }
+    var H = window.bsNudgeHooks || []; for(var i = 0; i < H.length; i++){ try { var s = H[i](a); if(s && s.legs && s.legs.length && s.save) return {from: 'slip', own: 1, f: s.save}; } catch(e){} }
+    return null; }
+  function keep(q){ var r = run(q.f); if(!r) return null; var w = where(r.id), n = w ? (w.s.keys || w.s.legs || []).length : 0;
+    pend({id: r.id, again: r.again, own: q.own ? 1 : 0, t: q.t || Date.now()}); if(w) told(w.k); track('auto_save', {from: q.from, legs: n, again: r.again}); show(); return r; }
+  document.addEventListener('click', function(e){ if(e.button > 0 || e.defaultPrevented) return; var a = e.target && e.target.closest && e.target.closest('a[href]'); if(!a) return;
+    var h = a.getAttribute('href') || ''; if(!BOOK.test(h) || a.getAttribute('aria-disabled') === 'true' || a.classList.contains('off')) return; var q = find(a, h); if(q) keep(q); }, true);
+  /* ---- the card ---- */
+  function shut(){ clearTimeout(timer); timer = null; if(card) card.remove(); card = null; }
+  function done(){ shut(); pend(null); }
+  function hold(){ clearTimeout(timer); timer = null; if(card && !document.hidden) timer = setTimeout(function(){ if(busy()) hold(); else done(); }, MS); }
+  function busy(){ try { return !!(window.bsAlertAsk && window.bsAlertAsk.busy && window.bsAlertAsk.busy()); } catch(e){ return false; } }
+  function show(){ var p = pend(); if(!p || !p.id) return; if(Date.now() - p.t > 2 * 3600e3 || !where(p.id)){ done(); return; } if(/^\/me\/?(index\.html)?$/.test(location.pathname)){ done(); return; }   /* My BetSweep shows the slip itself */ if(card && card.__id === p.id && card.__again === p.again && !p.own){ hold(); return; } shut();
+    if(!document.body) return; if(!document.getElementById('bsautocss')){ var st = document.createElement('style'); st.id = 'bsautocss'; st.textContent = ".bsauto{position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top,0px) + 62px);z-index:2147481000;max-width:460px;margin:0 auto;box-sizing:border-box;padding:12px 12px 12px 14px;border-radius:16px;background:#141a24;color:#fff;border:1px solid rgba(255,255,255,.16);box-shadow:0 10px 28px rgba(0,0,0,.35);font:14px/1.35 'IBM Plex Sans',system-ui,sans-serif;animation:bsautoin .22s ease-out}.bsauto .h{display:flex;gap:10px;align-items:flex-start;padding-right:34px} .bsauto .h i{flex:none;width:22px;height:22px;border-radius:50%;background:#1f9d57;display:grid;place-items:center}.bsauto .h svg{width:13px;height:13px;display:block} .bsauto b{display:block;font-size:16px;line-height:1.35} .bsauto .h span span{display:block;color:rgba(255,255,255,.82)}.bsauto .f{display:flex;gap:8px;margin-top:10px} .bsauto .f > *{font:700 14.5px/1 'IBM Plex Sans',system-ui,sans-serif;min-height:44px;box-sizing:border-box;display:grid;place-items:center;border-radius:22px;padding:0 14px;cursor:pointer;text-decoration:none;white-space:nowrap}.bsauto .f a{flex:1;background:#fff;color:#141a24} .bsauto .f button{background:none;color:#fff;border:1px solid rgba(255,255,255,.35)}.bsauto .f .wide{flex:1}.bsauto .x{position:absolute;right:4px;top:4px;width:44px;height:44px;border:0;background:none;color:rgba(255,255,255,.75);font:22px/1 system-ui,sans-serif;cursor:pointer}@keyframes bsautoin{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}@media (prefers-reduced-motion:reduce){.bsauto{animation:none}}"; document.head.appendChild(st); }
+    var c = card = document.createElement('div'); c.className = 'bsauto'; c.__id = p.id; c.__again = p.again; c.setAttribute('role', 'status'); var bet = p.own && window.bsAskBet && window.bsAskBet(true), bk = p.own && window.bsSlipKeep && bsSlipKeep.held && bsSlipKeep.held();
+    c.innerHTML = '<div class="h"><i aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.4l2.3 2.3 4.7-5.2"/></svg></i><span><b>' + (p.again ? 'Already in My BetSweep' : 'Saved to My BetSweep') + '</b><span>We\u2019ll follow every leg and show you if it cashes.</span></span></div>'
+      + '<div class="f"><a href="/me/#slip=' + encodeURIComponent(where(p.id).s.code || p.id) + '" data-a="open">Follow it</a>' + (bet ? '<button type="button" data-a="bet">Add my bet</button>' : '') + (p.again ? '' : '<button type="button" data-a="undo">Undo</button>') + '</div>' + (bk ? '<div class="f"><button type="button" class="wide" data-a="back">Put the legs back in my slip</button></div>' : '') + '<button type="button" class="x" data-a="close" aria-label="Close">\u00d7</button>';
+    document.body.appendChild(c); hold();
+    c.addEventListener('click', function(e){ var b = e.target.closest('[data-a]'); if(!b) return; e.stopPropagation(); var a = b.getAttribute('data-a'); track('auto_save_tap', {a: a}); done();
+      if(a === 'undo'){ drop(p.id); if(window.bsSaid) window.bsSaid('undo', {t: 'Removed from My BetSweep'}); }
+      if(a === 'back') bsSlipKeep.back();
+      if(a === 'bet') window.bsAskBet(); }); }
+  function back(){ if(!document.hidden && pend()) setTimeout(show, 250); }
+  document.addEventListener('visibilitychange', function(){ if(document.hidden){ clearTimeout(timer); timer = null; } else back(); }); addEventListener('pageshow', back);
+  window.bsAutoSave = {
+    /* slipdrawer.leave: the NFL slip's own record, unless this same tap already wrote one. The id of the slip's record, or null */
+    own: function(t0, f){ var p = pend(); if(p && Math.abs(p.t - t0) < 3000){ if(!p.own){ return null; } shut(); show(); return p.id; } var r = keep({from: 'slip', own: 1, t: t0, f: f}); return r && r.id; },
+    /* this trip's slip is saved: nothing else needs to ask for it (impnudge.py) */
+    since: function(t){ try { return +(sessionStorage.getItem('bs_auto_t') || 0) >= t - 3000; } catch(e){ return false; } },
+    /* the record a tap at t0 wrote (sport_slip.py), or null */
+    id: function(t0){ var p = pend(); return p && Math.abs(p.t - t0) < 3000 ? p.id : null; },
+    legs: function(id){ var w = where(id); return w ? (w.s.keys || w.s.legs || []).length : 0; },
+    edit: function(id, f){ var w = where(id); if(!w) return null; var a = arr(w.k), r = null; a.forEach(function(s){ if(s && s.id === id){ f(s); r = s; } }); if(!r || !put(w.k, a)) return null; told(w.k); return r; },
+    drop: drop, repaint: function(){ if(card){ shut(); show(); } }, has: function(id){ return !!(id && where(id)); }, close: done};
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', back); else back();
+})();
+
 (function(){
   if(typeof window === 'undefined' || window.__bsImpN) return; window.__bsImpN = 1;
   var GO = 'bs_fdgo', REST = 'bs_impn', path = location.pathname.replace(/index\.html$/, ''), tap = 0;
@@ -854,11 +922,11 @@ window.bsPushKeep = window.bsPushKeep || (function(){
   document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'hidden') left(); else setTimeout(back, 600); });
   addEventListener('pagehide', left);
   addEventListener('pageshow', function(){ setTimeout(back, 900); });
-  function asked(){ try { return !!sessionStorage.getItem('bs_went'); } catch(e){ return false; } }
+  function asked(t){ if(window.bsAutoSave && window.bsAutoSave.since(t)) return true; try { return !!sessionStorage.getItem('bs_went'); } catch(e){ return false; } }
   var el = null;
   function back(){ var g = get(GO); if(!g || !g.t || g.shown || el) return; var age = Date.now() - g.t;
     if(age < 20000) return; if(age > 2 * 3600e3){ try { localStorage.removeItem(GO); } catch(e){} return; }
-    if(/^\/me\/?$/.test(path) || asked()) return;
+    if(/^\/me\/?$/.test(path) || asked(g.t)) return;
     var r = get(REST) || {}; if(r.until && Date.now() < r.until) return;
     g.shown = 1; set(GO, g); show(); }
   function show(){ var st = document.createElement('style'); st.textContent = "\n.impn{position:fixed;left:10px;right:10px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:130;max-width:500px;margin:0 auto;background:#0D171E;color:#fff;border-radius:16px;padding:14px 14px 12px;box-shadow:0 10px 30px rgba(0,0,0,.35);font-family:inherit;transform:translateY(12px);opacity:0;transition:transform .2s,opacity .2s}\n.impn.in{transform:none;opacity:1}\n@media (prefers-reduced-motion: reduce){.impn{transition:none}}\n.impn .r{display:flex;gap:12px;align-items:center} .impn .ic{font-size:28px;line-height:1} .impn b{display:block;font-size:16px;line-height:1.25}\n.impn .r span{font-size:13px;line-height:1.4;opacity:.85}\n.impn .f{display:flex;gap:8px;margin-top:12px} .impn .f a,.impn .f button{font:inherit;font-weight:800;font-size:15px;border-radius:10px;padding:11px 14px;text-align:center;cursor:pointer}\n.impn .f a{flex:1;background:#D23A2C;color:#fff;text-decoration:none} .impn .f button{background:none;color:#fff;border:1px solid rgba(255,255,255,.35)}\n"; (document.head || document.documentElement).appendChild(st);

@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Serie A Every Bet: every prop, line &amp; fair odds · BetSweep">
 <meta name="twitter:description" content="The Serie A Every Bet page: the best legs, every market and every game, sliders across each line, and a slip with its chance, fair price and edge."><meta name="twitter:image" content="https://betsweep.co/og.jpg">
 <script>window.__BS_ACCOUNT={url:"https://fuwiqijgkgbzvnfnsans.supabase.co",key:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ1d2lxaWpna2dienZuZm5zYW5zIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1NDMxNzMsImV4cCI6MjEwODExOTE3M30.cHHSmNne8GWkMvVO5n3DRIyrmC2D0hmpI8DNbOxs7eU",google:true,apple:false,phone:false};</script>
-<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script defer src="/account.js?v=81a09507fc"></script><script defer src="/risk.js?v=2c7e7711db"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script defer src="/account.js?v=a613667d40"></script><script defer src="/risk.js?v=2c7e7711db"></script>
 <link rel="preload" href="/s/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/s/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin><title>Serie A Every Bet: every prop, line &amp; fair odds · BetSweep</title>
 <link rel="stylesheet" href="/s/tpl-fed1394687.css">
 <style>/*LIVECSS*/
@@ -163,7 +163,7 @@ html.stshon{overflow:hidden}
 @media (prefers-reduced-motion: reduce){ .stsh .stdk.big{animation:none} }
 </style>
 <link rel="stylesheet" href="/s/sp-48e1c432ef.css">
-<link rel="stylesheet" href="/s/site-ec11a217a5.css"></head>
+<link rel="stylesheet" href="/s/site-d70af212cd.css"></head>
 <body>
 <style>#bssting{position:fixed;inset:0;z-index:2147483000;background:#121e24;display:flex;align-items:center;justify-content:center;opacity:1;transition:opacity .35s ease;cursor:pointer;-webkit-tap-highlight-color:transparent}#bssting.out{opacity:0;pointer-events:none}#bssting video,#bssting img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#121e24}#bssting img{opacity:0;transition:opacity .3s ease}#bssting.still img{opacity:1}#bssting.still video{display:none}@media (min-aspect-ratio:3/4){#bssting video,#bssting img{object-fit:contain}}#bssting span{position:absolute;left:0;right:0;bottom:calc(22px + env(safe-area-inset-bottom));text-align:center;font:600 12px/1 'IBM Plex Sans',system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:rgba(241,232,215,.45)}html.bsstinging{overflow:hidden}</style><script>(function(){try{
 var d=document,w=window,q=location.search,force=/[?&]sting(&|=|$)/.test(q),ls=null,ss=null,t0=0;
@@ -712,16 +712,19 @@ aside.bslip .ssask .ssab.ss2{margin-bottom:8px} aside.bslip .ssask .ssab.ss2 a{f
     slip.forEach(function(l){ var a = String(l.id).split('|'); if(l.sp !== 'nba' || a.length !== 3 || !/^(pts|reb|ast)$/.test(a[1]) || !l.cmb || started(l)) return; G[a[0]] = G[a[0]] || {}; if(!G[a[0]][a[1]]) G[a[0]][a[1]] = l; });
     Object.keys(G).forEach(function(pid){ var g = G[pid], ks = ['pts', 'reb', 'ast'].filter(function(k){ return g[k]; }); if(ks.length < 2) return;
       var k = ks.length === 3 ? 'pra' : {'pts,reb': 'pr', 'pts,ast': 'pa', 'reb,ast': 'ra'}[ks.join(',')], c = g[ks[0]].cmb && g[ks[0]].cmb[k]; if(!c) return;
-      var x = ks.reduce(function(s, q){ return s + (+String(g[q].id).split('|')[2]); }, 0), pc = nbAt(x, c[0], c[1]), pb = ks.reduce(function(s, q){ return s * g[q].p; }, 1), pr = (c[2] || []).filter(function(r){ return +r[0] === x; })[0];
-      out.push({pid: pid, k: k, x: x, p: pc, pb: pb, pr: pr, c: c, legs: ks.map(function(q){ return g[q]; })}); });
+      var x = ks.reduce(function(s, q){ return s + (+String(g[q].id).split('|')[2]); }, 0), pc = nbAt(x, c[0], c[1]), pb = ks.reduce(function(s, q){ return s * g[q].p; }, 1), pr = (c[2] || []).filter(function(r){ return +r[0] === x; })[0], sum = x;
+      /* 12/28: with no price at the exact sum, the merge goes to FanDuel's nearest line under it (over it only when nothing is close below), so the leg can be bet */
+      if(!pr && (c[2] || []).length){ var nr = c[2].filter(function(r){ return Math.abs(r[0] - x) <= CSTEP[k]; }), dn = nr.filter(function(r){ return r[0] < x; }); pr = (dn.length ? dn : nr).slice().sort(function(a, b){ return Math.abs(a[0] - x) - Math.abs(b[0] - x); })[0] || null; if(pr) { x = +pr[0]; pc = nbAt(x, c[0], c[1]); } }
+      out.push({pid: pid, k: k, x: x, sum: sum, p: pc, pb: pb, pr: pr, c: c, legs: ks.map(function(q){ return g[q]; })}); });
     return out; }
   function merge(pid){ var m = merges().filter(function(x){ return x.pid === pid; })[0]; if(!m) return; var f = m.legs[0], id = pid + '|' + m.k + '|' + m.x; if(has(id)) return;
     var grid = {}, st = CSTEP[m.k], mu = m.c[0]; for(var x = Math.max(st, Math.floor(mu * 0.55 / st) * st); x <= Math.floor(mu * 1.3 / st) * st + st; x += st){ var q = nbAt(x, mu, m.c[1]); if(q >= 0.02 && q <= 0.98) grid[x] = [x, +q.toFixed(3), null, null, null, null, null]; }
     (m.c[2] || []).forEach(function(r){ grid[r[0]] = [+r[0], +nbAt(r[0], mu, m.c[1]).toFixed(3), +r[1], r[2] || null, r[3] || null, null, null]; });
     grid[m.x] = grid[m.x] || [m.x, +m.p.toFixed(3), null, null, null, null, null];
     var l = {id: id, n: f.n, l: m.x + '+ ' + CW[m.k], p: +m.p.toFixed(3), g: f.g, gk: f.gk, ko: f.ko, sp: 'nba', cmb: f.cmb, alt: Object.keys(grid).map(Number).sort(function(a, b){ return a - b; }).map(function(x){ return grid[x]; })};
-    setRung(l, grid[m.x]); var drop = m.legs.map(function(x){ return x.id; }); slip = slip.filter(function(x){ return drop.indexOf(x.id) < 0; }); slip.push(l); save(); render(); }
-  function mergeUI(){ return merges().map(function(m){ return '<li class="l2 mrgh"><span class="t"><b>Merge into ' + E(CL[m.k]) + ' ' + m.x + '+' + (m.pr ? ' <span style="font-weight:500;color:var(--mute)">' + am(m.pr[1]) + '</span>' : '') + '</b><small>' + E(m.legs[0].n) + ': ' + m.legs.map(function(l){ return E(l.l); }).join(' and ') + ' as one leg · ' + pct(m.p) + ' to hit vs about ' + pct(m.pb) + ' as ' + m.legs.length + ' legs</small></span><button type="button" class="mrg" data-m="' + E(m.pid) + '">Merge</button></li>'; }).join(''); }
+    var FA = altOf(l), fi = altAt(l, FA); setRung(l, fi >= 0 ? FA[fi] : grid[m.x]);   /* 12/28: the sport's ladder file has DraftKings' and Hard Rock's ids for the line too */
+    var drop = m.legs.map(function(x){ return x.id; }); slip = slip.filter(function(x){ return drop.indexOf(x.id) < 0; }); slip.push(l); save(); render(); }
+  function mergeUI(){ return merges().map(function(m){ return '<li class="l2 mrgh"><span class="t"><b>Merge into ' + E(CL[m.k]) + ' ' + m.x + '+' + (m.pr ? ' <span style="font-weight:500;color:var(--mute)">' + am(m.pr[1]) + '</span>' : '') + '</b><small>' + E(m.legs[0].n) + ': ' + m.legs.map(function(l){ return E(l.l); }).join(' and ') + ' as one leg' + (m.x !== m.sum ? ' at FanDuel\'s closest line to ' + m.sum + '+' : '') + ' · ' + pct(m.p) + ' to hit vs about ' + pct(m.pb) + ' as ' + m.legs.length + ' legs</small></span><button type="button" class="mrg" data-m="' + E(m.pid) + '">Merge</button></li>'; }).join(''); }
   function mark(){ [].forEach.call(document.querySelectorAll('.addbs[data-i],.addbs[data-leg]'), function(b){ var id = b.getAttribute('data-i'); if(!id){ try { id = JSON.parse(b.getAttribute('data-leg')).id; } catch(e){} }
       else if(id.charAt(0) === '~'){ var li = b.closest('li.pl'), cd = b.closest('section.card'); id = (li ? li.getAttribute('data-pid') : '') + '|' + (cd ? cd.getAttribute('data-gid') : '') + '|' + id.slice(1); }
       var on = has(id);
@@ -833,25 +836,30 @@ aside.bslip .ssask .ssab.ss2{margin-bottom:8px} aside.bslip .ssask .ssab.ss2 a{f
   function went(){ try { return JSON.parse(sessionStorage.getItem(WENT) || 'null'); } catch(e){ return null; } }
   function setWent(w){ try { if(w) sessionStorage.setItem(WENT, JSON.stringify(w)); else sessionStorage.removeItem(WENT); } catch(e){} }
   function askBox(html){ var a = $('#bslipAsk'); a.innerHTML = html; a.hidden = !html; if(html){ W.classList.add('open'); $('#bslipbar').setAttribute('aria-expanded', 'true'); } }
-  function askPlaced(){ var w = went(); if(!w || w.asked) return; var age = Date.now() - w.t; if(age < 2500 || age > 2 * 3600e3) return;
+  /* 12/28 (autosave.py): the tap saved the slip, so the question waits for "Add my bet" on the card that says so */
+  var askNfl = window.bsAskBet; window.bsAskBet = function(can){ if(askNfl && askNfl(can)) return true; var w = went(), ok = !!(w && w.auto && window.bsAutoSave && window.bsAutoSave.has(w.auto) && w.sig === sigNow()); if(can === true || !ok) return ok; askPlaced(true); return true; };
+  function askPlaced(now){ var w = went(); if(!w || (now !== true && (w.asked || w.auto || (window.bsAutoSave && window.bsAutoSave.since(w.t))))) return; var age = Date.now() - w.t; if((now !== true && age < 2500) || age > 2 * 3600e3) return;
     if(w.sig !== sigNow() || !w.sig){ setWent(null); return; }
     w.asked = 1; setWent(w); var est = LAST.book ? +dam(LAST.book).replace('+', '') : null, neg = est != null && est < 0;
-    askBox('<h3>Did you place it?</h3><p>' + (est != null ? 'Our price for it was ' + (LAST.about ? 'about ' : '') + (est > 0 ? '+' : '') + est + '. ' : '') + 'Type what the book gave you and it is saved at that price and graded on My BetSweep.</p>'
+    askBox('<h3>' + (w.auto ? 'Add my bet' : 'Did you place it?') + '</h3><p>' + (est != null ? 'Our price for it was ' + (LAST.about ? 'about ' : '') + (est > 0 ? '+' : '') + est + '. ' : '') + (w.auto ? 'Type what the book gave you and what you bet. Your slip is already saved.</p>' : 'Type what the book gave you and it is saved at that price and graded on My BetSweep.</p>')
       + '<div class="ssaf"><label>The price you got<span><button type="button" id="ssasg" data-s="' + (neg ? '-' : '+') + '" aria-label="Plus or minus price">' + (neg ? '−' : '+') + '</button><input id="ssapo" type="text" inputmode="numeric" autocomplete="off" maxlength="6" value="' + (est != null ? Math.abs(est) : '') + '" aria-label="The price you got"></span></label>'
       + '<label>Your bet<span><i>$</i><input id="ssapw" type="text" inputmode="decimal" autocomplete="off" maxlength="7" placeholder="optional" aria-label="Your bet in dollars"></span></label></div>'
-      + '<div class="ssab"><button type="button" class="pri" id="ssayes">Yes, track it</button><button type="button" id="ssano">Not yet</button></div>'); }
+      + '<div class="ssab"><button type="button" class="pri" id="ssayes">' + (w.auto ? 'Save my bet' : 'Yes, track it') + '</button><button type="button" id="ssano">Not yet</button></div>' + (window.bsSlipKeep && bsSlipKeep.held && bsSlipKeep.held() ? '<div class="ssab"><button type="button" id="ssaback">Put the legs back in my slip</button></div>' : '')); }
   function clearAll(){ slip = []; save(); nflLegs().slice().forEach(function(l){ dropNfl(l.id); }); render(); }
   W.addEventListener('click', function(ev){ var t = ev.target; if(!t.closest) return;
-    var go = t.closest('#bslipSend,#bslipDK,#bslipHR'); if(go && go.getAttribute('aria-disabled') !== 'true'){ setWent({t: Date.now(), sig: sigNow()}); return; }
+    var go = t.closest('#bslipSend,#bslipDK,#bslipHR'); if(go && go.getAttribute('aria-disabled') !== 'true'){ var tn = Date.now(); setWent({t: tn, sig: sigNow(), auto: window.bsAutoSave ? window.bsAutoSave.id(tn) : null}); if(window.bsAutoSave) window.bsAutoSave.repaint(); return; }
     if(t.closest('#bslipWatch')){ var WL = wLegs(); if(!window.bsWatch || !WL.length) return;   /* 12/16 "Tell me if it wins" (winwatch.py): saved as Save does, then watched */
       if(window.bsWatch.watching(WL)){ window.bsWatch.add({id: 'x', legs: WL}, SPORT); return; }
       var rw = keep(false, null, null); if(rw) window.bsWatch.add(rw, SPORT); wPaint(); return; }
     if(t.closest('#bslipSave')){ var b = $('#bslipSave'), r = keep(false, null, null); b.textContent = r ? 'Saved ✓' : 'Save'; if(r){ try{document.dispatchEvent(new CustomEvent('bs-said',{detail:{k:'saved'}}))}catch(e){} }   /* 12/23 slipsaid.py */ if(r) setTimeout(function(){ b.textContent = 'Save'; }, 1800); return; }
     if(t.closest('#ssasg')){ var sg = $('#ssasg'), neg = sg.getAttribute('data-s') !== '-'; sg.setAttribute('data-s', neg ? '-' : '+'); sg.textContent = neg ? '−' : '+'; return; }
+    if(t.closest('#ssaback')){ askBox(''); bsSlipKeep.back(); return; }
     if(t.closest('#ssano')){ askBox(''); render(); return; }
     if(t.closest('#ssadone')){ askBox(''); W.classList.remove('open'); render(); return; }
     if(t.closest('#ssayes')){ var n = parseInt(String($('#ssapo').value).replace(/[^0-9]/g, ''), 10), wg = parseFloat(String($('#ssapw').value).replace(/[^0-9.]/g, ''));
-      var r2 = keep(true, n >= 100 ? ($('#ssasg').getAttribute('data-s') === '-' ? -n : n) : null, wg); setWent(null);
+      var w2 = went(), o2 = n >= 100 ? ($('#ssasg').getAttribute('data-s') === '-' ? -n : n) : null;
+      var r2 = w2 && w2.auto && window.bsAutoSave ? window.bsAutoSave.edit(w2.auto, function(r){ if(o2 != null){ r.odds = o2; r.name = String(r.name || 'Slip').replace(/ \u00b7 [+-]\d+$/, '') + ' \u00b7 ' + (o2 > 0 ? '+' : '') + o2; } r.placed = Date.now(); if(wg > 0) r.wager = Math.round(wg * 100) / 100; }) : null;
+      if(!r2) r2 = keep(true, n >= 100 ? ($('#ssasg').getAttribute('data-s') === '-' ? -n : n) : null, wg); setWent(null);
       if(!r2){ askBox('<p>This browser would not save it.</p><div class="ssab"><button type="button" id="ssano">Close</button></div>'); return; }
       /* 12/23 owner: "when I come back to betsweep after sending a betslip to a sportsbook the betslip is gone. I want the legs to remain" - this
          answer used to empty the slip whatever the switch said. The legs now stay; with 'Keep my legs' switched off the save itself empties it (bsSlipKeep). */
@@ -861,7 +869,9 @@ aside.bslip .ssask .ssab.ss2{margin-bottom:8px} aside.bslip .ssask .ssab.ss2 a{f
   });
   document.addEventListener('visibilitychange', function(){ if(!document.hidden) setTimeout(askPlaced, 300); });
   window.addEventListener('focus', function(){ setTimeout(askPlaced, 300); });
-  window.BSSlip = {has: has, toggle: toggle, legs: function(){ return slip.slice(); }, on: function(f){ subs.push(f); }, refresh: function(L){ var ch = false; slip = slip.map(function(l){ var x = L[l.id]; if(x){ ch = true; return x; } return l; }); if(ch){ save(); render(); } }, mark: mark};
+  window.BSSlip = {has: has, toggle: toggle, legs: function(){ return slip.slice(); }, on: function(f){ subs.push(f); }, refresh: function(L){ var ch = false; slip = slip.map(function(l){ var x = L[l.id]; if(x){ ch = true; return x; } return l; }); if(ch){ save(); render(); } }, mark: mark,
+    /* 12/28: a leg moved to another line from the board (an NBA combo's row): it keeps its place on the slip */
+    swap: function(id, l){ if(!l || !l.id || l.id === id || has(l.id)) return; slip = slip.map(function(x){ if(x.id !== id) return x; l.sp = x.sp || SPORT; if(!l.alt && x.alt) l.alt = x.alt; return l; }); save(); render(); }};
   if(window.bsXAlt) window.bsXAlt.on(function(){ render(); });   // 12/22: a sport's ladders arrived - the legs that had no slider get one
   load(); render(); nflRefresh();
 })();</script>
@@ -1353,6 +1363,6 @@ aside.bslip .ssask .ssab.ss2{margin-bottom:8px} aside.bslip .ssask .ssab.ss2 a{f
   }
 })();</script><nav class="nx" aria-label="Where to next"><h2>Where to next</h2><div class="nxl"><a href="/seriea/shop/"><b>Line shop</b><small>FanDuel against DraftKings</small></a><a href="/seriea/boost/"><b>Boost finder</b><small>The best slip for a boost</small></a><a href="/seriea/fantasy/"><b>Fantasy</b><small>Who to start this round</small></a></div></nav>
 <p style="max-width:1360px;margin:10px auto 40px;padding:0 16px;color:var(--mute);font-size:12px;line-height:1.5">Information and analysis only, not betting advice; no outcome is guaranteed. 21+ (18+ where permitted). Problem gambling help: 1-800-GAMBLER. BetSweep is not affiliated with any sportsbook, league or team. Follow <a href="https://x.com/bet_sweep" style="color:var(--ink)">@bet_sweep on X</a> and <a href="https://www.instagram.com/bet_sweep" style="color:var(--ink)">Instagram</a>. Questions, corrections or a leg that graded wrong: <a href="mailto:support@betsweep.co" style="color:var(--ink)">support@betsweep.co</a>. BetSweep may earn a commission when you bet through links on this site; it never changes a pick or a grade (<a href="/responsible-gambling/" style="color:var(--ink)">disclosures</a>). © 2026 BetSweep LLC. BetSweep™ is a trademark of BetSweep LLC (U.S. Serial No. 50169404). · <a href="/guide/" style="color:var(--ink)">How to read BetSweep</a> · <a href="/how/#data" style="color:var(--ink)">Data sources</a> · <a href="/terms/" style="color:var(--ink)">Terms</a> · <a href="/privacy/" style="color:var(--ink)">Privacy</a> · <a href="/responsible-gambling/" style="color:var(--ink)">Responsible gambling</a>.</p><nav class="apptabs" aria-label="app tabs"><a href="/" class=""><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/><circle cx="12" cy="12" r="9"/></svg><span>Builder</span></a><a href="/boards/" class=""><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg><span>Boards</span></a><a href="/team/" class=""><svg viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1.5A3.5 3.5 0 0 0 7.5 11M17 6h3v1.5A3.5 3.5 0 0 1 16.5 11"/><path d="M12 14v3M8.5 20h7M10 17h4v3h-4z"/></svg><span>Fantasy</span></a><a href="/live/" class=""><svg viewBox="0 0 24 24"><path d="M4 12h3l2-6 4 12 2-6h5"/></svg><span>Live</span></a><a href="/social/" class=""><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.5c2.6 0 4.3 1.6 4.8 4.5"/></svg><span>Tailgate</span></a></nav>
-<script src="/s/app-011f1939f8.js" defer></script>
+<script src="/s/app-8943fe4e8d.js" defer></script>
 </body>
 </html>
