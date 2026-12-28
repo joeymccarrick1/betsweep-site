@@ -1,26 +1,8 @@
 {
  "news": [],
  "week": 16,
- "built": "Mon 12/28 10:21 AM",
- "checked": "2026-12-28T17:12:24Z",
- "legs_checked": 91,
- "moves": [
-  {
-   "key": "Malik Nabers|Under Receptions|6",
-   "pl": "Malik Nabers",
-   "m": "Under Receptions",
-   "ln": 5.5,
-   "gid": "DET-NYG",
-   "ko": 1798506900000,
-   "built": -106,
-   "now": 122.0,
-   "pts": -6.4,
-   "p": 0.5043,
-   "value": true,
-   "dir": "DRIFTED",
-   "tier": "",
-   "pulled": "2026-12-28 10:48",
-   "detail": "Malik Nabers under rec 5.5: FanDuel -106 at build -> +122 now (-6.4 implied pts against us)"
-  }
- ]
+ "built": "Mon 12/28 11:21 AM",
+ "checked": "2026-12-28T17:42:32Z",
+ "legs_checked": 98,
+ "moves": []
 }
