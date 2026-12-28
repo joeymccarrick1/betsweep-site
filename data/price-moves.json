@@ -2,7 +2,25 @@
  "news": [],
  "week": 16,
  "built": "Mon 12/28 1:21 PM",
- "checked": "2026-12-28T19:42:21Z",
- "legs_checked": 97,
- "moves": []
+ "checked": "2026-12-28T20:12:24Z",
+ "legs_checked": 96,
+ "moves": [
+  {
+   "key": "Jalin Hyatt|Receiving Yards|40",
+   "pl": "Jalin Hyatt",
+   "m": "Receiving Yards",
+   "ln": 40.0,
+   "gid": "DET-NYG",
+   "ko": 1798506900000,
+   "built": 920,
+   "now": 640.0,
+   "pts": 3.7,
+   "p": 0.0749,
+   "value": false,
+   "dir": "SHORTENED",
+   "tier": "",
+   "pulled": "2026-12-28 13:48",
+   "detail": "Jalin Hyatt rec yds 40+: FanDuel +920 at build -> +640 now (+3.7 implied pts toward the model)"
+  }
+ ]
 }
