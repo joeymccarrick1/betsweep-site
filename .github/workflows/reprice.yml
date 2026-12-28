@@ -31,7 +31,7 @@ concurrency: {group: reprice, cancel-in-progress: false}
 jobs:
   reprice:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     env:
       PUBLISH: ${{ inputs.publish || 'changed' }}
     steps:
