@@ -76,7 +76,7 @@
       if (r[5]){ l.o = r[5]; l.bn = r[6] || 'FanDuel'; } if (r[7]) l.fd = r[7]; if (r[8]){ l.dk = r[8].slice(0, 2); if (r[8].length > 2) l.dkx = r[8][2]; } if (r[9]){ l.hr = r[9].slice(0, 2); if (r[9].length > 2) l.hrx = r[9][2]; }   // 12/23: a third item is the book's own number where it hangs another
       var c = {x: l, full: r[11] || '', st: statOf(r[3]), ln: 0, side: ''}, m;
       if ((m = /^(\d+)\+/.exec(r[3]))) c.ln = +m[1]; else if (/^anytime |to score or assist/.test(r[3])) c.ln = 1;
-      if ((m = /^(Over|Under) (\d+(?:\.\d+)?)$/.exec(r[2]))){ c.side = m[1]; c.ln = +m[2]; c.kind = 'tot'; }
+      if ((m = /^(Over|Under) (\d+(?:\.\d+)?)(?: goals)?$/.exec(r[2]))){ c.side = m[1]; c.ln = +m[2]; c.kind = 'tot'; }
       else if (/moneyline|match result/.test(r[3])){ c.kind = 'ml'; c.ab = r[2] === 'Draw' ? 'Draw' : r[2].replace(/ to win$/, ''); }
       else if (/spread|puck line|run line/.test(r[3]) && (m = /^(.+) ([+-]\d+(?:\.\d+)?)$/.exec(r[2]))){ c.kind = 'sp'; c.ab = m[1]; c.ln = +m[2]; }
       else if (r[2] === 'Both teams to score'){ c.kind = 'btts'; c.side = r[3]; }

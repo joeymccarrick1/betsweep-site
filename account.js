@@ -461,7 +461,7 @@ window.bsPushKeep = window.bsPushKeep || (function(){
   function done(){ var r = get(CK) || {}; r.on = 1; set(CK, r); }
   /* a BetSweep slip whose games are not over: its last kickoff is on the card or the /b/ page */
   function slipOf(a){
-    var art = a.closest('article.promo'), host = art || (/^\/b\/w\d+-\d+\/$/.test(path) ? document.querySelector('[data-last-ko]') : null);
+    var art = a.closest('article.promo, article.pbtail'), host = art || (/^\/b\/w\d+-\d+\/$/.test(path) ? document.querySelector('[data-last-ko]') : null);
     if(!host) return null;
     var lk = +(host.getAttribute('data-last-ko') || 0); if(!lk || Date.now() > lk + 4 * 3600e3) return null;
     return {sweep: !!(art ? art.classList.contains('sweep') : /^daily sweep/i.test(document.title)), t: Date.now()};
