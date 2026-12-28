@@ -1,8 +1,43 @@
 {
  "news": [],
  "week": 16,
- "built": "Mon 12/28 4:21 PM",
- "checked": "2026-12-28T22:42:23Z",
- "legs_checked": 98,
- "moves": []
+ "built": "Mon 12/28 4:37 PM",
+ "checked": "2026-12-28T23:12:33Z",
+ "legs_checked": 95,
+ "moves": [
+  {
+   "key": "Sam LaPorta|Under Receptions|5",
+   "pl": "Sam LaPorta",
+   "m": "Under Receptions",
+   "ln": 4.5,
+   "gid": "DET-NYG",
+   "ko": 1798506900000,
+   "built": -125,
+   "now": -146.0,
+   "pts": 3.8,
+   "p": 0.5733,
+   "value": false,
+   "dir": "SHORTENED",
+   "tier": "",
+   "pulled": "2026-12-28 16:48",
+   "detail": "Sam LaPorta under rec 4.5: FanDuel -125 at build -> -146 now (+3.8 implied pts toward the model)"
+  },
+  {
+   "key": "Jameson Williams|Under Receptions|5",
+   "pl": "Jameson Williams",
+   "m": "Under Receptions",
+   "ln": 4.5,
+   "gid": "DET-NYG",
+   "ko": 1798506900000,
+   "built": -118,
+   "now": -136.0,
+   "pts": 3.5,
+   "p": 0.5817,
+   "value": false,
+   "dir": "SHORTENED",
+   "tier": "",
+   "pulled": "2026-12-28 16:48",
+   "detail": "Jameson Williams under rec 4.5: FanDuel -118 at build -> -136 now (+3.5 implied pts toward the model)"
+  }
+ ]
 }
