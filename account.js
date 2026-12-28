@@ -795,7 +795,7 @@ window.bsPushKeep = window.bsPushKeep || (function(){
   function adOk(id){ var r = get(AD) || {}; return !(r[id] && Date.now() < r[id]); }
   function adRest(id, days){ var r = get(AD) || {}; r[id] = Date.now() + days * DAY; set(AD, r); }
   var shown = false;
-  function topOf(){ return document.querySelector('main h1') || document.querySelector('h1') || document.querySelector('main'); }
+  function topOf(){ return document.querySelector('.bsptop') || document.querySelector('main h1') || document.querySelector('h1') || document.querySelector('main'); }
   function card(id, o){ if(shown || !adOk(id) || !o.at) return null; shown = true;
     var el = document.createElement('div'); el.className = 'bsad' + (o.cls ? ' ' + o.cls : ''); el.setAttribute('data-ad', id);
     el.innerHTML = '<div class="e" aria-hidden="true">' + o.e + '</div><div class="t"><b>' + esc(o.t) + '</b><span>' + esc(o.s) + '</span></div>'
