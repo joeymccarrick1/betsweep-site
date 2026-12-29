@@ -148,7 +148,7 @@ window.bsPushKeep = window.bsPushKeep || (function(){
   document.addEventListener('bs-account', function(e){ if(e.detail && e.detail.user && window.bsPushKeep && location.pathname.indexOf('/me/') !== 0) setTimeout(function(){ window.bsPushKeep.keep(false); }, 1500); });
   document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'visible' && window.bsAccount && window.bsAccount.user && window.bsPushKeep && location.pathname.indexOf('/me/') !== 0) window.bsPushKeep.keep(false); });
   // ---- which browser-storage keys follow the account (everything a person builds; not caches) ----
-  var SYNC = /^bs_(bankroll(?:_plan)?|clv_w\d+|log_w\d+|slips?_w\d+|slipk_w\d+|slipg_w\d+|slipmeta_w\d+|xslips?|trade_\d+|manual|teams|team_cur|sleeper_user|sleeper_league|team_mode|tip|tracked.*|dfs_saved|dfs_lu_.*|dfs_site|dfs_fmt|dfs_sal_.*|handle|follow|survivor|watch|heat|livestar_w\d+|slip_clear|level)$/;   /* 12/28 slip_clear: the slip's 'Keep my legs' switch (slipdrawer.py); 12/28 heat + livestar: the heating up alert (push/slip-alerts.ts heatUp) reads the switch and the Live stars; 12/16 watch: winwatch.py; 12/17 level: level.py (how much you bet) */
+  var SYNC = /^bs_(bankroll(?:_plan)?|clv_w\d+|log_w\d+|slips?_w\d+|slipk_w\d+|slipg_w\d+|slipmeta_w\d+|xslips?|trade_\d+|manual|teams|team_cur|sleeper_user|sleeper_league|team_mode|tip|tracked.*|dfs_saved|dfs_lu_.*|dfs_site|dfs_fmt|dfs_sal_.*|handle|follow|survivor|watch|pricewatch|heat|livestar_w\d+|slip_clear|level)$/;   /* 12/28 slip_clear: the slip's 'Keep my legs' switch (slipdrawer.py); 12/28 heat + livestar: the heating up alert (push/slip-alerts.ts heatUp) reads the switch and the Live stars; 12/16 watch: winwatch.py; 12/17 level: level.py (how much you bet) */
   var META_KEY = 'bs_sync_meta', meta = {}; try{ meta = JSON.parse(localStorage.getItem(META_KEY)||'{}')||{}; }catch(e){}
   function saveMeta(){ try{ localStorage.setItem(META_KEY, JSON.stringify(meta)); }catch(e){} }
   var user = null, pending = {}, timer = null, ready = false;
@@ -607,6 +607,67 @@ window.bsPushKeep = window.bsPushKeep || (function(){
   window.bsWatch = {add: add, watching: watching, list: all};
 })();
 
+(function(){ if(window.bsPriceAsk) return;
+  var KEY = 'bs_pricewatch', DEV = 'bs_pricewatch_dev', WANT = 'bs_pricewatch_want', MAX = 10, KEEP = 5 * 3600e3, LAD = [-500,-450,-400,-350,-300,-250,-200,-190,-180,-170,-160,-150,-140,-130,-120,-110,100,110,120,130,140,150,160,170,180,190,200,225,250,275,300,325,350,375,400,425,450,475,500,550,600,650,700,750,800,850,900,950,1000,1100,1200,1300,1400,1500,1600,1700,1800,1900,2000,2500,3000,4000,5000], EV = null, K = window.bsPushKeep, AA = window.bsAlertAsk;
+  var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1), home = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  function get(k){ try { var a = JSON.parse(localStorage.getItem(k) || '[]'); return Array.isArray(a) ? a : []; } catch(e){ return []; } }
+  function put(k, a){ try { if(a.length) localStorage.setItem(k, JSON.stringify(a)); else if(localStorage.getItem(k) != null) localStorage.setItem(k, '[]'); } catch(e){} }
+  function user(){ return (window.bsAccount || {}).user || null; }
+  function live(a){ return a.filter(function(x){ return x && x.id && x.e && x.ko && Date.now() < +x.ko + KEEP; }); }
+  function all(){ var s = {}; return live(get(KEY).concat(get(DEV))).filter(function(x){ if(s[x.id]) return false; s[x.id] = 1; return true; }); }
+  function add(x){ var k = user() ? KEY : DEV, a = live(get(k)).filter(function(y){ return !(y.e === x.e && y.s === x.s); }); a.push(x); put(k, a); }
+  function drop(id){ [KEY, DEV].forEach(function(k){ var a = get(k), b = a.filter(function(y){ return y && y.id !== id; }); if(b.length !== a.length) put(k, b); }); }
+  function settle(){ var d = live(get(DEV)); if(!user() || !d.length) return; var h = live(get(KEY)), s = {}; h.forEach(function(x){ s[x.e + x.s] = 1; }); put(KEY, h.concat(d.filter(function(x){ return !s[x.e + x.s]; })).slice(-MAX)); put(DEV, []); }
+  function track(p){ try { if(window.bsTrack) window.bsTrack('price_ask', p); } catch(e){} }
+  function esc(s){ return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
+  function am(o){ return (o > 0 ? '+' : '\u2212') + Math.abs(o); }
+  function dec(o){ return o > 0 ? 1 + o / 100 : 1 + 100 / -o; }
+  /* a leg in words: "Jahmyr Gibbs to score", "DET to win" */
+  function words(l){ var k = l.k ? String(l.k).split('|') : null, n = String(l.n || ''), t = String(l.l || ''); if(!k || k.length < 2) return (n + (t && n.indexOf(t) < 0 ? ' ' + t : '')).slice(0, 80);
+    var m = k[1]; return (m === 'Anytime TD' ? k[0] + ' to score' : /^\d\+ TD$/.test(m) ? k[0] + ' ' + m + 's' : m === 'Moneyline' ? k[0].replace(/ ML$/, '') + ' to win' : m === 'Spread' || m === 'Total' ? k[0] : /^Under /.test(m) ? k[0] + ' under ' + (k[2] - 0.5) + ' ' + m.slice(6).toLowerCase() : k[0] + ' ' + k[2] + '+ ' + m.toLowerCase()).slice(0, 80); }
+  /* the slip's legs that can be waited on: [{e, s, sp, n, g, ko, now}] */
+  function rows(legs){ var V = window.BSLV, out = []; if(!V || !V.q || !V.key) return out;
+    (legs || []).forEach(function(l){ var sp = String(l.sp || 'nfl').toLowerCase(), g = String(l.g == null ? '' : l.g).replace(/^nfl[|:]/i, ''), Q = V.q(l, sp), ko = +l.ko || (sp === 'nfl' && window.bsSlip && bsSlip.ko ? +bsSlip.ko(g) || 0 : 0); if(V.on(ko) && !V.live(ko, sp)) return;
+      var k = Q && ko ? V.key(Q, EV) : null; if(!k || !/^[0-9a-f]{32}$/.test(k.e) || /\?|null|NaN/.test(k.s) || (sp !== 'nfl' && /^(sp|tot)\|/.test(k.s))){ out.push({no: 1, n: words(l)}); return; }
+      var x = V.on(ko) ? V.px(Q) : null, o = l.o != null ? parseInt(String(l.o).replace('\u2212', '-'), 10) : 0; out.push({e: k.e, s: k.s, sp: sp, n: words(l), g: g, ko: ko, now: x && x.r ? V.best(x.r) : 0, was: o && Math.abs(o) >= 100 ? o : 0}); }); return out; }
+  /* the first price worth waiting for: about a fifth more back than now */
+  function start(o){ if(!o) return 200; var d = 1 + (dec(o) - 1) * 1.2; for(var i = 0; i < LAD.length; i++) if(dec(LAD[i]) >= d - 1e-9) return LAD[i]; return LAD[LAD.length - 1]; }
+  function sel(o){ return '<select aria-label="Price to wait for">' + LAD.map(function(p){ return '<option value="' + p + '"' + (p === o ? ' selected' : '') + '>' + am(p) + '</option>'; }).join('') + '</select>'; }
+  function mine(x){ return all().filter(function(y){ return y.e === x.e && y.s === x.s; })[0]; }
+  function onRow(y, sub){ return '<div class="r"><span><b>' + esc(y.n) + '</b><small>' + (sub || 'waiting for ' + am(y.o) + ' or better') + '</small></span><button type="button" class="on" data-off="' + esc(y.id) + '">On \u00b7 Remove</button></div>'; }
+  var LIST = {};
+  function draw(p){ var R = rows(p.__f()), h = '', no = '', seen = {}; LIST = {};
+    R.forEach(function(x, i){ if(x.no){ no += '<div class="r"><span><b>' + esc(x.n) + '</b><small>no live price from us for this one</small></span></div>'; return; } var y = mine(x); if(seen[x.e + x.s]) return; seen[x.e + x.s] = 1; LIST[i] = x; h += y ? onRow(y) : '<div class="r"><span><b>' + esc(x.n) + '</b><small>' + (x.now ? 'live now ' + am(x.now) : x.was ? am(x.was) + ' before the game' : 'no price right now') + '</small></span>' + sel(start(x.now || x.was)) + '<button type="button" data-on="' + i + '">Alert me</button></div>'; });
+    all().forEach(function(y){ if(!seen[y.e + y.s]) h += onRow(y); });
+    p.innerHTML = h + no + '<p>We check FanDuel, DraftKings and Hard Rock about every 2 minutes while the game is on. Prices move fast, so it may have changed by the time you tap.</p>'; }
+  function label(b){ var n = all().length; b.classList.toggle('on', n > 0); b.querySelector('b').textContent = n ? 'Price alerts: ' + n + ' on' : 'Alert me at a price'; }
+  function ready(f){ if(EV) return f(); fetch('/b/liveev.json', {cache: 'no-cache'}).then(function(r){ return r.ok ? r.json() : {}; }).catch(function(){ return {}; }).then(function(d){ EV = d || {}; f(); }); }
+  function css(){ if(document.getElementById('bspwcss')) return; var s = document.createElement('style'); s.id = 'bspwcss'; s.textContent = ".bspw{margin:-4px 14px 12px;border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:13.5px;line-height:1.35} .bspw[hidden]{display:none} .bspw .r{display:flex;align-items:center;gap:8px;padding:8px 10px;border-top:1px solid var(--line)} .bspw .r:first-child{border-top:0}.bspw .r>span{flex:1 1 auto;min-width:0} .bspw .r b{display:block;font-weight:700;overflow-wrap:anywhere} .bspw small{display:block;font-size:12.5px;color:var(--mute)}.bspw select,.bspw button{flex:none;min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:700 16px/1 var(--display);padding:0 8px} .bspw button{font-size:14px;padding:0 11px;cursor:pointer} .bspw button.on{border-color:#1f9d55;color:#1f9d55}.bspw p{margin:0;padding:8px 10px;border-top:1px solid var(--line);font-size:12.5px;color:var(--mute)} .ezsact .bspw,.ezsact .bspwb{grid-column:1 / -1;margin:0;width:100%} .bspw.me{margin:12px 0 0}"; document.head.appendChild(s); }
+  /* w = the slip's "Tell me if it wins" button; f = its legs now */
+  function paint(w, f){ if(!w || !AA) return; var b = w.__pw, L = f() || [], any = !!(window.BSLV && BSLV.key && L.some(function(l){ return BSLV.q(l, String(l.sp || 'nfl').toLowerCase()); }));
+    if(!b){ if(!any) return; css(); b = w.__pw = document.createElement('button'); b.type = 'button'; b.className = w.className.replace(/\bon\b/, '') + ' bspwb'; b.setAttribute('aria-expanded', 'false'); b.innerHTML = '<span aria-hidden="true">\uD83D\uDCB0</span> <b></b>'; var p = b.__p = document.createElement('div'); p.className = 'bspw'; p.hidden = true; p.__f = f; w.insertAdjacentElement('afterend', b); b.insertAdjacentElement('afterend', p); p.addEventListener('click', tap);
+      b.addEventListener('click', function(){ if(!p.hidden){ p.hidden = true; b.setAttribute('aria-expanded', 'false'); return; } ready(function(){ draw(p); p.hidden = false; b.setAttribute('aria-expanded', 'true'); track({a: 'open'}); }); }); }
+    b.__p.__f = f; b.hidden = !any; if(!any) b.__p.hidden = true; label(b); if(!b.__p.hidden && !(document.activeElement && b.__p.contains(document.activeElement))) draw(b.__p); }
+  function again(){ [].forEach.call(document.querySelectorAll('.bspwb'), label); [].forEach.call(document.querySelectorAll('.bspw'), function(p){ if(p.__f && !p.hidden) draw(p); }); me(); }
+  function tap(e){ var t = e.target.closest('button'); if(!t) return; e.stopPropagation(); var off = t.getAttribute('data-off'), i = t.getAttribute('data-on');
+    if(off){ drop(off); track({a: 'off'}); again(); return; } var x = LIST[i]; if(!x) return; if(all().length >= MAX){ AA.toast('That\u2019s ' + MAX + ' price alerts. Remove one to add another.'); return; }
+    var o = +t.parentNode.querySelector('select').value; add({id: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), e: x.e, sp: x.sp, s: x.s, n: x.n, g: x.g, ko: x.ko, o: o, at: Date.now()}); track({a: 'on', sp: x.sp, odds: o}); again(); ask(x.n, o); }
+  /* ---- the push itself: the same steps as winwatch.py ---- */
+  function on(){ return K.turnOn().then(function(){ AA.paintSw(true); AA.toast('Done. We\u2019ll push you when a book gets there.'); }, function(e){ AA.toast(Notification.permission === 'denied' ? 'Notifications are off for BetSweep. Allow them in Settings to get the alert.' : 'Saved, but alerts could not turn on: ' + String(e && (e.message || e))); }); }
+  function ask(n, o){ var T = 'Get a Push at Your Price', no = function(){ AA.toast('Kept. No alert until notifications are on.'); };
+    if(ios && !home){ AA.box('price', T, 'iPhone sends BetSweep alerts only from the Home Screen app: tap Share ' + AA.SHARE + ', then <b>Add to Home Screen</b>, and open BetSweep there' + (user() ? '' : '. Sign in here first and this alert comes with you') + '.', 'Not Now', user() ? 'OK' : 'Sign In', function(){ if(!user()) sign(); }, no); return; }
+    if(!K || !K.supported()){ AA.toast('This browser can\u2019t get alerts. Set it on your phone instead.'); return; }
+    if(Notification.permission === 'denied'){ AA.toast('Notifications are blocked for BetSweep in this browser\u2019s settings.'); return; }
+    if(!user()){ AA.box('price', T, 'Alerts come with a free BetSweep account: one email code, no password.', 'Not Now', 'Sign In', sign, no); return; }
+    K.keep(false).then(function(r){ if(r && r.sub){ AA.toast('We\u2019ll push you when ' + n + ' is ' + am(o) + ' or better.'); return; } AA.box('price', T, '\u201cBetSweep\u201d will send one push when a sportsbook gets to your price during the game.', 'Not Now', 'Allow', on, no); }); }
+  function sign(){ try { localStorage.setItem(WANT, String(Date.now())); } catch(e){} if(window.bsAccount && bsAccount.signIn) bsAccount.signIn({from: 'price', title: 'Sign in for your price alert', lead: 'Enter your email and type the code we send (no password).'}); }
+  document.addEventListener('bs-account', function(e){ if(!(e.detail && e.detail.user)){ again(); return; } settle(); again(); var w = 0; try { w = +localStorage.getItem(WANT) || 0; localStorage.removeItem(WANT); } catch(x){} var y = all().pop(); if(w && y && Date.now() - w < 3600e3) setTimeout(function(){ ask(y.n, y.o); }, 300); });
+  /* My BetSweep: the alerts that are on, in the Slip alerts card */
+  function me(){ var c = document.getElementById('alerts'); if(!c || !/^\/me\//.test(location.pathname)) return; var A = all(), p = c.querySelector('.bspw'); if(!A.length){ if(p) p.remove(); return; } css(); if(!p){ p = document.createElement('div'); p.className = 'bspw me'; c.appendChild(p); p.addEventListener('click', tap); } p.innerHTML = A.map(function(y){ return onRow(y); }).join(''); }
+  window.bsPriceAsk = {paint: paint, list: all};
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', me); else me();
+})();
+
 (function(){
   if (window.BSClash) return;
   var RE = /^bs_slipk_w\d+$/, SKIP = /^(Total|Spread|Moneyline)$/, rawSet = Storage.prototype.setItem;
@@ -924,11 +985,16 @@ window.bsPushKeep = window.bsPushKeep || (function(){
     var c = card = document.createElement('div'); c.className = 'bsauto'; c.__id = p.id; c.__again = p.again; c.setAttribute('role', 'status'); var bet = p.own && window.bsAskBet && window.bsAskBet(true), bk = p.own && window.bsSlipKeep && bsSlipKeep.held && bsSlipKeep.held();
     c.innerHTML = '<div class="h"><i aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.4l2.3 2.3 4.7-5.2"/></svg></i><span><b>' + (p.again ? 'Already in My BetSweep' : 'Saved to My BetSweep') + '</b><span>We\u2019ll follow every leg and show you if it cashes.</span></span></div>'
       + '<div class="f"><a href="/me/#slip=' + encodeURIComponent(where(p.id).s.code || p.id) + '" data-a="open">Follow it</a>' + (bet ? '<button type="button" data-a="bet">Add my bet</button>' : '') + (p.again ? '' : '<button type="button" data-a="undo">Undo</button>') + '</div>' + (bk ? '<div class="f"><button type="button" class="wide" data-a="back">Put the legs back in my slip</button></div>' : '') + '<button type="button" class="x" data-a="close" aria-label="Close">\u00d7</button>';
-    document.body.appendChild(c); hold();
+    document.body.appendChild(c); place(); hold();
     c.addEventListener('click', function(e){ var b = e.target.closest('[data-a]'); if(!b) return; e.stopPropagation(); var a = b.getAttribute('data-a'); track('auto_save_tap', {a: a}); done();
       if(a === 'undo'){ drop(p.id); if(window.bsSaid) window.bsSaid('undo', {t: 'Removed from My BetSweep'}); }
       if(a === 'back') bsSlipKeep.back();
       if(a === 'bet') window.bsAskBet(); }); }
+  /* 12/29 (audit): on the way back from the book the betslip sheet is still open, and the card landed on its title and its close
+     button for nine seconds. With the sheet open the card sits just under the sheet's top row; it goes back up when the sheet shuts. */
+  function place(){ if(!card) return; card.style.top = ''; var x = document.querySelector('.bsdrov .bsdrx'); if(!x || !x.getClientRects().length) return;
+    var r = x.getBoundingClientRect(), c = card.getBoundingClientRect(); if(r.bottom > c.top && r.top < c.bottom && r.bottom + 8 + c.height < innerHeight) card.style.top = Math.round(r.bottom + 8) + 'px'; }
+  document.addEventListener('click', function(){ if(card) setTimeout(place, 380); }, true);
   function back(){ if(!document.hidden && pend()) setTimeout(show, 250); }
   document.addEventListener('visibilitychange', function(){ if(document.hidden){ clearTimeout(timer); timer = null; } else back(); }); addEventListener('pageshow', back);
   window.bsAutoSave = {
@@ -943,6 +1009,17 @@ window.bsPushKeep = window.bsPushKeep || (function(){
     odds: function(id){ var w = where(id); return w && w.s.lv ? {o: w.s.odds != null ? +w.s.odds : null} : null; },   /* a live bet's own price (livelog.py), for "Add my bet" */
     drop: drop, repaint: function(){ if(card){ shut(); show(); } }, has: function(id){ return !!(id && where(id)); }, close: done};
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', back); else back();
+})();
+/* 12/29 (audit): a Hard Rock parlay is an app link (hardrock://betslip/a,b). A phone opens the Hard Rock app; a computer has nothing to
+     open it with, so the button did nothing at all. On a computer the tap now says where it works, once, in a small note. Phones and
+     tablets are left alone, and so is the one-leg link (an https page that opens anywhere). Its own function: it must run where visit counting is off. */
+(function(){
+  document.addEventListener('click', function(e){ var a = e.target && e.target.closest && e.target.closest('a[href^="hardrock://"]'); if(!a || e.defaultPrevented) return;
+    var ua = navigator.userAgent || ''; if(/Android|iPhone|iPad|iPod|Mobile/i.test(ua) || (/Mac/i.test(navigator.platform || '') && navigator.maxTouchPoints > 1)) return;
+    e.preventDefault(); var o = document.getElementById('bshrn'); if(o) o.remove();
+    var d = document.createElement('div'); d.id = 'bshrn'; d.setAttribute('role', 'status'); d.textContent = 'Hard Rock parlays open in the Hard Rock app. Open BetSweep on your phone and tap Hard Rock there.';
+    d.style.cssText = 'position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:2147483000;max-width:min(420px,calc(100vw - 32px));box-sizing:border-box;background:#1b1a17;color:#fff;border-radius:12px;padding:12px 16px;font:600 14px/1.4 system-ui,-apple-system,Segoe UI,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.3);text-align:center';
+    document.body.appendChild(d); setTimeout(function(){ d.remove(); }, 8000); });
 })();
 
 (function(){

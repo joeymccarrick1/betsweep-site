@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="How BetSweep picks">
 <meta name="twitter:description" content="How the BetSweep model prices NFL props, what the graded weeks showed, and how we build the slips we post. Every other sport has its own page."><meta name="twitter:image" content="https://betsweep.co/og.jpg">
 <script>window.__BS_ACCOUNT={url:"https://fuwiqijgkgbzvnfnsans.supabase.co",key:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ1d2lxaWpna2dienZuZm5zYW5zIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1NDMxNzMsImV4cCI6MjEwODExOTE3M30.cHHSmNne8GWkMvVO5n3DRIyrmC2D0hmpI8DNbOxs7eU",google:true,apple:false,phone:false};</script>
-<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script defer src="/account.js?v=9062114df9"></script><script defer src="/risk.js?v=2c7e7711db"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script defer src="/account.js?v=2cf07da12d"></script><script defer src="/risk.js?v=2c7e7711db"></script>
 <link rel="preload" href="/s/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/s/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin><title>How BetSweep picks</title>
 <style>
 /* Layout: BetSweep chalkboard. Dark navy ground with chalk play-diagram texture, cream type, one red swoosh per card.
@@ -120,12 +120,12 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
 
 <h2>What eleven graded weeks taught us</h2>
 <div class="num">
-<div><b class="b">−9%</b><small>return on every priced leg at FanDuel's price (18,660 legs, Weeks&nbsp;6–&#8288;16)</small></div>
-<div><b class="b">−8%</b><small>"floor" legs priced −130 to −400: they hit 61% against a 67% price (7,609 legs)</small></div>
-<div><b class="b">−12%</b><small>rushing-yard overs, losing at every price (2,664 legs)</small></div>
-<div><b class="b">−5%</b><small>plus-money legs (+150 or longer) where the model is 5+ points over the price: 29% hit vs 31% implied (659 legs, ahead in four of the eleven weeks)</small></div>
+<div><b class="b">−9%</b><small>return on every priced leg at FanDuel's price (19,444 legs, Weeks&nbsp;6–&#8288;16)</small></div>
+<div><b class="b">−9%</b><small>"floor" legs priced −130 to −400: they hit 61% against a 67% price (7,886 legs)</small></div>
+<div><b class="b">−13%</b><small>rushing-yard overs, losing at every price (2,774 legs)</small></div>
+<div><b class="b">−5%</b><small>plus-money legs (+150 or longer) where the model is 5+ points over the price: 29% hit vs 31% implied (694 legs, ahead in four of the eleven weeks)</small></div>
 </div>
-<p>The whole board loses at FanDuel's prices because FanDuel shades its favorites: a short-priced leg taken only because it looks safe is the most expensive thing on the menu. That is the bar a favorite has to clear before it goes in one of our slips. The model's edge shows up at plus money, where the book's number is lower than the model's: touchdowns (27% hit against a 24% price, 126 legs). Touchdown scorers at +151 or longer returned −10% as a group (1,185 legs) and touchdown favorites −10%: a touchdown price pays only where the model sits well above it. Passing-yard lines <em>above</em> the projection hit 54% (417 legs); passing legs at −200 or shorter lost 10%.</p>
+<p>The whole board loses at FanDuel's prices because FanDuel shades its favorites: a short-priced leg taken only because it looks safe is the most expensive thing on the menu. That is the bar a favorite has to clear before it goes in one of our slips. The model's edge shows up at plus money, where the book's number is lower than the model's: touchdowns (27% hit against a 24% price, 127 legs). Touchdown scorers at +151 or longer returned −10% as a group (1,224 legs) and touchdown favorites −11%: a touchdown price pays only where the model sits well above it. Passing-yard lines <em>above</em> the projection hit 53% (443 legs); passing legs at −200 or shorter lost 10%.</p>
 
 <h2>So this is how we pick</h2>
 <ul>
@@ -133,9 +133,9 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
 <li><b>The Daily Sweep is every sport.</b> Each day it looks at every game on the site, NFL included, for the best legs in that shape, and each leg has to be on FanDuel, DraftKings and Hard Rock so anyone can tail it. Thursday, Sunday and Monday night NFL games get their own primetime Sweep too.</li>
 <li><b>Overs by default, unders when the game calls for them.</b> When a game's "Sweep says" read is a low-scoring one, that game's slip takes unders.</li>
 <li><b>Touchdowns in the right spots.</b> A running back in a good matchup, or an either-or leg on a team's top two targets when we already like them for yards and catches.</li>
-<li><b>Model's Best is the plus-money list.</b> +150 or longer, model 5+ points over the price, in the markets that have paid. Even-money lines where the model is 8+ points over are shown and tracked, not pushed: so far those overs have hit 52% against a 53% price (369 legs).</li>
+<li><b>Model's Best is the plus-money list.</b> +150 or longer, model 5+ points over the price, in the markets that have paid. Even-money lines where the model is 8+ points over are shown and tracked, not pushed: so far those overs have hit 52% against a 53% price (382 legs).</li>
 <li><b>Long shots are labeled long shots.</b> A long-odds slip like the Monday lottery slip hits rarely, and we say so.</li>
-<li><b>Rushing yards.</b> Rushing-yard overs returned −12% over Weeks&nbsp;6–&#8288;16. The model's rushing number was re-fit on the first of those results and now leans almost entirely on FanDuel's price; a rushing leg has to clear the same checks as everything else.</li>
+<li><b>Rushing yards.</b> Rushing-yard overs returned −13% over Weeks&nbsp;6–&#8288;16. The model's rushing number was re-fit on the first of those results and now leans almost entirely on FanDuel's price; a rushing leg has to clear the same checks as everything else.</li>
 <li><b>Every pick is frozen before kickoff and graded Tuesday</b> at the price we showed. The <a href="/receipts/">receipts</a> and the <a href="/season/">season page</a> are the whole record — the misses too.</li>
 </ul>
 <div class="box">If someone asks "where do the numbers come from?": our own projection model, checked against FanDuel's prices, graded every week in public.</div>
@@ -171,6 +171,6 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
 </div>
 <nav class="nx" aria-label="Where to next"><h2>Where to next</h2><div class="nxl"><a href="/guide/" data-opt><b>How to read BetSweep</b><small>Colors, ranks, edge</small></a><a href="/season/" data-opt><b>Season</b><small>The running record</small></a><a href="/best/" data-opt><b>Model&#x27;s Best</b><small>Start with the picks</small></a></div></nav>
 <p class="bsfoot">Information and analysis only, not betting advice; no outcome is guaranteed. 21+ (18+ where permitted). Problem gambling help: 1-800-GAMBLER. BetSweep is not affiliated with any sportsbook, league or team. Follow <a href="https://x.com/bet_sweep" style="color:var(--ink)">@bet_sweep on X</a> and <a href="https://www.instagram.com/bet_sweep" style="color:var(--ink)">Instagram</a>. Questions, corrections or a leg that graded wrong: <a href="mailto:support@betsweep.co" style="color:var(--ink)">support@betsweep.co</a>. BetSweep may earn a commission when you bet through links on this site; it never changes a pick or a grade (<a href="/responsible-gambling/" style="color:var(--ink)">disclosures</a>). © 2026 BetSweep LLC. BetSweep™ is a trademark of BetSweep LLC (U.S. Serial No. 50169404). · <a href="/guide/" style="color:var(--ink)">How to read BetSweep</a> · <a href="/how/#data" style="color:var(--ink)">Data sources</a> · <a href="/terms/" style="color:var(--ink)">Terms</a> · <a href="/privacy/" style="color:var(--ink)">Privacy</a> · <a href="/responsible-gambling/" style="color:var(--ink)">Responsible gambling</a>.</p><nav class="apptabs" aria-label="app tabs"><a href="/" class=""><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/><circle cx="12" cy="12" r="9"/></svg><span>Builder</span></a><a href="/boards/" class=""><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg><span>Boards</span></a><a href="/team/" class=""><svg viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1.5A3.5 3.5 0 0 0 7.5 11M17 6h3v1.5A3.5 3.5 0 0 1 16.5 11"/><path d="M12 14v3M8.5 20h7M10 17h4v3h-4z"/></svg><span>Fantasy</span></a><a href="/live/" class=""><svg viewBox="0 0 24 24"><path d="M4 12h3l2-6 4 12 2-6h5"/></svg><span>Live</span></a><a href="/social/" class=""><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.5c2.6 0 4.3 1.6 4.8 4.5"/></svg><span>Tailgate</span></a></nav>
-<script src="/s/app-e150533149.js" defer></script>
+<script src="/s/app-f9f6985784.js" defer></script>
 </body>
 </html>

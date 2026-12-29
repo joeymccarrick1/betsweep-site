@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Bundesliga live scores against the model · BetSweep">
 <meta name="twitter:description" content="Bundesliga live: scores from ESPN against BetSweep&#x27;s model, refreshed every 30 seconds."><meta name="twitter:image" content="https://betsweep.co/og.jpg">
 <script>window.__BS_ACCOUNT={url:"https://fuwiqijgkgbzvnfnsans.supabase.co",key:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ1d2lxaWpna2dienZuZm5zYW5zIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1NDMxNzMsImV4cCI6MjEwODExOTE3M30.cHHSmNne8GWkMvVO5n3DRIyrmC2D0hmpI8DNbOxs7eU",google:true,apple:false,phone:false};</script>
-<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script defer src="/account.js?v=9062114df9"></script><script defer src="/risk.js?v=2c7e7711db"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script defer src="/account.js?v=2cf07da12d"></script><script defer src="/risk.js?v=2c7e7711db"></script>
 <link rel="preload" href="/s/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/s/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin><title>Bundesliga live scores against the model · BetSweep</title>
 <link rel="stylesheet" href="/s/tpl-fed1394687.css">
 <style>/*LIVECSS*/
@@ -496,17 +496,21 @@ window.bsRide = (function(){
   document.getElementById('spmine').addEventListener('click', function(e){ var b = e.target.closest('button[data-ms]'); if(!b) return; var k = b.getAttribute('data-ms'); MSO[k] = b.getAttribute('aria-expanded') !== 'true';
     try { var K = Object.keys(MSO); if(K.length > 40) delete MSO[K[0]]; localStorage.setItem('bs_xlive_open', JSON.stringify(MSO)); } catch(_){}
     mine(1); var n = [].filter.call(document.querySelectorAll('#spmine button[data-ms]'), function(x){ return x.getAttribute('data-ms') === k; })[0]; if(n) n.focus({preventScroll: true}); });
-  function soccerSum(eid){ fetch(base + 'summary?event=' + eid).then(function(r){ return r.json(); }).then(function(j){ var rows = [];
+  /* 12/29: the reading is its own step (soccerRows, nhlRows) so the card's box score answer (cbbSum) feeds the slip's player legs too:
+     a game with a player leg was asking ESPN for the same box score twice a look. */
+  function soccerSum(eid){ fetch(base + 'summary?event=' + eid).then(function(r){ return r.json(); }).then(function(j){ soccerRows(eid, j); }).catch(function(){}); }
+  function soccerRows(eid, j){ var rows = [];
       (j.rosters || []).forEach(function(t){ (t.roster || []).forEach(function(p){ if(!p.starter && !p.subbedIn) return; var st = {}; (p.stats || []).forEach(function(x){ st[x.name] = +x.value || 0; });
         rows.push({id: String((p.athlete || {}).id), n: (p.athlete || {}).displayName || '', g: st.totalGoals || 0, a: st.goalAssists || 0, sh: st.totalShots || 0, sot: st.shotsOnTarget || 0}); }); });
-      if(rows.length){ LV.sum[eid] = rows; mine(); } }).catch(function(){}); }
+      if(rows.length){ LV.sum[eid] = rows; mine(); } }
   /* 12/16: NHL player legs. ESPN's NHL box splits each team into forwards, defense and goalies; a column is found by its key, else its label.
      Goals, assists, shots on goal, blocked shots and saves are read; points = goals + assists. The keys come first because the labels
      run one off them: ESPN's label SOG is shootout goals (key shootoutGoals), and shots on goal are key shotsTotal, label S. */
   function nk(s){ s = String(s || ''); try { s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); } catch(e){} return s.toLowerCase().replace(/[^a-z ]/g, '').replace(/\s+/g, ' ').trim(); }
   function nhlWho(rows, n){ var k = nk(n), a = rows.filter(function(p){ return p.k === k; }); if(a.length === 1) return a[0];
     var w = k.split(' '), b = rows.filter(function(p){ var x = p.k.split(' '); return x[x.length - 1] === w[w.length - 1] && x[0].charAt(0) === w[0].charAt(0); }); return b.length === 1 ? b[0] : null; }
-  function nhlSum(eid){ fetch(base + 'summary?event=' + eid).then(function(r){ return r.json(); }).then(function(j){ var rows = [], seen = {};   /* a player listed twice (forwards and skaters) counts once */
+  function nhlSum(eid){ fetch(base + 'summary?event=' + eid).then(function(r){ return r.json(); }).then(function(j){ nhlRows(eid, j); }).catch(function(){}); }
+  function nhlRows(eid, j){ var rows = [], seen = {};   /* a player listed twice (forwards and skaters) counts once */
       ((j.boxscore || {}).players || []).forEach(function(t){ (t.statistics || []).forEach(function(grp){ var K = grp.keys || grp.names || [], L = grp.labels || [];
         function col(keys, labs){ for(var i = 0; i < keys.length; i++){ var x = K.indexOf(keys[i]); if(x >= 0) return x; } for(i = 0; i < labs.length; i++){ x = L.indexOf(labs[i]); if(x >= 0) return x; } return -1; }
         var cg = col(['goals'], ['G']), ca = col(['assists'], ['A']), cs = col(['shotsTotal', 'shotsOnGoal'], ['S']), cb = col(['blockedShots'], ['BS', 'BLK']), cv = col(['saves'], ['SV', 'SVS']),
@@ -514,7 +518,7 @@ window.bsRide = (function(){
         (grp.athletes || []).forEach(function(a){ var s = a.stats || [], aid = String((a.athlete || {}).id || ''); if(!s.length || (aid && seen[aid])) return; seen[aid] = 1; var f = function(c){ if(c < 0) return null; var v = parseFloat(s[c]); return isFinite(v) ? v : null; };
           var sv = f(cv); if(sv == null && f(csa) != null && f(cga) != null) sv = f(csa) - f(cga);
           rows.push({k: nk((a.athlete || {}).displayName), g: f(cg), a: f(ca), sog: f(cs), blk: f(cb), sv: sv}); }); }); });
-      if(rows.length){ LV.sum[eid] = rows; mine(); } }).catch(function(){}); }
+      if(rows.length){ LV.sum[eid] = rows; mine(); } }
   window.addEventListener('storage', function(e){ if(e.key === 'bs_xslips') mine(); });
   /* 12/16: ESPN files a game under its US day (Eastern), not its UTC day. A 7 PM Central tip is 01:00 UTC the next day, so asking by the
      UTC day fetched tomorrow's slate and every evening NBA game and night bowl kept its dash. Ask by the Eastern day, and the UTC day too
@@ -592,6 +596,7 @@ window.bsRide = (function(){
   function gxTap(id, A, H, col){ var k = GXI[id], p = k && (GXL[id] || {})[k]; if(!p) return '<p class="gxd gxh"><span>' + 'Tap a mark for who and when</span></p>';
     var t = String((p.team || {}).id) === String(H.id) ? H : A, sc = p.scoringPlay && p.awayScore != null && p.homeScore != null ? '<span class="gxs">' + E(A.abbreviation || '') + ' ' + E(p.awayScore) + '\u2013' + E(p.homeScore) + ' ' + E(H.abbreviation || '') + '</span>' : '';
     return '<p class="gxi"><i class="gxlg" style="background:' + col(t) + '"></i><b>' + E(t.abbreviation || '') + '</b><span class="q">' + E((gxPer(p) + ' ' + ((p.clock || {}).displayValue || '')).trim()) + '</span><span class="tx">' + E(gxWho(p)) + '</span>' + sc + '</p>'; }
+  function sumWant(id){ if(SP !== 'nhl' && D.k !== 'soccer') return false; return mineOpen().some(function(s){ return (s.legs || []).some(function(l){ var n = String(l.id).split('|').length; return l.sp === SP && !l.r && BID[l.g] === id && (SP === 'nhl' ? n === 4 : n >= 4); }); }); }
   function gxMine(id){ var out = []; mineOpen().forEach(function(s){ (s.legs || []).forEach(function(l){ if(l.sp === SP && BID[l.g] === id) out.push(l); }); }); return out; }
   /* 12/18: college football reads its plays from the drives, as the NFL Gamecast does; basketball has them flat */
   function soH(c){ var n = +(((c.play || {}).period || c.period || {}).number) || 0, m = parseInt((c.time || c.clock || {}).displayValue, 10); return n || (m > 105 ? 4 : m > 90 ? 3 : m > 45 ? 2 : 1); }   /* a half from the match clock: 45'+2' is still the 1st */
@@ -862,7 +867,7 @@ window.bsRide = (function(){
      every refresh while it is on and once when it is final. */
   var GXV = {}, GXIO = ('IntersectionObserver' in window) ? new IntersectionObserver(function(es){ es.forEach(function(e){ var id = e.target.getAttribute('data-id'); GXV[id] = e.isIntersecting;
       if(e.isIntersecting && LV.g[id] && LV.g[id].st !== 'pre' && (LV.g[id].st === 'in' || !LV.js[id])) cbbSum(id, e.target); }); }, {rootMargin: '300px 0px'}) : null;
-  function cbbSum(id, sec){ if(GXV[id + 'f']) return; GXV[id + 'f'] = 1; fetch(base + 'summary?event=' + id).then(function(r){ return r.json(); }).then(function(j){ GXV[id + 'f'] = 0; try { gx(id, sec, j); } catch(e){ try { console.warn('live card block', e); } catch(_){} } }, function(){ GXV[id + 'f'] = 0; }); }
+  function cbbSum(id, sec){ if(GXV[id + 'f']) return; GXV[id + 'f'] = 1; fetch(base + 'summary?event=' + id).then(function(r){ return r.json(); }).then(function(j){ GXV[id + 'f'] = 0; try { if(sumWant(id) && (LV.g[id] || {}).st !== 'pre') (SP === 'nhl' ? nhlRows : soccerRows)(id, j); } catch(e){} try { gx(id, sec, j); } catch(e){ try { console.warn('live card block', e); } catch(_){} } }, function(){ GXV[id + 'f'] = 0; }); }
   if((SP === 'cbb' || SP === 'cfb' || SP === 'nhl' || SP === 'mlb' || D.k === 'soccer') && GXIO) [].forEach.call(host.querySelectorAll('.spgame'), function(s){ GXIO.observe(s); });
   function atmNow(){ try{ var p = new Intl.DateTimeFormat('en-US', {timeZone: 'America/Chicago', hour: 'numeric', minute: 'numeric', hourCycle: 'h23'}).formatToParts(new Date(window.__bsAtmoNow || Date.now())), h = 0, mi = 0;
       p.forEach(function(x){ if(x.type === 'hour') h = +x.value; if(x.type === 'minute') mi = +x.value; }); var t = h * 60 + mi; return t >= 1080 || t < 300 ? 'night' : t >= 900 ? 'late' : 'day'; }catch(e){ return ''; } }
@@ -910,9 +915,9 @@ window.bsRide = (function(){
       var gl = []; ((x.c || {}).details || []).forEach(function(dd){ if(dd.scoringPlay || /goal/i.test(((dd.type || {}).text) || '')) (dd.athletesInvolved || []).slice(0, 1).forEach(function(a){ if(!/own goal/i.test(((dd.type || {}).text) || '')) gl.push(a.displayName || ''); }); });
       if((x.c || {}).situation) LV.sit[g.id] = x.c.situation;
       LV.g[g.id] = {st: st, hs: +x.h.score || 0, as: +x.a.score || 0, H: g.h, A: g.a, d: x.st.shortDetail || '', q: +(e.status || {}).period || 0, ck: (e.status || {}).displayClock || '', sc: g.h + ' ' + (+x.h.score || 0) + '\u2013' + (+x.a.score || 0) + ' ' + g.a, gl: gl};
-      if(D.k === 'soccer' && st !== 'pre' && (st === 'in' || !LV.sum[g.id]) && mineOpen().some(function(s){ return (s.legs || []).some(function(l){ return l.sp === SP && !l.r && BID[l.g] === g.id && String(l.id).split('|').length >= 4; }); })) soccerSum(g.id);
-      if(SP === 'nhl' && st !== 'pre' && (st === 'in' || !LV.sum[g.id]) && mineOpen().some(function(s){ return (s.legs || []).some(function(l){ return l.sp === 'nhl' && !l.r && BID[l.g] === g.id && String(l.id).split('|').length === 4; }); })) nhlSum(g.id);
-      if((SP === 'cbb' || SP === 'cfb' || SP === 'nhl' || SP === 'mlb' || D.k === 'soccer') && st !== 'pre' && (st === 'in' || !LV.js[g.id]) && (GXV[g.id] || !GXIO || gxMine(g.id).length)) cbbSum(g.id, sec);
+      var card = (SP === 'cbb' || SP === 'cfb' || SP === 'nhl' || SP === 'mlb' || D.k === 'soccer') && st !== 'pre' && (st === 'in' || !LV.js[g.id]) && (GXV[g.id] || !GXIO || gxMine(g.id).length);
+      if(!card && st !== 'pre' && (st === 'in' || !LV.sum[g.id]) && sumWant(g.id)) (SP === 'nhl' ? nhlSum : soccerSum)(g.id);   /* the card's own answer carries the players when it is asked for */
+      if(card) cbbSum(g.id, sec);
       if(st !== 'pre'){ if(D.k === 'nba'){ if(st === 'in' || !box[g.id]) nbaBox(g.id, sec); } else if(D.k === 'soccer') soccerBox(g, x, sec); else cfbBox(g, x, sec); } });
     ANS = ANS || ok; arrange(); bar(ok); mine(); var live = Object.keys(LV.g).some(function(id){ return LV.g[id].st === 'in'; });
     clearTimeout(timer); timer = setTimeout(tick, live || !ok ? 30000 : soon ? 60000 : 300000); }   /* a missed answer is asked for again soon: it used to read as "nothing on" and wait five minutes */
@@ -922,6 +927,6 @@ window.bsRide = (function(){
 })();</script>
 <nav class="nx" aria-label="Where to next"><h2>Where to next</h2><div class="nxl"><a href="/bundesliga/heat/"><b>Heat Map</b><small>Every edge on one screen</small></a><a href="/bundesliga/best/"><b>Model&#x27;s Best</b><small>The strongest reads in one list</small></a><a href="/bundesliga/mismatches/"><b>Mismatch Board</b><small>Soft and tough matchups</small></a></div></nav>
 <p class="bsfoot">Information and analysis only, not betting advice; no outcome is guaranteed. 21+ (18+ where permitted). Problem gambling help: 1-800-GAMBLER. BetSweep is not affiliated with any sportsbook, league or team. Follow <a href="https://x.com/bet_sweep" style="color:var(--ink)">@bet_sweep on X</a> and <a href="https://www.instagram.com/bet_sweep" style="color:var(--ink)">Instagram</a>. Questions, corrections or a leg that graded wrong: <a href="mailto:support@betsweep.co" style="color:var(--ink)">support@betsweep.co</a>. BetSweep may earn a commission when you bet through links on this site; it never changes a pick or a grade (<a href="/responsible-gambling/" style="color:var(--ink)">disclosures</a>). © 2026 BetSweep LLC. BetSweep™ is a trademark of BetSweep LLC (U.S. Serial No. 50169404). · <a href="/guide/" style="color:var(--ink)">How to read BetSweep</a> · <a href="/how/#data" style="color:var(--ink)">Data sources</a> · <a href="/terms/" style="color:var(--ink)">Terms</a> · <a href="/privacy/" style="color:var(--ink)">Privacy</a> · <a href="/responsible-gambling/" style="color:var(--ink)">Responsible gambling</a>.</p><nav class="apptabs" aria-label="app tabs"><a href="/" class=""><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/><circle cx="12" cy="12" r="9"/></svg><span>Builder</span></a><a href="/boards/" class=""><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg><span>Boards</span></a><a href="/team/" class=""><svg viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1.5A3.5 3.5 0 0 0 7.5 11M17 6h3v1.5A3.5 3.5 0 0 1 16.5 11"/><path d="M12 14v3M8.5 20h7M10 17h4v3h-4z"/></svg><span>Fantasy</span></a><a href="/live/" class=""><svg viewBox="0 0 24 24"><path d="M4 12h3l2-6 4 12 2-6h5"/></svg><span>Live</span></a><a href="/social/" class=""><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.5c2.6 0 4.3 1.6 4.8 4.5"/></svg><span>Tailgate</span></a></nav>
-<script src="/s/app-3562edd7e3.js" defer></script>
+<script src="/s/app-f9f6985784.js" defer></script>
 </body>
 </html>
