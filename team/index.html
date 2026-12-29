@@ -537,7 +537,7 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
   <div class="mast">
     <img src="/logo.png" alt="BetSweep" loading="lazy" decoding="async">
     <span class="bspth" hidden></span>
-    <p>Import your Sleeper league and the model grades it: the lineup it would start under your league's scoring, how many points you are leaving on the bench, your matchup odds, and the best free agents available. 345 players projected for Week 16. Built Mon 12/28 8:21 PM CT.</p>
+    <p>Import your Sleeper league and the model grades it: the lineup it would start under your league's scoring, how many points you are leaving on the bench, your matchup odds, and the best free agents available. 345 players projected for Week 16. Built Mon 12/28 9:21 PM CT.</p>
   </div>
   <nav class="nav" aria-label="jump to game"><a href="/boards/" class="tool">Matchup Boards</a> <a href="/team/compare/">Who should I start?</a> <a href="/trade/">Trade calculator</a> <a href="/dfs/">DFS</a></nav>
   
@@ -631,7 +631,7 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
   </div>
  </div>
 </div>
-<script src="/team/data-624ea2094123.js"></script>
+<script src="/team/data-11a84e8dbd12.js"></script>
 <script>
 (function(){
   function $(s, r){ return (r || document).querySelector(s); }
@@ -2027,7 +2027,7 @@ document.addEventListener('click', function(e){
       var c = li.closest('section.card'), v = c.querySelector(':scope > .vbtns .vbtn[data-view="proj"]'); if(v && c.getAttribute('data-view') !== 'proj') v.click(); else c.classList.add('expanded');
       if(li.classList.contains('xtra')) c.classList.add('open');
       var pr = li.querySelector(':scope > .prow'); if(pr && pr.getAttribute('aria-expanded') !== 'true') pr.click();
-      var n = 0, go = function(){ var tile = [].filter.call(li.querySelectorAll('.pdetail .sl .sc[data-st]'), function(x){ return x.dataset.st === q[1]; })[0];
+      var n = 0, go = function(){ var tile = [].filter.call(li.querySelectorAll('.pdetail .sl .sc[data-st]'), function(x){ return x.dataset.st === q[1] || (x.dataset.st === 'TD' && / TD$/.test(q[1])); })[0];   /* 12/28: a back's rush TD and rec TD boxes are one; a view shared before that opens it */
         if(!tile){ if(++n < 30) setTimeout(go, 100); return; }
         if(MODE === 'over'){ openSheet(tile); } else { var old = tile.parentNode.querySelector(':scope > .stdk'); if(!old || old.__t !== tile) open(tile); }
         var dk = MODE === 'over' ? document.querySelector('.stsh .stdk') : tile.parentNode.querySelector(':scope > .stdk'); if(!dk) return;

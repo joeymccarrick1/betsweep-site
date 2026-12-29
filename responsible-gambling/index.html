@@ -690,7 +690,7 @@ document.addEventListener('click', function(e){
       var c = li.closest('section.card'), v = c.querySelector(':scope > .vbtns .vbtn[data-view="proj"]'); if(v && c.getAttribute('data-view') !== 'proj') v.click(); else c.classList.add('expanded');
       if(li.classList.contains('xtra')) c.classList.add('open');
       var pr = li.querySelector(':scope > .prow'); if(pr && pr.getAttribute('aria-expanded') !== 'true') pr.click();
-      var n = 0, go = function(){ var tile = [].filter.call(li.querySelectorAll('.pdetail .sl .sc[data-st]'), function(x){ return x.dataset.st === q[1]; })[0];
+      var n = 0, go = function(){ var tile = [].filter.call(li.querySelectorAll('.pdetail .sl .sc[data-st]'), function(x){ return x.dataset.st === q[1] || (x.dataset.st === 'TD' && / TD$/.test(q[1])); })[0];   /* 12/28: a back's rush TD and rec TD boxes are one; a view shared before that opens it */
         if(!tile){ if(++n < 30) setTimeout(go, 100); return; }
         if(MODE === 'over'){ openSheet(tile); } else { var old = tile.parentNode.querySelector(':scope > .stdk'); if(!old || old.__t !== tile) open(tile); }
         var dk = MODE === 'over' ? document.querySelector('.stsh .stdk') : tile.parentNode.querySelector(':scope > .stdk'); if(!dk) return;

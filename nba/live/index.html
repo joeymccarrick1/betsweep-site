@@ -525,14 +525,27 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
     var M = D.k !== 'nba' ? [] : gxMine(id).map(function(l){ return String(l.n || '').split(' ').pop().toLowerCase(); }).filter(function(x){ return x.length > 2; });
     return '<ol class="gxp">' + P.slice(0, GXO[id + 'all'] ? 400 : 12).map(function(p){ var t = String(p.text || '').toLowerCase(), me = M.some(function(m){ return t.indexOf(m) >= 0; });
       return '<li class="' + (p.scoringPlay ? 's' : '') + (me ? ' me' : '') + '">' + gxPlay(p) + '</li>'; }).join('') + '</ol>' + (!GXO[id + 'all'] && P.length > 12 ? '<button type="button" class="gxmore" data-gm="1">Every play (' + P.length + ')</button>' : ''); }
-  function gx(id, sec, j){ var P = gxPl(j); if(!P.length && !((j.boxscore || {}).players || []).length && !((j.boxscore || {}).teams || []).length) return; LV.js[id] = j; var last = P[P.length - 1], M = gxMine(id), o = GXO[id] || '';
+  /* never redraw a card under a finger or while the page is still gliding: the update waits until it stops (a tap redraws at once) */
+  var GFING = 0, GSCR = 0, GWAIT = {};
+  ['touchstart', 'touchmove'].forEach(function(v){ window.addEventListener(v, function(){ GFING = Date.now(); }, {passive: true}); });
+  ['touchend', 'touchcancel'].forEach(function(v){ window.addEventListener(v, function(e){ if(!e.touches || !e.touches.length) GFING = 0; }, {passive: true}); });
+  window.addEventListener('scroll', function(e){ if(e.target === document || host.contains(e.target)) GSCR = Date.now(); }, {passive: true, capture: true});   /* not the score strip, which moves by itself */
+  function gx(id, sec, j, tap){ var P = gxPl(j); if(!P.length && !((j.boxscore || {}).players || []).length && !((j.boxscore || {}).teams || []).length) return; LV.js[id] = j;
+    var nw = Date.now(); if(!tap && sec.querySelector('.gx') && ((GFING && nw - GFING < 20000) || nw - GSCR < 500)){ if(!GWAIT[id]) GWAIT[id] = setTimeout(function(){ GWAIT[id] = 0; gx(id, sec, LV.js[id]); }, 300); return; }
+    var last = P[P.length - 1], M = gxMine(id), o = GXO[id] || '';
     var h = '<div class="gx">' + (SP === 'cfb' ? gxField(j, id) : D.k === 'soccer' ? gxPitch(j, id) : SP === 'nhl' ? gxIce(j, id) : SP === 'mlb' ? gxDiamond(j, id) : gxCourt(j, id)) + (last ? '<p class="gxl"><b>Last play</b>' + gxPlay(last) + '</p>' : '');
     if(M.length) h += '<p class="gxk"><b>Your ticket</b>' + M.map(function(l){ var r = judge(l); return '<span class="' + r.s + '"><i>' + (r.s === 'hit' ? '\u2713' : r.s === 'miss' ? '\u2715' : '\u25cf') + '</i>' + (D.k === 'nba' ? E(String(l.n || '').split(' ').pop()) + ' ' + E(l.l || '') : String(l.id).split('|').length >= 4 ? E(l.n || '') + ' ' + E(l.l || '') : E(l.n || '')) + (r.s === 'live' && (D.k === 'nba' || String(l.id).split('|').length >= 4) ? ' <small>' + E(String(r.t).split(' \u00b7 ')[0]) + '</small>' : '') + '</span>'; }).join('') + '</p>';
     h += '<div class="gxt"><button type="button" data-go="box"' + (o === 'box' ? ' class="on"' : '') + '>Box score</button><button type="button" data-go="pbp"' + (o === 'pbp' ? ' class="on"' : '') + '>Play by play</button></div>'
       + (o ? '<div class="gxo">' + (o === 'box' ? gxBox(j, id) : gxPbp(j, id)) + '</div>' : '') + '</div>';
-    var b = sec.querySelector('.gx'); if(b) b.outerHTML = h; else sec.querySelector('header').insertAdjacentHTML('afterend', h); }
+    var b = sec.querySelector('.gx'); if(!b){ sec.querySelector('header').insertAdjacentHTML('afterend', h); return; } if(b._h === h) return;
+    /* 12/28 (owner: "Scrolling seems a little buggy on box score and play by play"): a wide box score keeps its sideways place, and the
+       play being read stays where it is when a new one lands on top */
+    var X = [].map.call(b.querySelectorAll('.gxbw'), function(w){ return w.scrollLeft; }), rd = null, top = 0;
+    if(!tap){ var ol = b.querySelector('.gxp'); if(ol && ol.getBoundingClientRect().top < 60) [].some.call(ol.children, function(li){ var t = li.getBoundingClientRect().top; if(t < 60) return false; rd = li.innerHTML; top = t; return true; }); }
+    b.outerHTML = h; b = sec.querySelector('.gx'); b._h = h; [].forEach.call(b.querySelectorAll('.gxbw'), function(w, i){ if(X[i]) w.scrollLeft = X[i]; });
+    if(rd) [].some.call(b.querySelectorAll('.gxp li'), function(li){ if(li.innerHTML !== rd) return false; var d = li.getBoundingClientRect().top - top; if(Math.abs(d) >= 1) window.scrollBy(0, d); return true; }); }
   function gxPick(m, kb){ var sec = m.closest('.spgame'), id = sec && sec.getAttribute('data-id'), k = m.getAttribute('data-gk'); if(!id || !LV.js[id]) return;
-    GXI[id] = GXI[id] === k ? '' : k; gx(id, sec, LV.js[id]);
+    GXI[id] = GXI[id] === k ? '' : k; gx(id, sec, LV.js[id], 1);
     if(kb && window.CSS && CSS.escape){ var n = sec.querySelector('.gxm[data-gk="' + CSS.escape(k) + '"]'); if(n) n.focus(); } }   /* the card is redrawn: keep a keyboard user on the mark */
   /* a tap anywhere on the picture picks the nearest mark within its reach (marks sit close together on a phone, so overlapping tap
      circles would hand a goal's tap to the miss drawn over it) */
@@ -543,7 +556,7 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
   host.addEventListener('keydown', function(e){ var m = e.target.closest && e.target.closest('.gx .gxm'); if(m && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); gxPick(m, true); } });
   host.addEventListener('click', function(e){ var b = e.target.closest('.gx button'); if(!b) return; var sec = b.closest('.spgame'), id = sec && sec.getAttribute('data-id'); if(!id || !LV.js[id]) return;
     if(b.dataset.go) GXO[id] = GXO[id] === b.dataset.go ? '' : b.dataset.go; else if(b.dataset.gt) GXT[id] = b.dataset.gt; else if(b.dataset.gm) GXO[id + 'all'] = 1;
-    gx(id, sec, LV.js[id]); });
+    gx(id, sec, LV.js[id], 1); });
   var BXO = {};
   host.addEventListener('click', function(e){ var b = e.target.closest('.bxf > button'); if(!b) return; var id = b.closest('.spgame').getAttribute('data-id'), o = BXO[id] = !BXO[id];
     b.parentNode.classList.toggle('shut', !o); b.setAttribute('aria-expanded', o ? 'true' : 'false'); b.querySelector('i').textContent = o ? 'Hide \u25b4' : 'Show \u25be'; });

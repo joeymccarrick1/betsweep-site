@@ -345,9 +345,11 @@ table.lvt td.st .rm{font:inherit;font-size:14px;line-height:1;background:none;bo
 /* the box score sheet: fixed header and tabs, one scroll area, above the bottom tabs, background locked */
 #lvdrill{z-index:95;overflow:hidden;padding:max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom))}
 #lvdrill .dwrap{display:flex;flex-direction:column;height:100%;max-height:100%;min-height:0}
-#lvdrill .dhd, #lvdrill .dtabs, #lvdrill .gcw{flex:none}
-#lvdrill .dbody{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:auto}
-#lvdrill .bxw{overflow-x:auto;overscroll-behavior-x:contain}
+#lvdrill .dhd{flex:none}
+/* 12/28: the field scrolls away with the list and the tabs stay, so the list gets the screen (a hot game's field block left it 19-43%) */
+#lvdrill .dscr{flex:1 1 auto;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;overflow-anchor:none}
+#lvdrill .dtabs{position:sticky;top:0;z-index:2;background:var(--card)}
+#lvdrill .bxw{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain}
 body.drillopen{overflow:hidden;position:fixed;left:0;right:0;width:100%}
 /* Gamecast */
 .gcw{padding:10px 14px 12px;border-bottom:1px solid var(--line);background:var(--card)}
@@ -548,7 +550,7 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
   <div class="mast">
     <img src="/logo.png" alt="BetSweep" loading="lazy" decoding="async">
     <span class="bspth" hidden></span><style>.bsttl{display:block;position:relative;flex:none;max-width:100%;line-height:0}.bsttl svg{display:block;width:100%;height:auto;overflow:visible}.bsvh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.mast h1 b.bsttlb{display:block;margin-top:4px}</style>
-    <p>What the model likes that has not happened yet. Every tracked Week 16 leg against the live box score, with the model's chance from here. Built Mon 12/28 8:21 PM CT.</p>
+    <p>What the model likes that has not happened yet. Every tracked Week 16 leg against the live box score, with the model's chance from here. Built Mon 12/28 9:21 PM CT.</p>
   </div>
   <nav class="nav" aria-label="jump to game"><a href="/build/" class="tool">Every Bet</a> <a href="#lv-HOU-PHI">PHI·HOU</a> <a href="#lv-CHI-GB">CHI·GB</a> <a href="#lv-BUF-DEN">DEN·BUF</a> <a href="#lv-LA-SEA">SEA·LA</a> <a href="#lv-CIN-IND">IND·CIN</a> <a href="#lv-MIN-WAS">MIN·WAS</a> <a href="#lv-ARI-NO">NO·ARI</a> <a href="#lv-ATL-TB">ATL·TB</a> <a href="#lv-BAL-CLE">BAL·CLE</a> <a href="#lv-CAR-PIT">PIT·CAR</a> <a href="#lv-LAC-MIA">MIA·LAC</a> <a href="#lv-NE-NYJ">NYJ·NE</a> <a href="#lv-LV-TEN">LV·TEN</a> <a href="#lv-KC-SF">KC·SF</a> <a href="#lv-DAL-JAX">DAL·JAX</a> <a href="#lv-DET-NYG">DET·NYG</a></nav>
   
@@ -567,8 +569,8 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
  <div id="lvdrill" hidden></div>
 
 </div>
-<script src="/live/data-4fec1f52d98b.js"></script>
-<script>window.__LVM = "/live/data-af800bcef841.js";</script>
+<script src="/live/data-6a7c30f4aa9e.js"></script>
+<script>window.__LVM = "/live/data-29687e205acf.js";</script>
 <script>
 window.BSLive = (function(){
   var ESPN = {WSH:'WAS', LAR:'LA'};
@@ -2050,9 +2052,9 @@ function lvApp(){
     var mine = myLegsFor(gid), names = Object.keys(mine).map(function(n){ var p = n.split(' '); return p.length > 1 ? p[p.length - 1] : n; });
     return dr.slice().reverse().map(function(d){
       var plays = (d.plays || []).slice().reverse();
-      return '<div class="drv' + (/touchdown|field goal/i.test(d.result || d.displayResult || '') ? ' score' : '') + '"><div class="dh"><b>' + esc(d.team && d.team.abbreviation || '') + '</b> ' + esc(d.description || '') + ' <i>' + esc(d.displayResult || d.result || (d.isScore ? 'Score' : '')) + '</i></div>' +
+      return '<div data-k="d' + esc(d.id != null ? d.id : '') + '" class="drv' + (/touchdown|field goal/i.test(d.result || d.displayResult || '') ? ' score' : '') + '"><div class="dh"><b>' + esc(d.team && d.team.abbreviation || '') + '</b> ' + esc(d.description || '') + ' <i>' + esc(d.displayResult || d.result || (d.isScore ? 'Score' : '')) + '</i></div>' +
         plays.map(function(p){ var t = p.text || ''; var hit = names.length && names.some(function(n){ return n.length > 2 && new RegExp('\\b' + n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i').test(t); });
-          return '<div class="pl' + (p.scoringPlay ? ' td' : '') + (hit ? ' mine' : '') + '"><span class="dd">' + esc(p.start && p.start.shortDownDistanceText || (p.start && p.start.downDistanceText) || '') + '</span><span class="tx">' + (p.scoringPlay ? '<b class="sc">' + esc(p.type && p.type.text || 'Score') + '</b> ' : '') + esc(t) + '</span><span class="ck">' + esc(p.clock && p.clock.displayValue || '') + (p.period ? ' Q' + p.period.number : '') + '</span></div>'; }).join('') + '</div>';
+          return '<div' + (p.id != null ? ' data-k="p' + esc(p.id) + '"' : '') + ' class="pl' + (p.scoringPlay ? ' td' : '') + (hit ? ' mine' : '') + '"><span class="dd">' + esc(p.start && p.start.shortDownDistanceText || (p.start && p.start.downDistanceText) || '') + '</span><span class="tx">' + (p.scoringPlay ? '<b class="sc">' + esc(p.type && p.type.text || 'Score') + '</b> ' : '') + esc(t) + '</span><span class="ck">' + esc(p.clock && p.clock.displayValue || '') + (p.period ? ' Q' + p.period.number : '') + '</span></div>'; }).join('') + '</div>';
     }).join('');
   }
   // ---- Gamecast (owner 11/5: "a ticker with a football field that showed like a Gamecast") ----
@@ -2394,23 +2396,56 @@ function lvApp(){
     if(st !== 'in' && st !== 'post' && g.most) out += '<span class="pj lk"><b>Likeliest</b><em>' + esc(g.most) + (pct != null ? ' (' + pct + '%)' : '') + '</em><i>by FanDuel line</i></span>';
     return out + infoLine(g);
   }
-  function drawDrill(){
+  var DRILLH = {}, DRILLWAIT = null, DFING = 0, DSCROLL = 0;   // what the sheet shows now; a finger on it (time of its last move) and its last scroll, up/down or sideways
+  function drillBusy(){ var n = Date.now(); return (DFING && n - DFING < 20000) || n - DSCROLL < 500; }
+  (function(){ var b = $('#lvdrill'); if(!b) return; var dn = function(){ DFING = Date.now(); }, up = function(ev){ if(!ev.touches || !ev.touches.length) DFING = 0; };
+    b.addEventListener('touchstart', dn, {passive: true}); b.addEventListener('touchmove', dn, {passive: true}); b.addEventListener('touchend', up, {passive: true}); b.addEventListener('touchcancel', up, {passive: true});
+    b.addEventListener('scroll', function(){ DSCROLL = LASTSCROLL = Date.now(); }, {passive: true, capture: true}); })();
+  // make `a` read like `b`, keeping every element that is still there; rows with a data-k are matched by it, so a new play is slipped in on top
+  function morph(a, b){
+    var by = {}, ks = false; [].forEach.call(a.children, function(c){ var k = c.getAttribute('data-k'); if(k){ by[k] = c; ks = true; } });
+    if(!ks && a.isEqualNode(b)) return;
+    var cur = a.firstChild, n = b.firstChild, nx;
+    while(n){ nx = n.nextSibling; var k = n.nodeType === 1 ? n.getAttribute('data-k') : null, hit = k ? by[k] : cur && !(cur.nodeType === 1 && cur.getAttribute('data-k')) && cur.nodeName === n.nodeName ? cur : null;
+      if(k && hit && hit.nodeName !== n.nodeName) hit = null;
+      if(!hit) a.insertBefore(n, cur);
+      else { if(hit === cur) cur = cur.nextSibling; else a.insertBefore(hit, cur);
+        if(k) delete by[k];
+        if(hit.nodeType !== 1){ if(hit.nodeValue !== n.nodeValue) hit.nodeValue = n.nodeValue; }
+        else if(!hit.isEqualNode(n)){ [].slice.call(hit.attributes).forEach(function(x){ if(!n.hasAttribute(x.name)) hit.removeAttribute(x.name); }); [].forEach.call(n.attributes, function(x){ if(hit.getAttribute(x.name) !== x.value) hit.setAttribute(x.name, x.value); }); morph(hit, n); } }
+      n = nx; }
+    while(cur){ nx = cur.nextSibling; a.removeChild(cur); cur = nx; }
+  }
+  function drawDrill(force, toTop){
     if(!DRILL) return; var gid = DRILL.gid, js = SUMM[gid], g = games[gid], s = STATE[gid] || {}; var box = $('#lvdrill');
     var tabs = ['box', 'plays', 'scoring'].map(function(t){ return '<button type="button" class="dtab' + (DRILL.tab === t ? ' on' : '') + '" data-t="' + t + '">' + ({box: 'Box score', plays: 'Play by play', scoring: 'Scoring'})[t] + '</button>'; }).join('');
     var body = !js ? '<p class="none">Loading from ESPN…</p>' : DRILL.tab === 'box' ? drillBox(js, gid) : DRILL.tab === 'plays' ? drillPlays(js, gid) : drillScoring(js);
-    box.innerHTML = '<div class="dwrap"><div class="dhd"><div class="dt">' + badge(g.a, g.ca) + ' ' + g.a + ' <b>' + (s.sa != null ? s.sa : '–') + '–' + (s.sb != null ? s.sb : '–') + '</b> ' + g.b + ' ' + badge(g.b, g.cb) + '<small>' + (s.st === 'in' ? '<span class="lvtag">Live</span> ' + esc(s.det || '') : s.st === 'post' ? 'Final' : '') + ' · refreshes every 10 s</small></div><button type="button" class="dclose" aria-label="Close">×</button></div>' + (s.st === 'in' && js ? gamecast(gid) : '') + '<div class="dtabs">' + tabs + '</div><div class="dbody">' + body + '</div></div>';
-    var keepScroll = DRILL.sy, bodyEl = box.querySelector('.dbody'); if(keepScroll != null && bodyEl) bodyEl.scrollTop = keepScroll;
-    if(bodyEl) bodyEl.addEventListener('scroll', function(){ if(DRILL) DRILL.sy = bodyEl.scrollTop; }, {passive: true});
+    /* 12/28 (owner: "Scrolling seems a little buggy on box score and play by play"): the whole sheet used to be rebuilt with every answer,
+       every ~10 s, under the finger. Now the scroll box is made once and only what changed inside it is swapped, never while a finger is
+       down or the list is still gliding (iOS drops a scroll whose content is replaced or whose place is set by a script). */
+    if(!force && drillBusy()){ if(!DRILLWAIT) DRILLWAIT = setTimeout(function(){ DRILLWAIT = null; drawDrill(); }, 250); return; }
+    var scr = box.querySelector('.dscr'), H = {
+      dhd: '<div class="dt">' + badge(g.a, g.ca) + ' ' + g.a + ' <b>' + (s.sa != null ? s.sa : '–') + '–' + (s.sb != null ? s.sb : '–') + '</b> ' + g.b + ' ' + badge(g.b, g.cb) + '<small>' + (s.st === 'in' ? '<span class="lvtag">Live</span> ' + esc(s.det || '') : s.st === 'post' ? 'Final' : '') + ' · refreshes every 10 s</small></div><button type="button" class="dclose" aria-label="Close">×</button>',
+      dgc: s.st === 'in' && js ? gamecast(gid) : '', dtabs: tabs, dbody: body };
+    if(!scr || DRILLH.gid !== gid){ DRILLH = {gid: gid}; box.innerHTML = '<div class="dwrap"><div class="dhd"></div><div class="dscr"><div class="dgc"></div><div class="dtabs"></div><div class="dbody"></div></div></div>'; scr = box.querySelector('.dscr'); }
+    var tb = scr.querySelector('.dtabs'), bd = scr.querySelector('.dbody'), low = function(){ return tb.getBoundingClientRect().bottom; };
+    // what is being read stays where it is: the first row under the tabs, or the tabs themselves while the top of the list shows (a new play then shows too)
+    var keep = null, at = 0; if(scr.scrollTop > 0 && DRILLH.dbody){ var L = low();
+      if(bd.getBoundingClientRect().top >= L - 4) keep = tb; else [].some.call(bd.querySelectorAll('.pl, .dh, tr, .tmsel'), function(e){ if(e.getBoundingClientRect().top >= L - 1){ keep = e; return true; } return false; });
+      if(keep) at = keep.getBoundingClientRect().top; }
+    ['dhd', 'dgc', 'dtabs', 'dbody'].forEach(function(k){ if(DRILLH[k] === H[k]) return; DRILLH[k] = H[k]; var el = box.querySelector('.' + k), t = document.createElement('div'); t.innerHTML = H[k]; morph(el, t); });
+    if(toTop) scr.scrollTop = Math.min(scr.scrollTop, box.querySelector('.dgc').offsetHeight);   // a tab or team tap: its list from the top, right under the tabs
+    else if(keep && keep.isConnected) for(var i = 0; i < 4; i++){ var mv = keep.getBoundingClientRect().top - at; if(Math.abs(mv) < 1) break; scr.scrollTop += mv; }   // more than one go: where the page is zoomed (1.1), a scroll pixel is not a screen pixel
     if(box.hidden){ box.hidden = false; LOCKY = window.scrollY || 0; document.body.style.top = (-LOCKY) + 'px'; document.body.classList.add('drillopen'); }
   }
-  function openDrill(gid, tab){ DRILL = {gid: gid, tab: tab || (DRILL && DRILL.tab) || 'box', sy: 0}; drawDrill(); if(!SUMM[gid]){ lastBox[gid] = 0; busy[gid] = false; pullBox(gid); } try { history.replaceState(null, '', '#box-' + gid); } catch(e){} }
+  function openDrill(gid, tab){ DRILL = {gid: gid, tab: tab || (DRILL && DRILL.tab) || 'box'}; drawDrill(true, true); if(!SUMM[gid]){ lastBox[gid] = 0; busy[gid] = false; pullBox(gid); } try { history.replaceState(null, '', '#box-' + gid); } catch(e){} }
   var LOCKY = 0;
-  function closeDrill(){ DRILL = null; var box = $('#lvdrill'); box.hidden = true; box.innerHTML = ''; document.body.classList.remove('drillopen'); document.body.style.top = ''; window.scrollTo(0, LOCKY); try { history.replaceState(null, '', location.pathname + location.search); } catch(e){} }
+  function closeDrill(){ DRILL = null; DRILLH = {}; DFING = DSCROLL = 0; var box = $('#lvdrill'); box.hidden = true; box.innerHTML = ''; document.body.classList.remove('drillopen'); document.body.style.top = ''; window.scrollTo(0, LOCKY); try { history.replaceState(null, '', location.pathname + location.search); } catch(e){} }
   document.addEventListener('click', function(ev){
     var b = ev.target.closest('.drill'); if(b){ openDrill(b.dataset.g); return; }
     if(ev.target.closest('.dclose') || (ev.target.id === 'lvdrill')){ closeDrill(); return; }
-    var t = ev.target.closest('.dtab'); if(t && DRILL){ DRILL.tab = t.dataset.t; DRILL.sy = 0; drawDrill(); return; }
-    var tb = ev.target.closest('.tmb'); if(tb && DRILL){ DRILL.team = tb.dataset.tm; DRILL.sy = 0; drawDrill(); } });
+    var t = ev.target.closest('.dtab'); if(t && DRILL){ DRILL.tab = t.dataset.t; drawDrill(true, true); return; }
+    var tb = ev.target.closest('.tmb'); if(tb && DRILL){ DRILL.team = tb.dataset.tm; drawDrill(true, true); } });
   document.addEventListener('keydown', function(ev){ if(ev.key === 'Escape' && DRILL) closeDrill(); });
   (function(){ var m = (location.hash || '').match(/^#box-([A-Z]{2,3}-[A-Z]{2,3})$/); if(m && games[m[1]]) setTimeout(function(){ openDrill(m[1]); }, 1200); })();
   (function(){ var m = (location.hash || '').match(/^#lv-([A-Z]{2,3}-[A-Z]{2,3})$/); if(m && games[m[1]]) setTimeout(function(){ jumpTo(m[1]); }, 700); })();
@@ -3017,7 +3052,7 @@ document.addEventListener('click', function(e){
       var c = li.closest('section.card'), v = c.querySelector(':scope > .vbtns .vbtn[data-view="proj"]'); if(v && c.getAttribute('data-view') !== 'proj') v.click(); else c.classList.add('expanded');
       if(li.classList.contains('xtra')) c.classList.add('open');
       var pr = li.querySelector(':scope > .prow'); if(pr && pr.getAttribute('aria-expanded') !== 'true') pr.click();
-      var n = 0, go = function(){ var tile = [].filter.call(li.querySelectorAll('.pdetail .sl .sc[data-st]'), function(x){ return x.dataset.st === q[1]; })[0];
+      var n = 0, go = function(){ var tile = [].filter.call(li.querySelectorAll('.pdetail .sl .sc[data-st]'), function(x){ return x.dataset.st === q[1] || (x.dataset.st === 'TD' && / TD$/.test(q[1])); })[0];   /* 12/28: a back's rush TD and rec TD boxes are one; a view shared before that opens it */
         if(!tile){ if(++n < 30) setTimeout(go, 100); return; }
         if(MODE === 'over'){ openSheet(tile); } else { var old = tile.parentNode.querySelector(':scope > .stdk'); if(!old || old.__t !== tile) open(tile); }
         var dk = MODE === 'over' ? document.querySelector('.stsh .stdk') : tile.parentNode.querySelector(':scope > .stdk'); if(!dk) return;
