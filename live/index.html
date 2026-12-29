@@ -550,7 +550,7 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
   <div class="mast">
     <img src="/logo.png" alt="BetSweep" loading="lazy" decoding="async">
     <span class="bspth" hidden></span><style>.bsttl{display:block;position:relative;flex:none;max-width:100%;line-height:0}.bsttl svg{display:block;width:100%;height:auto;overflow:visible}.bsvh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.mast h1 b.bsttlb{display:block;margin-top:4px}</style>
-    <p>What the model likes that has not happened yet. Every tracked Week 16 leg against the live box score, with the model's chance from here. Built Mon 12/28 10:22 PM CT.</p>
+    <p>What the model likes that has not happened yet. Every tracked Week 16 leg against the live box score, with the model's chance from here. Built Mon 12/28 10:45 PM CT.</p>
   </div>
   <nav class="nav" aria-label="jump to game"><a href="/build/" class="tool">Every Bet</a> <a href="#lv-HOU-PHI">PHI·HOU</a> <a href="#lv-CHI-GB">CHI·GB</a> <a href="#lv-BUF-DEN">DEN·BUF</a> <a href="#lv-LA-SEA">SEA·LA</a> <a href="#lv-CIN-IND">IND·CIN</a> <a href="#lv-MIN-WAS">MIN·WAS</a> <a href="#lv-ARI-NO">NO·ARI</a> <a href="#lv-ATL-TB">ATL·TB</a> <a href="#lv-BAL-CLE">BAL·CLE</a> <a href="#lv-CAR-PIT">PIT·CAR</a> <a href="#lv-LAC-MIA">MIA·LAC</a> <a href="#lv-NE-NYJ">NYJ·NE</a> <a href="#lv-LV-TEN">LV·TEN</a> <a href="#lv-KC-SF">KC·SF</a> <a href="#lv-DAL-JAX">DAL·JAX</a> <a href="#lv-DET-NYG">DET·NYG</a></nav>
   
@@ -569,8 +569,8 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
  <div id="lvdrill" hidden></div>
 
 </div>
-<script src="/live/data-62ead7123c5c.js"></script>
-<script>window.__LVM = "/live/data-6cb0865d2144.js";</script>
+<script src="/live/data-12ffd52879b6.js"></script>
+<script>window.__LVM = "/live/data-507fbf9112a0.js";</script>
 <script>
 window.BSLive = (function(){
   var ESPN = {WSH:'WAS', LAR:'LA'};
@@ -2327,7 +2327,7 @@ function lvApp(){
   /* ---- 12/23 simulated game strip: one of the build's runs of this game, drive by drive (simgame.py). Before kickoff only - the
      section draws it for s.st === 'pre' and nothing else, so it is gone the moment the real game is live. The runs file is fetched on
      the first Watch tap. SIMS[gid] = {r: run shown, t: drives done (a fraction = the ball part-way), on: playing}. ---- */
-  var SIMG = ["DET-NYG"], SIMD = null, SIMWAIT = false, SIMS = {}, SIMTICK = null;
+  var SIMG = [], SIMD = null, SIMWAIT = false, SIMS = {}, SIMTICK = null;
   function simClock(d){ if(d[0] === 3) return 'OT'; var late = d[1] <= 900, q = d[0] === 1 ? (late ? 2 : 1) : (late ? 4 : 3), sec = late ? d[1] : d[1] - 900; return 'Q' + q + ' ' + Math.floor(sec / 60) + ':' + ('0' + (sec % 60)).slice(-2); }
   function simInner(gid){
     var st = SIMS[gid], G = SIMD && SIMD.games && SIMD.games[gid], top = '<b>Simulated game</b>';
