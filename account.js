@@ -841,6 +841,39 @@ window.bsPushKeep = window.bsPushKeep || (function(){
       cb(m); }, function(){ cb({}); }); } catch(e){ cb({}); } };
 })();
 
+(function(){ if(window.bsLiveLog) return;
+  var ESPN = {"nfl": "football/nfl", "nba": "basketball/nba", "cfb": "football/college-football", "cbb": "basketball/mens-college-basketball", "nhl": "hockey/nhl", "mlb": "baseball/mlb", "epl": "soccer/eng.1", "bundesliga": "soccer/ger.1", "laliga": "soccer/esp.1", "seriea": "soccer/ita.1", "mls": "soccer/usa.1", "ligue1": "soccer/fra.1", "ucl": "soccer/uefa.champions", "europa": "soccer/uefa.europa", "conference": "soccer/uefa.europa.conf", "facup": "soccer/eng.fa", "carabao": "soccer/eng.league_cup", "copadelrey": "soccer/esp.copa_del_rey", "dfbpokal": "soccer/ger.dfb_pokal", "coppaitalia": "soccer/ita.coppa_italia"}, EAB = {WSH: 'WAS', LAR: 'LA', JAC: 'JAX'}, BK = [[/fanduel/i, 0], [/draftkings/i, 1], [/hardrock/i, 2]];
+  function dec(o){ return o > 0 ? 1 + o / 100 : 1 - 100 / o; }
+  function gid(l){ return String(l.g == null ? '' : l.g).replace(/^nfl[|:]/i, ''); }
+  /* the record's legs that are in a game that is on */
+  function legs(r){ var S = window.bsSlip, V = window.BSLV; if(!V || !V.live) return {n: 0, on: []};
+    var L = r.keys ? r.keys.map(function(k){ var g = r.g && r.g[k] ? r.g[k][0] : null, x = null; try { x = S && S.leg ? S.leg(k, g) : null; } catch(e){} return {sp: 'nfl', k: k, g: g || (x && x.g) || '', tm: x && x.gl ? x.gl.side : null}; }) : (r.legs || []);
+    return {n: L.length, on: L.map(function(l){ var sp = String(l.sp || 'nfl').toLowerCase(), g = gid(l), ko = +l.ko || (sp === 'nfl' && g && S && S.ko ? +S.ko(g) || 0 : 0); return {l: l, sp: sp, g: g, ko: ko, lv: l.lv || V.live(ko, sp)}; }).filter(function(x){ return x.lv; })}; }
+  /* -> the live side of a slip about to be kept, or null: {ko: the first start among its live games, lv, odds} */
+  function read(r, href, t){ var X = legs(r), V = window.BSLV, b = -1, d = 1, seen = {}, whole = X.on.length === X.n; if(!X.on.length) return null;
+    BK.forEach(function(x){ if(x[0].test(String(href || '').split(/[?#]/)[0])) b = x[1]; });
+    var out = {t: t, l: X.on.map(function(x){ var q = V.q ? V.q(x.l, x.sp) : '', p = q && V.px ? V.px(q) : null, o = {q: q || x.sp + ':' + x.g + '>'}; if(p && p.r){ o.p = p.r.slice(0, 3).map(function(v){ return v || 0; }); o.a = Math.max(0, Math.round((V.age ? V.age(p.at) : t - p.at) / 1000)); }
+      var c = o.p && b >= 0 ? o.p[b] : 0, g = x.sp + ':' + x.g; if(!c || seen[g]) whole = false; else d *= dec(c); seen[g] = 1; return o; })};
+    return {ko: X.on.reduce(function(a, x){ return x.ko && (!a || x.ko < a) ? x.ko : a; }, 0), lv: out, games: X.on, odds: whole ? Math.round(d >= 2 ? (d - 1) * 100 : -100 / (d - 1)) : null}; }
+  /* the same legs again: is the slip already kept this bet, or the one from before the game? */
+  function same(old, L){ return !L || !!old.lv || (L.ko > 0 && +(old.saved || old.placed || 0) >= L.ko); }
+  function put(r, L){ if(!L || r.lv) return; r.lv = L.lv; if(r.placed) return; r.odds = L.odds; r.name = String(r.name || 'Slip').replace(/ \u00b7 [+-]\d+$/, '') + (L.odds != null ? ' \u00b7 ' + (L.odds > 0 ? '+' : '') + L.odds : ''); }
+  /* ---- the score and the clock ---- */
+  function day(t){ return new Intl.DateTimeFormat('en-CA', {timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit'}).format(new Date(t)).replace(/\D/g, ''); }
+  function state(L){ var by = {}, got = {}, t = L.lv.t; L.games.forEach(function(x){ if(!ESPN[x.sp]) return; var k = x.sp + '|' + day(x.ko || t); (by[k] = by[k] || []).push(x); });
+    return Promise.all(Object.keys(by).map(function(k){ var q = k.split('|'), u = 'https://site.api.espn.com/apis/site/v2/sports/' + ESPN[q[0]] + '/scoreboard?dates=' + q[1] + (q[0] === 'cbb' ? '&groups=50&limit=400' : q[0] === 'cfb' ? '&groups=80&limit=200' : '');
+      return fetch(u, {cache: 'no-store', keepalive: true}).then(function(r){ return r.ok && Date.now() - t < 45 * 1000 ? r.json() : null; }).then(function(d){ ((d && d.events) || []).forEach(function(ev){ var c = (ev.competitions || [])[0] || {}, st = c.status || ev.status || {}, T = {};
+          (c.competitors || []).forEach(function(x){ var a = String((x.team || {}).abbreviation || '').toUpperCase(); T[x.homeAway] = {a: q[0] === 'nfl' ? EAB[a] || a : a, s: +x.score || 0}; }); if(!T.home || !T.away || (st.type || {}).state !== 'in') return;
+          by[k].forEach(function(x){ var up = String(x.l.gk || '').toUpperCase().split(/[^A-Z0-9]+/), id = [x.g].concat(String(x.l.id || '').split('|')); if(!(q[0] === 'nfl' ? x.g === T.away.a + '-' + T.home.a : id.indexOf(String(ev.id)) >= 0 || (up.indexOf(T.away.a) >= 0 && up.indexOf(T.home.a) >= 0))) return;
+            got[x.sp + ':' + x.g] = {d: (st.type || {}).shortDetail || '', a: T.away.a, h: T.home.a, as: T.away.s, hs: T.home.s}; }); }); }).catch(function(){}); })).then(function(){ return Object.keys(got).length ? got : null; }); }
+  /* autosave.js has written the record; the score follows when ESPN answers. edit(f) changes the record */
+  function after(L, edit){ state(L).then(function(s){ if(s) edit(function(r){ if(r.lv && r.lv.t === L.lv.t) r.lv.s = s; });
+    try { if(window.bsTrack){ var sp = {}; L.games.forEach(function(x){ sp[x.sp] = 1; }); window.bsTrack('live_bet', {sports: Object.keys(sp).sort().join('+'), legs: L.lv.l.length, bets: JSON.stringify(L.lv.l), odds: L.odds, state: s ? JSON.stringify(s) : null}); } } catch(e){} }); }
+  /* "6:59 - 2nd" as "2nd 6:59"; the first live game's score */
+  function words(lv){ var k = lv && lv.s && Object.keys(lv.s)[0], s = k && lv.s[k]; return s ? String(s.d).replace(/^(\d*:?\d+(?:\.\d)?) - (.+)$/, '$2 $1') + ', ' + s.a + ' ' + s.as + ', ' + s.h + ' ' + s.hs : ''; }
+  window.bsLiveLog = {read: read, same: same, put: put, after: after, words: words};
+})();
+
 (function(){ if(window.bsAutoSave) return;
   var K = 'bs_auto', MS = 9000, DAY = 864e5, BOOK = /^(https?:\/\/[^\/]*(fanduel|draftkings|hardrock)[^\/]*\/|hardrock:)/i, card = null, timer = null;
   function arr(k){ try { var a = JSON.parse(localStorage.getItem(k) || '[]'); return Array.isArray(a) ? a : []; } catch(e){ return []; } }
@@ -854,12 +887,14 @@ window.bsPushKeep = window.bsPushKeep || (function(){
   function where(id){ var hit = null; lists().forEach(function(k){ arr(k).forEach(function(s){ if(s && s.id === id) hit = {k: k, s: s}; }); }); return hit; }
   function drop(id){ var w = where(id); if(!w) return false; put(w.k, arr(w.k).filter(function(s){ return !s || s.id !== id; })); told(w.k); return true; }
   /* run a save; what it wrote is kept unless the same slip is already there. {id, again} or null */
-  function run(f){ var had = {}, r = null; lists().forEach(function(k){ arr(k).forEach(function(s){ if(s && s.id) had[s.id] = 1; }); });
+  function run(f, href, t){ var had = {}, r = null; lists().forEach(function(k){ arr(k).forEach(function(s){ if(s && s.id) had[s.id] = 1; }); });
     window.bsAutoSaving = 1; try { r = f(); } catch(e){ r = null; } finally { window.bsAutoSaving = 0; }
-    if(!r || !r.id) return null; var w = where(r.id); if(!w) return null; if(had[r.id]) return {id: r.id, again: 1};
-    var me = sig(w.s), old = null; lists().forEach(function(k){ arr(k).forEach(function(s){ if(s && s.id !== r.id && had[s.id] && Date.now() - (+(s.saved || s.placed) || 0) < 1.5 * DAY && sig(s) === me) old = s; }); });
-    if(old){ drop(r.id); return {id: old.id, again: 1}; }
-    var a = arr(w.k); a.forEach(function(s){ if(s && s.id === r.id) s.tap = 1; }); put(w.k, a); return {id: r.id, again: 0}; }
+    if(!r || !r.id) return null; var w = where(r.id); if(!w) return null; var G = window.bsLiveLog, V = null; try { V = G ? G.read(w.s, href, t) : null; } catch(e){}   /* a leg's game is on: livelog.py */
+    function live(id){ if(!V) return; var x = where(id), a = arr(x.k), put1 = 0; a.forEach(function(s){ if(s && s.id === id && !s.lv){ G.put(s, V); put1 = 1; } }); if(put1 && put(x.k, a)) G.after(V, function(f2){ var y = where(id); if(!y) return; var b = arr(y.k); b.forEach(function(s){ if(s && s.id === id) f2(s); }); if(put(y.k, b)) told(y.k); }); }
+    if(had[r.id]){ if(V && G.same(w.s, V)) live(r.id); return {id: r.id, again: 1}; }
+    var me = sig(w.s), old = null; lists().forEach(function(k){ arr(k).forEach(function(s){ if(s && s.id !== r.id && had[s.id] && Date.now() - (+(s.saved || s.placed) || 0) < 1.5 * DAY && sig(s) === me && (!G || G.same(s, V))) old = s; }); });
+    if(old){ drop(r.id); live(old.id); return {id: old.id, again: 1}; }
+    var a = arr(w.k); a.forEach(function(s){ if(s && s.id === r.id) s.tap = 1; }); put(w.k, a); live(r.id); return {id: r.id, again: 0}; }
   /* a promoted slip's own record: the slip page's Save (shortlinks.py SAVE_JS) */
   function promo(d){ var x = d.x && d.x.length && d.c, k = x ? 'bs_xslips' : 'bs_slips_w' + d.w; if(!x && !(d.w && d.k && d.k.length)) return null;
     var r = x ? {id: 'b' + Date.now().toString(36), name: d.n || 'Slip', odds: d.o != null ? d.o : null, fair: d.p != null ? d.p : null, saved: Date.now(), from: 'link', code: d.c, fd: d.fd || null, legs: d.x}
@@ -875,10 +910,10 @@ window.bsPushKeep = window.bsPushKeep || (function(){
       return hit ? {from: 'promo', f: function(){ return promo(hit); }} : null; }
     var H = window.bsNudgeHooks || []; for(var i = 0; i < H.length; i++){ try { var s = H[i](a); if(s && s.legs && s.legs.length && s.save) return {from: 'slip', own: 1, f: s.save}; } catch(e){} }
     return null; }
-  function keep(q){ var r = run(q.f); if(!r) return null; var w = where(r.id), n = w ? (w.s.keys || w.s.legs || []).length : 0;
+  function keep(q){ var r = run(q.f, q.href, q.t || Date.now()); if(!r) return null; var w = where(r.id), n = w ? (w.s.keys || w.s.legs || []).length : 0;
     pend({id: r.id, again: r.again, own: q.own ? 1 : 0, t: q.t || Date.now()}); if(w) told(w.k); track('auto_save', {from: q.from, legs: n, again: r.again}); show(); return r; }
   document.addEventListener('click', function(e){ if(e.button > 0 || e.defaultPrevented) return; var a = e.target && e.target.closest && e.target.closest('a[href]'); if(!a) return;
-    var h = a.getAttribute('href') || ''; if(!BOOK.test(h) || a.getAttribute('aria-disabled') === 'true' || a.classList.contains('off')) return; var q = find(a, h); if(q) keep(q); }, true);
+    var h = a.getAttribute('href') || ''; if(!BOOK.test(h) || a.getAttribute('aria-disabled') === 'true' || a.classList.contains('off')) return; var q = find(a, h); if(q){ q.href = h; keep(q); } }, true);
   /* ---- the card ---- */
   function shut(){ clearTimeout(timer); timer = null; if(card) card.remove(); card = null; }
   function done(){ shut(); pend(null); }
@@ -898,13 +933,14 @@ window.bsPushKeep = window.bsPushKeep || (function(){
   document.addEventListener('visibilitychange', function(){ if(document.hidden){ clearTimeout(timer); timer = null; } else back(); }); addEventListener('pageshow', back);
   window.bsAutoSave = {
     /* slipdrawer.leave: the NFL slip's own record, unless this same tap already wrote one. The id of the slip's record, or null */
-    own: function(t0, f){ var p = pend(); if(p && Math.abs(p.t - t0) < 3000){ if(!p.own){ return null; } shut(); show(); return p.id; } var r = keep({from: 'slip', own: 1, t: t0, f: f}); return r && r.id; },
+    own: function(t0, f, href){ var p = pend(); if(p && Math.abs(p.t - t0) < 3000){ if(!p.own){ return null; } shut(); show(); return p.id; } var r = keep({from: 'slip', own: 1, t: t0, f: f, href: href}); return r && r.id; },
     /* this trip's slip is saved: nothing else needs to ask for it (impnudge.py) */
     since: function(t){ try { return +(sessionStorage.getItem('bs_auto_t') || 0) >= t - 3000; } catch(e){ return false; } },
     /* the record a tap at t0 wrote (sport_slip.py), or null */
     id: function(t0){ var p = pend(); return p && Math.abs(p.t - t0) < 3000 ? p.id : null; },
     legs: function(id){ var w = where(id); return w ? (w.s.keys || w.s.legs || []).length : 0; },
     edit: function(id, f){ var w = where(id); if(!w) return null; var a = arr(w.k), r = null; a.forEach(function(s){ if(s && s.id === id){ f(s); r = s; } }); if(!r || !put(w.k, a)) return null; told(w.k); return r; },
+    odds: function(id){ var w = where(id); return w && w.s.lv ? {o: w.s.odds != null ? +w.s.odds : null} : null; },   /* a live bet's own price (livelog.py), for "Add my bet" */
     drop: drop, repaint: function(){ if(card){ shut(); show(); } }, has: function(id){ return !!(id && where(id)); }, close: done};
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', back); else back();
 })();
