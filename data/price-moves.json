@@ -2,7 +2,42 @@
  "news": [],
  "week": 16,
  "built": "Mon 12/28 5:21 PM",
- "checked": "2026-12-28T23:42:22Z",
- "legs_checked": 99,
- "moves": []
+ "checked": "2026-12-29T00:12:24Z",
+ "legs_checked": 87,
+ "moves": [
+  {
+   "key": "Jameson Williams|Receptions|4",
+   "pl": "Jameson Williams",
+   "m": "Receptions",
+   "ln": 4.0,
+   "gid": "DET-NYG",
+   "ko": 1798506900000,
+   "built": -210,
+   "now": -180.0,
+   "pts": -3.5,
+   "p": 0.6031,
+   "value": false,
+   "dir": "DRIFTED",
+   "tier": "",
+   "pulled": "2026-12-28 17:48",
+   "detail": "Jameson Williams rec 4+: FanDuel -210 at build -> -180 now (-3.5 implied pts against us)"
+  },
+  {
+   "key": "Jameson Williams|Under Receptions|5",
+   "pl": "Jameson Williams",
+   "m": "Under Receptions",
+   "ln": 4.5,
+   "gid": "DET-NYG",
+   "ko": 1798506900000,
+   "built": -136,
+   "now": -154.0,
+   "pts": 3.0,
+   "p": 0.6064,
+   "value": false,
+   "dir": "SHORTENED",
+   "tier": "",
+   "pulled": "2026-12-28 17:48",
+   "detail": "Jameson Williams under rec 4.5: FanDuel -136 at build -> -154 now (+3.0 implied pts toward the model)"
+  }
+ ]
 }
