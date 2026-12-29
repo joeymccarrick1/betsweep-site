@@ -378,7 +378,7 @@ def _kick(home, away, ko, wk_, site_wk, site_ko):
     return (sk, gap) if 20 * 60 <= gap <= 2 * 86400 else (ko, None)
 wk, games = _nflverse_games()
 SITE_WK, SITE_KO = _site_kickoffs()
-WX_PREV, WX_DETAIL, WX_SCORE, WXM, WX_SCORE_OK = {}, {}, {}, None, False
+WX_PREV, WX_DETAIL, WX_SCORE, WXM, WX_SCORE_OK, WX_SCORE_PREV = {}, {}, {}, None, False, None
 try:
     import sys as _sys; _sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import wx_multi as WXM
@@ -386,12 +386,44 @@ try:
         try: return json.loads(subprocess.check_output(["curl", "-fsS", "--max-time", "20", "https://raw.githubusercontent.com/joeymccarrick1/betsweep-site/feeds/" + name], stderr=subprocess.DEVNULL))
         except Exception: return None
     WX_PREV = (_feed("weather.json") or {}).get("detail") or {}
-    _sc = _feed("wx_score.json")
-    if _sc is None:   # no file yet (first run) is fine; any other failure must not start a new file over the season's record
-        _code = subprocess.run(["curl", "-s", "-o", os.devnull, "-w", "%{http_code}", "--max-time", "20", "https://raw.githubusercontent.com/joeymccarrick1/betsweep-site/feeds/wx_score.json"], capture_output=True, text=True).stdout.strip()
-        WX_SCORE_OK = _code == "404"
-    else: WX_SCORE_OK = True
+    # 12/29 (audit): the scorecard's history was lost at least three times in four days (60 games on 12/25, 10 on 12/26, 1 on 12/28).
+    # Each time one run could not read the file from raw.githubusercontent.com (it was not a 404), so it wrote none; its fall-back
+    # download failed the same way; the branch was pushed WITHOUT the file; and the next run read that as "no file yet" and started
+    # a new one. Now the file is read from the branch itself over git (the same remote this job pushes to, three tries), the raw
+    # address is only the fall-back, and a missing file is filled from the recovered history in .github/wx_score_seed.json.
+    def _git_feed(name):
+        """(text or None, read): read is False when the branch could not be fetched at all (so "no file" is not known)"""
+        for _try in range(3):
+            if subprocess.run(["git", "fetch", "-q", "--depth", "1", "origin", "feeds"], capture_output=True).returncode == 0:
+                r = subprocess.run(["git", "show", "FETCH_HEAD:" + name], capture_output=True, text=True)
+                return (r.stdout if r.returncode == 0 and r.stdout.strip() else None), True
+            __import__("time").sleep(4)
+        return None, False
+    _txt, _read = _git_feed("wx_score.json"); _sc = None
+    try: _sc = json.loads(_txt) if _txt else None
+    except Exception: _sc = None
+    if _sc is not None: WX_SCORE_OK = True; WX_SCORE_PREV = _txt
+    elif _read and not _txt: WX_SCORE_OK = True      # the branch was read and has no file: a first run, or the file was dropped - the seed below refills it
+    else:
+        _sc = _feed("wx_score.json")
+        if _sc is None:   # no file yet (first run) is fine; any other failure must not start a new file over the season's record
+            _code = subprocess.run(["curl", "-s", "-o", os.devnull, "-w", "%{http_code}", "--max-time", "20", "https://raw.githubusercontent.com/joeymccarrick1/betsweep-site/feeds/wx_score.json"], capture_output=True, text=True).stdout.strip()
+            WX_SCORE_OK = _code == "404"
+        else: WX_SCORE_OK = True
     WX_SCORE = (_sc or {}).get("games") or {}
+    try:
+        _seed = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "wx_score_seed.json"))).get("games") or {}
+        _n = 0
+        for _k, _e in _seed.items():
+            _c = WX_SCORE.get(_k)
+            if _c is None: WX_SCORE[_k] = _e; _n += 1
+            elif _e.get("fc") and not _c.get("fc"):      # a game re-created after a loss has no forecast (and often no station): the kept one wins
+                _m = dict(_e)
+                if "actual" in _c and "actual" not in _m: _m["actual"] = _c["actual"]; _m["tries"] = _c.get("tries", 1)
+                WX_SCORE[_k] = _m; _n += 1
+        if _n: print("wx score:", _n, "game(s) restored from the recovered history (.github/wx_score_seed.json)")
+    except FileNotFoundError: pass
+    except Exception as e: print("wx score seed not read:", e)
 except Exception as e: print("wx_multi not loaded:", e)
 evs = []
 if games:
@@ -463,6 +495,8 @@ try:
                 if _st: WXM.score(WX_SCORE, _k, {}, _st[0], _st[1], _ko, now)
     if WX_SCORE and WX_SCORE_OK: json.dump({"games": WX_SCORE, "updated": now.isoformat()}, open("out/wx_score.json", "w"), separators=(",", ":"))
 except Exception as e: print("wx score carry fail", e)
+if not os.path.exists("out/wx_score.json") and WX_SCORE_PREV:      # 12/29: nothing new written - the copy read at the start goes back out, so the file is never dropped
+    open("out/wx_score.json", "w").write(WX_SCORE_PREV)
 if not os.path.exists("out/wx_score.json"):
     subprocess.run(["curl", "-fsS", "--max-time", "20", "-o", "out/wx_score.json", "https://raw.githubusercontent.com/joeymccarrick1/betsweep-site/feeds/wx_score.json"], check=False)
     if os.path.exists("out/wx_score.json") and os.path.getsize("out/wx_score.json") < 20: os.remove("out/wx_score.json")
