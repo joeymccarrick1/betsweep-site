@@ -1048,6 +1048,30 @@ window.bsPushKeep = window.bsPushKeep || (function(){
 })();
 
 (function(){
+  var T=[[20251230,20260101,"ny"],[20260208,20260208,"fb"],[20261230,20270101,"ny"],[20261201,20261226,"santa"],[20260317,20260317,"stp"],[20261123,20261126,"turkey"],[20260404,20260405,"bunny"],[20260217,20260217,"mardi"],[20260212,20260214,"val"],[20260401,20260401,"fool"],[20260501,20260502,"derby"],[20260510,20260510,"mom"],[20260621,20260621,"dad"],[20260525,20260525,"flag"],[20260702,20260705,"july"],[20260905,20260907,"summer"],[20260910,20260913,"kick"],[20261025,20261031,"witch"],[20261111,20261111,"flag"],[20260202,20260202,"hog"],[20260216,20260216,"pres"],[20260422,20260422,"earth"],[20260505,20260505,"cinco"],[20260621,20260621,"summer"],[20260919,20260919,"pirate"],[20260213,20260213,"cat"],[20260313,20260313,"cat"],[20261113,20261113,"cat"],[20270214,20270214,"fb"],[20271230,20280101,"ny"],[20271201,20271226,"santa"],[20270317,20270317,"stp"],[20271122,20271125,"turkey"],[20270327,20270328,"bunny"],[20270209,20270209,"mardi"],[20270212,20270214,"val"],[20270401,20270401,"fool"],[20270430,20270501,"derby"],[20270509,20270509,"mom"],[20270620,20270620,"dad"],[20270531,20270531,"flag"],[20270702,20270705,"july"],[20270904,20270906,"summer"],[20270909,20270912,"kick"],[20271025,20271031,"witch"],[20271111,20271111,"flag"],[20270202,20270202,"hog"],[20270215,20270215,"pres"],[20270422,20270422,"earth"],[20270505,20270505,"cinco"],[20270621,20270621,"summer"],[20270919,20270919,"pirate"],[20270116,20270118,"crown"],[20270123,20270124,"crown"],[20270131,20270131,"crown"],[20270206,20270206,"lunar"],[20270314,20270321,"hoops"],[20270403,20270405,"hoops"],[20270408,20270411,"golf"],[20271227,20271229,"menorah"],[20270813,20270813,"cat"]],M={"ny":5,"crown":5,"hog":5,"lunar":5,"mardi":5,"pres":5,"val":5,"fb":5,"hoops":7,"stp":7,"cap":5,"bunny":5,"fool":5,"golf":5,"earth":5,"derby":5,"cinco":5,"mom":5,"flag":5,"dad":5,"july":5,"summer":7,"cat":5,"kick":5,"pirate":5,"witch":7,"turkey":11,"santa":5,"menorah":5},q; try{ q=new URLSearchParams(location.search); }catch(e){ return; }
+  var force=q.get("dress"), fixed=+q.get("holidaynow")||0;
+  if(!force&&navigator.webdriver&&!fixed) return;
+  try{ if(!force&&localStorage.getItem("bs_noholiday")==="1") return; }catch(e){}
+  var a=document.querySelector("#sitenav .brand"); if(!a) return;
+  function key(){ if(force) return /^[a-z]+$/.test(force)&&force!=="none"?force:""; var d=new Date(fixed||Date.now()),n=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
+    for(var i=0;i<T.length;i++) if(n>=T[i][0]&&n<=T[i][1]) return T[i][2]; return ""; }
+  var now="";
+  function put(sel,box,src){ var im=a.querySelector("img."+sel); if(!im) return; var w=im.parentNode;
+    if(!w.classList.contains("bslogod")){ w=document.createElement("span"); w.className=sel+" bslogod"; im.parentNode.insertBefore(w,im); w.appendChild(im); }
+    w.querySelectorAll("img.bslogoo").forEach(function(o){ o.remove(); });
+    src.forEach(function(u,back){ if(!u) return; var o=new Image(); o.className="bslogoo"; o.alt=""; o.setAttribute("aria-hidden","true"); o.decoding="async";
+    o.style.cssText="position:absolute!important;display:block!important;max-width:none!important;border-radius:0!important;pointer-events:none;"+box.replace(/%/g,"%!important")+";z-index:"+(back?-1:1);
+    o.onerror=function(){ o.remove(); }; o.src=u; w.appendChild(o); }); }
+  function dress(){ var k=key(); if(k===now) return; now=k; var s=k?"/s/brand/dress/"+k:"", wide=innerWidth>1240;
+    if(!document.getElementById("bslogodcss")){ var c=document.createElement("style"); c.id="bslogodcss"; c.textContent="#sitenav .bslogod{position:relative;z-index:0}"; document.head.appendChild(c); }
+    m=k?M[k]||0:0;
+    put("wmk","left:-5.83%;top:-62.16%;width:111.89%;height:178.38%",wide?[]:[m&1&&s+".svg",m&2&&s+"-b.svg"]); put("em","left:-31.25%;top:-52.08%;width:162.50%;height:162.50%",wide?[m&4&&s+"-em.svg",m&8&&s+"-emb.svg"]:[]); }
+  dress();
+  var was=innerWidth>1240; addEventListener("resize",function(){ var w=innerWidth>1240; if(w!==was){ was=w; now=""; dress(); } });
+  document.addEventListener("visibilitychange",function(){ if(!document.hidden) dress(); });
+})();
+
+(function(){
   var K = 'bs_founder', KR = 'bs_fref', KJ = 'bs_fjoin', KX = 'bs_fstrip', KO = 'bs_fon', REST = 14 * 864e5, PATH = location.pathname;
   function g(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
   function put(k, v){ try { if(v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch(e){} }
