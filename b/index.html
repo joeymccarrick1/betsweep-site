@@ -346,6 +346,13 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
     job = Promise.all([job, xj]);
     return cut ? Promise.race([job, new Promise(function(res){ setTimeout(res, cut); })]) : job;
   }
+  var XR = null, XRQ = 0, XRW = [];
+  function xNeed(l){ return isX(l) && !!l.id && !l.fd && !l.dk && !l.hr && !(l.ko && Date.now() >= l.ko); }
+  function xFill(ls){ if(!XR) return 0; var n = 0; ls.forEach(function(l){ if(!xNeed(l)) return; var r = XR[l.sp + '~' + l.id]; if(!r || (l.g && String(r.g) !== String(l.g)) || r[2] !== (l.n || l.pl) || r[3] !== (l.l || '')) return;
+      if(r[7]) l.fd = {m: String(r[7][0]), s: String(r[7][1])}; [['dk', r[8]], ['hr', r[9]]].forEach(function(b){ var v = b[1]; if(!v || !v[0]) return; l[b[0]] = {s: String(v[0])}; if(v[1] != null) l[b[0]].o = v[1]; if(v[2] != null) l[b[0]].ln = +v[2]; }); n++; }); return n; }
+  function xIds(ls, cb){ if(!ls.some(xNeed)) return; if(XR){ xFill(ls); return; } if(cb) XRW.push(cb); if(XRQ) return; XRQ = 1;
+    fetch('/b/xlegs.json').then(function(r){ return r.ok ? r.json() : null; }).then(function(d){ if(!d || !d.legs) return; var G = d.games || []; XR = {}; d.legs.forEach(function(r){ r.g = (G[r[10]] || [])[1]; XR[r[0] + '~' + r[1]] = r; });
+      var w = XRW; XRW = []; w.forEach(function(f){ f(); }); }).catch(function(){}); }
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function am(o){ if(o == null) return ''; o = Math.round(o); return o > 0 ? '+' + o : String(o); }
   function lnTxt(l){ if(l.gl) return l.ms || l.m; if(l.m === 'Anytime TD') return 'anytime TD'; if(l.m === 'First TD') return 'first TD'; if(/^\d\+ TD$/.test(l.m)) return l.m; var n = l.ln == null ? '' : (l.u ? 'under ' + l.ln : Math.round(l.ln) + '+'); return ((l.ms || l.m || '').replace(/^Under /i, '').toLowerCase() + ' ' + n).trim(); }
@@ -376,9 +383,10 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
     function wk(j){ return j && String(j.week) === String(r.week) ? j.m : null; }
     function all(){ return get('/b/books.json').then(function(j){ if(!j) throw new Error(404); return wk(j); }); }
     return !own ? all() : Promise.all(gs.map(function(g){ return get('/b/bk/' + g + '.json').then(wk); })).then(function(ms){ return ms.every(Boolean) ? Object.assign.apply(null, [{}].concat(ms)) : all(); }); }
-  function withMap(r, cb){ var legs = r.legs || [], n = 0, up = false, over = false, last = Math.max.apply(null, legs.map(function(l){ return +l.ko || 0; }));
+  function withMap(r, cb0){ var L3 = null, cb = function(m, st, a){ L3 = [m, st, a]; cb0(m, st, a); }; if(r.result !== 'won') xIds(r.legs || [], function(){ if(xFill(r.legs || []) && L3) books(r, L3[0], L3[1], L3[2]); });   // 12/28: another sport's legs posted without their ids
+    var legs = r.legs || [], n = 0, up = false, over = false, last = Math.max.apply(null, legs.map(function(l){ return +l.ko || 0; }));
     if(legs.every(isX) || r.result === 'won' || (last && Date.now() > last) || (!post && legs.every(function(l){ return l.dk && l.hr; }))) return cb(null, 'ok');
-    function say(m, st){ if(over) return; if(st === 'ok') over = true; if(!up){ up = true; cb(m, st, again); } else books(r, m, st, again); }
+    function say(m, st){ if(over) return; if(st === 'ok') over = true; if(!up){ up = true; cb(m, st, again); } else { L3 = [m, st, again]; books(r, m, st, again); } }
     function ask(){ n++; idsOf(r).then(function(m){ say(m, 'ok'); }, function(){ if(n < 3){ say(null, 'wait'); setTimeout(ask, n * 1500); } else say(null, 'fail'); }); }
     function again(){ n = 0; say(null, 'wait'); ask(); }
     say(null, 'wait'); ask(); }

@@ -263,7 +263,7 @@
     var g = {}; legs.forEach(function(x){ if (x && x.key && x.leg && x.leg.g && n[x.key] && (Object.keys(n[x.key]).length > 1 || x.leg.m === 'Total')) (g[x.key] = g[x.key] || []).push(x.leg.g); }); return g; }
   // 12/17: an imported leg from another sport goes on the one slip every sport shares (sport_slip.py bs_xslip, whole legs with their
   // sport), so loading a mixed slip puts its NFL legs in the builder's list and the rest in that one; the slip on every page shows both.
-  function xSlipLeg(x){ var o = {}; ['id', 'n', 'l', 'p', 'g', 'gk', 'ko', 'o', 'bn', 'fd', 'dk', 'hr', 'sp'].forEach(function(k){ if (x[k] != null && x[k] !== '') o[k] = x[k]; }); return o; }
+  function xSlipLeg(x){ var o = {}; ['id', 'n', 'l', 'p', 'g', 'gk', 'ko', 'o', 'bn', 'fd', 'dk', 'hr', 'dkx', 'hrx', 'sp'].forEach(function(k){ if (x[k] != null && x[k] !== '') o[k] = x[k]; }); return o; }
   function loadSlip(BS, keys, gm, xl){
     xl = (xl || []).filter(function(x){ return x && x.p > 0; });   /* the betslip prices every leg: an off-ladder leg stays on the saved slip only */ keys = keys.filter(function(k){ return !/^x\|/.test(k); });
     try{ localStorage.setItem('bs_xslip', JSON.stringify(xl.map(xSlipLeg))); }catch(e){}
@@ -281,7 +281,7 @@
   function payTxt(o, st){ o = oddsOf(o); st = stakeOf(st); return o && st ? '$' + usd(st * dec(o)) : '–'; }
   // ---- a mixed / other-sport slip's record (the shape sport_slip.py keep() writes, which My BetSweep grades and Tailgate posts) ----
   function xList(){ try{ var a = JSON.parse(localStorage.getItem('bs_xslips') || '[]'); return Array.isArray(a) ? a : []; }catch(e){ return []; } }
-  function xRec(x){ var r = {id: x.id, sp: x.sp, n: x.n, l: x.l, p: x.p, g: x.g, gk: x.gk, ko: x.ko || null}; if (x.o) r.o = x.o; if (x.fd) r.fd = x.fd; return r; }
+  function xRec(x){ var r = {id: x.id, sp: x.sp, n: x.n, l: x.l, p: x.p, g: x.g, gk: x.gk, ko: x.ko || null}; if (x.o) r.o = x.o; if (x.fd) r.fd = x.fd; ['dk', 'hr', 'dkx', 'hrx'].forEach(function(k){ if (x[k] != null) r[k] = x[k]; });   /* 12/28: a post made from this record tails at all three books */ return r; }
   function nflRec(BS, l){ var L = l.leg || {}, k = l.key, g = L.g || '', G = (BS.games || []).filter(function(x){ return x.gid === g; })[0];
     return {id: 'nfl|' + k, sp: 'nfl', k: k, n: L.pl || String(k).split('|')[0], l: String(l.label || '').replace(L.pl || String(k).split('|')[0], '').trim(), p: L.p || null, g: g ? 'nfl|' + g : '', gk: g.replace('-', ' @ '), ko: G ? G.ko : null}; }
   function xKeyOf(l){ return l.sp === 'nfl' ? l.k : 'x|' + l.sp + '|' + l.id; }
