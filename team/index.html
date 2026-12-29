@@ -102,7 +102,9 @@ aside.bslip .bswatch{display:flex;align-items:center;justify-content:center;gap:
 .stdk .sdkh{display:flex;align-items:center;gap:8px;padding:8px 8px 4px 12px} .stdk .sdkh b{flex:1;min-width:0;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stdk .sdkh b small{font-weight:500;color:var(--mute);font-size:12px;margin-left:4px}
 .stdk .sdkx{flex:none;width:36px;height:36px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:16px;line-height:1;cursor:pointer}
-.stdk .sdkp{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch} .stdk .sdkp::-webkit-scrollbar{display:none}
+.stdk .sdkp{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.stdk:not(.big) .sdkp{align-items:flex-start;overflow-y:hidden;transition:height .18s ease}
+@media (prefers-reduced-motion:reduce){.stdk:not(.big) .sdkp{transition:none}} .stdk .sdkp::-webkit-scrollbar{display:none}
 .stdk .sdkg{flex:0 0 100%;min-width:0;scroll-snap-align:start;padding:2px 12px 10px;box-sizing:border-box}
 .stdk svg{display:block;width:100%;height:auto;overflow:visible} .stdk .sdkup svg{width:15px;height:15px}
 .stdk svg .sdkb{fill:color-mix(in srgb,var(--mute) 38%,transparent)} .stdk svg .sdkb.hit{fill:var(--good)}
@@ -495,7 +497,7 @@ html.lgopen{overflow:hidden}
 .bk3{display:inline-flex;flex-wrap:wrap;gap:5px;align-items:center;vertical-align:middle;margin-left:5px}.bk3 a{display:inline-block;text-decoration:none;border-radius:6px;padding:4px 8px;font:700 12px/1.2 var(--display,inherit);letter-spacing:.04em;white-space:nowrap}.bk3 a.dkb{background:#53d337;color:#0b1a07} .bk3 a.hrb{background:#5b2d8e;color:#fff} .bk3 a.best{box-shadow:0 0 0 2px var(--good,#1f8a4c)}.bk3:empty{display:none}
 </style>
 
-<link rel="stylesheet" href="/s/site-6d5d3d4689.css"></head>
+<link rel="stylesheet" href="/s/site-9c840d043f.css"></head>
 <body>
 <style>#bssting{position:fixed;inset:0;z-index:2147483000;background:#121e24;display:flex;align-items:center;justify-content:center;opacity:1;transition:opacity .35s ease;cursor:pointer;-webkit-tap-highlight-color:transparent}#bssting.out{opacity:0;pointer-events:none}#bssting video,#bssting img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#121e24}#bssting img{opacity:0;transition:opacity .3s ease}#bssting.still img{opacity:1}#bssting.still video{display:none}@media (min-aspect-ratio:3/4){#bssting video,#bssting img{object-fit:contain}}#bssting span{position:absolute;left:0;right:0;bottom:calc(22px + env(safe-area-inset-bottom));text-align:center;font:600 12px/1 'IBM Plex Sans',system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:rgba(241,232,215,.45)}html.bsstinging{overflow:hidden}</style><script>(function(){try{
 var d=document,w=window,q=location.search,force=/[?&]sting(&|=|$)/.test(q),ls=null,ss=null,t0=0;
@@ -537,7 +539,7 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
   <div class="mast">
     <img src="/logo.png" alt="BetSweep" loading="lazy" decoding="async">
     <span class="bspth" hidden></span>
-    <p>Import your Sleeper league and the model grades it: the lineup it would start under your league's scoring, how many points you are leaving on the bench, your matchup odds, and the best free agents available. 355 players projected for Week 17. Built Tue 12/29 1:47 PM CT.</p>
+    <p>Import your Sleeper league and the model grades it: the lineup it would start under your league's scoring, how many points you are leaving on the bench, your matchup odds, and the best free agents available. 355 players projected for Week 17. Built Tue 12/29 3:57 PM CT.</p>
   </div>
   <nav class="nav" aria-label="jump to game"><a href="/boards/" class="tool">Matchup Boards</a> <a href="/team/compare/">Who should I start?</a> <a href="/trade/">Trade calculator</a> <a href="/dfs/">DFS</a></nav>
   
@@ -582,7 +584,7 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
   </div>
   <div class="msg" id="msg" hidden></div>
  </section>
- <section class="panel fzflex" id="fzflex"><h2><b>Flex calls</b> <a class="fzlk" href="/team/compare/">Compare any two ›</a></h2><p class="fzsub">Close calls where the matchup tips it, from the model's numbers for this week.</p><ul class="fzcl"><li class="fzc"><span class="fzp">WR</span><div class="fzrw fz-go"><div class="fzn"><b>Harrison Wallace III<i class="fzt st">Start</i></b><small>over Garrett Wilson</small></div><div class="fzpt"><b>12.6</b><small>vs 10.8</small></div></div><p>ARI vs LV. Strength of schedule trims Wilson 1.0 points.</p></li><li class="fzc"><span class="fzp">WR</span><div class="fzrw fz-go"><div class="fzn"><b>Rome Odunze<i class="fzt st">Start</i></b><small>over Jalen Coker</small></div><div class="fzpt"><b>11.8</b><small>vs 10.0</small></div></div><p>CHI vs DET. Strength of schedule trims Coker 0.6 points.</p></li><li class="fzc"><span class="fzp">RB</span><div class="fzrw fz-go"><div class="fzn"><b>Rhamondre Stevenson<i class="fzt st">Start</i></b><small>over Breece Hall</small></div><div class="fzpt"><b>12.8</b><small>vs 12.2</small></div></div><p>NE vs DEN. Strength of schedule trims Hall 0.7 points.</p></li></ul></section>
+ <section class="panel fzflex" id="fzflex"><h2><b>Flex calls</b> <a class="fzlk" href="/team/compare/">Compare any two ›</a></h2><p class="fzsub">Close calls where the matchup tips it, from the model's numbers for this week.</p><ul class="fzcl"><li class="fzc"><span class="fzp">WR</span><div class="fzrw fz-go"><div class="fzn"><b>Rome Odunze<i class="fzt st">Start</i></b><small>over Garrett Wilson</small></div><div class="fzpt"><b>11.5</b><small>vs 10.5</small></div></div><p>CHI vs DET. Strength of schedule trims Wilson 1.0 points.</p></li><li class="fzc"><span class="fzp">WR</span><div class="fzrw fz-go"><div class="fzn"><b>Malik Nabers<i class="fzt st">Start</i></b><small>over Tetairoa McMillan</small></div><div class="fzpt"><b>15.2</b><small>vs 13.8</small></div></div><p>NYG vs DAL. Strength of schedule trims McMillan 0.8 points.</p></li><li class="fzc"><span class="fzp">RB</span><div class="fzrw fz-go"><div class="fzn"><b>Rhamondre Stevenson<i class="fzt st">Start</i></b><small>over Breece Hall</small></div><div class="fzpt"><b>12.7</b><small>vs 12.2</small></div></div><p>NE vs DEN. Strength of schedule trims Hall 0.7 points.</p></li></ul></section>
  <div id="out" hidden>
   <div id="tmTabs"></div>
   <div data-tab="lineup">
@@ -631,7 +633,7 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
   </div>
  </div>
 </div>
-<script src="/team/data-e32894ee19d0.js"></script>
+<script src="/team/data-fd39bf009705.js"></script>
 <script>
 (function(){
   function $(s, r){ return (r || document).querySelector(s); }
@@ -1966,8 +1968,10 @@ document.addEventListener('click', function(e){
         + (big ? '' : '<div class="sdkd">' + pages.map(function(pg, j){ return '<button type="button" data-pg="' + j + '" aria-label="' + pg[0] + '" aria-current="' + (j === 0) + '"><i></i></button>'; }).join('') + '</div>');
       var qs = dk.querySelector('.sdkqs'); if(qs) qs.scrollLeft = S.qsx != null ? S.qsx : qs.scrollWidth; S.qsx = null;
       var p = dk.querySelector('.sdkp'); if(sx) p.scrollLeft = sx; var cn = dk.querySelector('.sdkc'), con = cn && cn.querySelector('[aria-pressed="true"]'); if(cn){ if(csx) cn.scrollLeft = csx; if(con && (con.offsetLeft < cn.scrollLeft || con.offsetLeft + con.offsetWidth > cn.scrollLeft + cn.clientWidth - 24)) cn.scrollLeft = Math.max(0, con.offsetLeft - 40); }
-      var mark = function(){ var pg = Math.round(p.scrollLeft / Math.max(1, p.clientWidth)); dk.querySelectorAll('[data-pg]').forEach(function(b){ b.setAttribute('aria-current', +b.dataset.pg === pg ? 'true' : 'false'); }); };
-      if(sx) mark(); p.addEventListener('scroll', mark, {passive: true});
+      var mark = function(){ var pg = Math.round(p.scrollLeft / Math.max(1, p.clientWidth)); dk.querySelectorAll('[data-pg]').forEach(function(b){ b.setAttribute('aria-current', +b.dataset.pg === pg ? 'true' : 'false'); });
+      /* 12/29 (owner's phone: a tall blank under "Share this view to a chat"): the pages sat side by side at the tallest one's height. In the board's own panel the pager is as tall as the page showing */
+      var sec = p.children[pg]; if(sec && !dk.classList.contains('big')){ var h = sec.offsetHeight; if(h > 0 && p.__h !== h){ p.__h = h; p.style.height = h + 'px'; } } };
+      mark(); p.addEventListener('scroll', mark, {passive: true});
     }
     /* owner 12/22 4:42 PM CT ("Please work on ALL items"; A4: "Individual player projections ... Custom research charts ... Each graphic
        should automatically inherit your branding and link back to the relevant page"): Share on a deck makes a picture of what is on it.
