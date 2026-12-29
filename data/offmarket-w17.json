@@ -1,0 +1,17 @@
+{
+ "week": 17,
+ "legs": {
+  "Justin Herbert|Rushing Yards|50": {
+   "pl": "Justin Herbert",
+   "m": "Rushing Yards",
+   "ln": 50.0,
+   "g": "KC-LAC",
+   "fd": 680.0,
+   "dk": 476.0,
+   "hr": 525.0,
+   "gap": 3.2,
+   "p": 0.1149,
+   "seen": "2026-12-29 6:48"
+  }
+ }
+}
