@@ -1,60 +1,8 @@
 {
  "news": [],
  "week": 17,
- "built": "Wed 12/30 9:22 AM",
- "checked": "2026-12-30T16:12:21Z",
- "legs_checked": 1393,
- "moves": [
-  {
-   "key": "Justice Hill|Longest Reception|15",
-   "pl": "Justice Hill",
-   "m": "Longest Reception",
-   "ln": 15.0,
-   "gid": "BAL-CIN",
-   "ko": 1798766100000,
-   "built": 220,
-   "now": 160.0,
-   "pts": 7.2,
-   "p": 0.2776,
-   "value": false,
-   "dir": "SHORTENED",
-   "tier": "",
-   "pulled": "2026-12-30 9:48",
-   "detail": "Justice Hill long rec 15+: FanDuel +220 at build -> +160 now (+7.2 implied pts toward the model)"
-  },
-  {
-   "key": "Isaac TeSlaa|Longest Reception|20",
-   "pl": "Isaac TeSlaa",
-   "m": "Longest Reception",
-   "ln": 20.0,
-   "gid": "CHI-DET",
-   "ko": 1799011500000,
-   "built": 220,
-   "now": 310.0,
-   "pts": -6.9,
-   "p": 0.2754,
-   "value": false,
-   "dir": "DRIFTED",
-   "tier": "",
-   "pulled": "2026-12-30 9:48",
-   "detail": "Isaac TeSlaa long rec 20+: FanDuel +220 at build -> +310 now (-6.9 implied pts against us)"
-  },
-  {
-   "key": "Isaac TeSlaa|Receiving Yards|5",
-   "pl": "Isaac TeSlaa",
-   "m": "Receiving Yards",
-   "ln": 5.0,
-   "gid": "CHI-DET",
-   "ko": 1799011500000,
-   "built": -235,
-   "now": -198.0,
-   "pts": -3.7,
-   "p": 0.712,
-   "value": true,
-   "dir": "DRIFTED",
-   "tier": "",
-   "pulled": "2026-12-30 9:48",
-   "detail": "Isaac TeSlaa rec yds 5+: FanDuel -235 at build -> -198 now (-3.7 implied pts against us)"
-  }
- ]
+ "built": "Wed 12/30 9:54 AM",
+ "checked": "2026-12-30T16:42:22Z",
+ "legs_checked": 1421,
+ "moves": []
 }
