@@ -2,8 +2,8 @@
  "news": [],
  "week": 17,
  "built": "Wed 12/30 6:22 AM",
- "checked": "2026-12-30T14:42:24Z",
- "legs_checked": 683,
+ "checked": "2026-12-30T15:12:29Z",
+ "legs_checked": 681,
  "moves": [
   {
    "key": "Jared Goff|Passing TDs|2",
@@ -19,8 +19,42 @@
    "value": true,
    "dir": "DRIFTED",
    "tier": "",
-   "pulled": "2026-12-30 7:48",
+   "pulled": "2026-12-30 8:48",
    "detail": "Jared Goff Passing TDs 2+: FanDuel -132 at build -> +106 now (-8.4 implied pts against us)"
+  },
+  {
+   "key": "Chig Okonkwo|Longest Reception|20",
+   "pl": "Chig Okonkwo",
+   "m": "Longest Reception",
+   "ln": 20.0,
+   "gid": "JAX-WAS",
+   "ko": 1798925400000,
+   "built": 170,
+   "now": 240.0,
+   "pts": -7.6,
+   "p": 0.3328,
+   "value": false,
+   "dir": "DRIFTED",
+   "tier": "",
+   "pulled": "2026-12-30 8:48",
+   "detail": "Chig Okonkwo long rec 20+: FanDuel +170 at build -> +240 now (-7.6 implied pts against us)"
+  },
+  {
+   "key": "Ja'Kobi Lane|Longest Reception|30",
+   "pl": "Ja'Kobi Lane",
+   "m": "Longest Reception",
+   "ln": 30.0,
+   "gid": "BAL-CIN",
+   "ko": 1798766100000,
+   "built": 330,
+   "now": 230.0,
+   "pts": 7.0,
+   "p": 0.2142,
+   "value": false,
+   "dir": "SHORTENED",
+   "tier": "",
+   "pulled": "2026-12-30 8:48",
+   "detail": "Ja'Kobi Lane long rec 30+: FanDuel +330 at build -> +230 now (+7.0 implied pts toward the model)"
   },
   {
    "key": "Courtland Sutton|Under Receptions|2",
@@ -36,7 +70,7 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-12-30 7:48",
+   "pulled": "2026-12-30 8:48",
    "detail": "Courtland Sutton under rec 1.5: FanDuel -136 at build -> -180 now (+6.7 implied pts toward the model)"
   },
   {
@@ -53,7 +87,7 @@
    "value": false,
    "dir": "DRIFTED",
    "tier": "",
-   "pulled": "2026-12-30 7:48",
+   "pulled": "2026-12-30 8:48",
    "detail": "Mike Gesicki long rec 20+: FanDuel +220 at build -> +300 now (-6.2 implied pts against us)"
   },
   {
@@ -70,7 +104,7 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-12-30 7:48",
+   "pulled": "2026-12-30 8:48",
    "detail": "Charlie Kolar under rec 2.5: FanDuel -125 at build -> -160 now (+6.0 implied pts toward the model)"
   },
   {
@@ -87,25 +121,8 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-12-30 7:48",
+   "pulled": "2026-12-30 8:48",
    "detail": "Tee Higgins anytime TD: FanDuel +105 at build -> -120 now (+5.8 implied pts toward the model)"
-  },
-  {
-   "key": "Ja'Kobi Lane|Longest Reception|30",
-   "pl": "Ja'Kobi Lane",
-   "m": "Longest Reception",
-   "ln": 30.0,
-   "gid": "BAL-CIN",
-   "ko": 1798766100000,
-   "built": 330,
-   "now": 250.0,
-   "pts": 5.3,
-   "p": 0.2142,
-   "value": false,
-   "dir": "SHORTENED",
-   "tier": "",
-   "pulled": "2026-12-30 7:48",
-   "detail": "Ja'Kobi Lane long rec 30+: FanDuel +330 at build -> +250 now (+5.3 implied pts toward the model)"
   },
   {
    "key": "Josh Downs|Under Receptions|4",
@@ -121,7 +138,7 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-12-30 7:48",
+   "pulled": "2026-12-30 8:48",
    "detail": "Josh Downs under rec 3.5: FanDuel -140 at build -> -174 now (+5.2 implied pts toward the model)"
   },
   {
@@ -138,7 +155,7 @@
    "value": false,
    "dir": "DRIFTED",
    "tier": "",
-   "pulled": "2026-12-30 7:48",
+   "pulled": "2026-12-30 8:48",
    "detail": "Chuba Hubbard rec yds 20+: FanDuel -114 at build -> +108 now (-5.2 implied pts against us)"
   },
   {
@@ -155,7 +172,7 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-12-30 7:48",
+   "pulled": "2026-12-30 8:48",
    "detail": "Chuba Hubbard under rec yds 19.5: FanDuel -114 at build -> -140 now (+5.1 implied pts toward the model)"
   },
   {
@@ -172,7 +189,7 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-12-30 7:48",
+   "pulled": "2026-12-30 8:48",
    "detail": "Joe Burrow rush yds 10+: FanDuel +134 at build -> +110 now (+4.9 implied pts toward the model)"
   },
   {
@@ -189,7 +206,7 @@
    "value": false,
    "dir": "DRIFTED",
    "tier": "",
-   "pulled": "2026-12-30 7:48",
+   "pulled": "2026-12-30 8:48",
    "detail": "Jalen McMillan anytime TD: FanDuel +550 at build -> +850 now (-4.9 implied pts against us)"
   },
   {
@@ -206,8 +223,25 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-12-30 7:48",
+   "pulled": "2026-12-30 8:48",
    "detail": "DeMario Douglas rec yds 10+: FanDuel -250 at build -> -320 now (+4.8 implied pts toward the model)"
+  },
+  {
+   "key": "Rhamondre Stevenson|Longest Reception|20",
+   "pl": "Rhamondre Stevenson",
+   "m": "Longest Reception",
+   "ln": 20.0,
+   "gid": "DEN-NE",
+   "ko": 1799025600000,
+   "built": 310,
+   "now": 410.0,
+   "pts": -4.8,
+   "p": 0.216,
+   "value": false,
+   "dir": "DRIFTED",
+   "tier": "",
+   "pulled": "2026-12-30 8:48",
+   "detail": "Rhamondre Stevenson long rec 20+: FanDuel +310 at build -> +410 now (-4.8 implied pts against us)"
   },
   {
    "key": "Andrei Iosivas|Anytime TD|1",
@@ -223,25 +257,8 @@
    "value": false,
    "dir": "DRIFTED",
    "tier": "",
-   "pulled": "2026-12-30 7:48",
+   "pulled": "2026-12-30 8:48",
    "detail": "Andrei Iosivas anytime TD: FanDuel +270 at build -> +350 now (-4.8 implied pts against us)"
-  },
-  {
-   "key": "Ja'Kobi Lane|Under Receptions|4",
-   "pl": "Ja'Kobi Lane",
-   "m": "Under Receptions",
-   "ln": 3.5,
-   "gid": "BAL-CIN",
-   "ko": 1798766100000,
-   "built": -114,
-   "now": 106.0,
-   "pts": -4.7,
-   "p": 0.577,
-   "value": true,
-   "dir": "DRIFTED",
-   "tier": "",
-   "pulled": "2026-12-30 7:48",
-   "detail": "Ja'Kobi Lane under rec 3.5: FanDuel -114 at build -> +106 now (-4.7 implied pts against us)"
   },
   {
    "key": "DeMario Douglas|Receptions|4",
@@ -257,7 +274,7 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-12-30 7:48",
+   "pulled": "2026-12-30 8:48",
    "detail": "DeMario Douglas rec 4+: FanDuel +470 at build -> +350 now (+4.7 implied pts toward the model)"
   },
   {
@@ -274,7 +291,7 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-12-30 7:48",
+   "pulled": "2026-12-30 8:48",
    "detail": "Joe Burrow anytime TD: FanDuel +600 at build -> +430 now (+4.6 implied pts toward the model)"
   },
   {
@@ -291,25 +308,8 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-12-30 7:48",
+   "pulled": "2026-12-30 8:48",
    "detail": "Josh Jacobs rush yds 40+: FanDuel -420 at build -> -580 now (+4.5 implied pts toward the model)"
-  },
-  {
-   "key": "Rhamondre Stevenson|Longest Reception|20",
-   "pl": "Rhamondre Stevenson",
-   "m": "Longest Reception",
-   "ln": 20.0,
-   "gid": "DEN-NE",
-   "ko": 1799025600000,
-   "built": 310,
-   "now": 400.0,
-   "pts": -4.4,
-   "p": 0.216,
-   "value": false,
-   "dir": "DRIFTED",
-   "tier": "",
-   "pulled": "2026-12-30 7:48",
-   "detail": "Rhamondre Stevenson long rec 20+: FanDuel +310 at build -> +400 now (-4.4 implied pts against us)"
   },
   {
    "key": "Matthew Stafford|Passing TDs|2",
@@ -325,25 +325,8 @@
    "value": false,
    "dir": "DRIFTED",
    "tier": "",
-   "pulled": "2026-12-30 7:48",
+   "pulled": "2026-12-30 8:48",
    "detail": "Matthew Stafford Passing TDs 2+: FanDuel +106 at build -> +126 now (-4.3 implied pts against us)"
-  },
-  {
-   "key": "DeMario Douglas|Longest Reception|10",
-   "pl": "DeMario Douglas",
-   "m": "Longest Reception",
-   "ln": 10.0,
-   "gid": "DEN-NE",
-   "ko": 1799025600000,
-   "built": -190,
-   "now": -230.0,
-   "pts": 4.2,
-   "p": 0.6353,
-   "value": false,
-   "dir": "SHORTENED",
-   "tier": "",
-   "pulled": "2026-12-30 7:48",
-   "detail": "DeMario Douglas long rec 10+: FanDuel -190 at build -> -230 now (+4.2 implied pts toward the model)"
   },
   {
    "key": "Matthew Golden|Receiving Yards|60",
@@ -359,7 +342,7 @@
    "value": true,
    "dir": "DRIFTED",
    "tier": "",
-   "pulled": "2026-12-30 7:48",
+   "pulled": "2026-12-30 8:48",
    "detail": "Matthew Golden rec yds 60+: FanDuel -120 at build -> -102 now (-4.1 implied pts against us)"
   },
   {
@@ -376,8 +359,25 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-12-30 7:48",
+   "pulled": "2026-12-30 8:48",
    "detail": "Tee Higgins long rec 20+: FanDuel -280 at build -> -350 now (+4.1 implied pts toward the model)"
+  },
+  {
+   "key": "Omarion Hampton|Longest Reception|10",
+   "pl": "Omarion Hampton",
+   "m": "Longest Reception",
+   "ln": 10.0,
+   "gid": "KC-LAC",
+   "ko": 1798938000000,
+   "built": 165,
+   "now": 140.0,
+   "pts": 3.9,
+   "p": 0.3453,
+   "value": false,
+   "dir": "SHORTENED",
+   "tier": "",
+   "pulled": "2026-12-30 8:48",
+   "detail": "Omarion Hampton long rec 10+: FanDuel +165 at build -> +140 now (+3.9 implied pts toward the model)"
   },
   {
    "key": "Sam LaPorta|Anytime TD|1",
@@ -393,8 +393,42 @@
    "value": false,
    "dir": "DRIFTED",
    "tier": "",
-   "pulled": "2026-12-30 7:48",
+   "pulled": "2026-12-30 8:48",
    "detail": "Sam LaPorta anytime TD: FanDuel +200 at build -> +240 now (-3.9 implied pts against us)"
+  },
+  {
+   "key": "Omarion Hampton|Receiving Yards|20",
+   "pl": "Omarion Hampton",
+   "m": "Receiving Yards",
+   "ln": 20.0,
+   "gid": "KC-LAC",
+   "ko": 1798938000000,
+   "built": 290,
+   "now": 240.0,
+   "pts": 3.8,
+   "p": 0.256,
+   "value": false,
+   "dir": "SHORTENED",
+   "tier": "",
+   "pulled": "2026-12-30 8:48",
+   "detail": "Omarion Hampton rec yds 20+: FanDuel +290 at build -> +240 now (+3.8 implied pts toward the model)"
+  },
+  {
+   "key": "Ja'Kobi Lane|Receiving Yards|100",
+   "pl": "Ja'Kobi Lane",
+   "m": "Receiving Yards",
+   "ln": 100.0,
+   "gid": "BAL-CIN",
+   "ko": 1798766100000,
+   "built": 920,
+   "now": 640.0,
+   "pts": 3.7,
+   "p": 0.0766,
+   "value": false,
+   "dir": "SHORTENED",
+   "tier": "",
+   "pulled": "2026-12-30 8:48",
+   "detail": "Ja'Kobi Lane rec yds 100+: FanDuel +920 at build -> +640 now (+3.7 implied pts toward the model)"
   },
   {
    "key": "Bhayshul Tuten|Anytime TD|1",
@@ -410,7 +444,7 @@
    "value": false,
    "dir": "DRIFTED",
    "tier": "",
-   "pulled": "2026-12-30 7:48",
+   "pulled": "2026-12-30 8:48",
    "detail": "Bhayshul Tuten anytime TD: FanDuel -145 at build -> -125 now (-3.6 implied pts against us)"
   },
   {
@@ -427,7 +461,7 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-12-30 7:48",
+   "pulled": "2026-12-30 8:48",
    "detail": "Nico Collins under rec 4.5: FanDuel -118 at build -> -136 now (+3.5 implied pts toward the model)"
   },
   {
@@ -444,8 +478,25 @@
    "value": false,
    "dir": "DRIFTED",
    "tier": "",
-   "pulled": "2026-12-30 7:48",
+   "pulled": "2026-12-30 8:48",
    "detail": "Trevor Lawrence Passing TDs 3+: FanDuel +300 at build -> +360 now (-3.3 implied pts against us)"
+  },
+  {
+   "key": "DeMario Douglas|Longest Reception|10",
+   "pl": "DeMario Douglas",
+   "m": "Longest Reception",
+   "ln": 10.0,
+   "gid": "DEN-NE",
+   "ko": 1799025600000,
+   "built": -190,
+   "now": -220.0,
+   "pts": 3.2,
+   "p": 0.6353,
+   "value": false,
+   "dir": "SHORTENED",
+   "tier": "",
+   "pulled": "2026-12-30 8:48",
+   "detail": "DeMario Douglas long rec 10+: FanDuel -190 at build -> -220 now (+3.2 implied pts toward the model)"
   },
   {
    "key": "Jameson Williams|Anytime TD|1",
@@ -461,42 +512,25 @@
    "value": false,
    "dir": "DRIFTED",
    "tier": "",
-   "pulled": "2026-12-30 7:48",
+   "pulled": "2026-12-30 8:48",
    "detail": "Jameson Williams anytime TD: FanDuel +190 at build -> +220 now (-3.2 implied pts against us)"
   },
   {
-   "key": "Omarion Hampton|Longest Reception|10",
-   "pl": "Omarion Hampton",
+   "key": "Rashee Rice|Longest Reception|15",
+   "pl": "Rashee Rice",
    "m": "Longest Reception",
-   "ln": 10.0,
+   "ln": 15.0,
    "gid": "KC-LAC",
    "ko": 1798938000000,
-   "built": 165,
-   "now": 145.0,
+   "built": -240,
+   "now": -280.0,
    "pts": 3.1,
-   "p": 0.3453,
+   "p": 0.6813,
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2026-12-30 7:48",
-   "detail": "Omarion Hampton long rec 10+: FanDuel +165 at build -> +145 now (+3.1 implied pts toward the model)"
-  },
-  {
-   "key": "Ja'Kobi Lane|Receiving Yards|100",
-   "pl": "Ja'Kobi Lane",
-   "m": "Receiving Yards",
-   "ln": 100.0,
-   "gid": "BAL-CIN",
-   "ko": 1798766100000,
-   "built": 920,
-   "now": 680.0,
-   "pts": 3.0,
-   "p": 0.0766,
-   "value": false,
-   "dir": "SHORTENED",
-   "tier": "",
-   "pulled": "2026-12-30 7:48",
-   "detail": "Ja'Kobi Lane rec yds 100+: FanDuel +920 at build -> +680 now (+3.0 implied pts toward the model)"
+   "pulled": "2026-12-30 8:48",
+   "detail": "Rashee Rice long rec 15+: FanDuel -240 at build -> -280 now (+3.1 implied pts toward the model)"
   }
  ]
 }
