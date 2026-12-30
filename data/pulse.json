@@ -1,1 +1,1 @@
-{"v":1,"at":"2026-12-30T04:46:49Z","started":"2026-12-30T04:42:56Z","publish":"changed","week":17,"result":"0 props or main lines moved (the bar is 3); /nba/ and /epl/ and /cfb/ and /cbb/ changed, so only that was copied","moved":0,"bar":3,"copied":4,"previews":["nba","epl","cfb","cbb"],"gen":"edb78f1"}
+{"v":1,"at":"2026-12-30T05:41:59Z","started":"2026-12-30T05:38:06Z","publish":"changed","week":17,"result":"built, checked and copied into the clone","moved":3,"bar":3,"copied":110,"previews":["nba","cfb","cbb"],"gen":"edb78f1"}
