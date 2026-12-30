@@ -130,3 +130,6 @@
   if(/^#errtest$/i.test(location.hash)) addEventListener('load', function(){ setTimeout(function(){ throw new Error('BetSweep error tracking test (' + path + ')'); }, 1500); });
   var sc = document.createElement('script'); sc.src = 'https://js.sentry-cdn.com/c990af49cd4bf0cee9b57d945a12af03.min.js'; sc.crossOrigin = 'anonymous'; sc.async = true; document.head.appendChild(sc);
 }catch(e){} })();
+
+(function(){var L=[].slice.call(document.querySelectorAll('.pk li')),n=0;L.forEach(function(x){if(+x.getAttribute('data-ko')<=Date.now())x.hidden=true;else n++});
+if(L.length&&!n){document.querySelector('.pk').hidden=true;document.getElementById('none').hidden=false}})();
