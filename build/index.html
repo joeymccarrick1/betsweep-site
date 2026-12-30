@@ -102,10 +102,10 @@ aside.bslip .bswatch{display:flex;align-items:center;justify-content:center;gap:
 .stdk .sdkh{display:flex;align-items:center;gap:8px;padding:8px 8px 4px 12px} .stdk .sdkh b{flex:1;min-width:0;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stdk .sdkh b small{font-weight:500;color:var(--mute);font-size:12px;margin-left:4px}
 .stdk .sdkx{flex:none;width:36px;height:36px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:16px;line-height:1;cursor:pointer}
-.stdk .sdkp{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.stdk .sdkp{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:none;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .stdk:not(.big) .sdkp{align-items:flex-start;overflow-y:hidden;transition:height .18s ease}
 @media (prefers-reduced-motion:reduce){.stdk:not(.big) .sdkp{transition:none}} .stdk .sdkp::-webkit-scrollbar{display:none}
-.stdk .sdkg{flex:0 0 100%;min-width:0;scroll-snap-align:start;padding:2px 12px 10px;box-sizing:border-box}
+.stdk .sdkg{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;padding:2px 12px 10px;box-sizing:border-box}
 .stdk svg{display:block;width:100%;height:auto;overflow:visible} .stdk .sdkup svg{width:15px;height:15px}
 .stdk svg .sdkb{fill:color-mix(in srgb,var(--mute) 38%,transparent)} .stdk svg .sdkb.hit{fill:var(--good)}
 .stdk svg .ln{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:5 4} .stdk svg text{fill:var(--ink);font-size:11px;font-family:inherit} .stdk svg text.x{fill:var(--mute);font-size:11px} .stdk svg text.lt{font-weight:700;font-size:11px}
@@ -639,7 +639,7 @@ body.compact .card:not(.expanded) > .tick:not([hidden]){display:grid}
 
 </style>
 
-<link rel="stylesheet" href="/s/site-9c840d043f.css"></head>
+<link rel="stylesheet" href="/s/site-4671f5e128.css"></head>
 <body>
 <style>#bssting{position:fixed;inset:0;z-index:2147483000;background:#121e24;display:flex;align-items:center;justify-content:center;opacity:1;transition:opacity .35s ease;cursor:pointer;-webkit-tap-highlight-color:transparent}#bssting.out{opacity:0;pointer-events:none}#bssting video,#bssting img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#121e24}#bssting img{opacity:0;transition:opacity .3s ease}#bssting.still img{opacity:1}#bssting.still video{display:none}@media (min-aspect-ratio:3/4){#bssting video,#bssting img{object-fit:contain}}#bssting span{position:absolute;left:0;right:0;bottom:calc(22px + env(safe-area-inset-bottom));text-align:center;font:600 12px/1 'IBM Plex Sans',system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:rgba(241,232,215,.45)}html.bsstinging{overflow:hidden}</style><script>(function(){try{
 var d=document,w=window,q=location.search,force=/[?&]sting(&|=|$)/.test(q),ls=null,ss=null,t0=0;
@@ -681,7 +681,7 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
   <div class="mast">
     <img src="/logo.png" alt="BetSweep" loading="lazy" decoding="async">
     <span class="bspth" hidden></span>
-    <p>Every FanDuel player prop on the Week 17 slate, priced against the model. Filter to what you like, tap legs into a slip, and see the model's fair odds for the whole parlay next to FanDuel's. Built Wed 12/30 1:39 PM CT.</p>
+    <p>Every FanDuel player prop on the Week 17 slate, priced against the model. Filter to what you like, tap legs into a slip, and see the model's fair odds for the whole parlay next to FanDuel's. Built Wed 12/30 2:43 PM CT.</p>
   </div>
   <nav class="nav" aria-label="jump to game"><a href="/boards/" class="tool">Matchup Boards</a> <a href="/trends/" class="trl">Trends</a> <a href="#g-BAL-CIN">BAL·CIN</a> <a href="#g-JAX-WAS">JAX·WAS</a> <a href="#g-KC-LAC">KC·LAC</a> <a href="#g-ATL-NO">ATL·NO</a> <a href="#g-BUF-MIA">BUF·MIA</a> <a href="#g-CAR-SEA">CAR·SEA</a> <a href="#g-CLE-IND">CLE·IND</a> <a href="#g-DAL-NYG">DAL·NYG</a> <a href="#g-LA-TB">LA·TB</a> <a href="#g-MIN-NYJ">MIN·NYJ</a> <a href="#g-PIT-TEN">PIT·TEN</a> <a href="#g-ARI-LV">ARI·LV</a> <a href="#g-CHI-DET">CHI·DET</a> <a href="#g-PHI-SF">PHI·SF</a> <a href="#g-DEN-NE">DEN·NE</a> <a href="#g-GB-HOU">GB·HOU</a></nav>
   
@@ -760,7 +760,7 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
    <details class="more2"><summary><b>How the slip is priced</b></summary>
    <p class="note" id="bknote" style="padding-top:0"></p>
    <p class="note" style="padding-top:0">DraftKings and Hard Rock load the same legs on their betslip at their price (nearest line where they don't post ours - the note above lists any). Model, edges and grading stay against FanDuel.</p>
-   <p class="note">Model % is the model's history-adjusted hit rate for that line, blended 50/50 with FanDuel's price (see "What do the numbers mean?"); book % is what FanDuel's price implies; edge is the difference in points (positive = the price pays more than the risk deserves). "Fair" prices the whole combination: legs from different games are independent, legs from the same game are linked with the model's correlations (receptions ↔ receiving yards, QB ↔ his receivers, and so on). Odds move; this page was built Wed 12/30 1:39 PM CT. Information only, not a guarantee — 21+, please bet responsibly.</p>
+   <p class="note">Model % is the model's history-adjusted hit rate for that line, blended 50/50 with FanDuel's price (see "What do the numbers mean?"); book % is what FanDuel's price implies; edge is the difference in points (positive = the price pays more than the risk deserves). "Fair" prices the whole combination: legs from different games are independent, legs from the same game are linked with the model's correlations (receptions ↔ receiving yards, QB ↔ his receivers, and so on). Odds move; this page was built Wed 12/30 2:43 PM CT. Information only, not a guarantee — 21+, please bet responsibly.</p>
    </details>
   </section>
  </aside>
@@ -788,7 +788,7 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
 .sdlg .asn{font-size:13px;color:var(--ink,#141a24)} .sdlg .asn b{font-weight:700} .sdlg .sdl{padding:8px 10px;border:1px solid var(--line,#d3cbb8);border-radius:9px;line-height:1.45} .sdlg .sdl[hidden]{display:none}
 .sdlg .msg{font-size:13px;margin-top:8px;min-height:1.2em}.sdlg .msg.err{color:#d7332a}
 </style>
-<script src="/build/data-b18835982dc4.js"></script>
+<script src="/build/data-1da3a2c09366.js"></script>
 <script>(function(D){ if(!D || !D.legs) return D; var L = D.legs, T = D.wt, K = D.kd;
   if(T) L.forEach(function(l){ if(Array.isArray(l.w)) l.w = l.w.map(function(i){ return T[i]; }).join('; '); });
   L.forEach(function(l, k){ if(l.i == null) l.i = k;
@@ -796,7 +796,7 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
       l.bk = b / 1e4; if(l.e === undefined) l.e = (Math.floor((l.p - l.bk) * 1e4 + 0.5) + K[1][k]) / 1e4; } });
   return D; })(window.__BS);</script>
 <script>setTimeout(function(){document.documentElement.classList.add("bsup")},15000)</script>
-<script>window.__BSM = "/build/data-c3cf787094ed.js";window.__BSQ = "/build/data-45209b07499d.js";</script>
+<script>window.__BSM = "/build/data-d322616a69a3.js";window.__BSQ = "/build/data-23afd3cc2fd1.js";</script>
 <script>window.__BSG = {"tr":{"BUF-MIA":2,"DAL-NYG":16,"CAR-SEA":22,"CHI-DET":32,"JAX-WAS":16,"CLE-IND":34,"GB-HOU":27,"BAL-CIN":22,"KC-LAC":26,"PHI-SF":3,"ARI-LV":14,"LA-TB":26,"PIT-TEN":8,"MIN-NYJ":29,"DEN-NE":31},"pv":{"KC-LAC":1,"CLE-IND":1,"CAR-SEA":1,"CHI-DET":1,"PIT-TEN":1,"DEN-NE":1,"GB-HOU":1,"DAL-NYG":1,"JAX-WAS":1,"BAL-CIN":1,"LA-TB":1,"PHI-SF":1,"ATL-NO":1,"MIN-NYJ":1,"BUF-MIA":1,"ARI-LV":1}};</script>
 <script>
 window.BSLive = (function(){
@@ -3206,10 +3206,13 @@ document.addEventListener('click', function(e){
         + (big ? '' : '<div class="sdkd">' + pages.map(function(pg, j){ return '<button type="button" data-pg="' + j + '" aria-label="' + pg[0] + '" aria-current="' + (j === 0) + '"><i></i></button>'; }).join('') + '</div>');
       var qs = dk.querySelector('.sdkqs'); if(qs) qs.scrollLeft = S.qsx != null ? S.qsx : qs.scrollWidth; S.qsx = null;
       var p = dk.querySelector('.sdkp'); if(sx) p.scrollLeft = sx; var cn = dk.querySelector('.sdkc'), con = cn && cn.querySelector('[aria-pressed="true"]'); if(cn){ if(csx) cn.scrollLeft = csx; if(con && (con.offsetLeft < cn.scrollLeft || con.offsetLeft + con.offsetWidth > cn.scrollLeft + cn.clientWidth - 24)) cn.scrollLeft = Math.max(0, con.offsetLeft - 40); }
-      var mark = function(){ var pg = Math.round(p.scrollLeft / Math.max(1, p.clientWidth)); dk.querySelectorAll('[data-pg]').forEach(function(b){ b.setAttribute('aria-current', +b.dataset.pg === pg ? 'true' : 'false'); });
-      /* 12/29 (owner's phone: a tall blank under "Share this view to a chat"): the pages sat side by side at the tallest one's height. In the board's own panel the pager is as tall as the page showing */
-      var sec = p.children[pg]; if(sec && !dk.classList.contains('big')){ var h = sec.offsetHeight; if(h > 0 && p.__h !== h){ p.__h = h; p.style.height = h + 'px'; } } };
-      mark(); p.addEventListener('scroll', mark, {passive: true});
+      /* 12/30 (owner's recording: a quick swipe ran past the last page to an empty panel, and the panel changed height under his finger): the dots
+         follow the swipe, the height waits for it. In the board's own panel the pager is as tall as the page showing (12/29), set once the page has come to rest */
+      var pgAt = function(){ return Math.max(0, Math.min(p.children.length - 1, Math.round(p.scrollLeft / Math.max(1, p.clientWidth)))); }, tid = 0;
+      var dots = function(){ var pg = pgAt(); dk.querySelectorAll('[data-pg]').forEach(function(b){ var v = +b.dataset.pg === pg ? 'true' : 'false'; if(b.getAttribute('aria-current') !== v) b.setAttribute('aria-current', v); }); };
+      var fit = function(){ clearTimeout(tid); if(dk.classList.contains('big')) return; var pg = pgAt(), sec = p.children[pg]; if(!sec || Math.abs(p.scrollLeft - pg * p.clientWidth) > 4) return;
+        var h = sec.offsetHeight; if(h > 0 && p.__h !== h){ p.__h = h; p.style.height = h + 'px'; } };
+      dots(); fit(); p.addEventListener('scroll', function(){ dots(); clearTimeout(tid); tid = setTimeout(fit, 140); }, {passive: true}); p.addEventListener('scrollend', fit);
     }
     /* owner 12/22 4:42 PM CT ("Please work on ALL items"; A4: "Individual player projections ... Custom research charts ... Each graphic
        should automatically inherit your branding and link back to the relevant page"): Share on a deck makes a picture of what is on it.
