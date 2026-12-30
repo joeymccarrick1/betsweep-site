@@ -1104,7 +1104,7 @@ window.bsPushKeep = window.bsPushKeep || (function(){
   var q; try{ q=new URLSearchParams(location.search); }catch(e){ return; }
   var force=q.get("holiday"), fixed=+q.get("holidaynow")||0;
   function modeAt(t){ var d=new Date(t), m=d.getMonth(), n=d.getDate();
-    return (m===11&&n>=15)?"snow":(m===0&&n===1)?"confetti":""; }
+    return (m===11&&n>=30||m===0&&n===1)?"confetti":(m===11&&n>=15)?"snow":""; }
   function clock(){ return fixed||Date.now(); }
   var mode=(force==="snow"||force==="confetti")?force:modeAt(clock());
   if(!mode) return;
