@@ -225,7 +225,7 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
 .ginfo .mkt small{color:var(--mute);font-size:11px;margin-left:3px} .ginfo .mkt.off{color:var(--warn,#c98a1b)}
 .col .nbrest{list-style:none;padding:0 14px 6px;font-size:12px;color:var(--mute)} .col .nbnone{list-style:none;padding:10px 14px;font-size:13px;color:var(--mute)}
 .col .inj.nbback span{color:var(--good)}
-.nm .nbtag{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:999px;border:1px solid var(--line);font-style:normal;font-family:var(--display);font-weight:700;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);vertical-align:middle}
+.who>.bdy{margin:0 0 0 6px} .nm .nbtag{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:999px;border:1px solid var(--line);font-style:normal;font-family:var(--display);font-weight:700;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);vertical-align:middle}
 .nm .nbtag.t-q,.nm .nbtag.t-d{border-color:var(--warn,#c98a1b);color:var(--warn,#c98a1b)}
 .sl .mu .nbg{background:none !important;color:var(--mute);padding-left:0}
 /* 12/2: the matchup on a player's row (points: his team's rank at his position vs what the other side allows it), the team line by
@@ -334,7 +334,7 @@ body.compact .card:not(.expanded) > .eplmk{display:grid} body.compact .card:not(
 @keyframes sdkslide{from{transform:translateY(var(--dy,0))}to{transform:none}}
 @keyframes sdkup{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @keyframes sdkpop{from{opacity:0;transform:translateX(6px)}to{opacity:1;transform:none}}
-</style>
+.bdy{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 8px 0 6px;margin:2px 6px 2px 0;border-radius:999px;background:#F2C14E;color:#1B2333;font:700 11px/1 var(--body,inherit);letter-spacing:.02em;white-space:nowrap;vertical-align:middle}.bdy svg{width:12px;height:12px;flex:none}.bdyl{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:9px 12px;border-radius:10px;border:1px solid var(--line);border-left:4px solid #F2C14E;font-size:14px;line-height:1.35;color:var(--ink)}</style>
 <style>
 .rp-cells{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:12px 0 4px}
 .rp-cells div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card,transparent)}
