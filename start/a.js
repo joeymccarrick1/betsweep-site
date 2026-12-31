@@ -101,7 +101,8 @@
     return o; }
   document.addEventListener('click', function(e){ var a = e.target && e.target.closest && e.target.closest('a[href]'); if(!a || a.__bsNudged) return;   // tgnudge.py: the replay of a held tap was already counted
     var bk = (a.getAttribute('href') || '').match(/^https?:\/\/[^\/]*(fanduel|draftkings|betmgm|caesars|espnbet|fanatics|bet365|hardrock|betrivers)\./i) || (a.getAttribute('href') || '').match(/^(hardrock):\/\//i); if(!bk) return;   /* 12/29: a Hard Rock parlay is an app link (hardrock://betslip/...), and none of those taps were counted */
-    var o = slipOf(a), pm = (a.textContent || '').match(/([+-]\d{3,6})/); if(pm) o.odds = +pm[1];
+    var o = slipOf(a), tc = window.bsTails && window.bsTails.code(a); if(tc) o.slip = tc;   /* 12/30: the Riding now strip and Tailgate posts were sent with no slip */
+    var pm = (a.textContent || '').match(/([+-]\d{3,6})/); if(pm) o.odds = +pm[1];
     o.book = bk[1].toLowerCase(); o.sport = sport; o.kind = (a.closest('.sweep') || /^daily sweep/i.test(o.slip_name || '')) ? 'sweep' : (a.classList.contains('fdb') ? 'leg' : 'slip');
     send('book_tap', o); }, true);
   // a share or a copy: which betsweep.co page it pointed at (null for copied text without a link), and how

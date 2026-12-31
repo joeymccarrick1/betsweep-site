@@ -1351,3 +1351,39 @@ window.bsPushKeep = window.bsPushKeep || (function(){
   /* the page moved on while the pill was up (a post opens Tailgate, My BetSweep reloads): show the rest of it here */
   try { var p = JSON.parse(sessionStorage.getItem(K) || 'null'); if(p && p.t && +p.u > Date.now() - 1500){ show(String(p.t).slice(0, 60), Math.max(1800, +p.u - Date.now())); } else if(p) sessionStorage.removeItem(K); } catch(e){}
 })();
+
+(function(){ if(window.bsTails) return; var N = {}, asked = {}, BOOK = /^(https?:\/\/[^\/]*(fanduel|draftkings|hardrock)\.|hardrock:\/\/)/i, CODE = /^\/b\/(w\d{1,2}-\d{1,3})\/?/;
+  function off(){ try { return localStorage.getItem('bs_noan') === '1' || navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true; } catch(e){ return true; } }
+  function dev(){ try { var k = 'bs_tdev', v = localStorage.getItem(k); if(!/^[a-z0-9]{10,40}$/.test(v || '')){ var a = new Uint32Array(4); crypto.getRandomValues(a); v = [].map.call(a, function(x){ return ('000000' + x.toString(36)).slice(-7); }).join(''); localStorage.setItem(k, v); } return v; } catch(e){ return null; } }
+  function linked(box){ var l = box && box.querySelector('a[href^="/b/w"]'), m = l && CODE.exec(l.getAttribute('href')); return m ? m[1] : null; }
+  function code(el){ var x, m; if(!el || !el.closest) return null;
+    if((x = el.closest('article.post[data-id]'))) return 'p' + x.getAttribute('data-id');
+    if((x = el.closest('.hcard[id]'))) return 'w' + x.id.slice(1);
+    if((x = el.closest('.bsreel .rl-c'))){ var id = x.getAttribute('data-id') || ''; if((m = /^tg(\d+)$/.exec(id))) return 'p' + m[1]; if((m = /^hs-(\d+-\d+)$/.exec(id))) return 'w' + m[1]; return linked(document.getElementById(id)); }
+    if((x = el.closest('article.promo, article.pbtail'))) return linked(x);
+    if(el.closest('#bsdr, .bsdrov, #bslip, header, nav')) return null;   /* the reader's own betslip lies over the page: not this slip */
+    if((m = CODE.exec(location.pathname))) return m[1];
+    if(location.pathname === '/b/' && (m = /[?&]p=(\d+)/.exec(location.search))) return 'p' + m[1];
+    return null; }
+  function rpc(fn, args){ var A = window.bsAccount, C = window.__BS_ACCOUNT || {}; if(A && A.client && A.client.rpc) return Promise.resolve(A.client.rpc(fn, args)).then(function(r){ return r && !r.error ? r.data || [] : null; });
+    if(!C.url) return Promise.resolve(null);
+    return fetch(C.url + '/rest/v1/rpc/' + fn, {method: 'POST', keepalive: true, headers: {'Content-Type': 'application/json', apikey: C.key, Authorization: 'Bearer ' + C.key}, body: JSON.stringify(args)}).then(function(r){ return r.ok ? r.text().then(function(t){ return t ? JSON.parse(t) : []; }) : null; }); }
+  function css(){ if(document.getElementById('tctcss')) return; var s = document.createElement('style'); s.id = 'tctcss'; s.textContent = ".tct{display:inline-flex;vertical-align:-2px;align-items:center;gap:5px;font-family:var(--body,inherit);font-weight:600;font-size:12.5px;line-height:1.2;letter-spacing:0;text-transform:none;color:var(--mute);white-space:nowrap}.tct b{font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}.tct svg{width:14px;height:14px;flex:none;color:var(--good)}.rl-sw .tct,.rl-sw .tct b{color:#fff}.rl-sw .tct svg{color:#7fd6a4}article.promo[data-res=L] .tct,article.promo[data-live=L] .tct,article.promo.busted .tct,.hst.busted+.tctw{display:none}.hfoot .tctw{margin:0 auto 0 8px}.hfoot.tctl{flex-wrap:wrap}.hfoot.tctl .tctw:not(:empty){order:-1;flex:0 0 100%;margin:0 0 2px}"; document.head.appendChild(s); }
+  function html(c, mine){ var n = N[c]; return !n || (n < 3 && !mine) ? '' : '<span class="tct"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="6" cy="5" r="2.8"/><path d="M1 13.5c0-2.9 2.2-4.7 5-4.7s5 1.8 5 4.7z"/><circle cx="11.7" cy="5.8" r="2.1"/><path d="M12 13.5h3c0-2.4-1.3-4.1-3.6-4.2.5 1 .7 2.3.6 4.2z"/></svg><span><b>' + n + '</b> tailed ' + (mine ? 'you' : 'this') + '</span></span>'; }
+  /* the cards the build wrote: a line of their own to fill. The strip and the feed draw theirs themselves */
+  function paint(){ css(); [].forEach.call(document.querySelectorAll('article.promo, .hcard[id]'), function(c){ var h = html(code(c)), at = c.querySelector(c.matches('.hcard') ? '.hfoot .hst' : '.meta'), o = c.querySelector('.tctw'); if(!at) return;
+      if(!o){ if(!h) return; o = document.createElement('span'); o.className = 'tctw'; if(c.matches('.hcard')){ at.insertAdjacentElement('afterend', o); var w = (at.getAttribute('data-pre') || '').length > 12; at.parentNode.classList.toggle('tctl', w); } else { at.appendChild(document.createTextNode(' ')); at.appendChild(o); } }
+      if(o.__h !== h){ o.__h = h; o.innerHTML = h && !c.matches('.hcard') ? '\u00b7 ' + h : h; } }); }
+  function seen(){ var s = {}; [].forEach.call(document.querySelectorAll('article.promo:not([data-arch]), .hcard[id], .bsreel .rl-c[data-id], article.post[data-id]'), function(e){ var c = code(e); if(c) s[c] = 1; }); return Object.keys(s); }
+  function load(list){ list = (list || seen()).slice(0, 300); list.forEach(function(c){ asked[c] = 1; }); if(!list.length) return Promise.resolve();
+    return rpc('slip_tail_counts', {p_codes: list}).then(function(r){ if(!Array.isArray(r)) return; list.forEach(function(c){ delete N[c]; }); r.forEach(function(x){ N[x.code] = +x.n || 0; }); paint(); document.dispatchEvent(new CustomEvent('bs-tails')); }, function(){}); }
+  function more(){ var l = seen().filter(function(c){ return !asked[c]; }); if(l.length) load(l); }
+  function tap(e){ if(e.type === 'auxclick' && e.button !== 1) return; var a = e.target && e.target.closest && e.target.closest('a[href]'); if(!a || !BOOK.test(a.getAttribute('href') || '') || a.getAttribute('aria-disabled') === 'true') return; var c = code(a), d = c && !off() && dev(); if(!d) return;
+    rpc('slip_tail', {p_code: c, p_dev: d}).then(function(){ setTimeout(function(){ load([c]); }, 400); }, function(){}); }
+  window.bsTails = {code: code, html: html, load: load, more: more};
+  document.addEventListener('click', tap, true); document.addEventListener('auxclick', tap, true);
+  /* signed in: a poster's own count comes with the account, so ask again */
+  document.addEventListener('bs-account', function(e){ var u = e.detail && e.detail.user; if(u && window.bsTails.u !== u.id){ window.bsTails.u = u.id; load(); } });
+  function go(){ css(); setTimeout(load, 600); setTimeout(more, 3500); }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+})();
