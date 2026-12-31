@@ -156,6 +156,18 @@
    "gap": 3.1,
    "p": 0.0863,
    "seen": "2026-12-31 6:48"
+  },
+  "Tee Higgins|Receiving Yards|80": {
+   "pl": "Tee Higgins",
+   "m": "Receiving Yards",
+   "ln": 80.0,
+   "g": "BAL-CIN",
+   "fd": 136.0,
+   "dk": 120.0,
+   "hr": 120.0,
+   "gap": 3.1,
+   "p": 0.424,
+   "seen": "2026-12-31 15:47"
   }
  }
 }
