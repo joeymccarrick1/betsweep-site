@@ -590,7 +590,7 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
   <div class="mast">
     <img src="/logo.png" alt="BetSweep" loading="lazy" decoding="async">
     <span class="bspth" hidden></span><style>.bsttl{display:block;position:relative;flex:none;max-width:100%;line-height:0}.bsttl svg{display:block;width:100%;height:auto;overflow:visible}.bsvh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.mast h1 b.bsttlb{display:block;margin-top:4px}</style>
-    <p>What the model likes that has not happened yet. Every tracked Week 17 leg against the live box score, with the model's chance from here. Built Thu 12/31 3:23 PM CT.</p>
+    <p>What the model likes that has not happened yet. Every tracked Week 17 leg against the live box score, with the model's chance from here. Built Thu 12/31 3:43 PM CT.</p>
   </div>
   <nav class="nav" aria-label="jump to game"><a href="/build/" class="tool">Every Bet</a> <a href="#lv-BAL-CIN">CIN·BAL</a> <a href="#lv-JAX-WAS">JAX·WAS</a> <a href="#lv-KC-LAC">LAC·KC</a> <a href="#lv-ATL-NO">ATL·NO</a> <a href="#lv-BUF-MIA">MIA·BUF</a> <a href="#lv-CAR-SEA">CAR·SEA</a> <a href="#lv-CLE-IND">CLE·IND</a> <a href="#lv-DAL-NYG">DAL·NYG</a> <a href="#lv-LA-TB">TB·LA</a> <a href="#lv-MIN-NYJ">NYJ·MIN</a> <a href="#lv-PIT-TEN">TEN·PIT</a> <a href="#lv-ARI-LV">ARI·LV</a> <a href="#lv-CHI-DET">CHI·DET</a> <a href="#lv-PHI-SF">SF·PHI</a> <a href="#lv-DEN-NE">NE·DEN</a> <a href="#lv-GB-HOU">GB·HOU</a></nav>
   
@@ -609,8 +609,8 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
  <div id="lvdrill" hidden></div>
 
 </div>
-<script src="/live/data-b3ce047cd6eb.js"></script>
-<script>window.__LVM = "/live/data-d9938cfd7fda.js";</script>
+<script src="/live/data-f7fb9335d03b.js"></script>
+<script>window.__LVM = "/live/data-635c421cdd0b.js";</script>
 <script>
 window.BSLive = (function(){
   var ESPN = {WSH:'WAS', LAR:'LA'};
@@ -1933,7 +1933,7 @@ function lvApp(){
       if(s.st === 'in' && SUMM[gid]){ try { sit = gamecast(gid); } catch(gcErr){ sit = ''; try { console.error('BetSweep gamecast ' + gid, gcErr); } catch(e){} } }
       var notes = '';
       if(isOpen && s.st !== 'pre'){ var nov = (gid + '|notes') in OPEN ? OPEN[gid + '|notes'] : false; notes = '<h4 class="subtog" data-g="' + gid + '|notes" aria-expanded="' + nov + '">Pregame notes<i>' + (nov ? '▴' : '▾') + '</i></h4>' + (nov ? details(g, s) : ''); }
-      var sec = '<section class="lg2 ' + (s.st === 'in' ? 'live' : s.st) + (rzb ? ' inrz' : '') + (g.info && g.info.po ? ' atpo' : '') + (isOpen ? ' open' : '') + '" id="lv-' + gid + '">' + head + (isOpen ? (s.st === 'pre' ? details(g, s) + simStrip(gid) : '') + sit + drill + teamBar + body + notes : '') + '</section>';
+      var sec = '<section class="lg2 ' + (s.st === 'in' ? 'live' : s.st) + (rzb ? ' inrz' : '') + (g.info && g.info.po ? ' atpo' : '') + (isOpen ? ' open' : '') + '" id="lv-' + gid + '">' + head + (isOpen ? (s.st === 'pre' ? details(g, s) + simStrip(gid) : '') + (s.st === 'in' && window.BSLV ? '<button type="button" class="lvgo" data-sp="nfl" data-g="' + gid + '" data-nm="' + gid.replace('-', ' @ ') + '"><i class="lvt">LIVE</i> Bet this game live</button>' : '') + sit + drill + teamBar + body + notes : '') + '</section>';
       if(s.st === 'post') FIN.push([gid, sec, hit.length, dead.length, open.length]); else if(s.st === 'pre' && liveG.length && !favG(gid)) UP.push([gid, sec, g]); else parts.push([gid, sec]);
     });
     if(liveG.length){ var ri = -1, gi = -1; parts.forEach(function(p, i){ if(p[0] === 'ride') ri = i; else if(gi < 0 && liveG.indexOf(p[0]) >= 0) gi = i; });
