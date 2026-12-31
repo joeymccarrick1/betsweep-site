@@ -541,7 +541,7 @@ ul.chg{list-style:none;margin:0;padding:0} ul.chg li{display:grid;grid-template-
 
 <link rel="stylesheet" href="/s/site-d6bda6c0b6.css"></head>
 <body>
-<style>#bssting{position:fixed;inset:0;z-index:2147483000;background:#121e24;display:flex;align-items:center;justify-content:center;opacity:1;transition:opacity .35s ease;cursor:pointer;-webkit-tap-highlight-color:transparent}#bssting.out{opacity:0;pointer-events:none}#bssting video,#bssting img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#121e24}#bssting img{opacity:0;transition:opacity .3s ease}#bssting.still img{opacity:1}#bssting.still video{display:none}#bssting:before{content:'';position:absolute;inset:0;background:#121e24;z-index:1}#bssting.on:before{display:none}#bssting img,#bssting span{z-index:2}#bssting video::-webkit-media-controls,#bssting video::-webkit-media-controls-start-playback-button{display:none!important;-webkit-appearance:none}@media (min-aspect-ratio:3/4){#bssting video,#bssting img{object-fit:contain}}#bssting span{position:absolute;left:0;right:0;bottom:calc(22px + env(safe-area-inset-bottom));text-align:center;font:600 12px/1 'IBM Plex Sans',system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:rgba(241,232,215,.45)}html.bsstinging{overflow:hidden}</style><script>(function(){try{
+<style>#bssting{position:fixed;inset:0;z-index:2147483000;background:#121e24;display:flex;align-items:center;justify-content:center;opacity:1;transition:opacity .35s ease;cursor:pointer;-webkit-tap-highlight-color:transparent}#bssting.out{opacity:0;pointer-events:none}#bssting video,#bssting img,#bssting canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#bssting video,#bssting img{background:#121e24}#bssting img{opacity:0;transition:opacity .3s ease}#bssting.still img{opacity:1}#bssting.still video{display:none}#bssting:before{content:'';position:absolute;inset:0;background:#121e24;z-index:1}#bssting.on:before{display:none}#bssting img,#bssting canvas,#bssting span{z-index:2}#bssting.film img{transition:none}#bssting video::-webkit-media-controls,#bssting video::-webkit-media-controls-start-playback-button{display:none!important;-webkit-appearance:none}@media (min-aspect-ratio:3/4){#bssting video,#bssting img,#bssting canvas{object-fit:contain}}#bssting span{position:absolute;left:0;right:0;bottom:calc(22px + env(safe-area-inset-bottom));text-align:center;font:600 12px/1 'IBM Plex Sans',system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:rgba(241,232,215,.45)}html.bsstinging{overflow:hidden}</style><script>(function(){try{
 var d=document,w=window,q=location.search,force=/[?&]sting(&|=|$)/.test(q),ls=null,ss=null,t0=0;
 if(!force&&(navigator.webdriver||/[?&]nosting(&|=|$)/.test(q)||/^\/b\//.test(location.pathname)))return;
 try{ls=w.localStorage;ls.getItem('bs_seen');}catch(e){ls=null;}
@@ -553,14 +553,18 @@ function show(){if(d.getElementById('bssting'))return;
 var calm=w.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 var o=d.createElement('div');o.id='bssting';o.setAttribute('aria-hidden','true');
 o.innerHTML='<img alt="">'+(calm?'':'<video muted playsinline autoplay preload="auto" disablepictureinpicture disableremoteplayback><source src="/s/brand/sting.mp4" type="video/mp4"></video>')+'<span>Tap to skip</span>';
-var v=o.querySelector('video'),i=o.firstChild,gone=0,held=0,url='',root=d.documentElement;
-function end(){if(gone)return;gone=1;o.classList.add('out');root.classList.remove('bsstinging');setTimeout(function(){o.parentNode&&o.parentNode.removeChild(o);if(url)URL.revokeObjectURL(url);},400);}
+var v=o.querySelector('video'),i=o.firstChild,gone=0,held=0,root=d.documentElement;
+function end(){if(gone)return;gone=1;o.classList.add('out');root.classList.remove('bsstinging');setTimeout(function(){o.parentNode&&o.parentNode.removeChild(o);},400);}
 function drop(){o.classList.remove('on');try{v&&v.pause();}catch(e){}}
 function still(){if(gone||held>1)return;held=2;drop();i.onload=function(){o.classList.add('still');setTimeout(end,1300);};i.onerror=end;i.src='/s/brand/sting-end.jpg';setTimeout(end,3000);}
-function moving(){if(gone||held)return;held=1;drop();if(!w.fetch||!w.URL||!URL.createObjectURL)return still();
-setTimeout(function(){if(!url)still();},1200);
-fetch('/s/brand/sting-move.webp').then(function(r){if(!r.ok)throw 0;return r.blob();}).then(function(b){if(gone||held>1)return;url=URL.createObjectURL(b);
-i.onload=function(){o.classList.add('still');setTimeout(end,4100);};i.onerror=still;i.src=url;}).catch(still);}
+function moving(){if(gone||held)return;held=1;drop();var c=d.createElement('canvas'),x=c.getContext&&c.getContext('2d'),m=new Image(),n=0,on=0;if(!x)return still();
+c.width=480;c.height=1040;
+function got(){if(++n<2||gone||held>1)return;on=1;var s=0,k=-1;setTimeout(end,4600);
+(function tick(){if(gone)return;var t=performance.now();s=s||t;var f=Math.floor((t-s)*.016);if(f>63){if(t-s>4040)return end();f=63;}
+if(f!==k){k=f;x.drawImage(m,f%8*480,(f>>3)*360,480,360,0,306,480,360);if(!c.parentNode){o.insertBefore(c,i.nextSibling);o.classList.add('still','film');}}
+requestAnimationFrame(tick);})();}
+setTimeout(function(){if(!on)still();},1200);
+i.onload=got;i.onerror=still;i.src='/s/brand/sting-end.jpg';m.onerror=still;m.onload=function(){m.decode?m.decode().then(got,still):got();};m.src='/s/brand/sting-frames.webp';}
 o.addEventListener('click',end);
 d.body.insertBefore(o,d.body.firstChild);root.classList.add('bsstinging');setTimeout(end,7000);
 if(!v){still();return;}
@@ -586,7 +590,7 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
   <div class="mast">
     <img src="/logo.png" alt="BetSweep" loading="lazy" decoding="async">
     <span class="bspth" hidden></span><style>.bsttl{display:block;position:relative;flex:none;max-width:100%;line-height:0}.bsttl svg{display:block;width:100%;height:auto;overflow:visible}.bsvh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.mast h1 b.bsttlb{display:block;margin-top:4px}</style>
-    <p>What the model likes that has not happened yet. Every tracked Week 17 leg against the live box score, with the model's chance from here. Built Thu 12/31 1:59 PM CT.</p>
+    <p>What the model likes that has not happened yet. Every tracked Week 17 leg against the live box score, with the model's chance from here. Built Thu 12/31 2:23 PM CT.</p>
   </div>
   <nav class="nav" aria-label="jump to game"><a href="/build/" class="tool">Every Bet</a> <a href="#lv-BAL-CIN">CIN·BAL</a> <a href="#lv-JAX-WAS">JAX·WAS</a> <a href="#lv-KC-LAC">LAC·KC</a> <a href="#lv-ATL-NO">ATL·NO</a> <a href="#lv-BUF-MIA">MIA·BUF</a> <a href="#lv-CAR-SEA">CAR·SEA</a> <a href="#lv-CLE-IND">CLE·IND</a> <a href="#lv-DAL-NYG">DAL·NYG</a> <a href="#lv-LA-TB">TB·LA</a> <a href="#lv-MIN-NYJ">NYJ·MIN</a> <a href="#lv-PIT-TEN">TEN·PIT</a> <a href="#lv-ARI-LV">ARI·LV</a> <a href="#lv-CHI-DET">CHI·DET</a> <a href="#lv-PHI-SF">SF·PHI</a> <a href="#lv-DEN-NE">NE·DEN</a> <a href="#lv-GB-HOU">GB·HOU</a></nav>
   
@@ -605,8 +609,8 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
  <div id="lvdrill" hidden></div>
 
 </div>
-<script src="/live/data-dc89343b82a1.js"></script>
-<script>window.__LVM = "/live/data-baa6210b1dc5.js";</script>
+<script src="/live/data-9e207b3f2aa8.js"></script>
+<script>window.__LVM = "/live/data-2eb043fff46f.js";</script>
 <script>
 window.BSLive = (function(){
   var ESPN = {WSH:'WAS', LAR:'LA'};
