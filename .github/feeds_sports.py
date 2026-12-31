@@ -846,6 +846,40 @@ def lineups_watch(now, dry=False, sleep=None, fetch=None, clock=None, ok=None):
     return bool(seen)
 
 
+# Merged code is a reason to rebuild (owner 12/30: "Change both files", on the card about publishing fixes sooner). A fix merged into the
+# generators branch waited for the next build on the clock - 33 minutes on the usual day, 96 at worst, up to three hours on a quiet one.
+# This job already checks that branch out several times an hour, so its last step compares the branch's stamp (codestamp.py there: a hash of
+# the files that can change a page) with the one the site's newest build left in data/build-status.json, and asks for a build when they
+# differ. Once per merge: a rebuild that started after the newest commit has had its try, whatever came of it, so a build that stops on
+# the new code is not asked for again and again (the clock's own runs still try it).
+def code_due(live, stamp, at, runs):
+    """(True or False, why). live: the site's build record. stamp, at: the branch's stamp and its newest commit's time. runs: the rebuild job's."""
+    if not stamp or not at: return False, "the generators branch has no stamp to compare"
+    if not (live or {}).get("code"): return False, "the site's build record has no stamp yet"
+    if live["code"] == stamp: return False, "the site is on the newest code"
+    if runs_since(runs, at): return False, "a rebuild has started since the newest merge"
+    return True, f"merged code is not on the site yet ({live['code']} -> {stamp})"
+
+
+def branch_stamp(folder="gen"):
+    """(stamp, time of the newest commit) of the generators branch as this job checked it out, or (None, None)"""
+    import subprocess
+    try:
+        a, b = subprocess.run([sys.executable, os.path.join(folder, "codestamp.py")], capture_output=True, text=True, timeout=60).stdout.split()
+        return a, dt.datetime.fromtimestamp(int(b), dt.timezone.utc)
+    except Exception: return None, None
+
+
+def code_step(dry=False, stamp=None):
+    """Ask for the site's rebuild when code_due() says so. -> True when it asked."""
+    code, at = stamp or branch_stamp(); live = _file("data", "build-status.json")
+    due, why = code_due(live, code, at, [])
+    if due: due, why = code_due(live, code, at, _runs(REBUILD))          # GitHub is asked only when the stamps differ
+    if due and not dry: github("POST", f"/actions/workflows/{REBUILD}/dispatches", {"ref": "main", "inputs": {"publish": "changed"}})
+    print(f"new code: {'rebuild asked for' if due and not dry else 'would ask for a rebuild' if due else 'nothing asked for'} - {why}")
+    return due and not dry
+
+
 def rebuild(now=None, dry=False, force=False):
     now = now or dt.datetime.now(dt.timezone.utc)
     load = lambda f: json.load(open(os.path.join(OUT, f))) if os.path.exists(os.path.join(OUT, f)) else None
@@ -857,6 +891,9 @@ def rebuild(now=None, dry=False, force=False):
     if (due or force) and not dry and not asked:
         github("POST", f"/actions/workflows/{REBUILD}/dispatches", {"ref": "main", "inputs": {"publish": "changed"}})
     print(f"nba rebuild: {'asked for' if (due or force) and not dry else ('would ask for' if due or force else 'not asked for')} - {why}" + (" (forced)" if force and not due else "") + (" (the line-ups step had already asked)" if asked and due else ""))
+    if not asked and not (due or force):          # a rebuild asked for above carries the new code with it
+        try: code_step(dry=dry)
+        except Exception as e: print(f"new code: the check failed ({type(e).__name__}: {str(e)[:120]})")
     try: lineups_watch(now, dry=dry)
     except Exception as e: print(f"line-ups: the wait failed ({type(e).__name__}: {str(e)[:120]})")
     return due
@@ -1001,6 +1038,19 @@ def selftest():
         check(w3 is False and calls == [("GET", SELF, None)], "when a run of this job is already waiting behind it, it starts no other (a newer waiting run would push that one out)")
         globals()["github"] = fake; calls.clear(); tick[0] = n0 + mins(200)
         check(lineups_watch(n0 + mins(200), sleep=nap, clock=clk, ok=True, fetch=lambda u: {}) is False and calls == [], "with no match in the window it asks nobody and starts nothing")
+        # ---- merged code (12/30)
+        L = {"code": "aaaa"}; at = n0 - mins(4)
+        check(code_due(L, "bbbb", at, [R(n0 - mins(9))])[0] is True and code_due(L, "aaaa", at, [])[0] is False, "code the site is not serving is a reason to rebuild; the same code is not, and a rebuild from before the merge does not count")
+        check([code_due(L, "bbbb", at, [x])[0] for x in (R(n0 - mins(1)), R(n0 - mins(1), "in_progress"), R(n0 - mins(1), conclusion="failure"), R(n0 - mins(1), conclusion="cancelled"))] == [False, False, False, True],
+              "a rebuild that started after the merge has had its try - done, running or failed; a cancelled one has not")
+        check(not any(code_due(*x)[0] for x in ((None, "bbbb", at, []), ({}, "bbbb", at, []), (L, None, None, []))), "no stamp on either side: nothing is asked for")
+        here_ = os.getcwd(); os.makedirs(os.path.join(td, "wk", "data")); os.chdir(os.path.join(td, "wk"))
+        try:
+            json.dump(L, open(os.path.join("data", "build-status.json"), "w")); state.update(rebuilds=[R(n0 - mins(9))]); calls.clear()
+            check(code_step(stamp=("bbbb", at)) is True and calls == [("GET", REBUILD, None), ("POST", REBUILD, {"publish": "changed"})], "with new code it looks at the rebuild job's runs, then asks once")
+            calls.clear(); check(code_step(stamp=("aaaa", at)) is False and calls == [], "on the newest code it asks GitHub nothing")
+            calls.clear(); check(code_step(dry=True, stamp=("bbbb", at)) is False and ("POST", REBUILD, {"publish": "changed"}) not in calls, "a dry run asks for nothing")
+        finally: os.chdir(here_)
     finally:
         globals()["github"] = keepg; globals()["OUT"], globals()["PREV"] = kd; shutil.rmtree(td, ignore_errors=True)
     f = fpl_trim({"teams": [{"id": 1, "code": 3, "name": "Arsenal", "short_name": "ARS"}], "events": [{"id": 12, "is_current": True, "deadline_time": "2026-11-21T11:00Z"}, {"id": 1}],

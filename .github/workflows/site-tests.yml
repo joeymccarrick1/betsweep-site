@@ -1,0 +1,98 @@
+# The page tests on what the reprice job just published (owner 12/30: "Change both files", to get merged fixes live sooner).
+# They were part of the publish until then: it waited about 25 minutes for them, though a failed test is only reported and never holds or
+# undoes a publish. Now the pages go out first and the same tests run here, split across three machines (one for the short list).
+#   started by ...... reprice.yml, right after it publishes, with the commits it used
+#   which tests ..... all of them for a full publish or new code, the short list for a price move (tests/site_tests.py on gen-overrides)
+#   the result ...... data/site-tests.json, read by /status/
+# One run at a time; when several publishes come close together, the newest waits its turn and the ones between are skipped.
+# Nothing from the private generators repo is stored or passed between machines: each one builds its own copy, and only results leave it.
+# Turn it off: Actions > site-tests > "..." > Disable workflow. Publishing goes on without it.
+name: site-tests
+on:
+  workflow_dispatch:
+    inputs:
+      ask: {description: "all = every test; changed = every test only when the code is new", type: choice, default: all, options: [all, changed]}
+      site: {description: "site commit to test (default: main)", default: ""}
+      gen: {description: "generators commit (default: gen-overrides)", default: ""}
+      mirror: {description: "sheet mirror commit (default: the newest)", default: ""}
+permissions: {contents: read}
+concurrency: {group: site-tests, cancel-in-progress: false}
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs: {mode: "${{ steps.p.outputs.mode }}", parts: "${{ steps.p.outputs.parts }}", n: "${{ steps.p.outputs.n }}", site: "${{ steps.p.outputs.site }}"}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ inputs.site || 'main' }}", path: site}
+      - uses: actions/checkout@v4
+        with: {repository: "${{ vars.ENGINE_REPO || github.repository }}", token: "${{ secrets.ENGINE_TOKEN || github.token }}", ref: "${{ inputs.gen || 'gen-overrides' }}", path: gen, persist-credentials: false}
+      - id: p
+        env: {ASK: "${{ inputs.ask }}"}
+        run: |
+          git -C site fetch -q --depth 1 origin main && git -C site show FETCH_HEAD:data/site-tests.json > last.json || echo '{}' > last.json
+          MODE=$(python3 gen/tests/site_tests.py mode --site site --last last.json --ask "$ASK")
+          if [ "$MODE" = "full" ]; then N=3; PARTS='[1,2,3]'; else N=1; PARTS='[1]'; fi
+          { echo "mode=$MODE"; echo "n=$N"; echo "parts=$PARTS"; echo "site=$(git -C site rev-parse HEAD)"; } | tee -a "$GITHUB_OUTPUT"
+  test:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy: {fail-fast: false, matrix: {part: "${{ fromJSON(needs.plan.outputs.parts) }}"}}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ needs.plan.outputs.site }}", path: site}
+      - uses: actions/checkout@v4
+        with: {repository: "${{ vars.ENGINE_REPO || github.repository }}", token: "${{ secrets.ENGINE_TOKEN || github.token }}", ref: "${{ inputs.gen || 'gen-overrides' }}", path: gen, persist-credentials: false}
+      - uses: actions/checkout@v4
+        with: {repository: "${{ vars.ENGINE_REPO || github.repository }}", token: "${{ secrets.ENGINE_TOKEN || github.token }}", ref: "${{ inputs.mirror || 'sheet-mirror' }}", path: sm, persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - id: day
+        run: echo "d=$(date -u +%F)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v4          # the reprice job's own downloads for today; this job only reads them
+        with:
+          path: |
+            gen/in/*.csv
+            gen/in/*.csv.gz
+          key: nflverse-${{ steps.day.outputs.d }}
+      - uses: actions/cache/restore@v4
+        with: {path: ~/.cache/ms-playwright, key: playwright-chromium-v1}
+      - run: |
+          pip install -q numpy scipy pillow playwright pandas
+          python -m playwright install --with-deps chromium >/dev/null || python -m playwright install chromium >/dev/null
+      # some tests compare a page with the files its build left behind (in/, out/): make them again from the same code and sheet copy, against
+      # a copy of the site so the pages being tested stay exactly as published
+      - name: Build the files the tests compare with
+        continue-on-error: true
+        run: |
+          cp -r site base
+          cd gen && python3 reprice.py --mirror ../sm/in --clone ../base --publish none --max-age 0 > ../build.log 2>&1 || { grep -E 'STOPPED|FAILED' ../build.log | tail -5; exit 1; }
+      - name: Tests
+        run: python3 gen/tests/site_tests.py run --site site --mode "${{ needs.plan.outputs.mode }}" --part "${{ matrix.part }}/${{ needs.plan.outputs.n }}" --out "part-${{ matrix.part }}.json"
+      - uses: actions/upload-artifact@v4         # test names, pass or fail, seconds
+        with: {name: "part-${{ matrix.part }}", path: "part-${{ matrix.part }}.json", retention-days: 1}
+  record:
+    needs: [plan, test]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {contents: write}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ needs.plan.outputs.site }}", path: site}
+      - uses: actions/checkout@v4
+        with: {repository: "${{ vars.ENGINE_REPO || github.repository }}", token: "${{ secrets.ENGINE_TOKEN || github.token }}", ref: "${{ inputs.gen || 'gen-overrides' }}", path: gen, persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with: {pattern: "part-*", merge-multiple: true, path: parts}
+        continue-on-error: true
+      - run: |
+          mkdir -p parts
+          git -C site fetch -q --depth 1 origin main && git -C site show FETCH_HEAD:data/site-tests.json > last.json || echo '{}' > last.json
+          python3 gen/tests/site_tests.py record --site site --last last.json --mode "${{ needs.plan.outputs.mode }}" --parts "${{ needs.plan.outputs.n }}" $(ls parts/*.json 2>/dev/null) | tee -a "$GITHUB_STEP_SUMMARY"
+          cp site/data/site-tests.json new.json; cd site
+          git config user.name BetSweep; git config user.email support@betsweep.co
+          for i in 1 2 3; do
+            git fetch -q --depth 1 origin main && git checkout -qf --detach FETCH_HEAD && cp ../new.json data/site-tests.json && git add data/site-tests.json
+            git commit -qm "Page tests $(date -u +%FT%TZ)" && git push -q origin HEAD:main && exit 0; sleep 7
+          done; exit 1

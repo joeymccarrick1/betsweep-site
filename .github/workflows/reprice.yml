@@ -8,6 +8,10 @@
 #                     so alternate-ladder noise does not earn one)
 #   on news ......... the sheet-mirror job starts this one (publish = changed) right after it writes or lifts a rule-out (12/21); the
 #                     build then publishes on the status change alone (reprice.py news_moves), whatever the price count
+#   on new code ..... the feeds-sports job starts this one (publish = changed) when merged code is not on the site yet (12/30); such a
+#                     build publishes whatever the prices did, after a check of every page
+#   the page tests .. run after the publish, in site-tests.yml, which the last step starts. They never held a publish; until 12/30 the
+#                     publish waited for them all the same (25 of a full publish's 34 minutes)
 #   Run workflow .... publish = all (a full rebuild on demand), changed (same as the schedule) or none (build and check only)
 # Turn it off: Actions > reprice > "..." > Disable workflow. The rebuild sessions keep working either way.
 name: reprice
@@ -26,7 +30,7 @@ on:
         type: choice
         default: changed
         options: [changed, all, none]
-permissions: {contents: write}
+permissions: {contents: write, actions: write}   # actions: write only so the last step can start site-tests.yml
 concurrency: {group: reprice, cancel-in-progress: false}
 jobs:
   reprice:
@@ -78,10 +82,13 @@ jobs:
           if git status --porcelain | grep -q .; then :; else echo "nothing copied"; exit 0; fi
           python3 -m http.server 8801 >/dev/null 2>&1 &
           sleep 2
-          if [ "$PUBLISH" = "all" ]; then PAGES=""; else PAGES='^/$|^/(boards|build|live|short|firsttd|beat|pairs|teasers|boost|shop|sweep|survivor|me|team|dfs)/$'; fi
+          # every page when the whole site was asked for or the code behind the pages changed; a price move alone checks the NFL pages it moves
+          CODE=$(python3 -c "import json;print(int(bool(json.load(open('../reprice.json')).get('code_moved'))))" 2>/dev/null || echo 1)
+          if [ "$PUBLISH" = "all" ] || [ "$CODE" = "1" ]; then PAGES=""; else PAGES='^/$|^/(boards|build|live|short|firsttd|beat|pairs|teasers|boost|shop|sweep|survivor|me|team|dfs)/$'; fi
           SITE="$PWD" python3 ../gen/tests/site_crawl.py $PAGES
-          python3 ../gen/tests/gate.py
+          GATE_SUITES=0 python3 ../gen/tests/gate.py      # a problem on any page checked still stops the publish; the page tests run after it
       - name: Publish
+        id: publish
         if: steps.build.outputs.code == '0' && env.PUBLISH != 'none'
         run: |
           cd site
@@ -91,7 +98,16 @@ jobs:
           WEEK=$(python3 -c "import json;print(json.load(open('../reprice.json')).get('week',''))" 2>/dev/null || true)
           MOVED=$(python3 -c "import json;d=json.load(open('../reprice.json'));print(d.get('prices_moved',0))" 2>/dev/null || echo 0)
           git commit -qm "Week ${WEEK} reprice $(date -u +%FT%TZ) (${MOVED} prices moved)"
-          for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin HEAD:main && exit 0; sleep 7; done; exit 1
+          # only the "I ran" note (data/pulse.json) went out: no page to test
+          TEST=$(git show --name-only --format= HEAD | grep -qvx 'data/pulse.json' && echo yes || echo no)
+          for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin HEAD:main && { echo "test=$TEST" >> "$GITHUB_OUTPUT"; echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"; exit 0; }; sleep 7; done; exit 1
+      # The page tests, on what just went out, with the same code and the same sheet copy. It can never fail this job.
+      - name: Start the page tests
+        if: steps.publish.outputs.test == 'yes'
+        env: {GH_TOKEN: "${{ github.token }}", SHA: "${{ steps.publish.outputs.sha }}"}
+        run: |
+          gh workflow run site-tests.yml --repo "$GITHUB_REPOSITORY" --ref main -f ask="$PUBLISH" -f site="$SHA" -f gen="$(git -C gen rev-parse HEAD)" -f mirror="$(git -C sm rev-parse HEAD)" \
+            && echo "page tests started" || echo "::warning::the page tests could not be started"
       - name: Summary
         if: always()
         run: |
