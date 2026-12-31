@@ -403,7 +403,7 @@ window.bsRide = (function(){
       if(any) BX[k] = {p: P, fin: s.st === 'post'}; }); }
   function player(l){ var sp = l.sp || 'nfl', id = String(l.id || '').split('|'); return sp === 'nfl' ? !isLine(String(l.k || '').split('|')[1]) : sp === 'nba' ? id.length === 3 : id.length >= 4; }
   function count(v, n, fin, unit, d){ if(v == null) return fin ? {s: 'wait'} : {s: 'live', d: d, t: ''}; return v >= n ? {s: 'hit', v: v, n: n, d: d, t: v + ' ' + unit} : fin ? {s: 'miss', v: v, n: n, t: 'finished on ' + v} : {s: 'live', v: v, n: n, d: d, t: v + ' of ' + n + ' ' + unit}; }
-  function line(m, fin, sure, d, sc){ if(fin) return {s: m > 0 ? 'hit' : m < 0 ? 'miss' : m === 0 ? 'push' : 'wait', t: sc}; return {s: m > 0 && sure ? 'hit' : 'live', d: d, up: m > 0 ? 1 : m < 0 ? -1 : 0, t: sc}; }
+  function line(m, fin, sure, d, sc){ if(fin) return {s: m > 0 ? 'hit' : m < 0 ? 'miss' : m === 0 ? 'push' : 'wait', t: sc}; return {s: m > 0 && sure ? 'hit' : 'live', d: d, up: m > 0 ? 1 : m < 0 ? -1 : 0, mg: m, t: sc}; }
   function won(x, sc){ return {s: x ? 'hit' : 'miss', t: sc}; }
   function ft(d){ return /^(FT|Full Time)$/i.test(d || ''); }
   function judge(l){ var g = game(l), t = Date.now(), s = score(g); if(!g || !g.ko) return {s: 'pre', ko: 0};
@@ -605,11 +605,12 @@ window.bsHedge = window.bsHedge || (function(){
   function ride(S){ if(!window.bsRide) return; var L = [], K = {}; S.forEach(function(s){ (s.legs || []).forEach(function(l){ if(l.r || (l.sp === SP && BID[l.g]) || K[rk(l)]) return; K[rk(l)] = 1; L.push(l); }); });
     var sg = L.map(rk).join('~'); if(sg === RSIG) return; RSIG = sg;
     window.bsRide(L.map(function(l){ return l.sp === 'nfl' && /^nfl\|/.test(l.g || '') ? Object.assign({}, l, {g: String(l.g).slice(4)}) : l; }), function(out){ out.forEach(function(o, i){ if(L[i]) RIDE[rk(L[i])] = o; }); mine(); }); }
+  function sideK(l){ var c = l.sp === 'nfl' ? '' : String(l.id || '').split('|')[1]; return /^([ou]|[ha][ms])$/.test(c) ? c : /^over\b/i.test(l.n || '') ? 'o' : /^under\b/i.test(l.n || '') ? 'u' : 'hs'; }
   function judge(l){
     if(l.r) return {s: l.r === 'HIT' ? 'hit' : l.r === 'MISS' ? 'miss' : 'void', t: l.a || ''};
     if(l.sp !== SP || !BID[l.g]){ var o = RIDE[rk(l)]; if(!o) return {s: 'other', t: when(l) || 'waiting for its game'};
       if(o.s === 'pre') return {s: 'pre', t: when(l) || (o.ko ? when({ko: o.ko}) : 'not started')}; if(o.s === 'wait') return {s: 'other', t: 'final, being graded'};
-      return {s: o.s === 'push' ? 'void' : o.s, v: o.v, n: o.n, m: o.v == null && o.up != null ? o.up : null, d: o.d || '', t: [o.t, o.d].filter(Boolean).join(' \u00b7 ') || 'on now'}; }
+      return {s: o.s === 'push' ? 'void' : o.s, v: o.v, n: o.n, m: o.v == null && o.up != null ? (o.mg != null ? o.mg : o.up) : null, k: o.v == null && o.mg != null ? sideK(l) : '', d: o.d || '', t: [o.t, o.d].filter(Boolean).join(' \u00b7 ') || 'on now'}; }
     var id = String(l.id).split('|'), eid = BID[l.g], g = LV.g[eid]; if(!g || g.st === 'pre') return {s: 'pre', t: when(l) || when(GM[eid]) || 'not started'};
     var fin = g.st === 'post', v, n, r;
     if(D.k === 'nba' && /^(hm|am|hs|as|o|u)$/.test(id[1])) return side(l, id[1], g, fin);
@@ -647,7 +648,7 @@ window.bsHedge = window.bsHedge || (function(){
   function legRow(l, j, mix, i){ var sub = j.s === 'live' && j.w ? String(j.t).replace(/ \u00b7 as it stands (yes|no)/, '') : j.s === 'live' && (j.k === 'o' || j.k === 'u') ? Math.abs(j.m) + (j.k === 'o' ? ' to go' : ' to spare') + (j.d ? ' \u00b7 ' + j.d : '') : j.s === 'live' ? (j.v != null && j.n > j.v ? j.d || '' : j.t) : j.s === 'hit' && j.v != null ? '' : j.t, A = aid(l, j);
     return '<li class="' + j.s + '" data-i="' + i + '"><i>' + mk(j) + '</i><span class="lw">' + (mix ? '<em>' + E(TAGS[l.sp] || '') + '</em> ' : '') + '<b>' + E(l.n) + '</b> <u>' + E(lab(l)) + '</u>' + (sub ? '<small>' + E(sub) + A[0] + '</small>' : '') + (A[1] ? '<small>' + E(A[1]) + '</small>' : '') + '</span><span class="lv">' + (j.s === 'miss' ? '' : numb(j)) + '</span>' + (j.s === 'live' ? meter(j, l.sp) : '') + rideOn(l, j) + '</li>'; }
   function slipCard(s, one){ BLW = {}; var J = (s.legs || []).map(function(l){ return [l, judge(l)]; }), n = function(k){ return J.filter(function(x){ return x[1].s === k; }).length; };
-    var res = n('miss') ? 'l' : J.every(function(x){ return x[1].s === 'hit' || x[1].s === 'void'; }) ? 'w' : '', sid = String(s.id || s.name || ''), op = sid in MSO ? MSO[sid] : one;
+    var res = n('miss') ? 'l' : n('hit') && J.every(function(x){ return x[1].s === 'hit' || x[1].s === 'void'; }) ? 'w' : '', sid = String(s.id || s.name || ''), op = sid in MSO ? MSO[sid] : one;
     var P = J.slice().sort(function(a, b){ return ORD[a[1].s] - ORD[b[1].s] || (a[1].s === 'live' ? near(b[1]) - near(a[1]) : 0); }), mix = J.some(function(x){ return x[0].sp !== SP; }), on = J.filter(function(x){ return x[1].s === 'live'; }), tx = '';
     if(res === 'l') tx = 'Missed ' + J.filter(function(x){ return x[1].s === 'miss'; }).map(function(x){ return ini(x[0].n) + ' ' + lab(x[0]) + (x[1].v != null ? ', had ' + x[1].v : ''); }).slice(0, 2).join(' \u00b7 ');
     else if(on.length){ var nd = on.filter(function(x){ return x[1].v != null && x[1].n > x[1].v && x[1].n > 1; }).sort(function(a, b){ return (a[1].n - a[1].v) / a[1].n - (b[1].n - b[1].v) / b[1].n; });
@@ -688,7 +689,7 @@ window.bsHedge = window.bsHedge || (function(){
           var sv = f(cv); if(sv == null && f(csa) != null && f(cga) != null) sv = f(csa) - f(cga);
           rows.push({k: nk((a.athlete || {}).displayName), g: f(cg), a: f(ca), sog: f(cs), blk: f(cb), sv: sv}); }); }); });
       if(rows.length){ LV.sum[eid] = rows; mine(); } }
-  window.addEventListener('storage', function(e){ if(e.key === 'bs_xslips') mine(); });
+  window.addEventListener('storage', function(e){ if(e.key === 'bs_xslips'){ mine(); arrange(); } });
   var ET = (function(){ try { return new Intl.DateTimeFormat('en-CA', {timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit'}); } catch(e){ return null; } })();
   function ds(){ var s = {}; D.g.forEach(function(g){ if(g.ko){ var d = new Date(g.ko); if(isNaN(d)) return; s[d.toISOString().slice(0, 10).replace(/-/g, '')] = 1;
       var e = ET ? ET.format(d).replace(/\D/g, '') : new Date(d.getTime() - 5 * 3600000).toISOString().slice(0, 10).replace(/-/g, ''); if(e.length === 8) s[e] = 1; } }); return Object.keys(s).sort(); }
@@ -1026,6 +1027,7 @@ window.bsHedge = window.bsHedge || (function(){
     return f; }
   function put(par, L){ L.forEach(function(s, i){ if(par.children[i] !== s) par.insertBefore(s, par.children[i] || null); }); }
   function arrange(){ var on = [], up = [], fin = [], old = []; IDS.forEach(function(id){ var s = stOf(id); (s === 'in' ? on : s === 'post' ? fin : s === 'pre' ? up : old).push(id); });
+    if(on.length > 1){ var MY = {}; on.forEach(function(id){ MY[id] = gxMine(id).length > 0; }); on = on.filter(function(id){ return MY[id]; }).concat(on.filter(function(id){ return !MY[id]; })); }
     var live = on.some(function(id){ return LV.g[id]; }), sig = [on, up, fin, old, live].join('|'); if(sig === SIG) return; SIG = sig;
     var keep = null, y = 0; if(ANS && host.getBoundingClientRect().top < 0) IDS.some(function(id){ var b = SEC[id].getBoundingClientRect(); if(b.height && b.bottom > 80){ keep = SEC[id]; y = b.top; return true; } });
     var el = function(id){ return SEC[id]; }, L = on.concat(live ? [] : up, old).map(el), fu = live && up.length ? fold('up', 'Later', 'next ' + (GM[up[0]].t || ''), up, false) : null,
@@ -1034,10 +1036,12 @@ window.bsHedge = window.bsHedge || (function(){
     ['up', 'fin'].forEach(function(k){ var f = FOLD[k]; if(f && f !== fu && f !== ff && f.parentNode) f.parentNode.removeChild(f); });
     if(keep){ var b2 = keep.getBoundingClientRect(); if(b2.height && Math.abs(b2.top - y) > 1) window.scrollBy(0, b2.top - y); } }
   var TTL = document.title;
+  function elsewhere(){ var L = window.bsOnNow ? bsOnNow(SP) : []; return L.length ? '<br><b>On now:</b> ' + L.map(function(x){ return '<a href="' + E(x.u) + '">' + E(x.t) + ' ' + x.n + '</a>'; }).join(' \u00b7 ') : ''; }
+  window.addEventListener('bs-scores', function(){ if(ANS && !Object.keys(LV.g).some(function(id){ return LV.g[id].st === 'in'; })) bar(true); });
   function bar(ok){ var el = document.getElementById('splbar'); if(!el) return; var S = IDS.map(stOf), on = IDS.filter(function(id){ return (LV.g[id] || {}).st === 'in'; }).length, nx = IDS.filter(function(id){ return stOf(id) === 'pre'; })[0], g = GM[nx], h;
     var clock = new Date().toLocaleTimeString([], {hour: 'numeric', minute: '2-digit', second: '2-digit'}) + '\u200c';
     if(!ok) h = 'Live scores delayed, retrying'; else if(on) h = '<b>' + on + (on === 1 ? ' game' : ' games') + ' on now</b> \u00b7 scores as of ' + clock;
-    else if(g) h = 'No game in progress \u00b7 next <b>' + E(g.t || '') + '</b> (' + (D.hf ? E(g.h) + ' v ' + E(g.a) : E(g.a) + (g.n ? ' vs ' : ' at ') + E(g.h)) + ')';
+    else if(g) h = 'No game in progress \u00b7 next <b>' + E(g.t || '') + '</b> (' + (D.hf ? E(g.h) + ' v ' + E(g.a) : E(g.a) + (g.n ? ' vs ' : ' at ') + E(g.h)) + ')' + elsewhere();
     else if(S.length && S.every(function(x){ return x === 'post'; })) h = '<b>Every game here is final.</b> ' + (D.rc ? '<a href="' + E(D.rc) + '">How they graded</a>' : '<a href="/me/#xslips">Your slips</a>');
     else h = 'Updated ' + clock;
     el.innerHTML = '<span>' + h + '</span><button type="button" aria-label="Refresh the scores" title="Refresh the scores">\u21bb</button>'; document.title = (on ? '\u25cf ' : '') + TTL; }
@@ -1065,6 +1069,6 @@ window.bsHedge = window.bsHedge || (function(){
 })();</script>
 <nav class="nx" aria-label="Where to next"><h2>Where to next</h2><div class="nxl"><a href="/ligue1/heat/"><b>Heat Map</b><small>Every edge on one screen</small></a><a href="/ligue1/best/"><b>Model&#x27;s Best</b><small>The strongest reads in one list</small></a><a href="/ligue1/mismatches/"><b>Mismatch Board</b><small>Soft and tough matchups</small></a></div></nav>
 <p class="bsfoot">Information and analysis only, not betting advice; no outcome is guaranteed. 21+ (18+ where permitted). Problem gambling help: 1-800-GAMBLER. BetSweep is not affiliated with any sportsbook, league or team. Follow <a href="https://x.com/bet_sweep" style="color:var(--ink)">@bet_sweep on X</a> and <a href="https://www.instagram.com/bet_sweep" style="color:var(--ink)">Instagram</a>. Questions, corrections or a leg that graded wrong: <a href="mailto:support@betsweep.co" style="color:var(--ink)">support@betsweep.co</a>. BetSweep may earn a commission when you bet through links on this site; it never changes a pick or a grade (<a href="/responsible-gambling/" style="color:var(--ink)">disclosures</a>). © 2026 BetSweep LLC. BetSweep™ is a trademark of BetSweep LLC (U.S. Serial No. 50169404). · <a href="/guide/" style="color:var(--ink)">How to read BetSweep</a> · <a href="/how/#data" style="color:var(--ink)">Data sources</a> · <a href="/terms/" style="color:var(--ink)">Terms</a> · <a href="/privacy/" style="color:var(--ink)">Privacy</a> · <a href="/responsible-gambling/" style="color:var(--ink)">Responsible gambling</a>.</p><nav class="apptabs" aria-label="app tabs"><a href="/" class=""><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/><circle cx="12" cy="12" r="9"/></svg><span>Builder</span></a><a href="/boards/" class=""><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg><span>Boards</span></a><a href="/team/" class=""><svg viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1.5A3.5 3.5 0 0 0 7.5 11M17 6h3v1.5A3.5 3.5 0 0 1 16.5 11"/><path d="M12 14v3M8.5 20h7M10 17h4v3h-4z"/></svg><span>Fantasy</span></a><a href="/live/" class=""><svg viewBox="0 0 24 24"><path d="M4 12h3l2-6 4 12 2-6h5"/></svg><span>Live</span></a><a href="/social/" class=""><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.5c2.6 0 4.3 1.6 4.8 4.5"/></svg><span>Tailgate</span></a></nav>
-<script src="/s/app-2fc4975b19.js" defer></script>
+<script src="/s/app-41e0cc9aea.js" defer></script>
 </body>
 </html>

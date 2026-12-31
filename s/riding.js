@@ -53,7 +53,7 @@ window.bsRide = (function(){
   function player(l){ var sp = l.sp || 'nfl', id = String(l.id || '').split('|'); return sp === 'nfl' ? !isLine(String(l.k || '').split('|')[1]) : sp === 'nba' ? id.length === 3 : id.length >= 4; }
   function count(v, n, fin, unit, d){ if(v == null) return fin ? {s: 'wait'} : {s: 'live', d: d, t: ''}; return v >= n ? {s: 'hit', v: v, n: n, d: d, t: v + ' ' + unit} : fin ? {s: 'miss', v: v, n: n, t: 'finished on ' + v} : {s: 'live', v: v, n: n, d: d, t: v + ' of ' + n + ' ' + unit}; }
   /* a side or a total against its number: m > 0 is ahead. sure = it cannot turn back (an over already past the total) */
-  function line(m, fin, sure, d, sc){ if(fin) return {s: m > 0 ? 'hit' : m < 0 ? 'miss' : m === 0 ? 'push' : 'wait', t: sc}; return {s: m > 0 && sure ? 'hit' : 'live', d: d, up: m > 0 ? 1 : m < 0 ? -1 : 0, t: sc}; }
+  function line(m, fin, sure, d, sc){ if(fin) return {s: m > 0 ? 'hit' : m < 0 ? 'miss' : m === 0 ? 'push' : 'wait', t: sc}; return {s: m > 0 && sure ? 'hit' : 'live', d: d, up: m > 0 ? 1 : m < 0 ? -1 : 0, mg: m, t: sc}; }
   function won(x, sc){ return {s: x ? 'hit' : 'miss', t: sc}; }
   function ft(d){ return /^(FT|Full Time)$/i.test(d || ''); }   /* 90 minutes: not "AET" or "FT-Pens" */
   function judge(l){ var g = game(l), t = Date.now(), s = score(g); if(!g || !g.ko) return {s: 'pre', ko: 0};
