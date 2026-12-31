@@ -3,10 +3,10 @@
   "epl": 1205,
   "cbb": 189,
   "nba": 219,
-  "nba_props": 6008,
+  "nba_props": 6024,
   "nhl": 153,
   "cfb": 183,
-  "nhl_props": 3884,
+  "nhl_props": 3895,
   "nfl": 174,
   "sea": 201,
   "bun": 93,
@@ -14,6 +14,6 @@
   "lal": 201,
   "fra": 36
  },
- "updated": "2026-12-31T21:52:58Z",
- "account_left": 4979347
+ "updated": "2026-12-31T22:06:48Z",
+ "account_left": 4979035
 }
