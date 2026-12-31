@@ -173,7 +173,7 @@ html.stshon{overflow:hidden}
 <link rel="stylesheet" href="/s/sp-751d0c52c0.css">
 <link rel="stylesheet" href="/s/site-d6bda6c0b6.css"></head>
 <body>
-<style>#bssting{position:fixed;inset:0;z-index:2147483000;background:#121e24;display:flex;align-items:center;justify-content:center;opacity:1;transition:opacity .35s ease;cursor:pointer;-webkit-tap-highlight-color:transparent}#bssting.out{opacity:0;pointer-events:none}#bssting video,#bssting img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#121e24}#bssting img{opacity:0;transition:opacity .3s ease}#bssting.still img{opacity:1}#bssting.still video{display:none}@media (min-aspect-ratio:3/4){#bssting video,#bssting img{object-fit:contain}}#bssting span{position:absolute;left:0;right:0;bottom:calc(22px + env(safe-area-inset-bottom));text-align:center;font:600 12px/1 'IBM Plex Sans',system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:rgba(241,232,215,.45)}html.bsstinging{overflow:hidden}</style><script>(function(){try{
+<style>#bssting{position:fixed;inset:0;z-index:2147483000;background:#121e24;display:flex;align-items:center;justify-content:center;opacity:1;transition:opacity .35s ease;cursor:pointer;-webkit-tap-highlight-color:transparent}#bssting.out{opacity:0;pointer-events:none}#bssting video,#bssting img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#121e24}#bssting img{opacity:0;transition:opacity .3s ease}#bssting.still img{opacity:1}#bssting.still video{display:none}#bssting:before{content:'';position:absolute;inset:0;background:#121e24;z-index:1}#bssting.on:before{display:none}#bssting img,#bssting span{z-index:2}#bssting video::-webkit-media-controls,#bssting video::-webkit-media-controls-start-playback-button{display:none!important;-webkit-appearance:none}@media (min-aspect-ratio:3/4){#bssting video,#bssting img{object-fit:contain}}#bssting span{position:absolute;left:0;right:0;bottom:calc(22px + env(safe-area-inset-bottom));text-align:center;font:600 12px/1 'IBM Plex Sans',system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:rgba(241,232,215,.45)}html.bsstinging{overflow:hidden}</style><script>(function(){try{
 var d=document,w=window,q=location.search,force=/[?&]sting(&|=|$)/.test(q),ls=null,ss=null,t0=0;
 if(!force&&(navigator.webdriver||/[?&]nosting(&|=|$)/.test(q)||/^\/b\//.test(location.pathname)))return;
 try{ls=w.localStorage;ls.getItem('bs_seen');}catch(e){ls=null;}
@@ -185,15 +185,22 @@ function show(){if(d.getElementById('bssting'))return;
 var calm=w.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 var o=d.createElement('div');o.id='bssting';o.setAttribute('aria-hidden','true');
 o.innerHTML='<img alt="">'+(calm?'':'<video muted playsinline autoplay preload="auto" disablepictureinpicture disableremoteplayback><source src="/s/brand/sting.mp4" type="video/mp4"></video>')+'<span>Tap to skip</span>';
-var v=o.querySelector('video'),i=o.firstChild,gone=0,held=0,root=d.documentElement;
-function end(){if(gone)return;gone=1;o.classList.add('out');root.classList.remove('bsstinging');setTimeout(function(){o.parentNode&&o.parentNode.removeChild(o);},400);}
-function still(){if(gone||held)return;held=1;try{v&&v.pause();}catch(e){}i.onload=function(){o.classList.add('still');setTimeout(end,1300);};i.onerror=end;i.src='/s/brand/sting-end.jpg';setTimeout(end,3000);}
+var v=o.querySelector('video'),i=o.firstChild,gone=0,held=0,url='',root=d.documentElement;
+function end(){if(gone)return;gone=1;o.classList.add('out');root.classList.remove('bsstinging');setTimeout(function(){o.parentNode&&o.parentNode.removeChild(o);if(url)URL.revokeObjectURL(url);},400);}
+function drop(){o.classList.remove('on');try{v&&v.pause();}catch(e){}}
+function still(){if(gone||held>1)return;held=2;drop();i.onload=function(){o.classList.add('still');setTimeout(end,1300);};i.onerror=end;i.src='/s/brand/sting-end.jpg';setTimeout(end,3000);}
+function moving(){if(gone||held)return;held=1;drop();if(!w.fetch||!w.URL||!URL.createObjectURL)return still();
+setTimeout(function(){if(!url)still();},1200);
+fetch('/s/brand/sting-move.webp').then(function(r){if(!r.ok)throw 0;return r.blob();}).then(function(b){if(gone||held>1)return;url=URL.createObjectURL(b);
+i.onload=function(){o.classList.add('still');setTimeout(end,4100);};i.onerror=still;i.src=url;}).catch(still);}
 o.addEventListener('click',end);
-d.body.insertBefore(o,d.body.firstChild);root.classList.add('bsstinging');setTimeout(end,6000);
+d.body.insertBefore(o,d.body.firstChild);root.classList.add('bsstinging');setTimeout(end,7000);
 if(!v){still();return;}
 v.muted=true;v.addEventListener('ended',end);v.addEventListener('error',still,true);
-var p=v.play&&v.play();if(p&&p.catch)p.catch(still);
-setTimeout(function(){if(!(v.currentTime>0))still();},1200);}
+v.addEventListener('timeupdate',function(){if(!held&&!v.paused&&v.currentTime>0)o.classList.add('on');});
+v.addEventListener('pause',function(){if(!v.ended&&!held)d.visibilityState==='hidden'?end():still();});
+var p=v.play&&v.play();if(p&&p.catch)p.catch(function(e){e&&e.name==='NotAllowedError'?moving():still();});
+setTimeout(function(){if(!(v.currentTime>0))v.readyState>2?moving():still();},1200);}
 var first=1&&ls&&!seen();
 var fresh=ls?away():1;try{ss=sessionStorage.getItem('bs_sting');sessionStorage.setItem('bs_sting','1');}catch(e){}
 if(!ls&&ss)fresh=0;stamp();
@@ -282,6 +289,17 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
 .splf > button b{font-family:var(--display);font-weight:800;font-size:18px} .splf > button small{color:var(--mute);font-size:12.5px} .splf > button i{margin-left:auto;font-style:normal;font-family:var(--display);font-weight:800;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--red);border:1.5px solid var(--red);border-radius:99px;padding:3px 10px}
 .splf > button:focus-visible{outline:2px solid var(--red);outline-offset:-2px}
 .splf > div{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:10px;padding:10px;border-top:1px solid var(--line)} .splf.shut > div{display:none}
+
+.hgw:empty{display:block;height:0}
+.hgr{display:flex;align-items:center;gap:10px;min-height:56px;box-sizing:border-box;padding:7px 10px 7px 14px;border-top:1px solid var(--line);background:color-mix(in srgb,var(--good) 8%,var(--card));text-align:left}
+.hgr .t{flex:1;min-width:0;padding:0;border:0;background:none;color:var(--ink);font:inherit;text-align:left;line-height:1.3;min-height:44px;display:flex;flex-direction:column;justify-content:center} .hgr button.t{cursor:pointer}
+.hgr .t b{display:block;font:800 16px/20px var(--display)} .hgr .t b em{font-style:normal;color:var(--good)} .hgr .t small{display:block;font-size:13px;line-height:17px;color:var(--mute)} .hgr .t strong{color:var(--ink)}
+.hgr a,.hgr .px{flex:none;display:flex;align-items:center;min-height:44px;box-sizing:border-box;padding:0 12px;border:1.5px solid var(--good);border-radius:10px;font:700 15px/1 var(--display);color:var(--ink);text-decoration:none;white-space:nowrap;font-variant-numeric:tabular-nums} .hgr .px{border-color:var(--line)}
+.hgr label{flex:none;display:block;margin:0;color:var(--mute)} .hgr label small{display:block;font-size:12px;line-height:15px} .hgr label span{display:flex;align-items:center;min-height:44px;box-sizing:border-box;width:82px;padding:0 9px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);font:700 16px/1 var(--display)}
+.hgr input.hgi{flex:1;min-width:0;width:100%;border:0;background:none;color:var(--ink);font:700 16px/1 var(--display);padding:0 0 0 3px;margin:0;outline:0;min-height:40px} .hgr label span:focus-within{border-color:var(--ink)}
+.slipcard:has(.hgw .hgr) .hgold{display:none}
+.mixgrp .mxs .hgr{border-radius:0 0 11px 11px}
+@media (max-width:359px){.hgr{gap:8px;padding-left:12px}.hgr a,.hgr .px{padding:0 9px;font-size:14px}.hgr:has(label ~ label){flex-wrap:wrap}.hgr:has(label ~ label) .t{flex-basis:100%;min-height:0}}
 
 .rdn{display:block;grid-column:2/-1} .rdn[hidden]{display:none}
 .rdn a{display:flex;align-items:center;gap:8px;min-height:44px;color:var(--ink);text-decoration:none;font-size:14px;line-height:1.25}
@@ -469,6 +487,72 @@ window.bsRide = (function(){
   function go(){ new MutationObserver(function(ms){ if(ms.some(function(m){ return [].some.call(m.addedNodes, function(n){ return n.nodeType === 1 && (n.matches('.rdn') || n.querySelector('.rdn')); }); })) fill(); }).observe(document.body, {childList: true, subtree: true}); fill(); }
   if(document.body) go(); else document.addEventListener('DOMContentLoaded', go);
 })();
+window.bsHedge = window.bsHedge || (function(){
+  var OPT = {}, ED = {}, DR = {}, XL = null, NF = null, PRE = {}, BN = ['FanDuel', 'DraftKings', 'Hard Rock'], BK = ['fd', 'dk', 'hr'], MAX = 4 * 60e3;
+  var UN = {pts: 'pts', reb: 'rebounds', ast: 'assists', fg3: 'threes', pra: 'pts + reb + ast', pr: 'pts + reb', pa: 'pts + ast', ra: 'reb + ast', g: 'goals', a: 'assists', sog: 'shots on goal', blk: 'blocked shots', sv: 'saves', shots: 'shots', sot: 'shots on target', H: 'hits', TB: 'total bases', HRR: 'hits + runs + RBIs', K: 'strikeouts', HR: 'home runs', OUTS: 'outs',
+    'passing yards': 'pass yds', 'rushing yards': 'rush yds', 'receiving yards': 'rec yds', 'rush + rec yards': 'rush + rec yds', 'passing tds': 'pass TDs', 'longest reception': 'yds, longest catch', receptions: 'catches'};
+  function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); }
+  function D(o){ return o > 0 ? 1 + o / 100 : 1 + 100 / -o; }
+  function am(o){ return (o > 0 ? '+' : '\u2212') + Math.abs(o); }
+  function num(v){ v = parseFloat(String(v == null ? '' : v).replace(/[^0-9.]/g, '')); return isFinite(v) && v > 0 ? Math.round(v * 100) / 100 : 0; }
+  function usd(v){ return '$' + (v % 1 ? v.toFixed(2) : String(v)); }
+  function sum(stake, pay, o, lo){ var b = Math.round(pay / D(o)), r = [pay - stake - b, b * (D(o) - 1) - stake]; if(lo) r.push(pay / D(lo) - stake); return {bet: b, lock: Math.floor(Math.min.apply(null, r) + 1e-9)}; }
+  function flip(Q, l){ var i = Q.indexOf('>'), g = Q.slice(0, i + 1), a = Q.slice(i + 1).split('|'), n, t; if(i < 0) return '';
+    if(a[0] === 'ml' || a[0] === 'dc'){ var soc = !/^(nfl|nba|nhl|mlb|cfb|cbb):/.test(g); if(a[1] === 'd') return ''; t = a[1];
+      if(t.charAt(0) === '@'){ var T = teams(Q, l); t = T.h === t.slice(1) ? '@' + T.a : T.a === t.slice(1) ? '@' + T.h : ''; if(t.length < 2) return ''; } else t = t === 'h' ? 'a' : 'h';
+      return g + (a[0] === 'dc' ? 'ml|' : soc ? 'dc|' : 'ml|') + t; }
+    if(a[0] === 'sp') return g + 'sp|' + (a[1] === 'h' ? 'a' : 'h') + '|' + (0 - a[2] || 0);
+    if(a[0] === 'tot') return g + 'tot|' + (a[1] === 'o' ? 'u' : 'o') + '|' + a[2];
+    if(a.length !== 3 || !(a[0] in UN) && !/ /.test(a[0]) && !/^(completions|interceptions)$/.test(a[0])) return '';
+    if(a[2].charAt(0) === 'u'){ n = +a[2].slice(1) + 0.5; return n > 0 ? g + a[0] + '|' + a[1] + '|' + n : ''; }
+    n = +a[2]; return n >= 1 ? g + a[0] + '|' + a[1] + '|u' + (n - 0.5) : ''; }
+  function teams(Q, l){ var m = /^nfl:([^>]+)>/.exec(Q), p; if(m){ p = m[1].split('-'); return {a: p[0], h: p[1]}; } p = String((l && l.gk) || ''); if(p.indexOf(' @ ') > 0){ p = p.split(' @ '); return {a: p[0], h: p[1]}; } p = p.split(' v '); return p.length === 2 ? {h: p[0], a: p[1]} : {}; }
+  function words(Q, l){ var a = Q.slice(Q.indexOf('>') + 1).split('|'), T = teams(Q, l), t = a[1] && a[1].charAt(0) === '@' ? a[1].slice(1) : T[a[1]] || '';
+    if(a[0] === 'ml') return t ? t + ' to win' : ''; if(a[0] === 'dc') return t ? t + ' or draw' : ''; if(a[0] === 'sp') return t ? t + ' ' + (+a[2] > 0 ? '+' : +a[2] < 0 ? '\u2212' : '') + (Math.abs(a[2]) || 'even') : '';
+    if(a[0] === 'tot') return (a[1] === 'o' ? 'over ' : 'under ') + a[2]; var n = String(l.n || String(l.k || '').split('|')[0] || ''), w = n.split(' '); if(w.length > 1) n = w.slice(1).join(' ');
+    return n + ' ' + (a[2].charAt(0) === 'u' ? 'under ' + a[2].slice(1) : 'over ' + (a[2] - 0.5)) + ' ' + (UN[a[0]] || a[0]); }
+  function look(o){ var V = window.BSLV; if(!V || !o.q) return null; if(o.pre) return PRE[o.q] || null;
+    var x = V.px && V.px(o.q); if(!x || !x.r || V.age(x.at) > MAX) return null; var d = V.ids && V.ids(o.q); return {r: x.r, id: (d && d.id) || [0, 0, 0]}; }
+  function best(p){ var V = window.BSLV, b = -1; [1, 0].forEach(function(need){ if(b < 0) p.r.forEach(function(x, i){ if(x && (!need || (p.id[i] && V.books[BK[i]])) && (b < 0 || D(x) > D(p.r[b]))) b = i; }); }); return b; }
+  function href(i, id){ return !id ? '' : i === 0 ? 'https://sportsbook.fanduel.com/addToBetslip?marketId[0]=' + encodeURIComponent(id[0]) + '&selectionId[0]=' + encodeURIComponent(id[1])
+    : i === 1 ? 'https://sportsbook.draftkings.com/?outcomes=' + encodeURIComponent(id) : 'https://share.hardrock.bet/Pt0T/bet?deep_link_value=hardrock://betslip/' + encodeURIComponent(id); }
+  function early(o){ if(o.q in PRE) return; PRE[o.q] = null; var V = window.BSLV, S = window.bsSlip, g = o.q.slice(o.q.indexOf(':') + 1, o.q.indexOf('>'));
+    function row(r, id){ PRE[o.q] = {r: r.map(function(x){ return +x || 0; }), id: id}; fill(); }
+    function ex(b){ return b && b[0] && b[2] == null ? b : [0, 0]; }
+    if(o.sp === 'nfl'){ if(!S || !S.load) { delete PRE[o.q]; return; }
+      S.load().then(function(d){ return S.books().then(function(){ if(!d) return; function one(k, r, tg){ if(r[4] !== g || V.q({k: k, g: g, tm: r[9] && r[9].side, gl: r[9] || null}, 'nfl') !== o.q) return false; var b = S.bk(k, tg) || [], dk = ex(b[2]), hr = ex(b[3]); row([r[2], dk[1], hr[1]], [b[0] && b[1] ? [b[0], b[1]] : 0, dk[0], hr[0]]); return true; }
+        if(!Object.keys(d.legs).some(function(k){ return !/\|Total\|/.test(k) && one(k, d.legs[k], null); })) Object.keys(d.tg || {}).some(function(k){ return one(k.slice(0, k.lastIndexOf('@')), d.tg[k], g); }); }); }).catch(function(){}); return; }
+    (XL = XL || fetch('/b/xlegs.json', {cache: 'no-cache'}).then(function(r){ return r.ok ? r.json() : null; })).then(function(d){ if(!d) return;
+      d.legs.some(function(r){ var m = d.games[r[10]]; if(r[0] !== o.sp || !m || String(m[1]) !== g || V.q({id: r[1], n: r[2], l: r[3], g: m[1]}, o.sp) !== o.q) return false; var dk = ex(r[8]), hr = ex(r[9]); row([!r[6] || r[6] === 'FanDuel' ? r[5] : 0, dk[1], hr[1]], [r[7] || 0, dk[0], hr[0]]); return true; }); }).catch(function(){ XL = null; }); }
+  function box(k, f, v, lab, ph){ return '<label><small>' + lab + '</small><span>$<input type="text" class="hgi" inputmode="decimal" autocomplete="off" maxlength="8" data-hk="' + E(k) + '" data-hf="' + f + '" value="' + E(v || '') + '" placeholder="' + ph + '" aria-label="' + (f === 'bet' ? 'What you bet, in dollars' : 'What the slip pays, in dollars') + '"></span></label>'; }
+  function body(k){ var o = OPT[k], p = o && look(o); if(!p) return ''; var i = best(p), w = words(o.q, o.leg); if(i < 0 || !w) return '';
+    var a = o.q.slice(o.q.indexOf('>') + 1).split('|'), tie = /^(sp|tot)$/.test(a[0]) && a[2] % 1 === 0; if(tie && !o.lo) return '';
+    var pay = o.pay || (o.stake && o.dec && o.sure ? o.stake * o.dec : 0), x = o.stake && pay ? sum(o.stake, pay, p.r[i], tie ? o.lo : 0) : null;
+    if(!x || ED[k]){ var d = DR[k] || {}; return '<div class="hgr"><span class="t"><b>' + (x ? 'Your bet' : 'One leg left') + '</b><small>' + (o.sure && !x ? 'Type your bet to see your hedge.' : 'From your sportsbook, to size the hedge.') + '</small></span>' + box(k, 'bet', d.bet != null ? d.bet : o.stake, 'Bet', '20') + (o.sure && !x ? '' : box(k, 'pays', d.pays != null ? d.pays : pay ? pay.toFixed(2) : '', 'Pays', '100')) + '</div>'; }
+    if(x.lock < 1 || x.bet < 1) return ''; var u = href(i, p.id[i]), t = BN[i] + ' ' + am(p.r[i]);
+    return '<div class="hgr"><button type="button" class="t" data-hedit="' + E(k) + '" aria-label="' + E('Lock in ' + x.lock + ' dollars either way: ' + x.bet + ' dollars on ' + w + '. Change your bet amount') + '"><b>Lock in <em>+$' + x.lock + '</em> either way</b><small><strong>$' + x.bet + '</strong> on ' + E(w) + '</small></button>' + (u ? '<a href="' + E(u) + '" target="_blank" rel="noopener" data-hedge="1">' + t + '</a>' : '<span class="px">' + t + '</span>') + '</div>'; }
+  function row(o){ var V = window.BSLV, k = o.kind + '|' + o.id, Q; o.sp = String(o.sp || 'nfl').toLowerCase(); OPT[k] = o; Q = V && V.q ? V.q(o.leg, o.sp) : ''; o.q = Q ? flip(Q, o.leg) : ''; if(V && !o.q) return '';
+    if(o.pre && o.q) early(o); return '<div class="hgw" data-hw="' + E(k) + '"' + (o.q && !o.pre ? ' data-lvq="' + E(o.q) + '"' : '') + '>' + body(k) + '</div>'; }
+  function busy(el){ var a = document.activeElement; return !!(a && a.classList && a.classList.contains('hgi') && (!el || el.contains(a))); }
+  function fill(){ [].forEach.call(document.querySelectorAll('.hgw[data-hw]'), function(el){ if(busy(el)) return; var k = el.getAttribute('data-hw'), o = OPT[k]; if(!o) return;
+      if(!o.q){ var h0 = row(o), d = document.createElement('div'); d.innerHTML = h0; if(!h0){ el.remove(); return; } el.replaceWith(d.firstChild); return; }
+      var h = body(k); if(el.__h == null) el.__h = el.innerHTML; if(el.__h !== h){ el.innerHTML = h; el.__h = h; } }); }
+  function last(st){ var i = -1, n = 0, hit = 0; st.forEach(function(s, j){ if(s === 'hit') hit++; else { n++; i = j; } }); return n === 1 && hit && (st[i] === 'live' || st[i] === 'pre') ? i : -1; }
+  function money(s, legs){ var st = +s.stake > 0 && +s.stake !== 1 ? +s.stake : +s.wager > 0 ? +s.wager : 0, G = {}, same = false, d = 1; legs.forEach(function(l){ var g = String(l.g); if(G[g]) same = true; G[g] = 1; var o = parseInt(String(l.o == null ? '' : l.o).replace('\u2212', '-'), 10); d = o ? d * D(o) : 0; });
+    var o = +s.odds || 0; return {stake: st, pay: st && +s.pay > 0 ? +s.pay : 0, dec: o ? D(o) : d, sure: o && (s.placed || s.tix || s.src === 'fanduel-screenshot' || !same) || (!same && d > 1) ? 1 : 0}; }
+  function typed(k){ if(!DR[k]){ delete ED[k]; fill(); return; }
+    var o = OPT[k], d = DR[k] || {}, bet = num(d.bet != null ? d.bet : o.stake), pays = num(d.pays), need = !o.sure || ED[k]; if(!bet) return; if(d.pays == null && ED[k]) pays = o.pay ? bet * o.pay / o.stake : 0; if(!o.sure && !pays && !o.pay){ o.stake = bet; return; }
+    if(pays && pays <= bet) return; pays = need && pays ? Math.round(pays * 100) / 100 : 0;
+    var ok = false; try { ok = !!(H.save && H.save(o, bet, pays)); } catch(e){}
+    if(!ok && o.kind === 'x') try { var a = JSON.parse(localStorage.getItem('bs_xslips') || '[]'); a.forEach(function(s){ if(s && String(s.id) === String(o.id)){ s.wager = bet; if(s.stake != null) s.stake = bet; if(pays) s.pay = pays; else delete s.pay; } }); localStorage.setItem('bs_xslips', JSON.stringify(a)); } catch(e){}
+    o.stake = bet; o.pay = pays; delete ED[k]; delete DR[k]; fill(); }
+  document.addEventListener('input', function(e){ var t = e.target; if(!t.classList || !t.classList.contains('hgi')) return; var k = t.getAttribute('data-hk'); (DR[k] = DR[k] || {})[t.getAttribute('data-hf')] = t.value; });
+  document.addEventListener('focusout', function(e){ var t = e.target; if(!t.classList || !t.classList.contains('hgi')) return; var k = t.getAttribute('data-hk'), w = t.closest('.hgw'); setTimeout(function(){ if(!busy(w) && OPT[k]) { typed(k); } }, 0); });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Enter' && e.target.classList && e.target.classList.contains('hgi')){ var n = [].slice.call(e.target.closest('.hgr').querySelectorAll('.hgi')), i = n.indexOf(e.target); if(n[i + 1] && !n[i + 1].value) n[i + 1].focus(); else e.target.blur(); } });
+  document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('[data-hedit]'); if(!b) return; var k = b.getAttribute('data-hedit'), w = b.closest('.hgw'); ED[k] = 1; w.innerHTML = w.__h = body(k); var i = w.querySelector('.hgi'); if(i){ i.focus({preventScroll: true}); i.select(); } });
+  window.addEventListener('bslv-px', fill); window.addEventListener('bslv-ids', fill); window.addEventListener('load', fill);
+  var H = {row: row, last: last, money: money, sum: sum, flip: flip, busy: busy, fill: fill, save: null}; return H;
+})();
 (function(){
   var D = window.__SPL, host = document.getElementById('splive'); if(!D || !host) return;
   function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
@@ -568,8 +652,11 @@ window.bsRide = (function(){
     var bl = {hit: 0, live: 1, pre: 2, other: 2, 'void': 3, miss: 4};
     return {res: res, on: on.length, h: '<div class="ms ' + res + (op ? ' open' : '') + '"><button type="button" class="msh" data-ms="' + E(sid) + '" aria-expanded="' + op + '"><b>' + E(s.name || 'Slip') + '</b><span>' + (res === 'l' ? 'Lost' : res === 'w' ? 'Every leg in' : n('hit') + ' of ' + J.length + ' in') + '</span><i class="car" aria-hidden="true"></i>'
       + '<em class="pp" aria-hidden="true">' + J.slice().sort(function(a, b){ return bl[a[1].s] - bl[b[1].s]; }).map(function(x){ return '<i class="' + x[1].s + '"></i>'; }).join('') + '</em>' + (tx ? '<small>' + E(tx) + '</small>' : '') + '</button>'
-      + (op ? '<ul>' + P.map(function(x){ return legRow(x[0], x[1], mix, J.indexOf(x)); }).join('') + '</ul>' : '') + '</div>'}; }
-  function mine(tap){ heads(); var el = document.getElementById('spmine'); if(!el) return; var S = mineOpen(); ride(S); if(!S.length){ el.hidden = true; el.innerHTML = el._h = ''; return; }
+      + (op ? '<ul>' + P.map(function(x){ return legRow(x[0], x[1], mix, J.indexOf(x)); }).join('') + '</ul>' : '') + hedgeOf(s, J) + '</div>'}; }
+  function hedgeOf(s, J){ var H = window.bsHedge; if(!H || !s.id) return ''; try { var i = H.last(J.map(function(x){ return x[1].s; })); if(i < 0) return ''; var l = J[i][0], m = H.money(s, J.map(function(x){ return x[0]; }));
+      return H.row({id: s.id, kind: 'x', sp: l.sp, leg: l, pre: J[i][1].s === 'pre', stake: m.stake, pay: m.pay, dec: m.dec, sure: m.sure, lo: parseInt(l.o, 10) || 0}); } catch(e){ return ''; } }
+  function mine(tap){ heads(); var el = document.getElementById('spmine'); if(!el) return; if(window.bsHedge && bsHedge.busy(el)){ if(!MWAIT) MWAIT = setTimeout(function(){ MWAIT = 0; mine(); }, 1000); return; }
+    var S = mineOpen(); ride(S); if(!S.length){ el.hidden = true; el.innerHTML = el._h = ''; return; }
     var nw = Date.now(); if(!tap && el._h && ((GFING && nw - GFING < 20000) || nw - GSCR < 500)){ if(!MWAIT) MWAIT = setTimeout(function(){ MWAIT = 0; mine(); }, 300); return; }
     var C = S.slice().reverse().map(function(s){ return slipCard(s, S.length === 1); }), A = C.filter(function(c){ return c.res !== 'l'; }).sort(function(a, b){ return (b.on > 0) - (a.on > 0); }), X = C.filter(function(c){ return c.res === 'l'; }), J = function(a){ return a.map(function(c){ return c.h; }).join(''); }, lo = MSO.__lost === true;
     var h = '<h2>Your slips</h2>' + J(A) + (A.length && X.length ? '<button type="button" class="mslo" data-ms="__lost" aria-expanded="' + lo + '"><b>' + X.length + ' lost</b><i class="car" aria-hidden="true"></i></button>' + (lo ? J(X) : '') : J(X))
