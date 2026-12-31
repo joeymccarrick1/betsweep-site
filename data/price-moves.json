@@ -2,7 +2,42 @@
  "news": [],
  "week": 17,
  "built": "Thu 12/31 4:30 PM",
- "checked": "2026-12-31T22:42:24Z",
- "legs_checked": 1618,
- "moves": []
+ "checked": "2026-12-31T23:12:21Z",
+ "legs_checked": 1615,
+ "moves": [
+  {
+   "key": "Drew Sample|Longest Reception|10",
+   "pl": "Drew Sample",
+   "m": "Longest Reception",
+   "ln": 10.0,
+   "gid": "BAL-CIN",
+   "ko": 1798766100000,
+   "built": 155,
+   "now": 180.0,
+   "pts": -3.5,
+   "p": 0.3709,
+   "value": false,
+   "dir": "DRIFTED",
+   "tier": "",
+   "pulled": "2026-12-31 16:48",
+   "detail": "Drew Sample long rec 10+: FanDuel +155 at build -> +180 now (-3.5 implied pts against us)"
+  },
+  {
+   "key": "Drew Sample|Under Receptions|2",
+   "pl": "Drew Sample",
+   "m": "Under Receptions",
+   "ln": 1.5,
+   "gid": "BAL-CIN",
+   "ko": 1798766100000,
+   "built": -140,
+   "now": -160.0,
+   "pts": 3.2,
+   "p": 0.57,
+   "value": false,
+   "dir": "SHORTENED",
+   "tier": "",
+   "pulled": "2026-12-31 16:48",
+   "detail": "Drew Sample under rec 1.5: FanDuel -140 at build -> -160 now (+3.2 implied pts toward the model)"
+  }
+ ]
 }
