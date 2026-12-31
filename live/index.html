@@ -590,7 +590,7 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
   <div class="mast">
     <img src="/logo.png" alt="BetSweep" loading="lazy" decoding="async">
     <span class="bspth" hidden></span><style>.bsttl{display:block;position:relative;flex:none;max-width:100%;line-height:0}.bsttl svg{display:block;width:100%;height:auto;overflow:visible}.bsvh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.mast h1 b.bsttlb{display:block;margin-top:4px}</style>
-    <p>What the model likes that has not happened yet. Every tracked Week 17 leg against the live box score, with the model's chance from here. Built Thu 12/31 4:11 PM CT.</p>
+    <p>What the model likes that has not happened yet. Every tracked Week 17 leg against the live box score, with the model's chance from here. Built Thu 12/31 4:20 PM CT.</p>
   </div>
   <nav class="nav" aria-label="jump to game"><a href="/build/" class="tool">Every Bet</a> <a href="#lv-BAL-CIN">CIN·BAL</a> <a href="#lv-JAX-WAS">JAX·WAS</a> <a href="#lv-KC-LAC">LAC·KC</a> <a href="#lv-ATL-NO">ATL·NO</a> <a href="#lv-BUF-MIA">MIA·BUF</a> <a href="#lv-CAR-SEA">CAR·SEA</a> <a href="#lv-CLE-IND">CLE·IND</a> <a href="#lv-DAL-NYG">DAL·NYG</a> <a href="#lv-LA-TB">TB·LA</a> <a href="#lv-MIN-NYJ">NYJ·MIN</a> <a href="#lv-PIT-TEN">TEN·PIT</a> <a href="#lv-ARI-LV">ARI·LV</a> <a href="#lv-CHI-DET">CHI·DET</a> <a href="#lv-PHI-SF">SF·PHI</a> <a href="#lv-DEN-NE">NE·DEN</a> <a href="#lv-GB-HOU">GB·HOU</a></nav>
   
@@ -609,8 +609,8 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
  <div id="lvdrill" hidden></div>
 
 </div>
-<script src="/live/data-7c04d64a0989.js"></script>
-<script>window.__LVM = "/live/data-0a65d1a0a7d2.js";</script>
+<script src="/live/data-ccb1be336e39.js"></script>
+<script>window.__LVM = "/live/data-96880d9f8ee8.js";</script>
 <script>
 window.BSLive = (function(){
   var ESPN = {WSH:'WAS', LAR:'LA'};
@@ -2181,6 +2181,93 @@ function lvApp(){
   function heatAll(){ var n = 0, a = []; order.forEach(function(gid){ if((STATE[gid] || {}).st !== 'in' || !SUMM[gid]) return; n++; heat(gid).forEach(function(r){ a.push(r); }); }); if(n < 2 || !a.length) return '';
     a.sort(function(x, y){ return y.sc - x.sc || x.l.o - y.l.o; }); return '<span class="mid" hidden="hidden"><b>' + a.length + ' player' + (a.length === 1 ? '' : 's') + '</b></span><div class="hn" style="margin-top:0">' + a.slice(0, 10).map(hnRow).join('') + HNNOTE + '</div>'; }
   document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('button.hnb'), P = window.bsLivePick; if(!b || !P || !P.flip || !window.bsSlip) return; e.preventDefault(); e.stopPropagation(); P.flip({k: b.dataset.k, g: b.dataset.g}); loadSlips(); render(true); }, true);
+  var TLT = (function(){
+    var f1 = function(v){ return +v.toFixed(1); };
+    function cam(o){ var k = o.k, s1 = 1 / (1 + k), cx = o.vw / 2, m = (o.vw - 2 * (o.pad || 4)) / o.w;
+      var P = function(x, z, h){ var s = 1 / (1 + k * z / o.d), y = o.top + o.h - o.h * (1 - s) / (1 - s1); return [f1(cx + (x - o.w / 2) * m * s), f1(y - (h || 0) * m * s)]; };
+      P.s = function(z){ return m / (1 + k * z / o.d); };
+      P.poly = function(a){ return a.map(function(q){ return P(q[0], q[1], q[2]).join(' '); }).join('L'); };
+      P.fill = function(a, c, x){ return '<path d="M' + P.poly(a) + 'Z" fill="' + c + '"' + (x || '') + '/>'; };
+      P.box = function(x0, x1, z0, z1, c, x){ return P.fill([[x0, z0], [x1, z0], [x1, z1], [x0, z1]], c, x); };
+      P.line = function(a, c, w, x){ return '<path d="M' + P.poly(a) + '" fill="none" stroke="' + c + '" stroke-width="' + w + '"' + (x || '') + '/>'; };
+      P.flat = function(x, z, r){ var a = P(x, z), b = P(x + 1, z), c = P(x, z + 1), e = 20; b = P(x + e, z); c = P(x, z + e); var X = [(b[0] - a[0]) / e, (b[1] - a[1]) / e], Z = [(c[0] - a[0]) / e, (c[1] - a[1]) / e];
+        var m4 = r === 'z' ? [Z[0], Z[1], X[0], X[1]] : r === '-z' ? [-Z[0], -Z[1], -X[0], -X[1]] : [X[0], X[1], -Z[0], -Z[1]];
+        return ' transform="matrix(' + m4.map(function(v){ return +v.toFixed(4); }).join(' ') + ' ' + a[0] + ' ' + a[1] + ')"'; };
+      P.ring = function(x, z, r, a0, a1){ var p = []; for(var i = 0; i <= 28; i++){ var t = (a0 + (a1 - a0) * i / 28) * Math.PI / 180; p.push([x + r * Math.cos(t), z + r * Math.sin(t)]); } return p; };
+      P.disc = function(x, z, r, at){ var c = P(x, z), s = P.s(z); return '<ellipse cx="' + c[0] + '" cy="' + c[1] + '" rx="' + f1(r * s) + '" ry="' + f1(r * s * .56) + '" ' + at + '/>'; };
+      P.arc = function(a, b, up){ var p = []; for(var i = 0; i <= 24; i++){ var t = i / 24; p.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, (a[2] || 0) * (1 - t) + (b[2] || 0) * t + 4 * up * t * (1 - t)]); } return p; };
+      P.fly = function(p, o){ var g = p.map(function(q){ return [q[0], q[1], 0]; }), D = o.dash ? ' stroke-dasharray="' + o.dash + '"' : '', L = ' stroke-linecap="round" stroke-linejoin="round"';
+        var n = p.length, A = P.apply(null, p[n - 1]), B = P.apply(null, p[Math.max(0, n - 4)]), an = Math.atan2(A[1] - B[1], A[0] - B[0]), w = o.w || 8, t = w * 2.9;
+        var hd = o.head === false ? '' : [2.5, -2.5].map(function(q){ return f1(A[0] + t * Math.cos(an + q)) + ' ' + f1(A[1] + t * Math.sin(an + q)); }), hp = hd && 'M' + hd[0] + 'L' + A.join(' ') + 'L' + hd[1];
+        return (o.sh === false ? '' : P.line(g, 'rgba(0,0,0,.32)', w * 1.1, L)) + P.line(p, 'rgba(8,16,22,.75)', w + 6, D + L) + (hp ? '<path d="' + hp + '" fill="none" stroke="rgba(8,16,22,.75)" stroke-width="' + (w + 6) + '"' + L + '/>' : '')
+          + P.line(p, o.c, w, D + L) + (hp ? '<path d="' + hp + '" fill="none" stroke="' + o.c + '" stroke-width="' + w + '"' + L + '/>' : ''); };
+      return P; }
+    var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); };
+    var FT = ' font-family="Barlow Condensed, Barlow, sans-serif" font-weight="800"';
+    var lum = function(hex){ var m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex || ''); return m ? (0.299 * parseInt(m[1], 16) + 0.587 * parseInt(m[2], 16) + 0.114 * parseInt(m[3], 16)) / 255 : 0; };
+    function tag(x, y, t, lo, hi, c){ var w = t.length * 17.5 + 28, X = Math.max(lo + w / 2, Math.min(hi - w / 2, x)); return '<rect x="' + f1(X - w / 2) + '" y="' + f1(y - 25) + '" width="' + f1(w) + '" height="48" rx="13" fill="' + (c || '#0d171e') + '" fill-opacity=".93"/><text x="' + f1(X) + '" y="' + f1(y + 13) + '" fill="#fffcf4" font-size="38" text-anchor="middle"' + FT + '>' + esc(t) + '</text>'; }
+    function play(p, hid){ if(!p || !p.start || !p.end) return null; var t = String(p.text || ''), ty = String((p.type || {}).text || ''), a = p.start.yardLine, b = p.end.yardLine;
+      if(typeof a !== 'number' || typeof b !== 'number' || /timeout|time-out|end (of|period|quarter)|warning|penalty/i.test(ty) || /no play/i.test(t)) return null;
+      var rv = t.search(/REVERSED\.?/); if(rv >= 0) t = t.slice(rv + 9);
+      var tm = String((p.start.team || {}).id || ''), d = tm === String(hid) ? 1 : -1, sd = /\b(?:left)\b/i.test(t) ? -1 : /\bright\b/i.test(t) ? 1 : 0, n = Math.abs(b - a), o = {a: a, b: b, d: d, side: sd, id: p.id};
+      var yd = function(k, w){ return k + '-yd ' + w; }, m;
+      if(/field goal/i.test(ty)){ m = /(\d+)[- ]yard field goal/i.exec(t) || /field goal .*?(\d+) yards?/i.exec(t); o.k = 'fg'; o.good = !!p.scoringPlay; o.wide = o.good ? 0 : /wide left/i.test(t) ? -1 : /wide right/i.test(t) ? 1 : 0; if(!o.good && !o.wide) return null; o.t = (m ? m[1] + '-yd ' : '') + 'FG ' + (o.good ? 'good' : 'no good'); return o; }
+      if(/kickoff|punt/i.test(ty) && !/block/i.test(ty + t)){ m = /(?:kicks|kickoff|punts?)\s+(\d+)\s+yards?/i.exec(t); if(!m) return null; o.k = 'kick'; o.land = Math.max(-6, Math.min(106, a + d * m[1])); var tb = /touchback/i.test(t); if(tb || /touchdown/i.test(t)) o.b = tb ? o.land : b;
+        o.ret = tb ? 0 : Math.round(Math.abs(o.b - o.land)); o.t = tb ? 'Touchback' : o.ret > 1 ? yd(o.ret, 'return') : yd(m[1], /punt/i.test(ty) ? 'punt' : 'kickoff'); return o; }
+      if(/intercept/i.test(ty + t)){ return null; }
+      if(/fumble/i.test(ty) && !/own/i.test(ty)) return null;
+      if(/incompletion/i.test(ty) || /pass incomplete/i.test(t)){ o.k = 'inc'; o.t = 'Incomplete'; m = /thrown to ([A-Z]+)(\d+)/.exec(t); return o; }
+      if(p.scoringPlay) o.b = d > 0 ? 104 : -4;
+      if(/sack/i.test(ty)){ o.k = 'run'; o.side = 0; o.t = n ? 'Sack, \u2212' + n : 'Sack'; return o; }
+      var g = (b - a) * d, back = g < 0 ? ', \u2212' + -g : ''; if(p.scoringPlay) g = d > 0 ? 100 - a : a;
+      if(/pass|reception/i.test(ty)){ o.k = 'pass'; o.t = p.scoringPlay ? yd(g, 'TD catch') : g > 0 ? yd(g, 'catch') : g < 0 ? 'Catch' + back : 'Catch, no gain'; return o; }
+      if(/rush|run/i.test(ty)){ o.k = 'run'; o.t = p.scoringPlay ? yd(g, 'TD run') : g > 0 ? yd(g, 'run') : g < 0 ? 'Run' + back : 'No gain'; return o; }
+      return null; }
+    function field(o){ var D = 533, VH = 356, P = cam({w: 1200, d: D, vw: 1200, top: 122, h: 200, k: .24, pad: 6}), X = function(y){ return 1100 - y * 10; }, u = o.uid, s = '', at = function(k, x){ return ' data-t="' + k + '" data-x="' + x + '"'; };
+      s += '<svg class="' + o.cls + '" viewBox="0 0 1200 ' + VH + '" role="img" aria-label="' + esc(o.say || 'Field position') + '"><defs><linearGradient id="' + u + 'g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#05120a" stop-opacity=".5"/><stop offset=".55" stop-color="#05120a" stop-opacity=".08"/><stop offset="1" stop-color="#fff" stop-opacity=".07"/></linearGradient>'
+        + '<filter id="' + u + 'w" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1 0"/></filter><filter id="' + u + 'k" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 .07  0 0 0 0 .09  0 0 0 0 .12  0 0 0 1 0"/></filter></defs>';
+      var lip = function(x0, x1, c){ var a = P(x0, 0), b = P(x1, 0); return '<path d="M' + a.join(' ') + 'H' + b[0] + 'v22H' + a[0] + 'z" fill="' + c + '"/>'; };
+      s += lip(0, 100, o.A.c) + lip(100, 1100, '#2f6b3a') + lip(1100, 1200, o.H.c) + '<path d="M' + P(0, 0).join(' ') + 'H' + P(1200, 0)[0] + 'v22H' + P(0, 0)[0] + 'z" fill="#000" opacity=".42"/>';
+      s += P.box(0, 1200, 0, D, '#34773f'); for(var i = 0; i < 10; i += 2) s += P.box(100 + i * 100, 200 + i * 100, 0, D, '#2b6536');
+      s += P.box(0, 100, 0, D, o.A.c, at('zone', 0)) + P.box(1100, 1200, 0, D, o.H.c, at('zone', 1100));
+      if(o.yl != null && o.ds != null && o.ds !== o.yl) s += P.box(X(o.ds), X(o.yl), 0, D, '#fff', ' fill-opacity=".17"' + at('drive', Math.min(X(o.ds), X(o.yl)) + ' ' + Math.max(X(o.ds), X(o.yl))));
+      for(var y = 5; y < 100; y += 5) s += P.line([[X(y), 0], [X(y), D]], '#fff', y % 10 ? 1.6 : 2.6, ' opacity="' + (y % 10 ? .3 : .62) + '"');
+      for(y = 1; y < 100; y++) if(y % 5) [[205, 217], [316, 328]].forEach(function(h){ s += P.line([[X(y), h[0]], [X(y), h[1]]], '#fff', 1.6, ' opacity=".4"'); });
+      for(y = 10; y <= 90; y += 10) s += '<text x="0" y="0" fill="#fff" fill-opacity=".85" font-size="54" text-anchor="middle"' + FT + P.flat(X(y), 38, 'x') + '>' + (y <= 50 ? y : 100 - y) + '</text>';
+      if(o.logo) s += '<image' + at('logo', 600) + ' href="' + o.logo + '" x="-105" y="-105" width="210" height="210" preserveAspectRatio="xMidYMid meet"' + P.flat(600, 268, 'x') + '/>';
+      [[o.A, 50, 'z'], [o.H, 1150, '-z']].forEach(function(z){ var dk = lum(z[0].c) > .62; if(z[0].wm) s += '<image' + at('wm', z[1]) + ' href="' + z[0].wm + '" x="-225" y="-40" width="450" height="80" preserveAspectRatio="xMidYMid meet"' + P.flat(z[1], D / 2, z[2]) + ' filter="url(#' + u + (dk ? 'k' : 'w') + ')"/>';
+        else { var nm = String(z[0].nm || z[0].ab || '').toUpperCase(); s += '<text x="0" y="27" fill="' + (dk ? '#0d171e' : '#fff') + '" font-size="78" text-anchor="middle"' + (nm.length > 10 ? ' textLength="470" lengthAdjust="spacingAndGlyphs"' : ' letter-spacing="' + (nm.length > 7 ? 3 : 9) + '"') + FT + P.flat(z[1], D / 2, z[2]) + '>' + esc(nm) + '</text>'; } });
+      s += P.box(0, 1200, 0, D, 'url(#' + u + 'g)') + P.fill([[0, 0], [1200, 0], [1200, D], [0, D]], 'none', ' stroke="#fff" stroke-width="4"') + P.line([[100, 0], [100, D]], '#fff', 5) + P.line([[1100, 0], [1100, D]], '#fff', 5);
+      var post = function(x, sg){ var c = '#f2c230', z0 = D / 2 - 34, z1 = D / 2 + 34, bx = x + sg * 14, l = ' stroke-linecap="round"'; return P.line([[bx, D / 2, 0], [bx, D / 2, 26], [x, D / 2, 34]], '#a97f0c', 9, l) + P.line([[x, z1, 34], [x, z1, 140]], c, 5, l) + P.line([[x, z0, 34], [x, z1, 34]], c, 7, l) + P.line([[x, z0, 34], [x, z0, 140]], c, 6, l); };
+      s += post(2, -1) + post(1198, 1);
+      [[100, D], [1100, D], [100, 0], [1100, 0]].forEach(function(q){ var a = P(q[0], q[1]), b = P(q[0], q[1], 17); s += '<path d="M' + a.join(' ') + 'L' + b.join(' ') + '" stroke="#ff7a1a" stroke-width="8"/>'; });
+      if(o.yl == null) return s + '</svg>';
+      var stripe = function(y, c, w, k){ return P.box(X(y) - w / 2, X(y) + w / 2, 0, D, c, at(k, X(y))); };
+      if(o.fd != null && o.fd > 0 && o.fd < 100) s += stripe(o.fd, '#f7d437', 8, 'gain');
+      var dead = o.pl && (o.pl.k === 'fg' || o.pl.b > 100 || o.pl.b < 0) && o.pl.k !== 'kick';
+      if(!dead) s += stripe(o.yl, '#4aa3ff', 8, 'los');
+      var L = o.leg, pl = o.pl, lane;
+      if(L){ s += P.line([[X(L.to), 0], [X(L.to), D]], '#0d171e', 12, ' opacity=".5"') + P.line([[X(L.to), 0], [X(L.to), D]], '#3ddc84', 8, ' stroke-dasharray="16 9"'); }
+      lane = function(q){ return D / 2 + (q.d > 0 ? 1 : -1) * q.side * 112; };
+      var C = '#fffcf4', mid = D / 2, tg = '', bz = mid;
+      var trim = function(p){ var e = p[p.length - 1], q = p.filter(function(v){ return Math.hypot(v[0] - e[0], (v[1] - e[1]) * .55) > 38; }); return q.length > 3 ? q : p.slice(0, 5); };
+      if(pl){ var a = [X(pl.a), mid], b = [X(pl.b), lane(pl)], dx = Math.abs(b[0] - a[0]), st = function(q){ return P.disc(q[0], q[1], 15, 'fill="rgba(8,16,22,.55)" stroke="' + C + '" stroke-width="6"'); };
+        if(pl.k === 'pass'){ bz = b[1]; s += P.fly(trim(P.arc(a, b, Math.min(150, 50 + dx * .3))), {c: C}); s += st(a); tg = [(a[0] + b[0]) / 2]; }
+        else if(pl.k === 'run'){ bz = b[1]; if(dx > 45 || pl.side) s += P.fly(trim(P.arc(a, b, 0)), {c: C, sh: false}); s += st(a); tg = [(a[0] + b[0]) / 2]; }
+        else if(pl.k === 'kick'){ var ld = [X(pl.land), mid]; s += P.fly(P.arc(a, ld, 165), {c: C, dash: '3 17', head: pl.ret < 2}); s += st(a); if(pl.ret > 1){ s += P.fly(trim(P.arc(ld, [X(pl.b), mid], 0)), {c: C, sh: false}) + st(ld); tg = [(ld[0] + X(pl.b)) / 2]; } else tg = [(a[0] + ld[0]) / 2]; }
+        else if(pl.k === 'fg'){ var gx = pl.d > 0 ? 2 : 1198; s += P.fly(P.arc([X(pl.a) + pl.d * 70, mid], [gx, mid + (pl.d > 0 ? 1 : -1) * pl.wide * 70, 88], 62), {c: C}); tg = [(X(pl.a) + gx) / 2]; }
+        else tg = [a[0]]; }
+      if(!(pl && pl.k === 'fg')){ var bx = dead ? X(pl.b) : X(o.yl), B = P(bx, bz, 16), B0 = P(bx, bz), dr = o.hp ? -1 : 1; s += '<ellipse cx="' + B0[0] + '" cy="' + (B0[1] + 3) + '" rx="26" ry="8" fill="#000" opacity=".4"/><g' + at('ball', bx) + ' data-way="' + (dr > 0 ? 'right' : 'left') + '" transform="translate(' + B[0] + ' ' + B[1] + ')"><path d="M-29 0Q0 -31 29 0Q0 31 -29 0z" fill="#8f4d22" stroke="#fffcf4" stroke-width="3.5"/><path d="M-11 -4H11M-7 -9v10M0 -9v10M7 -9v10" stroke="#fffcf4" stroke-width="3" fill="none"/></g><path d="M' + (B[0] + dr * 54) + ' ' + B[1] + 'l' + (-dr * 17) + ' -12v24z" fill="#fffcf4" stroke="rgba(8,16,22,.6)" stroke-width="3" paint-order="stroke"/>'; }
+      if(tg && pl.t) s += tag(P(tg[0], 0)[0], P(0, 0)[1] + 2, pl.t, 8, 1192);
+      if(L){ var q = P(X(L.to), D); s += '<path d="M' + q.join(' ') + 'V' + (q[1] - 40) + '" stroke="#3ddc84" stroke-width="6"/>' + tag(q[0], q[1] - 58, L.n, 8, 1192, '#0e6b3d'); }
+      return s + '</svg>'; }
+    return {cam: cam, field: field, play: play, tag: tag};
+  })();
+  function legSpot(gid, poss, yl, hp){ var g = games[gid], s = STATE[gid], best = null, tc = ({WSH: 'WAS', LAR: 'LA'})[poss] || poss; if(!g || !s || s.st !== 'in') return null;
+    legs.concat(D.extra || []).forEach(function(l){ if(l.g !== gid || l.gl || l.tm !== tc || !/^(Passing|Receiving|Rushing|Rush \+ Rec) Yards$/.test(l.m || '') || !legSlips(l)) return;
+      var c = null; try { c = slipCount(l, live(l, g, s), s); } catch(x){} if(!c || c.under || c.cur == null || c.need == null) return; var n = Math.ceil(c.need - c.cur); if(n > 0 && (!best || n < best.n)) best = {n: n, l: l}; });
+    if(!best) return null; var to = hp ? yl + best.n : yl - best.n; if(to >= 100 || to <= 0) return null;
+    var w = best.l.pl.replace(/\s+(Jr|Sr|II|III|IV)\.?$/, '').split(' '); return {to: to, n: w.slice(1).join(' ') + ' needs ' + best.n}; }
   function gamecast(gid){
     var js = SUMM[gid]; if(!js) return '';
     var comp = (js.header && js.header.competitions && js.header.competitions[0]) || {}, cs = {}; (comp.competitors || []).forEach(function(c){ cs[c.homeAway] = c; });
@@ -2190,29 +2277,11 @@ function lvApp(){
     var all = []; prev.forEach(function(d){ (d.plays || []).forEach(function(p){ all.push(p); }); }); if(cur && (!prev.length || prev[prev.length - 1].id !== cur.id)) (cur.plays || []).forEach(function(p){ all.push(p); });
     var last = all.length ? all[all.length - 1] : null, e = last && last.end || {}, yl = (typeof e.yardLine === 'number') ? e.yardLine : null;
     var possId = e.team && e.team.id || (cur && cur.team && cur.team.id), poss = idAb[possId] || '', homePoss = possId && possId === home.id;
-    var X = function(y){ return 1100 - y * 10; }, svg = '<svg class="gc-field" viewBox="0 0 1200 230" role="img" aria-label="Field position">';
-    svg += '<rect x="0" y="0" width="1200" height="230" fill="#2f6b3a"/>';
-    for(var i = 0; i < 10; i++) if(i % 2) svg += '<rect x="' + (100 + i * 100) + '" y="0" width="100" height="230" fill="#2a6234"/>';
-    svg += '<rect x="0" y="0" width="100" height="230" fill="' + col(away, '334') + '"/><rect x="1100" y="0" width="100" height="230" fill="' + col(home, '334') + '"/>';
-    var lum = function(hex){ var m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex || ''); return m ? (0.299 * parseInt(m[1], 16) + 0.587 * parseInt(m[2], 16) + 0.114 * parseInt(m[3], 16)) / 255 : 0; };
-    var fid = 'gcf-' + String(gid).replace(/[^A-Za-z0-9]/g, '');
-    svg += '<defs><filter id="' + fid + 'w" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1 0"/></filter><filter id="' + fid + 'k" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 .07  0 0 0 0 .09  0 0 0 0 .12  0 0 0 1 0"/></filter></defs>';
-    var ezone = function(t, fb, cx, rot){ var k = tcode(t.abbreviation);
-      if(!k) return '<text x="' + cx + '" y="115" fill="#fff" font-size="34" font-weight="800" text-anchor="middle" dominant-baseline="middle" transform="rotate(' + rot + ' ' + cx + ' 115)" font-family="Barlow, sans-serif">' + esc(t.abbreviation || '') + '</text>';
-      return '<image href="/s/wm/' + k + '.webp" x="-104" y="-36" width="208" height="72" preserveAspectRatio="xMidYMid meet" transform="translate(' + cx + ' 115) rotate(' + rot + ')" filter="url(#' + fid + (lum(col(t, fb)) > 0.62 ? 'k' : 'w') + ')"><title>' + esc(t.abbreviation || '') + '</title></image>'; };
-    svg += ezone(away, '334', 50, -90) + ezone(home, '334', 1150, 90);
-    for(var y = 10; y <= 90; y += 10){ var n = y <= 50 ? y : 100 - y; svg += '<line x1="' + X(y) + '" y1="0" x2="' + X(y) + '" y2="230" stroke="rgba(255,255,255,.55)" stroke-width="2"/><text x="' + X(y) + '" y="40" fill="rgba(255,255,255,.75)" font-size="26" font-weight="700" text-anchor="middle" font-family="Barlow, sans-serif">' + n + '</text><text x="' + X(y) + '" y="210" fill="rgba(255,255,255,.75)" font-size="26" font-weight="700" text-anchor="middle" font-family="Barlow, sans-serif">' + n + '</text>'; }
-    svg += '<line x1="100" y1="0" x2="100" y2="230" stroke="#fff" stroke-width="3"/><line x1="1100" y1="0" x2="1100" y2="230" stroke="#fff" stroke-width="3"/>';
-    var hk = tcode(home.abbreviation); if(hk) svg += '<image href="/s/nfl/' + hk + '-l.webp" x="520" y="47" width="160" height="136" preserveAspectRatio="xMidYMid meet"><title>' + esc(home.abbreviation || '') + '</title></image>';
-    if(yl != null && poss){
-      var ds = cur && cur.start && typeof cur.start.yardLine === 'number' ? cur.start.yardLine : null;
-      if(ds != null && cur && cur.team && cur.team.id === possId){ var a0 = Math.min(X(ds), X(yl)), a1 = Math.max(X(ds), X(yl)); svg += '<rect x="' + a0 + '" y="92" width="' + Math.max(4, a1 - a0) + '" height="46" rx="8" fill="rgba(255,255,255,.22)"/>'; }
-      var dist = e.distance || 0; if(dist && e.down){ var fd = homePoss ? yl + dist : yl - dist; fd = Math.max(0, Math.min(100, fd)); svg += '<line x1="' + X(fd) + '" y1="0" x2="' + X(fd) + '" y2="230" stroke="#f5d33b" stroke-width="5"/>'; }
-      svg += '<line x1="' + X(yl) + '" y1="0" x2="' + X(yl) + '" y2="230" stroke="#4aa3ff" stroke-width="5"/>';
-      var dir = homePoss ? -1 : 1, bx = X(yl);
-      svg += '<ellipse cx="' + bx + '" cy="115" rx="22" ry="14" fill="#8a4b22" stroke="#fff" stroke-width="3"/><path d="M' + (bx + dir * 30) + ' 115 l' + (-dir * 14) + ' -11 v22 z" fill="#fff"/>';
-    }
-    svg += '</svg>';
+    var fid = 'gcf-' + String(gid).replace(/[^A-Za-z0-9]/g, ''), hk = tcode(home.abbreviation), side = function(t){ var k = tcode(t.abbreviation); return {c: col(t, '334'), ab: t.abbreviation || '', wm: k ? '/s/wm/' + k + '.webp' : ''}; };
+    var has = yl != null && poss, dist = e.distance || 0;
+    var svg = TLT.field({uid: fid, cls: 'gc-field', A: side(away), H: side(home), logo: hk ? '/s/nfl/' + hk + '-l.webp' : '', yl: has ? yl : null, hp: homePoss,
+      fd: dist && e.down ? (homePoss ? yl + dist : yl - dist) : null, ds: cur && cur.start && typeof cur.start.yardLine === 'number' && cur.team && cur.team.id === possId ? cur.start.yardLine : null,
+      pl: TLT.play(last, home.id), leg: has && e.down ? legSpot(gid, poss, yl, homePoss) : null});
     var wpArr = js.winprobability || [], wp = wpArr.length ? wpArr[wpArr.length - 1].homeWinPercentage : null;
     var wph = wp != null ? Math.round(wp * 100) : 0, wpa = 100 - wph, wpht = esc(home.abbreviation || '') + ' ' + wph + '%', wpat = esc(away.abbreviation || '') + ' ' + wpa + '%';
     var mixc = function(c){ return 'color-mix(in srgb,' + c + ' 72%,var(--ink) 28%)'; }, wpl = '';
