@@ -2,7 +2,42 @@
  "news": [],
  "week": 17,
  "built": "Thu 12/31 2:22 PM",
- "checked": "2026-12-31T20:42:19Z",
+ "checked": "2026-12-31T21:12:38Z",
  "legs_checked": 1620,
- "moves": []
+ "moves": [
+  {
+   "key": "Mike Gesicki|Anytime TD|1",
+   "pl": "Mike Gesicki",
+   "m": "Anytime TD",
+   "ln": 1.0,
+   "gid": "BAL-CIN",
+   "ko": 1798766100000,
+   "built": 260,
+   "now": 210.0,
+   "pts": 4.5,
+   "p": 0.2465,
+   "value": false,
+   "dir": "SHORTENED",
+   "tier": "",
+   "pulled": "2026-12-31 14:48",
+   "detail": "Mike Gesicki anytime TD: FanDuel +260 at build -> +210 now (+4.5 implied pts toward the model)"
+  },
+  {
+   "key": "Andrei Iosivas|Anytime TD|1",
+   "pl": "Andrei Iosivas",
+   "m": "Anytime TD",
+   "ln": 1.0,
+   "gid": "BAL-CIN",
+   "ko": 1798766100000,
+   "built": 390,
+   "now": 490.0,
+   "pts": -3.5,
+   "p": 0.1965,
+   "value": false,
+   "dir": "DRIFTED",
+   "tier": "",
+   "pulled": "2026-12-31 14:48",
+   "detail": "Andrei Iosivas anytime TD: FanDuel +390 at build -> +490 now (-3.5 implied pts against us)"
+  }
+ ]
 }
