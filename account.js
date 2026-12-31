@@ -963,7 +963,8 @@ window.bsPushKeep = window.bsPushKeep || (function(){
     if(x && d.w && d.x.some(function(l){ return l.sp === 'nfl'; })) r.w = d.w; if(d.g) r.g = d.g;
     var a = arr(k); a.push(r); if(x && a.length > 200) a = a.slice(-200); return put(k, a) ? r : null; }
   function js(s){ try { return JSON.parse(s || 'null'); } catch(e){ return null; } }
-  function find(a, href){ var el = a.closest('[data-bsslip]'), d = el && js(el.getAttribute('data-bsslip')); if(d) return {from: 'promo', f: function(){ return promo(d); }};
+  function find(a, href){ if(a.matches('a.rdn-a') && window.bsRideIt) return {from: 'ride', f: function(){ return window.bsRideIt.save(a); }};   /* 12/30, rideit.py: a cashed leg's next number is a slip of its own */
+    var el = a.closest('[data-bsslip]'), d = el && js(el.getAttribute('data-bsslip')); if(d) return {from: 'promo', f: function(){ return promo(d); }};
     el = a.closest('.bl'); el = el && a.closest('.go') && el.querySelector('.sv[data-slip]'); d = el && js(el.getAttribute('data-slip')); if(d) return {from: 'link', f: function(){ return promo(d); }};
     el = a.closest('article.post[data-id]'); if(el && window.bsPostSave) return {from: 'tailgate', f: function(){ return window.bsPostSave(+el.getAttribute('data-id')); }};
     if(a.closest('.bsreel')){ var hit = null; [].forEach.call(document.querySelectorAll('[data-bsslip]'), function(c){ if(!hit) [].forEach.call(c.querySelectorAll('a[href]'), function(l){ if(l.getAttribute('href') === href) hit = js(c.getAttribute('data-bsslip')); }); });

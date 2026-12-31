@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Copa del Rey live scores against the model · BetSweep">
 <meta name="twitter:description" content="Copa del Rey live: scores from ESPN against BetSweep&#x27;s model, refreshed every 30 seconds."><meta name="twitter:image" content="https://betsweep.co/og.jpg">
 <script>window.__BS_ACCOUNT={url:"https://fuwiqijgkgbzvnfnsans.supabase.co",key:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ1d2lxaWpna2dienZuZm5zYW5zIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1NDMxNzMsImV4cCI6MjEwODExOTE3M30.cHHSmNne8GWkMvVO5n3DRIyrmC2D0hmpI8DNbOxs7eU",google:true,apple:false,phone:false};</script>
-<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script defer src="/account.js?v=a98168bb85"></script><script defer src="/risk.js?v=2c7e7711db"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script defer src="/account.js?v=f2c607a866"></script><script defer src="/risk.js?v=2c7e7711db"></script>
 <link rel="preload" href="/s/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/s/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin><title>Copa del Rey live scores against the model · BetSweep</title>
 <link rel="stylesheet" href="/s/tpl-fed1394687.css">
 <style>
@@ -275,6 +275,11 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
 .splf > button:focus-visible{outline:2px solid var(--red);outline-offset:-2px}
 .splf > div{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:10px;padding:10px;border-top:1px solid var(--line)} .splf.shut > div{display:none}
 
+.rdn{display:block;grid-column:2/-1} .rdn[hidden]{display:none}
+.rdn a{display:flex;align-items:center;gap:8px;min-height:44px;color:var(--ink);text-decoration:none;font-size:14px;line-height:1.25}
+.rdn a > .rt{flex:1;min-width:0} .rdn a .rt b{font-weight:700} .rdn a .rp{flex:none;font-family:var(--display);font-weight:700;font-size:15px;font-variant-numeric:tabular-nums;border:1.5px solid var(--good);border-radius:16px;padding:5px 11px;white-space:nowrap}
+.rdn a .rp small{display:inline;margin:0;font:inherit;font-size:13px;color:var(--mute)} .rdn a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
 .swd{white-space:nowrap} .swd::before{content:"";display:inline-block;width:7px;height:7px;margin-right:4px;border-radius:50%;box-sizing:border-box;border:1.5px solid var(--mute);vertical-align:1px} .swd.on::before{background:var(--good);border-color:var(--good)}
 .swf{color:var(--ink);font-weight:600;white-space:nowrap}
 
@@ -416,6 +421,47 @@ window.bsRide = (function(){
       nfl && B && B.load ? Promise.resolve(B.load()).catch(function(){}) : 0]).then(function(){ tell(); tick(); }); };
 })();
 (function(){
+  if(window.bsRideIt) return; var AGE = 120, LO = 0.2, HI = 0.8, B = ['fd', 'dk', 'hr'], BN = ['FanDuel', 'DraftKings', 'Hard Rock'], REC = {}, ASKT = 0;
+  var W = {pts: 'points', reb: 'rebounds', ast: 'assists', fg3: 'threes', pra: 'pts + reb + ast', pr: 'pts + reb', pa: 'pts + ast', ra: 'reb + ast', sog: 'shots on goal', blk: 'blocked shots', sv: 'saves', g: 'goals', a: 'assists', td: 'TDs', receptions: 'catches', H: 'hits', TB: 'total bases', HRR: 'hits + runs + RBIs', K: 'strikeouts', HR: 'home runs', shots: 'shots', sot: 'shots on target'};
+  function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function get(k){ try { return localStorage.getItem(k) || ''; } catch(e){ return ''; } }
+  function arr(k){ try { var a = JSON.parse(get(k) || '[]'); return Array.isArray(a) ? a : []; } catch(e){ return []; } }
+  function am(o){ return (o > 0 ? '+' : '\u2212') + Math.abs(o); }
+  function cut(Q){ var m = /^(.+>(?!sp\||tot\||ml\|)[^|]+\|[^|]+\|)(\d+)$/.exec(Q || ''); return m ? [m[1], +m[2]] : null; }
+  function late(sp, d){ var m = /^(?:End of |(?:0?[01]:\d\d|\d{1,2}\.\d) - )(\d)?(st|nd|rd|th|OT)/i.exec(d || ''); return !!m && (/OT/i.test(m[2]) || +m[1] === (sp === 'nhl' ? 3 : 4)); }
+  function slot(l, v, d){ if(!l || l.r || late(l.sp, d)) return ''; var id = (l.sp || 'nfl') + '#' + (l.sp === 'nfl' ? l.k + '@' + l.g : l.id); REC[id] = l; return '<span class="rdn" hidden data-rdn="' + E(id) + '" data-v="' + (v == null ? 0 : Math.floor(v)) + '"></span>'; }
+  function held(){ var H = {}, V = window.BSLV, S = window.bsSlip; function put(l){ var c = cut(V.q(l, l.sp)); if(c && !(H[c[0]] > c[1])) H[c[0]] = c[1]; }
+    arr('bs_xslips').forEach(function(s){ (s.legs || []).forEach(function(l){ if(l && !l.r) put(l); }); });
+    if(S && S.week) arr('bs_slips_w' + S.week).forEach(function(s){ (s.keys || []).forEach(function(k){ var g = s.g && s.g[k] ? s.g[k][0] : null; try { g = g || (S.leg(k) || {}).g; } catch(e){} if(g) put({sp: 'nfl', k: k, g: g}); }); });
+    return H; }
+  function mine(){ var p = get('bs_book_pick') || get('bs_book'), i = B.indexOf(p); return i < 0 ? [0, 1, 2] : [i]; }
+  function next(pre, v){ var V = window.BSLV, bk = mine().filter(function(i){ return V.books[B[i]]; }), best = null; if(!V.nums) return null;
+    V.nums(pre + v).forEach(function(n){ if(n <= v) return; var x = V.px(pre + n), o = 0, b = -1; if(!x || !x.r || V.age(x.at) > AGE * 1000) return;
+      bk.forEach(function(i){ var y = x.r[i]; if(y && (b < 0 || V.imp(y) < V.imp(o))){ o = y; b = i; } }); if(b < 0) return; var p = V.imp(o), d = Math.abs(p - 110 / 210); if(p < LO || p > HI) return;
+      if(!best || d < best.d) best = {n: n, q: pre + n, b: b, o: o, d: d}; });
+    return best; }
+  function url(b, id){ return b === 0 ? 'https://sportsbook.fanduel.com/addToBetslip?marketId[0]=' + encodeURIComponent(id[0]) + '&selectionId[0]=' + encodeURIComponent(id[1]) : b === 1 ? 'https://sportsbook.draftkings.com/?outcomes=' + encodeURIComponent(id) : 'https://share.hardrock.bet/Pt0T/bet?deep_link_value=hardrock://betslip/' + id; }
+  function word(pre){ var s = pre.slice(pre.indexOf('>') + 1).split('|')[0]; return W[s] || s; }
+  function off(el){ el.hidden = true; el.removeAttribute('data-lvr'); if(el.__h){ el.__h = ''; el.innerHTML = ''; } }
+  function fill(){ var V = window.BSLV, els = document.querySelectorAll('.rdn[data-rdn]'); if(!els.length || !V || !V.px) return; var H = held();
+    [].forEach.call(els, function(el){ var l = REC[el.getAttribute('data-rdn')], Q = l ? V.q(l, l.sp) : '', c = cut(Q), box = el.closest('.rdns'), v = c ? Math.max(c[1], +el.getAttribute('data-v')) : 0, z, I, h; if(!c){ off(el); return; } el.setAttribute('data-rq', Q);
+      if(H[c[0]] > c[1] || (box && [].filter.call(box.children, function(x){ return x !== el && !x.hidden && el.compareDocumentPosition(x) & 2; }).length)){ off(el); return; }
+      z = next(c[0], v); if(!z){ off(el); return; } el.setAttribute('data-lvr', z.q); I = V.ids(z.q); I = I && I.id[z.b]; if(!I){ el.hidden = true; if(!ASKT) ASKT = setTimeout(function(){ ASKT = 0; if(V.tick) V.tick(); }, 1600); return; }
+      h = '<a class="rdn-a" href="' + E(url(z.b, I)) + '" target="_blank" rel="noopener" data-n="' + z.n + '" data-o="' + z.o + '"><span class="rt">' + (box ? E(l.n.slice(l.n.indexOf(' ') + 1)) + ' is in. ' : '') + 'Ride it to <b>' + z.n + '+ ' + E(word(c[0])) + '</b></span><span class="rp">' + am(z.o) + ' <small>' + BN[z.b] + '</small></span></a>';
+      if(el.__h !== h){ el.innerHTML = el.__h = h; } el.hidden = false; }); }
+  function save(a){ var el = a.closest('.rdn'), id = el && el.getAttribute('data-rdn'), l = REC[id], c = l && cut(window.BSLV.q(l, l.sp)), n = +a.getAttribute('data-n'), o = +a.getAttribute('data-o'), V = window.BSLV, x = {}, k, list; if(!c || !(n > 0)) return null;
+    ['id', 'sp', 'k', 'g', 'gk', 'ko', 'n'].forEach(function(f){ if(l[f] != null) x[f] = l[f]; }); x.p = Math.round(V.imp(o) * 1000) / 1000; x.lv = 1; x.l = n + '+ ' + word(c[0]);
+    if(l.sp === 'nfl'){ k = String(l.k).split('|'); x.k = /TD$/.test(k[1]) ? k[0] + '|' + n + '+ TD|' + (k[2] || 1) : k[0] + '|' + k[1] + '|' + n; x.id = 'nfl|' + x.k; }
+    else x.id = String(l.id).replace(/\d+$/, n);
+    var r = {id: 'x' + Date.now().toString(36), name: l.n + ' ' + n + '+', odds: null, fair: null, saved: Date.now(), from: 'ride', legs: [x]}; if(l.sp === 'nfl' && window.bsSlip && bsSlip.week) r.w = bsSlip.week;
+    list = arr('bs_xslips'); list.push(r); if(list.length > 200) list = list.slice(-200); try { localStorage.setItem('bs_xslips', JSON.stringify(list)); } catch(e){ return null; } setTimeout(fill, 400); return r; }
+  window.bsRideIt = {slot: slot, fill: fill, save: save};
+  var T = 0; function soon(){ if(!T) T = setTimeout(function(){ T = 0; fill(); }, 30); }
+  addEventListener('bslv-px', soon); addEventListener('bslv-ids', soon); addEventListener('storage', soon); addEventListener('load', soon); setInterval(fill, 30000);
+  function go(){ new MutationObserver(function(ms){ if(ms.some(function(m){ return [].some.call(m.addedNodes, function(n){ return n.nodeType === 1 && (n.matches('.rdn') || n.querySelector('.rdn')); }); })) fill(); }).observe(document.body, {childList: true, subtree: true}); fill(); }
+  if(document.body) go(); else document.addEventListener('DOMContentLoaded', go);
+})();
+(function(){
   var D = window.__SPL, host = document.getElementById('splive'); if(!D || !host) return;
   function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
   var base = 'https://site.api.espn.com/apis/site/v2/sports/' + D.lg + '/', box = {}, timer = null;
@@ -501,8 +547,9 @@ window.bsRide = (function(){
     if(j.s === 'live' && j.m != null && j.k) return '<b class="' + (j.m > 0 ? 'up' : j.m < 0 && j.k !== 'o' ? 'dn' : '') + '">' + (j.m > 0 ? '+' : j.m < 0 && j.k !== 'o' ? '\u2212' : '') + Math.abs(j.m) + '</b>'; return ''; }
   function togo(l, j){ if(j.n === 1) return 'not yet'; var r = j.n - j.v, c = String(l.id || '').split('|'), u = UW[l.sp === 'nba' ? c[1] : c[2]]; return r + ' more' + (u && l.sp !== 'nfl' ? ' ' + (r === 1 ? u : u.replace(/^shot/, 'shots').replace(/^(?!shots)(.*)$/, '$1s')) : ''); }
   var ORD = {miss: 0, live: 1, pre: 2, other: 3, hit: 4, 'void': 5};
+  function rideOn(l, j){ if(j.s !== 'hit' || l.r || !window.bsRideIt || !isPl(l)) return ''; var g = l.sp === SP && LV.g[BID[l.g]], o = RIDE[rk(l)]; if(g ? g.st !== 'in' : !o || o.f) return ''; return bsRideIt.slot(l, j.v, g ? g.d : o.d); }
   function legRow(l, j, mix, i){ var sub = j.s === 'live' && j.w ? String(j.t).replace(/ \u00b7 as it stands (yes|no)/, '') : j.s === 'live' && (j.k === 'o' || j.k === 'u') ? Math.abs(j.m) + (j.k === 'o' ? ' to go' : ' to spare') + (j.d ? ' \u00b7 ' + j.d : '') : j.s === 'live' ? (j.v != null && j.n > j.v ? j.d || '' : j.t) : j.s === 'hit' && j.v != null ? '' : j.t, A = aid(l, j);
-    return '<li class="' + j.s + '" data-i="' + i + '"><i>' + mk(j) + '</i><span class="lw">' + (mix ? '<em>' + E(TAGS[l.sp] || '') + '</em> ' : '') + '<b>' + E(l.n) + '</b> <u>' + E(lab(l)) + '</u>' + (sub ? '<small>' + E(sub) + A[0] + '</small>' : '') + (A[1] ? '<small>' + E(A[1]) + '</small>' : '') + '</span><span class="lv">' + (j.s === 'miss' ? '' : numb(j)) + '</span>' + (j.s === 'live' ? meter(j, l.sp) : '') + '</li>'; }
+    return '<li class="' + j.s + '" data-i="' + i + '"><i>' + mk(j) + '</i><span class="lw">' + (mix ? '<em>' + E(TAGS[l.sp] || '') + '</em> ' : '') + '<b>' + E(l.n) + '</b> <u>' + E(lab(l)) + '</u>' + (sub ? '<small>' + E(sub) + A[0] + '</small>' : '') + (A[1] ? '<small>' + E(A[1]) + '</small>' : '') + '</span><span class="lv">' + (j.s === 'miss' ? '' : numb(j)) + '</span>' + (j.s === 'live' ? meter(j, l.sp) : '') + rideOn(l, j) + '</li>'; }
   function slipCard(s, one){ BLW = {}; var J = (s.legs || []).map(function(l){ return [l, judge(l)]; }), n = function(k){ return J.filter(function(x){ return x[1].s === k; }).length; };
     var res = n('miss') ? 'l' : J.every(function(x){ return x[1].s === 'hit' || x[1].s === 'void'; }) ? 'w' : '', sid = String(s.id || s.name || ''), op = sid in MSO ? MSO[sid] : one;
     var P = J.slice().sort(function(a, b){ return ORD[a[1].s] - ORD[b[1].s] || (a[1].s === 'live' ? near(b[1]) - near(a[1]) : 0); }), mix = J.some(function(x){ return x[0].sp !== SP; }), on = J.filter(function(x){ return x[1].s === 'live'; }), tx = '';
@@ -764,7 +811,7 @@ window.bsRide = (function(){
         return '<li class="' + j.s + (isPl(l) ? '' : ' sd') + '">' + (j.s === 'live' || !mk(j) ? '' : '<i>' + mk(j) + '</i>') + '<span class="ln"><b>' + E(nm1(l)) + '</b> <u>' + E(u + (o.x > 1 ? ' \u00b7 ' + '\u00d7' + o.x : '')) + '</u></span>' + (j.s === 'live' ? meter(j, l.sp) : '') + '<span class="lv">' + (j.s === 'miss' && j.v == null ? '' : numb(j)) + (st ? ' ' + E(st) : '') + '</span></li>'; };
     var hd = '<b>Your legs</b><small>' + nIn + ' of ' + K.length + ' in</small>';
     return '<div class="gxk">' + (W.length ? '<button type="button" class="kh" data-gh="1" aria-expanded="' + op + '">' + hd + '<i class="car" aria-hidden="true"></i></button>' : '<div class="kh">' + hd + '</div>')
-      + '<ul class="tl">' + X.concat(on, op ? W : []).map(row).join('') + '</ul></div>'; }
+      + '<ul class="tl">' + X.concat(on, op ? W : []).map(row).join('') + '</ul><div class="rdns">' + W.map(function(o){ return rideOn(o.l, o.j); }).join('') + '</div></div>'; }
   var GFING = 0, GSCR = 0, GWAIT = {};
   ['touchstart', 'touchmove'].forEach(function(v){ window.addEventListener(v, function(){ GFING = Date.now(); }, {passive: true}); });
   ['touchend', 'touchcancel'].forEach(function(v){ window.addEventListener(v, function(e){ if(!e.touches || !e.touches.length) GFING = 0; }, {passive: true}); });
@@ -905,6 +952,6 @@ window.bsRide = (function(){
 })();</script>
 <nav class="nx" aria-label="Where to next"><h2>Where to next</h2><div class="nxl"><a href="/copadelrey/heat/"><b>Heat Map</b><small>Every edge on one screen</small></a><a href="/copadelrey/best/"><b>Model&#x27;s Best</b><small>The strongest reads in one list</small></a><a href="/copadelrey/mismatches/"><b>Mismatch Board</b><small>Soft and tough matchups</small></a></div></nav>
 <p class="bsfoot">Information and analysis only, not betting advice; no outcome is guaranteed. 21+ (18+ where permitted). Problem gambling help: 1-800-GAMBLER. BetSweep is not affiliated with any sportsbook, league or team. Follow <a href="https://x.com/bet_sweep" style="color:var(--ink)">@bet_sweep on X</a> and <a href="https://www.instagram.com/bet_sweep" style="color:var(--ink)">Instagram</a>. Questions, corrections or a leg that graded wrong: <a href="mailto:support@betsweep.co" style="color:var(--ink)">support@betsweep.co</a>. BetSweep may earn a commission when you bet through links on this site; it never changes a pick or a grade (<a href="/responsible-gambling/" style="color:var(--ink)">disclosures</a>). © 2026 BetSweep LLC. BetSweep™ is a trademark of BetSweep LLC (U.S. Serial No. 50169404). · <a href="/guide/" style="color:var(--ink)">How to read BetSweep</a> · <a href="/how/#data" style="color:var(--ink)">Data sources</a> · <a href="/terms/" style="color:var(--ink)">Terms</a> · <a href="/privacy/" style="color:var(--ink)">Privacy</a> · <a href="/responsible-gambling/" style="color:var(--ink)">Responsible gambling</a>.</p><nav class="apptabs" aria-label="app tabs"><a href="/" class=""><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/><circle cx="12" cy="12" r="9"/></svg><span>Builder</span></a><a href="/boards/" class=""><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg><span>Boards</span></a><a href="/team/" class=""><svg viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1.5A3.5 3.5 0 0 0 7.5 11M17 6h3v1.5A3.5 3.5 0 0 1 16.5 11"/><path d="M12 14v3M8.5 20h7M10 17h4v3h-4z"/></svg><span>Fantasy</span></a><a href="/live/" class=""><svg viewBox="0 0 24 24"><path d="M4 12h3l2-6 4 12 2-6h5"/></svg><span>Live</span></a><a href="/social/" class=""><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.5c2.6 0 4.3 1.6 4.8 4.5"/></svg><span>Tailgate</span></a></nav>
-<script src="/s/app-752541d539.js" defer></script>
+<script src="/s/app-10ab94469b.js" defer></script>
 </body>
 </html>
