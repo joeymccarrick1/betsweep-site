@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script>/* owner 12/17: no page zoom on iPhone. Safari zooms in when a box under 16px gets a tap; maximum-scale stops that, and iOS still lets you pinch-zoom (Android left as is: it never zooms on a tap, and there the setting would block pinch) */try{if(/iP(hone|ad|od)/.test(navigator.platform+" "+navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)){var _vp=document.querySelector('meta[name="viewport"]');if(_vp)_vp.setAttribute("content",_vp.getAttribute("content")+", maximum-scale=1")}}catch(e){}</script>
+<script> try{if(/iP(hone|ad|od)/.test(navigator.platform+" "+navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)){var _vp=document.querySelector('meta[name="viewport"]');if(_vp)_vp.setAttribute("content",_vp.getAttribute("content")+", maximum-scale=1")}}catch(e){}</script>
 <meta name="description" content="Talk bets with people on BetSweep: DMs, group chats and the Lounge. Share a slip and your friends tail it in one tap. 21+.">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -22,8 +22,7 @@
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script defer src="/account.js?v=a98168bb85"></script><script defer src="/risk.js?v=2c7e7711db"></script>
 <link rel="preload" href="/s/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/s/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin><title>Messages · BetSweep</title>
 <style>
-/* Layout: BetSweep chalkboard. Dark navy ground with chalk play-diagram texture, cream type, one red swoosh per card.
-   One board per game, two team columns, score + script odds + weather strip up top. Dark-first; cream "paper" variant for light. */
+
 :root{
   --bg:#0e1820; --card:#152230; --chalk:#1c2b3a; --ink:#efe9da; --mute:#97a5b3; --line:#2a3b4b;
   --red:#d7332a; --redtxt:#f0594e; --red-ink:#ffffff; --cream:#efe9da;
@@ -48,7 +47,7 @@
   --good:#1f7a4d; --bad:#b3372b; --warn:#a86400;
   --s1:#141a24; --s2:#7a8699; --s3:#d7332a; --s4:#6b2d3f; --s1-ink:#efe9da; --plays:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22360%22%20height%3D%22130%22%20viewBox%3D%220%200%20360%20130%22%20fill%3D%22none%22%20stroke%3D%22rgba%2820%2C26%2C36%2C0.16%29%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%3E%0A%3Cpath%20d%3D%22M24%2018l10%2010m0-10l-10%2010M62%2088l10%2010m0-10l-10%2010M150%2020l10%2010m0-10l-10%2010M232%2096l10%2010m0-10l-10%2010M306%2026l10%2010m0-10l-10%2010M330%20100l10%2010m0-10l-10%2010M118%20112l10%2010m0-10l-10%2010%22%2F%3E%0A%3Ccircle%20cx%3D%2252%22%20cy%3D%2248%22%20r%3D%226%22%2F%3E%3Ccircle%20cx%3D%22192%22%20cy%3D%2266%22%20r%3D%226%22%2F%3E%3Ccircle%20cx%3D%22280%22%20cy%3D%2260%22%20r%3D%226%22%2F%3E%3Ccircle%20cx%3D%2296%22%20cy%3D%2226%22%20r%3D%226%22%2F%3E%3Ccircle%20cx%3D%22258%22%20cy%3D%22118%22%20r%3D%226%22%2F%3E%0A%3Cpath%20d%3D%22M52%2042C62%2022%2086%2020%20108%2016%22%20stroke-dasharray%3D%224%204%22%2F%3E%3Cpath%20d%3D%22M100%2013l9%202-5%208%22%2F%3E%0A%3Cpath%20d%3D%22M192%2060C206%2044%20222%2040%20238%2030%22%2F%3E%3Cpath%20d%3D%22M231%2027l9%202-5%208%22%2F%3E%0A%3Cpath%20d%3D%22M280%2066C270%2084%20256%2092%20240%20100%22%20stroke-dasharray%3D%224%204%22%2F%3E%3Cpath%20d%3D%22M247%2092l-8%207%2010%202%22%2F%3E%0A%3Cpath%20d%3D%22M96%2032C104%2050%20120%2060%20140%2066%22%2F%3E%3Cpath%20d%3D%22M132%2068l9-1-3-9%22%2F%3E%0A%3C%2Fsvg%3E"); color-scheme:light }
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* 12/4: no iPhone text autosizing - one card's Best Parlay came out 1.4x the others */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}   
 body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:14px;line-height:1.35;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px}
 
@@ -61,8 +60,7 @@ a{color:var(--ink)}
 .msg .card0{border:1.5px solid var(--line);border-radius:14px;background:var(--card);padding:18px}
 .msg .card0 h2{font-family:var(--display);font-weight:800;font-size:24px;margin:0 0 6px}
 .msg .card0 p{margin:0 0 10px;color:var(--mute);font-size:14px;line-height:1.45} .msg .card0 ul{margin:0 0 14px;padding-left:18px;font-size:14px;line-height:1.5}
-/* 12/7: buttons, avatars and the AI tag are styled in the pop-up sheets too (they hang off <body>, outside .msg, so the sheet's own
-   Add / Save / Create buttons were plain browser buttons and its avatars bare letters) */
+
 .msg .pri,.msgdlg .pri{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--red);color:#fff;font-family:var(--display);font-weight:700;font-size:16px;letter-spacing:.04em;text-transform:uppercase}
 .msg .pri:disabled,.msgdlg .pri:disabled{opacity:.5} .msg .sec,.msgdlg .sec{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:none;color:var(--ink);font-family:var(--display);font-weight:700;font-size:14px;letter-spacing:.04em;text-transform:uppercase}
 .msg .chk,.msgdlg .chk{display:flex;gap:10px;align-items:flex-start;margin:0 0 14px;font-size:14px} .msg .chk input,.msgdlg .chk input{width:20px;height:20px;margin-top:1px;flex:none}
@@ -73,7 +71,7 @@ a{color:var(--ink)}
 @media (max-width:860px){ .msg .wrap{grid-template-columns:1fr} .msg .inbox{position:static;max-height:none} .msg.inroom .inbox{display:none} .msg:not(.inroom) .room{display:none} .msg.inroom h1,.msg.inroom .lede{display:none} }
 .msg .ibh{display:flex;gap:6px;padding:10px;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .msg .ibh .tabs{display:flex;gap:4px;flex:1 1 auto} .msg .ibh .tabs button{min-height:36px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line);background:none;color:var(--ink);font-family:var(--display);font-weight:700;font-size:14px;letter-spacing:.04em;text-transform:uppercase}
-.msg .ibh .tabs button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)} .msg .ibh .tabs b{display:inline-block;min-width:18px;margin-left:5px;padding:0 5px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;line-height:18px} .msg .ibh .tabs b[hidden]{display:none}   /* 12/7: a 0 showed on Requests */
+.msg .ibh .tabs button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)} .msg .ibh .tabs b{display:inline-block;min-width:18px;margin-left:5px;padding:0 5px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;line-height:18px} .msg .ibh .tabs b[hidden]{display:none}   
 .msg .ibh .nw{display:flex;gap:6px} .msg .ibh .nw button{min-height:36px;padding:0 11px;border-radius:999px;border:0;background:var(--red);color:#fff;font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.04em;text-transform:uppercase}
 .msg .ibh .nw button.g{background:var(--chalk);color:var(--ink)} .msg .ibh .nw button.set{width:36px;height:36px;padding:0;border-radius:50%;border:1.5px solid var(--line);background:none;color:var(--ink);font-size:16px}
 .msg .rows{list-style:none;margin:0;padding:4px;overflow-y:auto}
@@ -131,7 +129,7 @@ a{color:var(--ink)}
 .msg .cmp .hint{font-size:12px;color:var(--mute);padding:4px 6px 0;min-height:16px}
 .msg .blank{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;height:100%;padding:30px;text-align:center;color:var(--mute)}
 .msg .blank b{font-family:var(--display);font-weight:800;font-size:26px;color:var(--ink)}
-.msgdlg{position:fixed;inset:0;z-index:96;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center}   /* 12/7 6:14 PM: was 60, under the phone tab bar (70) - the React sheet's emoji were hidden */
+.msgdlg{position:fixed;inset:0;z-index:96;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center}   
 @media (min-width:700px){ .msgdlg{align-items:center} }
 .msgdlg .bx{width:min(520px,100%);max-height:88vh;overflow-y:auto;background:var(--card);color:var(--ink);border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}
 @media (min-width:700px){ .msgdlg .bx{border-radius:16px} }
@@ -146,8 +144,7 @@ a{color:var(--ink)}
 .msgdlg .menu{list-style:none;margin:0;padding:0} .msgdlg .menu li button{width:100%;text-align:left;min-height:48px;padding:0 6px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font-size:16px}
 .msgdlg .menu li button.bad{color:var(--bad)} .msgdlg .radio label{display:flex;gap:10px;align-items:center;text-transform:none;letter-spacing:0;font-size:15px;color:var(--ink);margin:0;padding:10px 0;border-bottom:1px solid var(--line)}
 .msgdlg .note{font-size:13px;color:var(--mute);line-height:1.45;margin:10px 0 0} .msgdlg .ok{color:var(--good)}
-/* owner 12/7 6:15 PM ("some buttons are way too small in messages. Like 'add'"): on a phone or any touch screen every button is at least
-   44px tall (40 for the small pills), with type you can read; desktop keeps the tighter sizes */
+
 @media (pointer: coarse), (max-width: 760px){
  .msg .sec,.msgdlg .sec{min-height:44px;font-size:15px} .msg .ibh .tabs button{min-height:44px;padding:0 14px;font-size:15px}
  .msg .ibh .nw button{min-height:44px;padding:0 14px;font-size:15px} .msg .ibh .nw button.set{width:44px;height:44px}
@@ -162,7 +159,7 @@ a{color:var(--ink)}
  .msgdlg .ems{gap:6px} .msgdlg .ems button{width:48px;height:48px;font-size:24px;border-radius:12px}
  .msgdlg label{font-size:13px} .msgdlg .note{font-size:14px}
 }
-/* 12/7: the Inner Circle - one warm accent, used only for it */
+
 .msg .rows li.ic button{background:linear-gradient(90deg,color-mix(in srgb,#c9a227 20%,transparent),transparent 70%)}
 .msg .icb,.msg .hb{display:inline-block;margin-left:6px;padding:0 6px;border-radius:5px;background:#c9a227;color:#141a24;font-family:var(--display);font-weight:800;font-size:11px;letter-spacing:.06em;line-height:17px;vertical-align:2px;text-transform:uppercase}
 .msg .icbar{display:flex;gap:6px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line)}
@@ -172,7 +169,7 @@ a{color:var(--ink)}
 .msg .cmp .bell{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:none;font-size:18px;flex:none;filter:grayscale(1);opacity:.6}
 @media (max-width:430px){ .msg .cmp .row:has(.bell) .sl{font-size:0;padding:0 11px} .msg .cmp .row:has(.bell) .sl::before{content:"🎟️";font-size:18px} }
 .msg .cmp .bell[aria-pressed=true]{border-color:#c9a227;background:color-mix(in srgb,#c9a227 22%,transparent);filter:none;opacity:1}
-/* 12/8: a slip card read from a screenshot, and the + Slip choice */
+
 .msg .slip.shot .ssub{margin:0;padding:6px 12px 0;font-size:12.5px;color:var(--mute);line-height:1.4} .msg .slip.shot .ssub b{display:inline-block;margin-right:6px;padding:0 6px;border-radius:5px;font-family:var(--display);font-weight:800;font-size:11px;letter-spacing:.06em;text-transform:uppercase;line-height:17px;background:var(--chalk);color:var(--ink)}
 .msg .slip.shot .ssub b.sw{background:var(--good);color:var(--card)} .msg .slip.shot .ssub b.slv{background:var(--red);color:#fff} .msg .slip.shot ol i{font-style:normal;color:var(--mute);font-size:12.5px;white-space:nowrap}
 .msg .slip .snote{margin:0;padding:7px 12px 9px;font-size:12px;color:var(--mute);border-top:1px solid var(--line)}
@@ -246,7 +243,7 @@ a{color:var(--ink)}
 .msgdlg .sendto label span{min-width:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .msgdlg .sendto label small{display:block;font-weight:400;font-size:12.5px;color:var(--mute)}
 .msgdlg .sendto input{width:24px;height:24px;margin:0;accent-color:#17794A}
 .msgdlg .sendtk{margin:0;padding:9px 12px;border:1px solid color-mix(in srgb,var(--ink) 26%,transparent);border-left:4px solid #17794A;border-radius:8px;background:var(--card);color:var(--ink);font-size:13px;line-height:1.4} .msgdlg .sendtk b{font-family:var(--display);font-weight:700;font-size:15px;letter-spacing:.04em;text-transform:uppercase}
-/* part 3 (12/17): Call your shot card, crew board, who's on this. Paper, thin lines, one colour edge (betsweep-look-rules). */
+
 .msg .slip.lv.call{border-left-color:#B8860B} .msg .slip.lv.call.s-cashed{border-left-color:var(--good)} .msg .slip.lv.call.s-lost{border-left-color:var(--redtxt,#B4301F)}
 .msg .slip.lv ol li[data-who]{cursor:pointer} .msg .slip.lv ol li[data-who]:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
 .msg .crewb{display:inline-flex;align-items:center;min-height:26px;margin:3px 0 0;padding:0 9px;border:1px solid color-mix(in srgb,var(--ink) 26%,transparent);border-radius:13px;background:none;color:var(--ink);font-family:var(--display);font-weight:700;font-size:12px;letter-spacing:.05em;text-transform:uppercase;cursor:pointer}
@@ -320,12 +317,10 @@ window.bsChat = (function(){
   function num(v){ var x = parseFloat(String(v).split('/')[0]); return isFinite(x) ? x : 0; }
   function j(u, o){ return fetch(u, o).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }); }
   function pteam(){ return PTP || (PTP = j('/data/pteam.json').then(function(d){ var o = {}; Object.keys(d || {}).forEach(function(k){ o[nrm(k)] = d[k]; }); return o; })); }
-  // the week's filed box scores: every game in it is final
   function file(w){ return FILE[w] || (FILE[w] = j('/data/box-w' + w + '.json').then(function(d){ if(!d || !d.box) return null; var idx = {}, gm = {};
     Object.keys(d.box).forEach(function(k){ idx[nrm(k)] = d.box[k]; });
     Object.keys(d.games || {}).forEach(function(g){ var q = g.split('-'), o = {id: 'f', a: q[0], h: q[1], as: +d.games[g][0], hs: +d.games[g][1], st: 'post'}; gm[q[0]] = gm[q[1]] = o; });
     return {gm: gm, bx: {f: idx}}; })); }
-  // ESPN while the week is being played: every game with its state, then the box score of each game a slip needs (45 seconds apart at most)
   function board(w){ var c = SB[w]; if(c && Date.now() - c.t < 45000) return c.p;
     var p = j(E + '/scoreboard?seasontype=2&week=' + w, {cache: 'no-store'}).then(function(sb){ var gm = {};
       ((sb && sb.events) || []).forEach(function(ev){ var c0 = (ev.competitions || [])[0] || {}, by = {}, t = (ev.status || {}).type || {}; (c0.competitors || []).forEach(function(x){ by[x.homeAway] = x; });
@@ -343,15 +338,13 @@ window.bsChat = (function(){
           if(cat.name === 'receiving'){ row[5] = num(st.receptions); row[6] = num(st.receivingYards); row[7] = num(st.receivingTouchdowns); row[8] = num(st.longReception); } }); }); });
       return sm ? idx : null; });
     SUM[g.id] = {t: Date.now(), p: p, fin: g.st === 'post'}; return p; }
-  function teamOf(who){ var ab = (String(who).match(/^([A-Z]{2,3}) /) || [])[1]; if(ab) return ab; var n = Object.keys(NICK).filter(function(x){ return who.indexOf(x) >= 0; })[0]; return n ? NICK[n] : null; }   // "SF -10.5" or "49ers ML"
+  function teamOf(who){ var ab = (String(who).match(/^([A-Z]{2,3}) /) || [])[1]; if(ab) return ab; var n = Object.keys(NICK).filter(function(x){ return who.indexOf(x) >= 0; })[0]; return n ? NICK[n] : null; }
   function isLine(m){ return m === 'Moneyline' || m === 'Spread' || m === 'Total'; }
   function gameOf(k, pt, gm){ var p = String(k).split('|'), tm = isLine(p[1]) ? teamOf(p[0]) : pt[nrm(p[0].split(/\s+or\s+/)[0])]; return tm && gm[tm] ? {tm: tm, g: gm[tm]} : null; }
-  // what a leg reads as in plain words
   function words(k){ var q = String(k).split('|'), m = q[1] || '', n = q[2];
     if(m === 'Moneyline') return q[0].replace(/\s+ML$/, '') + ' to win'; if(m === 'Spread' || m === 'Total') return q[0];
     if(/TD$/.test(m)) return q[0] + ' ' + m; if(/^Under /.test(m)) return q[0] + ' under ' + (parseFloat(n) - 0.5) + ' ' + (SHORT[m.slice(6)] || m.slice(6).toLowerCase());
     return q[0] + ' ' + n + '+ ' + (SHORT[m] || m.toLowerCase()); }
-  // one leg -> {st: won | lost | there (line reached, game still on) | live | pre | open (cannot be read here), pct, txt}
   function leg(k, pt, gm, bx){ var p = String(k).split('|'), who = p[0], m = p[1] || '', ln = parseFloat(p[2]), o = {k: k, st: 'open', pct: 0, txt: ''}, at = gameOf(k, pt, gm);
     if(m === 'Total' || m === 'First TD' || !at) return o; var g = at.g, fin = g.st === 'post'; o.ck = g.ck || '';
     if(g.st === 'pre'){ o.st = 'pre'; return o; }
@@ -378,14 +371,11 @@ window.bsChat = (function(){
           return ks.map(function(k){ return leg(k, pt, gm, bx); }); }); }); })
     .then(function(legs){ var c = {won: 0, lost: 0, there: 0, live: 0, pre: 0, open: 0, push: 0}; legs.forEach(function(l){ c[l.st]++; }); var n = legs.length, home = c.won + c.there, o = {legs: legs, n: n, home: home};
       o.st = c.lost ? 'lost' : n && c.won + c.push === n && c.won ? 'cashed' : home + c.live ? 'live' : c.pre === n ? 'pre' : 'open';
-      // one leg short: every other leg home and the miss within a tenth of its line
       var miss = legs.filter(function(l){ return l.st === 'lost'; })[0]; o.short = !!(c.lost === 1 && c.won + c.push === n - 1 && miss && miss.need && miss.v >= miss.need * 0.85);
       return o; }); }
   function same(a, b){ return JSON.stringify(a) === JSON.stringify(b); }
-  // ask for a card's grade (again when it is over 50 seconds old and not settled); the page repaints when an answer changes a card
   function want(id, s){ var q = ASK[id]; if(q && (q.busy || q.done || Date.now() - q.t < 50000)) return; ASK[id] = {t: Date.now(), busy: true, s: s};
     grade(s).then(function(g){ var q2 = ASK[id]; if(!q2) return; q2.busy = false; q2.done = g.st === 'cashed' || g.st === 'lost'; var ch = !same(G[id], g); G[id] = g; if(q2.done) settle(id, g.st); if(ch && onch) onch(); }, function(){ if(ASK[id]) ASK[id].busy = false; }); }
-  // part 3: tell the database how a slip ended, once per slip from this browser (sql/chats_v4.sql counts the reports; the crew board reads them)
   var SET = null;
   function settle(id, st){ if(CAPV < 3 || !C || !/^[0-9]+$/.test(String(id))) return;
     if(!SET){ try { SET = JSON.parse(localStorage.getItem('bs_chat_set') || '[]'); } catch(e){ SET = []; } if(!Array.isArray(SET)) SET = []; }
@@ -393,8 +383,6 @@ window.bsChat = (function(){
     Promise.resolve(C.rpc('chat_settle', {p_msg: +id, p_result: st})).then(function(){ CREW = {}; if(oncrew) oncrew(); }, function(){}); }
   function tick(){ if(document.hidden) return; Object.keys(ASK).forEach(function(id){ var q = ASK[id]; if(q && !q.done && !q.busy) want(id, q.s); }); }
   var TAG = {NFL: 1};
-  // 12/18: another sport's legs (s.x, sweeper101's Lounge parlay) are listed as they are; this page reads NFL box scores only, so such a
-  // slip is not graded here (its legs grade on Tailgate and the sport's own pages)
   function xl(s){ return Array.isArray(s.x) ? s.x.filter(function(l){ return l && l.sp && l.id; }).slice(0, 25) : []; }
   function xrow(l){ var o = +l.o, t = String(l.sp).toUpperCase(); return '<li class="l-open"><i>' + esc(t.length > 4 ? t.slice(0, 4) : t) + '</i><span><b>' + esc(String(l.n || '') + (l.l && !/^(spread|ml|moneyline|total)$/i.test(l.l) ? ' ' + l.l : '')) + '</b></span><em>' +
     esc(o ? (o > 0 ? '+' : '') + o : '') + '</em></li>'; }
@@ -410,31 +398,25 @@ window.bsChat = (function(){
       h += '<p class="lsum"><b>' + (st === 'cashed' ? 'Called it.' : 'Missed.') + '</b> ' + (name ? '@' + esc(name) + ' said so first. ' : '') + (wi || ns ? wi + ' with it, ' + ns + ' said no shot.' : 'Nobody voted.') + '</p>'; }
     else if(st === 'cashed') h += '<p class="lsum"><b>Cashed' + (s.p ? ' ' + esc(s.p) : '') + '</b>' + cashFor(rx, name) + '</p>';
     else if(st === 'lost' && g.short){ var ms = g.legs.filter(function(l){ return l.st === 'lost'; })[0]; h += '<p class="lsum"><b>One leg short.</b> ' + esc(words(ms.k).replace(/\s\d+\+.*$/, '')) + ' finished with ' + ms.v + ', needed ' + ms.need + '.</p>'; }
-    return h + (call ? '' : foot || '') + bar(rx, me, st, mine, call) + '</div>'; }   // a call has no Tail it footer: With it does the same
+    return h + (call ? '' : foot || '') + bar(rx, me, st, mine, call) + '</div>'; }
   function cashFor(rx, name){ var t = (rx || []).filter(function(r){ return r.emoji === 'tail'; }).length; return ' for ' + (name ? '@' + esc(name) : 'this slip') + (t ? ' and ' + t + (t === 1 ? ' tailer' : ' tailers') : '') + '.'; }
-  // Tail and Fade until the slip settles, Sweating while it rides, Cashed or Bad beat once it is over
   function bar(rx, me, st, mine, call){ if(!CAP) return ''; var cnt = {}, on = {}; (rx || []).forEach(function(r){ cnt[r.emoji] = (cnt[r.emoji] || 0) + 1; if(r.user_id === me) on[r.emoji] = 1; });
     var over = st === 'cashed' || st === 'lost', show = over ? ['tail', 'fade', st === 'cashed' ? 'cash' : 'beat'] : ['tail', 'fade', 'sweat'];
     return '<div class="brx" role="group" aria-label="Bet reactions">' + show.map(function(c){ var fixed = over && (c === 'tail' || c === 'fade') || mine && (c === 'tail' || c === 'fade');
       if(fixed && !cnt[c]) return ''; var t = call && c === 'tail' ? 'With it' : call && c === 'fade' ? 'No shot' : call && c === 'cash' ? 'Called it' : over && c === 'tail' ? 'Tailed' : over && c === 'fade' ? 'Faded' : LAB[c];
       return '<button type="button" data-bx="' + c + '" aria-pressed="' + !!on[c] + '"' + (fixed ? ' disabled' : '') + '>' + t + (cnt[c] ? ' <b>' + cnt[c] + '</b>' : '') + '</button>'; }).join('') + '</div>'; }
-  // who tailed or faded the newest slip in view that someone else sent: their later messages carry the tag
   function tags(msgs, RX){ var out = {}; for(var i = msgs.length - 1; i >= 0; i--){ var m = msgs[i]; if(!m.slip || !Array.isArray(m.slip.k) || m.status !== 'ok') continue;
       (RX[m.id] || []).forEach(function(r){ if((r.emoji === 'tail' || r.emoji === 'fade') && r.user_id !== m.user_id && !out[r.user_id]) out[r.user_id] = {c: r.emoji, after: m.id, st: (G[m.id] || {}).st}; }); }
     return out; }
   function tag(t, msgId){ if(!t || msgId <= t.after) return ''; var f = t.c === 'fade', w = f ? (t.st === 'cashed' ? 'Faded · lost' : t.st === 'lost' ? 'Faded · right' : 'Faded') : (t.st === 'cashed' ? 'Tailed · cashed' : 'Tailed');
     return '<span class="btag' + (f ? ' f' : '') + '">' + w + '</span>'; }
-  // a tap on a bet reaction (the database swaps a Tail for a Fade and back)
   function react(id, code, rx, me, done){ if(!C || !CAP || CODES.indexOf(code) < 0) return;
     Promise.resolve(C.rpc('msg_react', {p_msg: id, p_emoji: code})).then(function(){ if(done) done(); }, function(){ if(done) done(); }); }
-  // Sweep drop: today's Daily Sweep on top of every group chat and the Lounge
   var DROP = null;
-  // owner 12/18 (Friday, Thursday's "Cross-sport Thu 12/17" still on top): a Sweep is its own Central day's only. Its day is its first
-  // start's (the posted date when that is missing); a past day's drops off at midnight Central, and a later day's waits for its morning.
   function cday(t){ return new Intl.DateTimeFormat('en-CA', {timeZone: 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit'}).format(new Date(t)); }
   function sweepDay(p){ var ko = +p.first_ko; if(ko > 0) return cday(ko); var d = String(p.posted || '').slice(0, 10); return /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : ''; }
   function sweep(){ var today = cday(Date.now());
-    if(DROP && DROP.d === today) return DROP.p;   // a page left open past midnight reads the list again
+    if(DROP && DROP.d === today) return DROP.p;
     DROP = {d: today, p: j('/b/promos.json').then(function(d){ var a = (Array.isArray(d) ? d : []).filter(function(p){ return p && p.sweep && String(p.status || '').toUpperCase() === 'LIVE' && (p.legs || []).length && sweepDay(p) === today; });
     return a.length ? a[a.length - 1] : null; })}; return DROP.p; }
   function drop(host, kind){ if(!host) return; host.hidden = true; if(kind === 'dm' || kind === 'game') return;
@@ -446,10 +428,8 @@ window.bsChat = (function(){
       host.setAttribute('href', '/b/'); host.onclick = function(e){ var b = e.target.closest('[data-droptail]'); if(!b) return; e.preventDefault();
         C.rpc('chat_drop_tail', {p_key: key, p_on: b.getAttribute('aria-pressed') !== 'true'}).then(count, count); };
       count(); }); }
-  // ---- part 2: game rooms and streaks (need sql/chats_v3.sql: chat_v2() answers 2) ----
   var SPORTS = {nfl: 'football/nfl', nba: 'basketball/nba', nhl: 'hockey/nhl'}, EVP = {}, STK = {}, RAILT = null, BUGT = null;
   function eday(t){ var p = new Intl.DateTimeFormat('en-CA', {timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit'}).format(new Date(t)); return p.replace(/-/g, ''); }
-  // every game of a sport ESPN lists for today (its Eastern day, and yesterday's before 5 AM Eastern so a late game is still there)
   function events(sp){ var c = EVP[sp]; if(c && Date.now() - c.t < 30000) return c.p; var base = 'https://site.api.espn.com/apis/site/v2/sports/' + SPORTS[sp] + '/scoreboard';
     var days = sp === 'nfl' ? [''] : [eday(Date.now()), eday(Date.now() - 5 * 3600e3)].filter(function(d, i, a){ return a.indexOf(d) === i; });
     var p = Promise.all(days.map(function(d){ return j(base + (sp === 'nfl' ? '?seasontype=2&week=' + W : '?dates=' + d), {cache: 'no-store'}); })).then(function(rs){ var out = [], seen = {};
@@ -460,13 +440,11 @@ window.bsChat = (function(){
           key: sp + '-' + eday(ko) + '-' + a + '-' + h, name: a + ' @ ' + h}); }); }); return out; });
     EVP[sp] = {t: Date.now(), p: p}; return p; }
   function hm(t){ return new Date(t).toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'}) + '\u200c'; }
-  // which games get a room right now: on, starting within the hour, or over for less than six hours (the database's own window)
   function openNow(e){ var now = Date.now(); return e.ko - now <= 3600e3 && now - e.ko < 6 * 3600e3; }
   function tile(e, g){ var can = openNow(e), cls = e.st === 'in' ? 'in' : e.st === 'post' ? 'fin' : '', top = e.st === 'in' ? e.ck : e.st === 'post' ? 'Final' : hm(e.ko), sc = e.st !== 'pre';
     return '<button type="button" class="' + cls + '" data-game="' + esc(e.key) + '"' + (can ? '' : ' disabled') + ' aria-label="' + esc(e.name + ' game room') + '"><small>' + esc(e.sp.toUpperCase() + ' · ' + top) + '</small>' +
       '<span' + (sc && e.as < e.hs ? ' class="lo"' : '') + '>' + esc(e.a) + (sc ? ' <b>' + e.as + '</b>' : '') + '</span><span' + (sc && e.hs < e.as ? ' class="lo"' : '') + '>' + esc(e.h) + (sc ? ' <b>' + e.hs + '</b>' : '') + '</span>' +
       '<em' + (can ? '' : ' class="z"') + '>' + (!can ? 'Opens ' + hm(e.ko - 3600e3) : g && g.n ? g.n + ' in' + (g.mine ? ' · you' : '') : 'Open the room') + '</em></button>'; }
-  // the strip of game rooms on top of the inbox; open(roomId) is the page's own way into a chat
   function rail(host, open, say){ if(!host) return; if(CAPV < 2){ host.hidden = true; return; }
     function draw(){ if(!host.isConnected || document.hidden) return;
       Promise.all([Promise.all(Object.keys(SPORTS).map(events)), C.rpc('chat_games')]).then(function(r){ var ev = [].concat.apply([], r[0]), gm = {}, now = Date.now(); ((r[1] && r[1].data) || []).forEach(function(x){ gm[x.game_key] = x; });
@@ -478,7 +456,6 @@ window.bsChat = (function(){
     host.onclick = function(e){ var b = e.target.closest('[data-game]'); if(!b || b.disabled) return; var k = b.getAttribute('data-game'), ev = (host.__ev || []).filter(function(x){ return x.key === k; })[0]; if(!ev) return; b.disabled = true;
       C.rpc('chat_game_room', {p_key: ev.key, p_name: ev.name, p_ko: new Date(ev.ko).toISOString()}).then(function(r){ b.disabled = false; if(r.error){ if(say) say(String(r.error.message || 'That room is closed').replace(/^.*?exception:?\s*/i, '')); return; } open(r.data); }); };
     clearInterval(RAILT); RAILT = setInterval(draw, 45000); draw(); }
-  // the scorebug pinned on top of a game room
   function bug(host, room){ clearInterval(BUGT); if(!host) return; host.hidden = true; if(!room || room.kind !== 'game' || !SPORTS[room.emoji]) return;
     function draw(){ if(!host.isConnected){ clearInterval(BUGT); return; } if(document.hidden) return;
       events(room.emoji).then(function(ev){ var e = ev.filter(function(x){ return x.name === room.name; })[0]; if(!e || !host.isConnected) return; var sc = e.st !== 'pre';
@@ -488,10 +465,8 @@ window.bsChat = (function(){
     BUGT = setInterval(draw, 30000); draw(); }
   var FLAME = '<svg viewBox="0 0 13 15" aria-hidden="true"><path d="M6.6 0c.5 2.6 3.2 3.9 4.700 6.300 1.700 2.900.7 6.900-2.600 8.200 1-1.500.6-3.300-.7-4.500-.2 1.200-.9 1.800-1.700 2.300.2-1.900-.9-3-1.900-4.200-.5 1.600-1.900 2.500-1.500 4.900.1.600.4 1.100.7 1.500C.5 13.300-.7 9.900.9 7c.5 1 1.100 1.500 1.900 1.900C2.300 5.300 5.300 3.200 6.600 0z"/></svg>';
   function streaks(done){ if(CAPV < 2) return; C.rpc('chat_streaks').then(function(r){ var o = {}; ((r && r.data) || []).forEach(function(x){ o[x.room_id] = x; }); var ch = !same(o, STK); STK = o; if(ch && done) done(); }, function(){}); }
-  // a streak of two bet days or more shows as a flame; gold with "ends tonight" when today is its last chance
   function flame(id){ var x = STK[id]; if(!x || x.n < 2) return ''; var last = !x.today && +x.quiet_left === 0;
     return '<span class="stk' + (last ? ' w' : '') + '" title="' + x.n + ' bet days in a row' + (last ? '. Send or tail a slip today to keep it.' : '') + '">' + FLAME + x.n + (last ? '<i>ends tonight</i>' : '') + '</span>'; }
-  // part 3: the crew board. chat_crew() adds up the slips of a group that ended; the header of the group shows the record, a tap opens the board
   var CREW = {}, oncrew = null;
   function crew(room, done){ if(CAPV < 3 || !room || room.kind !== 'group') return; var id = room.room_id, c = CREW[id]; oncrew = function(){ crew(room, done); };
     if(c && Date.now() - c.t < 60000) return; CREW[id] = {t: Date.now(), d: c && c.d};
@@ -506,7 +481,6 @@ window.bsChat = (function(){
         return '<li' + (r.id === me ? ' class="me"' : '') + '><i>' + (i + 1) + '</i><span><b>@' + esc(r.h || 'member') + (r.id === c.belt ? ' <em class="belt">Belt</em>' : '') + (hot ? ' <em class="hot">Hot</em>' : cold ? ' <em class="cold">Cold</em>' : '') + '</b><small>' + esc(bits.join(' · ')) + '</small></span>' +
           '<u aria-label="Last ' + r.last.length + ': ' + esc(r.last) + '">' + r.last.split('').map(function(x){ return '<s class="' + (x === 'W' ? 'w' : 'l') + '"></s>'; }).join('') + '</u><strong class="' + (r.u > 0 ? 'up' : r.u < 0 ? 'dn' : '') + '">' + units(r.u) + '</strong></li>'; }).join('') + '</ol>' +
       '<p class="note">Slips and calls sent in this chat that have ended, as each member’s page read them at the final. One unit a slip at the price on it. The belt goes to the most units won in the last seven days. These numbers stay in this chat.</p>'); return d; }
-  // part 3: who in my chats sent or tailed a slip with this leg
   function who(key, wk, dlg, open, me){ if(CAPV < 3 || !dlg || !key) return;
     var d = dlg('<h3>Who’s on this<button type="button" data-x aria-label="Close">✕</button></h3><p class="whl">' + esc(words(key)) + '</p><div class="whb"><p class="note">Looking…</p></div>');
     Promise.resolve(C.rpc('chat_whos_on', {p_key: key, p_week: +wk || W})).then(function(r){ var rows = (r && r.data) || [], b = d.querySelector('.whb'); if(!b) return;
@@ -522,13 +496,13 @@ window.bsChat = (function(){
 (function(){
   var CFG = window.__MSGCFG || {}, W = CFG.week || +(window.__BSW || 0), root = document.getElementById('msg'), stage = document.getElementById('mstage');
   var A = null, C = null, ME = null, PROF = {}, ROOMS = [], TAB = 'chats', CUR = null, MSGS = [], RX = {}, REPLY = null, ATT = null, CH = null, POLL = null, IPOLL = null, SAFE = {};
-  var IC = null, ICK = null, PING = false, HONLY = false, BELL = true, ADMIN = false;   // ADMIN: the site owner (msg_admin()), who moderates the Lounge   // 12/7: the Inner Circle {id, host}, my ping switch, "@host only", the host's 🔔
+  var IC = null, ICK = null, PING = false, HONLY = false, BELL = true, ADMIN = false;
   function $(q, r){ return (r || document).querySelector(q); }
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); }
-  function scr(e){ var m = /^sc-([a-z]{2,5})$/.exec(e || ''); return m ? '<img class="scp" src="/s/scraps/' + m[1] + '.svg" alt="" width="40" height="40">' : esc(e); }   /* 12/28: a Scraps picture or an emoji (scraps.py) */
+  function scr(e){ var m = /^sc-([a-z]{2,5})$/.exec(e || ''); return m ? '<img class="scp" src="/s/scraps/' + m[1] + '.svg" alt="" width="40" height="40">' : esc(e); }
   function err(e){ var m = (e && (e.message || e.error_description)) || String(e || ''); return m.replace(/^.*?exception:?\s*/i, ''); }
   function inits(h){ return String(h || '?').replace(/[^A-Za-z0-9]/g, '').slice(0, 2).toUpperCase() || '?'; }
-  function hcol(p){ if(p && p.c != null) return ((+p.c | 0) % 8 + 8) % 8;   /* 12/4: a number 0-7 only - it goes into a class name */ var h = 0, t = String(p && p.h || ''); for(var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) % 8; return h; }
+  function hcol(p){ if(p && p.c != null) return ((+p.c | 0) % 8 + 8) % 8;     var h = 0, t = String(p && p.h || ''); for(var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) % 8; return h; }
   function av(p, sm){ p = p || {}; return '<i class="av c' + hcol(p) + (p.e ? ' em' : '') + (sm ? ' sm' : '') + '" aria-hidden="true">' + scr(p.e || inits(p.h)) + '</i>'; }
   function ai(p){ return p && p.bot ? '<span class="ai" title="BetSweep’s AI picks account">AI</span>' : ''; }
   function ago(t){ var d = (Date.now() - new Date(t)) / 1000; if(d < 60) return 'now'; if(d < 3600) return Math.floor(d / 60) + 'm'; if(d < 86400) return Math.floor(d / 3600) + 'h';
@@ -540,15 +514,11 @@ window.bsChat = (function(){
   function plain(k){ var q = String(k).split('|'); return q[0] + (q[1] && !/^(Moneyline|Spread|Total)$/.test(q[1]) ? ' ' + (/TD$/.test(q[1]) ? q[1] : q[2] + '+ ' + q[1].toLowerCase()) : (q[1] ? ' ' + q[1] + (q[2] ? ' ' + q[2] : '') : '')); }
   function slipKeys(w){ try { var a = JSON.parse(localStorage.getItem('bs_slipk_w' + w) || '[]'); return Array.isArray(a) ? a.filter(function(k){ return typeof k === 'string'; }) : []; } catch(e){ return []; } }
   function slipPrice(keys){ try { var q = window.bsSlipMath && window.bsSlipMath(keys); return q && q.price ? String(q.price) : ''; } catch(e){ return ''; } }
-  function dlg(html){ var d = document.createElement('div'); d.className = 'msgdlg'; d.setAttribute('data-nobar', '');   /* 12/5: the site's betslip bar steps aside while this is open (slipdrawer.py) */ d.innerHTML = '<div class="bx" role="dialog" aria-modal="true">' + html + '</div>'; document.body.appendChild(d);
+  function dlg(html){ var d = document.createElement('div'); d.className = 'msgdlg'; d.setAttribute('data-nobar', '');     d.innerHTML = '<div class="bx" role="dialog" aria-modal="true">' + html + '</div>'; document.body.appendChild(d);
     d.addEventListener('click', function(e){ if(e.target === d || (e.target.closest && e.target.closest('[data-x]'))) d.remove(); });
     var f = d.querySelector('input,button:not([data-x])'); if(f) setTimeout(function(){ f.focus(); }, 30); return d; }
   function toast(t){ var d = dlg('<h3>' + esc(t) + '<button type="button" data-x aria-label="Close">✕</button></h3>'); setTimeout(function(){ d.remove(); }, 1600); }
-
-  // ---- start: signed in? 21+ for Messages? ----
   function boot(n){ n = n || 0; A = window.bsAccount; if(!(A && A.client)){
-      /* 12/1 audit: with the network down this sat on "Loading…" for twelve seconds and then gave up for good. It now says so after six and
-         keeps trying for a minute, so a slow connection that comes through still opens the inbox without a reload. */
       if(n === 40) stage.innerHTML = '<div class="card0"><p>Still connecting. Messages need the network, so check your connection. This page keeps trying.</p></div>';
       if(n > 400){ stage.innerHTML = '<div class="card0"><p>Messages could not load. Check your connection and reload.</p></div>'; return; } return setTimeout(function(){ boot(n + 1); }, 150); }
     C = A.client; who(); document.addEventListener('bs-account', who); }
@@ -568,8 +538,6 @@ window.bsChat = (function(){
     $('#msg21go').addEventListener('click', function(){ if(!$('#msg21').checked){ $('#msg21e').textContent = 'Tick the box to confirm you are 21 or older.'; return; }
       this.disabled = true; C.rpc('msg_age_confirm').then(function(r){ if(r.error){ $('#msg21go').disabled = false; $('#msg21e').textContent = err(r.error); return; } start(); }); }); }
   function stop(){ if(CH){ try { C.removeChannel(CH); } catch(e){} CH = null; } clearInterval(POLL); clearInterval(IPOLL); POLL = IPOLL = null; }
-
-  // ---- the app ----
   function start(){
     stage.innerHTML = '<div class="wrap"><aside class="inbox" aria-label="Your chats"><div class="ibh"><div class="tabs" role="group"><button type="button" data-tab="chats" aria-pressed="true">Chats</button><button type="button" data-tab="req" aria-pressed="false">Requests<b id="reqn" hidden></b></button></div>' +
       '<div class="nw"><button type="button" id="newdm">+ DM</button><button type="button" class="g" id="newgr">+ Group</button><button type="button" class="snd" id="sendslip" hidden>Send slip</button><button type="button" class="set" id="mset" aria-label="Message settings" title="Who can message you">⚙</button></div></div><div class="grail" id="grail" hidden></div><ul class="rows" id="rows"></ul></aside>' +
@@ -581,25 +549,19 @@ window.bsChat = (function(){
       var hw = location.hash.match(/^#who=(.+)$/); if(hw){ history.replaceState(null, '', '/messages/'); var wk0 = ''; try { wk0 = decodeURIComponent(hw[1]); } catch(e){} if(wk0) BX.who(wk0, W, dlg, function(rid){ open(rid); }, ME.id); } });
     $('#rows').addEventListener('click', function(e){ var b = e.target.closest('[data-room]'); if(b) open(b.getAttribute('data-room')); });
     var qs = new URLSearchParams(location.search), j = qs.get('join'), to = qs.get('to');
-    var after = function(){ var h = location.hash.match(/^#r=([0-9a-f-]{36})$/); if(h) open(h[1]); else if(location.hash === '#send'){ history.replaceState(null, '', '/messages/'); sendSheet(); } else if(location.hash === '#share'){ history.replaceState(null, '', '/messages/'); shareSheet(); } else if(location.hash === '#newgroup'){ history.replaceState(null, '', '/messages/'); newGroup(); } };   /* #newgroup: tgnudge.py's "Bring your crew" */
+    var after = function(){ var h = location.hash.match(/^#r=([0-9a-f-]{36})$/); if(h) open(h[1]); else if(location.hash === '#send'){ history.replaceState(null, '', '/messages/'); sendSheet(); } else if(location.hash === '#share'){ history.replaceState(null, '', '/messages/'); shareSheet(); } else if(location.hash === '#newgroup'){ history.replaceState(null, '', '/messages/'); newGroup(); } };
     if(j) C.rpc('msg_join', {p_code: j}).then(function(r){ history.replaceState(null, '', '/messages/'); if(r.error) toast(err(r.error)); else { inbox(function(){ open(r.data); }); } });
     else if(to) C.from('feed_profiles').select('user_id').ilike('handle', to).limit(1).then(function(r){ history.replaceState(null, '', '/messages/'); var u = r.data && r.data[0]; if(!u) return inbox(after);
       C.rpc('msg_dm', {p_user: u.user_id}).then(function(x){ if(x.error) toast(err(x.error)); inbox(function(){ if(x.data) open(x.data); }); }); });
     else inbox(after);
-    C.rpc('msg_lounge').then(function(){ inbox(); });   // everyone 21+ sits in the Lounge
-    C.rpc('msg_admin').then(function(r){ ADMIN = !!(r && r.data === true); }, function(){});   // 12/7: the site owner moderates the Lounge
+    C.rpc('msg_lounge').then(function(){ inbox(); });
+    C.rpc('msg_admin').then(function(r){ ADMIN = !!(r && r.data === true); }, function(){});
     IPOLL = setInterval(function(){ if(!document.hidden) inbox(); }, 20000);
     window.addEventListener('popstate', function(){ var h = location.hash.match(/^#r=([0-9a-f-]{36})$/); if(h) open(h[1], true); else close(true); });
   }
-  // 12/4 (race audit): the inbox and a room's messages are asked for by a timer, by the live channel and after every send, so two answers
-  // can be out at once; on a slow phone the older one could land last and take a message just sent off the screen. Each answer carries
-  // its number and one older than the last shown is dropped.
   var ISEQ = 0, ISHOWN = 0, LSEQ = 0, LSHOWN = 0;
   function inbox(cb){ var my = ++ISEQ; C.rpc('msg_inbox').then(function(r){ if(my < ISHOWN){ if(cb) cb(); return; } ISHOWN = my; if(r.error){ $('#rows').innerHTML = '<li class="empty">' + esc(err(r.error)) + '</li>'; return; }
     ROOMS = r.data || []; ROOMS.forEach(function(x){ (x.people || []).forEach(function(p){ PROF[p.id] = p; }); }); circ(function(){ rows(); if(CUR) head(); badge(); if(cb) cb(); }); }); }
-  // owner 12/7 8:17 AM: the Inner Circle (sql/circle_v1.sql). Row-level security shows a reader only the rooms they are in, so asking for
-  // the one flagged circle finds it only for its members and the people invited. Asked again only when the reader's groups change; before
-  // the SQL runs the column is missing and IC stays null, so nothing below shows.
   function circ(cb){ var k = ROOMS.filter(function(x){ return x.kind === 'group'; }).map(function(x){ return x.room_id + ':' + x.state; }).join(',');
     if(k === ICK){ if(cb) cb(); return; } ICK = k;
     var done = function(){ if(cb){ var c = cb; cb = null; c(); } };
@@ -613,20 +575,18 @@ window.bsChat = (function(){
   function badge(){ if(window.bsMsgBadge) window.bsMsgBadge(ROOMS.reduce(function(t, m){ return t + (m.room_id === CUR ? 0 : m.state === 'request' ? Math.max(1, m.unread || 0) : (m.muted ? 0 : (m.unread || 0))); }, 0)); }
   function roomOf(id){ return ROOMS.filter(function(x){ return x.room_id === id; })[0]; }
   function others(x){ return (x.people || []).filter(function(p){ return p.id !== ME.id; }); }
-  function title(x){ if(x.kind === 'game') return {t: x.name, a: '<i class="av grp" aria-hidden="true" style="font-size:11px;letter-spacing:.06em">' + esc(String(x.emoji || '').toUpperCase()) + '</i>'};   // 12/17: a game room (chats.py)
+  function title(x){ if(x.kind === 'game') return {t: x.name, a: '<i class="av grp" aria-hidden="true" style="font-size:11px;letter-spacing:.06em">' + esc(String(x.emoji || '').toUpperCase()) + '</i>'};
     if(x.kind === 'lounge') return {t: 'The Lounge', a: '<i class="av grp" aria-hidden="true">🏈</i>'};
     if(x.kind === 'group') return {t: x.name, a: '<i class="av grp" aria-hidden="true">' + esc(x.emoji || '💬') + '</i>', b: isIC(x) && !/^\s*inner circle\s*$/i.test(x.name || '') ? '<span class="icb">Inner Circle</span>' : ''};
     var o = others(x)[0] || {h: 'Someone'}; return {t: '@' + o.h, b: ai(o), a: av(o)}; }
-  function pin(x){ return isIC(x) ? -2 : x.kind === 'lounge' ? -1 : 0; }   // 12/7: the Inner Circle first, then the Lounge
+  function pin(x){ return isIC(x) ? -2 : x.kind === 'lounge' ? -1 : 0; }
   function rows(){ var ul = $('#rows'); if(!ul) return; var req = ROOMS.filter(function(x){ return x.state === 'request'; }), n = $('#reqn');
     n.hidden = !req.length; n.textContent = req.length;
-    var list = TAB === 'req' ? req : ROOMS.filter(function(x){ return x.state === 'active' && x.kind !== 'game';   /* game rooms live in the strip above */ }).sort(function(a, b){ return pin(a) - pin(b) || new Date(b.last_at) - new Date(a.last_at); });
+    var list = TAB === 'req' ? req : ROOMS.filter(function(x){ return x.state === 'active' && x.kind !== 'game';     }).sort(function(a, b){ return pin(a) - pin(b) || new Date(b.last_at) - new Date(a.last_at); });
     if(!list.length){ ul.innerHTML = '<li class="empty">' + (TAB === 'req' ? 'No requests. Messages from people you don’t follow land here first, and nothing they send reaches your chats until you accept.' : 'No chats yet. Tap + DM to message someone, or + Group to start one for your crew.') + '</li>'; return; }
     ul.innerHTML = list.map(function(x){ var t = title(x), pv = x.last_body ? (x.kind !== 'dm' && x.last_handle ? x.last_handle + ': ' : '') + x.last_body : (x.kind === 'lounge' ? 'BetSweep’s open room. Be cool, talk ball.' : x.state === 'request' ? (isIC(x) ? 'You’re invited' : 'Wants to chat') : 'Say hi');
       return '<li' + (x.kind === 'lounge' ? ' class="lg"' : isIC(x) ? ' class="ic"' : '') + '><button type="button" data-room="' + x.room_id + '"' + (CUR === x.room_id ? ' aria-current="true"' : '') + '>' + t.a + '<span class="nm">' + esc(t.t) + (t.b || '') + (window.bsChat ? window.bsChat.flame(x.room_id) : '') + '</span><span class="tm">' + (x.last_body ? ago(x.last_at) : '') + '</span>' +
         '<span class="pv">' + esc(pv) + '</span>' + (x.unread && !x.muted ? '<span class="un">' + (x.unread > 99 ? '99+' : x.unread) + '</span>' : x.muted ? '<span class="mu" title="Muted">🔕</span>' : '') + '</button></li>'; }).join(''); }
-
-  // ---- one chat ----
   function open(id, fromPop){ if(!id) return; if(window.bsChat) window.bsChat.reset(); CUR = id; REPLY = null; ATT = null; MSGS = []; RX = {}; HONLY = false; BELL = true; root.classList.add('inroom'); if(!fromPop) history.pushState(null, '', '#r=' + id);
     var x = roomOf(id); if(!x) return inbox(function(){ if(roomOf(id)) open(id, true); else close(); });
     $('#room').innerHTML = '<div class="rh"><button type="button" class="bk" aria-label="Back to chats">←</button>' + title(x).a + '<div class="tt" id="rtt"></div><button type="button" class="mn" aria-label="Chat options">⋯</button></div><div id="rbanner"></div><div class="rbug" id="rbug" hidden></div><a class="sdrop" id="rdrop" hidden></a><div class="feed" id="feed" tabindex="0"></div>' +
@@ -634,19 +594,15 @@ window.bsChat = (function(){
       (CFG.pings && isIC(x) && amHost() ? '<button type="button" class="bell" id="bell" aria-pressed="true" aria-label="Ping members who turned pings on" title="Ping members who turned pings on">🔔</button>' : '') + '<textarea id="txt" rows="1" maxlength="2000" placeholder="Message" aria-label="Message"></textarea><button type="button" class="go" id="send" aria-label="Send">➤</button></div><div class="hint" id="hint"></div></div>';
     $('#room .bk').addEventListener('click', function(){ close(); }); $('#room .mn').addEventListener('click', menu);
     var ta = $('#txt'); ta.addEventListener('input', function(){ ta.style.height = 'auto'; ta.style.height = Math.min(160, ta.scrollHeight) + 'px'; });
-    /* 12/17: "Send it to a chat" on Tailgate (social.py startX) leaves the posted slip's link as a draft; the first chat opened shows it in the box, ready to send or delete */
     try { var dr = sessionStorage.getItem('bs_chat_draft'); if(dr && ta && !ta.value){ sessionStorage.removeItem('bs_chat_draft'); ta.value = String(dr).slice(0, 300); ta.dispatchEvent(new Event('input')); } } catch(e){}
     ta.addEventListener('keydown', function(e){ if(e.key === 'Enter' && !e.shiftKey && !('ontouchstart' in window)){ e.preventDefault(); send(); } });
     $('#send').addEventListener('click', send); $('#addslip').addEventListener('click', slipMenu);
     var bl = $('#bell'); if(bl) bl.addEventListener('click', function(){ BELL = !BELL; bell(); $('#hint').textContent = BELL ? '' : 'This post won’t ping anyone.'; });
     $('#feed').addEventListener('click', feedClick); $('#feed').addEventListener('keydown', function(e){ if(e.key === 'Enter' && e.target.matches && e.target.matches('[data-who]')) feedClick(e); });
     if(innerWidth <= 860) window.scrollTo(0, 0); fit();
-    if(window.bsChat){ window.bsChat.bug($('#rbug'), x); window.bsChat.drop($('#rdrop'), x.kind); window.bsChat.crew(x, function(){ if(CUR === x.room_id) head(); });   // 12/17 part 3: the crew's record in the header, a tap opens the board
+    if(window.bsChat){ window.bsChat.bug($('#rbug'), x); window.bsChat.drop($('#rdrop'), x.kind); window.bsChat.crew(x, function(){ if(CUR === x.room_id) head(); });
       $('#rtt').onclick = function(e){ if(e.target.closest('[data-crew]')) window.bsChat.crewBoard(roomOf(CUR), dlg, ME.id); }; }
     head(); rows(); load(true); live(); C.rpc('msg_read', {p_room: id}).then(function(){ var y = roomOf(id); if(y){ y.unread = 0; rows(); badge(); } }); }
-  // 12/7 (found while testing the Inner Circle on a phone): the open chat was sized to the screen, not to the space above the bottom tab
-  // bar, and the page's 10% phone zoom made it taller still, so the tabs covered the message box until you scrolled. On a phone the room
-  // now starts at the top of the page and ends just above the tabs, measured (zoom, notch and tab bar included).
   function fit(){ var r = $('#room'); if(!r) return; r.style.height = ''; if(innerWidth > 860 || !root.classList.contains('inroom')) return;
     var t = document.querySelector('.apptabs'), tb = t && getComputedStyle(t).display !== 'none' ? t.getBoundingClientRect().top : innerHeight;
     var b = r.getBoundingClientRect(), css = parseFloat(getComputedStyle(r).height) || b.height, k = b.height / css || 1, want = tb - b.top - 8;
@@ -670,13 +626,10 @@ window.bsChat = (function(){
       if(a) C.rpc('msg_accept', {p_room: CUR, p_yes: a.getAttribute('data-acc') === '1'}).then(function(r){ if(r.error) return toast(err(r.error)); if(a.getAttribute('data-acc') === '1') inbox(function(){ head(); paint(); }); else { inbox(); close(); } });
       if(k) block(k.getAttribute('data-blk'), true); };
     var cmp = $('#room .cmp'); if(cmp) cmp.hidden = x.state === 'request'; }
-  // 12/7: the Inner Circle's bar - everyone or the host's posts only, and (once pings are live) the member's own ping switch
   function icbar(){ var hh = esc(hostH());
     return '<div class="icbar"><div class="icf" role="group" aria-label="Show"><button type="button" data-hf="0" aria-pressed="' + !HONLY + '">Everyone</button><button type="button" data-hf="1" aria-pressed="' + HONLY + '" aria-label="Only posts from @' + hh + '">Host only</button></div>' +
       (CFG.pings && !amHost() ? '<button type="button" class="icp" data-ping aria-pressed="' + PING + '" title="A notification on this phone when @' + hh + ' posts">' + (PING ? '🔔 Pings on' : '🔔 Ping me') + '</button>' : '') + '</div>'; }
   function bell(){ var b = $('#bell'); if(b){ b.setAttribute('aria-pressed', BELL); b.title = BELL ? 'Ping members who turned pings on' : 'This post won’t ping anyone'; } }
-  // a member's own switch. Turning it on makes sure this phone can show notifications; a phone signed up here for the first time gets
-  // pings only - My BetSweep turns the other alerts on.
   function setPing(on){ if(!IC) return; var hh = hostH();
     var go = function(){ C.rpc('msg_ping', {p_room: IC.id, p_on: on}).then(function(r){ if(r.error) return toast(err(r.error)); PING = on; head(); toast(on ? 'Pings on. You’ll get a notification when @' + hh + ' posts.' : 'Pings off'); }); };
     if(!on) return go();
@@ -685,7 +638,6 @@ window.bsChat = (function(){
     if(N.permission === 'denied') return dlg('<h3>Notifications are blocked<button type="button" data-x aria-label="Close">✕</button></h3><p class="note">Allow notifications for BetSweep in your phone’s settings, then turn pings on here.</p>');
     var fresh = function(){ return K.turnOn().then(function(y){ return y && y.sub && K.save ? K.save(y.sub.endpoint, {live: false, weekly: false}) : null; }); };
     (N.permission === 'granted' ? K.keep(true).then(function(x){ return x && x.sub ? null : fresh(); }) : fresh()).then(go, function(e){ toast((e && e.message) || 'Notifications were not allowed'); }); }
-  // the host's post: the alert function sends the pings now (and catches up on its own within 10 minutes if this call is lost)
   function pingNow(){ var CF = window.__BS_ACCOUNT || {}; var say = function(t){ var e = $('#hint'); if(e) e.textContent = t; }; say('🔔 Pinging…');
     Promise.resolve(C.auth && C.auth.getSession ? C.auth.getSession() : null).then(function(s){ var tok = s && s.data && s.data.session && s.data.session.access_token; if(!tok) throw new Error('no session');
       return fetch((CF.url || '') + '/functions/v1/slip-alerts', {method: 'POST', headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tok, 'apikey': CF.key || ''}, body: JSON.stringify({mode: 'circle'})}); })
@@ -696,7 +648,7 @@ window.bsChat = (function(){
     dlg('<h3>Pings<button type="button" data-x aria-label="Close">✕</button></h3><p class="note">' + n + (n === 1 ? ' member has' : ' members have') + ' pings on. A post with 🔔 lit sends them a notification; a reply starts with it off. Members turn pings on and off themselves, and muting the chat stops them too.</p>'); }); }
   var COLS = 'id,room_id,user_id,body,slip,reply_to,status,created_at';
   function load(first){ var id = CUR, my = ++LSEQ, q = C.from('msg_messages').select(COLS).eq('room_id', id);
-    if(HONLY && IC && id === IC.id) q = q.eq('user_id', IC.host);   // 12/7: "@host only" asks for his last 80, not a filter of the last 80
+    if(HONLY && IC && id === IC.id) q = q.eq('user_id', IC.host);
     q = q.order('id', {ascending: false}).limit(80);
     q.then(function(r){ if(id !== CUR || my < LSHOWN) return; LSHOWN = my; if(r.error){ $('#feed').innerHTML = '<div class="blank"><span>' + esc(err(r.error)) + '</span></div>'; return; }
       var got = (r.data || []).reverse(), had = MSGS.length ? MSGS[MSGS.length - 1].id : 0, changed = got.length !== MSGS.length || got.some(function(m, i){ var o = MSGS[i]; return !o || o.id !== m.id || o.status !== m.status; });
@@ -706,7 +658,6 @@ window.bsChat = (function(){
   function reacts(cb){ var ids = MSGS.map(function(m){ return m.id; }); if(!ids.length){ RX = {}; return cb(); }
     C.from('msg_reactions').select('message_id,user_id,emoji').in('message_id', ids).then(function(r){ RX = {}; (r.data || []).forEach(function(x){ (RX[x.message_id] = RX[x.message_id] || []).push(x); }); cb(); }); }
   function money(v){ var n = +v; return isFinite(n) ? n.toLocaleString('en-US', {minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2}) : ''; }
-  // 12/8: a card read from a screenshot: the slip's own words and prices, its book, boost and (if shared) stake; Tail it only when every leg is on the board
   function shotCard(s, mine){ var l = (Array.isArray(s.l) ? s.l : []).slice(0, 25), n = l.length, tail = Array.isArray(s.k) && s.k.length === n && n > 0;
     var kind = n === 1 ? 'Single' : s.kind === 'sgp' ? n + '-leg same game parlay' : n + '-leg parlay';
     var tag = s.st === 'won' ? '<b class="sw">Won</b>' : s.st === 'lost' ? '<b>Lost</b>' : s.st === 'void' ? '<b>Void</b>' : s.live ? '<b class="slv">Live</b>' : '';
@@ -714,14 +665,11 @@ window.bsChat = (function(){
     return '<div class="slip shot"><header><b>🎟️ ' + esc(kind) + '</b>' + (s.p ? '<span>' + esc(s.p) + '</span>' : '') + '</header><p class="ssub">' + tag + sub + '</p><ol>' +
       l.map(function(x){ return '<li>' + esc(x && x.t) + (x && x.o ? ' <i>' + esc(x.o) + '</i>' : '') + '</li>'; }).join('') + '</ol>' +
       (tail ? '<footer><button type="button" data-tail>' + (mine ? 'Load it again' : 'Tail it') + '</button><a href="/legs/#slip" data-open>Open in Builder</a></footer>' : '<p class="snote">Read from a screenshot' + (s.live ? ' of a live bet' : '') + '</p>') + '</div>'; }
-  /* 12/18 (owner: "when sweeper101 posts can his parlay be attached in the chat?"): a slip may carry another sport's legs (x, kept the way
-     the sport pages keep them, sport_slip.py bs_xslip) next to the NFL keys (k). Tail loads each into its own slip, as Tailgate does
-     (social.py); a slip with no NFL leg opens its sport's page, where that slip lives. quiet: only store (the card's own link does the rest). */
   function xOf(s){ return s && Array.isArray(s.x) ? s.x.filter(function(l){ return l && l.sp && l.id; }).slice(0, 25) : []; }
   function loadSlip(s, quiet){ var xl = xOf(s), ks = Array.isArray(s.k) ? s.k : [];
     try { if(xl.length) localStorage.setItem('bs_xslip', JSON.stringify(xl.map(function(l){ var x = {id: l.id, sp: l.sp, n: l.n || '', l: l.l || '', p: l.p > 0 && l.p <= 1 ? l.p : 0.5, g: l.g || null, gk: l.gk || '', ko: l.ko || null};
         if(l.o != null) x.o = (+l.o > 0 ? '+' : '') + (+l.o); if(Array.isArray(l.fd) && l.fd[0] && l.fd[1]) x.fd = [String(l.fd[0]), String(l.fd[1])];
-        ['dk', 'hr'].forEach(function(b){ var v = l[b]; if(Array.isArray(v) && /^[A-Za-z0-9#_-]{1,120}$/.test(String(v[0]))){ x[b] = [String(v[0]), v[1] != null && isFinite(+v[1]) ? +v[1] : null]; if(l[b + 'x'] != null && /^[+-]?[0-9]+(\.[0-9]+)?$/.test(String(l[b + 'x']))) x[b + 'x'] = String(l[b + 'x']); } });   // 12/26
+        ['dk', 'hr'].forEach(function(b){ var v = l[b]; if(Array.isArray(v) && /^[A-Za-z0-9#_-]{1,120}$/.test(String(v[0]))){ x[b] = [String(v[0]), v[1] != null && isFinite(+v[1]) ? +v[1] : null]; if(l[b + 'x'] != null && /^[+-]?[0-9]+(\.[0-9]+)?$/.test(String(l[b + 'x']))) x[b + 'x'] = String(l[b + 'x']); } });
         return x; })));
       if(ks.length) localStorage.setItem('bs_slipk_w' + (s.w || W), JSON.stringify(ks)); } catch(x){}
     if(quiet) return;
@@ -729,16 +677,11 @@ window.bsChat = (function(){
     if(window.bsDrawer && window.bsDrawer.open) window.bsDrawer.open(); else toast('In your slip'); }
   function xLeg(l){ var o = +l.o; return String(l.n || '') + (l.l && !/^(spread|ml|moneyline|total)$/i.test(l.l) ? ' ' + l.l : '') + (o ? ' (' + (o > 0 ? '+' : '') + o + ')' : ''); }
   function slipCard(s, mine, m){ if(s && s.src === 'shot') return shotCard(s, mine); if(!s || !Array.isArray(s.k)) return ''; var xl = xOf(s), n = s.k.length + xl.length;
-    // 12/17: in the feed a slip is a live ticket (chats.py): same footer, the legs fill in from the box score
     if(m && window.bsChat) return window.bsChat.card(s, mine, m.id, slipFoot(s, mine), RX[m.id] || [], ME.id, (PROF[m.user_id] || {}).h);
     return '<div class="slip"><header><b>🎟️ ' + (s.c ? 'Call your shot' : s.t ? esc(String(s.t).slice(0, 60)) : n + '-leg slip') + '</b>' + (s.p ? '<span>' + esc(s.p) + '</span>' : '') + '</header><ol>' + s.k.slice(0, 25).map(function(k){ return '<li>' + esc(plain(k)) + '</li>'; }).join('') + xl.map(function(l){ return '<li>' + esc(xLeg(l)) + '</li>'; }).join('') + '</ol>' +
       slipFoot(s, mine) + '</div>'; }
   function slipFoot(s, mine){ return s.post ? '<footer class="soc"><button type="button" data-up aria-pressed="' + !!MYV[s.post] + '" aria-label="Upvote on Tailgate">▲ ' + ((SOC[s.post] || {}).score || 0) + '</button><button type="button" data-tail>' + (mine ? 'Load it again' : 'Tail it') + ((SOC[s.post] || {}).tails ? ' · ' + SOC[s.post].tails : '') + '</button><a href="/social/#p' + (+s.post) + '">On Tailgate</a></footer>'
         : '<footer><button type="button" data-tail>' + (mine ? 'Load it again' : 'Tail it') + '</button>' + (!(s.k || []).length && xOf(s).length ? '<a href="/social/">On Tailgate</a>' : '<a href="/legs/#slip" data-open>Open in Builder</a>') + '</footer>'; }
-  // owner 11/30 7:06 PM: "Slips posted in The Lounge should automatically get put into the Social page. You should be able to upvote and interact
-  // straight from The Lounge and it carry over to Social page." A Lounge slip is posted to Social as the same feed post (feed_posts, built the
-  // way the Builder's Post to Social builds it); the message carries its id (slip.post), and the card's upvote and tail write the post's own
-  // feed_votes / feed_tails rows, so the counts are one set on both pages.
   var SOC = {}, MYV = {}, MYT = {}, IMP = null;
   function posts(cb){ var ids = []; MSGS.forEach(function(m){ var q = m.slip && +m.slip.post; if(q && ids.indexOf(q) < 0) ids.push(q); }); if(!ids.length) return cb(false);
     var before = JSON.stringify([SOC, MYV, MYT]);
@@ -750,7 +693,6 @@ window.bsChat = (function(){
     IMP = new Promise(function(ok, no){ var t = document.createElement('script'); t.src = '/import.js'; t.onload = function(){ if(window.BSImport) ok(window.BSImport); else { IMP = null; no(new Error('no reader')); } }; t.onerror = function(){ IMP = null; no(new Error('no reader')); }; document.head.appendChild(t); });
     return IMP; }
   function amOf(p){ var n = parseInt(String(p || '').replace(/[^0-9+-]/g, ''), 10); return isNaN(n) || Math.abs(n) < 100 ? null : n; }
-  // -> {id} when the slip went up on Social, {why} when it could not (the message still goes to the Lounge)
   function toSocial(s, body){ return importer().then(function(I){ return I.data(); }).then(function(BS){
       if(+BS.week !== +s.w) return {why: 'it is from another week'};
       var G = {}, by = {}, now = Date.now(), used = {}, legs = [], miss = '';
@@ -766,7 +708,7 @@ window.bsChat = (function(){
       var t = body && body.length <= 60 ? body : null;
       function ins(title){ return C.from('feed_posts').insert({handle: 'sweeper', title: title, week: +s.w, legs: legs, fd_odds: odds, first_ko: new Date(Math.min.apply(null, kos)).toISOString(), last_ko: new Date(Math.max.apply(null, kos)).toISOString()}).select('id'); }
       return ins(t).then(function(r){ return r.error && t && r.error.hint !== 'feed_dup' ? ins(null) : r; }).then(function(r){
-        if(r.error && r.error.hint === 'feed_dup') return {why: String(r.error.message || '').replace(/^You /, 'you ').replace(/^This /, 'this ').replace(/ on Tailgate$/, '')};   // 12/26: the same bet is already up (sql/social_v6_no_repeats.sql)
+        if(r.error && r.error.hint === 'feed_dup') return {why: String(r.error.message || '').replace(/^You /, 'you ').replace(/^This /, 'this ').replace(/ on Tailgate$/, '')};
         if(r.error) return {why: /Posting limit/.test(r.error.message || '') ? 'you have hit the 10-a-day Tailgate limit' : 'Tailgate said no (' + (r.error.message || 'error') + ')'};
         var id = r.data && r.data[0] && r.data[0].id; return id ? {id: id} : {why: 'Tailgate did not answer'}; }); })
     .catch(function(){ return {why: 'the board data did not load'}; }); }
@@ -778,7 +720,7 @@ window.bsChat = (function(){
     var hostId = isIC(x) ? IC.host : null;
     f.innerHTML = MSGS.map(function(m){ var p = PROF[m.user_id] || {h: 'member'}, d = dayOf(m.created_at), cont = last && last.user_id === m.user_id && d === lastDay && (new Date(m.created_at) - new Date(last.created_at)) < 5 * 60000 && !m.reply_to, out = '';
       if(d !== lastDay) out += '<div class="day">' + esc(d) + '</div>'; last = m; lastDay = d;
-      var mine = m.user_id === ME.id, rp = m.reply_to && byId[m.reply_to], rx = RX[m.id] || [], cnt = {}; rx.forEach(function(r){ if(BX && BX.codes.indexOf(r.emoji) >= 0) return;   /* 12/17: Tail, Fade and the rest sit on the slip card */ cnt[r.emoji] = (cnt[r.emoji] || 0) + 1; });
+      var mine = m.user_id === ME.id, rp = m.reply_to && byId[m.reply_to], rx = RX[m.id] || [], cnt = {}; rx.forEach(function(r){ if(BX && BX.codes.indexOf(r.emoji) >= 0) return;     cnt[r.emoji] = (cnt[r.emoji] || 0) + 1; });
       var rs = m.status === 'ok' && m.body ? research(m.body) : null;
       var body = m.status === 'deleted' ? 'Message deleted' : m.status === 'hidden' ? 'Hidden after reports' : rs ? linkify(rs.note, ok && x.kind !== 'lounge' || (ok && p.bot)) : m.body ? linkify(m.body, ok && x.kind !== 'lounge' || (ok && p.bot)) : '';
       return out + '<div class="m' + (cont ? ' cont' : '') + (mine ? ' mine' : '') + (m.status === 'deleted' ? ' del' : m.status === 'hidden' ? ' hid' : '') + '" data-id="' + m.id + '">' + av(p, true) +
@@ -791,9 +733,9 @@ window.bsChat = (function(){
   function feedClick(e){ var t = e.target, m = t.closest('.m'), id = m && +m.getAttribute('data-id'), msg = MSGS.filter(function(x){ return x.id === id; })[0];
     if(t.closest('[data-rx]')) return C.rpc('msg_react', {p_msg: id, p_emoji: t.closest('[data-rx]').getAttribute('data-rx')}).then(function(){ reacts(function(){ paint(); }); });
     var bx = t.closest('[data-bx]'), BX = window.bsChat, wh = t.closest('[data-who]');
-    if(wh && BX && !t.closest('button,a')) return BX.who(wh.getAttribute('data-who'), wh.getAttribute('data-wk'), dlg, function(rid){ if(rid !== CUR) open(rid); }, ME.id);   // 12/17 part 3
+    if(wh && BX && !t.closest('button,a')) return BX.who(wh.getAttribute('data-who'), wh.getAttribute('data-wk'), dlg, function(rid){ if(rid !== CUR) open(rid); }, ME.id);
     if(bx && BX && msg){ var code = bx.getAttribute('data-bx'), turnOn = bx.getAttribute('aria-pressed') !== 'true'; BX.react(id, code, RX[id] || [], ME.id, function(){ reacts(function(){ paint(); }); });
-      if(!(code === 'tail' && turnOn && msg.slip && msg.user_id !== ME.id)) return;   // a Tail also loads the slip, like the Tail it button
+      if(!(code === 'tail' && turnOn && msg.slip && msg.user_id !== ME.id)) return;
       return loadSlip(msg.slip); }
     if(t.closest('[data-tail]') && BX && BX.cap() && msg && msg.slip && Array.isArray(msg.slip.k) && msg.user_id !== ME.id && !(RX[id] || []).some(function(r){ return r.user_id === ME.id && r.emoji === 'tail'; }))
       BX.react(id, 'tail', RX[id] || [], ME.id, function(){ reacts(function(){ paint(); }); });
@@ -811,7 +753,7 @@ window.bsChat = (function(){
     if(o === 'react'){ var d = dlg('<h3>React<button type="button" data-x aria-label="Close">✕</button></h3><div class="ems">' + CFG.reacts.map(function(e){ return '<button type="button" data-e="' + e + '">' + e + '</button>'; }).join('') + '</div>');
       d.querySelector('.ems').onclick = function(ev){ var b = ev.target.closest('[data-e]'); if(!b) return; d.remove(); C.rpc('msg_react', {p_msg: id, p_emoji: b.getAttribute('data-e')}).then(function(r){ if(r.error) toast(err(r.error)); reacts(function(){ paint(); }); }); }; }
     if(o === 'more'){ var x = roomOf(CUR) || {}, mine = msg.user_id === ME.id, mod = x.role === 'owner' || x.role === 'admin', p = PROF[msg.user_id] || {};
-      if(ADMIN && x.kind === 'lounge') mod = true;   // 12/7: the site owner removes Lounge messages (sweeper101's stale "Social" line, spam)
+      if(ADMIN && x.kind === 'lounge') mod = true;
       var d2 = dlg('<h3>Message<button type="button" data-x aria-label="Close">✕</button></h3><ul class="menu">' + (msg.body ? '<li><button type="button" data-m="copy">Copy text</button></li>' : '') +
         (mine || mod ? '<li><button type="button" class="bad" data-m="del">Delete message</button></li>' : '') + (!mine ? '<li><button type="button" data-m="dm">Message @' + esc(p.h) + '</button></li><li><button type="button" class="bad" data-m="rep">Report message</button></li><li><button type="button" class="bad" data-m="blk">Block @' + esc(p.h) + '</button></li>' : '') + '</ul>');
       d2.querySelector('.menu').onclick = function(ev){ var b = ev.target.closest('[data-m]'); if(!b) return; var k = b.getAttribute('data-m'); d2.remove();
@@ -826,11 +768,7 @@ window.bsChat = (function(){
   function dmTo(uid){ C.rpc('msg_dm', {p_user: uid}).then(function(r){ if(r.error) return toast(err(r.error)); inbox(function(){ open(r.data); }); }); }
   function attach(){ var ks = slipKeys(W); if(!ks.length){ $('#hint').textContent = 'Your betslip is empty. Add legs on a board or in the Builder, then come back and tap + Slip.'; return; }
     ATT = {k: ks.slice(0, 25), w: W, p: slipPrice(ks)}; showAtt(); $('#hint').textContent = ''; }
-  // owner 12/7 7:10 PM: "Make it so you can post a betslip from a screenshot straight to a chat in messages"; 12/8: a slip card read from it, in
-  // every chat. + Slip offers your BetSweep betslip or a screenshot. The screenshot is shrunk here, read by the alert function (readslip) and shown
-  // as a card to check before sending; the picture is never stored. Stake and payout stay off the card unless the sender ticks them on. A card
-  // whose legs are all on this week's board before kickoff can be tailed like any slip; screenshot cards stay in the chat (not on Tailgate).
-  var SHOT = null;   // can the function read screenshots? null until asked (the probe runs the first time + Slip opens)
+  var SHOT = null;
   function fnCall(body){ var CF = window.__BS_ACCOUNT || {};
     return Promise.resolve(C.auth && C.auth.getSession ? C.auth.getSession() : null).then(function(s){ var tok = s && s.data && s.data.session && s.data.session.access_token; if(!tok) throw new Error('Sign in again.');
       return fetch((CF.url || '') + '/functions/v1/slip-alerts', {method: 'POST', headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tok, 'apikey': CF.key || ''}, body: JSON.stringify(body)}); })
@@ -846,7 +784,6 @@ window.bsChat = (function(){
     d.querySelector('.menu').onclick = function(e){ var b = e.target.closest('[data-a]'); if(!b || b.disabled) return; var a0 = b.getAttribute('data-a'); if(a0 === 'bs'){ d.remove(); attach(); } else if(a0 === 'call'){ d.remove(); callPick(); } else f.click(); };
     f.onchange = function(){ var x = f.files && f.files[0]; d.remove(); if(x) readShot(x); };
     if(SHOT === null) fnCall({mode: 'readslip', probe: true}).then(function(j){ SHOT = !!(j && j.ok); paintShot(d); }, function(){ SHOT = false; paintShot(d); }); }
-  // 12/17 part 3, Call your shot: one leg of the betslip sent as a call ("c": 1). chats.py draws it and the chat votes with Tail / Fade.
   function callPick(){ var ks = slipKeys(W).slice(0, 25), go = function(k){ ATT = {k: [k], w: W, p: slipPrice([k]), c: 1}; showAtt(); $('#hint').textContent = ''; };
     if(ks.length === 1) return go(ks[0]); var wd = window.bsChat ? window.bsChat.words : function(k){ return String(k).split('|').slice(0, 2).join(' '); };
     var d = dlg('<h3>Which leg?<button type="button" data-x aria-label="Close">✕</button></h3><ul class="menu">' + ks.map(function(k, i){ return '<li><button type="button" data-i="' + i + '">' + esc(wd(k)) + '</button></li>'; }).join('') + '</ul>');
@@ -866,7 +803,6 @@ window.bsChat = (function(){
       ATT = {src: 'shot', w: j.w || W, book: j.book, kind: j.kind, live: !!j.live, st: j.st, p: j.p, boost: j.boost, stake: j.stake, pay: j.pay, show: false, l: j.l.slice(0, 25), k: j.k || null};
       showAtt(); h.textContent = 'Read from your screenshot. Check it matches before you send.'; })
     .catch(function(e){ btn.disabled = false; h.textContent = 'Couldn’t read it. ' + ((e && e.message) || 'Try again.'); }); }
-  // what a screenshot card carries into the chat: the stake and payout only when the sender ticked them on
   function shotPayload(a){ var o = {src: 'shot', w: a.w, book: a.book, kind: a.kind, live: a.live, st: a.st, p: a.p, boost: a.boost, l: a.l};
     if(a.k && a.k.length) o.k = a.k; if(a.show){ o.stake = a.stake; o.pay = a.pay; } return o; }
   function showAtt(){ var a = $('#att'), shot = ATT.src === 'shot'; a.hidden = false;
@@ -876,10 +812,10 @@ window.bsChat = (function(){
     a.querySelector('[data-unatt]').onclick = function(e){ e.preventDefault(); ATT = null; a.hidden = true; a.innerHTML = ''; $('#hint').textContent = ''; };
     var c = a.querySelector('#shst'); if(c) c.onchange = function(){ ATT.show = c.checked; showAtt(); }; }
   function send(){ var ta = $('#txt'), b = ta.value.trim(); if(!b && !ATT) return; var btn = $('#send'); btn.disabled = true; $('#hint').textContent = '';
-    var x0 = roomOf(CUR) || {}, shot = !!(ATT && ATT.src === 'shot'), lg = x0.kind === 'lounge' && ATT && !shot && !ATT.c,   /* a call stays in the chat */ room = CUR, pinged = CFG.pings && isIC(x0) && amHost() ? BELL : null;
+    var x0 = roomOf(CUR) || {}, shot = !!(ATT && ATT.src === 'shot'), lg = x0.kind === 'lounge' && ATT && !shot && !ATT.c,     room = CUR, pinged = CFG.pings && isIC(x0) && amHost() ? BELL : null;
     (lg ? toSocial(ATT, b) : Promise.resolve(null)).then(function(so){
     var base = shot ? shotPayload(ATT) : ATT, slip = base && so && so.id ? Object.assign({}, base, {post: so.id}) : base;
-    var args = {p_room: room, p_body: b || null, p_slip: slip, p_reply: REPLY ? REPLY.id : null};   // 12/7: the host's Inner Circle posts go through msg_post, which lists the 🔔 ones
+    var args = {p_room: room, p_body: b || null, p_slip: slip, p_reply: REPLY ? REPLY.id : null};
     (pinged === null ? C.rpc('msg_send', args) : C.rpc('msg_post', Object.assign({p_ping: !!pinged}, args))).then(function(r){ btn.disabled = false;
       if(r.error){ if(so && so.id) C.from('feed_posts').delete().eq('id', so.id).eq('user_id', ME.id).then(function(){}, function(){}); $('#hint').textContent = err(r.error); return; }
       if(so && so.why) toast('Sent to the Lounge. Not on Tailgate: ' + so.why + '.'); else if(so && so.id) toast('Sent - and posted to Tailgate');
@@ -889,8 +825,6 @@ window.bsChat = (function(){
     try { CH = C.channel('room-' + id).on('postgres_changes', {event: '*', schema: 'public', table: 'msg_messages', filter: 'room_id=eq.' + id}, function(){ if(CUR === id){ load(); C.rpc('msg_read', {p_room: id}); } })
       .on('postgres_changes', {event: '*', schema: 'public', table: 'msg_reactions'}, function(){ if(CUR === id) reacts(function(){ paint(); }); }).subscribe(); } catch(e){ CH = null; }
     POLL = setInterval(function(){ if(!document.hidden && CUR === id) load(); }, CH ? 15000 : 5000); }
-
-  // ---- menus and sheets ----
   function menu(){ var x = roomOf(CUR); if(!x) return; var mod = x.role === 'owner' || x.role === 'admin', o = others(x)[0] || {}, ic = isIC(x);
     var items = '<li><button type="button" data-m="mute">' + (x.muted ? 'Unmute' : 'Mute') + ' this chat' + (ic && CFG.pings && PING && !x.muted ? ' (stops pings too)' : '') + '</button></li>';
     if(ic && CFG.pings && x.state === 'active') items = (amHost() ? '<li><button type="button" data-m="pingn">Who has pings on</button></li>' : '<li><button type="button" data-m="ping">' + (PING ? 'Turn pings off' : 'Ping me when @' + esc(hostH()) + ' posts') + '</button></li>') + items;
@@ -933,11 +867,6 @@ window.bsChat = (function(){
         res.innerHTML = ps.length ? ps.map(function(p, i){ return '<li>' + av(p, true) + '<span>@' + esc(p.h) + ai(p) + (p.f ? '<small>Follows you</small>' : '') + '</span><button type="button" data-p="' + i + '">' + (multi ? 'Add' : 'Message') + '</button></li>'; }).join('') : '<li><span>No one by that name has Messages on.</span></li>';
         res.onclick = function(e){ var b = e.target.closest('[data-p]'); if(!b) return; var p = ps[+b.getAttribute('data-p')]; if(!multi){ d.remove(); return cb([p]); } if(!sel.some(function(s){ return s.id === p.id; }) && sel.length < 24){ sel.push(p); chips(); } }; }); }, 220); });
     if(g) g.onclick = function(){ d.remove(); cb(sel); }; return d; }
-  /* 12/22 4:42 PM CT (owner, to the ideas list's "Sharing research with a group": "Don't gatekeep anything. Please work on ALL items").
-     A stat deck's "Share this view to a chat" (template.html, sport_deck.py) leaves the view in bs_rshare and opens /messages/#share:
-     one sheet, tick the chats, Send. It travels as an ordinary message of three lines - a title, what the games said, the board link -
-     so it needs no SQL, counts as no slip (streaks, crew records and Tail stay about bets) and reads fine anywhere a body is shown.
-     A chat draws those three lines as a small card that opens the same view; only a link to this site's own boards makes a card. */
   var RSRE = /(^|\n)\ud83d\udcca ([^\n]{1,140})\n([^\n]{0,200})\nhttps:\/\/betsweep\.co((?:\/[a-z0-9]{1,20}){1,2}\/)#rs=([^\s<>"]{1,240})$/;
   function research(b){ var m = RSRE.exec(String(b || '')); return m ? {note: b.slice(0, m.index), t: m[2], l: m[3], href: m[4] + '#rs=' + m[5]} : null; }
   function researchCard(r){ return '<a class="rsc" href="' + esc(r.href) + '"><i>Research</i><b>' + esc(r.t) + '</b>' + (r.l ? '<span>' + esc(r.l) + '</span>' : '') + '<small>Context, not a pick: small samples swing.</small><em>Open it on the board ›</em></a>'; }
@@ -956,7 +885,6 @@ window.bsChat = (function(){
       .then(function(){ if(fails.length){ go.disabled = false; go.textContent = 'Send again'; d.querySelector('#sde').textContent = fails.join(' · '); inbox(); return; }
         try { localStorage.removeItem('bs_rshare'); } catch(e){}
         d.remove(); toast(to.length === 1 ? 'Shared' : 'Shared to ' + to.length + ' chats'); inbox(function(){ if(to.length === 1) open(to[0].room_id); }); }); }; }
-  // 12/17 "send a slip like a snap": one sheet, tick the chats, one tap. /messages/#send opens it (the slip screens link here).
   function sendSheet(){ var ks = slipKeys(W), list = ROOMS.filter(function(x){ return x.state === 'active'; }).sort(function(a, b){ return new Date(b.last_at) - new Date(a.last_at); });
     if(!ks.length) return toast('Your betslip is empty. Add legs first.'); if(!list.length) return toast('No chats yet. Start one with + DM or + Group.');
     var slip = {k: ks.slice(0, 25), w: W, p: slipPrice(ks)}, BX = window.bsChat;

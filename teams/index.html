@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script>/* owner 12/17: no page zoom on iPhone. Safari zooms in when a box under 16px gets a tap; maximum-scale stops that, and iOS still lets you pinch-zoom (Android left as is: it never zooms on a tap, and there the setting would block pinch) */try{if(/iP(hone|ad|od)/.test(navigator.platform+" "+navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)){var _vp=document.querySelector('meta[name="viewport"]');if(_vp)_vp.setAttribute("content",_vp.getAttribute("content")+", maximum-scale=1")}}catch(e){}</script>
+<script> try{if(/iP(hone|ad|od)/.test(navigator.platform+" "+navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)){var _vp=document.querySelector('meta[name="viewport"]');if(_vp)_vp.setAttribute("content",_vp.getAttribute("content")+", maximum-scale=1")}}catch(e){}</script>
 <meta name="description" content="Every NFL team&#x27;s 2026 season: record, points and yards per game with league ranks, against-the-spread and over/under records, and the box score of every game.">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -97,7 +97,7 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
 <div class="bsptop"><h1><span class="bsptw">Teams<svg aria-hidden="true" focusable="false" viewBox="-14 -26 328 80" style="width:3.28em;height:0.8em"><g fill="none" stroke="#E32920" stroke-width="10.5" stroke-linecap="round"><circle cx="4" cy="31" r="12.5"/><path d="M16.5 30.0C78.2 20.0 122.8 43.0 188.0 43.0C245.0 43.0 282.0 17.0 301.0 -7.0"/></g><path fill="#E32920" stroke="#E32920" stroke-width="3" stroke-linejoin="round" d="M311.0 -22.0L281.0 -13.0L296.0 -8.0L308.0 8.0Z"/></svg></span></h1></div>
 <style>.sch td{white-space:normal;vertical-align:top;padding:7px 8px;text-align:left;width:36%} .sch td:first-child{width:28%;color:var(--mute);font-size:12.5px;padding-left:14px} .sch td b{font-family:var(--display);font-size:16px;font-weight:700} .sch td small{display:block;font-size:11.5px;line-height:1.3;color:var(--mute)} .sch thead th{text-align:left;padding:7px 8px} .sch thead th:first-child{padding-left:14px} .sch table{table-layout:fixed} .schcalls{margin:10px 14px 2px;font-size:12.5px;line-height:1.6;color:var(--ink)} .schcalls b{font-weight:700} .schcalls span{white-space:nowrap} .schcalls small{color:var(--mute);font-size:11.5px} .sch .schp{display:block;white-space:nowrap} .sch .schp small{display:inline} .pp .sch .note{margin:8px 14px 0;padding:0} .sch td i{font-style:normal;font-size:11.5px;color:var(--mute);margin-left:3px;font-variant-numeric:tabular-nums} .schmore{margin:0 14px 10px;font-size:12px;line-height:1.5;color:var(--mute)} .schmore summary{cursor:pointer;display:flex;align-items:center;min-height:40px;font-weight:600;color:var(--ink);list-style:none} .schmore summary::-webkit-details-marker{display:none} .schmore summary::after{content:"\25BE";margin-left:6px;color:var(--mute)} .schmore[open] summary::after{content:"\25B4"} .schmore p{margin:0 0 6px} .schmore b{color:var(--ink);font-weight:600}</style>
 <div class="pp tdir"><p class="crumb"><a href="/">Home</a> › Teams</p><header><span class="tb" style="--p:#d7332a;--s:#8f1d17">NFL</span><span class="bspth" hidden></span><div class="sub"><span>2026 regular season</span><span>through Week 16</span><span>box scores for every game</span></div><div class="acts"><a href="/player/">Players</a><a class="pri" href="/boards/">Matchup boards</a></div></header><style>
-/* ---- section tabs (fantasy_nav.py) ---- */
+
 .fxtabs{position:sticky;top:calc((53px + env(safe-area-inset-top,0px)) / 1.1);z-index:6;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;background:var(--bg);padding:8px 0;margin:0 0 12px;border-bottom:1px solid var(--line)}
 .fxtabs::-webkit-scrollbar{display:none}
 .fxtabs .tab{flex:1 0 auto;white-space:nowrap;min-height:40px}
@@ -109,21 +109,16 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
   function $(s, r){ return (r || document).querySelector(s); }
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
   function ord(n){ var s = ['th','st','nd','rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
-
-  // ---------- section tabs ----------
-  // mount(host, [{id, label}], {root, key, start, onShow}) -> {show(id, quiet), cur(), count(id, n)}
   function tabsMount(host, tabs, opt){ opt = opt || {}; var root = opt.root || document, cur = null;
     host.classList.add('tabs'); host.classList.add('fxtabs'); host.setAttribute('role', 'tablist');
-    var anchor = document.createElement('div'); anchor.className = 'fxanchor'; host.parentNode.insertBefore(anchor, host);   // where the row sits when it is not pinned
+    var anchor = document.createElement('div'); anchor.className = 'fxanchor'; host.parentNode.insertBefore(anchor, host);
     host.innerHTML = tabs.map(function(t){ return '<button type="button" class="tab" role="tab" data-t="' + esc(t.id) + '">' + esc(t.label) + '<small></small></button>'; }).join('');
-    // a row too wide for the screen keeps the chosen tab in view (again after a count changes a tab's width)
     function keep(){ var b = host.querySelector('.tab.on'); if(b && host.scrollWidth > host.clientWidth + 2) host.scrollLeft = Math.max(0, b.offsetLeft - (host.clientWidth - b.offsetWidth) / 2); }
     function show(id, quiet){ if(!tabs.some(function(t){ return t.id === id; })) id = tabs[0].id; cur = id;
       Array.prototype.forEach.call(host.children, function(b){ var on = b.dataset.t === id; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
       keep();
       Array.prototype.forEach.call(root.querySelectorAll('[data-tab]'), function(el){ el.classList.toggle('fxoff', el.dataset.tab !== id); });
       if(opt.key){ try{ sessionStorage.setItem(opt.key, id); }catch(e){} }
-      // a tap while the row is pinned: bring the new section's start up under it instead of leaving the reader mid-way down
       if(!quiet){ var off = parseFloat(getComputedStyle(host).top) || 0, y = anchor.getBoundingClientRect().top + window.scrollY - off; if(window.scrollY > y) window.scrollTo(0, Math.max(0, y)); }
       if(opt.onShow) opt.onShow(id); }
     host.addEventListener('click', function(e){ var b = e.target.closest('.tab'); if(b) show(b.dataset.t); });
@@ -131,7 +126,6 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
     show(first || tabs[0].id, true);
     return { show: show, cur: function(){ return cur; }, count: function(id, n){ var b = host.querySelector('[data-t="' + id + '"] small'); if(b){ var x = n ? ' ' + n : ''; if(b.textContent !== x){ b.textContent = x; keep(); } } } }; }
   window.bsTabs = { mount: tabsMount };
-
 })();
 </script><script>(function(){var h=document.getElementById("tdTabs"),r=document.querySelector(".tdir");if(h&&r&&window.bsTabs)bsTabs.mount(h,[{id:"div",label:"Standings"},{id:"lt",label:"League table"}],{root:r,key:"bs_tab_teams",start:location.hash==="#leaguet"?"lt":null});})();</script><script>(function(){ var row = document.querySelector('.confsw'); if(!row) return;
   function set(cf){ [].forEach.call(row.querySelectorAll('button'), function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-cf') === cf ? 'true' : 'false'); });

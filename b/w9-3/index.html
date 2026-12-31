@@ -21,8 +21,7 @@
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script defer src="/account.js?v=a98168bb85"></script><script defer src="/risk.js?v=2c7e7711db"></script>
 <link rel="preload" href="/s/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/s/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin><title>Run It, Chase It · BetSweep</title>
 <style>
-/* Layout: BetSweep chalkboard. Dark navy ground with chalk play-diagram texture, cream type, one red swoosh per card.
-   One board per game, two team columns, score + script odds + weather strip up top. Dark-first; cream "paper" variant for light. */
+
 :root{
   --bg:#0e1820; --card:#152230; --chalk:#1c2b3a; --ink:#efe9da; --mute:#97a5b3; --line:#2a3b4b;
   --red:#d7332a; --redtxt:#f0594e; --red-ink:#ffffff; --cream:#efe9da;
@@ -68,7 +67,7 @@ a{color:var(--ink)}
 .bl .go{display:grid;gap:8px;margin:14px 0 10px}
 .bl .go a,.bl .go button{display:block;text-align:center;padding:14px 16px;border-radius:10px;font:inherit;font-weight:700;font-size:16px;text-decoration:none;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 .bl .go a.fd{background:#1493ff;border-color:#1493ff;color:#fff;font-size:18px}
-/* owner 10/30: DraftKings + Hard Rock on every short-link page */
+
 .bl .go .bks{display:grid;grid-template-columns:1fr 1fr;gap:8px} .bl .go .bks[hidden]{display:none} .bl .go .bks a:only-child{grid-column:1/-1}
 .bl .go a.dk{background:#53d337;border-color:#53d337;color:#0b1a07} .bl .go a.hr{background:#5b2d8e;border-color:#5b2d8e;color:#fff}
 .bl .go .bknote{margin:-2px 0 0;font-size:11.5px;color:var(--mute);line-height:1.4;text-align:center}
@@ -111,16 +110,13 @@ Tail it: betsweep.co/b/w9-3
 </div><script>(function(){
   var root = document.querySelector('.bl'); if(!root) return;
   var code = root.dataset.code || '', W = root.dataset.week || '';
-  // copy the short link
   root.querySelectorAll('[data-copy]').forEach(function(b){ b.addEventListener('click', function(){
     var t = b.dataset.copy; function done(){ var o = b.textContent; b.textContent = 'Copied'; setTimeout(function(){ b.textContent = o; }, 1400); }
     if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, function(){ prompt('Copy this link', t); });
     else prompt('Copy this link', t); }); });
-  // count the visit (link_hits) once the Supabase client is on the page - best effort, never blocks anything
   var tries = 0; (function tick(){ var CFG = window.__BS_ACCOUNT || {};
     if(window.supabase && CFG.url){ try { window.supabase.createClient(CFG.url, CFG.key).rpc('link_hit', {c: code}).then(function(){}, function(){}); } catch(e){} return; }
     if(++tries < 60) setTimeout(tick, 100); })();
-  // kickoff state: once every leg's game has started the FanDuel button says so
   var last = +root.dataset.lastKo || 0; if(last && Date.now() > last){ var fd = root.querySelector('a.fd'); if(fd){ fd.textContent = 'Games have kicked off - see the live page'; fd.href = '/live/'; } root.querySelectorAll('.go .bks, .go .bknote').forEach(function(x){ x.hidden = true; }); }
 })();</script><script>(function(){
   function sameSet(a, b){ if(a.length !== b.length) return false; var m = {}; a.forEach(function(k){ m[k] = 1; }); return b.every(function(k){ return m[k]; }); }
@@ -152,7 +148,7 @@ Tail it: betsweep.co/b/w9-3
   document.addEventListener('click', function(e){ var a = e.target.closest && e.target.closest('a[href^="hardrock://"]'); if(!a) return;
     var t = setTimeout(function(){ if(!document.hidden) note(a); }, 1200);
     document.addEventListener('visibilitychange', function(){ if(document.hidden) clearTimeout(t); }, {once: true}); }, true);
-})();</script><style>.bl .shm{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:2px 0 4px}.bl .shm[hidden]{display:none}.bl .go .shm a,.bl .go .shm button{font-size:14px;padding:11px 8px}.bl .shm .shn{grid-column:1/-1;margin:2px 0 0;font-size:12.5px;line-height:1.4;color:var(--mute);text-align:center}</style><script>(function(){   // owner 11/9: share a short slip anywhere (Messages, WhatsApp, X, Facebook, email, copy), not just X
+})();</script><style>.bl .shm{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:2px 0 4px}.bl .shm[hidden]{display:none}.bl .go .shm a,.bl .go .shm button{font-size:14px;padding:11px 8px}.bl .shm .shn{grid-column:1/-1;margin:2px 0 0;font-size:12.5px;line-height:1.4;color:var(--mute);text-align:center}</style><script>(function(){
   if(window.__bsShare) return; window.__bsShare = 1;
   function enc(s){ return encodeURIComponent(s); }
   document.addEventListener('click', function(ev){ var b = ev.target.closest && ev.target.closest('.shb'); if(!b) return; ev.preventDefault();
@@ -161,13 +157,13 @@ Tail it: betsweep.co/b/w9-3
     var row = b.parentNode, m = row.nextElementSibling && row.nextElementSibling.classList.contains('shm') ? row.nextElementSibling : null;
     if(m){ m.hidden = !m.hidden; return; }
     m = document.createElement('div'); m.className = 'shm';
-    var ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);   // iOS wants sms:&body=, Android sms:?body=
+    var ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     m.innerHTML = '<a href="sms:' + (ios ? '&' : '?') + 'body=' + enc(all) + '">Messages</a><a href="https://wa.me/?text=' + enc(all) + '" target="_blank" rel="noopener">WhatsApp</a><a href="https://twitter.com/intent/tweet?text=' + enc(all) + '" target="_blank" rel="noopener">X</a>'
       + '<a href="https://www.facebook.com/sharer/sharer.php?u=' + enc(u) + '" target="_blank" rel="noopener">Facebook</a><a href="mailto:?subject=' + enc(t) + '&body=' + enc(all) + '">Email</a><button type="button" class="shc">Copy link</button>'
-      + (/Twitter|Instagram|FBAN|FBAV|TikTok|Snapchat|LinkedInApp|\bLine\//i.test(navigator.userAgent) ? '<p class="shn">You\'re in an app\'s built-in browser, which can\'t open Messages. Tap Copy link and paste it into a text, or tap ⋯ / the compass and choose Open in Safari to share from there.</p>' : '');   // owner 11/9: X's in-app browser blocks sms: links
+      + (/Twitter|Instagram|FBAN|FBAV|TikTok|Snapchat|LinkedInApp|\bLine\//i.test(navigator.userAgent) ? '<p class="shn">You\'re in an app\'s built-in browser, which can\'t open Messages. Tap Copy link and paste it into a text, or tap ⋯ / the compass and choose Open in Safari to share from there.</p>' : '');
     row.parentNode.insertBefore(m, row.nextSibling);
     m.querySelector('.shc').addEventListener('click', function(){ var c = this; function done(){ c.textContent = 'Copied'; setTimeout(function(){ c.textContent = 'Copy link'; }, 1400); }
-      if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(all).then(done, function(){ prompt('Copy this link', all); }); else prompt('Copy this link', all); });   // copies the slip name + link, ready to paste into a text
+      if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(all).then(done, function(){ prompt('Copy this link', all); }); else prompt('Copy this link', all); });
   });
 })();</script><p style="max-width:1360px;margin:10px auto 40px;padding:0 16px;color:var(--mute);font-size:12px;line-height:1.5">Information and analysis only, not betting advice; no outcome is guaranteed. 21+ (18+ where permitted). Problem gambling help: 1-800-GAMBLER. BetSweep is not affiliated with FanDuel or the NFL. Follow <a href="https://x.com/bet_sweep" style="color:var(--ink)">@bet_sweep on X</a> and <a href="https://www.instagram.com/bet_sweep" style="color:var(--ink)">Instagram</a>. Questions, corrections or a leg that graded wrong: <a href="mailto:support@betsweep.co" style="color:var(--ink)">support@betsweep.co</a>. BetSweep may earn a commission when you bet through links on this site; it never changes a pick or a grade (<a href="/responsible-gambling/" style="color:var(--ink)">disclosures</a>). © 2026 BetSweep LLC. BetSweep™ is a trademark of BetSweep LLC (U.S. Serial No. 50169404). · <a href="/guide/" style="color:var(--ink)">How to read BetSweep</a> · <a href="/terms/" style="color:var(--ink)">Terms</a> · <a href="/privacy/" style="color:var(--ink)">Privacy</a> · <a href="/responsible-gambling/" style="color:var(--ink)">Responsible gambling</a>.</p><nav class="apptabs" aria-label="app tabs"><a href="/" class=""><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/><circle cx="12" cy="12" r="9"/></svg><span>Builder</span></a><a href="/boards/" class=""><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg><span>Boards</span></a><a href="/team/" class=""><svg viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1.5A3.5 3.5 0 0 0 7.5 11M17 6h3v1.5A3.5 3.5 0 0 1 16.5 11"/><path d="M12 14v3M8.5 20h7M10 17h4v3h-4z"/></svg><span>Fantasy</span></a><a href="/live/" class=""><svg viewBox="0 0 24 24"><path d="M4 12h3l2-6 4 12 2-6h5"/></svg><span>Live</span></a><a href="/social/" class=""><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.5c2.6 0 4.3 1.6 4.8 4.5"/></svg><span>Tailgate</span></a></nav>
 <script src="/s/app-752541d539.js" defer></script>

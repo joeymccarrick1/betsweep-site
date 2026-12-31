@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script>/* owner 12/17: no page zoom on iPhone. Safari zooms in when a box under 16px gets a tap; maximum-scale stops that, and iOS still lets you pinch-zoom (Android left as is: it never zooms on a tap, and there the setting would block pinch) */try{if(/iP(hone|ad|od)/.test(navigator.platform+" "+navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)){var _vp=document.querySelector('meta[name="viewport"]');if(_vp)_vp.setAttribute("content",_vp.getAttribute("content")+", maximum-scale=1")}}catch(e){}</script>
+<script> try{if(/iP(hone|ad|od)/.test(navigator.platform+" "+navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)){var _vp=document.querySelector('meta[name="viewport"]');if(_vp)_vp.setAttribute("content",_vp.getAttribute("content")+", maximum-scale=1")}}catch(e){}</script>
 <meta name="description" content="Screenshot any FanDuel slip and get a plain verdict before you bet it: its chance against its price, the weakest leg, and an easier swap.">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -22,8 +22,7 @@
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script defer src="/account.js?v=a98168bb85"></script><script defer src="/risk.js?v=2c7e7711db"></script>
 <link rel="preload" href="/s/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/s/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin><title>Sweep my slip · BetSweep</title>
 <style>
-/* Layout: BetSweep chalkboard. Dark navy ground with chalk play-diagram texture, cream type, one red swoosh per card.
-   One board per game, two team columns, score + script odds + weather strip up top. Dark-first; cream "paper" variant for light. */
+
 :root{
   --bg:#0e1820; --card:#152230; --chalk:#1c2b3a; --ink:#efe9da; --mute:#97a5b3; --line:#2a3b4b;
   --red:#d7332a; --redtxt:#f0594e; --red-ink:#ffffff; --cream:#efe9da;
@@ -48,7 +47,7 @@
   --good:#1f7a4d; --bad:#b3372b; --warn:#a86400;
   --s1:#141a24; --s2:#7a8699; --s3:#d7332a; --s4:#6b2d3f; --s1-ink:#efe9da; --plays:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22360%22%20height%3D%22130%22%20viewBox%3D%220%200%20360%20130%22%20fill%3D%22none%22%20stroke%3D%22rgba%2820%2C26%2C36%2C0.16%29%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%3E%0A%3Cpath%20d%3D%22M24%2018l10%2010m0-10l-10%2010M62%2088l10%2010m0-10l-10%2010M150%2020l10%2010m0-10l-10%2010M232%2096l10%2010m0-10l-10%2010M306%2026l10%2010m0-10l-10%2010M330%20100l10%2010m0-10l-10%2010M118%20112l10%2010m0-10l-10%2010%22%2F%3E%0A%3Ccircle%20cx%3D%2252%22%20cy%3D%2248%22%20r%3D%226%22%2F%3E%3Ccircle%20cx%3D%22192%22%20cy%3D%2266%22%20r%3D%226%22%2F%3E%3Ccircle%20cx%3D%22280%22%20cy%3D%2260%22%20r%3D%226%22%2F%3E%3Ccircle%20cx%3D%2296%22%20cy%3D%2226%22%20r%3D%226%22%2F%3E%3Ccircle%20cx%3D%22258%22%20cy%3D%22118%22%20r%3D%226%22%2F%3E%0A%3Cpath%20d%3D%22M52%2042C62%2022%2086%2020%20108%2016%22%20stroke-dasharray%3D%224%204%22%2F%3E%3Cpath%20d%3D%22M100%2013l9%202-5%208%22%2F%3E%0A%3Cpath%20d%3D%22M192%2060C206%2044%20222%2040%20238%2030%22%2F%3E%3Cpath%20d%3D%22M231%2027l9%202-5%208%22%2F%3E%0A%3Cpath%20d%3D%22M280%2066C270%2084%20256%2092%20240%20100%22%20stroke-dasharray%3D%224%204%22%2F%3E%3Cpath%20d%3D%22M247%2092l-8%207%2010%202%22%2F%3E%0A%3Cpath%20d%3D%22M96%2032C104%2050%20120%2060%20140%2066%22%2F%3E%3Cpath%20d%3D%22M132%2068l9-1-3-9%22%2F%3E%0A%3C%2Fsvg%3E"); color-scheme:light }
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* 12/4: no iPhone text autosizing - one card's Best Parlay came out 1.4x the others */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}   
 body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:14px;line-height:1.35;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px}
 
@@ -146,8 +145,6 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
   var out = document.getElementById('scout'), drop = document.getElementById('scdrop'), inp = document.getElementById('scfile'), pb = document.getElementById('scpbox'), busy = false;
   function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
   function say(h){ out.innerHTML = h; }
-  // 12/22 (handoff item H27): nothing is changed on the read alone. The legs the picture gave us are listed first, each one can be
-  // unticked when the reader got it wrong, and the betslip is replaced only on "Looks right". "Not my slip" leaves everything as it was.
   function am(o){ return (o > 0 ? '+' : '−') + Math.abs(o); }
   function ask(R, W, good, off){
     var cur = [], n = R.legs.length;
@@ -169,15 +166,13 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
     yes.addEventListener('click', function(){
       var use = picked(), cut = good.filter(function(l){ return use.indexOf(l) < 0; }), keys = use.map(function(l){ return l.key; }); if(!keys.length) return;
       var name = function(l){ return l.label || l.raw || 'a leg we could not read'; };
-      // the note about the picture goes in first, the betslip second, and the betslip is read back: a browser that takes one write and
-      // refuses the other used to leave the betslip replaced under a message that said it was not
       try { sessionStorage.setItem('bs_sweep', JSON.stringify({k: keys.slice().sort().join('~'), odds: R.odds || null, stake: R.stake || null, off: off.map(name), cut: cut.map(name), n: n}));
             localStorage.setItem('bs_slipk_w' + W, JSON.stringify(keys));
             if(localStorage.getItem('bs_slipk_w' + W) !== JSON.stringify(keys)) throw new Error('not kept'); }
       catch(e){ try { sessionStorage.removeItem('bs_sweep'); } catch(e2){} say('Your browser would not let us keep the slip (private mode?). Your betslip was left as it was.'); return; }
       yes.disabled = true; document.getElementById('scqn').innerHTML = '<span class="ok">Opening the verdict…</span>'; location.href = '/build/?sweep=1#slip';
     });
-    try { box.scrollIntoView({block: 'start', behavior: 'smooth'}); } catch(e){}   // the buttons clear the floating slip bar
+    try { box.scrollIntoView({block: 'start', behavior: 'smooth'}); } catch(e){}
   }
   function go(file){
     if(!file || busy) return; if(!window.BSImport || !window.BSImport.read){ say('The reader did not load. Check your connection and reload the page.'); return; }
@@ -194,7 +189,6 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
   ['dragleave', 'drop'].forEach(function(t){ drop.addEventListener(t, function(e){ e.preventDefault(); drop.classList.remove('over'); }); });
   drop.addEventListener('drop', function(e){ var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if(f) go(f); });
   document.addEventListener('paste', function(e){ var it = [].slice.call((e.clipboardData || {}).items || []).filter(function(x){ return /^image\//.test(x.type); })[0]; if(it){ e.preventDefault(); go(it.getAsFile()); } });
-  // phones only paste into something editable: read the clipboard directly, else open a box to long-press and paste into (same as /me/)
   function fromBox(){ var im = pb.querySelector('img'); if(!im) return; var src = im.getAttribute('src') || ''; pb.innerHTML = 'Tap and hold here, then tap Paste.';
     if(!/^(data:|blob:)/.test(src)){ say('That paste did not include the picture itself. Save the screenshot and use Choose screenshot.'); return; }
     fetch(src).then(function(r){ return r.blob(); }).then(function(b){ pb.hidden = true; go(b); }).catch(function(){ say('Could not read the pasted picture. Use Choose screenshot.'); }); }

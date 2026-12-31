@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script>/* owner 12/17: no page zoom on iPhone. Safari zooms in when a box under 16px gets a tap; maximum-scale stops that, and iOS still lets you pinch-zoom (Android left as is: it never zooms on a tap, and there the setting would block pinch) */try{if(/iP(hone|ad|od)/.test(navigator.platform+" "+navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)){var _vp=document.querySelector('meta[name="viewport"]');if(_vp)_vp.setAttribute("content",_vp.getAttribute("content")+", maximum-scale=1")}}catch(e){}</script>
+<script> try{if(/iP(hone|ad|od)/.test(navigator.platform+" "+navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)){var _vp=document.querySelector('meta[name="viewport"]');if(_vp)_vp.setAttribute("content",_vp.getAttribute("content")+", maximum-scale=1")}}catch(e){}</script>
 <meta name="description" content="The Week 17 NFL news that moved BetSweep&#x27;s model: who is out, limited, questionable or back, and whose role changed.">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -72,8 +72,7 @@ footer{max-width:1360px;margin:34px auto 0;padding:18px 16px 40px;border-top:1px
 footer .tag{font-family:var(--display);font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--ink);font-size:13px;margin-bottom:6px}
 footer .tag i{color:var(--red);font-style:normal}
 @media (max-width:560px){ .tile img,.tile .ph{aspect-ratio:16/6} .tb p{font-size:13px} .pitch{margin-top:-18px} .pitch .card{padding:20px 16px 18px} .pitch .card .mark{width:58px;height:58px;top:14px;right:14px} .pitch h1{padding-right:66px} }
-/* audit 11/10: on a phone the 14 "Everything on BetSweep" tiles ran about 5,000px (a picture, a headline and four lines of copy each) -
-   a fifth of the home page. Two compact columns there: tag, name, Open. The pictures and the copy stay on wide screens. */
+
 @media (max-width:760px){ .tiles{grid-template-columns:1fr 1fr;gap:8px} .tile img,.tile .ph{display:none} .tile .tb{padding:11px 12px 10px;gap:3px} .tile .tb p{display:none} .tile .tb h2{font-size:18px;line-height:1.12} .tile .tb small{font-size:11px} .tile .tb b{font-size:11.5px;margin-top:2px} }
 
 .hsbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--bs-tabs,0px) + 12px);z-index:65;display:none;align-items:center;gap:12px;background:var(--ink);color:var(--bg);border-radius:999px;padding:8px 8px 8px 16px;box-shadow:0 8px 24px rgba(0,0,0,.4);font-size:13px;font-weight:600;white-space:nowrap}
@@ -101,7 +100,7 @@ a.more.inslip{background:var(--red);border-color:var(--red);color:#fff}
 .promo .pa a,.promo .pa .tail{text-decoration:none;font-family:var(--display);font-weight:700;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--line);color:var(--ink);border-radius:6px;padding:7px 11px}.promo .pa .tail{cursor:pointer;background:none;color:var(--ink)}.promo .pa .tail.on{background:var(--good);color:var(--card);border-color:var(--good)}
 .promo .pa a.fd{background:#1493ff;border-color:#1493ff;color:#0b0f15} .promo .pa a:hover{border-color:var(--red)}
 .promo .cap{margin:0 16px 10px;color:var(--mute);font-size:13px;line-height:1.5} .promo p.cap.whole{white-space:pre-line}
-/* 11/22 a folded promo card (two or more live): tag and status, name, legs count, the price beside the name, Bet it on FanDuel + Tail, one button for the rest */
+
 .promo .pfold{display:block;width:100%;box-sizing:border-box;margin:0;padding:0 16px;min-height:44px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-weight:600;font-size:13.5px;text-align:left;cursor:pointer}
 .promo .pfold::after{content:"";float:right;width:8px;height:8px;margin:5px 4px 0 0;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg)} .promo .pfold[aria-expanded="true"]::after{transform:rotate(-135deg);margin-top:9px}
 .promo .pfold:focus-visible{outline:2px solid var(--red);outline-offset:-2px}
@@ -128,7 +127,7 @@ a.more.inslip{background:var(--red);border-color:var(--red);color:#fff}
 .play .foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:auto}
 .play .hist{font-size:11.5px;color:var(--mute);border:1px solid var(--line);border-radius:99px;padding:2px 8px} .play .hist.good{color:var(--good);border-color:color-mix(in srgb,var(--good) 40%,var(--line))} .play .hist.bad{color:#e07070}
 .play .more,.pfoot .more{color:var(--mute);text-decoration:none;font-size:12.5px;font-weight:600} .play .more:hover,.pfoot .more:hover{color:var(--ink)}
-/* 11/27 night: the leg card's pictures - jersey number beside the name, Model vs FanDuel as one bar, his last five games against the line */
+
 .play .ptop{display:flex;align-items:center;gap:10px;min-width:0} .play .ptop .who{min-width:0} .play .who small i.hm{height:15px;vertical-align:-3px;margin-right:4px}
 .play .nums.mtr{grid-template-columns:1fr auto;gap:0 10px;align-items:baseline;padding:8px 10px 6px}
 .play .nums.mtr span{flex-direction:row;align-items:baseline;gap:6px} .play .nums.mtr .edge{justify-content:flex-end}
@@ -141,14 +140,14 @@ a.more.inslip{background:var(--red);border-color:var(--red);color:#fff}
 .mvb .mv2{left:calc(var(--b) * 1% - 1px);top:-4px;bottom:-4px;width:2px;border-radius:1px;background:var(--ink)}
 .play .nums.mtr .fdn{grid-column:1/-1;justify-self:start;position:relative;left:clamp(0px,calc(var(--b) * 1% - 56px),calc(100% - 112px));min-width:112px;justify-content:center;white-space:nowrap;font-family:var(--body);font-weight:600;font-size:11.5px;color:var(--ink)}
 .play .hrow{display:flex;align-items:center;gap:10px;min-width:0} .play .hrow .more{margin-left:auto;flex:none} .play .hrow + .foot{margin-top:2px}
-/* 11/27 late: the price is the add button (one tap, like a sportsbook's price), and the name opens the player's page */
+
 .play .what{align-items:center} .play .what .wl{min-width:0}
 .play .what .more.px{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:0 5px 0 12px;border:1.5px solid var(--line);border-radius:10px;font-family:var(--display);font-weight:700;font-size:19px;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums;text-decoration:none}
 .play .what .more.px b{font-weight:700} .play .what .more.px i{display:grid;place-items:center;width:26px;height:26px;border-radius:7px;background:var(--chalk);font-style:normal;font-family:var(--body);font-weight:600;font-size:17px;line-height:1;color:var(--ink)}
 .play .what .more.px:hover{border-color:var(--red)} .play .what .more.px.inslip{background:var(--red);border-color:var(--red);color:#fff} .play .what .more.px.inslip i{background:rgba(255,255,255,.22);color:#fff}
-/* the player sheet's styles are site-wide now (psheet.SHEET_CSS, in every page's stylesheet): it opens from the search on any page */
+
 .play .who b a{color:inherit;text-decoration:none} .play .who b a:hover{text-decoration:underline}
-.play .h5 p b{display:inline;margin-right:5px}   /* "4 of 5 cleared 60+" on one line now that the caption has the row to itself */
+.play .h5 p b{display:inline;margin-right:5px}   
 .mbrow .mb2 small i.hm{height:14px;vertical-align:-3px;margin-right:4px}
 .play .more.slipt,.pfoot .more.slipt{display:inline-flex;align-items:center;min-height:30px;padding:0 10px;border:1.5px solid var(--line);border-radius:8px;color:var(--ink);font-weight:700} .play .more.slipt:hover,.pfoot .more.slipt:hover{border-color:var(--red)}
 .fdb{margin-left:auto;text-decoration:none;font-family:var(--display);font-weight:700;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:#0b0f15;background:#1493ff;border-radius:6px;padding:6px 10px}
@@ -179,7 +178,7 @@ a.more.inslip{background:var(--red);border-color:var(--red);color:#fff}
 .pmini{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;text-decoration:none;color:var(--ink)}
 .pmini:hover{border-color:var(--red)} .pmini b{font-family:var(--display);font-weight:700;font-size:17px} .pmini span{grid-column:2;grid-row:1/3;align-self:center;font-family:var(--display);font-weight:700;font-size:16px;text-align:right} .pmini em{font-style:normal;color:var(--mute);font-size:12.5px}
 .pmini.started,.parlay.started{opacity:.55}
-/* 11/17: a kicked-off game's parlay kept its "Add all to FanDuel" button (the book no longer takes it); once every game had kicked off the section was a list of bets nobody could place */
+
 .parlay.started .pfoot .fdb,.parlay.started .pfoot .dkb,.parlay.started .pfoot .hrb{display:none} .parlay.started .phd small::after{content:" · kicked off"}
 #parlay.alldone .ptwo,#parlay.alldone .seeall{display:none}
 .slate{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:8px}
@@ -190,22 +189,22 @@ a.more.inslip{background:var(--red);border-color:var(--red);color:#fff}
 .rec{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
 .rec div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px} .rec b{display:block;font-family:var(--display);font-weight:700;font-size:30px;line-height:1;margin-bottom:4px} .rec span{color:var(--mute);font-size:13px;line-height:1.4} .rec a{color:var(--ink)}
 
-/* ---- 11/10 evening phone pass (owner: "Most people will use their phones ... Make sure it looks really good all over") ---- */
-/* the note over a group of cards was five lines of tracked capitals; it is a sentence now */
+
+
 .subt{font-family:var(--body);font-weight:500;letter-spacing:0;text-transform:none;font-size:13px;line-height:1.45;color:var(--mute);margin:16px 0 10px;max-width:72ch}
 .subt:first-of-type{margin-top:0}
 @media (max-width:760px){
-  /* a parlay's book buttons: one full-width FanDuel button, the other books side by side under it (three squeezed columns before) */
+  
   .pfoot{flex-wrap:wrap;gap:8px} .pfoot .fdb,.pfoot .dkb,.pfoot .hrb{display:inline-flex;align-items:center;justify-content:center;min-height:40px;text-align:center;flex:1 1 calc(50% - 4px)} .pfoot .fdb{flex-basis:100%}
   .pfoot .more{flex:1 1 calc(50% - 4px);min-height:36px;display:inline-flex;align-items:center}
-  /* a leg card: the three books fill one row and are tall enough to tap */
+  
   .play{padding:12px 12px 11px;gap:7px} .play .who b{font-size:20px} .play .nums{font-size:19px;padding:7px 10px}
   .play .foot .bks{display:flex;width:100%;margin-left:0;gap:6px;flex-wrap:nowrap} .play .foot .bks a{flex:1 1 0;display:inline-flex;align-items:center;justify-content:center;min-height:38px;text-align:center;white-space:nowrap;padding-left:6px;padding-right:6px} .play .foot .bks a.fdb{flex-grow:1.5}
   .play .more.slipt{min-height:34px}
   .parlay{padding:14px 14px 12px} .parlay h3{font-size:23px} .parlay p{font-size:13.5px}
   .pfoot .hrb,.pfoot .dkb{margin-left:0}
 }
-/* home page: Model's Best as rows */
+
 .mbl{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden} .mbl[hidden]{display:none}
 .mbrow{padding:11px 14px 10px;border-top:1px solid var(--line)} .mbrow:first-child,.mbrow[hidden] + .mbrow{border-top:0} .mbrow[hidden],.mbrow.started{display:none}
 .mbl .mbrow:not([hidden]) ~ .mbrow:not([hidden]){border-top:1px solid var(--line)}
@@ -226,11 +225,10 @@ body.compact .card:not(.expanded) > .tick:not([hidden]){display:grid}
 .tick .tbox{margin-left:8px;display:inline-block;font-family:var(--display);font-weight:800;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--red);text-decoration:none;white-space:nowrap;border:1.5px solid var(--red);border-radius:99px;padding:5px 10px;line-height:1.2} .tick .tbox:hover{background:var(--red);color:#fff}
 @media (max-width:560px){ .tick{grid-template-columns:1fr} .tick .tsc{grid-row:auto;font-size:18px} }
 .tick.final{background:var(--card)} .tick.final .tsc i{color:var(--mute)}
-/* 11/5: a finished game already shows its score in the header pill (.gstat); the strip keeps only the status + Box & plays */
+
 .card.done .tick.final{display:flex;flex-wrap:wrap;gap:4px 10px;padding:7px 14px} .card.done .tick.final .tsc{display:none} .card.done .tick.final .tlp:empty{display:none}
 
-/* UX audit 11/4: /today/ follows the same theme rule as the boards, builder, live and player pages (dark-first, cream when the phone
-   prefers light or the menu's Theme switch says Light). Values mirror template.html; --bad is new here (home.py hard-codes #e07070). */
+
 :root{--bad:#ef8a7e;--warn:#f2b35a;color-scheme:dark}
 @media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){--bg:#efe9da;--card:#f7f3e8;--chalk:#e4ddcb;--ink:#141a24;--mute:#5d6676;--line:#d3cbb8;--good:#1f7a4d;--bad:#b3372b;--warn:#a86400;--redtxt:#b8261d;color-scheme:light} }
 :root[data-theme="light"]{--bg:#efe9da;--card:#f7f3e8;--chalk:#e4ddcb;--ink:#141a24;--mute:#5d6676;--line:#d3cbb8;--good:#1f7a4d;--bad:#b3372b;--warn:#a86400;--redtxt:#b8261d;color-scheme:light}
@@ -238,13 +236,13 @@ body.compact .card:not(.expanded) > .tick:not([hidden]){display:grid}
 .tdhead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;max-width:1360px;margin:14px auto 0;padding:0 16px}
 .tdh1 h1{margin:0;font-family:var(--brand);font-style:italic;font-weight:800;font-size:40px;letter-spacing:-.02em;line-height:1} .tdsub{display:block;margin-top:6px;color:var(--mute);font-family:var(--body);font-weight:500;font-size:14px;letter-spacing:0;text-transform:none;line-height:1.4;max-width:34ch}
 .tdact{display:flex;gap:8px;align-items:center}
-.tdh1{min-width:0} .tdact{flex:none;margin-top:2px} @media (max-width:560px){ .tdhead .tdh1 h1{font-size:32px} .tdhead{gap:8px} }   /* owner 11/28 8:36 PM: the team picker on the same line as 'Next up', top right, phones too */ .tdshare,.tdlive{font:inherit;font-family:var(--display);font-weight:700;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 14px;cursor:pointer;text-decoration:none} .tdlive{background:var(--red);border-color:var(--red);color:#fff}
+.tdh1{min-width:0} .tdact{flex:none;margin-top:2px} @media (max-width:560px){ .tdhead .tdh1 h1{font-size:32px} .tdhead{gap:8px} }    .tdshare,.tdlive{font:inherit;font-family:var(--display);font-weight:700;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 14px;cursor:pointer;text-decoration:none} .tdlive{background:var(--red);border-color:var(--red);color:#fff}
 .tdday .tdgames{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
 .tdhunch{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:center;margin:10px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--ink);font-size:14px;line-height:1.3}
 .tdhunch i{font-style:normal;font-family:var(--display);font-weight:700;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--red)} .tdhunch span{font-weight:600;overflow-wrap:anywhere}
 .tdhunch b{font-family:var(--display);font-weight:700;font-size:12px;border:1px solid var(--line);border-radius:999px;padding:2px 9px;white-space:nowrap} .tdhunch b.vbacked{background:var(--good);border-color:var(--good);color:var(--card)}
 .tdhunch em{grid-column:2 / -1;font-style:normal;font-size:12.5px;color:var(--mute)}
-/* 11/20: a Sunday slate put 11 cards (4.6 phone screens) on Today. Past five games the first three show and one button opens the rest. */
+
 .tdday:not(.all) .tdgame.tdx{display:none} .tdallb{display:flex;align-items:center;justify-content:center;width:100%;min-height:46px;margin-top:12px;font:inherit;font-family:var(--display);font-weight:700;font-size:14px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink);background:transparent;border:1.5px solid var(--line);border-radius:10px;cursor:pointer}
 @media (min-width:900px){ .tdday:not(.all) .tdgame.tdx{display:flex} .tdallb{display:none} }
 .tdgame{display:none;flex-direction:column;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 14px 12px} .tdgame.show{display:flex} .tdgame.post{opacity:.72}
@@ -267,22 +265,22 @@ body.compact .card:not(.expanded) > .tick:not([hidden]){display:grid}
 .tdnewsl{list-style:none;margin:0;padding:0;display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr))} .tdnewsl li[hidden]{display:none} .tdnewsmore{display:block;width:100%;margin:10px 0 0;min-height:44px;font:inherit;font-weight:700;font-size:14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer} .tdnewsl li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px} .tdnewsl li .nt{font-family:var(--display);font-weight:800;font-size:11px;letter-spacing:.12em;text-transform:uppercase;padding-top:3px;min-width:52px} .tdnewsl li .nt{display:flex;flex-direction:column;align-items:flex-start;gap:7px} .tdnewsl li .nt i.hm{height:26px;margin:0;vertical-align:0} .tdnewsl li.bad .nt{color:var(--bad)} .tdnewsl li.watch .nt{color:#b7791f} .tdnewsl li.good .nt{color:var(--good)} .tdnewsl li b{font-family:var(--display);font-weight:700;font-size:16px} .tdnewsl li b small{color:var(--mute);font-size:12px;font-weight:600;margin-left:4px} .tdnewsl li p{margin:2px 0 0;color:var(--mute);font-size:13px;line-height:1.45} .tdnewsl li.mine{border-color:var(--red)}
 .tdweek{display:grid;gap:8px} .tdwd{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:baseline;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px} .tdwd b{font-family:var(--display);font-weight:800;font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)} .tdwd .g{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13.5px} .tdwd .g a{text-decoration:none;color:var(--ink);font-weight:600} .tdwd .g a small{color:var(--mute);font-weight:500;margin-left:4px} .tdwd .g a.post{opacity:.6}
 .tdempty{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 16px;font-size:15px;line-height:1.5} .tdempty b{font-family:var(--display);font-size:22px;display:block;margin-bottom:4px}
-/* owner 11/5: Listen - the brief read aloud by the phone's own voice */
+
 .tdlisten{font:inherit;font-family:var(--display);font-weight:700;font-size:12.5px;letter-spacing:.05em;text-transform:uppercase;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border-radius:8px;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer} .tdlisten.on{border-color:var(--red);color:var(--red)}
 @media (max-width:560px){.tdm{font-size:26px} .tdh1 h1{font-size:34px}}
-/* 11/10 evening (owner: "The first section with today's game looks really good though. Just make it better"; "compact the home page") */
+
 .tdstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:0;background:var(--chalk);border-radius:10px;overflow:hidden} .tdstats span{display:flex;flex-direction:column;gap:1px;padding:8px 12px;min-width:0} .tdstats span + span{border-left:1px solid var(--line)}
 .tdstats i{font-style:normal;font-family:var(--body);font-weight:500;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)} .tdstats b{font-family:var(--display);font-weight:700;font-size:19px;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
 .tdk .tdcd{display:block;font-family:var(--body);font-weight:500;font-size:12px;color:var(--mute);margin-top:1px} .tdk .tdcd:empty{display:none}
 .tdlinks a.pri{background:var(--ink);border-color:var(--ink);color:var(--bg);flex:1 1 100%;text-align:center;font-size:13.5px;padding:10px 12px;border-radius:8px}
-/* a folded card (three or more games on the day): head, the three numbers, the take, then two buttons side by side */
+
 .tdgame.compact:not(.open){flex-direction:row;flex-wrap:wrap} .tdgame.compact:not(.open) > *{flex:1 1 100%;min-width:0} .tdgame.compact:not(.open) > .tdl{display:none}
 .tdgame.compact:not(.open) > .tdlinks,.tdgame.compact:not(.open) > .tdtog{flex:1 1 calc(50% - 5px);margin:0} .tdgame.compact:not(.open) .tdlinks a:not(.pri){display:none} .tdgame.compact:not(.open) .tdlinks a.pri{padding:0 8px;min-height:40px;display:flex;align-items:center;justify-content:center}
 .tdgame.compact .tdtog{order:5;min-height:40px;padding:0 12px;display:flex;align-items:center;justify-content:space-between;gap:8px} .tdgame.compact .tdlinks{order:4} .tdgame.compact.open .tdtog{order:0} .tdtog em{font-style:normal}
 @media (max-width:480px){ .tdgame.compact:not(.open) .tdtog em{display:none} }
 .tdall{display:flex;gap:8px;margin:10px 0 0} .tdall a{flex:1;text-align:center;text-decoration:none;color:var(--ink);font-family:var(--display);font-weight:700;font-size:13.5px;letter-spacing:.05em;text-transform:uppercase;border:1.5px solid var(--line);border-radius:8px;padding:10px 8px;background:var(--card)} .tdall a:hover{border-color:var(--red)}
 .nwh{margin-top:22px}
-/* 11/28: the page opens with the next game - or the one in play (owner 11/27 8:31 PM, "I love all 8": Today opens with the next game) */
+
 .tdhero{max-width:1360px;margin:12px auto 0;padding:0 16px} .tdhero[hidden]{display:none}
 .thl{position:relative;display:grid;gap:7px;padding:11px 14px 12px;border:1px solid var(--line);border-radius:16px;overflow:hidden;text-decoration:none;color:var(--ink);
  background:linear-gradient(90deg,color-mix(in srgb,var(--wa,transparent) 40%,transparent),transparent 42%,transparent 58%,color-mix(in srgb,var(--wb,transparent) 40%,transparent)),var(--card)}
@@ -293,15 +291,14 @@ body.compact .card:not(.expanded) > .tick:not([hidden]){display:grid}
 .tht i.hm{height:46px;margin:0;vertical-align:0}
 .thc{text-align:center;font-family:var(--display)} .thc b{display:block;font-weight:800;font-size:30px;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap} .thc b i{font-style:normal;color:var(--red);margin:0 6px}
 .thc small{display:block;margin-top:4px;font-family:var(--body);font-weight:500;font-size:12px;color:var(--mute);white-space:nowrap}
-/* owner 11/28 1:21 AM ("make the countdown time a little more subtle"): before kickoff the two teams lead and the countdown sits back -
-   smaller, lighter, in the quiet colour. A live score keeps the full weight. */
+
 .thl[data-st="pre"] .thc b{font-weight:600;font-size:19px;color:var(--mute);letter-spacing:.01em}
 .thf{text-align:center;font-size:12.5px;line-height:1.35;color:var(--mute)} .thf b{color:var(--ink);font-weight:600}
 .thx{display:flex;gap:6px;overflow-x:auto;padding:8px 0 0;scrollbar-width:none} .thx::-webkit-scrollbar{display:none}
 .thx span{flex:none;align-self:center;font-size:12px;color:var(--mute);margin-right:2px}
 .thx a{flex:none;display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:0 10px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);text-decoration:none;font-family:var(--display);font-weight:700;font-size:13px}
 .thx a i.hm{height:16px;margin:0;vertical-align:0}
-/* favorite team: its game under the opener, the choice as a chip (a native list sits over it), its card marked */
+
 .thx a.thmine{border-color:var(--ink)} .thx a.thmine small{font-family:var(--body);font-weight:500;font-size:11.5px;color:var(--mute);margin-left:3px}
 .thfav{position:relative;flex:none;display:inline-flex;align-items:center;min-height:38px;margin-left:auto;padding:0 12px;border:1px dashed var(--line);border-radius:999px;color:var(--mute);font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.03em;cursor:pointer}
 .thfav span{display:inline-flex;align-items:center;gap:5px;margin:0;font-size:inherit;color:inherit} .thfav span i.hm{height:16px;margin:0;vertical-align:0} .thfav span i:not(.hm){font-style:normal;font-size:11px;color:var(--mute)}
@@ -313,10 +310,9 @@ body.compact .card:not(.expanded) > .tick:not([hidden]){display:grid}
 .tdfavt{display:inline-block;margin:0 0 3px;padding:1px 7px;border:1px solid var(--line);border-radius:999px;font-family:var(--display);font-weight:700;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
 @media (max-width:420px){ .tht{font-size:26px;gap:6px} .tht i.hm{height:40px} .thc b{font-size:26px} .thl[data-st="pre"] .thc b{font-size:17px} }
 @media (prefers-reduced-motion: reduce){ .thk .lv::before{animation:none} }
-/* a team logo in front of each side of a game card */
+
 .tdm .tm{display:inline-flex;align-items:center;gap:6px} .tdm .tm i.hm{height:28px;margin:0;vertical-align:0} .tdm{align-items:center}
-/* 11/28: a game that is over turns into its Final card (owner 11/27 8:31 PM: Final cards on Today) - the score, how the model's call
-   did against it, and the looks it showed before kickoff, graded from the box score when the reader asks */
+
 .tdgame.fin .tdstats,.tdgame.fin > .tdl,.tdgame.fin > .sweepsays,.tdgame.fin > .tdtog,.tdgame.fin > .tdmore,.tdgame.fin .tdcd{display:none !important}
 .tdgame.fin.compact:not(.open) > .tdlinks{flex:1 1 100%}
 .tdfin{display:grid;gap:10px;min-width:0}
@@ -334,24 +330,18 @@ body.compact .card:not(.expanded) > .tick:not([hidden]){display:grid}
 .flt small{font-family:var(--body);font-weight:500;font-size:12px;letter-spacing:0;text-transform:none;color:var(--mute)}
 .flk[hidden]{display:none} .flk li{display:grid;grid-template-columns:16px minmax(0,1fr) auto;gap:8px;align-items:baseline;font-size:13.5px;line-height:1.35}
 .flk li b{font-weight:600} .flk li small{color:var(--mute);font-size:12.5px;margin-left:4px} .flk li em{font-style:normal;font-family:var(--display);font-weight:700;font-size:15px;font-variant-numeric:tabular-nums}
-/* 11/27 late: a game that has kicked off no longer offers its parlay or a way into the builder (its looks leave by home.py's kickoff rule) */
+
 .tdgame.ko .tdbp,.tdgame.ko .tdlinks a[href^="/legs/"],.tdgame.ko .tdlinks a[href^="/trends/"]{display:none}
 @media (max-width:560px){ .tdnews{display:grid;grid-template-columns:1fr 1fr;gap:5px 12px} .tdnews li{min-width:0;line-height:1.3} }
-/* 12/9: narrow phones. (1) The opener: each side has about half the screen less 86 px, and the logo with a wide abbreviation (WAS) did
-   not fit it at 390 px and under - MIN ran into the countdown at 375 and overlapped it at 360. The abbreviation and logo now scale with
-   the screen (11.89vw - 22.5px is the largest size at which WAS still fits beside a logo 1.5 times as tall), down to 320 px.
-   (2) Phones narrower than 360 px (320 = an iPhone set to Display Zoom, 344 = a folded Galaxy): the three numbers under a game keep to
-   their cells, and the kickoff drops under the matchup when the two do not fit one line instead of wrapping a word a line. */
+
 @media (max-width:480px){ .tht{font-size:clamp(15px,calc(11.89vw - 22.5px),30px);gap:6px} .tht i.hm{height:clamp(22px,calc(17.84vw - 33.75px),46px)} .thc b{font-size:26px} }
-/* 12/16: a live two-digit score ("38-35" at 26 px) is wider than the countdown the 12/9 sizes were fitted to, and left the away side's
-   WAS 1.4 to 1.9 px past its column from 360 to 430 px (tests/narrow_phone.py, on every build since 12/11 - it was the live state, not the
-   container). The live score steps down to 23 px there; under 360 px it is 22 px already. */
+
 @media (min-width:360px) and (max-width:480px){ .thl[data-st="in"] .thc b{font-size:23px} }
 @media (max-width:359px){ .thc b{font-size:22px} .thl[data-st="pre"] .thc b{font-size:16px}
   .tdstats span{padding:8px 7px} .tdstats b{font-size:16px}
   .tdgame header{flex-wrap:wrap;row-gap:4px} .tdm{font-size:22px;gap:6px} .tdk{margin-left:auto} .tdk b,.tdk .tdcd{white-space:nowrap} }
 
-/* Model's Best: a list of leg cards opens on its first five; .bcapx is a card folded behind the "Show all" button (BEST_TABS_JS) */
+
 article.play.bcapx{display:none} .tdnewsmore.bmore{margin:12px 0 4px} .tdnewsmore.bmore[hidden]{display:none}
 .wk{max-width:1360px;margin:14px auto 0;padding:0}
 .wkh{max-width:1360px;margin:0 auto;padding:0 16px} .wkh h1{margin:0 0 6px;font-family:var(--brand);font-style:italic;font-weight:800;font-size:40px;letter-spacing:-.02em;line-height:1} .wkh .lead{margin:0;color:var(--mute);font-size:15px;line-height:1.5;max-width:70ch}
@@ -362,7 +352,7 @@ article.play.bcapx{display:none} .tdnewsmore.bmore{margin:12px 0 4px} .tdnewsmor
 .nwh:first-of-type{margin-top:6px}
 @media (max-width:560px){ .wkh h1{font-size:34px} }
 
-/* ---- section tabs (fantasy_nav.py) ---- */
+
 .fxtabs{position:sticky;top:calc((53px + env(safe-area-inset-top,0px)) / 1.1);z-index:6;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;background:var(--bg);padding:8px 0;margin:0 0 12px;border-bottom:1px solid var(--line)}
 .fxtabs::-webkit-scrollbar{display:none}
 .fxtabs .tab{flex:1 0 auto;white-space:nowrap;min-height:40px}
@@ -370,7 +360,7 @@ article.play.bcapx{display:none} .tdnewsmore.bmore{margin:12px 0 4px} .tdnewsmor
 .fxoff{display:none!important}
 @media (min-width:900px){ .fxtabs{top:0} .fxtabs .tab{flex:0 0 auto} }
 
-.wk > .wktabs{max-width:1360px;margin:14px auto 0;padding:8px 16px}   /* a direct child of the page so the row can stay pinned for its whole length */
+.wk > .wktabs{max-width:1360px;margin:14px auto 0;padding:8px 16px}   
 .wk .wktabs + .sec{margin-top:12px}
 #news .fxtabs{margin-bottom:4px}
 .fxtabs .tab.zero{opacity:.45}
@@ -425,21 +415,16 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
   function $(s, r){ return (r || document).querySelector(s); }
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
   function ord(n){ var s = ['th','st','nd','rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
-
-  // ---------- section tabs ----------
-  // mount(host, [{id, label}], {root, key, start, onShow}) -> {show(id, quiet), cur(), count(id, n)}
   function tabsMount(host, tabs, opt){ opt = opt || {}; var root = opt.root || document, cur = null;
     host.classList.add('tabs'); host.classList.add('fxtabs'); host.setAttribute('role', 'tablist');
-    var anchor = document.createElement('div'); anchor.className = 'fxanchor'; host.parentNode.insertBefore(anchor, host);   // where the row sits when it is not pinned
+    var anchor = document.createElement('div'); anchor.className = 'fxanchor'; host.parentNode.insertBefore(anchor, host);
     host.innerHTML = tabs.map(function(t){ return '<button type="button" class="tab" role="tab" data-t="' + esc(t.id) + '">' + esc(t.label) + '<small></small></button>'; }).join('');
-    // a row too wide for the screen keeps the chosen tab in view (again after a count changes a tab's width)
     function keep(){ var b = host.querySelector('.tab.on'); if(b && host.scrollWidth > host.clientWidth + 2) host.scrollLeft = Math.max(0, b.offsetLeft - (host.clientWidth - b.offsetWidth) / 2); }
     function show(id, quiet){ if(!tabs.some(function(t){ return t.id === id; })) id = tabs[0].id; cur = id;
       Array.prototype.forEach.call(host.children, function(b){ var on = b.dataset.t === id; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
       keep();
       Array.prototype.forEach.call(root.querySelectorAll('[data-tab]'), function(el){ el.classList.toggle('fxoff', el.dataset.tab !== id); });
       if(opt.key){ try{ sessionStorage.setItem(opt.key, id); }catch(e){} }
-      // a tap while the row is pinned: bring the new section's start up under it instead of leaving the reader mid-way down
       if(!quiet){ var off = parseFloat(getComputedStyle(host).top) || 0, y = anchor.getBoundingClientRect().top + window.scrollY - off; if(window.scrollY > y) window.scrollTo(0, Math.max(0, y)); }
       if(opt.onShow) opt.onShow(id); }
     host.addEventListener('click', function(e){ var b = e.target.closest('.tab'); if(b) show(b.dataset.t); });
@@ -447,10 +432,9 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
     show(first || tabs[0].id, true);
     return { show: show, cur: function(){ return cur; }, count: function(id, n){ var b = host.querySelector('[data-t="' + id + '"] small'); if(b){ var x = n ? ' ' + n : ''; if(b.textContent !== x){ b.textContent = x; keep(); } } } }; }
   window.bsTabs = { mount: tabsMount };
-
 })();
 </script>
-<main class="wk"><header class="wkh"><span class="bspth" hidden></span><p class="lead">Week 17, as of Wed 12/30 11:43 PM CT. 68 notes that moved the model's numbers, read from ESPN, RotoWire, CBS, Yahoo and the team injury pages at every rebuild. The chips on player names across the site update every 10 minutes.</p></header>
+<main class="wk"><header class="wkh"><span class="bspth" hidden></span><p class="lead">Week 17, as of Thu 12/31 12:12 AM CT. 68 notes that moved the model's numbers, read from ESPN, RotoWire, CBS, Yahoo and the team injury pages at every rebuild. The chips on player names across the site update every 10 minutes.</p></header>
 <style>.bk3{display:inline-flex;flex-wrap:wrap;gap:5px;align-items:center;vertical-align:middle;margin-left:5px}.bk3 a{display:inline-block;text-decoration:none;border-radius:6px;padding:4px 8px;font:700 12px/1.2 var(--display,inherit);letter-spacing:.04em;white-space:nowrap}.bk3 a.dkb{background:#53d337;color:#0b1a07} .bk3 a.hrb{background:#5b2d8e;color:#fff} .bk3 a.best{box-shadow:0 0 0 2px var(--good,#1f8a4c)}.bk3:empty{display:none}
 .stsec{max-width:1360px;margin:14px auto 0;padding:0 16px}
 .stbox{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:13px 14px 6px}
@@ -460,7 +444,7 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
 .stit .who{margin:0 0 6px;font-size:14.5px;line-height:1.35} .stit .who b{font-weight:700} .stit .who small{color:var(--mute)}
 .stit ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .stit li{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14.5px} .stit li[hidden]{display:none}
-/* 12/26: on a phone the three books sit on their own line under the bet - beside it, DraftKings' price ran off the card (and off a 320-360 px screen) */
+
 @media (max-width:480px){.stit li{flex-wrap:wrap;gap:6px 10px;padding-bottom:4px} .stit li>span:first-child{flex:1 1 100%} .stit li .bk3{margin-left:0}}
 .stit li span{min-width:0} .stit li small{display:block;color:var(--mute);font-size:12px}
 .stit li a{flex:none;font-family:var(--display);font-weight:800;font-size:13px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--red);white-space:nowrap}
@@ -472,12 +456,10 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
 <script>(function(){
   var f = document.getElementById('nwf'), sec = document.getElementById('news'); if(!f || !sec) return;
   var grps = [].slice.call(sec.querySelectorAll('.nwgrp')), host = document.getElementById('wktabs'), none = document.getElementById('nwnone'), team = '', T = null;
-  // 11/27 late: a group opens with its first 24 notes (31 "Out" notes ran the page to 5.6 phone screens); one button shows the rest.
-  // 11/28 (owner: "keep trimming where it makes sense site wide"): 12, the count Usage and Trend check open on - the page was still 4.8 screens.
   var CAP = 12, openG = {};
   if(host && window.bsTabs && grps.length > 1) T = bsTabs.mount(host, grps.map(function(g){ return { id: g.getAttribute('data-tab'), label: g.getAttribute('data-label') }; }), { root: sec, key: 'bs_tab_news' });
   function apply(){ var total = 0, first = null, cur = T ? T.cur() : null, curN = 0;
-    if(!grps.length){   // one group only: the plain list
+    if(!grps.length){
       [].forEach.call(sec.querySelectorAll('.tdnewsl li'), function(li){ var on = !team || li.getAttribute('data-team') === team; li.hidden = !on; if(on) total++; });
       [].forEach.call(sec.querySelectorAll('.tdnewsl'), function(ul){ var any = ul.querySelector('li:not([hidden])'); ul.hidden = !any; if(ul.previousElementSibling) ul.previousElementSibling.hidden = !any; }); }
     grps.forEach(function(g){ var n = 0, id = g.getAttribute('data-tab'), cap = openG[id] ? 1e9 : CAP;
@@ -487,17 +469,14 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
       if(T){ T.count(id, n); var b = host.querySelector('[data-t="' + id + '"]'); if(b) b.classList.toggle('zero', !n); }
       total += n; if(n && !first) first = id; if(id === cur) curN = n; });
     if(none) none.hidden = total > 0;
-    if(T && !curN && first) T.show(first, true); }   // the team has nothing in the group on screen: go to the first one that does
+    if(T && !curN && first) T.show(first, true); }
   f.addEventListener('click', function(e){ var b = e.target.closest('button'); if(!b) return; team = b.getAttribute('data-t') || ''; openG = {};
     [].forEach.call(f.children, function(x){ x.classList.toggle('on', x === b); }); apply(); });
   sec.addEventListener('click', function(e){ var b = e.target.closest('.nwmore'); if(!b) return; openG[b.parentNode.getAttribute('data-tab')] = 1; apply(); });
-  // a note is two lines until it is tapped
   function tog(li){ var open = li.classList.toggle('open'); li.setAttribute('aria-expanded', open ? 'true' : 'false'); }
   [].forEach.call(sec.querySelectorAll('.nwgrp .tdnewsl li'), function(li){ li.setAttribute('tabindex', '0'); li.setAttribute('role', 'button'); li.setAttribute('aria-expanded', 'false'); });
   sec.addEventListener('click', function(e){ var li = e.target.closest('.nwgrp .tdnewsl li'); if(li && !e.target.closest('a')) tog(li); });
   sec.addEventListener('keydown', function(e){ if(e.key !== 'Enter' && e.key !== ' ') return; var li = e.target.closest('.nwgrp .tdnewsl li'); if(li && e.target === li){ e.preventDefault(); tog(li); } });
-  /* 11/28 (owner: "Yes all of them" - your team on Boards, Live and News): the reader's team (bs_fav, chosen on Today or My BetSweep, kept
-     on this device) has its chip first after All teams, with a star. A tap filters as before; a team with no note has no chip. */
   function favChip(){ var t = ''; try { t = localStorage.getItem('bs_fav') || ''; } catch(e){}
     var bs = [].slice.call(f.querySelectorAll('button[data-t]')); bs.forEach(function(b, i){ if(b.dataset.ord == null) b.dataset.ord = i; b.classList.toggle('bsfav', !!t && b.getAttribute('data-t') === t); });
     var rank = function(b){ return (b.classList.contains('bsfav') ? -500 : 0) + (+b.dataset.ord); }, want = bs.slice().sort(function(x, y){ return (x.getAttribute('data-t') ? rank(x) : -1e6) - (y.getAttribute('data-t') ? rank(y) : -1e6); });

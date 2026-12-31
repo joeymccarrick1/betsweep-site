@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script>/* owner 12/17: no page zoom on iPhone. Safari zooms in when a box under 16px gets a tap; maximum-scale stops that, and iOS still lets you pinch-zoom (Android left as is: it never zooms on a tap, and there the setting would block pinch) */try{if(/iP(hone|ad|od)/.test(navigator.platform+" "+navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)){var _vp=document.querySelector('meta[name="viewport"]');if(_vp)_vp.setAttribute("content",_vp.getAttribute("content")+", maximum-scale=1")}}catch(e){}</script>
+<script> try{if(/iP(hone|ad|od)/.test(navigator.platform+" "+navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)){var _vp=document.querySelector('meta[name="viewport"]');if(_vp)_vp.setAttribute("content",_vp.getAttribute("content")+", maximum-scale=1")}}catch(e){}</script>
 <meta name="description" content="When BetSweep last rebuilt, how fresh its data is, and whether every step ran.">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -23,8 +23,7 @@
 <link rel="preload" href="/s/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/s/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin><title>Status · BetSweep</title>
 <meta name="robots" content="noindex">
 <style>
-/* Layout: BetSweep chalkboard. Dark navy ground with chalk play-diagram texture, cream type, one red swoosh per card.
-   One board per game, two team columns, score + script odds + weather strip up top. Dark-first; cream "paper" variant for light. */
+
 :root{
   --bg:#0e1820; --card:#152230; --chalk:#1c2b3a; --ink:#efe9da; --mute:#97a5b3; --line:#2a3b4b;
   --red:#d7332a; --redtxt:#f0594e; --red-ink:#ffffff; --cream:#efe9da;
@@ -49,7 +48,7 @@
   --good:#1f7a4d; --bad:#b3372b; --warn:#a86400;
   --s1:#141a24; --s2:#7a8699; --s3:#d7332a; --s4:#6b2d3f; --s1-ink:#efe9da; --plays:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22360%22%20height%3D%22130%22%20viewBox%3D%220%200%20360%20130%22%20fill%3D%22none%22%20stroke%3D%22rgba%2820%2C26%2C36%2C0.16%29%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%3E%0A%3Cpath%20d%3D%22M24%2018l10%2010m0-10l-10%2010M62%2088l10%2010m0-10l-10%2010M150%2020l10%2010m0-10l-10%2010M232%2096l10%2010m0-10l-10%2010M306%2026l10%2010m0-10l-10%2010M330%20100l10%2010m0-10l-10%2010M118%20112l10%2010m0-10l-10%2010%22%2F%3E%0A%3Ccircle%20cx%3D%2252%22%20cy%3D%2248%22%20r%3D%226%22%2F%3E%3Ccircle%20cx%3D%22192%22%20cy%3D%2266%22%20r%3D%226%22%2F%3E%3Ccircle%20cx%3D%22280%22%20cy%3D%2260%22%20r%3D%226%22%2F%3E%3Ccircle%20cx%3D%2296%22%20cy%3D%2226%22%20r%3D%226%22%2F%3E%3Ccircle%20cx%3D%22258%22%20cy%3D%22118%22%20r%3D%226%22%2F%3E%0A%3Cpath%20d%3D%22M52%2042C62%2022%2086%2020%20108%2016%22%20stroke-dasharray%3D%224%204%22%2F%3E%3Cpath%20d%3D%22M100%2013l9%202-5%208%22%2F%3E%0A%3Cpath%20d%3D%22M192%2060C206%2044%20222%2040%20238%2030%22%2F%3E%3Cpath%20d%3D%22M231%2027l9%202-5%208%22%2F%3E%0A%3Cpath%20d%3D%22M280%2066C270%2084%20256%2092%20240%20100%22%20stroke-dasharray%3D%224%204%22%2F%3E%3Cpath%20d%3D%22M247%2092l-8%207%2010%202%22%2F%3E%0A%3Cpath%20d%3D%22M96%2032C104%2050%20120%2060%20140%2066%22%2F%3E%3Cpath%20d%3D%22M132%2068l9-1-3-9%22%2F%3E%0A%3C%2Fsvg%3E"); color-scheme:light }
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* 12/4: no iPhone text autosizing - one card's Best Parlay came out 1.4x the others */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}   
 body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:14px;line-height:1.35;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px}
 
@@ -126,18 +125,9 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
   function dur(m){ return m < 120 ? m + ' min' : Math.round(m / 60) + ' hours'; }
   function get(u){ return fetch(u, {cache: 'no-store'}).then(function(r){ if(!r.ok) throw 0; return r.json(); }); }
   var now = Date.now(), $ = function(i){ return document.getElementById(i); };
-  // 12/9 (roadmap 20, "the jobs on it"): every job that feeds the site runs on GitHub, and until now the only way to know one had
-  // stopped was to open GitHub. One public read of the repository's last hundred runs (and one more for a job too rare to be in them)
-  // names each job's last finished run. Names, times and results only - what GitHub shows anyone. ST lets the top line wait for both.
   var ST = {worst: null, jobs: 'ok', alerts: 'ok'}, RANK = {ok: 0, warn: 1, bad: 2};
   function lede(){ if(ST.worst == null) return; var w = RANK[ST.jobs] > RANK[ST.worst] ? ST.jobs : ST.worst; if(RANK[ST.alerts] > RANK[w]) w = ST.alerts;
     $('stlede').textContent = w === 'ok' ? 'Everything that should have run, ran.' : w === 'warn' ? 'Running, with something to look at.' : 'Something needs attention.'; }
-  // 12/9 evening: the push-alert function is not a GitHub job - pg_cron calls the slip-alerts Edge Function every ten minutes - so the
-  // list above cannot see it, and on 12/5 it crashed at one step for five hours with nothing on the site saying so. It needs no
-  // heartbeat of its own to be seen: every run rewrites its injury and weather rows in the public risk list (the list risk.js reads
-  // on every page) with the time of the run and deletes the rows it no longer sees, so the newest time on that list IS its last
-  // run. One public read. Amber after 25 minutes (two runs missed), red after an hour. No rows means nobody with a leg is on the
-  // injury report (Monday night until Tuesday's new week): then this page cannot tell, and says so without raising a flag.
   (function(){ var el = $('stalert'); if(!el || !window.fetch) return;
     var H = {headers: {apikey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ1d2lxaWpna2dienZuZm5zYW5zIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1NDMxNzMsImV4cCI6MjEwODExOTE3M30.cHHSmNne8GWkMvVO5n3DRIyrmC2D0hmpI8DNbOxs7eU', Authorization: 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ1d2lxaWpna2dienZuZm5zYW5zIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1NDMxNzMsImV4cCI6MjEwODExOTE3M30.cHHSmNne8GWkMvVO5n3DRIyrmC2D0hmpI8DNbOxs7eU'}, cache: 'no-store'};
     function fromList(){
@@ -149,11 +139,6 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
           el.innerHTML = row(c, 'Push alerts · ran ' + ago(a), (c === 'ok' ? '' : 'overdue: it runs every ten minutes · ') + 'the database function that sends the alerts · ' + ts.length + ' on its injury and weather list', when(new Date(t).toISOString()));
           ST.alerts = c; lede(); })
         .catch(function(){ el.innerHTML = row('', 'Push alerts: the database did not answer', 'the list the alert function writes could not be read just now · nothing here says it is down', ''); }); }
-    // 12/9 9:40 PM (owner: "Go on the heartbeat."): the function's own heartbeat - public.job_beat (sql/heartbeat_v1.sql), one row per
-    // kind of run, written when a run ENDS. It sees what the list's times cannot: a run that stopped after the risk-list step, the
-    // quiet hours with nobody on that list, and the runs on their own clocks (weekly, game-day brief, recap, inactives, start/sit,
-    // email, grading, DraftKings salaries). Until the owner has run the SQL and redeployed the function there is no table, or no
-    // 'alerts' row in it: then the list's own times above are used, as since 12/9 9:47 PM. A run that did not finish is amber.
     var NAMES = {weekly: "Weekly Model's Best alert", brief: 'Game-day brief alert', recap: 'Slip recap alert', inactives: 'Roster inactives alert', startsit: 'Start/sit alert', email: 'Email digest', grade: 'Beat the model grading', dk: 'DraftKings salaries'};
     function took(ms){ return typeof ms === 'number' && ms >= 0 ? ' · took ' + (ms < 9950 ? (ms / 1000).toFixed(1) : Math.round(ms / 1000)) + ' s' : ''; }
     fetch('https://fuwiqijgkgbzvnfnsans.supabase.co/rest/v1/job_beat?select=job,ran_at,ok,ms,note', H)
@@ -171,12 +156,6 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
           box.hidden = false; if(others.some(function(x){ return x.ok === false; })) box.open = true; }
         ST.alerts = worst; lede(); })
       .catch(function(){ return fromList(); }); })();
-  // 12/22 (owner: "Please work on ALL items" - handoff item 20 and idea 6, "one live owner status page"): three tiles above everything
-  // else - the last TRY (the newest rebuild run, whatever it did), the last GOOD build (what the site is serving) and the FEEDS -
-  // and, when a job's last run stopped, WHY, in the job's own words. The reason is the note the run raised on GitHub when it stopped
-  // (stopnote.py; .github jobs raise theirs the same way): two more public reads, made only for a run that failed and kept for the
-  // visit. A run from before 12/22 raised no note, so the name of the step it stopped at is shown instead. The page also reads itself
-  // again every three minutes while it is on screen, so it can be left open.
   var OW = {t: null, g: null, f: null, why: {}};
   function tile(id, c, big, sub){ var el = $(id); if(!el) return; el.className = c || ''; el.querySelector('b').textContent = big; el.querySelector('small').textContent = sub || ''; }
   function whyBox(){ var el = $('stwhy'); if(!el) return; var k = Object.keys(OW.why).filter(function(x){ return OW.why[x]; });
@@ -230,10 +209,8 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
     var rows = JOBS.map(function(J){ return jobRow(J, runs); }), w = 'ok';
     rows.forEach(function(r){ if(RANK[r.c] > RANK[w]) w = r.c; });
     $('stjobs').innerHTML = rows.map(function(r){ return r.h; }).join(''); ST.jobs = w; lede();
-    // the Last try tile: the newest finished rebuild run, and what it did (the pulse says whether it published)
     var rp = rows.filter(function(r){ return r.f === 'reprice' && r.last; })[0];
     if(rp){ OW.t = rp; tryTile(); }
-    // why: the rebuild first, then at most two other jobs whose last run failed
     var failed = rows.filter(function(r){ return r.last && r.last.c !== 'success' && r.last.id; }).sort(function(a, b){ return (b.f === 'reprice') - (a.f === 'reprice'); }).slice(0, 3);
     failed.forEach(function(r){ whyRun(r.last.id).then(function(wy){ if(!wy || !wy.l || !wy.l.length) return;
       OW.why[r.f] = {t: r.t + ' stopped ' + ago(now - Date.parse(r.last.a)), l: wy.l}; whyBox(); if(r.f === 'reprice') tryTile(); }); });
@@ -248,14 +225,9 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
   Promise.all([get('/data/build-status.json').catch(function(){ return null; }), get('/data/price-moves.json').catch(function(){ return null; }), get('/data/pulse.json').catch(function(){ return null; }), get('/data/site-tests.json').catch(function(){ return null; })]).then(function(R){
     OW.pu = R[2]; tryTile();
     var S = R[0], P = R[1], PU = R[2], TS = R[3], top = [], worst = 'ok', bump = function(c){ if(c === 'bad' || (c === 'warn' && worst === 'ok')) worst = c; return c; };
-    // a scheduled rebuild is published only when three or more props or main lines have moved, so on a quiet day the newest published
-    // build can be many hours old with nothing wrong: amber after a day, red after two. The price check below is the half-hourly pulse.
     if(S && S.finished){ var a = now - Date.parse(S.finished), c = bump(lvl(a, 24 * 60, 48 * 60));
       top.push(row(c, 'Site rebuilt ' + ago(a), 'Week ' + S.week + ' · ' + (S.legs || 0).toLocaleString() + ' legs priced · ' + (S.games || 0) + ' games · a new build goes out when prices move', when(S.finished))); }
     else top.push(row(bump('bad'), 'No build record on this copy', 'data/build-status.json did not load', ''));
-    // 12/4 (roadmap #20): the scheduled rebuild's own pulse (reprice.py data/pulse.json) - it runs hourly on game days and a few times a
-    // day otherwise, and publishes only when 3+ props or main lines moved, so this says it ran and what it found. Amber after 4 hours
-    // without one, red after 12 (the overnight gap is about 3).
     if(PU && PU.at){ var pa = now - Date.parse(PU.at), cp = bump(lvl(pa, 4 * 60, 12 * 60)),
         did = PU.copied ? 'published a new build' : (PU.previews && PU.previews.length ? 'refreshed ' + PU.previews.map(function(x){ return '/' + x + '/'; }).join(' and ') + ' only' : 'nothing to publish');
       top.push(row(cp, 'Rebuild checked ' + ago(pa) + ': ' + did,
@@ -264,8 +236,6 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
     if(P && P.checked){ var b = now - Date.parse(P.checked), c2 = bump(lvl(b, 90, 6 * 60));
       top.push(row(c2, 'Prices checked ' + ago(b), (P.legs_checked || 0) + ' legs looked at · ' + ((P.moves || []).length) + ' moves on file', when(P.checked))); }
     else top.push(row(bump('warn'), 'No price check on record', 'data/price-moves.json did not load', ''));
-    // 12/3: how fresh each source was (freshness.py writes S.fresh). A row with "g" is graded here on the reader's clock (the sheet's
-    // pulls: when one stalls, prices stop moving and no build goes out to say so); the others carry the grade the build gave them.
     var F = (S && S.fresh) || [], late = [], rank = {ok: 0, warn: 1, bad: 2}, unp = null, cred = null, gaps = [], NOTSRC = {unpriced: 1, credits: 1, lookup: 1, cut: 1};
     var frows = F.map(function(f){
       var c = f.lv || '', head = f.t, ms = f.a ? now - Date.parse(f.a) : NaN;
@@ -274,27 +244,20 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
       else if(f.l != null) head += ' · ' + (f.l < 1 ? 'current' : dur(f.l) + ' old') + ' when the site was built';
       if(f.m && rank[f.m] > (rank[c] || 0)) c = f.m;
       if((c === 'warn' || c === 'bad') && !NOTSRC[f.k]) late.push({t: f.t, c: c});
-      if((f.k === 'lookup' || f.k === 'cut') && c === 'warn') gaps.push(f);   // 12/4: a sheet lookup that misses players, a copy cut off at its range
+      if((f.k === 'lookup' || f.k === 'cut') && c === 'warn') gaps.push(f);
       if(f.k === 'unpriced' && c === 'warn') unp = f;
-      if(f.k === 'credits' && (c === 'warn' || c === 'bad')) cred = {f: f, c: c};   // 12/4: the odds service's credits - not a data source, a line of its own when low
+      if(f.k === 'credits' && (c === 'warn' || c === 'bad')) cred = {f: f, c: c};
       return row(c, head, f.d + (f.n && c !== 'ok' ? ' · ' + f.n : ''), f.a ? when(f.a) : '');
     });
     if(F.length){ var nbad = late.filter(function(x){ return x.c === 'bad'; }).length;
       top.push(row(bump(nbad ? 'bad' : late.length ? 'warn' : 'ok'), late.length ? late.length + (late.length === 1 ? ' data source is ' : ' data sources are ') + (nbad ? 'stale' : 'behind') : 'All ' + F.filter(function(f){ return !NOTSRC[f.k]; }).length + ' data sources are fresh',
         late.length ? late.map(function(x){ return x.t; }).join(', ') + ' · listed below' : 'each one is listed below with when it was last pulled', ''));
-      // 12/3: players FanDuel posts yards or catch props for that the builder cannot price (no projection for a new role, or a name the
-      // model does not know) - a data check, not a stale source, so a line of its own
       if(cred) top.push(row(bump(cred.c), 'Odds API credits are running low', cred.f.v, cred.f.a ? when(cred.f.a) : ''));
       gaps.forEach(function(f){ top.push(row(bump('warn'), f.k === 'lookup' ? f.v.replace(/^([0-9]+) NOT FOUND that the projection tabs have: /, function(m, n){ return n + (n === '1' ? ' player with a projection is' : ' players with a projection are') + ' NOT FOUND on the Leg Board: '; }) : 'The sheet copy may be cut off: ' + f.v, f.d, '')); });
       if(unp) top.push(row(bump('warn'), unp.v.replace(/^([0-9]+) with yards or catch props: /, function(m, n){ return n + (n === '1' ? ' FanDuel player is' : ' FanDuel players are') + ' not priced: '; }), 'FanDuel posts yards or catch props for them; the model has no projection, does not know the name, or a sheet lookup misses him (markets after the team: only those are missing)', '')); }
     if(S){ var bad = (S.steps || []).filter(function(x){ return !x.ok; });
       top.push(row(bump(bad.length ? (bad.some(function(x){ return x.lv !== 'soft'; }) ? 'bad' : 'warn') : 'ok'), bad.length ? bad.length + (bad.length === 1 ? ' step' : ' steps') + ' did not finish' : 'Every step finished', bad.length ? bad.map(function(x){ return x.l; }).join(', ') : (S.steps || []).length + ' steps', ''));
       top.push(row(bump(S.checks === 'ok' ? 'ok' : 'bad'), S.checks === 'ok' ? 'The built site passed its checks' : 'The built site failed its checks', '', ''));
-      // 12/2: a concept page (the Game Desk) with a problem never holds the site and is not published: the gate puts the copy from the
-      // publish before back and writes the page's name and the kind of problem here (tests/gate.py)
-      // 12/2 night: the short list of test suites the gate runs on what is about to go out (tests/gate.py suites()). Reported, never held.
-      // 12/30: they run after the publish now and leave data/site-tests.json (tests/site_tests.py). "for" is the build they ran on: until this
-      // build's own are in, the line says they are the last build's.
       var after = !S.suites && TS && TS.n, mine = after && TS['for'] === S.started; if(after) S.suites = TS;
       if(S.suites && S.suites.n) top.push(row(bump(S.suites.failed && S.suites.failed.length ? 'warn' : 'ok'), S.suites.failed && S.suites.failed.length ? S.suites.failed.length + ' of ' + S.suites.n + ' page tests failed' : 'All ' + S.suites.n + ' page tests passed',
         S.suites.failed && S.suites.failed.length ? S.suites.failed.slice(0, 3).map(function(f){ return f.n + ': ' + f.why; }).join(' · ') + ' · the publish was not held' : (after ? (mine ? 'run on this build after it went out · ' : 'run on the build before this one · ') : 'run on the built site before it went out · ') + S.suites.secs + ' s', after ? when(TS.at) : ''));

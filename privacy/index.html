@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script>/* owner 12/17: no page zoom on iPhone. Safari zooms in when a box under 16px gets a tap; maximum-scale stops that, and iOS still lets you pinch-zoom (Android left as is: it never zooms on a tap, and there the setting would block pinch) */try{if(/iP(hone|ad|od)/.test(navigator.platform+" "+navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)){var _vp=document.querySelector('meta[name="viewport"]');if(_vp)_vp.setAttribute("content",_vp.getAttribute("content")+", maximum-scale=1")}}catch(e){}</script>
+<script> try{if(/iP(hone|ad|od)/.test(navigator.platform+" "+navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)){var _vp=document.querySelector('meta[name="viewport"]');if(_vp)_vp.setAttribute("content",_vp.getAttribute("content")+", maximum-scale=1")}}catch(e){}</script>
 <meta name="description" content="What betsweep.co collects: nothing unless you sign in, post or make a link; no ad trackers; PostHog counts visits and taps; slips and settings stay in your…">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -23,11 +23,11 @@
 <link rel="preload" href="/s/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/s/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin><meta charset="utf-8">
 <title>BetSweep Privacy Policy</title>
 <link rel="stylesheet" href="/s/tpl-fed1394687.css">
-<style>/*LIVECSS*/
-/*BOOKSCSS*/
-/* 11/4 page weight: off-screen game cards skip layout and paint (the boards page is ~1.5 MB of markup); render mode keeps everything live for screenshots */
+<style>
+
+
 .card{content-visibility:auto;contain-intrinsic-size:auto 900px} body.render .card,.card.shooting{content-visibility:visible}
-/* 11/16: played games fold on the boards ("N games already played"); the builder has its own (details.gdone) */
+
 .grid>details.bdone{grid-column:1/-1;min-width:0;border:1px solid var(--line);border-radius:14px;background:var(--card)}
 details.bdone>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:14px;row-gap:2px;align-items:center;min-height:48px;padding:13px 18px 13px 16px;color:var(--ink)} details.bdone>summary::-webkit-details-marker{display:none}
 details.bdone>summary b{grid-column:1;font-family:var(--display);font-weight:700;font-size:18px;line-height:1.2} details.bdone>summary small{grid-column:1;color:var(--mute);font-size:13px;line-height:1.35}
@@ -35,8 +35,8 @@ details.bdone>summary::after{content:"";grid-column:2;grid-row:1 / span 2;width:
 details.bdone>.bdgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,640px),1fr));gap:22px;padding:0 10px 10px}
 body.compact details.bdone>.bdgrid{grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:14px}
 
-.bestslip .bprk{display:inline-block;margin-left:4px;font-family:var(--display);font-weight:700;font-size:11px;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--warn);color:var(--warn);border-radius:999px;padding:0 6px;vertical-align:1px;white-space:nowrap} .bestslip .bpproj{font-family:var(--body);font-weight:500;font-size:11px;color:var(--mute);white-space:nowrap;margin-left:4px}   /* owner 11/28 step 3: the projection beside the line */
-/*SLIP2*/ /* ---- owner 11/28 9:12 PM: the slip looks like the betslip sheet on every page (slipdrawer.py's look), and the extras fold away ---- */
+.bestslip .bprk{display:inline-block;margin-left:4px;font-family:var(--display);font-weight:700;font-size:11px;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--warn);color:var(--warn);border-radius:999px;padding:0 6px;vertical-align:1px;white-space:nowrap} .bestslip .bpproj{font-family:var(--body);font-weight:500;font-size:11px;color:var(--mute);white-space:nowrap;margin-left:4px}   
+ 
 :is(.slipwrap .panel.slip,aside.bslip){background:var(--bg);border-color:var(--line)} aside.bslip > .slipbar{background:var(--bg)}
 :is(.slipwrap .panel.slip,aside.bslip) > h2{border-bottom:0;display:flex;align-items:center;gap:10px;padding:12px 14px 10px;font-family:var(--brand,"Barlow",sans-serif);font-style:italic;font-weight:800;font-size:22px;letter-spacing:-.01em;text-transform:none;color:var(--ink)}
 :is(.slipwrap .panel.slip,aside.bslip) > .price:not(:empty){display:grid;grid-template-columns:1fr 1fr;gap:0;margin:12px 14px 10px;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
@@ -47,7 +47,7 @@ body.compact details.bdone>.bdgrid{grid-template-columns:repeat(auto-fill,minmax
 :is(.slipwrap .panel.slip,aside.bslip) i.e.up{color:var(--good)} :is(.slipwrap .panel.slip,aside.bslip) i.e.dn{color:var(--bad)}
 :is(.slipwrap .panel.slip,aside.bslip) > .tgt{margin:0 14px 10px;padding:8px 12px 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
 :is(:is(.slipwrap .panel.slip,aside.bslip),aside.bslip) > ul.legs2{margin:0 14px 10px;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
-/* 12/28: a rushing and a receiving leg as one rush + rec leg (slipdrawer.py merges); .bsb = the book a price is from when it is not FanDuel */
+
 :is(:is(.slipwrap .panel.slip,aside.bslip),aside.bslip) > ul.legs2 > li.mrgh{border:1px dashed var(--good,#1f9d55);border-radius:10px;background:color-mix(in srgb,var(--good,#1f9d55) 8%,transparent);margin:6px 0}
 :is(:is(.slipwrap .panel.slip,aside.bslip),aside.bslip) > ul.legs2 > li .mrg{flex:none;font:700 13px/1 var(--display);letter-spacing:.04em;text-transform:uppercase;min-height:40px;padding:9px 12px;border-radius:999px;border:1.5px solid var(--good,#1f9d55);background:none;color:var(--good,#1f9d55);cursor:pointer}
 i.bsb{font-style:normal;font-size:12px;font-weight:600;color:var(--mute)}
@@ -58,7 +58,7 @@ i.bsb{font-style:normal;font-size:12px;font-weight:600;color:var(--mute)}
 :is(:is(.slipwrap .panel.slip,aside.bslip),aside.bslip) > ul.legs2 > li.l2 > .t > b{display:block;font-weight:600;font-size:15px;line-height:1.25;color:var(--ink)}
 :is(:is(.slipwrap .panel.slip,aside.bslip),aside.bslip) > ul.legs2 > li.l2 > .t > small{display:block;color:var(--mute);font-size:12.5px;line-height:1.3}
 :is(:is(.slipwrap .panel.slip,aside.bslip),aside.bslip) > ul.legs2 > li.l2 > .t > .ln2{display:flex;align-items:center;gap:6px;margin:2px 0}
-:is(.slipwrap .panel.slip,aside.bslip) .tdsw{flex-basis:100%;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin:0 6px 2px 36px}   /* owner 12/17 4:15 PM: a TD leg switches between anytime, first TD, 2+ and 3+ right in the slip */
+:is(.slipwrap .panel.slip,aside.bslip) .tdsw{flex-basis:100%;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin:0 6px 2px 36px}   
 :is(.slipwrap .panel.slip,aside.bslip) .tdsw button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0;height:40px;box-sizing:border-box;padding:0 4px;border:1px solid var(--line);border-radius:18px;background:transparent;color:var(--ink);font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.02em;line-height:1.05;cursor:pointer;white-space:nowrap}
 :is(.slipwrap .panel.slip,aside.bslip) .tdsw button i{font-style:normal;font-weight:600;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
 :is(.slipwrap .panel.slip,aside.bslip) .tdsw button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg);cursor:default} :is(.slipwrap .panel.slip,aside.bslip) .tdsw button[aria-pressed="true"] i{color:inherit;opacity:.75}
@@ -75,7 +75,7 @@ i.bsb{font-style:normal;font-size:12px;font-weight:600;color:var(--mute)}
 :is(.slipwrap .panel.slip,aside.bslip) > .acts.tools2{display:flex;flex-wrap:wrap;gap:8px;padding:4px 14px 12px}
 :is(.slipwrap .panel.slip,aside.bslip) > .acts.tools2 > button,:is(.slipwrap .panel.slip,aside.bslip) > .acts.tools2 > a{text-decoration:none;flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 12px;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font-family:var(--display);font-weight:700;font-size:13.5px;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;cursor:pointer}
 :is(:is(.slipwrap .panel.slip,aside.bslip),aside.bslip) > .acts.tools2 > .save2{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-aside.bslip .bswatch{display:flex;align-items:center;justify-content:center;gap:7px;width:calc(100% - 28px);margin:2px 14px 12px;padding:11px 8px;border-radius:10px;border:1.5px solid var(--ink);background:none;color:var(--ink);font:700 14px/1 var(--display);letter-spacing:.03em;cursor:pointer} aside.bslip .bswatch[hidden]{display:none} aside.bslip .bswatch.on{border-color:#1f9d55;color:#1f9d55;background:color-mix(in srgb,#1f9d55 12%,transparent)}   /* 12/16 Tell me if it wins */
+aside.bslip .bswatch{display:flex;align-items:center;justify-content:center;gap:7px;width:calc(100% - 28px);margin:2px 14px 12px;padding:11px 8px;border-radius:10px;border:1.5px solid var(--ink);background:none;color:var(--ink);font:700 14px/1 var(--display);letter-spacing:.03em;cursor:pointer} aside.bslip .bswatch[hidden]{display:none} aside.bslip .bswatch.on{border-color:#1f9d55;color:#1f9d55;background:color-mix(in srgb,#1f9d55 12%,transparent)}   
 :is(:is(.slipwrap .panel.slip,aside.bslip),aside.bslip) > .acts.tools2 > #postsl{border-color:var(--red)}
 :is(.slipwrap .panel.slip,aside.bslip) > .sweepv{margin:0 14px 10px}
 :is(.slipwrap .panel.slip,aside.bslip) > details.more2{margin:0 14px 8px;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
@@ -88,11 +88,10 @@ aside.bslip .bswatch{display:flex;align-items:center;justify-content:center;gap:
 :is(.slipwrap .panel.slip,aside.bslip) > details.more2 > .price{border-top:1px solid var(--line);border-bottom:0}
 :is(.slipwrap .panel.slip,aside.bslip) > details.more2 > .saved{border-top:1px solid var(--line)} :is(.slipwrap .panel.slip,aside.bslip) > details.more2 > .saved > h3{display:none}
 :is(.slipwrap .panel.slip,aside.bslip) > details.more2 > .note{padding:8px 12px;margin:0;font-size:12px;color:var(--mute);border-top:1px solid var(--line)} :is(.slipwrap .panel.slip,aside.bslip) > details.more2 > .note:empty{display:none}
-:is(.slipwrap .panel.slip,aside.bslip) > *{box-sizing:border-box;align-self:stretch;justify-self:stretch;flex:1 1 100%;min-width:0} :is(.slipwrap .panel.slip,aside.bslip) > .tgt,:is(.slipwrap .panel.slip,aside.bslip) > details.more2{display:block;width:auto} :is(.slipwrap .panel.slip,aside.bslip) > h2 > .n{display:none} :is(.slipwrap .panel.slip,aside.bslip) > .tgt .ends span:nth-child(2){display:none} @media (max-width:900px){ .slipwrap.open .panel.slip > .acts.books3{flex-wrap:wrap} .slipwrap.open .panel.slip > .acts.books3 #savepin{display:flex !important;align-items:center;justify-content:center;flex:1 1 100%;min-height:44px;border-radius:10px;background:var(--ink);border:0;color:var(--bg);font-family:var(--display);font-weight:700;font-size:14px;letter-spacing:.06em;text-transform:uppercase} .slipwrap .panel.slip > .acts.tools2 > #savesl{display:none} }   /* owner 11/14: Save on screen beside FanDuel on a phone (tests/builder_save_pop.py): the pinned one, not a second one in the tools row */
+:is(.slipwrap .panel.slip,aside.bslip) > *{box-sizing:border-box;align-self:stretch;justify-self:stretch;flex:1 1 100%;min-width:0} :is(.slipwrap .panel.slip,aside.bslip) > .tgt,:is(.slipwrap .panel.slip,aside.bslip) > details.more2{display:block;width:auto} :is(.slipwrap .panel.slip,aside.bslip) > h2 > .n{display:none} :is(.slipwrap .panel.slip,aside.bslip) > .tgt .ends span:nth-child(2){display:none} @media (max-width:900px){ .slipwrap.open .panel.slip > .acts.books3{flex-wrap:wrap} .slipwrap.open .panel.slip > .acts.books3 #savepin{display:flex !important;align-items:center;justify-content:center;flex:1 1 100%;min-height:44px;border-radius:10px;background:var(--ink);border:0;color:var(--bg);font-family:var(--display);font-weight:700;font-size:14px;letter-spacing:.06em;text-transform:uppercase} .slipwrap .panel.slip > .acts.tools2 > #savesl{display:none} }   
 
 
-/* owner 12/6 10:42 PM: a stat tile opens its deck under the tile's row - last five games against the line, the line itself (FanDuel's rungs,
-   price, the model's chance, Add) and the matchup; two pages side by side, swiped or picked by the dots */
+
 .pl .pdetail .sc[data-st]{cursor:pointer} .pl .pdetail .sc[data-st]:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .pl .pdetail .sc[data-st][aria-expanded="true"]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset}
 .pl .pdetail .sc[data-st] .sch small::after{content:"\203A";display:inline-block;margin-left:4px;opacity:.55;transition:transform .15s} .pl .pdetail .sc[data-st][aria-expanded="true"] .sch small::after{transform:rotate(90deg)}
@@ -125,7 +124,7 @@ aside.bslip .bswatch{display:flex;align-items:center;justify-content:center;gap:
 .stdk .sdkd{display:flex;justify-content:center;gap:6px;padding:0 0 9px} .stdk .sdkd button{width:22px;height:22px;border:0;background:none;padding:0;cursor:pointer;display:grid;place-items:center}
 .stdk .sdkd button i{width:7px;height:7px;border-radius:50%;background:var(--line)} .stdk .sdkd button[aria-current="true"] i{background:var(--ink)}
 .stdk .sdke{padding:14px 12px;font-size:13px;color:var(--mute)}
-/* owner 12/21: the similar-defenses page */
+
 .stdk .sdksh{margin:2px 0 4px;font-size:12.5px;line-height:1.35;color:var(--mute)} .stdk .sdksh b{color:var(--ink)}
 .stdk .sdksm{margin-top:6px} .stdk .sdksm div{align-items:center} .stdk .sdksm div b{white-space:nowrap;flex:none} .stdk .sdksm span small{display:block;font-size:11.5px;margin-top:1px}
 .stdk .sdkpc{display:inline-block;margin-left:6px;padding:3px 6px;border-radius:5px;font-size:12.5px;font-weight:700;background:color-mix(in srgb,var(--mute) 18%,transparent);color:var(--mute)}
@@ -145,7 +144,7 @@ aside.bslip .bswatch{display:flex;align-items:center;justify-content:center;gap:
 .stdk .sdkqs{overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:0 -12px;padding:0 12px} .stdk .sdkqs::-webkit-scrollbar{display:none} .stdk .sdkqs svg{max-width:none}
 .stdk .sdkql{margin:0 0 10px} .stdk .sdkqr{margin:8px 0 0} .stdk .sdkqf{margin:8px 0 0;font-size:11.5px}
 
-/* 12/7: the deck over the board (a sheet), its tabs and the every-line page */
+
 html.stshon{overflow:hidden}
 .stsh{position:fixed;inset:0;z-index:75;display:flex;flex-direction:column;justify-content:flex-end}
 .stsh .stshb{position:absolute;inset:0;background:rgba(5,8,12,.55)}
@@ -297,10 +296,8 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
  <p class="note">Model % is the model's history-adjusted hit rate for that line, blended 50/50 with FanDuel's price; book % is what FanDuel's price implies; edge is the difference in points (positive = the price pays more than the risk deserves). "Fair" prices the whole combination: legs from different games are independent, legs from the same game are correlated the way the boards' best parlays are. Tap a leg's ! ✓ i to read its flags; use ‹ › to move a leg up or down its ladder.</p>
  </details>
 </aside>
-<script>window.__BSL = /*SLIPDATA*/null; window.__BSW = '';</script>
+<script>window.__BSL =  null; window.__BSW = '';</script>
 <script>
-/* owner 12/1 1:58 PM: "If you tap on an abbreviation or logo it should take you to the team page". On a game card's header the logo and
-   the abbreviation go to /teams/<team>/; the rest of the header still opens the card. Runs first (capture) so the card does not toggle. */
 document.addEventListener('click', function(e){
   var el = e.target.closest && e.target.closest('.card:not(.summary) > .hd .tm .badge, .card:not(.summary) > .hd .tm > b'); if(!el) return;
   var tm = el.closest('.tm'), x = tm.querySelector('[data-t]') || tm.querySelector('[data-hm]'), t = x ? (x.getAttribute('data-t') || x.getAttribute('data-hm')) : (tm.querySelector('.badge') || tm).textContent.trim();
@@ -308,13 +305,9 @@ document.addEventListener('click', function(e){
   e.preventDefault(); e.stopPropagation(); location.href = '/teams/' + t.toLowerCase() + '/';
 }, true);
 </script>
-<script>/*LIVEJS*/</script>
-<script>/*BOOKSJS*/</script>
+<script> </script>
+<script> </script>
 <script>
-/* 11/4 affiliate hook (owner: FanDuel affiliate links). Reads /b/aff.json {"fd": "<template or query>"} built from the sheet's 'AUTO - Settings' row
-   "FanDuel affiliate". Empty = no-op. At click time every link to sportsbook.fanduel.com is rewritten: a template containing {url} wraps the deep
-   link (tracking redirect), anything else is appended as query parameters. Links in the page markup never change, so copying a link still
-   gives the plain FanDuel URL and the sheet's link formats are untouched. */
 (function(){
   var cfg = null; try{ cfg = JSON.parse(localStorage.getItem('bs_aff') || 'null'); }catch(e){}
   try{ fetch('/b/aff.json', {cache: 'no-store'}).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){ if(j){ cfg = j; try{ localStorage.setItem('bs_aff', JSON.stringify(j)); }catch(e){} } }).catch(function(){}); }catch(e){}
@@ -337,8 +330,6 @@ document.addEventListener('click', function(e){
 (function(){
   var bg = getComputedStyle(document.body).getPropertyValue('--card').trim() || '#161d28';
   var skip = function(el){ return el.classList && (el.classList.contains('shotwrap') || el.classList.contains('snap')); };
-  // Render an element to a canvas. First try the full-quality render; if html2canvas
-  // throws or returns a blank canvas, retry once at scale 1 without the chalk tile.
   function shoot(el, opts){
     var base = {backgroundColor: bg, useCORS: true, logging: false, ignoreElements: skip};
     function run(extra){ var o = Object.assign({}, base, opts, extra); return html2canvas(el, o).then(function(c){ if(!c || !c.width || !c.height) throw new Error('blank canvas'); return c; }); }
@@ -349,7 +340,7 @@ document.addEventListener('click', function(e){
   }
   function toPng(canvas){
     try { return canvas.toDataURL('image/png'); }
-    catch(e){ // very large canvases can fail on phones: downscale and try again
+    catch(e){
       var c2 = document.createElement('canvas'); var k = Math.min(1, 4000 / Math.max(canvas.width, canvas.height));
       c2.width = Math.round(canvas.width * k); c2.height = Math.round(canvas.height * k);
       c2.getContext('2d').drawImage(canvas, 0, 0, c2.width, c2.height); return c2.toDataURL('image/png');
@@ -371,9 +362,6 @@ document.addEventListener('click', function(e){
     } else { p.textContent = 'Long-press or right-click the image to save or share it.' + size; done(); }
   }
   function fail(btn, label, e){ btn.disabled=false; btn.hidden=false; btn.textContent = 'Could not render — ' + ((e && e.message) || e || 'unknown error').toString().slice(0, 60); setTimeout(function(){ btn.textContent = label; }, 6000); }
-  // 12/14 (owner: every graphic on the brand kit, "All existing, in order"): a card's picture is set in the brand frame (gfx.py via
-  // app.js bsFrame) - the owner's lockup, the page title on the red brush plate, the card in a red-outlined panel, the week tab and
-  // betsweep.co, the 21+ line. Without bsFrame (or if it fails) the card's own picture is given, as before.
   function meta(story){ var h = document.querySelector('.mast h1'), b = h && h.querySelector('b'), sm = h && h.querySelector('small');
     var t = b ? b.textContent.trim() : (h ? h.textContent.trim() : ''); return {title: t, tag: sm ? sm.textContent.trim() : '', story: !!story}; }
   function framed(canvas, story){ return window.bsFrame ? window.bsFrame(canvas, meta(story)) : Promise.resolve(canvas); }
@@ -382,39 +370,26 @@ document.addEventListener('click', function(e){
     if(!card || typeof html2canvas!=='function'){ btn.textContent='Image tool did not load'; return; }
     btn.disabled = true; btn.textContent = 'Rendering…';
     var old = card.querySelector('.shotwrap'); if(old) old.remove();
-    var frame = document.createElement('div'); frame.className='storyframe';   // 12/14: just the card - the lockup, title and footer come from the brand frame
+    var frame = document.createElement('div'); frame.className='storyframe';
     var clone = card.cloneNode(true); clone.removeAttribute('id'); clone.classList.add('open'); var sw=clone.querySelector('.shotwrap'); if(sw) sw.remove();
     clone.querySelectorAll('.snap').forEach(function(b){ b.remove(); });
     frame.appendChild(clone); document.body.appendChild(frame);
-    // a tall card is laid out wider (up to 1400px) until its shape suits the story's card box (about 1.2 tall to 1 wide), so it is not
-    // a thin strip in the 1080 x 1920 picture
     var fw = 540, h = frame.scrollHeight;
     for(var i = 0; i < 4 && h / fw > 1.3 && fw < 1400; i++){ fw = Math.min(1400, Math.round(Math.sqrt(h * fw / 1.2))); frame.style.width = fw + 'px'; h = frame.scrollHeight; }
     shoot(frame, {width: fw, height: h, windowWidth: fw, scrollX: 0, scrollY: 0}).then(function(canvas){
       frame.remove(); return framed(canvas, true); }).then(function(canvas){ deliver(card, canvas, 'Story image', function(){ btn.disabled=false; btn.textContent='Story 9:16'; });
     }).catch(function(e){ frame.remove(); fail(btn, 'Story 9:16', e); });
   }
-  // Scorecards-only mode on pages with game cards (boards, receipts): tap a scorecard to open its board.
   var gameCards = document.querySelectorAll('.card[id]:not(.summary) .hd');
   if(gameCards.length > 1 && !document.body.classList.contains('nocompact')){
     document.body.classList.add('compact');
-    // owner 11/30 2:47 PM: links from Today use #at-g-<game> - the board opens at that game with every card still collapsed
     function expandHash(){ var at = /^#at-/.test(location.hash || ''), h = location.hash && document.getElementById(at ? location.hash.slice(4).replace(/^g-/, '') : location.hash.slice(1)); if(h && h.classList.contains('card')){ var d = h.closest('details.bdone'); if(d) d.open = true; if(!at) h.classList.add('expanded'); h.scrollIntoView({block:'start'}); } }
-    // a link to a finished game (its chip, the slate table) opens the fold before the jump, also when the address already ends in that game
     document.addEventListener('click', function(ev){ var a = ev.target.closest && ev.target.closest('a[href^="#"]'); if(!a || a.getAttribute('href').length < 2) return; var t = document.getElementById(a.getAttribute('href').slice(1)), d = t && t.closest('details.bdone'); if(d && !d.open){ d.open = true; if(location.hash === a.getAttribute('href')){ t.classList.add('expanded'); t.scrollIntoView({block:'start'}); } } });
     document.querySelectorAll('.card.summary .hd').forEach(function(hd){
       hd.addEventListener('click', function(ev){ if(ev.target.closest('a,button')) return; var c = hd.closest('.card'); var open = c.classList.toggle('expanded'); if(open) c.scrollIntoView({block:'start', behavior:'smooth'}); });
     });
     window.addEventListener('hashchange', expandHash); expandHash();
   }
-  // ---- owner 12/6 10:42 PM: the stat deck ("a little graph of the last 5 games when I click on a stats card ... a deck that has multiple pages
-  // with useful info ... some way of adjusting the prop line"). A tile with data-st (build_boards.deck_attrs) opens a panel under its row:
-  // page 1, the last five games as bars against the line (hit bars green) with the line's own ‹ › walking FanDuel's rungs (price, the model's
-  // chance, the risk tag the builder gives it, Add); page 2, the matchup and the season. Games: /b/last5.json, fetched on the first tap.
-  // Rungs: the shared legs file (window.bsSlip), the same numbers as the Parlay Builder and the betslip.
-  // 12/7 (owner 7:38 AM: "Maybe I can see what you're thinking with opening over the board"): the same deck as a sheet over the board -
-  // a bigger chart, a third page with every FanDuel rung side by side (price, model, last 5, season, risk, Add) and tabs. The card deck's
-  // expand button opens it; ?deck=over makes a tap open it straight away on this device (?deck=card goes back). ----
   (function(){
     var MODE = (function(){ try { var q = new URLSearchParams(location.search).get('deck'); if(q === 'over' || q === 'card'){ localStorage.setItem('bs_deck', q); return q; } return localStorage.getItem('bs_deck') === 'over' ? 'over' : 'card'; } catch(e){ return 'card'; } })();
     var UP = '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M9.5 2.5h4v4M13.5 2.5 9 7M6.5 13.5h-4v-4M2.5 13.5 7 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -427,13 +402,13 @@ document.addEventListener('click', function(e){
     function lineOf(k){ var q = String(k || '').split('|'); return q.length > 2 ? +q[2] : null; }
     function cols(sl){ try { var cs = getComputedStyle(sl); return cs.display === 'grid' ? cs.gridTemplateColumns.split(' ').filter(Boolean).length : 1; } catch(e){ return 1; } }
     function place(dk, tile){ var sl = tile.parentNode;
-      if(sl.querySelector(':scope > .rrw')){ var sib = [].filter.call(sl.children, function(c){ return c.classList && c.classList.contains('sc') && c.offsetTop === tile.offsetTop; }); (sib[sib.length - 1] || tile).insertAdjacentElement('afterend', dk); return; }   // 12/28: a full-width row sits among the tiles (rushrec.py)
+      if(sl.querySelector(':scope > .rrw')){ var sib = [].filter.call(sl.children, function(c){ return c.classList && c.classList.contains('sc') && c.offsetTop === tile.offsetTop; }); (sib[sib.length - 1] || tile).insertAdjacentElement('afterend', dk); return; }
       var ts = [].filter.call(sl.children, function(c){ return c.classList && c.classList.contains('sc'); }), n = cols(sl), i = ts.indexOf(tile);
       var last = ts[Math.min(ts.length - 1, (Math.floor(i / n) + 1) * n - 1)] || tile; last.insertAdjacentElement('afterend', dk); }
     function closeDk(dk, fromPop){ if(!dk) return; var t = dk.__t; if(t) t.setAttribute('aria-expanded', 'false');
       if(dk.classList.contains('big')){ var ov = dk.closest('.stsh'); if(ov) ov.remove(); document.documentElement.classList.remove('stshon');
         if(!fromPop){ var mine = false; try { mine = !!(history.state && history.state.stdk); } catch(e){} if(mine) try { history.back(); } catch(e){} }
-        if(t) setTimeout(function(){ try { t.focus({preventScroll: true}); } catch(e){} }, 0);   // after Back the browser settles first
+        if(t) setTimeout(function(){ try { t.focus({preventScroll: true}); } catch(e){} }, 0);
         return; }
       dk.remove(); }
     function load(dk, d){
@@ -481,21 +456,8 @@ document.addEventListener('click', function(e){
           + '<button type="button" class="addbs sdkra' + (on ? ' on' : '') + '" data-k="' + esc(k) + '" aria-pressed="' + on + '" aria-label="' + (on ? 'In your slip: ' : 'Add to your slip: ') + esc(S.pl) + ' ' + (td && ln === 1 ? 'anytime TD' : esc(fmt(ln)) + '+') + '">' + (on ? '✓' : '+') + '</button></div>'; }).join('');
       return '<div class="sdkrh" aria-hidden="true"><span>Line</span><span>FanDuel</span><span>Model</span><span>Last 5</span><span>Season</span><span></span></div><div class="sdkr" role="list">' + rows + '</div>'
         + '<p class="sdkn">Tap a line to see it on the chart. Model is our chance; Last 5 and Season count the games at or over the line.</p>'; }
-    /* owner 12/21 12:09 AM CT ("2nd page Matchups of similar defenses and how that stat did"): the deck's second page. The same bars and
-       the same line as page one, over his games against the defenses nearest this week's opponent in what they allow his position in
-       THIS stat (simstat.py; /b/last5.json "sim"), then what this defense itself has let the position do in the stat. A minus is plain
-       grey, never red (owner 12/18), and the words say what happened, not what will. */
     var POSN = {QB: 'QBs', RB: 'backs', WR: 'receivers', TE: 'tight ends'};
     function pct(r){ var v = Math.round(r * 100); return '<span class="sdkpc' + (v > 0 ? ' up' : '') + '">' + (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v) + '%</span>'; }
-    /* owner 12/25 2:15 PM CT ("It'd be amazing to get player quarter usage ... how a player could be involved in the first quarter for
-       example or last quarter. I know a lot of users like to play quarter bets"), 6:10 PM ("anything ... that could help with betting on
-       this?") and 6:13 PM ("scroll to see even more games earlier in the season. Like you can see how many games he's gone 10+ yards in
-       the 1st quarter all season"): the deck's "By quarter" page (quarters.py; /b/last5.json "_" q and "qlg"). "All four" is his average
-       in each quarter; a quarter is every game of his season in that quarter, newest at the right and scrolling back, against a line
-       the arrows move (a quarter bet has its own line), with the count of games at or over it. When his team is a favorite or an
-       underdog this week, one chip keeps to his games in that role and one line says what the league does in the 4th quarter then;
-       a running back's share of the opening drive sits beside his share of the game. Context only: nothing reads a quarter back, and
-       a minus is never red. */
     var QN = ['1st', '2nd', '3rd', '4th'], QSTEP = {'pass yds': 10, 'rush yds': 5, 'rec yds': 5}, QUSE = {'pass yds': 'at', 'pass TD': 'at', 'rush yds': 'ca', 'rec yds': 'tg', 'rec': 'tg', 'rec TD': 'tg'}, QUN = {tg: 'targets', ca: 'carries', at: 'pass attempts'},
         QANY = {'rec yds': 'catch', 'rec': 'catch', 'rush yds': 'carry', 'pass yds': 'completion', 'TD': 'TD', 'rush TD': 'TD', 'rec TD': 'TD', 'pass TD': 'TD pass'};
     function qpage(S, td, d){
@@ -549,8 +511,6 @@ document.addEventListener('click', function(e){
     function simpage(S, ln, td, big, d){
       var G = S.g, M = S.m || {}, x = G && G.sim, opp = M.opp || d.opp || 'this defense', what = td ? 'touchdowns' : (STN[S.st] || S.st), pos = POSN[M.ps] || '';
       if(!G) return '<p class="sdke">Reading his games…</p>';
-      /* owner 12/25 7:30 PM CT ("I'd like to also bet on this page"): page one's own bet row (the line and its arrows, FanDuel's price, + Add,
-         the three books) right under these bars, so a step of the line moves both charts and the pick goes to the same slip */
       var bet = S.add ? '<div class="sdkbt">' + S.add + '</div>' : '';
       if(!x) return '<p class="sdke">Not enough games yet to match ' + esc(opp) + ' against the defenses he has faced.</p>' + bet;
       var out = '';
@@ -560,8 +520,6 @@ document.addEventListener('click', function(e){
           + (x.s > 0 ? '<div><span>' + (td ? 'TDs a game' : 'Average') + ' in these<small>season ' + esc(fmt(x.s)) + '</small></span><b>' + esc(fmt(x.v)) + pct(x.v / x.s - 1) + '</b></div>' : ''); }
       else out += '<p class="sdksh">He has not faced enough other defenses for a look-alike set yet.</p>' + bet + '<div class="sdkm sdksm">';
       if(x.lk) out += '<div><span>' + esc(opp) + ' vs ' + esc(pos || 'his position') + '<small>' + esc(what) + ', against their own averages</small></span><b>#' + x.rk + ' of ' + x.of + pct(x.lk - 1) + '</b></div>';
-      /* 12/21 1:09 AM CT ("packages, stronger safeties, wr/cb matchups, blitz percentages, trenches ... defensive fronts like 3-4 or 4-3"):
-         his corner this week (the row's own Matchup tile, receivers only) and how this defense plays - the same numbers the match uses */
       var mx = S.t && S.t.parentNode ? S.t.parentNode.querySelector('.mxt .mr') : null, lab = mx && mx.querySelector('.ml small');
       if(mx && lab && lab.textContent.trim() === 'WR/CB'){ var mp = mx.querySelector('.mp'), mt = mx.querySelector('.ml').textContent.replace('WR/CB', '').trim(), v = mp ? parseFloat(mp.textContent.replace('−', '-').replace(/[^\d.+-]/g, '')) : NaN;
         out += '<div><span>His corner<small>targets against him vs usual</small></span><b>' + esc(mt.replace(/^vs /, '')) + (isNaN(v) ? '' : pct(v / 100)) + '</b></div>'; }
@@ -571,27 +529,19 @@ document.addEventListener('click', function(e){
         return '<span><small>' + esc(r[0]) + '</small><b>' + esc(r[1]) + (r[2] ? '<i>#' + r[2] + '</i>' : '') + '</b></span>'; }).join('') + '</div>';
       return out + '<p class="sdkn">Similar = closest in what a defense allows ' + esc(pos || 'his position') + ' in this stat' + (x.sch ? ' and in how it plays' : '') + '. Not a pick: five games is a small sample.'
         + (P && P.length ? ' # is the rank of 32, 1 the most.' + (L5C ? ' <span class="sdkcr">' + esc(L5C) + '</span>' : '') : '') + '</p>'; }
-    /* the deck page on screen, and a control on it: the bet row sits on two pages, so focus after a repaint stays on the one he tapped */
     function pageOn(dk){ var p = dk.querySelector('.sdkp'); return p ? p.children[Math.round(p.scrollLeft / Math.max(1, p.clientWidth))] || null : null; }
     function onPage(dk, sel){ var g = pageOn(dk); return (g && g.querySelector(sel)) || dk.querySelector(sel); }
     function count(arr, ln){ var a = (arr || []).filter(function(v){ return v != null; }); return {h: a.filter(function(v){ return v >= ln; }).length, n: a.length}; }
     function paint(dk){
-      /* a shared research view (#rs=..., below) opens on its chip and its line once the games and the ladder are in */
       var Wn = dk.__want; if(Wn){ var S0 = dk.__s; if(Wn.lab && S0.m && S0.m.sp){ S0.m.sp.forEach(function(c, j){ if(c.t === Wn.lab && (!c.st || c.st.indexOf(S0.st) >= 0)) S0.sp = j; }); Wn.lab = ''; }
         if(Wn.x != null && S0.ks.length > 1){ for(var wi = 0; wi < S0.ks.length; wi++) if(lineOf(S0.ks[wi]) === Wn.x){ S0.i = wi; Wn.x = null; break; } } }
       var S = dk.__s, t = dk.__t, d = t.dataset, td = !!TDS[S.st], B = shared(), k = S.ks[S.i] || '', L = null, rk = null, big = dk.classList.contains('big');
       if(B && k){ try { L = B.leg(k); rk = B.risk ? B.risk(k) : null; } catch(e){ L = null; } }
-      if(!L && k){ var own = ((window.__BSL || {}).legs || []).filter(function(x){ return x.k === k; })[0]; if(own) L = {o: own.o, p: own.p}; }   // before the legs file is in: the page's own leg
+      if(!L && k){ var own = ((window.__BSL || {}).legs || []).filter(function(x){ return x.k === k; })[0]; if(own) L = {o: own.o, p: own.p}; }
       var ln = k ? lineOf(k) : (td ? 1 : null), cur = dk.querySelector('.sdkp'), sx = cur ? cur.scrollLeft : 0, ccur = dk.querySelector('.sdkc'), csx = ccur ? ccur.scrollLeft : 0;
       var c5 = ln != null && S.g ? count((S.g.l5 || []).map(function(x){ return x[2]; }), ln) : null, cs = ln != null && S.g ? count(S.g.all, ln) : null;
-      /* owner 12/22 12:39 PM CT (the split chips: "without his WR1, as a favorite", a similar total, "with the game count shown"): a row
-         of chips over the first chart. A chip redraws the same bars against the same line from his games in that split (splits.py;
-         /b/last5.json "_" sp + gw) and the note says what happened in them, with the season beside it. Context only: no projection,
-         probability or pick reads a split, the count is on every chip, and a minus is never red (owner 12/18). */
       var SP = (S.m && S.m.sp) || [], GW = (S.m && S.m.gw) || [], cut = null, C = null;
       if(S.sp != null && SP[S.sp] && S.g && S.g.all && GW.length === S.g.all.length){ C = SP[S.sp]; cut = []; GW.forEach(function(q, j){ if(C.w.indexOf(q[0]) >= 0 && S.g.all[j] != null) cut.push([q[0], q[1], S.g.all[j]]); }); if(!cut.length){ cut = null; C = null; S.sp = null; } } else S.sp = null;
-      /* 12/22 4:42 PM CT (defensive schemes, bottom-ten defenses): a chip may belong to some of his stats only (c.st), so a blitz chip
-         sits on his receiving stats and a stacked-box chip on his rushing ones. More than four chips ride one row that slides sideways. */
       var SPV = SP.map(function(c, j){ return !c.st || c.st.indexOf(S.st) >= 0 ? j : -1; }).filter(function(j){ return j >= 0; });
       if(C && SPV.indexOf(S.sp) < 0){ cut = null; C = null; S.sp = null; }
       var chips = SPV.length && S.g && GW.length === (S.g.all || []).length ? '<div class="sdkc' + (SPV.length > 3 ? ' scr' : '') + '" role="group" aria-label="Split his games"><button type="button" data-sp="-1" aria-pressed="' + !cut + '">Last 5</button>'
@@ -603,15 +553,12 @@ document.addEventListener('click', function(e){
           + (td ? esc(r2(av)) + ' TDs a game' : 'avg ' + esc(r2(av))) + (sv != null ? ', season ' + esc(r2(sv)) : '')
           + '<small>A split is context, not a pick: small samples swing.' + (cut.length > 5 ? ' Bars show the latest 5 of ' + cut.length + '.' : '') + '</small>' + (C.c && L5C ? '<small class="sdkcr">' + esc(L5C) + '</small>' : '') + '</p>'; })()
         : c5 && c5.n ? '<p class="sdkn">' + (ln != null ? '<b>' + c5.h + ' of ' + c5.n + '</b> ' + (td && ln === 1 ? 'games with a TD' : 'over ' + esc(fmt(ln)) + '+') + ' in his last ' + c5.n + (cs && cs.n > c5.n ? ' · ' + cs.h + ' of ' + cs.n + ' this season' : '') : '') + '</p>' : '';
-      /* owner 12/22 7:12 PM CT ("Build steadiness"): one small line under the receiving-yards chart - how wide his weeks have run around
-         our number ("most weeks" = six in ten; steady.py; /b/last5.json "sd"). Context only: nothing reads it back, and it is never red text. */
       var stdy = (function(){ var q = S.g && S.g.sd, pv = parseFloat(d.pj); if(!q || cut || td || S.st !== 'rec yds' || !(pv >= 20)) return '';
         var lo = Math.round(pv * q.lo), hi = Math.round(pv * q.hi), mx = Math.max(hi * 1.25, 1), pc = function(v){ return (Math.min(v / mx, 1) * 100).toFixed(1) + '%'; };
         return '<div class="sdks" title="From his ' + q.n + ' games this season: receivers who have run this ' + (q.k === 's' ? 'steady' : 'uneven') + ' land in this range about six weeks in ten."><p><span><b class="sdks-' + esc(q.k) + '">' + esc(q.t) + '</b> · most weeks <b>' + lo + ' to ' + hi + ' yds</b></span></p>'
           + '<div class="sdksb" aria-hidden="true"><i style="left:' + pc(lo) + ';width:' + ((hi - lo) / mx * 100).toFixed(1) + '%"></i><u style="left:' + pc(pv) + '"></u></div></div>'; })();
       var add = '';
-      if(k){ /* 12/16 (the Builder on the board): Over / Under where the books post an under on this line (the main line); the under is the
-           Builder's own leg, key "<player>|Under <market>|<n>" */
+      if(k){
         var k0 = k, uk = k.replace('|', '|Under '), UL = null; if(B && document.body.classList.contains('bbon')){ try { UL = B.leg(uk); } catch(e){ UL = null; } }
         if(S.u && !UL) S.u = false;
         if(S.u){ k = uk; L = UL; try { rk = B.risk ? B.risk(uk) : null; } catch(e){ rk = null; } }
@@ -622,7 +569,7 @@ document.addEventListener('click', function(e){
         add = ou + '<div class="sdkl">' + (S.ks.length > 1 ? '<span class="lad"><button type="button" data-dd="-1"' + (S.i <= 0 ? ' disabled' : '') + ' aria-label="Easier line">‹</button><b>' + lab + '</b><button type="button" data-dd="1"' + (S.i >= S.ks.length - 1 ? ' disabled' : '') + ' aria-label="Longer line">›</button></span>' : '')
           + '<span class="px"><b>' + (L ? ['FanDuel', 'DK', 'HR'][L.bsrc || 0] + ' ' + am(L.o) : (S.ks.length > 1 || !B ? 'FanDuel' : '')) + '</b><small>' + (L && L.p ? 'model ' + Math.round(L.p * 100) + '%' : (L && L.nm ? 'no model read' : '')) + risk + '</small></span>'
           + '<button type="button" class="addbs sdka' + (on ? ' on' : '') + '" data-k="' + esc(k) + '" aria-pressed="' + on + '" aria-label="' + (on ? 'In your slip: ' : 'Add to your slip: ') + esc(S.pl) + ' ' + (td && ln === 1 ? 'anytime TD' : lab + ' ' + esc(STN[S.st] || S.st)) + '">' + (on ? 'In slip ✓' : '+ Add') + '</button></div><div class="bbbk" data-k="' + esc(k) + '"></div>'; k = k0; }
-      S.add = add;   // simpage() shows the same row
+      S.add = add;
       var pj = d.pj, mk = '<div class="sdkm">'
         + (d.tm && d.o ? '<div><span>' + esc(d.tm) + ' offense, ' + esc(STN[S.st] || S.st) + '</span><b>#' + esc(d.o) + (d.o3 ? ' · last 3 #' + esc(d.o3) : '') + '</b></div>' : '')
         + (d.opp && d.r ? '<div><span>' + esc(d.opp) + ' defense allows</span><b>#' + esc(d.r) + (d.r3 ? ' · last 3 #' + esc(d.r3) : '') + '</b></div>' : '')
@@ -632,7 +579,6 @@ document.addEventListener('click', function(e){
         + '</div>' + (d.r || d.o ? '<p class="sdkn">Ranks: 1 = produces or allows the most, so a low defense number is a soft matchup.</p>' : '');
       var lad = big ? ladder(S, td, B) : '';
       var pages = [['Last 5', '<section class="sdkg" aria-label="Last games and the line">' + chips + (cut ? chart(S, ln, big, cut.slice(-5), 'His games: ' + C.t) : chart(S, ln, big)) + note + stdy + add
-        /* 12/22 4:42 PM CT ("Sharing research with a group"): the view on screen - his stat, the chip, the line - goes to a chat as a small card that opens it again */
         + (note ? '<button type="button" class="sdksh" data-shl="' + esc(C ? C.t : '') + '" data-shx="' + (ln != null ? ln : '') + '">Share this view to a chat ›</button>' : '') + '</section>']];
       if(S.m && S.m.q && S.m.q.s && S.m.q.s[S.st]) pages.push(['By quarter', '<section class="sdkg" aria-label="His games by quarter">' + qpage(S, td, d) + '</section>']);
       S.t = t; if(S.st !== 'rush+rec') pages.push(['Similar D’s', '<section class="sdkg" aria-label="This stat against similar defenses">' + simpage(S, ln, td, big, d) + '</section>']);
@@ -645,19 +591,12 @@ document.addEventListener('click', function(e){
         + (big ? '' : '<div class="sdkd">' + pages.map(function(pg, j){ return '<button type="button" data-pg="' + j + '" aria-label="' + pg[0] + '" aria-current="' + (j === 0) + '"><i></i></button>'; }).join('') + '</div>');
       var qs = dk.querySelector('.sdkqs'); if(qs) qs.scrollLeft = S.qsx != null ? S.qsx : qs.scrollWidth; S.qsx = null;
       var p = dk.querySelector('.sdkp'); if(sx) p.scrollLeft = sx; var cn = dk.querySelector('.sdkc'), con = cn && cn.querySelector('[aria-pressed="true"]'); if(cn){ if(csx) cn.scrollLeft = csx; if(con && (con.offsetLeft < cn.scrollLeft || con.offsetLeft + con.offsetWidth > cn.scrollLeft + cn.clientWidth - 24)) cn.scrollLeft = Math.max(0, con.offsetLeft - 40); }
-      /* 12/30 (owner's recording: a quick swipe ran past the last page to an empty panel, and the panel changed height under his finger): the dots
-         follow the swipe, the height waits for it. In the board's own panel the pager is as tall as the page showing (12/29), set once the page has come to rest */
       var pgAt = function(){ return Math.max(0, Math.min(p.children.length - 1, Math.round(p.scrollLeft / Math.max(1, p.clientWidth)))); }, tid = 0;
       var dots = function(){ var pg = pgAt(); dk.querySelectorAll('[data-pg]').forEach(function(b){ var v = +b.dataset.pg === pg ? 'true' : 'false'; if(b.getAttribute('aria-current') !== v) b.setAttribute('aria-current', v); }); };
       var fit = function(){ clearTimeout(tid); if(dk.classList.contains('big')) return; var pg = pgAt(), sec = p.children[pg]; if(!sec || Math.abs(p.scrollLeft - pg * p.clientWidth) > 4) return;
         var h = sec.offsetHeight; if(h > 0 && p.__h !== h){ p.__h = h; p.style.height = h + 'px'; } };
       dots(); fit(); p.addEventListener('scroll', function(){ dots(); clearTimeout(tid); tid = setTimeout(fit, 140); }, {passive: true}); p.addEventListener('scrollend', fit);
     }
-    /* owner 12/22 4:42 PM CT ("Please work on ALL items"; A4: "Individual player projections ... Custom research charts ... Each graphic
-       should automatically inherit your branding and link back to the relevant page"): Share on a deck makes a picture of what is on it.
-       The first page with "Last 5" on is the projection (our number, the line, FanDuel's price, the model's chance, his last games); a
-       split chip, or the Similar D's page, is a research chart of those games with the count of games in its strip. Drawn by
-       sharepic.py's kit pictures and shown in "Share this picture?" before anything leaves the page. */
     function sharePic(dk, btn){ if(!window.bsShare) return; var S = dk.__s, d = dk.__t.dataset, td = !!TDS[S.st], B = shared(), k = S.ks[S.i] || '', L = null, ln = k ? lineOf(k) : (td ? 1 : null), G = S.g || {}, M = S.m || {};
       if(B && k){ try { L = B.leg(k); } catch(e){ L = null; } } if(!L && k){ var own = ((window.__BSL || {}).legs || []).filter(function(x){ return x.k === k; })[0]; if(own) L = {o: own.o, p: own.p}; }
       var p = dk.querySelector('.sdkp'), pg = p ? Math.round(p.scrollLeft / Math.max(1, p.clientWidth)) : 0, on = pageOn(dk), sim = !!on && (on.getAttribute('aria-label') || '').indexOf('similar defenses') >= 0, wk = (window.__BSL || {}).week || '', what = td ? 'touchdowns' : (STN[S.st] || S.st), opp = M.opp || d.opp || '';
@@ -671,7 +610,6 @@ document.addEventListener('click', function(e){
         o.text = S.pl + ', ' + what + ' ' + lab + ' (' + cut.length + (cut.length === 1 ? ' game' : ' games') + '). The research behind the pick: ' + url; return window.bsShare.make('chart', o, btn); }
       o.pj = d.pj; o.games = G.l5 || []; o.season = G.all || []; if(L && !S.u){ o.price = L.o; o.chance = L.p; } o.file = slug + ' projection'; o.title = S.pl + ' by the BetSweep model';
       o.text = S.pl + ': our number is ' + d.pj + ' ' + what + (ln != null && !td ? ', the line is ' + fmt(ln) + '+' : '') + '. ' + url; return window.bsShare.make('projection', o, btn); }
-    /* 12/28 (rushrec.py): the rush + rec row and its open panel stay on one line, whichever is stepped */
     function stepped(dk){ try { document.dispatchEvent(new CustomEvent('bs:deckline', {detail: {tile: dk.__t, k: dk.__s.ks[dk.__s.i]}})); } catch(e){} }
     window.bsDeckLine = function(tile, k){ [].forEach.call(document.querySelectorAll('.stdk'), function(dk){ if(dk.__t !== tile) return; var i = dk.__s.ks.indexOf(k); if(i >= 0){ dk.__s.i = i; paint(dk); } }); };
     document.addEventListener('click', function(ev){
@@ -694,7 +632,7 @@ document.addEventListener('click', function(e){
         if(t.closest('.sdkup')){ var tl2 = dk.__t, S2 = dk.__s; closeDk(dk); openSheet(tl2, S2); return; }
         var ri = t.closest('[data-ri]'); if(ri){ dk.__s.i = +ri.dataset.ri; stepped(dk); paint(dk); var b2 = dk.querySelector('[data-ri="' + ri.dataset.ri + '"]'); if(b2) b2.focus({preventScroll: true}); return; }
         var pg = t.closest('[data-pg]'); if(pg){ var p = dk.querySelector('.sdkp'); p.scrollTo({left: +pg.dataset.pg * p.clientWidth, behavior: 'smooth'}); return; }
-        if(t.closest('.addbs')) setTimeout(function(){ if(dk.isConnected) paint(dk); }, 0);   // the page's own handler adds it; then the button says so
+        if(t.closest('.addbs')) setTimeout(function(){ if(dk.isConnected) paint(dk); }, 0);
         return; }
       var tile = t.closest('.pdetail .sl .sc[data-st]'); if(!tile || t.closest('.addbs, a, button')) return;
       ev.preventDefault(); open(tile);
@@ -703,28 +641,22 @@ document.addEventListener('click', function(e){
       if(t.matches('.pdetail .sl .sc[data-st]') && (ev.key === 'Enter' || ev.key === ' ')){ ev.preventDefault(); open(t); return; }
       if(ev.key === 'Escape'){ var dk = (t.closest && t.closest('.stdk')) || document.querySelector('.stsh .stdk'); if(dk){ var tl = dk.__t; closeDk(dk); if(tl) try { tl.focus({preventScroll: true}); } catch(e){} } } });
     window.addEventListener('popstate', function(){ var dk = document.querySelector('.stsh .stdk'); if(dk) closeDk(dk, true); });
-    /* 12/22 4:42 PM CT: a research view shared to a chat (.sdksh above; messages.py draws the card) comes back as /boards/#rs=<player>;<stat>;<chip>;<line>.
-       Open his game card, his row and that stat's deck, on the chip and line the sender was looking at. A player or chip that is gone
-       (a new week, a scratch) opens what is still there and nothing else. */
     function fromLink(){ var m = /^#rs=(.+)$/.exec(location.hash || ''); if(!m) return; var q = m[1].split(';').map(function(x){ try { return decodeURIComponent(x); } catch(e){ return ''; } });
-      var li = [].filter.call(document.querySelectorAll('section.card li.pl'), function(l){ return l.getAttribute('data-pl') === q[0]; })[0]; if(!li){ if(window.bsGames && window.bsGamesLeft() && !fromLink.w){ fromLink.w = 1; window.bsGames().then(fromLink); } return; }   /* 12/26 (gamelater.py): his game is still on its way */
+      var li = [].filter.call(document.querySelectorAll('section.card li.pl'), function(l){ return l.getAttribute('data-pl') === q[0]; })[0]; if(!li){ if(window.bsGames && window.bsGamesLeft() && !fromLink.w){ fromLink.w = 1; window.bsGames().then(fromLink); } return; }
       var c = li.closest('section.card'), v = c.querySelector(':scope > .vbtns .vbtn[data-view="proj"]'); if(v && c.getAttribute('data-view') !== 'proj') v.click(); else c.classList.add('expanded');
       if(li.classList.contains('xtra')) c.classList.add('open');
       var pr = li.querySelector(':scope > .prow'); if(pr && pr.getAttribute('aria-expanded') !== 'true') pr.click();
-      var n = 0, go = function(){ var tile = [].filter.call(li.querySelectorAll('.pdetail .sl .sc[data-st]'), function(x){ return x.dataset.st === q[1] || (x.dataset.st === 'TD' && / TD$/.test(q[1])); })[0];   /* 12/28: a back's rush TD and rec TD boxes are one; a view shared before that opens it */
+      var n = 0, go = function(){ var tile = [].filter.call(li.querySelectorAll('.pdetail .sl .sc[data-st]'), function(x){ return x.dataset.st === q[1] || (x.dataset.st === 'TD' && / TD$/.test(q[1])); })[0];
         if(!tile){ if(++n < 30) setTimeout(go, 100); return; }
         if(MODE === 'over'){ openSheet(tile); } else { var old = tile.parentNode.querySelector(':scope > .stdk'); if(!old || old.__t !== tile) open(tile); }
         var dk = MODE === 'over' ? document.querySelector('.stsh .stdk') : tile.parentNode.querySelector(':scope > .stdk'); if(!dk) return;
         dk.__want = {lab: q[2] || '', x: q[3] !== '' && q[3] != null && !isNaN(+q[3]) ? +q[3] : null}; paint(dk);
         setTimeout(function(){ try { (MODE === 'over' ? dk : li).scrollIntoView({block: 'start'}); } catch(e){} }, 250); };
       setTimeout(go, 60); }
-    /* on a fresh load the link waits for every script on the page: the row and card handlers it presses are registered after this one */
     window.addEventListener('hashchange', fromLink); if(document.readyState === 'complete') setTimeout(fromLink, 0); else window.addEventListener('load', function(){ setTimeout(fromLink, 0); });
   })();
-  // owner 12/6 10:28 PM: the weather chip opens and closes the card's rain-by-hour panel (wx_hours.py), so the card keeps its size until asked
   document.addEventListener('click', function(ev){ var w = ev.target.closest && ev.target.closest('.wx[data-wxh]'); if(!w) return; var p = document.getElementById(w.getAttribute('data-wxh')); if(!p) return;
     var o = !p.classList.contains('open'), b = w.querySelector('button.wxv'); p.classList.toggle('open', o); if(b) b.setAttribute('aria-expanded', o ? 'true' : 'false'); });
-  // Game Script / Projections buttons: open the card on that view (scorecard pages) or jump to it.
   document.querySelectorAll('.vbtn[data-view]').forEach(function(b){
     b.addEventListener('click', function(ev){
       ev.stopPropagation(); var card = b.closest('.card'); if(!card) return; var v = b.dataset.view;
@@ -735,14 +667,6 @@ document.addEventListener('click', function(e){
       else card.scrollIntoView({block:'start', behavior:'smooth'});
     });
   });
-  /* 12/15 (page weight, gap item 4): on the published page a player's fold-out is not in the HTML. build_site.detach_details moves every
-     one into a pd-<hash>.json beside the page (the row keeps its place in data-pd) - 1.6 MB of the page's 2.6 MB was
-     closed rows. The file is fetched once, when a card is opened or a row is first pressed, and a row is written from it when it opens.
-     Whatever reads the buttons inside a row (the slip's In-slip ticks, the kickoff lock) runs again on 'bs:fill'. out/matchup-boards.html,
-     the Game Desk pages and render_images keep every row whole, so this only runs on the site's /boards/. */
-  /* 12/22 (owner: "Please work on ALL items" - load only the open game): the fold-outs are one file per game now (window.__BSPG =
-     {card id: file}; a row's data-pd is its place in its own game's file). A press on a game fetches that game's file - about a
-     sixteenth of the old whole-week file - and no other game's. window.bsFill() still writes every row (it asks for every file). */
   var PD = {};
   function pdKey(d){ var c = d.closest && d.closest('section.card[id]'), G = window.__BSPG || {}, k = c ? c.id : ''; return G[k] ? k : (G[''] && !c ? '' : null); }
   function pdFile(k){ var G = window.__BSPG; if(!G || k == null || !G[k]) return null;
@@ -752,17 +676,14 @@ document.addEventListener('click', function(e){
     return (d.__pdw = p.then(function(a){ d.__pdw = null; d.removeAttribute('aria-busy'); if(d.getAttribute('data-pd') !== k) return d;
       d.removeAttribute('data-pd'); d.innerHTML = a[+k] || ''; try { document.dispatchEvent(new CustomEvent('bs:fill', {detail: d})); } catch(e){} return d; },
       function(){ d.__pdw = null; d.removeAttribute('aria-busy'); d.classList.add('pderr'); d.innerHTML = '<button type="button" class="pdre" onclick="event.stopPropagation();location.reload()">Reload the board</button>'; return d; })); }
-  // every row under root (default: the page) written now; resolves once they are in. Suites and the screenshot tools call it before they read closed rows.
-  window.bsFill = function(root){ if(!root && window.bsGames && window.bsGamesLeft()) return window.bsGames().then(function(){ return window.bsFill(document); });   /* 12/26 (gamelater.py): every game first, then every row */
+  window.bsFill = function(root){ if(!root && window.bsGames && window.bsGamesLeft()) return window.bsGames().then(function(){ return window.bsFill(document); });
     return Promise.all([].map.call((root || document).querySelectorAll('.pdetail[data-pd]'), pdFill)); };
   function pdAhead(el){ var p = pdFile(pdKey(el)); if(p) p['catch'](function(){}); }
   document.addEventListener('pointerdown', function(e){ var t = e.target && e.target.closest && e.target.closest('.card[data-ko] .hd, .vbtn[data-view], li.pl'); if(t) pdAhead(t); }, true);
-  // Player rows: tap the name line to open his stats, flags and best leg.
   function rowTaps(root){ root.querySelectorAll('.pl .prow').forEach(function(b){ if(b.__row) return; b.__row = 1;
-    b.addEventListener('click', function(ev){ if(ev.target.closest && ev.target.closest('.bbq[data-k]')) return; /* 12/16: the row's ticket adds a leg, it does not open the row */ ev.stopPropagation(); var d = b.parentNode.querySelector('.pdetail'); if(!d) return; if(d.hidden) pdFill(d); d.hidden = !d.hidden; b.setAttribute('aria-expanded', String(!d.hidden)); });
+    b.addEventListener('click', function(ev){ if(ev.target.closest && ev.target.closest('.bbq[data-k]')) return;   ev.stopPropagation(); var d = b.parentNode.querySelector('.pdetail'); if(!d) return; if(d.hidden) pdFill(d); d.hidden = !d.hidden; b.setAttribute('aria-expanded', String(!d.hidden)); });
   }); }
-  rowTaps(document); document.addEventListener('bs:game', function(e){ rowTaps(e.detail); });   // 12/26 (gamelater.py): a lower game's rows arrive after the page
-  // Script bar: tap a slice to swap in that game script's plays and slip.
+  rowTaps(document); document.addEventListener('bs:game', function(e){ rowTaps(e.detail); });
   document.querySelectorAll('.scripts i[data-sc]').forEach(function(seg){
     function pick(){
       var card = seg.closest('.card'), k = seg.dataset.sc; if(!card) return;
@@ -781,8 +702,6 @@ document.addEventListener('click', function(e){
     });
   });
   document.querySelectorAll('button.snap.story').forEach(function(btn){ btn.addEventListener('click', function(){ renderStory(btn); }); });
-  // Pre-rendered images (links written by render_images.py): show inline instead of opening a tab, because the
-  // artifact viewer can block pop-ups and Safari blocks canvas export. Offer the native share sheet when available.
   document.querySelectorAll('a.snap[href]').forEach(function(a){
     a.addEventListener('click', function(ev){
       ev.preventDefault();
@@ -836,21 +755,13 @@ document.addEventListener('click', function(e){
   if(window.BSLV) return;
   var B = {"fd": 1, "hr": 1, "dk": 1}, H = {"nfl": 4, "cfb": 4.25, "nba": 3, "cbb": 2.75, "nhl": 3.25, "mlb": 4, "": 2.5};
   function on(ko){ return !!(ko && Date.now() >= +ko); }
-  /* 12/29: the clock alone called a game live for its usual length, whatever happened in it: a game that went to overtime past that stopped taking
-     bets here in its last minutes, and one that ended early (or was postponed) kept its LIVE tag. The score row under the header (livetick.py)
-     already asks ESPN about every game that is on, so its word comes first: final = over, in play = live for up to an hour past the usual
-     length (the row stops asking then). Where it has no word (the row not loaded yet, a game it does not list) the clock decides, as before. */
   function live(ko, sp){ sp = String(sp || '').toLowerCase(); var h = H[sp] || H[''], st = ''; if(!on(ko)) return false;
     try { st = window.bsGameSt ? window.bsGameSt(sp || 'nfl', +ko) : ''; } catch(e){}
     return st !== 'post' && Date.now() < +ko + (h + (st === 'in' ? 1 : 0)) * 3600e3; }
-  /* does a leg go on this book's link: before the start always, during the game where the book's switch is on, after it never */
   function to(b, ko, sp){ return !on(ko) || (live(ko, sp) && !!B[b]); }
-  /* a spread, a total or an over/under: the book moves its number during the game. "25+ points", a moneyline and a touchdown stay as they are */
   function moves(t){ return /\b(over|under)\s*\d/i.test(t) || /(^|\s)[+\-\u2212]\d+(\.\d+)?(\s|$)/.test(t) || /\b(spread|total)\b/i.test(t); }
-  /* = fold() in push/live-odds.ts: one spelling of a name on both sides */
   function fold(s){ return String(s == null ? '' : s).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[.'’]/g, '').replace(/[^a-z0-9]+/g, ' ').trim().replace(/ (jr|sr|ii|iii|iv)$/, ''); }
   function n1(s){ var m = /([+\-\u2212]?)(\d+(?:\.\d+)?)\s*(goals)?\s*$/.exec(String(s || '').trim()); return m ? (m[1] === '-' || m[1] === '\u2212' ? -1 : 1) * m[2] : null; }
-  /* ---- the bet, as the feed names it: "nba:401910188>pts|brandon miller|20". '' = a bet the feed has no name for ---- */
   function q(l, sp){ if(!l) return ''; sp = String(sp || l.sp || 'nfl').toLowerCase(); var k = l.k || (/^nfl\|/.test(l.id || '') ? String(l.id).slice(4) : ''), a, m, s = '';
     if(sp === 'nfl' && k){ a = k.split('|'); m = a[1] || ''; var g = String(l.g || l.gid || '').replace(/^nfl[|:]/i, ''), t = g.split('-'); if(t.length !== 2) return '';
       if(m === 'Moneyline' || m === 'Spread'){ var nm = a[0].replace(/ ML$/, '').replace(/\s[+\-\u2212]?[\d.]+$/, ''), sd = (l.gl && l.gl.side) || l.tm || nm; sd = sd === t[1] ? 'h' : sd === t[0] ? 'a' : ''; if(!sd) return ''; if(m === 'Moneyline') s = 'ml|' + sd; else { var x = n1(a[0]); s = x == null ? '' : 'sp|' + sd + '|' + x; } }
@@ -864,20 +775,17 @@ document.addEventListener('click', function(e){
     else if(e === 'o' || e === 'u'){ var z = n1(l.n); s = z == null ? '' : 'tot|' + e + '|' + z; }
     else if(e === 'Draw') s = 'ml|d'; else if(/ to win$/.test(e)) s = 'ml|@' + e.slice(0, -7); else if(/ or draw$/.test(e)) s = 'dc|@' + e.slice(0, -8); else if(/^Both teams/.test(e)) s = 'btts|y'; else if(e === 'Over 1.5 goals') s = 'tot|o|1.5';
     return s ? sp + ':' + l.g + '>' + s : ''; }
-  /* a live leg with the ids the books use for it now -> a copy. at = how this slip writes its ids: 'b' {fd: {m, s}, bks: {dk: {s, o}}, ba: the nearest
-     line}, 'k' {fd: [m, s], bk: {dk: [id, price]}}, else {fd: [m, s], dk: [id, price], dkx: the nearest line} */
   function sub(l, Q, at){ var o = {}, F = window.BSLV.ids ? window.BSLV.ids(Q) : null, x; for(x in l) o[x] = l[x];
     if(at === 'b'){ o.bks = {}; for(x in l.bks || {}) o.bks[x] = l.bks[x]; o.ba = {}; for(x in l.ba || {}) o.ba[x] = l.ba[x]; } else if(at === 'k'){ o.bk = {}; for(x in l.bk || {}) o.bk[x] = l.bk[x]; }
     ['fd', 'dk', 'hr'].forEach(function(b, i){ var id = F && F.id[i], p = F ? F.p[i] || null : null; if(!id && b !== 'dk' && !(F && F.gone[i])) return;
       if(b === 'fd') o.fd = !id ? null : at === 'b' ? {m: id[0], s: id[1]} : [String(id[0]), String(id[1])];
       else if(at === 'b'){ delete o.ba[b]; if(id) o.bks[b] = {s: id, o: p}; else delete o.bks[b]; }
-      else if(at === 'k'){ o.bk[b] = id ? [id, p] : null; (o.lvx = o.lvx || {})[b] = 1; }   /* 12/27 lvx: the live answer stands, so no pre-game nearest line (bestlegs.py bkOf) */
+      else if(at === 'k'){ o.bk[b] = id ? [id, p] : null; (o.lvx = o.lvx || {})[b] = 1; }
       else { delete o[b + 'x']; if(id) o[b] = [id, p]; else delete o[b]; } });
     return o; }
   function A(s){ return String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'); }
   function tag(t, Q){ return '<i class="lvt">LIVE</i> <span class="lvpx"' + (Q ? ' data-lvq="' + A(Q) + '" data-lvtx="' + A(t) + '"' : '') + '>price set at the sportsbook' + (moves(t) ? ' · the number may have moved' : '') + '</span>'; }
   function n(k, one, many){ return k + ' ' + (k === 1 ? one : many); }
-  /* the two tiles at the top of a slip that holds a live leg. data-lvs: liveodds.py writes the slip's price now there once every leg has one */
   function tiles(k){ return '<div data-lv="1" data-lvs="1"><small>Slip price</small><b>–</b><span>set at the sportsbook: ' + n(k, 'leg is', 'legs are') + ' in a live game</span></div><div data-lv="1"><small>Model</small><b>–</b><span>our chances are from before the game</span></div>'; }
   function note(ts){ var k = ts.length, m = ts.filter(moves).length; if(!k) return '';
     return (k === 1 ? 'One leg is' : k + ' legs are') + ' in a live game, so the sportsbook sets the price. ' + (m ? 'Check the number on ' + (m === 1 ? 'the spread, total or over/under' : 'each spread, total and over/under') + ' there: it may have moved. ' : ''); }
@@ -887,7 +795,6 @@ document.addEventListener('click', function(e){
 (function(){
   if(window.bsSlipGroup) return;
   try { var st = document.createElement('style'); st.textContent = '.gmh{display:flex;align-items:center;justify-content:space-between;gap:10px;box-sizing:border-box;font:700 14px/1.15 var(--display);letter-spacing:.03em;color:var(--ink);background:color-mix(in srgb,var(--ink) 9%,transparent)}.gmh b{font:inherit;min-width:0;overflow-wrap:anywhere} .gmh > span{flex:none;font-size:12px;font-weight:600;letter-spacing:.02em;color:var(--mute);white-space:nowrap}ul.legs2.legs2.legs2.legs2 > li.l2.gm{flex-wrap:wrap;box-shadow:inset 4px 0 color-mix(in srgb,var(--ink) 55%,transparent)}ul.legs2.legs2.legs2.legs2 > li.l2.gm > .gmh{flex:0 0 calc(100% + 14px);margin:-9px -6px 5px -8px;padding:9px 12px 8px}ul.legs2.legs2.legs2.legs2 > li.l2.gmz:not(:last-child){border-bottom:8px solid var(--bg)}ul.legs2.legs2.legs2.legs2 > li.l2:not(.gmz) + li.l2.gma{border-top:8px solid var(--bg)}ul.legs2.legs2.legs2.legs2 > li.l2.gm.mrgh{margin:0;border-radius:0}ul.ezlist.ezlist > li.gm > .gmh{grid-column:1 / -1;margin:-9px -8px 4px -10px;padding:9px 12px 8px;border-radius:0 8px 0 0}ul.ezlist.ezlist > li.gm{border-radius:0} ul.ezlist.ezlist > li.gma{border-radius:8px 8px 0 0} ul.ezlist.ezlist > li.gmz{border-radius:0 0 8px 8px}ul.ezlist.ezlist > li.gm:not(.gma){margin-top:-5px;border-top:1px solid var(--line)}ul.ezlist.ezlist > li.gma:not(:first-child),ul.ezlist.ezlist > li.gmz + li:not(.gma){margin-top:5px}'; document.head.appendChild(st); } catch(e){}
-  /* an NFL game's id is its two teams in alphabetical order: its real "away @ home" name is in the slip's own file, once that is loaded */
   function name(id, t){ if(id.indexOf('nfl|') === 0){ var g = id.slice(4), B = window.bsSlip, D = null; try { D = B && B.data && B.data(); } catch(e){} return (D && D.gn && D.gn[g]) || t || g.replace('-', ' vs '); } return t || ''; }
   window.bsSlipGroup = function(ul){ if(!ul) return;
     var rows = [].filter.call(ul.children, function(li){ return li.tagName === 'LI' && !li.classList.contains('empty'); }), by = {}, ord = [];
@@ -911,7 +818,7 @@ document.addEventListener('click', function(e){
     if(p > 1 - .02425){ q = Math.sqrt(-2 * Math.log(1 - p)); return -(((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1); }
     q = p - .5; r = q * q; return (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q / (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1); }
   function key(l){ if(!l || l.sp !== 'nba') return null; var m = /^(\d+)\|([a-z0-9]+)\|/.exec(String(l.id || '')); return m && STAT[m[2]] ? [m[1], m[2]] : null; }
-  function rho(a, b){ return a === b ? .985 : (LK[a + '|' + b] || LK[b + '|' + a] || 0); }   // two lines of one stat: the higher one carries the lower
+  function rho(a, b){ return a === b ? .985 : (LK[a + '|' + b] || LK[b + '|' + a] || 0); }
   function two(pa, pb, r){ if(!r) return pa * pb; var za = Inv(pa), zb = Inv(pb), s = Math.sqrt(1 - r * r), lo = -8, n = 400, h = (za - lo) / n, t = 0;
     for(var i = 0; i <= n; i++){ var x = lo + i * h, f = .3989422804014327 * Math.exp(-x * x / 2) * Phi((zb - r * x) / s); t += f * (i === 0 || i === n ? 1 : i % 2 ? 4 : 2); }
     return Math.max(0, Math.min(Math.min(pa, pb), t * h / 3)); }
@@ -923,7 +830,6 @@ document.addEventListener('click', function(e){
     for(var q = 0; q < N; q++){ for(var c = 0; c < k; c++) e[c] = Math.sqrt(-2 * Math.log(rnd())) * Math.cos(6.283185307179586 * rnd());
       var ok = true; for(var r = 0; r < k && ok; r++){ var x = 0; for(var w = 0; w <= r; w++) x += L[r][w] * e[w]; if(x > z[r]) ok = false; } if(ok) hit++; }
     return hit / N; }
-  /* the legs' joined chance over the legs multiplied: 1 when no two NBA legs are on one player */
   function adj(legs){ var by = {}, f = 1, n = 0; (legs || []).forEach(function(l){ var k = key(l); if(k && l.p > 0 && l.p < 1) (by[k[0]] = by[k[0]] || []).push([k[1], l.p]); });
     Object.keys(by).forEach(function(pid){ var G = by[pid]; if(G.length < 2) return; var ps = G.map(function(x){ return x[1]; }), R = G.map(function(a){ return G.map(function(b){ return rho(a[0], b[0]); }); });
       if(!R.some(function(row, i){ return row.some(function(v, j){ return i !== j && v; }); })) return;
@@ -941,13 +847,10 @@ document.addEventListener('click', function(e){
   function BKID(x){ return x && /^[A-Za-z0-9#_-]{1,120}$/.test(String(x[0])); }
   function bkAttr(v){ var a = String(v || '').split('|'); if(!a[0] || !BKID(a)) return null; var o = parseFloat(a[1]); return [a[0], isFinite(o) && Math.abs(o) >= 100 ? Math.round(o) : null]; }
   function bkStr(v){ return v && BKID(v) ? String(v[0]) + '|' + (v[1] != null ? v[1] : '') : null; }
-  /* the leg's own line as a rung, for a line the sport's file no longer lists (the board was rebuilt since the leg was added) */
   function own(l){ var o = parseFloat(String(l.o || '').replace('+', '')); return [num(l), +l.p, isFinite(o) && Math.abs(o) >= 100 ? Math.round(o) : null, l.fd ? l.fd[0] : null, l.fd ? l.fd[1] : null, bkStr(l.dk), bkStr(l.hr), l.l || null, l.o && l.bn && l.bn !== 'FanDuel' ? l.bn : null]; }
   function has(a, x){ return !!a && a.some(function(r){ return +r[0] === x; }); }
   function need(sp){ if(!sp || sp === 'nfl' || F[sp] || !window.fetch) return; F[sp] = 1;
     fetch('/b/xalt-' + sp + '.json', {cache: 'no-cache'}).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){ if(!d || !d.a) return; A[sp] = d.a; subs.forEach(function(f){ try { f(sp); } catch(e){} }); }).catch(function(){}); }
-  /* a leg's lines, easiest first: today's from its sport's file when they hold the leg's own line, else the ladder the leg carried
-     (a merged combo sits on a number the file does not list), else today's with the leg's own line put in its place */
   function of(l){ if(!l || l.dead || l.sp === 'nfl') return null; var p = pre(l.id); if(!p) return null; need(l.sp);
     var x = num(l), f = A[l.sp] && A[l.sp][p], mine = Array.isArray(l.alt) && l.alt.length > 1 ? l.alt : null;
     if(f && f.length > 1 && has(f, x)) return f;
@@ -957,38 +860,30 @@ document.addEventListener('click', function(e){
   function at(l, a){ a = a || of(l); if(!a) return -1; var x = num(l); for(var i = 0; i < a.length; i++) if(+a[i][0] === x) return i; return -1; }
   function lab(r){ return r[0] + '+' + (r[2] != null ? ' ' + am(r[2]) : ''); }
   function idAt(l, r){ var a = String(l.id).split('|'); a[a.length - 1] = String(r[0]); return a.join('|'); }
-  /* the leg moved to rung r: its id, words, chance, price and every book's link numbers */
   function set(l, r){ l.id = idAt(l, r); l.l = r[7] ? String(r[7]) : String(l.l || '').replace(/^\d+(\.\d+)?\+/, r[0] + '+'); l.p = +r[1];
     if(r[2] != null){ l.o = am(r[2]); l.bn = r[8] || 'FanDuel'; } else { delete l.o; delete l.bn; }
     if(r[3] && r[4] && FDID(r[3]) && /^[0-9]+$/.test(String(r[4]))) l.fd = [String(r[3]), String(r[4])]; else delete l.fd;
     ['dk', 'hr'].forEach(function(k, j){ var v = bkAttr(r[5 + j]); if(v) l[k] = v; else delete l[k]; delete l[k + 'x']; }); }
-  /* 12/28 (owner: "We're supposed to always be able to send and just adjust to the nearest leg"): a player line a book does not hang goes to it
-     at the closest line it does, from the same ladder -> [id, price, the book's number] (no third = its own line after all), or null. Goals
-     have no neighbour that is nearly the same bet, as NFL touchdowns do not. */
   function near(l, b){ var a = of(l), j = b === 'dk' ? 5 : 6, x = num(l), hit = null; if(!a || /\|(g|goal)\|[^|]*$/.test(String(l.id))) return null;
     a.forEach(function(r){ var v = bkAttr(r[j]); if(!v || r[7]) return; var d = Math.abs(+r[0] - x); if(!hit || d < hit[0]) hit = [d, v, +r[0]]; });
     return !hit ? null : hit[0] ? [hit[1][0], hit[1][1], hit[2]] : hit[1]; }
   window.bsXAlt = {near: near, of: of, at: at, lab: lab, set: set, idAt: idAt, on: function(f){ subs.push(f); }};
 })();
 (function(){
-  if(window.BSX) return;   // a page with its own copy (the boards, the builder) also loads the site script's: once
+  if(window.BSX) return;
   var XK = 'bs_xslip', NK = 'bs_xnfl', cur = null, TAG = {nfl: 'NFL', nba: 'NBA', cfb: 'CFB', cbb: 'CBB', nhl: 'NHL', mlb: 'MLB', epl: 'EPL', bundesliga: 'BUN', laliga: 'LIGA', seriea: 'SERIE A', mls: 'MLS', ligue1: 'LIGUE 1', ucl: 'UCL', europa: 'UEL', conference: 'UECL', facup: 'FA CUP', carabao: 'EFL CUP', copadelrey: 'COPA', dfbpokal: 'POKAL', coppaitalia: 'COPPA'};
   function E(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
   try { var st = document.createElement('style'); st.textContent = 'i.sptag{font-style:normal;font-family:var(--display);font-weight:700;font-size:11px;letter-spacing:.06em;border:1px solid var(--line);border-radius:4px;padding:0 4px;color:var(--mute);margin-right:2px}' + '.xlad{flex:0 0 100%;width:100%;box-sizing:border-box;display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin:6px 0 2px;grid-column:1 / -1}' + ' .xlad > button{font:inherit;flex:none;width:32px;height:30px;line-height:1;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--chalk);color:var(--ink);cursor:pointer;font-size:16px} .xlad > button:disabled{opacity:.3;cursor:default}' + ' .xlad > b{flex:none;min-width:74px;text-align:center;font-family:var(--display);font-weight:700;font-size:14px;font-variant-numeric:tabular-nums;color:var(--ink)}' + ' .xlad .xladf{display:flex;flex-direction:column;flex:1 1 130px;min-width:120px;margin-left:8px} .xlad .xladr{width:100%;height:26px;margin:0;accent-color:var(--red);cursor:pointer;touch-action:pan-y}' + ' .xlad .xladc{display:flex;justify-content:space-between;gap:6px;margin-top:-2px;font-family:var(--display);font-weight:700;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);white-space:nowrap} .xlad .xladc i{font-style:normal} .xlad .xladc i:nth-child(2){color:var(--ink)}' + ' li.l2.xs:has(.xlad){flex-wrap:wrap}'  + '.spjump{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:0 14px 8px;padding:6px 0;position:sticky;top:0;z-index:3;background:var(--bg)} .spjump[hidden]{display:none} .spjump::-webkit-scrollbar{display:none} .spjump > span{flex:none;font-size:12px;color:var(--mute);margin-right:2px;white-space:nowrap} .spjump button{flex:none;font:700 12px/1 var(--display);letter-spacing:.05em;padding:7px 10px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;white-space:nowrap} .spjump button b{font-weight:700;color:var(--mute);margin-left:2px} li.l2.late{opacity:.62} li.l2.jmp{animation:spjmp 1.1s ease-out} @keyframes spjmp{0%{background:color-mix(in srgb,var(--red) 22%,transparent)}100%{background:transparent}}'; document.head.appendChild(st); } catch(e){}
-  /* 12/17: a leg whose game has started stays on the slip for 12 hours, marked, out of the price and the links (sport_slip.JS says why) */
   function started(l){ return !!(l && l.ko && Date.now() > l.ko); }
-  /* 12/26 (owner: "Is there a way for us to be able send it. To the sportsbooks even when a game starts?"): livesend.py */
   function lv(l){ return !!(l && l.ko && window.BSLV && BSLV.live(l.ko, l.sp || 'nfl')); }
   function over(l){ return started(l) && !lv(l); }
   function goes(l, b){ return !started(l) || !!(window.BSLV && BSLV.to(b, l.ko, l.sp || 'nfl')); }
-  function lvids(l){ return lv(l) && BSLV.sub ? BSLV.sub(l, BSLV.q(l)) : l; }   /* a live leg goes out with the ids the books use now */
+  function lvids(l){ return lv(l) && BSLV.sub ? BSLV.sub(l, BSLV.q(l)) : l; }
   addEventListener('bslv-ids', function(){ if(cur && cur.rerender) cur.rerender(); });
   function lvt(l){ return (l.n || l.name || '') + ' ' + (l.l || l.label || ''); }
   function legs(){ try { var a = JSON.parse(localStorage.getItem(XK) || '[]'); return Array.isArray(a) ? a.filter(function(l){ return l && l.id && l.p > 0 && l.p <= 1 && !(l.ko && Date.now() > l.ko + 12 * 3600e3); }) : []; } catch(e){ return []; } }
   function bySport(a){ var seen = [], k = {}; a.forEach(function(l, i){ var sp = l.sp || ''; if(seen.indexOf(sp) < 0) seen.push(sp); k[l.id] = i; });
     return a.slice().sort(function(x, y){ var d = seen.indexOf(x.sp || '') - seen.indexOf(y.sp || ''); if(d) return d; d = (x.ko || 0) - (y.ko || 0); return d || k[x.id] - k[y.id]; }); }
-  /* what the NFL slip says about its own legs only, marked as such while another sport's legs are on the slip: the teaser slider and the
-     "More numbers" table move and add up the NFL legs, not the whole bet */
   function nflOnly(root, on){ if(!root) return; var t = root.querySelector('.tgt .row span'), m = root.querySelector('details.more2 > summary small');
     if(t){ var a = t.textContent.replace(/^NFL legs only · /, ''); t.textContent = (on ? 'NFL legs only · ' : '') + a; }
     if(m){ if(m.getAttribute('data-was') == null) m.setAttribute('data-was', m.textContent); m.textContent = on ? 'your NFL legs only: fair odds, edge, payout, warnings' : m.getAttribute('data-was'); } }
@@ -1005,10 +900,6 @@ document.addEventListener('click', function(e){
   function ok(x){ return x && /^[0-9]+(\.[0-9]+)?$/.test(String(x[0])) && /^[0-9]+$/.test(String(x[1])); }
   function BKID(x){ return x && /^[A-Za-z0-9#_-]{1,120}$/.test(String(x[0])); }
   function bkUrl(b, ids){ return b === 'dk' ? 'https://sportsbook.draftkings.com/?outcomes=' + ids.map(encodeURIComponent).join('+') : (ids.length > 1 ? 'hardrock://betslip/' + ids.join(',') : 'https://share.hardrock.bet/Pt0T/bet?deep_link_value=hardrock://betslip/' + ids[0]); }
-  // the NFL legs as this page just priced them, for the other sports' pages. n = how many NFL legs the slip holds (some may not be priced on this page)
-  /* 12/22 (owner: "All of these should be adjustable"): the slider under another sport's leg, on the NFL boards' slip, the Parlay
-     Builder's and the sheet (the sport boards' own slip draws its own, sport_slip.JS). Its own class names: these pages' handlers
-     take every .lad for an NFL leg's. */
   function altUI(l){ var Z = window.bsXAlt, A = Z && Z.of(l), i = A ? Z.at(l, A) : -1; if(i < 0 || A.length < 2) return '';
     return '<span class="xlad" data-x="' + E(l.id) + '"><button type="button" data-d="-1" ' + (i <= 0 ? 'disabled' : '') + ' aria-label="easier line">‹</button><b>' + E(Z.lab(A[i])) + '</b><button type="button" data-d="1" ' + (i >= A.length - 1 ? 'disabled' : '') + ' aria-label="longer line">›</button>'
       + '<span class="xladf"><input type="range" class="xladr" min="0" max="' + (A.length - 1) + '" step="1" value="' + i + '" aria-label="Alt lines: slide to change the line" aria-valuetext="' + E(Z.lab(A[i])) + '"><span class="xladc"><i>‹ Safer</i><i>Alt lines</i><i>Pays more ›</i></span></span></span>'; }
@@ -1017,46 +908,36 @@ document.addEventListener('click', function(e){
     if(nid !== l.id && !a.some(function(x){ return x.id === nid; })){ Z.set(l, A[j]); save(a); }
     if(cur && cur.rerender) cur.rerender(); }
   if(window.bsXAlt) window.bsXAlt.on(function(){ if(cur && cur.rerender && legs().length) cur.rerender(); });
-  function mirror(week, n, L, d, f, same){ try { if(!n){ localStorage.removeItem(NK); return; } if(L.length < n) return;   // not all priced here: the last full copy stands
+  function mirror(week, n, L, d, f, same){ try { if(!n){ localStorage.removeItem(NK); return; } if(L.length < n) return;
       localStorage.setItem(NK, JSON.stringify({w: week, legs: L, dec: d, fair: f, same: !!same})); } catch(e){} }
   function paint(o){ cur = o; (o.others || []).forEach(function(a){ if(a) a.style.opacity = ''; }); var X = bySport((o.extra || []).concat(legs())).map(lvids), N = Object.assign({count: 0}, o.nfl, {legs: ((o.nfl || {}).legs || []).map(lvids)}), root = o.ul.closest ? o.ul.closest('aside,.bsdr2,.slipwrap') : null;
     nflOnly(root, X.length > 0 && N.count > 0); jump(o, N, X); if(!X.length) return 0;
     var em = o.ul.querySelector('li.empty'); if(em && !N.count) em.remove();
-    /* the NFL rows wear their tag too once the slip is mixed, so every leg says its sport */
     [].forEach.call(o.ul.querySelectorAll('li.l2:not(.xs)'), function(li){ li.setAttribute('data-sp', 'nfl'); var sm = li.querySelector('.t small, small'); if(sm && !sm.querySelector('i.sptag')) sm.insertAdjacentHTML('afterbegin', '<i class="sptag">NFL</i> '); });
     o.ul.insertAdjacentHTML('beforeend', X.map(function(l){ var st = started(l), on = lv(l), bk = !st && l.o ? dec(l.o) : null, e = bk ? (l.p - 1 / bk) * 100 : null;
       return '<li class="l2 xs' + (st && !on ? ' late' : '') + '" data-sp="' + E(l.sp || '') + '"' + (l.g ? ' data-gm="' + E((l.sp || '') + '|' + l.g) + '" data-gt="' + E(l.gk) + '"' : '') + '><i class="hm"></i><div class="t"><b>' + E(l.n) + ' <span style="font-weight:500">' + E(l.l) + '</span></b><small><i class="sptag">' + E(TAG[l.sp] || 'OTHER') + '</i> ' + E(l.gk) + (on ? ' · ' + BSLV.tag(lvt(l), BSLV.q && BSLV.q(l)) : st ? ' · game over: not in the price or the links' : ' · model ' + pct(l.p)) + (bk ? ' vs book ' + pct(1 / bk) + ' · <i class="e ' + (e >= 0 ? 'up' : 'dn') + '">' + (e >= 0 ? '+' : '') + e.toFixed(1) + '</i>' : '') + '</small></div>'
         + '<em class="o2"' + (l.o && !st ? '' : ' style="font-size:13px;color:var(--mute)"') + '>' + (on ? 'live' : st ? 'over' : l.o ? E(l.o) : 'fair ' + fair(l.p)) + '</em><button class="x" type="button" data-xid="' + E(l.id) + '" aria-label="remove">✕</button>' + (st ? '' : altUI(l)) + '</li>'; }).join(''));
     var late = X.filter(over).length; X = X.filter(function(l){ return !over(l); }); var LVL = (N.legs || []).concat(X).filter(lv);
     var px = 1, dx = 1, priced = true, gm = {}, same = false, nun = 0, du = 1; X.forEach(function(l){ px *= l.p; if(gm[l.g]) same = true; gm[l.g] = 1; var d = l.o ? dec(l.o) : null; if(d) dx *= d; else { priced = false; nun++; du *= 1 / l.p; } });
-    if(window.bsNbaLink) px *= window.bsNbaLink.adj(X).f;   /* 12/23: NBA legs on one player joined, not multiplied */
-    /* 12/17: a leg with no saved book price no longer blanks the price - the slip shows an estimate, that leg at the fair price of the model's
-       chance, and says so (no edge then: an edge against our own number means nothing) */
+    if(window.bsNbaLink) px *= window.bsNbaLink.adj(X).f;
     var hasN = N.count > 0, okN = !LVL.length && (!hasN || (N.priced && N.fair > 0 && N.dec > 1)), p = okN ? (hasN ? N.fair : 1) * px : null, d = okN && priced && !same ? (hasN ? N.dec : 1) * dx : null, n = N.count + X.length, npr = N.count + X.length - nun;
     var est = !d && okN && !same && nun > 0 && npr > 0 ? (hasN ? N.dec : 1) * dx * du : null, about = (hasN && N.same) || !!est, shown = d || est, ed = d ? (p - 1 / d) * 100 : null, all = n + late;
     if(o.price) o.price.innerHTML = '<div><small>' + (est ? 'Estimated price' : 'FanDuel price') + '</small><b>' + (shown ? (about ? '≈ ' : '') + dam(shown) : '–') + '</b><span>' + (d ? 'all ' + n + ' legs · ' + X.length + ' from other sports multiplied in' : est ? npr + ' leg' + (npr > 1 ? 's' : '') + ' at FanDuel\'s price, ' + nun + ' at our fair price (no book price saved)' : !okN ? 'some NFL legs are priced in the builder' : same ? 'two other-sport legs share a game: only the book prices that' : !n ? 'every game here is over' : 'no book price yet: it fills in when the book posts these legs, checked through the day') + '</span></div>'
       + '<div><small>Model</small><b>' + (p != null && n ? pct(p) : '–') + '</b><span>' + (p != null && n ? 'to hit · fair ' + fair(p) + (ed != null ? ' · edge <i class="e ' + (ed >= 0 ? 'up' : 'dn') + '">' + (ed >= 0 ? '+' : '') + ed.toFixed(1) + '</i>' : '') : '') + '</span></div>';
     if(o.price && LVL.length) o.price.innerHTML = BSLV.tiles(LVL.length);
-    if(o.bar) o.bar.textContent = all + ' leg' + (all > 1 ? 's' : '') + (shown ? ' · ' + (est ? '' : 'FD ') + (about ? '≈' : '') + dam(shown) : '');   // owner 12/6: no fair price on the closed bar
+    if(o.bar) o.bar.textContent = all + ' leg' + (all > 1 ? 's' : '') + (shown ? ' · ' + (est ? '' : 'FD ') + (about ? '≈' : '') + dam(shown) : '');
     var A = (N.legs || []).filter(function(l){ return ok(l.fd) && goes(l, 'fd'); }), B = X.filter(function(l){ return ok(l.fd) && goes(l, 'fd'); }), pairs = A.concat(B).map(function(l){ return l.fd; });
-    /* 12/1: the page has marked its button data-whole - an NFL leg on the slip is one it cannot price, so the button opens the whole slip in the
-       Parlay Builder and its note says so. That stands: no partial link is written over it. */
     if(o.send && o.send.getAttribute('data-whole')){ (o.others || []).forEach(function(a){ if(a){ a.setAttribute('aria-disabled', 'true'); a.setAttribute('href', '#'); } }); return X.length + late; }
     if(o.send){ if(pairs.length){ o.send.href = 'https://sportsbook.fanduel.com/addToBetslip?' + pairs.map(function(f, i){ return 'marketId[' + i + ']=' + encodeURIComponent(f[0]) + '&selectionId[' + i + ']=' + encodeURIComponent(f[1]); }).join('&'); o.send.removeAttribute('aria-disabled'); }
       else { o.send.href = '#'; o.send.setAttribute('aria-disabled', 'true'); } }
-    /* 12/15 (owner: "I want the links too so we can send from our betslip on Betsweep"): DraftKings and Hard Rock carry the other sports'
-       legs too, on the NFL rule - the book's button opens only when it has an id for every leg, the NFL ones (as this page priced them, N.legs)
-       and the rest. Until 12/15 these two were greyed whenever another sport's leg was on the slip. */
-    var subsay = '';   // 12/23: another sport's spread or total a book hangs at another number goes to it at its nearest line, and is named
-    /* 12/23 (owner: "Why don't I have hard rock or draft kings available"): a book's button opens with the legs it has, like FanDuel's,
-       and the note names the rest to add by hand there. Off only when it has none of them. */
+    var subsay = '';
     (o.others || []).forEach(function(a, i){ if(!a) return; var b = i === 0 ? 'dk' : 'hr', nm = b === 'dk' ? 'DraftKings' : 'Hard Rock', NL = N.legs || [];
       var bkAt = function(l){ var v = l[b]; if(BKID(v)) return l[b + 'x'] != null ? [v[0], v[1], l[b + 'x']] : v; return !lv(l) && window.bsXAlt && l.sp !== 'nfl' ? bsXAlt.near(l, b) : null; };
       var okN = NL.filter(function(l){ return BKID(l[b]) && goes(l, b); }), okX = X.filter(function(l){ return goes(l, b) && bkAt(l); }), got = okN.concat(okX),
         lost = X.filter(function(l){ return okX.indexOf(l) < 0; }).concat(NL.filter(function(l){ return okN.indexOf(l) < 0 && !over(l); })), short = n - got.length;
       if(got.length){ a.href = bkUrl(b, got.map(function(l){ return String(bkAt(l)[0]); }).filter(function(x, i, z){ return z.indexOf(x) === i; })); a.removeAttribute('aria-disabled'); a.removeAttribute('hidden'); a.style.display = ''; a.style.opacity = ''; a.title = 'Opens ' + nm + ' with ' + (short > 0 ? got.length + ' of ' + n : 'all ' + n) + ' legs on its betslip';
         if(short > 0) subsay += ' ' + nm + ' opens with ' + got.length + ' of ' + n + ' legs' + (lost.length ? '; add by hand there: ' + lost.map(function(l){ return (l.n || l.name || '') + ' ' + (l.l || l.label || ''); }).join('; ') : '') + '.';
-        var sb = (N.subs ? got : okX).filter(function(l){ return bkAt(l)[2] != null; });   /* N.subs: the page has no note of its own for the NFL legs' swaps */
+        var sb = (N.subs ? got : okX).filter(function(l){ return bkAt(l)[2] != null; });
          if(sb.length) subsay += ' ' + nm + ' uses its nearest line for ' + sb.map(function(l){ return l.n + (l.sp === 'nfl' && l.l ? ' ' + l.l : '') + ' (its line ' + bkAt(l)[2] + ')'; }).join('; ') + '.'; }
       else { a.setAttribute('aria-disabled', 'true'); a.setAttribute('href', '#'); a.title = nm + ' has none of these legs'; a.style.opacity = '.35'; } });
     if(o.note){ var miss = X.filter(function(l){ return B.indexOf(l) < 0; }).map(function(l){ return l.n + ' ' + l.l; });
@@ -1070,11 +951,9 @@ document.addEventListener('click', function(e){
     if(A && A[+r.value] && b){ b.textContent = window.bsXAlt.lab(A[+r.value]); r.setAttribute('aria-valuetext', b.textContent); } });
   document.addEventListener('change', function(e){ var r = e.target; if(!r || !r.matches || !r.matches('input.xladr')) return; shift(r.closest('.xlad').getAttribute('data-x'), +r.value, false); });
   window.addEventListener('storage', function(e){ if(e.key === XK && cur && cur.rerender) cur.rerender(); });
-  /* an NFL page's own slip holds other sports' legs too: when it is saved or marked placed there, the whole slip is one record in bs_xslips
-     (sport_slip.JS keep() writes the same shape from a sport page). o: {placed, odds, wager, w, nfl: [{k, n, l, p, o, g, gk}]} */
   function keep(o){ o = o || {}; var X = legs(), N = (o.nfl || []).map(function(l){ var x = {id: 'nfl|' + l.k, k: l.k, sp: 'nfl', n: l.n, l: l.l, p: l.p, g: l.g || null, gk: l.gk || '', ko: null}; if(l.lv) x.lv = 1; else if(l.o) x.o = l.o; return x; });
     if(!X.length) return null; var list = []; try { list = JSON.parse(localStorage.getItem('bs_xslips') || '[]'); if(!Array.isArray(list)) list = []; } catch(e){ list = []; }
-    var p = 1; N.concat(X).forEach(function(l){ p *= l.p; }); if((o.nfl || []).some(function(l){ return l.lv; }) || X.some(lv)) p = 0;   // 12/26: no chance of ours on a slip with a live leg
+    var p = 1; N.concat(X).forEach(function(l){ p *= l.p; }); if((o.nfl || []).some(function(l){ return l.lv; }) || X.some(lv)) p = 0;
     var rec = {id: 'x' + Date.now().toString(36), name: 'Slip ' + (list.length + 1) + (o.odds != null ? ' · ' + (o.odds > 0 ? '+' : '') + o.odds : ''), odds: o.odds != null ? o.odds : null, fair: p > 0 && p <= 1 ? Math.round(p * 10000) / 10000 : null, saved: Date.now(),
       legs: N.concat(X.map(function(l){ var x = {id: l.id, sp: l.sp, n: l.n, l: l.l, p: l.p, g: l.g, gk: l.gk, ko: l.ko || null}; if(lv(l)) x.lv = 1; else if(l.o) x.o = l.o; if(l.fd) x.fd = l.fd; ['dk', 'hr', 'dkx', 'hrx'].forEach(function(k){ if(l[k] != null) x[k] = l[k]; }); return x; }))};
     if(o.placed) rec.placed = Date.now(); if(o.wager > 0) rec.wager = Math.round(o.wager * 100) / 100; if(N.length && o.w) rec.w = o.w;
@@ -1084,64 +963,48 @@ document.addEventListener('click', function(e){
 })();</script>
 <script>
 (function(){
-  // ---- page betslip: the parlay builder's slip, on the boards. Legs are stored by key (player|market|line) so the two pages share one slip. ----
-  // owner 10/28: pages with no priced slip data (fantasy, trade, first TD, DFS, season) still show the shared slip by name, so the
-  // count and the legs read the same everywhere; only pages with __BSL price it
-  if(document.querySelector('.slipwrap')){ var own = document.getElementById('bslip'); if(own) own.remove(); return; }   // owner 10/29: the parlay builder has its own slip (prices every leg, sends to FanDuel) - never stack the page slip on top of it
+  if(document.querySelector('.slipwrap')){ var own = document.getElementById('bslip'); if(own) own.remove(); return; }
   var D = window.__BSL || {legs: [], week: +((window.__BS || {}).week || window.__BSW)};
-  if(!D.week){ try { var mx = 0; for(var i = 0; i < localStorage.length; i++){ var mw = /^bs_slipk_w(\d+)$/.exec(localStorage.key(i)); if(mw) mx = Math.max(mx, +mw[1]); } D.week = mx; } catch(e){} }   // pages with no week (season): the newest slip
+  if(!D.week){ try { var mx = 0; for(var i = 0; i < localStorage.length; i++){ var mw = /^bs_slipk_w(\d+)$/.exec(localStorage.key(i)); if(mw) mx = Math.max(mx, +mw[1]); } D.week = mx; } catch(e){} }
   if(!D.week) return;
   var legs = D.legs || [], byKey = {}; legs.forEach(function(l){ byKey[l.k] = l; if(l.wf && !l.w) l.w = (l.fl || []).filter(function(f){ return f[0] === 'bad'; }).map(function(f){ return f[2]; }).join('; '); });
   var KEY = 'bs_slipk_w' + D.week, sel = [];
-  D.corr = D.corr || {}; D.glcorr = D.glcorr || {}; D.gsort = D.gsort || {};   // pages with no slip data of their own (first TD, DFS, season, team, trade)
-  /* owner 12/5 11:00 PM: "I should be able to see the ML bet on the boards page betslip too. The same betslip should be on every single page
-     across all sports across the whole site." This slip held only the legs behind this page's own Add buttons, so a leg added anywhere else
-     (a moneyline, an under, a deep rung) sat here unpriced, and its price was this page's own sum (+1604 here, +1810 on every other page for
-     the same seven legs). Now every leg also comes from the one legs file every other page prices from (/b/slip.json, window.bsSlip -
-     slipdrawer.py: the Parlay Builder's legs), and the slip's price and chance are the builder's own (bsSlip.quote): the same legs and the
-     same numbers as the Parlay Builder, the betslip sheet and the other sports' slips. What only this page has stays: its flags, ladders and
-     other books. Until the file is in (or with no file) the slip is priced as before. */
+  D.corr = D.corr || {}; D.glcorr = D.glcorr || {}; D.gsort = D.gsort || {};
   var SH = false, SHC = {}, SHGO = false;
   var SHORTM = {'Passing Yards': 'Pass yds', 'Rushing Yards': 'Rush yds', 'Receiving Yards': 'Rec yds', 'Receptions': 'Rec', 'Longest Reception': 'Long rec', 'Rush + Rec Yards': 'Rush + rec yds', 'Passing TDs': 'Pass TDs', 'Moneyline': 'ML'};
   function shOn(){ var B = window.bsSlip; return !!(B && B.load && B.leg && B.quote && +B.week === +D.week); }
-  function shLeg(k, g){ if(!SH) return null; var ck = k + '@' + (g || ''); if(Object.prototype.hasOwnProperty.call(SHC, ck)) return SHC[ck]; var B = window.bsSlip, r = null; try { r = B.leg(k, g || null); } catch(e){ r = null; }   // a total's game (12/5): its own game's total, not the first game's with that number
+  function shLeg(k, g){ if(!SH) return null; var ck = k + '@' + (g || ''); if(Object.prototype.hasOwnProperty.call(SHC, ck)) return SHC[ck]; var B = window.bsSlip, r = null; try { r = B.leg(k, g || null); } catch(e){ r = null; }
     if(!r){ SHC[ck] = null; return null; }
     var gs = String(r.g || '').split('-'), b = B.bk ? B.bk(k, r.g) : null, base = /^Under /.test(r.m) ? r.m.slice(6) : r.m, side = r.gl && r.gl.k === 'M' ? r.gl.side : '';
     var l = {k: k, pl: r.pl, m: r.m, ms: SHORTM[base] || base, ln: r.ln != null && r.ln !== '' ? +r.ln : (+r.n || 1), o: +r.o, p: +r.p, bk: +r.bk, e: +r.p - +r.bk, g: r.g, c: r.c || '', gl: r.gl || null, src: r.bsrc ? 'cons' : 'fd', bsrc: r.bsrc || 0,
       tm: side || r.tm, opp: (side || r.tm) === gs[0] ? gs[1] : gs[0], side: side, fd: b && b[0] && b[1] ? {m: String(b[0]), s: String(b[1])} : null, w: '', ko: B.ko ? B.ko(r.g) : null, nm: r.nm ? 1 : 0, sh: 1};
     if(b){ var bks = {}; [['dk', b[2]], ['hr', b[3]]].forEach(function(x){ var v = x[1]; if(v && v.length === 2 && v[0]) bks[x[0]] = {s: v[0], o: v[1]}; }); if(bks.dk || bks.hr) l.bks = bks; }
     SHC[ck] = l; return l; }
-  // a slip key's leg: this page's own (with the legs file's price and chance on it, so every page shows the same numbers), else the legs file's
   function legFor(k, g){ var l = byKey[k]; if(!SH) return l || null; var want = g ? [g] : (/\|Total\|/.test(k) ? gmap()[k] : null), s = shLeg(k, want && want.length ? want[0] : null); if(!s) return l || null;
-    if(want && want.length && s.g && want.indexOf(s.g) < 0) return l || null;   // a total on record for a game the legs file has no such total in
+    if(want && want.length && s.g && want.indexOf(s.g) < 0) return l || null;
     if(l){ if(l.g && s.g && l.g !== s.g) return l; l.p = s.p; l.bk = s.bk; l.o = s.o; l.e = s.e; l.c = l.c || s.c; if(s.fd && !(l.fd && l.fd.m && l.fd.s)) l.fd = s.fd; if(!l.ko && s.ko) l.ko = s.ko; l.sh = 1; return l; }
     return s; }
   function shStart(){ if(SH || SHGO || !sel.length) return;
-    if(!shOn()){ if(!shStart.wait && !window.__bsNoSh){ shStart.wait = 1; var n = 0, t = setInterval(function(){ if(shOn() || ++n > 60){ clearInterval(t); shStart.wait = 0; if(shOn()) shStart(); else window.__bsNoSh = 1; } }, 100); } return; }   // the site's script (bsSlip) comes after this one
+    if(!shOn()){ if(!shStart.wait && !window.__bsNoSh){ shStart.wait = 1; var n = 0, t = setInterval(function(){ if(shOn() || ++n > 60){ clearInterval(t); shStart.wait = 0; if(shOn()) shStart(); else window.__bsNoSh = 1; } }, 100); } return; }
     SHGO = true;
     window.bsSlip.load().then(function(sd){ if(!sd) return; SH = true; SHC = {}; TGT.last = null; var gs = sd.gs || {}; Object.keys(gs).forEach(function(g){ if(!D.gsort[g]) D.gsort[g] = gs[g]; }); render();
       if(window.bsSlip.books) window.bsSlip.books().then(function(bk){ if(bk){ SHC = {}; render(); } }); }).catch(function(){}); }
-  // the slip's price and chance, the Parlay Builder's own, when every leg on it is in the legs file at the game this page has for it
   function shQuote(ls){ if(!SH || !ls.length || ls.length !== sel.length || ls.some(function(l){ return !l.sh; })) return null;
     var q = null; try { q = window.bsSlip.quote(sel); } catch(e){ q = null; } if(!q || !q.price || q.bad.length || q.legs.length !== ls.length || !(q.dec > 1) || !(q.p > 0)) return null;
     var gOf = {}; ls.forEach(function(l){ gOf[l.k] = l.g; }); if(q.legs.some(function(x){ return gOf[x.k] !== x.g; })) return null;
     return {dec: q.dec, p: q.p, same: !!q.same}; }
-  // audit 11/10: a game total's key ("Over 40.5|Total|41") is the same for every game with that number - three Week 10 games had 40.5 as
-  // their main total. The Parlay Builder records which game the user picked (bs_slipg_w<W>: {key: [gid, ...]}). Here: a key whose game on
-  // record is not this page's leg is not ours - it shows as a leg to price in the builder, not as another game's total at another price -
-  // and adding or removing a total on this page keeps that record in step, so the builder opens the same game.
   var GKEY = 'bs_slipg_w' + D.week, ALLG = {}, PENDG = {}; legs.forEach(function(l){ (ALLG[l.k] = ALLG[l.k] || {})[l.g || ''] = l; });
   function gmap(){ try { var g = JSON.parse(localStorage.getItem(GKEY) || '{}'); return g && typeof g === 'object' && !Array.isArray(g) ? g : {}; } catch(e){ return {}; } }
   function gsync(){ var g = gmap(); byKey = {}; Object.keys(ALLG).forEach(function(k){ var m = ALLG[k], gs = Object.keys(m), want = g[k], l;
-      if(want && want.length && gs.some(function(x){ return x; })) l = m[want[0]];   // a game is on record: that game's leg, or this key is not ours
-      else l = m[gs[gs.length - 1]];                                                 // nothing on record: the last leg with that key, as before
+      if(want && want.length && gs.some(function(x){ return x; })) l = m[want[0]];
+      else l = m[gs[gs.length - 1]];
       if(l) byKey[k] = l; }); }
-  function load(){ try { sel = JSON.parse(localStorage.getItem(KEY) || '[]'); if(!Array.isArray(sel)) sel = []; } catch(e){ sel = []; } sel = sel.filter(function(k){ return typeof k === 'string' && k; }); gsync(); }   // 12/5: a stray null in the list no longer stops the slip
+  function load(){ try { sel = JSON.parse(localStorage.getItem(KEY) || '[]'); if(!Array.isArray(sel)) sel = []; } catch(e){ sel = []; } sel = sel.filter(function(k){ return typeof k === 'string' && k; }); gsync(); }
   function save(){ try { localStorage.setItem(KEY, JSON.stringify(sel));
       var g = gmap(), ch = false;
-      Object.keys(g).forEach(function(k){ if(sel.indexOf(k) < 0){ delete g[k]; ch = true; } });   // a key that left the slip forgets its game
+      Object.keys(g).forEach(function(k){ if(sel.indexOf(k) < 0){ delete g[k]; ch = true; } });
       sel.forEach(function(k){ var m = ALLG[k]; if(!m || g[k]) return; var gs = Object.keys(m).filter(function(x){ return x; }), l = m[gs[gs.length - 1]];
-        if(l && l.gl && l.m === 'Total'){ g[k] = [PENDG[k] || l.g]; ch = true; } });   // a total added here means the game of the card it was tapped on (when this page has no leg for that game, the builder prices it)
+        if(l && l.gl && l.m === 'Total'){ g[k] = [PENDG[k] || l.g]; ch = true; } });
       PENDG = {};
       if(ch){ if(Object.keys(g).length) localStorage.setItem(GKEY, JSON.stringify(g)); else localStorage.removeItem(GKEY); gsync(); } } catch(e){} }
   function $(s, r){ return (r||document).querySelector(s); }
@@ -1158,14 +1021,10 @@ document.addEventListener('click', function(e){
     if(p>1-0.02425){q=Math.sqrt(-2*Math.log(1-p));return -(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);}
     q=p-0.5;r=q*q;return (((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q/(((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1); }
   function rng(seed){ return function(){ seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-  // game lines in one game are thresholds on the same margin / total: same kind + same side move together, opposite sides can't both hit
   function glProp(gl, pl){ var r = (D.glcorr || {})[pl.c]; if(!r) return 0; if(gl.gl.k === 'M') return gl.gl.side === pl.tm ? r.margin : -r.margin; return gl.gl.side === 'OVER' ? r.total : -r.total; }
   function corr(l1, l2){ if(l1.g !== l2.g) return 0; if(l1.gl && l2.gl) return l1.gl.k !== l2.gl.k ? 0 : (l1.gl.side === l2.gl.side ? 0.999 : -0.999); if(l1.gl) return glProp(l1, l2); if(l2.gl) return glProp(l2, l1); if(!l1.c || !l2.c) return 0; var rel = l1.pl === l2.pl ? 'SP' : (l1.tm === l2.tm ? 'TM' : 'OPP'); var k = [l1.c, l2.c].sort(); return D.corr[rel + '|' + k[0] + '|' + k[1]] || 0; }
   function chol(C){ var n = C.length, L = []; for(var i=0;i<n;i++){ L.push(new Array(n).fill(0)); for(var j=0;j<=i;j++){ var s=0; for(var k=0;k<j;k++) s += L[i][k]*L[j][k]; L[i][j] = (i===j) ? Math.sqrt(Math.max(C[i][i]-s, 1e-9)) : (C[i][j]-s)/L[j][j]; } } return L; }
   function bookLegs(ls){ var f = ls.filter(function(l){ return l.m === 'First TD'; }); return f.length ? ls.filter(function(l){ return !(l.m === 'Anytime TD' && f.some(function(x){ return x.pl === l.pl; })); }) : ls; }
-  /* owner 11/24 ("This bet is actually +2924 on FanDuel"): this slip showed the legs multiplied (+8204) for eight legs of one game. FanDuel
-     does not pay that on a same-game slip. Same estimate as the builder (sgp.py, build_builder.py slipPrice): for each game with two or
-     more legs, exp(-c (n-1)^p) / FanDuel's own implied chances joined with our same-game correlations; one leg per game still multiplies. */
   function slipDec(ls){ var bl = bookLegs(ls), by = {}, order = [], mult = 1, d = 1, lg = 0, same = false, S = D.sgp || {}, c = S.c != null ? S.c : 0.00146, pw = S.p || (D.sgp ? 2 : 3);
     bl.forEach(function(l){ if(!by[l.g]){ by[l.g] = []; order.push(l.g); } by[l.g].push(l); mult *= dec(l.o); });
     order.forEach(function(g){ var v = by[g]; if(v.length < 2){ d *= dec(v[0].o); return; }
@@ -1191,16 +1050,11 @@ document.addEventListener('click', function(e){
     return hits / N;
   }
   function started(l){ return !!(l && l.ko && Date.now() >= l.ko); }
-  /* 12/26 (owner: "Is there a way for us to be able send it. To the sportsbooks even when a game starts?"): livesend.py. During the game a leg
-     stays on the slip marked LIVE, with no price or chance of ours, and goes on the links of the books that take it; after it, as before */
   function live(l){ return !!(started(l) && window.BSLV && BSLV.live(l.ko, 'nfl')); }
   function over(l){ return started(l) && !live(l); }
-  function lvids(l){ return live(l) && BSLV.sub ? BSLV.sub(l, BSLV.q(l, 'nfl'), 'b') : l; }   // a live leg goes out with the ids the books use now
+  function lvids(l){ return live(l) && BSLV.sub ? BSLV.sub(l, BSLV.q(l, 'nfl'), 'b') : l; }
   function goes(l, b){ return !started(l) || !!(window.BSLV && BSLV.to(b, l.ko, 'nfl') && (b === 'fd' || bookPick(l, b))); }
   function lvText(l){ return l.gl ? l.pl + ' ' + l.m : legText(l); }
-  // Lock every scorecard whose game has kicked off: status badge (FINAL with the score once the feed has it, LIVE for ~4 hours, else STARTED), locked Add buttons, players marked played.
-  // Finished games sink: scorecards (and their jump links) whose game is final move below the games still to come or in progress, in kickoff order.
-  // Live status: badge on the scoreboard (LIVE · Q3 8:12 / FINAL) and a ticker under it (score, possession, down & distance, last play) from ESPN's scoreboard.
   function applyLive(m){
     document.querySelectorAll('.card[data-ko]').forEach(function(card){
       var s = m[card.id]; if(!s) return;
@@ -1218,38 +1072,24 @@ document.addEventListener('click', function(e){
     });
     sinkPlayed();
   }
-  // 11/16: finished games fold. While a game is still to come, the finished scorecards sit inside "N games already played" at the foot
-  // of the grid (closed until the reader opens it, or a link asks for one of them); when nothing is left to play there is no fold and
-  // every card is in the grid in kickoff order. Cards are only moved when they are out of place, so the minute-by-minute live update
-  // does not disturb an open card.
   function sinkPlayed(){
     var grid = document.querySelector('.grid'); if(!grid) return;
-    var cards = [].slice.call(grid.querySelectorAll('.card[data-ko]'));   // in the grid or in its fold
+    var cards = [].slice.call(grid.querySelectorAll('.card[data-ko]'));
     cards.forEach(function(c, i){ if(c.dataset.ord == null) c.dataset.ord = i; });
     cards.sort(function(x, y){ return (+x.dataset.ord) - (+y.dataset.ord); });
-    // 11/28 (owner: "Yes all of them" - your team on Boards, Live and News): the reader's team, chosen on Today or My BetSweep and kept on
-    // this device (bs_fav), has its board first among the games still to come (and first among the finals), a "Your team" tag on its
-    // kickoff line, and its chip first in the row. A team with no game this week changes nothing.
     var fav = ''; try { fav = localStorage.getItem('bs_fav') || ''; } catch(e){}
     var mine = function(id){ return !!fav && String(id || '').split('-').indexOf(fav) >= 0; }, favFirst = function(a){ return a.filter(function(c){ return mine(c.id); }).concat(a.filter(function(c){ return !mine(c.id); })); };
-    /* the sweep is fitted to the letters themselves (the AWAY / HOME word is part of the same box): ring left of the first, arrow past the last */
     function fitSweep(b){ var sw = b.querySelector('.bssw'), tn = [].filter.call(b.childNodes, function(n){ return n.nodeType === 3 && n.nodeValue.trim(); })[0]; if(!sw || !tn) return; var rg = document.createRange(); rg.selectNodeContents(tn);
       var r = rg.getBoundingClientRect(), br = b.getBoundingClientRect(), z = b.offsetWidth ? br.width / b.offsetWidth : 1; if(!r.width || !z) return;
-      /* the letters' cap height is about 70% of the line box, from 16% down; the traced drawing (owner's tiles) has them in x 108-523, y 60-229 of 653 x 304.
-         Two-letter names keep most of the loop's width, as on his NE / SF tiles: the horizontal scale never drops below 0.8 of the vertical one.
-         The room the loop needs either side of the letters goes into --swl / --swr, which the header uses as margins, then the letters are measured again. */
       var tw = r.width / z, ty = (r.top - br.top) / z + r.height / z * 0.16, th = r.height / z * 0.70, sy = th / 169, sx = Math.max(tw / 415, sy * 0.8), lo = 315.5 * sx - tw / 2, ro = 337.5 * sx - tw / 2;
       b.style.setProperty('--swl', Math.max(4, lo + 3).toFixed(1) + 'px'); b.style.setProperty('--swr', Math.max(4, ro + 4).toFixed(1) + 'px');
       r = rg.getBoundingClientRect(); br = b.getBoundingClientRect(); ty = (r.top - br.top) / z + r.height / z * 0.16; var cx = (r.left - br.left) / z + tw / 2;
       sw.style.left = (cx - 315.5 * sx) + 'px'; sw.style.width = (653 * sx) + 'px'; sw.style.top = (ty - 60 * sy) + 'px'; sw.style.height = (304 * sy) + 'px'; sw.style.right = 'auto'; sw.style.bottom = 'auto'; }
-    /* owner 11/28 7:33 PM: on a phone a three-letter winner plus its sweep can push AWAY into HOME - drop the two small words on that card (the sweep keeps its room) */
     function bsTight(h){ h.classList.remove('bstight', 'bstight2'); var sws = h.querySelectorAll('.bssw'); [].forEach.call(sws, function(s){ s.style.display = 'none'; }); var o = function(){ var x = h.querySelector(':scope > .tm.a b'), y = h.querySelector(':scope > .tm.b b'), hr = h.getBoundingClientRect(); if(x && y && x.getBoundingClientRect().right + 6 > y.getBoundingClientRect().left) return true;
-      return [].some.call(h.querySelectorAll(':scope > .tm > .badge'), function(g){ var r = g.getBoundingClientRect(); return r.width && (r.right > hr.right + 1 || r.left < hr.left - 1); }); };   /* 10:31 PM: a logo pushed off the card counts too */ if(o()) h.classList.add('bstight'); [].forEach.call(sws, function(s){ s.style.display = ''; }); }
+      return [].some.call(h.querySelectorAll(':scope > .tm > .badge'), function(g){ var r = g.getBoundingClientRect(); return r.width && (r.right > hr.right + 1 || r.left < hr.left - 1); }); };     if(o()) h.classList.add('bstight'); [].forEach.call(sws, function(s){ s.style.display = ''; }); }
     if(!window.__bsSwFit){ window.__bsSwFit = 1; var refit = function(){ [].forEach.call(document.querySelectorAll('.card > .hd .tm.win b'), fitSweep); [].forEach.call(document.querySelectorAll('.card > .hd.hmh'), function(h){ if(h.querySelector('.tm.win')) bsTight(h); }); [].forEach.call(document.querySelectorAll('.card > .hd .tm.win b'), fitSweep); };
       try { document.fonts.ready.then(refit); } catch(e){} window.addEventListener('resize', refit); setTimeout(refit, 700); }
-    /* owner 11/28 2:27 PM: no "Your team" tag on the kickoff line - a little sweep under the team's own name in the header instead */
     cards.forEach(function(c){ var m = mine(c.id); c.classList.toggle('myteam', m);
-      /* owner 11/28 4:43 PM: your team gets a gold star beside its name (the sweep now marks the team the model projects to win) */
       [].forEach.call(c.querySelectorAll(':scope > .hd .tm'), function(t){ var b = t.querySelector('b'), tx = b ? (b.getAttribute('data-t') || [].filter.call(b.childNodes, function(n){ return n.nodeType === 3; }).map(function(n){ return n.nodeValue; }).join('').trim()) : '', on = m && tx === fav, st = t.querySelector('.bsstar'); t.classList.toggle('bsmine', on);
         if(on && !st){ b.insertAdjacentHTML('afterbegin', '<i class="bsstar" role="img" aria-label="Your team">\u2605</i>'); fitSweep(b); } else if(!on && st) st.remove(); }); });
     [].forEach.call(document.querySelectorAll('.card > .hd .tm.win b'), fitSweep); [].forEach.call(document.querySelectorAll('.card > .hd.hmh'), function(h){ if(h.querySelector('.tm.win')) bsTight(h); }); [].forEach.call(document.querySelectorAll('.card > .hd .tm.win b'), fitSweep);
@@ -1261,10 +1101,9 @@ document.addEventListener('click', function(e){
       if(!fold){ fold = document.createElement('details'); fold.className = 'bdone'; fold.innerHTML = '<summary><b></b> <small>finals, graded parlays and projections</small></summary><div class="bdgrid"></div>'; grid.appendChild(fold); }
       var box = fold.querySelector('.bdgrid'), open = fold.open;
       if(!same([].slice.call(grid.querySelectorAll(':scope > .card[data-ko]')), up)) up.forEach(function(c){ grid.insertBefore(c, fold); });
-      if(!same([].slice.call(box.children), dn)){ dn.forEach(function(c){ if(c.parentNode !== box && c.classList.contains('expanded')) open = true; box.appendChild(c); }); }   // a card the reader has open is not folded out of sight
+      if(!same([].slice.call(box.children), dn)){ dn.forEach(function(c){ if(c.parentNode !== box && c.classList.contains('expanded')) open = true; box.appendChild(c); }); }
       if(grid.lastElementChild !== fold) grid.appendChild(fold);
       fold.querySelector('summary b').textContent = dn.length + ' game' + (dn.length === 1 ? '' : 's') + ' already played';
-      // only when the fold is first made (the page arrived on a link to a finished game): later the reader's own open / closed choice stands
       var h = made && location.hash && document.getElementById(location.hash.slice(1)), jump = !!(h && fold.contains(h));
       if(jump) open = true;
       if(open && !fold.open) fold.open = true;
@@ -1280,7 +1119,6 @@ document.addEventListener('click', function(e){
     links.forEach(function(a, i){ if(a.dataset.ord == null) a.dataset.ord = i; a.classList.toggle('played', !!played[a.getAttribute('href').slice(1)]); a.classList.toggle('bsfav', mine(a.getAttribute('href').slice(1))); });
     var rank = function(a){ return (a.classList.contains('played') ? 1000 : 0) + (a.classList.contains('bsfav') ? -500 : 0) + (+a.dataset.ord); };
     links.sort(function(x, y){ return rank(x) - rank(y); }).forEach(function(a){ nav.appendChild(a); });
-    // the page arrived on a link to a game and the reader's own board has just moved above it: keep the game that was asked for in place
     if(!sinkPlayed.ran){ sinkPlayed.ran = true; var h0 = location.hash && document.getElementById(location.hash.slice(1));
       if(h0 && before0 && [].slice.call(grid.querySelectorAll('.card[data-ko]'))[0] !== before0 && h0.classList.contains('card')) h0.scrollIntoView({block: 'start'}); }
   }
@@ -1289,53 +1127,40 @@ document.addEventListener('click', function(e){
     var now = Date.now();
     document.querySelectorAll('.card[data-ko]').forEach(function(card){
       var ko = +card.dataset.ko; if(!ko || now < ko) return;
-      card.classList.add('started'); var lv = !!(window.BSLV && BSLV.live(ko, 'nfl')) && !card.classList.contains('done'); card.classList.toggle('lv', lv); if(lv) return;   // 12/26: while the game is on its bets can still go on the slip
+      card.classList.add('started'); var lv = !!(window.BSLV && BSLV.live(ko, 'nfl')) && !card.classList.contains('done'); card.classList.toggle('lv', lv); if(lv) return;
       card.querySelectorAll('.addbs').forEach(function(btn){ var ks = (btn.dataset.k || '').split('||'); if(ks.every(function(k){ return sel.indexOf(k) < 0; })){ btn.disabled = true; if(btn.classList.contains('addmini')) btn.style.display = 'none'; else btn.innerHTML = 'Kicked off'; btn.title = 'This game has kicked off'; } });
     });
   }
-  // Other books: a leg goes to DraftKings / Hard Rock at its exact rung when the book posts it (l.bks[b]), otherwise at the book's nearest line (l.ba[b], hrswap.py / glbooks.py); the slip stays priced at FanDuel and the note says what was substituted.
   var BN = {dk: 'DraftKings', hr: 'Hard Rock'};
   function bookPick(l, b){ l = lvids(l); if(l.bks && l.bks[b]) return {s: l.bks[b].s, o: l.bks[b].o, sub: false}; if(l.ba && l.ba[b]) return {s: l.ba[b].s, o: l.ba[b].o, ln: l.ba[b].ln, far: l.ba[b].far, sub: true}; return null; }
   function subName(l, x){ if(l.gl){ var sd = l.gl.side; return l.m === 'Total' ? (sd === 'OVER' ? 'Over ' : 'Under ') + x.ln : sd + ' ' + (x.ln > 0 ? '+' : '') + x.ln; } return l.pl + (/^Under /.test(l.m) ? ' under ' + x.ln : ' ' + x.ln + '+'); }
-  function pnSlug(n){ return String(n).replace(/\./g, '').trim().replace(/\s+(jr|sr|ii|iii|iv|v)$/i, '').replace(/\s+/g, ' ').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); }   // owner 11/29 10:57 PM: a player's name in the slip opens his page (same rule as plydata.slugify)
+  function pnSlug(n){ return String(n).replace(/\./g, '').trim().replace(/\s+(jr|sr|ii|iii|iv|v)$/i, '').replace(/\s+/g, ' ').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); }
   function legName(l){ return l.pl + (l.gl ? '' : isTD(l) ? ' anytime TD' : l.m === 'First TD' ? ' first TD' : /^\d\+ TD$/.test(l.m) ? ' ' + l.m : /^Under /.test(l.m) ? ' under ' + l.ln + ' ' + String(l.ms || '').toLowerCase() : ' ' + Math.round(l.ln) + '+ ' + String(l.ms || '').toLowerCase()); }
   function bookNote(ls){ var el = $('#bslipBkNote'); if(!el) return; var out = []; ls = ls.filter(function(l){ return !over(l); });
     ['dk', 'hr'].forEach(function(b){ if(!ls.some(function(l){ return bookPick(l, b); })) return;
       var miss = ls.filter(function(l){ return goes(l, b) && !bookPick(l, b); }), subs = ls.filter(function(l){ var x = goes(l, b) && bookPick(l, b); return x && x.sub; });
       var off = ls.filter(function(l){ return !goes(l, b); }); if(off.length && off.length < ls.length) out.push(BN[b] + ' opens without the live ' + (off.length > 1 ? 'legs' : 'leg') + ': add by hand there ' + off.map(legName).join(', ') + '.');
-      /* 12/28 (owner, Hard Rock grey: "at least tell me which leg is messed up. We're supposed to always be able to send"): the book opens with the legs it has */
       if(miss.length && !(window.BSX && BSX.count())) out.push(BN[b] + ' opens with ' + (ls.length - off.length - miss.length) + ' of ' + (ls.length - off.length) + ' legs. It has no line for ' + miss.map(legName).join(', ') + '.');
       if(subs.length) out.push('Send to ' + BN[b] + ' uses its nearest line where it doesn\'t post ours: ' + subs.map(function(l){ var x = bookPick(l, b); return subName(l, x) + ' (' + am(x.o) + ') for ' + (l.gl ? l.pl : /^Under /.test(l.m) ? 'under ' + l.ln : Math.round(l.ln) + '+') + (x.far ? ', a big change' : ''); }).join(', ') + '. The prices and model % on this slip are FanDuel\'s.'); });
     el.innerHTML = out.map(esc).join('<br>'); }
-  // ---- ladders (‹ › faders): every rung of a slip player's ladder is in D.legs, keyed like the builder ----
   var GROUPS = {}; legs.forEach(function(l){ if(l.gl) return; var gk = l.pl + '|' + l.m; (GROUPS[gk] = GROUPS[gk] || []).push(l); });
   Object.keys(GROUPS).forEach(function(gk){ GROUPS[gk].sort(function(a,b){ return a.ln - b.ln; }); });
-  function ladderOf(l){ if(l.gl) return null; var g = GROUPS[l.pl + '|' + l.m]; return g && g.indexOf(l) >= 0 ? g : null; }   // 12/5: a leg from the legs file at a rung this page does not have gets no fader
-  /* owner 12/5 11:28 PM ("I should be able to change the spread with arrows"): a leg's ladder is its keys from the easiest line to the longest,
-     from the shared legs file (bsSlip.ladder: a prop's lines, a spread's or a total's alternate lines - ‹ is always the safer line), else this
-     page's own rungs */
+  function ladderOf(l){ if(l.gl) return null; var g = GROUPS[l.pl + '|' + l.m]; return g && g.indexOf(l) >= 0 ? g : null; }
   function ladKeys(l){ if(!l || isTD(l) || l.m === 'First TD' || /^\d\+ TD$/.test(l.m)) return null; var ks = null;
     if(SH && window.bsSlip.ladder){ try { ks = window.bsSlip.ladder(l.k); } catch(e){ ks = null; } } if(ks && ks.length > 1 && ks.indexOf(l.k) >= 0) return ks;
     if(l.gl) return null; var g = ladderOf(l); return g && g.length > 1 ? g.map(function(x){ return x.k; }) : null; }
   function glNum(l){ var v = +l.ln; return l.m === 'Spread' ? (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v) : String(v); }
   function fader(l){ var g = ladKeys(l); if(!g) return ''; var i = g.indexOf(l.k); if(i < 0) return '';
     return '<span class="lad" data-k="' + esc(l.k) + '"><button type="button" data-d="-1" ' + (i<=0?'disabled':'') + ' aria-label="easier line">‹</button><b>' + (l.gl ? esc(glNum(l)) : Math.round(l.ln) + '+') + '</b><button type="button" data-d="1" ' + (i>=g.length-1?'disabled':'') + ' aria-label="longer line">›</button>' + ladRange(g.map(function(x){ var y = x === l.k ? l : legFor(x); return y ? (y.gl ? glNum(y) : Math.round(y.ln) + '+') : ''; }), i) + '</span>'; }
-  /* owner 12/17 ("Can this be a fader for spreads. All the dots is confusing."): the row of dots under a line is a slider now - drag it along
-     the alternate lines (left safer, right pays more); the number shows while it moves and the leg changes on letting go */
   function ladRange(labs, i){ return '<span class="ladf"><input type="range" class="ladr" min="0" max="' + (labs.length - 1) + '" step="1" value="' + i + '" data-i="' + i + '" data-ls="' + esc(labs.join('\u0001')) + '" aria-label="Alt lines: slide to change the line" aria-valuetext="' + esc(labs[i] || '') + '"><span class="ladc"><i>‹ Safer</i><i>Alt lines</i><i>Pays more ›</i></span></span>'; }
-  // owner 12/6 1:41 PM ("Sure let's try it and see how it works!"): "Ladder it" under a player prop's line fader opens the ladder sheet
-  // (slipdrawer.py, window.bsLadder) when the leg's lines are a real step apart - the sheet's own rule (lgap there)
   var LADGAP = {'Receptions': 1, 'Passing TDs': 1, 'Passing Yards': 25};
   function ladBtn(l){ if(!l || l.gl || isTD(l) || /TD$/.test(l.m) || l.u || /^Under /.test(l.m) || started(l)) return ''; var g = ladKeys(l); if(!g) return '';
     var v = g.map(function(k){ return +String(k).split('|')[2]; }), lo = Math.min.apply(null, v), hi = Math.max.apply(null, v);
     return hi - lo >= (LADGAP[l.m] || Math.max(10, 0.2 * lo)) - 1e-9 ? '<button type="button" class="bsldr" data-k="' + esc(l.k) + '" aria-label="Ladder ' + esc(l.pl + ' ' + String(l.ms || l.m).toLowerCase()) + '">🪜 Ladder it</button>' : ''; }
-  function regame(from, to, g){ if(!g) return; var gm = gmap(); delete gm[from]; gm[to] = [g]; try { localStorage.setItem(GKEY, JSON.stringify(gm)); } catch(e){} }   // a total's key names no game: its game goes on record with it
+  function regame(from, to, g){ if(!g) return; var gm = gmap(); delete gm[from]; gm[to] = [g]; try { localStorage.setItem(GKEY, JSON.stringify(gm)); } catch(e){} }
   function fade(k, d){ var l = legFor(k); if(!l) return; var g = ladKeys(l); if(!g) return; var i = g.indexOf(k); if(i < 0) return; var j = Math.max(0, Math.min(g.length-1, i + d)); if(j === i || sel.indexOf(g[j]) >= 0) return;
     if(l.gl){ regame(k, g[j], l.g); gsync(); }
     sel = sel.map(function(x){ return x === k ? g[j] : x; }); save(); render(); }
-  /* owner 12/17 4:15 PM ("Need to be able to make this a first TD or multiple TDs or anytime on the betslip"): a TD leg carries a row of pills -
-     Anytime, First, 2+, 3+ - for the same player's other TD bets the legs file prices; a tap swaps the leg, so the price, the model's chance and
-     the book links all follow. A bet already on the slip is greyed (no double leg). */
   var TDSW = [['Anytime TD', 'Anytime'], ['First TD', 'First TD'], ['2+ TD', '2+ TDs'], ['3+ TD', '3+ TDs']];
   function tdSw(l){ if(!l || l.gl || started(l) || !TDSW.some(function(t){ return t[0] === l.m; })) return '';
     var opts = TDSW.map(function(t){ var k = l.pl + '|' + t[0] + '|1', x = k === l.k ? l : legFor(k); return x && x.o != null && !(x.g && l.g && x.g !== l.g) ? [x.k || k, t[1], x] : null; }).filter(Boolean); if(opts.length < 2) return '';
@@ -1358,15 +1183,10 @@ document.addEventListener('click', function(e){
     var rows = [['FanDuel', fdDec]]; if (dk != null) rows.push(['DraftKings', dk]); if (hr != null) rows.push(['Hard Rock', hr]); var best = rows.reduce(function(b, r){ return r[1] > b[1] ? r : b; });
     return '<div class="wide books3"><small>Same slip at each book (legs multiplied; SGP quotes differ)</small>' + rows.map(function(r){ var sub = (r[0] === 'DraftKings' && bookSubbed(ls, 'dk')) || (r[0] === 'Hard Rock' && bookSubbed(ls, 'hr')); return '<span class="' + (r[0] === best[0] ? 'best' : '') + '">' + r[0] + ' <b>' + (sub ? '≈' : '') + decToAm(r[1]) + '</b></span>'; }).join('') + (bookSubbed(ls, 'dk') || bookSubbed(ls, 'hr') ? '<i>≈ uses that book\'s nearest line for a leg it doesn\'t post</i>' : '') + '</div>'; }
   function slipLegs(){ return sel.map(function(k){ return legFor(k); }).filter(Boolean).sort(function(a,b){ return ((D.gsort[a.g]||'9')+a.g).localeCompare((D.gsort[b.g]||'9')+b.g); }); }
-  // owner 10/30: Post to BetSweep Social + Short link on every page's slip (social.py POST_JS / shortlinks.py BTN_JS, injected by build_site.py).
-  // They read the slip through these two hooks, exactly as on the Parlay Builder.
   window.bsSlipLegs = function(){ return slipLegs(); };
   window.bsGameKo = function(gid){ for(var i = 0; i < legs.length; i++) if(legs[i].g === gid && legs[i].ko) return +legs[i].ko; try { if(SH && window.bsSlip.ko) return window.bsSlip.ko(gid); } catch(e){} return null; };
-  // Never post or link a partial slip: legs this page cannot price (added in the builder, or a page with no slip prices) would be dropped silently.
   ['postsl', 'shortl'].forEach(function(id){ var b = document.getElementById(id); if(!b) return;
     b.addEventListener('click', function(e){ var others = sel.filter(function(k){ return !legFor(k); }).length, xo = 0; try { xo = window.BSX ? BSX.count() : 0; } catch(e2){}
-      /* 12/17: the same rule for another sport's legs - a short link holds NFL legs only, so with an NBA or soccer leg on the slip it would
-         go out as a different bet. Said here instead; Save keeps the whole slip. A Tailgate post carries every sport's legs (social.py xLegs). */
       if(xo && id === 'shortl'){ e.stopImmediatePropagation(); e.preventDefault(); var fx = $('#bslipFlags'), dx = fx && fx.closest('details'); if(dx) dx.open = true;
         fx.innerHTML = '⚠ Short links carry NFL legs only for now, and this slip has ' + xo + ' from other sports. Save keeps every leg, and Post to Tailgate posts them all.'; try { fx.scrollIntoView({block: 'center'}); } catch(e3){} return; }
       if(!others) return;
@@ -1374,8 +1194,8 @@ document.addEventListener('click', function(e){
       $('#bslipFlags').innerHTML = '⚠ ' + others + ' of these legs ' + (others === 1 ? 'is' : 'are') + ' priced in the builder, not on this page - <a href="/build/" style="color:var(--ink);font-weight:700">open the slip in Every Bet</a> to ' + (id === 'postsl' ? 'post it' : 'make the link') + ' with every leg.'; }, true); });
   function fdUrl(ls){ var ok = ls.map(lvids).filter(function(l){ return l.fd && l.fd.m && l.fd.s && goes(l, 'fd'); }); if(!ok.length) return null;
     return 'https://sportsbook.fanduel.com/addToBetslip?' + ok.map(function(l, i){ return 'marketId[' + i + ']=' + encodeURIComponent(l.fd.m) + '&selectionId[' + i + ']=' + encodeURIComponent(l.fd.s); }).join('&'); }
-  function bookUrl(ls, k){ var live = ls.filter(function(l){ return goes(l, k); }); var ids = live.map(function(l){ var x = bookPick(l, k); return x && x.s; }).filter(Boolean); ids = ids.filter(function(x, i){ return ids.indexOf(x) === i; }); if (!ids.length) return null;   /* 12/28: opens with the legs the book has; bookNote names the rest */
-    return k === 'dk' ? 'https://sportsbook.draftkings.com/?outcomes=' + ids.map(encodeURIComponent).join('+') : (ids.length > 1 ? 'hardrock://betslip/' + ids.join(',') : 'https://share.hardrock.bet/Pt0T/bet?deep_link_value=hardrock://betslip/' + ids[0]); /* share link carries one selection; the hardrock:// scheme carries a parlay (owner-tested 10/21) */ }
+  function bookUrl(ls, k){ var live = ls.filter(function(l){ return goes(l, k); }); var ids = live.map(function(l){ var x = bookPick(l, k); return x && x.s; }).filter(Boolean); ids = ids.filter(function(x, i){ return ids.indexOf(x) === i; }); if (!ids.length) return null;
+    return k === 'dk' ? 'https://sportsbook.draftkings.com/?outcomes=' + ids.map(encodeURIComponent).join('+') : (ids.length > 1 ? 'hardrock://betslip/' + ids.join(',') : 'https://share.hardrock.bet/Pt0T/bet?deep_link_value=hardrock://betslip/' + ids[0]);   }
   function bookButton(ls, k, id, name){ var a = $(id); if (!a) return; var url = ls.length ? bookUrl(ls, k) : null, any = ls.some(function(l){ return bookPick(l, k); });
     a.style.display = any ? '' : 'none'; if (!url){ a.setAttribute('aria-disabled', 'true'); a.href = '#'; a.title = name + ' has none of these legs'; return; }
     a.removeAttribute('aria-disabled'); a.href = url; a.title = 'Opens ' + name + ' with these legs on the betslip'; }
@@ -1384,29 +1204,22 @@ document.addEventListener('click', function(e){
       if(b.classList.contains('addmini')) b.textContent = all ? '✓' : '+';
       else { var n = +(b.dataset.n || 1); b.innerHTML = (all ? 'In slip' : '+ Add') + (n > 1 ? ' <small>' + n + ' legs</small>' : ''); } });
   }
-  // a slip key this page has no priced leg for (added in the builder: an under, a game line, a deep rung): shown by name, removable, not priced here
   function unkRow(k){ var p = k.split('|'), pl = p[0] || k, m = p[1] || '', ln = +p[2]; var txt;
     if(/^Under /.test(m)) txt = m.slice(6).toLowerCase() + ' under ' + (ln - 0.5);
     else if(m === 'Anytime TD') txt = 'anytime TD'; else if(m === 'First TD') txt = 'first TD'; else if(/^\d\+ TD$/.test(m)) txt = m;
     else if(m === 'Moneyline' || m === 'Spread' || m === 'Total') txt = m.toLowerCase();
     else txt = m.toLowerCase() + (ln ? ' ' + ln + '+' : '');
     return '<li class="unk l2"><i class="hm"></i><div class="t"><b>' + esc(pl) + ' ' + esc(txt) + '</b><small>' + (SH ? 'not on this week’s board' : 'priced in the <a href="/build/" style="color:var(--ink)">builder</a>') + '</small></div><em class="o2">—</em><button type="button" class="x" data-k="' + esc(k) + '" aria-label="remove">✕</button></li>'; }
-  // owner 11/5 "bet sizing": quarter Kelly on the model's fair chance vs FanDuel's price, in units (1u = 1% of bankroll), capped at 3u for a
-  // single, 2u for two legs, 1u for three or more (the model's % is an estimate; full Kelly on an estimate overbets). Bankroll is optional.
   function stakeRow(p, decO, n){
     var bkr = 0; try { bkr = +localStorage.getItem('bs_bankroll') || 0; } catch(e){}
     var f = (p * decO - 1) / (decO - 1), cap = n >= 3 ? 1 : n === 2 ? 2 : 3, u = Math.max(0, Math.min(cap, f / 4 * 100));
     var txt = f <= 0 ? 'No bet by the model (negative EV) - fun money only' : (u < 0.1 ? 'Tiny edge - 0.1u at most' : (Math.round(u * 10) / 10) + 'u' + (u >= cap ? ' (capped)' : '') + (bkr ? ' = $' + (bkr * u / 100).toFixed(2) : ''));
     return '<div class="wide stake"><small>Suggested stake · quarter Kelly · 1u = 1% of bankroll</small><b style="color:' + (f > 0 ? 'var(--good)' : 'var(--mute)') + '">' + txt + '</b>' +
       '<span>Bankroll $<input type="number" inputmode="decimal" min="0" step="50" id="bkroll" value="' + (bkr || '') + '" placeholder="optional" style="width:90px"></span></div>'; }
-  /* 12/17: the alt-line slider - the line shows while it moves, the leg changes on letting go (a line already in the slip: back it goes) */
   document.addEventListener('input', function(ev){ var r = ev.target; if(!r || !r.matches || !r.matches('#bslipLegs input.ladr')) return; var ls = (r.getAttribute('data-ls') || '').split('\u0001'), v = ls[+r.value] || '', b = r.closest('.lad').querySelector(':scope > b'); if(b && v) b.textContent = v; r.setAttribute('aria-valuetext', v); });
   document.addEventListener('change', function(ev){ var r = ev.target; if(!r || !r.matches || !r.matches('#bslipLegs input.ladr')) return; var i0 = +r.getAttribute('data-i'), d = +r.value - i0; if(d) fade(r.closest('.lad').dataset.k, d);
     if(r.isConnected){ r.value = i0; r.dispatchEvent(new Event('input', {bubbles: true})); } });
   document.addEventListener('change', function(ev){ if(ev.target && ev.target.id === 'bkroll'){ try { localStorage.setItem('bs_bankroll', String(Math.max(0, +ev.target.value || 0))); } catch(e){} render(); } });
-  /* owner 12/1 2:34 PM: one betslip across every sport. The NFL legs are priced as before (renderNFL); then the other sports' legs
-     (sport_slip.py XJS: window.BSX) are listed under them, multiplied into the headline price and chance, and put on the FanDuel link.
-     XR is what renderNFL worked out for the NFL legs it could price on this page. Nothing here can stop the NFL slip from drawing. */
   var XR = null;
   function render(){ XR = null; renderNFL(); try { document.dispatchEvent(new CustomEvent('bs:slip')); } catch(e){} try { wPaint(); } catch(e){}
     try { var X = window.BSX; if(!X) return;
@@ -1414,14 +1227,13 @@ document.addEventListener('click', function(e){
       document.querySelectorAll('#bslip .n').forEach(function(e){ e.textContent = n; });
       var L = XR ? XR.ls.map(function(l){ var o = {id: 'nfl|' + l.k, k: l.k, sp: 'nfl', tm: l.gl ? l.gl.side : l.tm, n: l.pl, l: l.gl ? String(l.ms || '').toLowerCase() : legText(l).slice(l.pl.length + 1), p: l.p, o: am(l.o), bn: 'FanDuel', g: 'nfl|' + l.g, gk: l.gl ? (l.g || '') : l.tm + ' vs ' + l.opp, ko: l.ko || 0};
         if(l.fd && l.fd.m && l.fd.s) o.fd = [String(l.fd.m), String(l.fd.s)];
-        [['dk', 'dk'], ['hr', 'hr']].forEach(function(b){ var x = null; try { x = bookPick(l, b[0]); } catch(e){} if(x && x.s){ o[b[0]] = [String(x.s), x.o != null ? x.o : null]; if(x.sub) o[b[0] + 'x'] = x.ln; } });   /* 12/15: DraftKings / Hard Rock ids, so the slip's other-sport legs can ride the same links (sport_slip.XJS paint) */
+        [['dk', 'dk'], ['hr', 'hr']].forEach(function(b){ var x = null; try { x = bookPick(l, b[0]); } catch(e){} if(x && x.s){ o[b[0]] = [String(x.s), x.o != null ? x.o : null]; if(x.sub) o[b[0] + 'x'] = x.ln; } });
         return o; }) : [];
       X.mirror(D.week, sel.length, L, XR ? XR.dec : null, XR ? XR.fair : null, XR ? XR.same : false);
       X.paint({ul: $('#bslipLegs'), price: $('#bslipPrice'), bar: $('#bslipbar b'), send: $('#bslipSend'), note: $('#bslipNote'), others: [$('#bslipDK'), $('#bslipHR')], rerender: render,
         nfl: {count: sel.length, priced: !!XR && L.length === sel.length, legs: L, dec: XR ? XR.dec : null, fair: XR ? XR.fair : null, same: XR ? XR.same : false}});
     } catch(e){}
-    try { if(window.bsSlipGroup) bsSlipGroup($('#bslipLegs')); } catch(e){} }   /* 12/29 slipgroup.py: legs of one game sit together */
-  /* 12/28: a slip holding a line only DraftKings or Hard Rock sends (rush + rec off FanDuel's main line) is not a "FanDuel price" */
+    try { if(window.bsSlipGroup) bsSlipGroup($('#bslipLegs')); } catch(e){} }
   function BKP(ls){ var b = {}; ls.forEach(function(l){ b[l.bsrc || 0] = 1; }); var k = Object.keys(b); return k.length > 1 ? ['Price, mixed books', ''] : [['FanDuel price', 'FD '], ['DraftKings price', 'DK '], ['Hard Rock price', 'HR ']][+k[0] || 0]; }
   function renderNFL(){
     var ls = slipLegs(), others = sel.filter(function(k){ return !legFor(k); }).length; shStart();
@@ -1435,11 +1247,11 @@ document.addEventListener('click', function(e){
         + (lad ? '<span class="ln2">' + fdr + '</span>' + ladBtn(l) : '')
         + '<small>' + (over(l) ? '<em class="stx">Game over</em> · ' : '') + esc(l.tm) + ' vs ' + esc(l.opp) + (live(l) ? ' · ' + BSLV.tag(lvText(l), BSLV.q && BSLV.q(l, 'nfl')) : l.nm ? ' · <b class="nmr">no model read</b> · book ' + pc(l.bk) : ' · model ' + pc(l.p) + ' vs book ' + pc(l.bk) + ' · <i class="e ' + (l.e>=0?'up':'dn') + '">' + (l.e>=0?'+':'') + (l.e*100).toFixed(1) + '</i>') + '</small></div>'
         + '<em class="o2"' + (live(l) ? ' style="font-size:13px;color:var(--mute)">live' : '>' + (l.bsrc ? '<i class="bsb">' + (l.bsrc === 1 ? 'DK' : 'HR') + '</i> ' : l.src === 'cons' ? 'Mkt ' : '') + am(l.o)) + '</em><button class="x" type="button" data-k="' + esc(l.k) + '" aria-label="remove">✕</button>' + tdSw(l) + (live(l) ? '' : whyBlock(l)) + '</li>'; }).join('')
-      + (SH && window.bsSlip.mergeUI ? window.bsSlip.mergeUI(sel) : '') + sel.filter(function(k){ return !legFor(k); }).map(unkRow).join('');   // owner 10/28: builder-only legs are listed by name, so the slip reads the same on every page
+      + (SH && window.bsSlip.mergeUI ? window.bsSlip.mergeUI(sel) : '') + sel.filter(function(k){ return !legFor(k); }).map(unkRow).join('');
     var bls = bookLegs(ls), implied = ls.length - bls.length;
     var SP = slipDec(ls), bookDec = SP.d, bookP = 1/bookDec;
     var ind = ls.reduce(function(a,l){ return a*l.p; }, 1), fair = joint(ls), ev = fair*bookDec - 1;
-    var Q = shQuote(ls); if(Q){ SP.d = Q.dec; if(SP.same !== Q.same) SP.rng = null; SP.same = Q.same; bookDec = Q.dec; bookP = 1/bookDec; fair = Q.p; ev = fair*bookDec - 1; }   // 12/5: the Parlay Builder's own price and chance
+    var Q = shQuote(ls); if(Q){ SP.d = Q.dec; if(SP.same !== Q.same) SP.rng = null; SP.same = Q.same; bookDec = Q.dec; bookP = 1/bookDec; fair = Q.p; ev = fair*bookDec - 1; }
     var sameGame = {}; ls.forEach(function(l){ sameGame[l.g] = (sameGame[l.g]||0) + 1; }); var sgp = Object.keys(sameGame).filter(function(g){ return sameGame[g] > 1; });
     var PB = BKP(ls);
     var __bpm =
@@ -1448,7 +1260,6 @@ document.addEventListener('click', function(e){
       '<div><small>Edge</small><b class="' + (fair-bookP>=0?'up':'dn') + '">' + (fair-bookP>=0?'+':'') + ((fair-bookP)*100).toFixed(1) + ' pts</b></div>' +
       '<div><small>EV per $1</small><b class="' + (ev>=0?'up':'dn') + '">' + (ev>=0?'+':'') + '$' + ev.toFixed(2) + '</b></div>' +
       '<div class="wide"><small>Payout on $10 at ' + (SP.same ? 'about that price' : 'the FanDuel price') + '</small><b>$' + (10*bookDec).toFixed(2) + '</b></div>' + stakeRow(fair, bookDec, ls.length) + bookRow(ls, bookDec);
-    /* owner 11/28 9:12 PM: the betslip sheet's look - the price and the model's chance up top, the full table under More numbers */
     $('#bslipPrice').innerHTML = '<div><small>' + PB[0] + '</small><b>' + (SP.same ? '\u2248 ' : '') + decToAm(bookDec) + '</b><span>' + (SP.same ? 'same-game estimate · legs multiply to ' + decToAm(SP.mult) : ls.length === 1 ? 'this leg' : 'legs multiplied') + '</span></div><div><small>Model</small><b>' + pc(fair) + '</b><span>to hit · fair ' + toAm(fair) + ' · edge <i class="e ' + (fair-bookP>=0?'up':'dn') + '">' + (fair-bookP>=0?'+':'') + ((fair-bookP)*100).toFixed(1) + '</i></span></div>';
     var LVL = ls.filter(live); if(LVL.length){ $('#bslipPrice').innerHTML = BSLV.tiles(LVL.length); __bpm = '<div class="wide"><span>' + esc(BSLV.note(LVL.map(lvText))) + '</span></div>'; }
     var __bpmb = $('#bslipPriceMore'); if(__bpmb) __bpmb.innerHTML = __bpm;
@@ -1462,16 +1273,13 @@ document.addEventListener('click', function(e){
     var fg = {}; ls.forEach(function(l){ if(l.m === 'First TD') fg[l.g] = (fg[l.g]||0)+1; }); if(Object.keys(fg).some(function(g){ return fg[g] > 1; })) flags.push('two First TD legs in the same game can never both hit');
     ls.forEach(function(l){ if(l.m === 'First TD' && ls.some(function(x){ return x.m === 'Anytime TD' && x.pl === l.pl; })) flags.push(l.pl + ' first TD already implies his anytime TD - FanDuel will not pay for both'); });
     $('#bslipFlags').innerHTML = flags.map(function(f){ return '⚠ ' + esc(f); }).join('<br>');
-    $('#bslipbar b').textContent = sel.length + ' leg' + (sel.length>1?'s':'') + (others ? ' · ' + ls.length + ' priced' : '') + (LVL.length ? ' · live' : ' · ' + PB[1] + (SP.same ? '≈' : '') + decToAm(bookDec));   // owner 12/6 11:18 PM: no fair price on the closed slip bar (it stays inside the open slip)
+    $('#bslipbar b').textContent = sel.length + ' leg' + (sel.length>1?'s':'') + (others ? ' · ' + ls.length + ' priced' : '') + (LVL.length ? ' · live' : ' · ' + PB[1] + (SP.same ? '≈' : '') + decToAm(bookDec));
     XR = {ls: ls, dec: LVL.length ? null : bookDec, fair: LVL.length ? null : fair, same: SP.same};
     send(ls); renderSaved();
   }
   function send(ls){
     bookButton(ls, 'dk', '#bslipDK', 'DraftKings'); bookButton(ls, 'hr', '#bslipHR', 'Hard Rock'); bookNote(ls);
     var a = $('#bslipSend'), note = $('#bslipNote'), url = fdUrl(ls), missing = ls.map(lvids).filter(function(l){ return !(l.fd && l.fd.m && l.fd.s); });
-    /* 12/1 (roadmap item 5, found by tests/slip_parity.py): a leg this page cannot price - added in the Parlay Builder: a rush + rec line, an under,
-       a game line, a deep rung - was left out of the FanDuel link while the note still read "2 of 2 legs". A partial slip is never sent
-       without a word: with such a leg on the slip the button goes to the Parlay Builder, which holds the same slip and prices all of it. */
     var oth = sel.filter(function(k){ return !legFor(k); }).length;
     if(oth && SH){ a.setAttribute('aria-disabled', 'true'); a.href = '#'; if(a.getAttribute('data-whole')){ a.removeAttribute('data-whole'); a.setAttribute('target', '_blank'); }
       note.textContent = oth + ' of your ' + sel.length + ' legs ' + (oth === 1 ? 'is' : 'are') + ' not on this week’s board. Take ' + (oth === 1 ? 'it' : 'them') + ' out to send the slip.'; return; }
@@ -1491,18 +1299,13 @@ document.addEventListener('click', function(e){
       save(); render(); if(!all){ var bar = $('#bslipbar'); bar.classList.remove('pulse'); void bar.offsetWidth; bar.classList.add('pulse'); } return; }
     var wf = ev.target.closest('#bslipLegs .wf'); if(wf){ var li = wf.closest('li'), w = li && li.querySelector('.why'); if(w) w.hidden = !w.hidden; return; }
     var fb = ev.target.closest('#bslipLegs .lad button'); if(fb){ fade(fb.closest('.lad').dataset.k, +fb.dataset.d); return; }
-    var mg = ev.target.closest('#bslipLegs .mrg[data-m]'); if(mg && window.bsSlip && bsSlip.merged){ sel = bsSlip.merged(sel, mg.getAttribute('data-m')); save(); render(); return; }   // 12/28: rushing + receiving as one leg (slipdrawer.py merges)
+    var mg = ev.target.closest('#bslipLegs .mrg[data-m]'); if(mg && window.bsSlip && bsSlip.merged){ sel = bsSlip.merged(sel, mg.getAttribute('data-m')); save(); render(); return; }
     var tb = ev.target.closest('#bslipLegs .tdsw button'); if(tb){ if(!tb.disabled && tb.getAttribute('aria-pressed') !== 'true') tdSwap(tb.dataset.k, tb.dataset.to); return; }
     var pf = ev.target.closest('.bestslip .wf'); if(pf){ ev.preventDefault(); ev.stopPropagation(); var box = pf.closest('.bestslip'), ex = box.querySelector('.wfnote');
       if(ex && ex.dataset.for === pf.dataset.p){ ex.remove(); return; } if(ex) ex.remove(); var nd = document.createElement('div'); nd.className = 'wfnote'; nd.dataset.for = pf.dataset.p || ''; nd.innerHTML = '<b>' + esc(pf.dataset.p || 'Flag') + ':</b> ' + esc(pf.dataset.f || pf.title || ''); box.appendChild(nd); return; }
     var x = ev.target.closest('#bslipLegs .x'); if(x){ sel = sel.filter(function(k){ return k !== x.dataset.k; }); save(); render(); }
   });
   document.addEventListener('keydown', function(ev){ if(ev.key !== 'Enter' && ev.key !== ' ') return; var t = ev.target; if(t && t.classList && t.classList.contains('wf')){ ev.preventDefault(); t.click(); } });
-  // ---- target-price fader (same rule as the builder): one rung per ladder so the slip's FanDuel price lands near the target, best edge among the ways to get there ----
-  /* owner 12/5 11:30 PM ("the top slider should act as a teaser affecting all"): one notch moves every leg one line together - each leg with a
-     ladder (a prop's lines, a spread's or a total's alternate lines) steps the safer way to the left and the longer way to the right; a leg at
-     the end of its ladder stays there, a leg with no ladder does not move. The notches count from the slip as it was when the slider was last
-     touched; any other change (a leg in or out, a ‹ ›) starts them again from there. The price beside it is the slip's at that notch. */
   var TGT = {busy: false, base: null, last: null, s: 0};
   function teaseBase(){ var t = slipLegs().map(function(l){ var ks = started(l) ? null : ladKeys(l), i = ks ? ks.indexOf(l.k) : -1; return i >= 0 ? {k: l.k, ks: ks, i: i, g: l.g, gl: !!l.gl} : {k: l.k, ks: [l.k], i: 0, g: l.g, gl: !!l.gl}; });
     var lo = 0, hi = 0; t.forEach(function(x){ lo = Math.max(lo, x.i); hi = Math.max(hi, x.ks.length - 1 - x.i); }); return {legs: t, lo: -lo, hi: hi}; }
@@ -1513,29 +1316,22 @@ document.addEventListener('click', function(e){
     var mine = {}; b.legs.forEach(function(x){ x.ks.forEach(function(k){ mine[k] = 1; }); }); var keep = sel.filter(function(k){ return !mine[k]; });
     TGT.s = n; sel = ks.concat(keep); gsync(); TGT.busy = true; save(); render(); TGT.busy = false; TGT.last = sel.join('\n'); }
   function syncTarget(ls, bookDec, same){ var box = $('#btgt'), rg = $('#btgtRange'); if(!box || !rg) return;
-    if(!TGT.busy && TGT.last !== sel.join('\n')){ TGT.base = teaseBase(); TGT.s = 0; TGT.last = sel.join('\n'); }   // the slip changed some other way: the notches start again here
+    if(!TGT.busy && TGT.last !== sel.join('\n')){ TGT.base = teaseBase(); TGT.s = 0; TGT.last = sel.join('\n'); }
     var b = TGT.base, tl = box.querySelector('.row span'); if(tl) tl.textContent = 'Teaser · every line moves together' + (same ? ' (legs multiplied)' : '');
     if(!ls.length || !b || b.hi - b.lo < 1 || ls.some(live)){ box.hidden = true; return; } box.hidden = false;
     rg.min = String(b.lo); rg.max = String(b.hi); rg.step = '1'; rg.setAttribute('aria-label', 'teaser: move every line together');
     $('#btgtMin').textContent = 'safest ' + decToAm(teaseDec(b, b.lo)); $('#btgtMax').textContent = 'longest ' + decToAm(teaseDec(b, b.hi)); $('#btgtVal').textContent = decToAm(bookDec);
     if(!TGT.busy) rg.value = String(TGT.s); }
   (function(){ var t = null, rg = $('#btgtRange'); if(!rg) return; rg.addEventListener('input', function(){ var b = TGT.base; if(!b) return; var n = Math.round(+rg.value); $('#btgtVal').textContent = decToAm(teaseDec(b, n)); clearTimeout(t); t = setTimeout(function(){ teaseTo(n); }, 120); }); })();
-  // ---- saved slips: the same bs_slips_w<W> list the builder, the Live page and /me/ use ----
   var SLKEY = 'bs_slips_w' + D.week;
   function savedSlips(){ try{ var a = JSON.parse(localStorage.getItem(SLKEY)||'[]'); return Array.isArray(a) ? a.filter(function(x){ return x && x.id && Array.isArray(x.keys); }) : []; }catch(e){ return []; } }
   function writeSlips(a){ try{ localStorage.setItem(SLKEY, JSON.stringify(a)); }catch(e){} }
   function priceKeys(ks){ var ls = ks.map(function(k){ return legFor(k); }).filter(Boolean); if(!ls.length || ls.some(live)) return null; var bookDec = slipDec(ls).d, fair = joint(ls);
-    if(SH && ls.length === ks.length && ls.every(function(l){ return l.sh; })){ try { var q = window.bsSlip.quote(ks); if(q && q.price && !q.bad.length && q.dec > 1 && q.p > 0){ bookDec = q.dec; fair = q.p; } } catch(e){} }   // 12/5: the builder's numbers, as on the slip
+    if(SH && ls.length === ks.length && ls.every(function(l){ return l.sh; })){ try { var q = window.bsSlip.quote(ks); if(q && q.price && !q.bad.length && q.dec > 1 && q.p > 0){ bookDec = q.dec; fair = q.p; } } catch(e){} }
     return {ls: ls, missing: ks.length - ls.length, bookDec: bookDec, fair: fair, fd: fdUrl(ls)}; }
   function sameSet(a, b){ if(a.length !== b.length) return false; var m = {}; a.forEach(function(k){ m[k] = 1; }); return b.every(function(k){ return m[k]; }); }
-  // owner 11/27 8:48 PM ("Whenever saved slips bust or win they need to be immediately archived. Muddies up a users betslip"): the Saved
-  // list holds slips that can still be sent. A slip leaves it the moment it is decided (the Live page and My BetSweep mark res on the
-  // saved slip when they grade it won, lost or void) and as soon as its first game has kicked off - from then it is followed on Live
-  // and graded on My BetSweep. Kickoffs come from the legs on this page; a leg that is not on it is placed by its player's team
-  // (/data/pteam.json, read once when there is a saved slip to place). One line under the list says how many moved and where to.
   var PTM = null, PTMP = null;
   function teamKos(){ var t = {}; [].forEach.call(document.querySelectorAll('.card[data-ko]'), function(c){ var p = String(c.id).split('-'), ko = +c.dataset.ko; if(p.length === 2 && ko){ t[p[0]] = ko; t[p[1]] = ko; t[c.id] = ko; t[p[1] + '-' + p[0]] = ko;
-      /* 12/1: a moneyline leg is named by nickname ("Texans ML"), which the code-only match missed, so a saved slip holding one stayed in the list after kickoff */
       [].forEach.call(c.querySelectorAll('.hd b[data-t][title]'), function(b){ t['~' + b.getAttribute('title')] = ko; }); } }); return t; }
   function slipKo(x){ var t = teamKos(), min = null; (x.keys || []).forEach(function(k){ var l = legFor(k), ko = l && l.ko ? +l.ko : null;
       if(ko == null){ var q = String(k).split('|'), who = q[0] || '', gm = x.g && x.g[k] && x.g[k][0];
@@ -1544,7 +1340,6 @@ document.addEventListener('click', function(e){
         else if(PTM) who.split(/\s+or\s+/).forEach(function(nm){ var tk = t[PTM[nm.trim()]]; if(tk && (ko == null || tk < ko)) ko = tk; }); }
       if(ko != null && (min == null || ko < min)) min = ko; }); return min; }
   function slipShut(x){ if(x.res) return true; var ko = slipKo(x); return ko != null && Date.now() >= ko; }
-  // saved slips: legs fold into a drop-down under each row (owner 10/23: one long line was unreadable on a phone)
   var SLOPEN = {};
   function slLeg(k){ var q = String(k).split('|'), who = q[0], m = String(q[1]||''), ln = q[2];
       var what = (m==='Anytime TD'||m==='First TD'||m==='Either TD') ? m.replace('TD','touchdown').toLowerCase() : (m==='Moneyline'||m==='Spread'||m==='Total') ? m.toLowerCase() : ln + '+ ' + m.toLowerCase();
@@ -1562,7 +1357,7 @@ document.addEventListener('click', function(e){
         + '<td class="r">' + (full ? decToAm(pr.bookDec) : (x.odds ? am(x.odds) : '—')) + '</td><td class="r">' + (full ? pc(pr.fair) : '—') + '</td><td class="r e ' + (e!=null && e>=0 ? 'up' : 'dn') + '">' + (full && e!=null ? (e>=0?'+':'') + (e*100).toFixed(1) : '—') + '</td><td class="r">' + (full ? '$' + (10*pr.bookDec).toFixed(2) : '—') + '</td>'
         + '<td class="ops">' + (full && pr.fd ? '<a class="fd" href="' + esc(pr.fd) + '" target="_blank" rel="noopener">FD</a>' : (x.fd ? '<a class="fd" href="' + esc(x.fd) + '" target="_blank" rel="noopener">FD</a>' : '')) + (full && bookUrl(pr.ls, 'dk') ? '<a class="fd dk" href="' + esc(bookUrl(pr.ls, 'dk')) + '" target="_blank" rel="noopener">DK</a>' : '') + (full && bookUrl(pr.ls, 'hr') ? '<a class="fd hr" href="' + esc(bookUrl(pr.ls, 'hr')) + '" target="_blank" rel="noopener">HR</a>' : '') + '<button type="button" data-load="' + esc(x.id) + '">' + (isCur ? 'Loaded' : 'Load') + '</button><button type="button" class="del" data-del="' + esc(x.id) + '">×</button></td></tr>' + '<tr class="lgrow"' + (SLOPEN[x.id] ? '' : ' hidden') + '><td colspan="6"><ul class="sllegs">' + x.keys.map(slLeg).join('') + '</ul></td></tr>'; }).join('') + '</tbody></table>' + moved; }
   $('#bslipSave').addEventListener('click', function(){ var ks = sel.slice(); if(!ks.length){ $('#bslipNote').textContent = 'Add a leg or two first.'; return; }
-    if(window.BSX && BSX.keep && BSX.count && BSX.count()){   /* 12/1: the slip also holds another sport's legs - it is one bet, saved whole in the mixed list My BetSweep grades leg by leg (sport_slip.XJS keep) */
+    if(window.BSX && BSX.keep && BSX.count && BSX.count()){
       var xr = BSX.keep({w: D.week, nfl: ks.map(function(k){ var l = legFor(k) || {}, a = String(k).split('|'); return {lv: live(l) ? 1 : 0, k: k, n: a[0], l: a.slice(1).join(' '), p: l.p > 0 ? l.p : 0.5, o: l.o != null ? (l.o > 0 ? '+' : '') + Math.round(l.o) : null}; })});
       $('#bslipNote').textContent = xr ? 'Saved with its other-sport legs as "' + xr.name + '": it is under Other sports and mixed slips on My BetSweep.' : 'This browser would not save it.'; if(xr){ try{document.dispatchEvent(new CustomEvent('bs-said',{detail:{k:'saved'}}))}catch(e){} } return; }
     var all = savedSlips(), dup = all.filter(function(x){ return sameSet(x.keys, ks); })[0]; if(dup){ $('#bslipNote').textContent = 'Already saved as "' + (dup.name||'Slip') + '".'; renderSaved(); return; }
@@ -1572,7 +1367,6 @@ document.addEventListener('click', function(e){
     function done(){ var name = inp.value.trim() || dflt; var px = {}; ks.forEach(function(k){ var l = legFor(k); if(l && l.o != null && !live(l)) px[k] = {o: l.o, p: l.p}; });
       all.push({id: 'b' + Date.now().toString(36), name: name, keys: ks, odds: pr && !pr.missing ? +decToAm(pr.bookDec).replace('+','') : null, stake: 1, fd: pr ? pr.fd : null, fair: pr && !pr.missing ? Math.round(pr.fair*10000)/10000 : null, px: px, saved: Date.now()}); writeSlips(all); nb.remove(); renderSaved(); $('#bslipNote').textContent = 'Saved. It is on My BetSweep too, graded after the games.'; try{document.dispatchEvent(new CustomEvent('bs-said',{detail:{k:'saved'}}))}catch(e){} }
     nb.querySelector('.pri').addEventListener('click', done); inp.addEventListener('keydown', function(e){ if(e.key==='Enter') done(); if(e.key==='Escape') nb.remove(); }); nb.querySelector('.cx').addEventListener('click', function(){ nb.remove(); }); });
-  // 12/16 "Tell me if it wins" (winwatch.py): one tap saves the slip (as Save does, named for you) and turns on a push for when it cashes
   function wLegs(){ var N = sel.map(function(k){ var l = legFor(k) || {}, a = String(k).split('|'); return {sp: 'nfl', id: k, k: k, n: a[0], l: a.slice(1).join(' '), g: l.g || ''}; });
     var X = (window.BSX && BSX.legs) ? BSX.legs().map(function(l){ return {sp: l.sp, id: l.id, n: l.n, l: l.l, g: l.g}; }) : []; return N.concat(X); }
   function pLegs(){ var N = sel.map(function(k){ var l = legFor(k) || {}; return {sp: 'nfl', k: k, g: l.g || '', gl: l.gl, tm: l.tm, ko: l.ko, o: l.o}; }); return N.concat((window.BSX && BSX.legs) ? BSX.legs() : []); }
@@ -1596,7 +1390,7 @@ document.addEventListener('click', function(e){
     if(b.dataset.del){ writeSlips(savedSlips().filter(function(y){ return y.id !== b.dataset.del; })); renderSaved(); } });
   document.addEventListener('bs-account', renderSaved);
   window.addEventListener('storage', function(e){ if(e.key === SLKEY) renderSaved(); });
-  setInterval(function(){ if(savedSlips().length && !document.querySelector('#bsaved .namebox')) renderSaved(); }, 60000);   // a slip leaves the list at its kickoff without a reload
+  setInterval(function(){ if(savedSlips().length && !document.querySelector('#bsaved .namebox')) renderSaved(); }, 60000);
   $('#bslipbar').addEventListener('click', function(){ var w = $('#bslip'); w.classList.toggle('open'); $('#bslipbar').setAttribute('aria-expanded', String(w.classList.contains('open'))); });
   $('#bslipClear').addEventListener('click', function(){ sel = []; save(); try { if(window.BSX) window.BSX.clear(); } catch(e){} render(); });
   function bslipText(){ var ls = slipLegs(); if(!ls.length) return ''; var SPt = slipDec(ls), bookDec = SPt.d, fair = joint(ls); return 'BetSweep slip · Week ' + D.week + '\n' + ls.map(function(l){ return '• ' + legText(l) + ' (' + am(l.o) + ') — model ' + pc(l.p) + ' vs book ' + pc(l.bk); }).join('\n') + '\nFanDuel ' + (SPt.same ? 'about ' : '') + decToAm(bookDec) + ' · model fair ' + toAm(fair) + ' (' + pc(fair) + ')\nbetsweep.co'; }
@@ -1604,22 +1398,17 @@ document.addEventListener('click', function(e){
   $('#bslipCopy').addEventListener('click', function(){ var txt = bslipText();
     (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function(){ $('#bslipCopy').textContent = 'Copied'; setTimeout(function(){ $('#bslipCopy').textContent = 'Copy slip'; }, 1200); }).catch(function(){ window.prompt('Copy your slip', txt); }); });
   window.addEventListener('storage', function(e){ if(e.key === KEY){ load(); render(); } });
-  // owner 10/28: the slip must read the same on every page - re-read browser storage whenever this page comes back into view
-  // (a page restored from the back/forward cache keeps its old in-memory slip) and after the account sync pulls a newer copy
   function resync(){ var before = JSON.stringify(sel); load(); if(JSON.stringify(sel) !== before) render(); }
   window.addEventListener('pageshow', function(e){ if(e.persisted) resync(); });
   document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'visible') resync(); });
   window.addEventListener('focus', resync);
   document.addEventListener('bs-account', function(e){ if(e.detail && e.detail.changed) resync(); });
   load(); render(); lockGames(); setInterval(function(){ lockGames(); render(); }, 60000);
-  // 12/15: a player's row written from the page's side file (pdFill above) gets its In-slip ticks and kickoff lock like the rest
   document.addEventListener('bs:fill', function(){ markButtons(); lockGames(); });
   if(window.BSLive){ var LG = [].slice.call(document.querySelectorAll('.card[data-ko]')).map(function(c){ var p = c.id.split('-'); return {gid: c.id, a: p[0], b: p[1], ko: +c.dataset.ko, fin: c.dataset.final || ''}; });
-    sinkPlayed();   /* the reader's team comes first from the start, before the first score check answers */
+    sinkPlayed();
     window.BSLive.start(LG, applyLive); }
 })();
-
-// Player icon on player rows (owner 10/31: now his /player/ page, same tab; was ESPN news): follow it without toggling the row
 (function(){function go(e){var n=e.target.closest&&e.target.closest('.newsl');if(!n)return;if(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' ')return;e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();var h=n.getAttribute('data-href');if(h.charAt(0)==='/'){if(e.metaKey||e.ctrlKey)window.open(h,'_blank');else location.href=h;}else window.open(h,'_blank','noopener');}
 document.addEventListener('click',go,true);document.addEventListener('keydown',go,true);})();
 </script>
@@ -1651,16 +1440,7 @@ document.addEventListener('click',go,true);document.addEventListener('keydown',g
 <script>(function(){
   var btn = document.getElementById('postsl'), dlg = document.getElementById('sdlg'); if(!dlg) return;
   var $ = function(id){ return document.getElementById(id); };
-  // 11/22 (owner: "Make it easier for you to send saved betslips to social"): the same form can be opened for a list of legs handed to
-  // it - window.BSPostLegs(legs, {week, ko(gid), title, odds, done(postId), say(text)}) - which is how My BetSweep posts a saved slip
-  // without a trip through the builder. SRC is that hand-off; with none, the form posts the open slip exactly as before.
   var SRC = null;
-  /* 12/17 (owner: "I want social to be way more prominent"; plan part 3, Tailgate takes every sport): the open slip's legs from the other
-     sports (sport_slip.XJS: window.BSX) post with the NFL ones. Such a leg goes up as its own page wrote it - {id, sp, n, l, p, g, gk, ko} plus
-     pl/m/o for the code that reads NFL legs - and is graded from its sport's results file (GRADE_JS xVal), the way My BetSweep grades it. */
-  /* 12/24 (owner: "we only have a tail on Fanduel link on tailgate slips. We need hardrock and draftkings too"): the slip's own
-     DraftKings / Hard Rock ids ([id, price] and, at the book's nearest line, its number in dkx / hrx) ride on the post the way FanDuel's
-     do - {s: id, o: price, ln: the book's own number} - the shape the slip page (shortlinks.py bookBtns) already reads. */
   function bkPack(v, x){ if(!v || v[0] == null || !/^[A-Za-z0-9#_-]{1,120}$/.test(String(v[0]))) return null; var o = {s: String(v[0])}; if(v[1] != null && isFinite(+v[1])) o.o = Math.round(+v[1]); if(x != null && /^[+-]?[0-9]+(\.[0-9]+)?$/.test(String(x))) o.ln = +x; return o; }
   window.bsBkPack = bkPack;
   function xLegs(){ var a = []; try { a = window.BSX && BSX.legs ? BSX.legs() : []; } catch(e){ a = []; }
@@ -1669,14 +1449,9 @@ document.addEventListener('click',go,true);document.addEventListener('keydown',g
         fd: f && f[0] && f[1] ? {m: String(f[0]), s: String(f[1])} : null, dk: bkPack(l.dk, l.dkx), hr: bkPack(l.hr, l.hrx)}; }); }
   function legsNow(){ return SRC ? SRC.legs : (window.bsSlipLegs ? window.bsSlipLegs() : []).concat(xLegs()); }
   function koOf(l){ if(l && l.x) return l.ko ? +l.ko : null; var g = l && l.g; return SRC && SRC.ko ? SRC.ko(g) : (window.bsGameKo ? window.bsGameKo(g) : null); }
-  /* a sport page's slip shows the NFL legs but cannot post them (their games and FanDuel numbers are the Parlay Builder's): the whole slip is
-     posted from there */
   function nflElsewhere(){ if(window.bsSlipLegs) return 0; try { var k = JSON.parse(localStorage.getItem('bs_slipk_w' + (+window.__BSW || 0)) || '[]'); return Array.isArray(k) ? k.length : 0; } catch(e){ return 0; } }
   function msg(t, err){ var m = $('sdM'); m.textContent = t || ''; m.className = 'msg' + (err ? ' err' : ''); }
   if(btn) btn.addEventListener('click', function(){ if(nflElsewhere()){ location.href = '/build/#do=post'; return; } SRC = null; $('sdF').value = ''; openForm(); });
-  /* owner 11/29 6:49 PM: "when you post slips on Social page you can also import Fanduel link". Only FanDuel's own share link is taken
-     (https://[xx.]sportsbook.fanduel.com/addToBetslip?...shareCode=<4-16 letters/digits>), and only its code is kept - the card rebuilds the
-     link from it, as for a saved slip's code. Anything else in the box is refused with a plain message. */
   function fdCode(v){ v = String(v || '').trim(); if(!v) return ''; var m = /^https:\/\/(?:[a-z]{2}\.)?sportsbook\.fanduel\.com\/addToBetslip\?(?:[^#\s]*&)?shareCode=([A-Za-z0-9]{4,16})(?:&[^#\s]*)?$/.exec(v); return m ? m[1] : null; }
   window.BSPostLegs = function(ls, opt){ opt = opt || {}; SRC = {legs: ls || [], ko: opt.ko, week: opt.week, done: opt.done, say: opt.say, sc: /^[A-Za-z0-9]{4,16}$/.test(opt.sc || '') ? opt.sc : null};
     $('sdT').value = opt.title || ''; $('sdO').value = opt.odds ? ((+opt.odds > 0 ? '+' : '') + (+opt.odds)) : ''; $('sdF').value = SRC.sc ? 'https://sportsbook.fanduel.com/addToBetslip?shareCode=' + SRC.sc : ''; openForm(); };
@@ -1684,9 +1459,6 @@ document.addEventListener('click',go,true);document.addEventListener('keydown',g
   function packLegs(ls){ return ls.map(function(l){ if(l.x){ var xr = {k: l.k, id: l.id, sp: l.sp, pl: l.pl, m: l.m, n: l.n, l: l.l, p: l.p, o: l.o, g: l.g, gk: l.gk, ko: l.ko, fd: l.fd}; if(l.dk) xr.dk = l.dk; if(l.hr) xr.hr = l.hr; return xr; }
       return {k: l.pl + '|' + l.m + '|' + Math.round(l.ln || 1), pl: l.pl, m: l.m, ms: l.ms, ln: l.ln, o: l.o, g: l.g, tm: l.tm, opp: l.opp,
       fd: l.fd && l.fd.m && l.fd.s ? {m: l.fd.m, s: l.fd.s} : null, gl: l.gl ? {k: l.gl.k, side: l.gl.side} : null, ko: koOf(l), ob: l.ob ? 1 : undefined}; }); }
-  /* 12/26 (owner: people can't post "the exact same bet twice", "it needs to say user so and so already posted on tailgate"): the database
-     decides what the same bet is and refuses it (sql/social_v6_no_repeats.sql). The form asks when it opens (feed_dup), and says the same thing if
-     the insert is refused. Until that SQL is run the question errors and the form works as before. */
   var dupN = 0;
   function dupMsg(t, id){ msg(t + (id ? '. ' : '.'), true); $('sdGo').disabled = true; if(!id) return;
     var a = document.createElement('a'); a.href = '/b/?p=' + (+id); a.textContent = /^You /.test(t) ? 'See your slip' : 'See it and tail it'; a.style.cssText = 'display:inline-block;padding:10px 0;color:inherit;font-weight:700;text-decoration:underline'; $('sdM').appendChild(a); }
@@ -1695,22 +1467,19 @@ document.addEventListener('click',go,true);document.addEventListener('keydown',g
   function openForm(){
     var A = window.bsAccount; var ls = legsNow();
     if(!ls.length){ alertish('Add some legs first.'); return; }
-    // a slip handed over from a list has no betslip on the page to look at, so the form says what is about to go up
     var L = $('sdL'); if(L){ L.hidden = !SRC; L.textContent = SRC ? ls.length + ' leg' + (ls.length === 1 ? '' : 's') + ': ' + ls.slice(0, 4).map(legLine).join('; ') + (ls.length > 4 ? '; and ' + (ls.length - 4) + ' more' : '') : ''; }
-    // a slip read from a screenshot on Social (bs_postnow): the price on the picture is offered only while the slip is exactly those legs
     try{ var pn = JSON.parse(sessionStorage.getItem('bs_postnow') || 'null'), ks = ls.map(function(l){ return l.pl + '|' + l.m + '|' + Math.round(l.ln || 1); }).sort();
       if(pn && pn.odds && Date.now() - (+pn.t || 0) < 30 * 60e3 && !$('sdO').value && pn.keys && pn.keys.length === ks.length && pn.keys.every(function(k, i){ return k === ks[i]; })) $('sdO').value = (pn.odds > 0 ? '+' : '') + pn.odds; }catch(e){}
     if(!A || !A.client){ alertish('Accounts are not available right now.'); return; }
-    if(!A.user){ var s = document.querySelector('#bsacct button'); if(s) s.click(); return; }   // opens the sign-in dialog
+    if(!A.user){ var s = document.querySelector('#bsacct button'); if(s) s.click(); return; }
     var started = ls.filter(function(l){ var k0 = koOf(l); return k0 && Date.now() >= k0; });
     msg(started.length ? 'Remove the legs from games that already started first.' : '', !!started.length);
-    $('sdH').textContent = '…'; A.client.from('feed_profiles').select('handle').eq('user_id', A.user.id).then(function(q){ var h = q && q.data && q.data[0] && q.data[0].handle;   // 11/16: the name the account chose (sql/social_v4.sql), else the assigned one
+    $('sdH').textContent = '…'; A.client.from('feed_profiles').select('handle').eq('user_id', A.user.id).then(function(q){ var h = q && q.data && q.data[0] && q.data[0].handle;
       if(h){ $('sdH').textContent = '@' + h; return; } return A.client.rpc('feed_handle', {u: A.user.id}).then(function(r){ $('sdH').textContent = r.data ? '@' + r.data : '(assigned when you post)'; }); }, function(){ $('sdH').textContent = '(assigned when you post)'; });
     $('sdGo').disabled = !!started.length; dlg.hidden = false; $('sdT').focus();
     dupN++; if(!started.length) dupAsk(A, ls);
   }
   function alertish(t){ if(SRC && SRC.say){ SRC.say(t); return; } var f = document.getElementById('flags') || document.getElementById('bslipFlags') || document.getElementById('bslipNote'); if(f){ f.innerHTML = '⚠ ' + t; } }
-  // same list and normalisation as feed_clean() in the SQL: instant feedback here, the server has the final say
   var BAD1 = ['fuck','fck','fuk','fvck','phuck','shit','cunt','bitch','asshole','pussy','whore','slut','nigg','retard','kike','chink','wetback','tranny','dyke','twat','jizz','rape','nazi','hitler','porn','blowjob','handjob','motherf','bastard','douche','wank','bollock','arsehole','pedo','paedo'];
   var BAD2 = ['ass','damn','piss','tit','hoe','sex','anal','nig','fag','coon','dick','cock','cum','spic','cox'];
   function clean(t){ if(!t) return true; var n = t.toLowerCase(); var L = {'0':'o','1':'i','3':'e','4':'a','5':'s','7':'t','8':'b','@':'a','$':'s','!':'i','|':'l'}; n = n.replace(/[01345789@$!|]/g, function(c){ return L[c] || c; }).replace(/[^a-z ]/g, '');
@@ -1718,19 +1487,18 @@ document.addEventListener('click',go,true);document.addEventListener('keydown',g
     for(i = 0; i < BAD2.length; i++) if(new RegExp('(^|\\s)' + BAD2[i] + 's?(\\s|$)').test(n)) return false; return true; }
   $('sdX').addEventListener('click', function(){ dlg.hidden = true; });
   dlg.addEventListener('click', function(e){ if(e.target === dlg) dlg.hidden = true; });
-  // 12/14: on the Parlay Builder the legs' FanDuel ids come in its quick file (window.__BSQ); a post tapped before it lands waits for it once
   var qWait = 0;
   $('sdGo').addEventListener('click', function(){
     if(!SRC && !qWait && window.bsQuickIn && window.__BSQ && !(window.__BS || {}).__quick){ qWait = 1; window.bsQuickIn(function(){ $('sdGo').click(); }); return; } qWait = 0;
     var A = window.bsAccount, ls = legsNow(); if(ls.length > 25){ msg('Tailgate posts take up to 25 legs - this slip has ' + ls.length + '.', true); return; } var h = ($('sdH').textContent || '').replace(/^@/, ''), t = $('sdT').value.trim(), o = $('sdO').value.trim().replace(/[^0-9+-]/g, '');
-    if(!/^[A-Za-z0-9_.]{2,20}$/.test(h)) h = 'sweeper';   // the server assigns the real one on insert
+    if(!/^[A-Za-z0-9_.]{2,20}$/.test(h)) h = 'sweeper';
     if(!clean(t)){ msg('Keep the title clean - that one will not post.', true); return; }
     var odds = o ? parseInt(o, 10) : null; if(o && (isNaN(odds) || Math.abs(odds) < 100)){ msg('Price looks off - use American odds like +650 or -120.', true); return; }
     var kos = ls.map(koOf).filter(Boolean);
     if(!kos.length || ls.some(function(l){ return l.x && !l.ko; })){ msg('Could not read the start times for these legs.', true); return; }
     var legs = packLegs(ls);
     var fc = fdCode($('sdF').value); if(fc === null){ msg('That is not a FanDuel share link - copy it from FanDuel\'s betslip (Share), like https://sportsbook.fanduel.com/addToBetslip?shareCode=…', true); return; }
-    var sc = fc || (SRC && SRC.sc) || ''; if(sc && legs.length) legs[0].sc = sc;   // 11/25: the poster's own FanDuel share code rides on the first leg (no new column); the feed rebuilds the link from it
+    var sc = fc || (SRC && SRC.sc) || ''; if(sc && legs.length) legs[0].sc = sc;
     if(odds == null && ls.some(function(l){ return !l.o; })){ msg('Type the price your book gave for the whole slip - a leg BetSweep has no line for has no price of its own.', true); return; }
     var dec = ls.reduce(function(a, l){ return l.o ? a * (l.o > 0 ? 1 + l.o / 100 : 1 + 100 / -l.o) : a; }, 1);
     var row = {handle: h, title: t || null, week: ((SRC && SRC.week) || (window.__BS || {}).week || (window.__BSL || {}).week || +window.__BSW || null), legs: legs, fd_odds: odds != null ? odds : Math.round(dec >= 2 ? (dec - 1) * 100 : -100 / (dec - 1)),
@@ -1740,8 +1508,8 @@ document.addEventListener('click',go,true);document.addEventListener('keydown',g
       $('sdGo').disabled = false;
       if(r.error){ var em = r.error.message || '', ec = r.error.code || ''; if(r.error.hint === 'feed_dup'){ dupMsg(em, r.error.details); return; } msg((ec === '42P01' || ec === 'PGRST205') ? 'Tailgate is still being set up - try again soon.' : /title_check/.test(em) ? 'That title is too long (60 characters max).' : /legs_check/.test(em) ? 'Tailgate posts take 1 to 25 legs.' : /fd_odds_check/.test(em) ? 'That price looks off - check the odds.' : 'Could not post: ' + em + (ec ? ' (' + ec + ')' : ''), true); try{ console.error('feed post', r.error); }catch(e){} return; }
       var pid = (r.data && r.data[0] && r.data[0].id) || '';
-      try{document.dispatchEvent(new CustomEvent('bs-said',{detail:{k:'posted'}}))}catch(e){}   /* 12/23 slipsaid.py: the "Bet posted to Tailgate" pill, kept across the page change that follows */
-      if(SRC && SRC.done){ var d0 = SRC.done; msg('Posted to Tailgate.'); setTimeout(function(){ dlg.hidden = true; msg(''); d0(pid); }, 700); return; }   // My BetSweep: stay here, the slip's row says it is on Tailgate
+      try{document.dispatchEvent(new CustomEvent('bs-said',{detail:{k:'posted'}}))}catch(e){}
+      if(SRC && SRC.done){ var d0 = SRC.done; msg('Posted to Tailgate.'); setTimeout(function(){ dlg.hidden = true; msg(''); d0(pid); }, 700); return; }
       msg('Posted! Opening Tailgate…'); setTimeout(function(){ location.href = '/social/#p' + pid; }, 600);
     });
   });
@@ -1750,10 +1518,7 @@ document.addEventListener('click',go,true);document.addEventListener('keydown',g
   var btn = document.getElementById('shortl'); if(!btn) return;
   function flags(t){ var f = document.getElementById('flags') || document.getElementById('bslipFlags'); if(f){ f.innerHTML = t; } }
   function code(){ var a = 'abcdefghjkmnpqrstuvwxyz23456789', s = ''; var r = new Uint32Array(6); (window.crypto || {}).getRandomValues ? crypto.getRandomValues(r) : r.forEach(function(_, i){ r[i] = Math.floor(Math.random() * 1e9); }); for(var i = 0; i < 6; i++) s += a[r[i] % a.length]; return s; }
-  function bk(l, b){ var x = l.bks && l.bks[b], a = l.ba && l.ba[b]; if(x && x.s) return {s: x.s, o: x.o}; if(a && a.s) return {s: a.s, o: a.o, ln: a.ln}; return null; }   // DraftKings / Hard Rock ids (owner 10/30)
-  // 12/4: on the Parlay Builder the other books' ids arrive in its second data file (build_builder.py _page_split, phase 2). A tap made
-  // before that file is in waits for it (up to three seconds), so the short link carries the DraftKings / Hard Rock ids as before.
-  // 12/14: and the FanDuel ids, which arrive in its quick file (window.__BSQ) - first, so this rarely waits for them
+  function bk(l, b){ var x = l.bks && l.bks[b], a = l.ba && l.ba[b]; if(x && x.s) return {s: x.s, o: x.o}; if(a && a.s) return {s: a.s, o: a.o, ln: a.ln}; return null; }
   function booksIn(cb){ var B = window.__BS, n = 0; (function t(){ if(!B || ((!window.__BSM || B.__more) && (!window.__BSQ || B.__quick)) || n++ >= 10) return cb(); setTimeout(t, 300); })(); }
   btn.addEventListener('click', function(){ booksIn(go); });
   function go(){

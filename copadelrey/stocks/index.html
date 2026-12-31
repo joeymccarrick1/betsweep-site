@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script>/* owner 12/17: no page zoom on iPhone. Safari zooms in when a box under 16px gets a tap; maximum-scale stops that, and iOS still lets you pinch-zoom (Android left as is: it never zooms on a tap, and there the setting would block pinch) */try{if(/iP(hone|ad|od)/.test(navigator.platform+" "+navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)){var _vp=document.querySelector('meta[name="viewport"]');if(_vp)_vp.setAttribute("content",_vp.getAttribute("content")+", maximum-scale=1")}}catch(e){}</script>
+<script> try{if(/iP(hone|ad|od)/.test(navigator.platform+" "+navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)){var _vp=document.querySelector('meta[name="viewport"]');if(_vp)_vp.setAttribute("content",_vp.getAttribute("content")+", maximum-scale=1")}}catch(e){}</script>
 <meta name="description" content="Copa del Rey stock market: whose shooting is rising or falling over the last five games, who is on a scoring run, and his chance next.">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -22,11 +22,11 @@
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script defer src="/account.js?v=a98168bb85"></script><script defer src="/risk.js?v=2c7e7711db"></script>
 <link rel="preload" href="/s/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/s/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin><title>Copa del Rey stock market: risers &amp; fallers · BetSweep</title>
 <link rel="stylesheet" href="/s/tpl-fed1394687.css">
-<style>/*LIVECSS*/
-/*BOOKSCSS*/
-/* 11/4 page weight: off-screen game cards skip layout and paint (the boards page is ~1.5 MB of markup); render mode keeps everything live for screenshots */
+<style>
+
+
 .card{content-visibility:auto;contain-intrinsic-size:auto 900px} body.render .card,.card.shooting{content-visibility:visible}
-/* 11/16: played games fold on the boards ("N games already played"); the builder has its own (details.gdone) */
+
 .grid>details.bdone{grid-column:1/-1;min-width:0;border:1px solid var(--line);border-radius:14px;background:var(--card)}
 details.bdone>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:14px;row-gap:2px;align-items:center;min-height:48px;padding:13px 18px 13px 16px;color:var(--ink)} details.bdone>summary::-webkit-details-marker{display:none}
 details.bdone>summary b{grid-column:1;font-family:var(--display);font-weight:700;font-size:18px;line-height:1.2} details.bdone>summary small{grid-column:1;color:var(--mute);font-size:13px;line-height:1.35}
@@ -34,8 +34,8 @@ details.bdone>summary::after{content:"";grid-column:2;grid-row:1 / span 2;width:
 details.bdone>.bdgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,640px),1fr));gap:22px;padding:0 10px 10px}
 body.compact details.bdone>.bdgrid{grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:14px}
 
-.bestslip .bprk{display:inline-block;margin-left:4px;font-family:var(--display);font-weight:700;font-size:11px;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--warn);color:var(--warn);border-radius:999px;padding:0 6px;vertical-align:1px;white-space:nowrap} .bestslip .bpproj{font-family:var(--body);font-weight:500;font-size:11px;color:var(--mute);white-space:nowrap;margin-left:4px}   /* owner 11/28 step 3: the projection beside the line */
-/*SLIP2*/ /* ---- owner 11/28 9:12 PM: the slip looks like the betslip sheet on every page (slipdrawer.py's look), and the extras fold away ---- */
+.bestslip .bprk{display:inline-block;margin-left:4px;font-family:var(--display);font-weight:700;font-size:11px;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--warn);color:var(--warn);border-radius:999px;padding:0 6px;vertical-align:1px;white-space:nowrap} .bestslip .bpproj{font-family:var(--body);font-weight:500;font-size:11px;color:var(--mute);white-space:nowrap;margin-left:4px}   
+ 
 :is(.slipwrap .panel.slip,aside.bslip){background:var(--bg);border-color:var(--line)} aside.bslip > .slipbar{background:var(--bg)}
 :is(.slipwrap .panel.slip,aside.bslip) > h2{border-bottom:0;display:flex;align-items:center;gap:10px;padding:12px 14px 10px;font-family:var(--brand,"Barlow",sans-serif);font-style:italic;font-weight:800;font-size:22px;letter-spacing:-.01em;text-transform:none;color:var(--ink)}
 :is(.slipwrap .panel.slip,aside.bslip) > .price:not(:empty){display:grid;grid-template-columns:1fr 1fr;gap:0;margin:12px 14px 10px;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
@@ -46,7 +46,7 @@ body.compact details.bdone>.bdgrid{grid-template-columns:repeat(auto-fill,minmax
 :is(.slipwrap .panel.slip,aside.bslip) i.e.up{color:var(--good)} :is(.slipwrap .panel.slip,aside.bslip) i.e.dn{color:var(--bad)}
 :is(.slipwrap .panel.slip,aside.bslip) > .tgt{margin:0 14px 10px;padding:8px 12px 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
 :is(:is(.slipwrap .panel.slip,aside.bslip),aside.bslip) > ul.legs2{margin:0 14px 10px;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
-/* 12/28: a rushing and a receiving leg as one rush + rec leg (slipdrawer.py merges); .bsb = the book a price is from when it is not FanDuel */
+
 :is(:is(.slipwrap .panel.slip,aside.bslip),aside.bslip) > ul.legs2 > li.mrgh{border:1px dashed var(--good,#1f9d55);border-radius:10px;background:color-mix(in srgb,var(--good,#1f9d55) 8%,transparent);margin:6px 0}
 :is(:is(.slipwrap .panel.slip,aside.bslip),aside.bslip) > ul.legs2 > li .mrg{flex:none;font:700 13px/1 var(--display);letter-spacing:.04em;text-transform:uppercase;min-height:40px;padding:9px 12px;border-radius:999px;border:1.5px solid var(--good,#1f9d55);background:none;color:var(--good,#1f9d55);cursor:pointer}
 i.bsb{font-style:normal;font-size:12px;font-weight:600;color:var(--mute)}
@@ -57,7 +57,7 @@ i.bsb{font-style:normal;font-size:12px;font-weight:600;color:var(--mute)}
 :is(:is(.slipwrap .panel.slip,aside.bslip),aside.bslip) > ul.legs2 > li.l2 > .t > b{display:block;font-weight:600;font-size:15px;line-height:1.25;color:var(--ink)}
 :is(:is(.slipwrap .panel.slip,aside.bslip),aside.bslip) > ul.legs2 > li.l2 > .t > small{display:block;color:var(--mute);font-size:12.5px;line-height:1.3}
 :is(:is(.slipwrap .panel.slip,aside.bslip),aside.bslip) > ul.legs2 > li.l2 > .t > .ln2{display:flex;align-items:center;gap:6px;margin:2px 0}
-:is(.slipwrap .panel.slip,aside.bslip) .tdsw{flex-basis:100%;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin:0 6px 2px 36px}   /* owner 12/17 4:15 PM: a TD leg switches between anytime, first TD, 2+ and 3+ right in the slip */
+:is(.slipwrap .panel.slip,aside.bslip) .tdsw{flex-basis:100%;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin:0 6px 2px 36px}   
 :is(.slipwrap .panel.slip,aside.bslip) .tdsw button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0;height:40px;box-sizing:border-box;padding:0 4px;border:1px solid var(--line);border-radius:18px;background:transparent;color:var(--ink);font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.02em;line-height:1.05;cursor:pointer;white-space:nowrap}
 :is(.slipwrap .panel.slip,aside.bslip) .tdsw button i{font-style:normal;font-weight:600;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
 :is(.slipwrap .panel.slip,aside.bslip) .tdsw button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg);cursor:default} :is(.slipwrap .panel.slip,aside.bslip) .tdsw button[aria-pressed="true"] i{color:inherit;opacity:.75}
@@ -74,7 +74,7 @@ i.bsb{font-style:normal;font-size:12px;font-weight:600;color:var(--mute)}
 :is(.slipwrap .panel.slip,aside.bslip) > .acts.tools2{display:flex;flex-wrap:wrap;gap:8px;padding:4px 14px 12px}
 :is(.slipwrap .panel.slip,aside.bslip) > .acts.tools2 > button,:is(.slipwrap .panel.slip,aside.bslip) > .acts.tools2 > a{text-decoration:none;flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 12px;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font-family:var(--display);font-weight:700;font-size:13.5px;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;cursor:pointer}
 :is(:is(.slipwrap .panel.slip,aside.bslip),aside.bslip) > .acts.tools2 > .save2{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-aside.bslip .bswatch{display:flex;align-items:center;justify-content:center;gap:7px;width:calc(100% - 28px);margin:2px 14px 12px;padding:11px 8px;border-radius:10px;border:1.5px solid var(--ink);background:none;color:var(--ink);font:700 14px/1 var(--display);letter-spacing:.03em;cursor:pointer} aside.bslip .bswatch[hidden]{display:none} aside.bslip .bswatch.on{border-color:#1f9d55;color:#1f9d55;background:color-mix(in srgb,#1f9d55 12%,transparent)}   /* 12/16 Tell me if it wins */
+aside.bslip .bswatch{display:flex;align-items:center;justify-content:center;gap:7px;width:calc(100% - 28px);margin:2px 14px 12px;padding:11px 8px;border-radius:10px;border:1.5px solid var(--ink);background:none;color:var(--ink);font:700 14px/1 var(--display);letter-spacing:.03em;cursor:pointer} aside.bslip .bswatch[hidden]{display:none} aside.bslip .bswatch.on{border-color:#1f9d55;color:#1f9d55;background:color-mix(in srgb,#1f9d55 12%,transparent)}   
 :is(:is(.slipwrap .panel.slip,aside.bslip),aside.bslip) > .acts.tools2 > #postsl{border-color:var(--red)}
 :is(.slipwrap .panel.slip,aside.bslip) > .sweepv{margin:0 14px 10px}
 :is(.slipwrap .panel.slip,aside.bslip) > details.more2{margin:0 14px 8px;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
@@ -87,11 +87,10 @@ aside.bslip .bswatch{display:flex;align-items:center;justify-content:center;gap:
 :is(.slipwrap .panel.slip,aside.bslip) > details.more2 > .price{border-top:1px solid var(--line);border-bottom:0}
 :is(.slipwrap .panel.slip,aside.bslip) > details.more2 > .saved{border-top:1px solid var(--line)} :is(.slipwrap .panel.slip,aside.bslip) > details.more2 > .saved > h3{display:none}
 :is(.slipwrap .panel.slip,aside.bslip) > details.more2 > .note{padding:8px 12px;margin:0;font-size:12px;color:var(--mute);border-top:1px solid var(--line)} :is(.slipwrap .panel.slip,aside.bslip) > details.more2 > .note:empty{display:none}
-:is(.slipwrap .panel.slip,aside.bslip) > *{box-sizing:border-box;align-self:stretch;justify-self:stretch;flex:1 1 100%;min-width:0} :is(.slipwrap .panel.slip,aside.bslip) > .tgt,:is(.slipwrap .panel.slip,aside.bslip) > details.more2{display:block;width:auto} :is(.slipwrap .panel.slip,aside.bslip) > h2 > .n{display:none} :is(.slipwrap .panel.slip,aside.bslip) > .tgt .ends span:nth-child(2){display:none} @media (max-width:900px){ .slipwrap.open .panel.slip > .acts.books3{flex-wrap:wrap} .slipwrap.open .panel.slip > .acts.books3 #savepin{display:flex !important;align-items:center;justify-content:center;flex:1 1 100%;min-height:44px;border-radius:10px;background:var(--ink);border:0;color:var(--bg);font-family:var(--display);font-weight:700;font-size:14px;letter-spacing:.06em;text-transform:uppercase} .slipwrap .panel.slip > .acts.tools2 > #savesl{display:none} }   /* owner 11/14: Save on screen beside FanDuel on a phone (tests/builder_save_pop.py): the pinned one, not a second one in the tools row */
+:is(.slipwrap .panel.slip,aside.bslip) > *{box-sizing:border-box;align-self:stretch;justify-self:stretch;flex:1 1 100%;min-width:0} :is(.slipwrap .panel.slip,aside.bslip) > .tgt,:is(.slipwrap .panel.slip,aside.bslip) > details.more2{display:block;width:auto} :is(.slipwrap .panel.slip,aside.bslip) > h2 > .n{display:none} :is(.slipwrap .panel.slip,aside.bslip) > .tgt .ends span:nth-child(2){display:none} @media (max-width:900px){ .slipwrap.open .panel.slip > .acts.books3{flex-wrap:wrap} .slipwrap.open .panel.slip > .acts.books3 #savepin{display:flex !important;align-items:center;justify-content:center;flex:1 1 100%;min-height:44px;border-radius:10px;background:var(--ink);border:0;color:var(--bg);font-family:var(--display);font-weight:700;font-size:14px;letter-spacing:.06em;text-transform:uppercase} .slipwrap .panel.slip > .acts.tools2 > #savesl{display:none} }   
 
 
-/* owner 12/6 10:42 PM: a stat tile opens its deck under the tile's row - last five games against the line, the line itself (FanDuel's rungs,
-   price, the model's chance, Add) and the matchup; two pages side by side, swiped or picked by the dots */
+
 .pl .pdetail .sc[data-st]{cursor:pointer} .pl .pdetail .sc[data-st]:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .pl .pdetail .sc[data-st][aria-expanded="true"]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset}
 .pl .pdetail .sc[data-st] .sch small::after{content:"\203A";display:inline-block;margin-left:4px;opacity:.55;transition:transform .15s} .pl .pdetail .sc[data-st][aria-expanded="true"] .sch small::after{transform:rotate(90deg)}
@@ -124,7 +123,7 @@ aside.bslip .bswatch{display:flex;align-items:center;justify-content:center;gap:
 .stdk .sdkd{display:flex;justify-content:center;gap:6px;padding:0 0 9px} .stdk .sdkd button{width:22px;height:22px;border:0;background:none;padding:0;cursor:pointer;display:grid;place-items:center}
 .stdk .sdkd button i{width:7px;height:7px;border-radius:50%;background:var(--line)} .stdk .sdkd button[aria-current="true"] i{background:var(--ink)}
 .stdk .sdke{padding:14px 12px;font-size:13px;color:var(--mute)}
-/* owner 12/21: the similar-defenses page */
+
 .stdk .sdksh{margin:2px 0 4px;font-size:12.5px;line-height:1.35;color:var(--mute)} .stdk .sdksh b{color:var(--ink)}
 .stdk .sdksm{margin-top:6px} .stdk .sdksm div{align-items:center} .stdk .sdksm div b{white-space:nowrap;flex:none} .stdk .sdksm span small{display:block;font-size:11.5px;margin-top:1px}
 .stdk .sdkpc{display:inline-block;margin-left:6px;padding:3px 6px;border-radius:5px;font-size:12.5px;font-weight:700;background:color-mix(in srgb,var(--mute) 18%,transparent);color:var(--mute)}
@@ -144,7 +143,7 @@ aside.bslip .bswatch{display:flex;align-items:center;justify-content:center;gap:
 .stdk .sdkqs{overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:0 -12px;padding:0 12px} .stdk .sdkqs::-webkit-scrollbar{display:none} .stdk .sdkqs svg{max-width:none}
 .stdk .sdkql{margin:0 0 10px} .stdk .sdkqr{margin:8px 0 0} .stdk .sdkqf{margin:8px 0 0;font-size:11.5px}
 
-/* 12/7: the deck over the board (a sheet), its tabs and the every-line page */
+
 html.stshon{overflow:hidden}
 .stsh{position:fixed;inset:0;z-index:75;display:flex;flex-direction:column;justify-content:flex-end}
 .stsh .stshb{position:absolute;inset:0;background:rgba(5,8,12,.55)}

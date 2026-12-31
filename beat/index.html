@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script>/* owner 12/17: no page zoom on iPhone. Safari zooms in when a box under 16px gets a tap; maximum-scale stops that, and iOS still lets you pinch-zoom (Android left as is: it never zooms on a tap, and there the setting would block pinch) */try{if(/iP(hone|ad|od)/.test(navigator.platform+" "+navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)){var _vp=document.querySelector('meta[name="viewport"]');if(_vp)_vp.setAttribute("content",_vp.getAttribute("content")+", maximum-scale=1")}}catch(e){}</script>
+<script> try{if(/iP(hone|ad|od)/.test(navigator.platform+" "+navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)){var _vp=document.querySelector('meta[name="viewport"]');if(_vp)_vp.setAttribute("content",_vp.getAttribute("content")+", maximum-scale=1")}}catch(e){}</script>
 <meta name="description" content="Pick five FanDuel legs for the week and go head to head with the BetSweep model&#x27;s five. Graded Tuesday; the leaderboard keeps score all season.">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -22,8 +22,7 @@
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script defer src="/account.js?v=a98168bb85"></script><script defer src="/risk.js?v=2c7e7711db"></script>
 <link rel="preload" href="/s/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/s/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin><title>Beat the model · Week 17 · BetSweep</title>
 <style>
-/* Layout: BetSweep chalkboard. Dark navy ground with chalk play-diagram texture, cream type, one red swoosh per card.
-   One board per game, two team columns, score + script odds + weather strip up top. Dark-first; cream "paper" variant for light. */
+
 :root{
   --bg:#0e1820; --card:#152230; --chalk:#1c2b3a; --ink:#efe9da; --mute:#97a5b3; --line:#2a3b4b;
   --red:#d7332a; --redtxt:#f0594e; --red-ink:#ffffff; --cream:#efe9da;
@@ -48,7 +47,7 @@
   --good:#1f7a4d; --bad:#b3372b; --warn:#a86400;
   --s1:#141a24; --s2:#7a8699; --s3:#d7332a; --s4:#6b2d3f; --s1-ink:#efe9da; --plays:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22360%22%20height%3D%22130%22%20viewBox%3D%220%200%20360%20130%22%20fill%3D%22none%22%20stroke%3D%22rgba%2820%2C26%2C36%2C0.16%29%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%3E%0A%3Cpath%20d%3D%22M24%2018l10%2010m0-10l-10%2010M62%2088l10%2010m0-10l-10%2010M150%2020l10%2010m0-10l-10%2010M232%2096l10%2010m0-10l-10%2010M306%2026l10%2010m0-10l-10%2010M330%20100l10%2010m0-10l-10%2010M118%20112l10%2010m0-10l-10%2010%22%2F%3E%0A%3Ccircle%20cx%3D%2252%22%20cy%3D%2248%22%20r%3D%226%22%2F%3E%3Ccircle%20cx%3D%22192%22%20cy%3D%2266%22%20r%3D%226%22%2F%3E%3Ccircle%20cx%3D%22280%22%20cy%3D%2260%22%20r%3D%226%22%2F%3E%3Ccircle%20cx%3D%2296%22%20cy%3D%2226%22%20r%3D%226%22%2F%3E%3Ccircle%20cx%3D%22258%22%20cy%3D%22118%22%20r%3D%226%22%2F%3E%0A%3Cpath%20d%3D%22M52%2042C62%2022%2086%2020%20108%2016%22%20stroke-dasharray%3D%224%204%22%2F%3E%3Cpath%20d%3D%22M100%2013l9%202-5%208%22%2F%3E%0A%3Cpath%20d%3D%22M192%2060C206%2044%20222%2040%20238%2030%22%2F%3E%3Cpath%20d%3D%22M231%2027l9%202-5%208%22%2F%3E%0A%3Cpath%20d%3D%22M280%2066C270%2084%20256%2092%20240%20100%22%20stroke-dasharray%3D%224%204%22%2F%3E%3Cpath%20d%3D%22M247%2092l-8%207%2010%202%22%2F%3E%0A%3Cpath%20d%3D%22M96%2032C104%2050%20120%2060%20140%2066%22%2F%3E%3Cpath%20d%3D%22M132%2068l9-1-3-9%22%2F%3E%0A%3C%2Fsvg%3E"); color-scheme:light }
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* 12/4: no iPhone text autosizing - one card's Best Parlay came out 1.4x the others */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}   
 body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:14px;line-height:1.35;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px}
 
@@ -70,7 +69,7 @@ a{color:var(--ink)}
 .sugf{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none} .sugf::-webkit-scrollbar{display:none}
 .sugf button{flex:none;font:inherit;font-family:var(--display);font-weight:700;font-size:13.5px;letter-spacing:.05em;text-transform:uppercase;min-height:40px;padding:0 13px;border-radius:999px;border:1.5px solid var(--line);background:none;color:var(--ink);cursor:pointer} .sugf button.on{background:var(--ink);border-color:var(--ink);color:var(--bg)} .sugf i{flex:none;width:1px;background:var(--line);margin:6px 3px}
 .sugl{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px;max-height:min(62vh,540px);overflow-y:auto;-webkit-overflow-scrolling:touch}
-/* 11/17: the list scrolls inside the card; a soft fade says so instead of a row sliced in half */
+
 .sugl{padding-bottom:18px} .sugl::after{content:"";position:sticky;bottom:-18px;height:30px;margin-top:-30px;background:linear-gradient(to bottom,transparent,var(--card) 80%);pointer-events:none}
 .sugl li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:start;background:var(--chalk);border-radius:10px;padding:9px 10px 9px 12px;cursor:pointer;border:1.5px solid transparent} .sugl li:focus-visible{outline:2px solid var(--red);outline-offset:1px}
 .sugl li.on{border-color:var(--good);background:color-mix(in srgb,var(--good) 12%,var(--chalk))} .sugl li.gone{opacity:.45;cursor:not-allowed} .sugl li.none{display:block;cursor:default;color:var(--mute);font-size:13.5px;background:none;border:1.5px dashed var(--line)}
@@ -152,7 +151,6 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
   function legLi(k, opts){ var l = POOL[k]; var g = GRADES && GRADES[k]; if (!l) return '<li class="' + (g || '') + '"><div><b>' + esc(k.split('|')[0]) + '</b><small>' + esc(k.split('|').slice(1).join(' ')) + '</small></div><span></span><span></span></li>';
     return '<li class="' + (g || '') + '"><div><b>' + esc(l[1]) + '</b><small>' + esc(line(l)) + ' · ' + esc(l[2]) + ' v ' + esc(l[3]) + (g ? ' · ' + g.toUpperCase() : '') + '</small></div><span class="o">' + am(l[7]) + '</span>' + (opts && opts.rm ? '<button type="button" class="rm" data-k="' + esc(k) + '" aria-label="Remove">✕</button>' : '<span class="pc">' + Math.round(l[8] * 100) + '%</span>') + '</li>'; }
   function paintModel(){ $('btmodel').innerHTML = MODEL.map(function(k){ return legLi(k); }).join('') || '<li class="empty">No picks yet.</li>'; $('btmnote').textContent = FROZEN ? 'frozen at the first build of the week' : "this week's build"; }
-  // suggested legs (owner 11/11): beat.json "sug" = [key, pos, kick, [[stat, offense rank, defense rank], ...]], the model's most likely first
   var SUG = [], SIDE = 'over', SPOS = '';
   function rankColor(r){ var t = (r-1)/31, h, l; if(t < 0.5){ h = 140 - 95*(t/0.5); l = 0.30 + 0.08*(t/0.5); } else { h = 45 - 45*((t-0.5)/0.5); l = 0.38 - 0.10*((t-0.5)/0.5); } return 'hsl(' + Math.round(h) + ' 62% ' + Math.round(l*100) + '%)'; }
   function ruled(l){ try { var v = window.BSRisk && BSRisk.verdict ? BSRisk.verdict(l[1], l[5]) : null; return !!(v && v.level === 'block'); } catch(e){ return false; } }
@@ -161,7 +159,7 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
     var rows = SUG.filter(function(s){ var l = POOL[s[0]]; return l && !started(l) && !ruled(l) && (/^Under /.test(l[5]) ? SIDE === 'under' : SIDE === 'over') && (!SPOS || s[1] === SPOS); });
     $('btsugn').textContent = MINE.length + ' of 5 picked';
     $('btsugl').innerHTML = rows.map(function(s){ var k = s[0], l = POOL[k], u = /^Under /.test(l[5]), on = MINE.indexOf(k) >= 0, gone = !on && (minePl[l[1]] || MINE.length >= 5);
-      var mu = s[3].map(function(m){ var o = m[1], d = m[2];   // green helps this leg: an under wants the high numbers
+      var mu = s[3].map(function(m){ var o = m[1], d = m[2];
         return '<span class="mup" title="' + esc(l[2]) + ' ' + s[1] + 's rank #' + o + ' in ' + esc(m[0]) + ' produced; ' + esc(l[3]) + ' ranks #' + d + ' in ' + esc(m[0]) + ' allowed to ' + s[1] + 's"><i style="background:' + rankColor(u ? 33 - o : o) + '">' + esc(l[2]) + ' ' + s[1] + 's #' + o + '</i><u>vs</u><i style="background:' + rankColor(u ? 33 - d : d) + '">' + esc(l[3]) + ' def #' + d + '</i></span><em>' + esc(m[0]) + '</em>'; }).join('');
       return '<li class="' + (on ? 'on' : '') + (gone ? ' gone' : '') + '" data-k="' + esc(k) + '" role="button" tabindex="0" aria-pressed="' + on + '"><div class="w"><b>' + esc(l[1]) + '<i>' + s[1] + '</i></b><small>' + esc(line(l)) + '</small><small>' + esc(l[2]) + ' v ' + esc(l[3]) + (s[2] ? ' · ' + esc(s[2]) : '') + '</small></div>' +
         '<div class="n"><b>' + Math.round(l[8] * 100) + '%</b><small>' + am(l[7]) + '</small></div><div class="mu">' + mu + '<span class="ad">' + (on ? '✓ In your five' : gone ? (MINE.length >= 5 ? 'Five picked' : 'Player picked') : '+ Add') + '</span></div></li>'; }).join('') ||
@@ -173,8 +171,6 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
   $('btsugl').addEventListener('keydown', function(e){ if (e.key !== 'Enter' && e.key !== ' ') return; var li = e.target.closest('li[data-k]'); if (!li) return; e.preventDefault(); var k = li.getAttribute('data-k'); tapSug(li); var n = $('btsugl').querySelector('li[data-k="' + (window.CSS && CSS.escape ? CSS.escape(k) : k) + '"]'); if (n) n.focus(); });
   $('btsugf').addEventListener('click', function(e){ var b = e.target.closest('button'); if (!b) return; if (b.hasAttribute('data-side')) SIDE = b.getAttribute('data-side'); else SPOS = b.getAttribute('data-pos');
     [].forEach.call($('btsugf').querySelectorAll('button'), function(x){ var on = x.hasAttribute('data-side') ? x.getAttribute('data-side') === SIDE : x.getAttribute('data-pos') === SPOS; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); }); paintSug(); $('btsugl').scrollTop = 0; });
-  // owner 11/11 12:10 PM: "Make it so you can add your 5 legs from beat the model into your betslip" - the shared slip key the builder,
-  // boards and home page read (bs_slipk_w<week>); legs of games under way and ruled-out players are left out, as the builder would.
   function slipGet(){ try { var a = JSON.parse(localStorage.getItem('bs_slipk_w' + W) || '[]'); return Array.isArray(a) ? a : []; } catch(e){ return []; } }
   function slipOk(k){ var l = POOL[k]; return !!l && !started(l) && !ruled(l); }
   function paintSlipBtn(){ var b = $('btslip'); if (!b) return; var can = MINE.filter(slipOk), have = slipGet(), left = can.filter(function(k){ return have.indexOf(k) < 0; });
@@ -216,7 +212,6 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
       rows.forEach(function(r, i){ h += '<tr class="' + (r.me ? 'me' : '') + '"><td>' + (i + 1) + '</td><td>' + esc(r.name) + '</td><td class="r">' + r.hits + '</td><td class="r">' + r.weeks + '</td></tr>'; });
       if (!rows.length) h += '<tr><td colspan="4"><span class="btnote">Nobody has been graded yet - the first week grades Tuesday.</span></td></tr>';
       h += '</tbody></table><p class="btnote">' + thisWk.length + ' set' + (thisWk.length === 1 ? '' : 's') + ' of five in for week ' + W + '.</p>';
-      // owner 11/10 pick'em: weekly winners (most hits that week; ties share it) next to the model's hits that week
       var byW = {}; picks.forEach(function(p){ (byW[p.week] = byW[p.week] || []).push(p); });
       var wks = Object.keys(byW).map(Number).sort(function(a, b){ return b - a; });
       if (wks.length){ h += '<h2 style="margin-top:16px">Weekly winners <small>most hits of five · ties share the week</small></h2><table class="lb"><thead><tr><th>Week</th><th>Winner</th><th class="r">Hits</th><th class="r">Model</th><th class="r">Players</th></tr></thead><tbody>';
@@ -227,7 +222,6 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
       $('btlb').innerHTML = h; }).catch(function(){ $('btlb').innerHTML = '<p class="btnote">Leaderboard unavailable right now.</p>'; }); }
   fetch('/b/beat.json').then(function(r){ return r.json(); }).then(function(j){ DATA = j; (j.pool || []).forEach(function(l){ POOL[l[0]] = l; }); MODEL = j.model || []; SUG = j.sug || []; paintModel(); paintMine();
     try { var nm = localStorage.getItem('bs_beat_name'); if (nm) $('btname').value = nm; } catch(e){}
-    // last week's grades for the model's card when the week has turned (graded-w<W-1>) - shown under the leaderboard by the Tuesday build
     var tries = 0; (function wait(){ if (window.bsAccount && window.bsAccount.client){ loadMine(); loadLB(); window.addEventListener('bs-account', function(){ loadMine(); loadLB(); }); document.addEventListener('bs-account', function(){ loadMine(); loadLB(); }); } else if (tries++ < 40) setTimeout(wait, 250); else loadLB(); })(); });
 })();
 </script>
