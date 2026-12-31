@@ -37,7 +37,7 @@
     else { var sv = JSON.parse(sessionStorage.getItem('bs_utm') || 'null'); if(sv && sv.s === sid()) UTM = sv.u || {}; } } catch(e){ UTM = {}; }
   function send(ev, props){ try { if(off()) return; var u = uid(), p = {distinct_id: u || did, $session_id: sid(), $current_url: location.origin + path + (location.hash && !/[@=]/.test(location.hash) ? location.hash : ''), $pathname: path, $host: location.host,
       $referrer: ref || '$direct', $referring_domain: refDom, $screen_width: screen.width, $screen_height: screen.height, $viewport_width: innerWidth, $lib: 'betsweep', $process_person_profile: !!u,
-      $raw_user_agent: ua.slice(0, 500), $device_type: dev, $os: os, $browser: br, in_app: app};
+      $device_id: did, $raw_user_agent: ua.slice(0, 500), $device_type: dev, $os: os, $browser: br, in_app: app};
     for(var t in UTM) p[t] = UTM[t];
     for(var k in props) p[k] = props[k]; if(u) p.$anon_distinct_id = did;
     fetch('https://us.i.posthog.com/i/v0/e/', {method: 'POST', keepalive: true, headers: {'Content-Type': 'application/json'}, body: JSON.stringify({api_key: 'phc_xU3dRCFYRPrj7oazEdJToPqFXVfprtqV2cBFZsQmh9i3', event: ev, properties: p, timestamp: new Date().toISOString()})}).catch(function(){}); } catch(e){} }
@@ -99,7 +99,11 @@
       if(o.odds === null && box.getAttribute && box.getAttribute('data-odds')) o.odds = +box.getAttribute('data-odds') || null;
       if(box.matches && box.matches('article,.promo,.leg,.lg,li,.card,section,aside')) break; }
     return o; }
-  document.addEventListener('click', function(e){ var a = e.target && e.target.closest && e.target.closest('a[href]'); if(!a || a.__bsNudged) return;   // tgnudge.py: the replay of a held tap was already counted
+  document.addEventListener('click', function(e){ var a = e.target && e.target.closest && e.target.closest('a[href]'); if(!a) return;
+    // 12/31: tgnudge.py holds a slip's sportsbook tap behind its sheet and stops the event before it gets here, then taps the link again
+    // when the book opens. That second tap was skipped as "already counted", so no bet sent through the sheet was ever a book_tap (all 9
+    // from 12/28 to 12/30). It is counted now, once: a tap that did get here first is not counted again.
+    if(a.__bsNudged && Date.now() - (a.__bsBk || 0) < 18e5) return; a.__bsBk = a.__bsNudged ? 0 : Date.now();
     var bk = (a.getAttribute('href') || '').match(/^https?:\/\/[^\/]*(fanduel|draftkings|betmgm|caesars|espnbet|fanatics|bet365|hardrock|betrivers)\./i) || (a.getAttribute('href') || '').match(/^(hardrock):\/\//i); if(!bk) return;   /* 12/29: a Hard Rock parlay is an app link (hardrock://betslip/...), and none of those taps were counted */
     var o = slipOf(a), tc = window.bsTails && window.bsTails.code(a); if(tc) o.slip = tc;   /* 12/30: the Riding now strip and Tailgate posts were sent with no slip */
     var pm = (a.textContent || '').match(/([+-]\d{3,6})/); if(pm) o.odds = +pm[1];

@@ -755,6 +755,7 @@ window.bsPushKeep = window.bsPushKeep || (function(){
   var held = null;
   function openBook(href, tgt){ var a = held; held = null;
     if(a && document.documentElement.contains(a) && a.getAttribute('href') === href){ a.__bsNudged = 1; try { a.click(); } finally { a.__bsNudged = 0; } return tgt !== '_self'; }
+    track('book_tap', {book: {fd: 'fanduel', dk: 'draftkings', hr: 'hardrock'}[bookOf(href)] || null, kind: 'slip', slip: null, via: 'sheet'});   // no link left to tap again (back from the sign-in), so nothing else counts it
     if(tgt === '_self'){ location.href = href; return false; }
     var w = null; try { w = window.open(href, '_blank', 'noopener'); } catch(e){ w = null; }
     if(!w){ location.href = href; return false; } return true; }
