@@ -320,9 +320,10 @@ canvas{touch-action:none}
        italic number over a red brush line, midnight scoreboard tiles) and ticket rows: a slanted team-colour rail, the logo, the name in ink,
        the team's wordmark (only ever on cream), a five-bar meter, and a ticket stub that ends in a green check. Red is never a result. ---- */
     var INK = T.midnight, GO = '#17794A', PAPER = '#F6F0E2', STUB = '#FFFCF4';
-    K.ground4 = function(A){
+    K.ground4 = function(A){   /* on a story (1920 tall) the grain's tiles are turned about, so no seam shows on the bare ground above and below the card */
       x.fillStyle = T.midnight; x.fillRect(0, 0, W, H);
-      if(A.tex && A.tex.naturalWidth){ for(var ty = 0; ty < H; ty += 440) for(var tx = 0; tx < W; tx += 720) x.drawImage(A.tex, tx, ty, 720, 440); }
+      if(A.tex && A.tex.naturalWidth){ for(var ty = 0; ty < H; ty += 440) for(var tx = 0; tx < W; tx += 720){ if(H < 1800){ x.drawImage(A.tex, tx, ty, 720, 440); continue; }
+        var fx = (tx / 720) % 2, fy = (ty / 440) % 2; x.save(); x.translate(tx + (fx ? 720 : 0), ty + (fy ? 440 : 0)); x.scale(fx ? -1 : 1, fy ? -1 : 1); x.drawImage(A.tex, 0, 0, 720, 440); x.restore(); } }
       var gl = x.createRadialGradient(W - 240, 200, 0, W - 240, 200, 380); gl.addColorStop(0, rgba(T.cream, 0.17)); gl.addColorStop(1, rgba(T.cream, 0)); x.fillStyle = gl; x.fillRect(0, 0, W, 600);
       var v = x.createRadialGradient(W / 2, H * 0.4, Math.min(W, H) * 0.45, W / 2, H * 0.45, Math.max(W, H) * 0.8); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.5)'); x.fillStyle = v; x.fillRect(0, 0, W, H);
     };

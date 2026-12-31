@@ -446,6 +446,12 @@ ul.chg{list-style:none;margin:0;padding:0} ul.chg li{display:grid;grid-template-
 .gc-wpbar{display:flex;height:6px;border-radius:99px;overflow:hidden;margin-top:6px;background:var(--chalk)} .gc-wpbar i{display:block;height:100%}
 
 
+.swd{white-space:nowrap} .swd::before{content:"";display:inline-block;width:7px;height:7px;margin-right:4px;border-radius:50%;box-sizing:border-box;border:1.5px solid var(--mute);vertical-align:1px} .swd.on::before{background:var(--good);border-color:var(--good)}
+.swf{color:var(--ink);font-weight:600;white-space:nowrap}
+
+.sbar.pu i{background:var(--good)} .sbar.pd i{background:var(--warn)}
+.sbar .pm{position:absolute;top:-9px;bottom:-1px;width:2px;margin-left:-1px;border-radius:1px;background:var(--ink);box-shadow:0 0 0 1.5px var(--card)}
+
 /* 12/17: the slip line - one light row, the size of the tools row under it */
 .lvline{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;margin:0 0 10px;padding:8px 12px 8px 14px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--ink);border-radius:10px;color:var(--ink);font:inherit;font-size:14px;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .lvline[hidden]{display:none}
@@ -555,7 +561,7 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
   <div class="mast">
     <img src="/logo.png" alt="BetSweep" loading="lazy" decoding="async">
     <span class="bspth" hidden></span><style>.bsttl{display:block;position:relative;flex:none;max-width:100%;line-height:0}.bsttl svg{display:block;width:100%;height:auto;overflow:visible}.bsvh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.mast h1 b.bsttlb{display:block;margin-top:4px}</style>
-    <p>What the model likes that has not happened yet. Every tracked Week 17 leg against the live box score, with the model's chance from here. Built Wed 12/30 9:22 PM CT.</p>
+    <p>What the model likes that has not happened yet. Every tracked Week 17 leg against the live box score, with the model's chance from here. Built Wed 12/30 10:24 PM CT.</p>
   </div>
   <nav class="nav" aria-label="jump to game"><a href="/build/" class="tool">Every Bet</a> <a href="#lv-BAL-CIN">CIN·BAL</a> <a href="#lv-JAX-WAS">JAX·WAS</a> <a href="#lv-KC-LAC">LAC·KC</a> <a href="#lv-ATL-NO">ATL·NO</a> <a href="#lv-BUF-MIA">MIA·BUF</a> <a href="#lv-CAR-SEA">CAR·SEA</a> <a href="#lv-CLE-IND">CLE·IND</a> <a href="#lv-DAL-NYG">DAL·NYG</a> <a href="#lv-LA-TB">TB·LA</a> <a href="#lv-MIN-NYJ">NYJ·MIN</a> <a href="#lv-PIT-TEN">TEN·PIT</a> <a href="#lv-ARI-LV">ARI·LV</a> <a href="#lv-CHI-DET">CHI·DET</a> <a href="#lv-PHI-SF">SF·PHI</a> <a href="#lv-DEN-NE">NE·DEN</a> <a href="#lv-GB-HOU">GB·HOU</a></nav>
   
@@ -574,8 +580,8 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
  <div id="lvdrill" hidden></div>
 
 </div>
-<script src="/live/data-ccdbe16fd948.js"></script>
-<script>window.__LVM = "/live/data-1a29447c7704.js";</script>
+<script src="/live/data-b39fd52f017f.js"></script>
+<script>window.__LVM = "/live/data-dc27e5a897d0.js";</script>
 <script>
 window.BSLive = (function(){
   var ESPN = {WSH:'WAS', LAR:'LA'};
@@ -836,9 +842,10 @@ window.BSLive = (function(){
        italic number over a red brush line, midnight scoreboard tiles) and ticket rows: a slanted team-colour rail, the logo, the name in ink,
        the team's wordmark (only ever on cream), a five-bar meter, and a ticket stub that ends in a green check. Red is never a result. ---- */
     var INK = T.midnight, GO = '#17794A', PAPER = '#F6F0E2', STUB = '#FFFCF4';
-    K.ground4 = function(A){
+    K.ground4 = function(A){   /* on a story (1920 tall) the grain's tiles are turned about, so no seam shows on the bare ground above and below the card */
       x.fillStyle = T.midnight; x.fillRect(0, 0, W, H);
-      if(A.tex && A.tex.naturalWidth){ for(var ty = 0; ty < H; ty += 440) for(var tx = 0; tx < W; tx += 720) x.drawImage(A.tex, tx, ty, 720, 440); }
+      if(A.tex && A.tex.naturalWidth){ for(var ty = 0; ty < H; ty += 440) for(var tx = 0; tx < W; tx += 720){ if(H < 1800){ x.drawImage(A.tex, tx, ty, 720, 440); continue; }
+        var fx = (tx / 720) % 2, fy = (ty / 440) % 2; x.save(); x.translate(tx + (fx ? 720 : 0), ty + (fy ? 440 : 0)); x.scale(fx ? -1 : 1, fy ? -1 : 1); x.drawImage(A.tex, 0, 0, 720, 440); x.restore(); } }
       var gl = x.createRadialGradient(W - 240, 200, 0, W - 240, 200, 380); gl.addColorStop(0, rgba(T.cream, 0.17)); gl.addColorStop(1, rgba(T.cream, 0)); x.fillStyle = gl; x.fillRect(0, 0, W, 600);
       var v = x.createRadialGradient(W / 2, H * 0.4, Math.min(W, H) * 0.45, W / 2, H * 0.45, Math.max(W, H) * 0.8); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.5)'); x.fillStyle = v; x.fillRect(0, 0, W, H);
     };
@@ -991,7 +998,8 @@ window.BSLive = (function(){
       return {name: String(p.name || '').trim(), sel: String(p.sel || '').trim(), res: String(l.res || (vd ? 'Void' : '')).trim(), tm: l.tm || '', tm2: l.tm2 || '', logo: l.logo || '',
               nfl: String(l.sp || o.sport || 'nfl').toLowerCase() === 'nfl', mark: vd ? 'void' : 'win',
               line: l.t ? String(l.t) : (l.k ? words(l.k, l.ln) : (p.name + (p.sel ? ' ' + p.sel : '')))}; });
-    var G = window.bsGfx, T = G.T, F = G.F, W = 1080, H = 1350, base = o.base || '', price = +o.price || 0;
+    var story = o.shape ? o.shape === 'story' : o.share !== false, DY = story ? 235 : 0;   /* 12/30 (owner "Looks great" on the sample): a story is the same drawing on a taller ground */
+    var G = window.bsGfx, T = G.T, F = G.F, W = 1080, H = story ? 1920 : 1350, base = o.base || '', price = +o.price || 0;
     var won = ls.filter(function(l){ return l.mark === 'win'; }).length, big = price ? am(price) : won + ' FOR ' + won;
     var nm = String(o.name || '').trim(), hasName = nm && !/^(slip|my slip|builder slip)\b/i.test(nm), named = hasName && o.showName !== false;
     var bet = o.bet ? String(o.bet) : ls.length === 1 ? 'Straight bet' : ls.length + '-leg ' + (o.sgp ? 'same game parlay' : 'parlay');
@@ -1019,7 +1027,7 @@ window.BSLive = (function(){
            top left, CASHED in heavy italic on his red brush beside a green check, then the scorecard: the price in ink, book / bet / result
            tiles, and a ticket row per leg (gfx.py v4). The 12/15 plate, lights, torn paper and cut lettering are no longer drawn. */
         var cmp = per >= 5, hs = cmp ? 0.8 : 1;
-        K.ground4(A); var lh = K.header3(A, 22, 330, 48 + 165);
+        K.ground4(A); x.save(); x.translate(0, DY); var lh = K.header3(A, 22, 330, 48 + 165);
         K.caps4('Winning slip' + (pages > 1 ? ' \u00b7 ' + (pi + 1) + ' of ' + pages : ''), W - 64, 96, 30, T.red, 0.24, null, 'right');
         var hsz = Math.round(214 * hs), hb = cmp ? 296 : 336, hw = K.head4(A, 'CASHED', 56, hb, hsz, 760), ts = Math.round(150 * hs);
         K.checkTile4(W - 70 - ts, hb - hsz * 0.72 + (hsz * 0.72 - ts) / 2, ts);
@@ -1040,11 +1048,11 @@ window.BSLive = (function(){
         var rr = K.legs4(items, {x: CX + 14, y: y0 + ph + tl + pad, w: CW - 28, h: rows.length * (rh + gap) - gap}, {maxH: rh, slots: rows.length});
         K.cardEnd4();
         lines.forEach(function(s, q){ var es = K.fit(s, '600 SZpx ' + F.cond, 30, W - 200, 18); x.font = '600 ' + es + 'px ' + F.cond; x.fillStyle = q === 0 && pay ? T.win : T.cream; x.textAlign = 'center'; x.fillText(s, W / 2, top + ch + 46 + q * 38); });
-        x.textAlign = 'left'; K.footer3(A, tag, 1196, 'betsweep.co', {wx: 64, ww: 300, ux: 620, fs: 50}); K.rg3(1330, 14);
+        x.textAlign = 'left'; K.footer3(A, tag, 1196, 'betsweep.co', {wx: 64, ww: 300, ux: 620, fs: 50}); K.rg3(1330, 14); x.restore();
         c.__logos = Object.keys(A).filter(function(k){ return /^t:/.test(k) && A[k] && A[k].naturalWidth; }).map(function(k){ return k.slice(2); });
         c.__wms = Object.keys(A).filter(function(k){ return /^w:/.test(k) && A[k] && A[k].naturalWidth; }).map(function(k){ return k.slice(2); });
         c.__says = {big: big, name: named ? nm : '', sub: sub, legs: rows.map(function(l){ return l.line; }), rows: rows.map(function(l){ return {name: l.name, sel: l.sel, res: l.res, mark: l.mark}; }),
-                    more: 0, note: note, tag: tag, extra: extra, pay: pay, type: rr.type, rh: rr.rh, logo: lh > 0, page: pi + 1, pages: pages, strip: [stripL, stripR], card: [CX, top, CW, ch], look: 'board'};
+                    more: 0, note: note, tag: tag, extra: extra, pay: pay, type: rr.type, rh: rr.rh, logo: lh > 0, page: pi + 1, pages: pages, strip: [stripL, stripR], card: [CX, top + DY, CW, ch], look: 'board', shape: story ? 'story' : 'post'};
         start += rows.length; canv.push(c); });
       var c0 = canv[0]; c0.__pages = canv;
       /* the first picture answers for the slip: every leg, across its pages */
@@ -1052,13 +1060,14 @@ window.BSLive = (function(){
       window.__bsWinCard = c0;
       if(o.share === false && !o.__files){ if(btn) btn.disabled = false; return; }
       Promise.all(canv.map(function(cv, k){ return new Promise(function(ok){ var qs = [0.95, 0.92, 0.88, 0.84]; (function go(i){ cv.toBlob(function(b){ if(b && b.size > 600000 && i < qs.length - 1) return go(i + 1);
-        ok(b ? new File([b], 'betsweep-cashed-' + (o.file || 'w' + (o.week || '')) + (canv.length > 1 ? '-' + (k + 1) : '') + '.jpg', {type: 'image/jpeg'}) : null); }, 'image/jpeg', qs[i]); })(0); }); }))
+        ok(b ? new File([b], 'betsweep-cashed-' + (o.file || 'w' + (o.week || '')) + (story ? '-story' : '') + (canv.length > 1 ? '-' + (k + 1) : '') + '.jpg', {type: 'image/jpeg'}) : null); }, 'image/jpeg', qs[i]); })(0); }); }))
       .then(function(fs){ if(btn) btn.disabled = false; fs = fs.filter(Boolean); if(o.__files) return o.__files(fs); if(!fs.length) return;
         /* 12/22 (M9): the picture is looked at and agreed to before it leaves the page; the stake and the slip's own name are the visitor's to add or drop */
         if(window.bsShare){ var opts = []; if(o.money || (o.wager != null && o.wager !== '' && o.payout != null && o.payout !== '')) opts.push({k: 'money', t: 'Show what I bet and what it paid', on: false});
           if(hasName) opts.push({k: 'name', t: 'Show my slip\u2019s name', on: o.showName !== false});
-          window.bsShare.pic(fs, {title: 'Cashed on BetSweep', text: 'Cashed ' + big + ' - betsweep.co', shows: 'the price, the book and every winning leg' + (named ? ', and the name you gave the slip' : ''), opts: opts,
-            redraw: function(st){ return new Promise(function(ok){ card(Object.assign({}, o, {showMoney: !!st.money, showName: st.name !== false, share: true, __files: ok}), null); }); }}); return; }
+          window.bsShare.pic(fs, {title: 'Cashed on BetSweep', text: 'Cashed ' + big + ' - betsweep.co', shows: 'the price, the book and every winning leg' + (named ? ', and the name you gave the slip' : ''), opts: opts, sizes: [{k: 'story', t: 'Story'}, {k: 'post', t: 'Post'}], size: story ? 'story' : 'post',
+            redraw: function(st){ return new Promise(function(ok){ card(Object.assign({}, o, {showMoney: !!st.money, showName: st.name !== false, shape: st.size || 'story', share: true, __files: ok}), null); }); }}).then(function(how){
+              try { if(window.bsTrack) window.bsTrack('win_share', {how: how, shape: (window.__bsWinCard && window.__bsWinCard.__says || {}).shape || null, from: o.from || location.pathname, legs: ls.length}); } catch(e){} }); return; }
         try { if(navigator.canShare && navigator.canShare({files: fs})){ navigator.share({files: fs, title: 'Cashed on BetSweep', text: 'Cashed ' + big + ' - betsweep.co'}).catch(function(){}); return; } } catch(e){}
         fs.forEach(function(f){ var a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); }); });
     }
@@ -1356,7 +1365,7 @@ function lvApp(){
       out.push([b[0], u, 'Open in ' + b[2] + (miss.length ? ' (' + (ls.length - miss.length) + '/' + ls.length + ')' : '') + (subs.length ? ' \u2248' : ''), 'Opens ' + b[2] + ' with this slip',
         (miss.length ? b[2] + ' has no line for ' + miss.join('; ') + '. ' : '') + (subs.length ? b[2] + ' uses its closest line: ' + subs.join('; ') + '.' : '')]); });
     return out; }
-  function slipCard(sl){
+  function slipCard(sl){ BLW = {};
     var ls = slipLegs(sl); var missing = sl.keys.length - ls.length;
     var sr = ls.map(function(l){ var g = games[l.g], s = STATE[l.g] || {st:'pre'}; return {l: l, r: live(l, g, s), s: s}; });
     var nh = sr.filter(function(x){ return x.r.status === 'hit'; }).length, nd = sr.filter(function(x){ return x.r.status === 'dead'; }).length;
@@ -1377,7 +1386,7 @@ function lvApp(){
     var rz = nd ? 'L' : (no === 0 && !missing && sr.length ? (nh ? 'W' : nv ? 'V' : '') : '');
     if(!sl.builder && (sl.res || '') !== rz){ if(rz){ sl.res = rz; sl.resAt = Date.now(); } else { delete sl.res; delete sl.resAt; } SLDIRTY = true; }
     var sub = nd ? nh + ' hit · ' + nd + ' dead' : (no === 0 && nh ? 'all ' + nh + ' hit' : nh + ' hit · ' + no + ' open · chance from here' + (ls.length ? ' (pregame ' + pc(pre) + ')' : ''));
-    var rows = sr.map(function(x){ var l = x.l, r = x.r, st = x.s; return '<tr class="' + (r.status === 'hit' ? 'hit' : r.status === 'dead' ? 'dead' : '') + '"><td class="st"><button type="button" class="rm" data-sid="' + esc(sl.id) + '" data-k="' + esc(legKey(l)) + '" data-gm="' + esc(l.g) + '" title="Remove from this slip">×</button></td><td class="who"><b>' + esc(legText(l)) + (r.status === 'hit' ? '<span class="chip hit">' + (TCH.labels && st.st === 'in' ? 'Target reached' : 'Hit') + '</span>' : r.status === 'dead' ? '<span class="chip">Dead</span>' : r.status === 'void' ? '<span class="chip">Void</span>' : r.wait ? '<span class="chip wt">Not graded yet</span>' : '') + '</b><small>' + esc(l.tm) + ' vs ' + esc(l.opp) + ' · FD ' + am(l.o) + ' · ' + (st.st === 'in' || st.st === 'post' ? whenLine(st, l.g) : esc(games[l.g].kick)) + (function(nt){ return nt && r.status !== 'hit' ? ' · ' + nt : ''; })(legNote(l, r, st)) + rzDot(l, st) + '</small>' + statBar(l, st) + '</td><td class="now"><b>' + esc(r.now || '') + '</b></td><td class="pr">' + (r.status === 'void' || r.wait ? '<b>–</b><small>' + (r.status === 'void' ? 'void' : 'final') + '</small>' : '<b class="' + (r.status === 'hit' ? 'up' : r.status === 'dead' ? 'dn' : '') + '">' + pc(r.p) + '</b><small>' + (st.st === 'pre' ? 'pregame' : 'from here') + '</small>') + '</td></tr>'
+    var rows = sr.slice().sort(nearN).map(function(x){ var l = x.l, r = x.r, st = x.s; return '<tr class="' + (r.status === 'hit' ? 'hit' : r.status === 'dead' ? 'dead' : '') + '"><td class="st"><button type="button" class="rm" data-sid="' + esc(sl.id) + '" data-k="' + esc(legKey(l)) + '" data-gm="' + esc(l.g) + '" title="Remove from this slip">×</button></td><td class="who"><b>' + esc(legText(l)) + (r.status === 'hit' ? '<span class="chip hit">' + (TCH.labels && st.st === 'in' ? 'Target reached' : 'Hit') + '</span>' : r.status === 'dead' ? '<span class="chip">Dead</span>' : r.status === 'void' ? '<span class="chip">Void</span>' : r.wait ? '<span class="chip wt">Not graded yet</span>' : '') + '</b><small>' + esc(l.tm) + ' vs ' + esc(l.opp) + ' · FD ' + am(l.o) + ' · ' + (st.st === 'in' || st.st === 'post' ? whenLine(st, l.g) : esc(games[l.g].kick)) + (function(nt){ return nt && r.status !== 'hit' ? ' · ' + nt : ''; })(legNote(l, r, st)) + rzDot(l, st) + aidN(l, r, st) + '</small>' + statBar(l, st) + '</td><td class="now"><b>' + esc(r.now || '') + '</b></td><td class="pr">' + (r.status === 'void' || r.wait ? '<b>–</b><small>' + (r.status === 'void' ? 'void' : 'final') + '</small>' : '<b class="' + (r.status === 'hit' ? 'up' : r.status === 'dead' ? 'dn' : '') + '">' + pc(r.p) + '</b><small>' + (st.st === 'pre' ? 'pregame' : 'from here') + '</small>') + '</td></tr>'
         + (r.status === 'dead' ? (function(w){ return w ? '<tr class="dead why"><td class="st"></td><td class="who" colspan="3"><small>' + esc(w) + '</small></td></tr>' : ''; })(slipWhyOf(l, r, st)) : ''); }).join('');
     if(nv) rows += '<tr><td class="st"></td><td class="who" colspan="3"><small>' + (nv > 1 ? nv + ' legs are' : '1 leg is') + ' on a player who is inactive or did not play. FanDuel voids a leg like that and pays the rest of the slip at a shorter price.</small></td></tr>';
     if(nw && !nd) rows += '<tr><td class="st"></td><td class="who" colspan="3"><small>The game is over but the final numbers for ' + (nw > 1 ? nw + ' legs are' : '1 leg is') + ' not in yet. Nothing is marked won or lost until they are.</small></td></tr>';
@@ -1515,6 +1524,36 @@ function lvApp(){
      where his number is now against the line (FanDuel's My Bets: "101" riding a bar toward "200"). Yardage, catches and the other counting
      stats, a total's points; not TDs or sides (nothing to fill). The line sits three quarters along; past it the bar is the good colour (an
      under: the bad colour, since every yard past it is against him). Nothing for a game not started, a void, or no stat line yet. */
+  var SW = (function(){
+    /* football points do not come evenly by the clock (build_live.py LLH): the share scored by the end of each quarter */
+    var FB = [0, .19, .5, .714, 1];
+    var LEN = {nba: [4, 12], nfl: [4, 15], cfb: [4, 15], cbb: [2, 20], nhl: [3, 20], mlb: [9, 1]};
+    /* the quarter, half or period and the minutes left in it, from ESPN's own words: "5:15 - 4th", "End of 3rd", "Halftime", "67'", "Bot 5th" */
+    function at(sp, d){ d = String(d || ''); var L = LEN[sp], m, n;
+      if(!L){ if(/^(HT|half)/i.test(d)) return {f: .5, brk: 1}; m = /^(\d+)'/.exec(d); return m ? {f: Math.min(.98, +m[1] / 90)} : null; }
+      if(/^half/i.test(d)) return {f: .5, q: L[0] / 2, left: 0, brk: 1};
+      if(/\bOT|\dOT\b|\bSO\b|overtime|shootout/i.test(d)) return {f: 1, q: L[0] + 1, left: 0, ot: 1};
+      m = /(\d+)(?:st|nd|rd|th)/i.exec(d); if(!m) return null; n = +m[1];
+      if(sp === 'mlb') return n > 9 ? {f: 1, ot: 1} : {f: (n - 1 + (/^bot|^mid/i.test(d) ? .5 : /^end/i.test(d) ? 1 : 0)) / 9};
+      if(/^end/i.test(d)) return {f: Math.min(1, n / L[0]), q: n, left: 0, brk: 1};
+      m = /(\d*):(\d\d)|(\d+\.\d)/.exec(d); if(!m) return null; var left = m[3] ? +m[3] / 60 : +m[1] + m[2] / 60;
+      return {f: Math.max(0, Math.min(1, (n - left / L[1]) / L[0])), q: n, left: left}; }
+    /* the share of a total that should be on the board */
+    function share(sp, t, tot){ if(!t) return null; if(!tot || (sp !== 'nfl' && sp !== 'cfb')) return t.f; var i = Math.min(3, Math.floor(t.f * 4)), r = t.f * 4 - i; return FB[i] + (FB[i + 1] - FB[i]) * r; }
+    /* where the mark goes (0-1 of the line) and how he stands to it; nothing in the first eighth of a game or in overtime */
+    function pace(sp, d, v, n, un, tot){ var t = at(sp, d), f = share(sp, t, tot); if(f == null || t.ot || t.f < .125 || !(n > 0)) return null; var r = v / n; return {f: f, up: un ? r <= f : r >= f}; }
+    function blow(sp, d, mar){ var t = at(sp, d); mar = Math.abs(mar); if(!t || t.ot) return ''; var l = t.q === 4 && !t.brk ? t.left : t.q === 3 && t.brk ? LEN[sp][1] : null; if(l == null) return '';
+      var y = sp === 'nba' ? mar >= 25 || (mar >= 20 && l <= 7) || (mar >= 15 && l <= 4) : sp === 'nfl' ? mar >= 24 || (mar >= 17 && l <= 5) : false;
+      return y ? mar + '-point game: starters may rest' : ''; }
+    function fouls(d, pf, out){ if(out) return 'ejected'; if(!(pf > 0)) return ''; if(pf >= 6) return 'fouled out'; var t = at('nba', d); if(!t) return ''; return pf >= (t.ot ? 5 : Math.min(5, t.q + 1)) ? pf + ' fouls' : ''; }
+    function dot(on, w){ return ' \u00b7 <span class="swd' + (on ? ' on' : '') + '">' + w + '</span>'; }
+    return {at: at, pace: pace, blow: blow, fouls: fouls, dot: dot}; })();
+  /* 12/30 the sweat aids (sweataid.py). ESPN does not say who is in the huddle, so the dot is his offense, never the man */
+  var BLW = {};   /* the lopsided-game line: once a slip for each game */
+  function aidN(l, r, s){ if(l.gl || !s || s.st !== 'in' || !r || r.status !== 'open' || r.wait) return ''; var t = SW.at('nfl', s.det), o = '', w = BLW[l.g] ? '' : SW.blow('nfl', s.det, (+s.sa || 0) - (+s.sb || 0)); if(w) BLW[l.g] = 1;
+    if(s.poss && t && !t.brk && !staleAt(l.g)) { var mb = s.poss === l.tm; o = / TD$|^First TD$/.test(l.m || '') ? ' \u00b7 ' + esc(s.poss) + ' ball' : SW.dot(mb, esc(s.poss) + ' ball'); } return o + (w ? '<br>' + esc(w) : ''); }   /* a TD leg has dots of its own */
+  /* what is being played first, the likeliest from here on top, then what is to come, then what is in */
+  function nearN(a, b){ var o = function(x){ return x.r.status === 'dead' ? 0 : x.r.status === 'open' && x.s.st === 'in' ? 1 : x.r.status === 'hit' ? 4 : x.r.status === 'void' ? 5 : x.r.wait ? 2 : 3; }; return o(a) - o(b) || (o(a) === 1 ? b.r.p - a.r.p : 0); }
   function statBar(l, s){ if(!s || (s.st !== 'in' && s.st !== 'post') || inactive(l, games[l.g])) return '';
     var cur = null, L = +l.ln, un = !!(l.u || /^Under /.test(l.m || ''));
     if(l.gl){ if(l.m !== 'Total' || s.sa == null || s.sb == null) return ''; cur = (+s.sa) + (+s.sb); un = l.gl.side !== 'OVER'; }
@@ -1525,7 +1564,8 @@ function lvApp(){
     /* 12/22: yard marks (one faint mark every 5 / 10 / 25 / 50, by the size of the line), and the leg is noted for touchPass (glide, sweep, lower third) */
     var sk = norm(l.pl) + '|' + l.m + '|' + L + (un ? '|u' : ''), stp = tickStep(top), g0 = games[l.g] || {}, col = l.gl ? null : (l.tm === g0.a ? g0.ca : l.tm === g0.b ? g0.cb : null);
     TSEEN[sk] = {cur: cur, f: +(f * 100).toFixed(1), past: past, un: un, L: L, n: l.gl ? (g0.a + ' ' + g0.b + ' total') : l.pl, m: l.gl ? 'points' : statWord(l.m), c: col && (lum(col[0]) < 0.12 && col[1] ? col[1] : col[0]), live: s.st === 'in'};
-    return '<span class="sbar' + (past ? (un ? ' bad' : ' good') : '') + (TCH.ticks ? ' tk' : '') + '" data-sk="' + esc(sk) + '" style="--tk:' + (stp / top * 100).toFixed(2) + '%" role="img" aria-label="' + esc(cur + ' of ' + L) + '"><i style="width:' + (f * 100).toFixed(1) + '%"></i><b style="left:' + (f * 100).toFixed(1) + '%">' + esc(cur) + '</b>' + (TCH.labels && Math.abs(f * 100 - 75) < 9 ? '' : '<em>' + esc(lab) + '</em>') + '</span>'; }
+    var PC = s.st === 'in' && !past ? SW.pace('nfl', s.det, cur, L, un, !!l.gl) : null;
+    return '<span class="sbar' + (past ? (un ? ' bad' : ' good') : PC ? (PC.up ? ' pu' : ' pd') : '') + (TCH.ticks ? ' tk' : '') + '" data-sk="' + esc(sk) + '" style="--tk:' + (stp / top * 100).toFixed(2) + '%" role="img" aria-label="' + esc(cur + ' of ' + L) + '"><i style="width:' + (f * 100).toFixed(1) + '%"></i>' + (PC ? '<span class="pm" style="left:' + (PC.f * 75).toFixed(1) + '%"></span>' : '') + '<b style="left:' + (f * 100).toFixed(1) + '%">' + esc(cur) + '</b>' + (TCH.labels && Math.abs(f * 100 - 75) < 9 ? '' : '<em>' + esc(lab) + '</em>') + '</span>'; }
   function tickStep(top){ var S = [1, 2, 5, 10, 25, 50, 100, 250], i; for(i = 0; i < S.length; i++){ if(top / S[i] <= 12) return S[i]; } return 500; }
   function statWord(m){ m = String(m || '').replace(/^Under /, ''); return m === 'Passing Yards' ? 'pass yds' : m === 'Receiving Yards' ? 'rec yds' : m === 'Rushing Yards' ? 'rush yds' : m === 'Receptions' ? 'catches' : m === 'Rush + Rec Yards' ? 'rush + rec yds' : m.toLowerCase(); }
   /* 12/22 the small Live leg touches. TCH = the switches (build: LIVE_TOUCHES; one device: localStorage bs_live_touch = {"glide":0}). */
@@ -1758,19 +1798,19 @@ function lvApp(){
     try { var MX = JSON.parse(localStorage.getItem('bs_xslips') || '[]'); MX = (Array.isArray(MX) ? MX : []).filter(function(sx){ var Lx = sx.legs || []; return Lx.some(function(l){ return l.sp === 'nfl'; }) && !Lx.every(function(l){ return l.r; }) && (!sx.w || +sx.w === +D.week); });   /* this week's only: an older one is My BetSweep's to grade */
       if(MX.length){ var XT = {nba: 'NBA', cfb: 'CFB', cbb: 'CBB', nhl: 'NHL', mlb: 'MLB', epl: 'EPL', bundesliga: 'BUN', laliga: 'LIGA', seriea: 'SERIE A', mls: 'MLS', ligue1: 'LIGUE 1', ucl: 'UCL', europa: 'UEL', conference: 'UECL', facup: 'FA CUP', carabao: 'EFL CUP', copadelrey: 'COPA', dfbpokal: 'POKAL', coppaitalia: 'COPPA'};
         var mh = MX.slice().reverse().map(function(sx){ var nk = (sx.legs || []).filter(function(l){ return l.sp === 'nfl' && l.k; }).map(function(l){ return l.k; }), rs = resolveSlip({keys: nk}), byk = {}; nk.forEach(function(k, j){ byk[k] = rs[j]; });
-          var nin = 0, dead = false, PP = [], rows = (sx.legs || []).map(function(l){ var st = '', tx = '', bar = '', on1 = false;
+          BLW = {}; var BLX = {}, nin = 0, dead = false, PP = [], rows = (sx.legs || []).map(function(l, li){ var st = '', tx = '', bar = '', on1 = false, on2 = 0;
             if(l.r){ st = l.r === 'HIT' ? 'hit' : l.r === 'MISS' ? 'dead' : ''; tx = esc(l.a || (l.r === 'VOID' ? 'void' : l.r === 'PUSH' ? 'push' : '')); }
             else if(l.sp === 'nfl'){ var ll = byk[l.k] || altLeg(l.k, l.p, l.g); if(ll && ll.alt && l.p > 0 && l.p < 1) ll = Object.assign({}, ll, {p: +l.p}); if(ll){ var s1 = STATE[ll.g] || {st: 'pre'}, rr = live(ll, games[ll.g], s1); on1 = s1.st === 'in'; st = rr.status === 'hit' ? 'hit' : rr.status === 'dead' ? 'dead' : '';
-                tx = rr.status === 'void' ? 'inactive: void' : rr.wait ? 'final, not graded yet' : rr.status === 'pre' ? (games[ll.g] && games[ll.g].kick ? 'kicks ' + esc(games[ll.g].kick) : 'not started') : esc(rr.now || ''); bar = statBar(ll, s1); var nt = legNote(ll, rr, s1); if((bar || nt) && rr.status !== 'void' && !rr.wait) tx = whenLine(s1, ll.g) + (nt ? ' \u00b7 ' + nt : '') + rzDot(ll, s1); }   /* the bar carries his number: the line under the name says where the game is */ else { var ei = TCH.labels ? eitherLeg(l.k, l.g) : null; if(ei){ st = ei.st; tx = ei.tx; } else tx = 'not on this week\'s page'; } }
+                tx = rr.status === 'void' ? 'inactive: void' : rr.wait ? 'final, not graded yet' : rr.status === 'pre' ? (games[ll.g] && games[ll.g].kick ? 'kicks ' + esc(games[ll.g].kick) : 'not started') : esc(rr.now || ''); bar = statBar(ll, s1); var nt = legNote(ll, rr, s1); if((bar || nt) && rr.status !== 'void' && !rr.wait) tx = whenLine(s1, ll.g) + (nt ? ' \u00b7 ' + nt : '') + rzDot(ll, s1) + aidN(ll, rr, s1); var bw = /<br>([^<]*)$/.exec(tx); if(bw){ tx = tx.slice(0, bw.index); BLX[ll.g] = bw[1]; } on2 = on1 && rr.status === 'open' ? 1 + rr.p : 0; }   /* the bar carries his number: the line under the name says where the game is */ else { var ei = TCH.labels ? eitherLeg(l.k, l.g) : null; if(ei){ st = ei.st; tx = ei.tx; } else tx = 'not on this week\'s page'; } }
             else tx = '<a href="/' + esc(l.sp) + '/live/">' + esc(XT[l.sp] || l.sp) + ' Live</a>';
             if(st === 'hit') nin++; if(st === 'dead') dead = true; PP.push(st === 'hit' ? 'hit' : st === 'dead' ? 'miss' : on1 ? 'live' : 'pre');
-            return '<tr class="' + st + '"><td class="st">' + (st === 'hit' ? '\u2713' : st === 'dead' ? '\u2717' : '\u00b7') + '</td><td class="who"><b>' + esc(l.n) + ' ' + esc(l.l || '') + '</b><small>' + esc(l.sp === 'nfl' ? 'NFL' : (XT[l.sp] || '')) + (tx ? ' \u00b7 ' + tx : '') + '</small>' + bar + '</td></tr>'; }).join('');
+            return [st === 'dead' ? 9 : on2 || (st === 'hit' ? -1 : 0), '<tr class="' + st + '" data-i="' + li + '"><td class="st">' + (st === 'hit' ? '\u2713' : st === 'dead' ? '\u2717' : '\u00b7') + '</td><td class="who"><b>' + esc(l.n) + ' ' + esc(l.l || '') + '</b><small>' + esc(l.sp === 'nfl' ? 'NFL' : (XT[l.sp] || '')) + (tx ? ' \u00b7 ' + tx : '') + '</small>' + bar + '</td></tr>', l.g]; }).sort(function(a, b){ return b[0] - a[0]; }).map(function(x){ var w = x[0] > 1 && x[0] < 9 && BLX[x[2]]; if(w){ delete BLX[x[2]]; return x[1].replace('</small>', '<br>' + w + '</small>'); } return x[1]; }).join('');
           /* owner 12/19 8:24 AM CT: "I want them small and collapsible" - each saved slip is one line (name, legs in, caret) until tapped; opening one is remembered (bs_live_mxopen) */
           var mo = OPEN['mx|' + sx.id] === true;
           return '<div class="mxs' + (dead ? ' dead' : '') + (mo ? ' open' : '') + '"><button type="button" class="mxt" data-mx="' + esc(sx.id) + '" aria-expanded="' + mo + '"><b>' + esc(sx.name || 'Slip') + '</b><span>' + (dead ? 'Dead' : nin + ' of ' + (sx.legs || []).length + ' in') + '<i class="car" aria-hidden="true">' + (mo ? '\u25b4' : '\u25be') + '</i></span><em class="pp" aria-hidden="true">' + ['hit', 'live', 'pre', 'miss'].map(function(k){ return PP.filter(function(x){ return x === k; }).map(function(){ return '<i class="' + k + '"></i>'; }).join(''); }).join('') + '</em></button>' + (mo ? '<table class="mxl">' + rows + '</table>' : '') + '</div>'; }).join('');
         var nmx = MX.filter(function(sx){ return (sx.legs || []).some(function(l){ return l.sp !== 'nfl'; }); }).length, nfl1 = MX.length - nmx;   /* 12/19: a saved Parlay Builder slip with only NFL legs is not a mixed slip */
         if(!('__mixed' in OPEN)){ try { if(localStorage.getItem('bs_live_mxbox') === '0') OPEN.__mixed = false; } catch(e){} } var xo = OPEN.__mixed !== false;   /* the box folds to its header too (open until folded) */
-        parts.push(['__mixed', '<section class="lg2 fingrp mixgrp' + (xo ? ' open' : '') + '"><button type="button" class="ghd2 fin mxh" data-g="__mixed" aria-expanded="' + xo + '"><span class="t">' + (nmx ? 'Mixed slips' : 'Saved slips') + '<small>' + [nfl1 ? nfl1 + ' saved from the Parlay Builder' : '', nmx ? nmx + ' with legs from another sport' : ''].filter(Boolean).join(' \u00b7 ') + '</small></span><span class="tog"><i class="car">' + (xo ? '\u25b4' : '\u25be') + '</i></span></button>' + (xo ? '<div class="finin">' + mh + '<p class="mxn">Graded for the record on <a href="/me/#xslips">My BetSweep</a> once every game is final.</p></div>' : '') + '</section>']); }
+        parts.push(['__mixed', '<section class="lg2 fingrp mixgrp' + (xo ? ' open' : '') + '"><button type="button" class="ghd2 fin mxh" data-g="__mixed" aria-expanded="' + xo + '"><span class="t">' + (nmx ? 'Mixed slips' : 'Saved slips') + '<small>' + [nfl1 ? nfl1 + ' saved from the Parlay Builder' : '', nmx ? nmx + ' with legs from another sport' : ''].filter(Boolean).join(' \u00b7 ') + '</small></span><span class="tog"><i class="car">' + (xo ? '\u25b4' : '\u25be') + '</i></span></button>' + (xo ? '<div class="finin">' + mh + '<p class="mxn">' + (/class="pm"/.test(mh) ? 'The tall mark on a bar is where it should be by now to get there. ' : '') + 'Graded for the record on <a href="/me/#xslips">My BetSweep</a> once every game is final.</p></div>' : '') + '</section>']); }
     } catch(e){}
     // week log: the legs you pinned or carried in your slip, as they resolve - copy or download it after the games
     var mine = legs.concat(D.extra || []).filter(function(l){ return isStar(l) || legSlips(l); });
@@ -3449,6 +3489,6 @@ document.addEventListener('click', function(e){
 
 <nav class="nx" aria-label="Where to next"><h2>Where to next</h2><div class="nxl"><a href="/me/" data-opt><b>My BetSweep</b><small>Your slips, record and bankroll</small></a><a href="/receipts/" data-opt><b>Receipts</b><small>How every week graded</small></a><a href="/social/" data-opt><b>Tailgate</b><small>Slips people posted this week</small></a></div></nav>
 <p class="bsfoot">Information and analysis only, not betting advice; no outcome is guaranteed. 21+ (18+ where permitted). Problem gambling help: 1-800-GAMBLER. BetSweep is not affiliated with any sportsbook, league or team. Follow <a href="https://x.com/bet_sweep" style="color:var(--ink)">@bet_sweep on X</a> and <a href="https://www.instagram.com/bet_sweep" style="color:var(--ink)">Instagram</a>. Questions, corrections or a leg that graded wrong: <a href="mailto:support@betsweep.co" style="color:var(--ink)">support@betsweep.co</a>. BetSweep may earn a commission when you bet through links on this site; it never changes a pick or a grade (<a href="/responsible-gambling/" style="color:var(--ink)">disclosures</a>). © 2026 BetSweep LLC. BetSweep™ is a trademark of BetSweep LLC (U.S. Serial No. 50169404). · <a href="/guide/" style="color:var(--ink)">How to read BetSweep</a> · <a href="/how/#data" style="color:var(--ink)">Data sources</a> · <a href="/terms/" style="color:var(--ink)">Terms</a> · <a href="/privacy/" style="color:var(--ink)">Privacy</a> · <a href="/responsible-gambling/" style="color:var(--ink)">Responsible gambling</a>.</p><nav class="apptabs" aria-label="app tabs"><a href="/" class=""><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/><circle cx="12" cy="12" r="9"/></svg><span>Builder</span></a><a href="/boards/" class=""><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg><span>Boards</span></a><a href="/team/" class=""><svg viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1.5A3.5 3.5 0 0 0 7.5 11M17 6h3v1.5A3.5 3.5 0 0 1 16.5 11"/><path d="M12 14v3M8.5 20h7M10 17h4v3h-4z"/></svg><span>Fantasy</span></a><a href="/live/" class="on"><svg viewBox="0 0 24 24"><path d="M4 12h3l2-6 4 12 2-6h5"/></svg><span>Live</span></a><a href="/social/" class=""><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.5c2.6 0 4.3 1.6 4.8 4.5"/></svg><span>Tailgate</span></a></nav>
-<script src="/s/app-8586bc79db.js" defer></script>
+<script src="/s/app-af4ba09816.js" defer></script>
 </body>
 </html>

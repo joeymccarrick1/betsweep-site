@@ -705,9 +705,10 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
        italic number over a red brush line, midnight scoreboard tiles) and ticket rows: a slanted team-colour rail, the logo, the name in ink,
        the team's wordmark (only ever on cream), a five-bar meter, and a ticket stub that ends in a green check. Red is never a result. ---- */
     var INK = T.midnight, GO = '#17794A', PAPER = '#F6F0E2', STUB = '#FFFCF4';
-    K.ground4 = function(A){
+    K.ground4 = function(A){   /* on a story (1920 tall) the grain's tiles are turned about, so no seam shows on the bare ground above and below the card */
       x.fillStyle = T.midnight; x.fillRect(0, 0, W, H);
-      if(A.tex && A.tex.naturalWidth){ for(var ty = 0; ty < H; ty += 440) for(var tx = 0; tx < W; tx += 720) x.drawImage(A.tex, tx, ty, 720, 440); }
+      if(A.tex && A.tex.naturalWidth){ for(var ty = 0; ty < H; ty += 440) for(var tx = 0; tx < W; tx += 720){ if(H < 1800){ x.drawImage(A.tex, tx, ty, 720, 440); continue; }
+        var fx = (tx / 720) % 2, fy = (ty / 440) % 2; x.save(); x.translate(tx + (fx ? 720 : 0), ty + (fy ? 440 : 0)); x.scale(fx ? -1 : 1, fy ? -1 : 1); x.drawImage(A.tex, 0, 0, 720, 440); x.restore(); } }
       var gl = x.createRadialGradient(W - 240, 200, 0, W - 240, 200, 380); gl.addColorStop(0, rgba(T.cream, 0.17)); gl.addColorStop(1, rgba(T.cream, 0)); x.fillStyle = gl; x.fillRect(0, 0, W, 600);
       var v = x.createRadialGradient(W / 2, H * 0.4, Math.min(W, H) * 0.45, W / 2, H * 0.45, Math.max(W, H) * 0.8); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.5)'); x.fillStyle = v; x.fillRect(0, 0, W, H);
     };
@@ -860,7 +861,8 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
       return {name: String(p.name || '').trim(), sel: String(p.sel || '').trim(), res: String(l.res || (vd ? 'Void' : '')).trim(), tm: l.tm || '', tm2: l.tm2 || '', logo: l.logo || '',
               nfl: String(l.sp || o.sport || 'nfl').toLowerCase() === 'nfl', mark: vd ? 'void' : 'win',
               line: l.t ? String(l.t) : (l.k ? words(l.k, l.ln) : (p.name + (p.sel ? ' ' + p.sel : '')))}; });
-    var G = window.bsGfx, T = G.T, F = G.F, W = 1080, H = 1350, base = o.base || '', price = +o.price || 0;
+    var story = o.shape ? o.shape === 'story' : o.share !== false, DY = story ? 235 : 0;   /* 12/30 (owner "Looks great" on the sample): a story is the same drawing on a taller ground */
+    var G = window.bsGfx, T = G.T, F = G.F, W = 1080, H = story ? 1920 : 1350, base = o.base || '', price = +o.price || 0;
     var won = ls.filter(function(l){ return l.mark === 'win'; }).length, big = price ? am(price) : won + ' FOR ' + won;
     var nm = String(o.name || '').trim(), hasName = nm && !/^(slip|my slip|builder slip)\b/i.test(nm), named = hasName && o.showName !== false;
     var bet = o.bet ? String(o.bet) : ls.length === 1 ? 'Straight bet' : ls.length + '-leg ' + (o.sgp ? 'same game parlay' : 'parlay');
@@ -888,7 +890,7 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
            top left, CASHED in heavy italic on his red brush beside a green check, then the scorecard: the price in ink, book / bet / result
            tiles, and a ticket row per leg (gfx.py v4). The 12/15 plate, lights, torn paper and cut lettering are no longer drawn. */
         var cmp = per >= 5, hs = cmp ? 0.8 : 1;
-        K.ground4(A); var lh = K.header3(A, 22, 330, 48 + 165);
+        K.ground4(A); x.save(); x.translate(0, DY); var lh = K.header3(A, 22, 330, 48 + 165);
         K.caps4('Winning slip' + (pages > 1 ? ' \u00b7 ' + (pi + 1) + ' of ' + pages : ''), W - 64, 96, 30, T.red, 0.24, null, 'right');
         var hsz = Math.round(214 * hs), hb = cmp ? 296 : 336, hw = K.head4(A, 'CASHED', 56, hb, hsz, 760), ts = Math.round(150 * hs);
         K.checkTile4(W - 70 - ts, hb - hsz * 0.72 + (hsz * 0.72 - ts) / 2, ts);
@@ -909,11 +911,11 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
         var rr = K.legs4(items, {x: CX + 14, y: y0 + ph + tl + pad, w: CW - 28, h: rows.length * (rh + gap) - gap}, {maxH: rh, slots: rows.length});
         K.cardEnd4();
         lines.forEach(function(s, q){ var es = K.fit(s, '600 SZpx ' + F.cond, 30, W - 200, 18); x.font = '600 ' + es + 'px ' + F.cond; x.fillStyle = q === 0 && pay ? T.win : T.cream; x.textAlign = 'center'; x.fillText(s, W / 2, top + ch + 46 + q * 38); });
-        x.textAlign = 'left'; K.footer3(A, tag, 1196, 'betsweep.co', {wx: 64, ww: 300, ux: 620, fs: 50}); K.rg3(1330, 14);
+        x.textAlign = 'left'; K.footer3(A, tag, 1196, 'betsweep.co', {wx: 64, ww: 300, ux: 620, fs: 50}); K.rg3(1330, 14); x.restore();
         c.__logos = Object.keys(A).filter(function(k){ return /^t:/.test(k) && A[k] && A[k].naturalWidth; }).map(function(k){ return k.slice(2); });
         c.__wms = Object.keys(A).filter(function(k){ return /^w:/.test(k) && A[k] && A[k].naturalWidth; }).map(function(k){ return k.slice(2); });
         c.__says = {big: big, name: named ? nm : '', sub: sub, legs: rows.map(function(l){ return l.line; }), rows: rows.map(function(l){ return {name: l.name, sel: l.sel, res: l.res, mark: l.mark}; }),
-                    more: 0, note: note, tag: tag, extra: extra, pay: pay, type: rr.type, rh: rr.rh, logo: lh > 0, page: pi + 1, pages: pages, strip: [stripL, stripR], card: [CX, top, CW, ch], look: 'board'};
+                    more: 0, note: note, tag: tag, extra: extra, pay: pay, type: rr.type, rh: rr.rh, logo: lh > 0, page: pi + 1, pages: pages, strip: [stripL, stripR], card: [CX, top + DY, CW, ch], look: 'board', shape: story ? 'story' : 'post'};
         start += rows.length; canv.push(c); });
       var c0 = canv[0]; c0.__pages = canv;
       /* the first picture answers for the slip: every leg, across its pages */
@@ -921,13 +923,14 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
       window.__bsWinCard = c0;
       if(o.share === false && !o.__files){ if(btn) btn.disabled = false; return; }
       Promise.all(canv.map(function(cv, k){ return new Promise(function(ok){ var qs = [0.95, 0.92, 0.88, 0.84]; (function go(i){ cv.toBlob(function(b){ if(b && b.size > 600000 && i < qs.length - 1) return go(i + 1);
-        ok(b ? new File([b], 'betsweep-cashed-' + (o.file || 'w' + (o.week || '')) + (canv.length > 1 ? '-' + (k + 1) : '') + '.jpg', {type: 'image/jpeg'}) : null); }, 'image/jpeg', qs[i]); })(0); }); }))
+        ok(b ? new File([b], 'betsweep-cashed-' + (o.file || 'w' + (o.week || '')) + (story ? '-story' : '') + (canv.length > 1 ? '-' + (k + 1) : '') + '.jpg', {type: 'image/jpeg'}) : null); }, 'image/jpeg', qs[i]); })(0); }); }))
       .then(function(fs){ if(btn) btn.disabled = false; fs = fs.filter(Boolean); if(o.__files) return o.__files(fs); if(!fs.length) return;
         /* 12/22 (M9): the picture is looked at and agreed to before it leaves the page; the stake and the slip's own name are the visitor's to add or drop */
         if(window.bsShare){ var opts = []; if(o.money || (o.wager != null && o.wager !== '' && o.payout != null && o.payout !== '')) opts.push({k: 'money', t: 'Show what I bet and what it paid', on: false});
           if(hasName) opts.push({k: 'name', t: 'Show my slip\u2019s name', on: o.showName !== false});
-          window.bsShare.pic(fs, {title: 'Cashed on BetSweep', text: 'Cashed ' + big + ' - betsweep.co', shows: 'the price, the book and every winning leg' + (named ? ', and the name you gave the slip' : ''), opts: opts,
-            redraw: function(st){ return new Promise(function(ok){ card(Object.assign({}, o, {showMoney: !!st.money, showName: st.name !== false, share: true, __files: ok}), null); }); }}); return; }
+          window.bsShare.pic(fs, {title: 'Cashed on BetSweep', text: 'Cashed ' + big + ' - betsweep.co', shows: 'the price, the book and every winning leg' + (named ? ', and the name you gave the slip' : ''), opts: opts, sizes: [{k: 'story', t: 'Story'}, {k: 'post', t: 'Post'}], size: story ? 'story' : 'post',
+            redraw: function(st){ return new Promise(function(ok){ card(Object.assign({}, o, {showMoney: !!st.money, showName: st.name !== false, shape: st.size || 'story', share: true, __files: ok}), null); }); }}).then(function(how){
+              try { if(window.bsTrack) window.bsTrack('win_share', {how: how, shape: (window.__bsWinCard && window.__bsWinCard.__says || {}).shape || null, from: o.from || location.pathname, legs: ls.length}); } catch(e){} }); return; }
         try { if(navigator.canShare && navigator.canShare({files: fs})){ navigator.share({files: fs, title: 'Cashed on BetSweep', text: 'Cashed ' + big + ' - betsweep.co'}).catch(function(){}); return; } } catch(e){}
         fs.forEach(function(f){ var a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); }); });
     }
@@ -1107,7 +1110,17 @@ window.bsRide = (function(){
     var byT = all.slice().sort(function(a, b){ return (a.w || 0) && (b.w || 0) && a.w !== b.w ? a.w - b.w : (a.t || 0) - (b.t || 0); }); byT.forEach(function(e, i){ e.no = i + 1; });
     all.sort(function(a, b){ return (b.o || 0) - (a.o || 0) || (b.t || 0) - (a.t || 0) || (b.w || 0) - (a.w || 0); });   /* 12/17 trophy case: the biggest price first, then the newest */
     el.innerHTML = all.slice(0, 60).map(function(e, i){ var gold = !i && e.o && all.length > 1; return '<li class="tk' + (gold ? ' gold' : '') + '">' + '<span><small>' + esc(e.sub) + '</small><b>' + esc(e.name) + '</b></span>' + (e.o ? '<em>' + oddsC(e.o) + '</em>' : '<em>&nbsp;</em>') + '<i>Cashed' + (gold ? '<s>Biggest</s>' : '') + '</i><div class="pf" aria-hidden="true"></div><div class="ft"><u>No. ' + ('000' + e.no).slice(-4) + '</u><button type="button" class="wsb" data-wsb="' + esc(e.k) + '" aria-label="Share the win: ' + esc(e.name) + '">Share</button></div></li>'; }).join('');
-    document.getElementById('wcount').textContent = String(all.length); }
+    document.getElementById('wcount').textContent = String(all.length); winJump(all); }
+  /* 12/30 (owner "Looks great"): the "Your slip cashed ... Tap to share the win" push opens /me/#win=<slip id>, and that win's picture opens
+     in "Share this picture?" as soon as the slip is graded here. Not found in 20 s (saved on another device, taken off): the wins shelf. */
+  var WJ = null;
+  function winWant(){ var m = /^#win=(.+)$/.exec(location.hash || ''); if (!m) return; try { WJ = decodeURIComponent(m[1]); } catch(e){ WJ = null; } if (!WJ) return; var want = WJ;
+    setTimeout(function(){ if (WJ !== want) return; WJ = null; var c = document.getElementById('cwins'); if (c && !c.hidden) c.scrollIntoView({block: 'start'}); }, 20000);
+    winJump((SHELF.nfl || []).concat(SHELF.x || [])); }
+  function winJump(all){ if (!WJ || !window.bsWin) return; var e = all.filter(function(x){ return x.id != null && String(x.id) === WJ; })[0], mk = e && (WINS[e.k] || XWINS[e.k]); if (!mk) return; WJ = null;
+    try { history.replaceState(null, '', location.pathname + location.search); } catch(x){}
+    ptLoad().then(function(){ var o = mk(); o.from = 'push'; window.bsWin.card(o, null); }); }
+  window.addEventListener('hashchange', winWant); setTimeout(winWant, 0);
   var PT = null, PTP = null;
   function ptLoad(){ if (!PTP) PTP = fetch('/data/pteam.json').then(function(r){ return r.ok ? r.json() : {}; }).catch(function(){ return {}; }).then(function(d){ PT = d || {}; }); return PTP; }
   /* a leg's team, from its first word(s): a player on this week's list, the first of an either-or pair, the code a spread starts with,
@@ -1224,7 +1237,7 @@ window.bsRide = (function(){
           XWINS[k] = function(){ return {price: price, name: s.name || '', week: '', file: (tags.join('-') || 'slip').toLowerCase().replace(/\s+/g, ''),
             legs: live.map(function(l){ var nf = l.sp === 'nfl' && l.k; return {t: (nf ? window.bsWin.words(l.k) : String(l.n || '') + (l.l ? ' ' + l.l : '')), k: nf ? l.k : '', name: nf ? '' : String(l.n || ''), sel: nf ? '' : String(l.l || ''), sp: l.sp || '', tm: l.sp === 'nfl' ? legTeam(String(l.k || l.n || '').split('|')[0]) : ''}; }),
             note: tags.join(' + ') + ' \u00b7 ' + when, money: wg > 0 && dd3 ? '$' + wg.toFixed(2) + ' \u2192 $' + (wg * dd3).toFixed(2) : ''}; };   // 12/22: the stake is off the picture unless they turn it on (sharepic.py)
-          XS.push({k: k, o: price, name: s.name || 'Slip', sub: tags.join(' + ') + ' \u00b7 ' + when + ' \u00b7 ' + live.length + (live.length === 1 ? ' leg' : ' legs'), t: s.placed || s.saved || 0, w: 0});
+          XS.push({k: k, id: s.id, o: price, name: s.name || 'Slip', sub: tags.join(' + ') + ' \u00b7 ' + when + ' \u00b7 ' + live.length + (live.length === 1 ? ' leg' : ' legs'), t: s.placed || s.saved || 0, w: 0});
           wb = '<button type="button" class="wsb" data-wsb="' + esc(k) + '">Share the win</button>'; })(s, live); }
         var dec = s.odds ? (s.odds > 0 ? 1 + s.odds / 100 : 1 + 100 / -s.odds) : null, pay = res === 'W' && dec && s.wager ? ' · won $' + ((dec - 1) * s.wager).toFixed(2) : res === 'L' && s.wager ? ' · lost $' + s.wager.toFixed(2) : s.wager ? ' · $' + s.wager.toFixed(2) + ' on it' + (dec ? ', pays $' + (s.wager * dec).toFixed(2) : '') : '';
         return '<li class="xs x' + res + '"><div class="xsh"><b>' + esc(s.name || 'Slip') + '</b><span class="xsr">' + ({W: 'Won', L: 'Lost', O: 'Open', V: 'Void'})[res] + '</span>' + wb + ((res === 'W' || res === 'L') && s.id != null ? '<button type="button" class="rib" data-xid="' + esc(s.id) + '">Run it back</button>' : '') + (res === 'O' && s.id != null && biaLegs(s).n ? '<button type="button" class="bia" data-bia="' + esc(s.id) + '">Bet it again</button>' : '') + '<button type="button" class="xsx" data-x="' + esc(s.id) + '" aria-label="Delete ' + esc(s.name || 'slip') + '">✕</button></div>'
@@ -1275,7 +1288,7 @@ window.bsRide = (function(){
           // the bet and its return when the row has a dollar stake.
           // 12/13: a slip the Live page marked Cashed before the box score file caught up gets the button too, with every leg (Live saw them all win)
           if (res === 'HIT' || early === 'Cashed'){ (function(s, w, gs, sure){ var wk = w + ':' + i;
-            var hit0 = sure ? gs.filter(function(g){ return g.g.r === 'HIT'; }) : gs; NS.push({k: wk, o: (+s.odds && hit0.length === gs.length) ? +s.odds : 0, name: s.name || 'Slip', sub: 'Week ' + w + ' \u00b7 ' + hit0.length + (hit0.length === 1 ? ' leg' : ' legs'), t: s.placed || s.saved || 0, w: w});   // not resAt: grading stamps that the first time it sees the win, so an old week's winner would sort as new
+            var hit0 = sure ? gs.filter(function(g){ return g.g.r === 'HIT'; }) : gs; NS.push({k: wk, id: s.id, o: (+s.odds && hit0.length === gs.length) ? +s.odds : 0, name: s.name || 'Slip', sub: 'Week ' + w + ' \u00b7 ' + hit0.length + (hit0.length === 1 ? ' leg' : ' legs'), t: s.placed || s.saved || 0, w: w});   // not resAt: grading stamps that the first time it sees the win, so an old week's winner would sort as new
             WINS[wk] = function(){ var hit = hit0, price = (+s.odds && hit.length === gs.length) ? +s.odds : 0, wg = wagerOf(s), dd2 = price ? dec(price) : 0;
               return {price: price, name: s.name || '', week: w, legs: hit.map(function(g){ return {t: window.bsWin.words(g.k), k: g.k, tm: legTeam(String(g.k).split('|')[0])}; }),
                       note: 'Week ' + w, money: wg > 0 && dd2 ? '$' + wg.toFixed(2) + ' \u2192 $' + (wg * dd2).toFixed(2) : ''}; };
@@ -2384,6 +2397,6 @@ window.bsPushKeep = window.bsPushKeep || (function(){
   // nothing saved at all: ME_JS says so with empty lists; make sure the empty state shows even if it never fires
   setTimeout(function(){ if(!window.bsMe) draw(); }, 4000);
 })();</script><p class="bsfoot">Information and analysis only, not betting advice; no outcome is guaranteed. 21+ (18+ where permitted). Problem gambling help: 1-800-GAMBLER. BetSweep is not affiliated with any sportsbook, league or team. Follow <a href="https://x.com/bet_sweep" style="color:var(--ink)">@bet_sweep on X</a> and <a href="https://www.instagram.com/bet_sweep" style="color:var(--ink)">Instagram</a>. Questions, corrections or a leg that graded wrong: <a href="mailto:support@betsweep.co" style="color:var(--ink)">support@betsweep.co</a>. BetSweep may earn a commission when you bet through links on this site; it never changes a pick or a grade (<a href="/responsible-gambling/" style="color:var(--ink)">disclosures</a>). © 2026 BetSweep LLC. BetSweep™ is a trademark of BetSweep LLC (U.S. Serial No. 50169404). · <a href="/guide/" style="color:var(--ink)">How to read BetSweep</a> · <a href="/how/#data" style="color:var(--ink)">Data sources</a> · <a href="/terms/" style="color:var(--ink)">Terms</a> · <a href="/privacy/" style="color:var(--ink)">Privacy</a> · <a href="/responsible-gambling/" style="color:var(--ink)">Responsible gambling</a>.</p><nav class="apptabs" aria-label="app tabs"><a href="/" class=""><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/><circle cx="12" cy="12" r="9"/></svg><span>Builder</span></a><a href="/boards/" class=""><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg><span>Boards</span></a><a href="/team/" class=""><svg viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1.5A3.5 3.5 0 0 0 7.5 11M17 6h3v1.5A3.5 3.5 0 0 1 16.5 11"/><path d="M12 14v3M8.5 20h7M10 17h4v3h-4z"/></svg><span>Fantasy</span></a><a href="/live/" class=""><svg viewBox="0 0 24 24"><path d="M4 12h3l2-6 4 12 2-6h5"/></svg><span>Live</span></a><a href="/social/" class=""><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.5c2.6 0 4.3 1.6 4.8 4.5"/></svg><span>Tailgate</span></a></nav>
-<script>window.html2canvas=window.html2canvas||function(el,o){return (window.__bsh2c||(window.__bsh2c=new Promise(function(res,rej){var s=document.createElement("script");s.src="/s/html2canvas.min.js";s.onload=function(){res(window.html2canvas)};s.onerror=rej;document.head.appendChild(s)}))).then(function(h){return h(el,o)})};</script><script src="/s/app-8586bc79db.js" defer></script>
+<script>window.html2canvas=window.html2canvas||function(el,o){return (window.__bsh2c||(window.__bsh2c=new Promise(function(res,rej){var s=document.createElement("script");s.src="/s/html2canvas.min.js";s.onload=function(){res(window.html2canvas)};s.onerror=rej;document.head.appendChild(s)}))).then(function(h){return h(el,o)})};</script><script src="/s/app-af4ba09816.js" defer></script>
 </body>
 </html>
