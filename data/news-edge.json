@@ -1,4 +1,179 @@
 {
  "week": 17,
- "events": {}
+ "events": {
+  "Xavier Worthy|2026-12-31T20:30": {
+   "pl": "Xavier Worthy",
+   "tm": "KC",
+   "pos": "WR",
+   "st": "Out",
+   "ts": "2026-12-31T20:30:23Z",
+   "legs": {
+    "Rashee Rice|Receptions|5": {
+     "pl": "Rashee Rice",
+     "m": "Receptions",
+     "ln": 5.0,
+     "built": 102,
+     "p": 0.4875,
+     "first": null,
+     "moved": null,
+     "now": 102.0,
+     "pulled": "2026-12-31 6:48"
+    },
+    "Rashee Rice|Receiving Yards|50": {
+     "pl": "Rashee Rice",
+     "m": "Receiving Yards",
+     "ln": 50.0,
+     "built": 106,
+     "p": 0.4607,
+     "first": null,
+     "moved": null,
+     "now": 106.0,
+     "pulled": "2026-12-31 6:48"
+    },
+    "Rashee Rice|Longest Reception|15": {
+     "pl": "Rashee Rice",
+     "m": "Longest Reception",
+     "ln": 15.0,
+     "built": -270,
+     "p": 0.704,
+     "first": null,
+     "moved": null,
+     "now": -270.0,
+     "pulled": "2026-12-31 6:48"
+    },
+    "Josh Downs|Receiving Yards|60": {
+     "pl": "Josh Downs",
+     "m": "Receiving Yards",
+     "ln": 60.0,
+     "built": 260,
+     "p": 0.278,
+     "first": null,
+     "moved": null,
+     "now": 260.0,
+     "pulled": "2026-12-31 6:48"
+    },
+    "Noah Gray|Receiving Yards|25": {
+     "pl": "Noah Gray",
+     "m": "Receiving Yards",
+     "ln": 25.0,
+     "built": 205,
+     "p": 0.3277,
+     "first": null,
+     "moved": null,
+     "now": 205.0,
+     "pulled": "2026-12-31 6:48"
+    },
+    "Noah Gray|Receptions|4": {
+     "pl": "Noah Gray",
+     "m": "Receptions",
+     "ln": 4.0,
+     "built": 630,
+     "p": 0.1305,
+     "first": null,
+     "moved": null,
+     "now": 630.0,
+     "pulled": "2026-12-31 6:48"
+    },
+    "Cyrus Allen|Receptions|4": {
+     "pl": "Cyrus Allen",
+     "m": "Receptions",
+     "ln": 4.0,
+     "built": 850,
+     "p": 0.0916,
+     "first": null,
+     "moved": null,
+     "now": 850.0,
+     "pulled": "2026-12-31 6:48"
+    },
+    "Cyrus Allen|Receiving Yards|70": {
+     "pl": "Cyrus Allen",
+     "m": "Receiving Yards",
+     "ln": 70.0,
+     "built": 880,
+     "p": 0.0828,
+     "first": null,
+     "moved": null,
+     "now": 880.0,
+     "pulled": "2026-12-31 6:48"
+    },
+    "Travis Kelce|Receptions|9": {
+     "pl": "Travis Kelce",
+     "m": "Receptions",
+     "ln": 9.0,
+     "built": 920,
+     "p": 0.0772,
+     "first": null,
+     "moved": null,
+     "now": 920.0,
+     "pulled": "2026-12-31 6:48"
+    },
+    "Josh Downs|Receptions|7": {
+     "pl": "Josh Downs",
+     "m": "Receptions",
+     "ln": 7.0,
+     "built": 920,
+     "p": 0.0767,
+     "first": null,
+     "moved": null,
+     "now": 920.0,
+     "pulled": "2026-12-31 6:48"
+    },
+    "Travis Kelce|Receiving Yards|125": {
+     "pl": "Travis Kelce",
+     "m": "Receiving Yards",
+     "ln": 125.0,
+     "built": 920,
+     "p": 0.0709,
+     "first": null,
+     "moved": null,
+     "now": 920.0,
+     "pulled": "2026-12-31 6:48"
+    },
+    "Josh Downs|Longest Reception|30": {
+     "pl": "Josh Downs",
+     "m": "Longest Reception",
+     "ln": 30.0,
+     "built": 330,
+     "p": 0.2045,
+     "first": null,
+     "moved": null,
+     "now": 330.0,
+     "pulled": "2026-12-31 6:48"
+    },
+    "Travis Kelce|Longest Reception|30": {
+     "pl": "Travis Kelce",
+     "m": "Longest Reception",
+     "ln": 30.0,
+     "built": 220,
+     "p": 0.2799,
+     "first": null,
+     "moved": null,
+     "now": 220.0,
+     "pulled": "2026-12-31 6:48"
+    },
+    "Noah Gray|Longest Reception|15": {
+     "pl": "Noah Gray",
+     "m": "Longest Reception",
+     "ln": 15.0,
+     "built": 165,
+     "p": 0.3426,
+     "first": null,
+     "moved": null,
+     "now": 165.0,
+     "pulled": "2026-12-31 6:48"
+    },
+    "Cyrus Allen|Longest Reception|10": {
+     "pl": "Cyrus Allen",
+     "m": "Longest Reception",
+     "ln": 10.0,
+     "built": -210,
+     "p": 0.6305,
+     "first": null,
+     "moved": null,
+     "now": -210.0,
+     "pulled": "2026-12-31 6:48"
+    }
+   }
+  }
+ }
 }
