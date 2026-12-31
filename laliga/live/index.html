@@ -211,7 +211,7 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
 <style>
 .gx{padding:10px 14px 4px;border-bottom:1px solid var(--line)}
 .gx .gxc{display:block;width:100%;max-width:460px;height:auto;margin:0 auto;border-radius:9px}
-.gx .gxm{cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none} .gx .gxm:focus-visible circle:first-child{stroke:#f5c518;stroke-width:4}
+.gx .gxm,.gx .gxhit{cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none} .gx .gxm:focus-visible circle:first-child{stroke:#f5c518;stroke-width:4}
 .gx p.gxi{margin:7px 0 0;padding:7px 10px;border-radius:10px;background:var(--line);font-size:12.5px} .gx p.gxi > b{color:var(--ink);font-size:12px} .gx p.gxi .q{font-family:var(--display);font-weight:700;color:var(--mute);white-space:nowrap} .gx p.gxi .tx{flex:1 1 60%;min-width:0}
 .gx p.gxh{margin:3px 0 0;line-height:1.2} .gx p.gxh span{font-size:11px}
 .gx .gxf{max-width:100%} .gx p.gxd span{font-size:11.5px;color:var(--mute);white-space:nowrap} .gx i.gxlg{box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 35%,transparent);display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:0} .gx p.gxd{margin:6px 0 0;justify-content:center} .gx p.gxd b{font-size:12px;color:var(--ink)}
@@ -560,7 +560,7 @@ window.bsRide = (function(){
       s += gxM(id, p, cx, cy, 60, (p.scoringPlay ? '<circle cx="' + cx + '" cy="' + cy + '" r="15" fill="' + k + '" stroke="#fff" stroke-width="5"/>'
         : '<path d="M' + (cx - 11) + ' ' + (cy - 11) + 'l22 22M' + (cx + 11) + ' ' + (cy - 11) + 'l-22 22" stroke="#fff" stroke-width="14" style="stroke-linecap:round"/><path d="M' + (cx - 11) + ' ' + (cy - 11) + 'l22 22M' + (cx + 11) + ' ' + (cy - 11) + 'l-22 22" stroke="' + k + '" stroke-width="7" stroke-linecap="round"/>')
         + (last ? '<circle cx="' + cx + '" cy="' + cy + '" r="28" fill="none" stroke="#0d171e" stroke-width="4" stroke-dasharray="7 5"/>' : '')); });
-    return s + '</svg>' + (shots.length ? gxTap(id, A, H, col) : ''); }
+    return s + gxHits() + '</svg>' + (shots.length ? gxTap(id, A, H, col) : ''); }
   function gxPer(p){ var n = (p.period || {}).number; if(!n) return ''; return SP === 'cbb' || D.k === 'soccer' ? (n <= 2 ? 'H' + n : D.k === 'soccer' ? 'ET' : 'OT' + (n > 3 ? n - 2 : '')) : SP === 'nhl' ? (n <= 3 ? 'P' + n : n === 5 ? 'SO' : 'OT') : SP === 'mlb' ? (/^bot/i.test((p.period || {}).type || '') ? 'Bot ' : 'Top ') + n : n <= 4 ? 'Q' + n : 'OT' + (n > 5 ? n - 4 : ''); }
   /* 12/28: a play as a row - the clock, whose play it is (a chip in the team's colour), the player in bold, what he did, and on a score
      the points and the running score with the side that scored in bold. Every row starts at the same edge; the visitor's own players are tinted. */
@@ -591,11 +591,15 @@ window.bsRide = (function(){
      then "Do the same for soccer" and "And basketball"): every mark on the court, rink and pitch is a tap target. A tap rings it and puts
      one line under the picture: the team, the period and clock, who took it, and on a goal who assisted. Tap it again to close. The pick
      is kept by the play's id, so the card's refresh keeps it open while the mark is still on the picture. */
-  var GXI = {}, GXL = {};
+  var GXI = {}, GXL = {}, GXH = [];
   function gxK(p){ return String(p.id || p.sequence || [(p.period || {}).number, (p.clock || {}).displayValue, p.text].join('|')); }
-  function gxM(id, p, cx, cy, r, mark){ var k = gxK(p), on = GXI[id] === k; (GXL[id] = GXL[id] || {})[k] = p;
-    return '<g class="gxm' + (on ? ' on' : '') + '" data-gk="' + E(k) + '" data-x="' + cx + '" data-y="' + cy + '" data-r="' + r + '" role="button" tabindex="0" aria-label="' + E(gxPer(p) + ' ' + ((p.clock || {}).displayValue || '') + ' ' + gxWho(p)) + '">' + mark
+  function gxM(id, p, cx, cy, r, mark){ var k = gxK(p), on = GXI[id] === k; (GXL[id] = GXL[id] || {})[k] = p; GXH.push([k, cx, cy, r]);
+    return '<g class="gxm' + (on ? ' on' : '') + '" data-gk="' + E(k) + '" role="button" tabindex="0" aria-label="' + E(gxPer(p) + ' ' + ((p.clock || {}).displayValue || '') + ' ' + gxWho(p)) + '">' + mark
       + (on ? '<circle cx="' + cx + '" cy="' + cy + '" r="27" fill="none" stroke="#f5c518" stroke-width="7"/>' : '') + '</g>'; }
+  /* 12/30 (owner: "It's not letting me click on the marks"): the tap targets, see-through, over the marks. Safari leaves the page's 1.1 zoom
+     out of getScreenCTM (WebKit bug 257090), so working out the spot by sums missed the mark on an iPhone. The browser now says what was
+     tapped: every mark has rings of shrinking size, all the big ones under all the small ones, so the nearest mark's ring is on top. */
+  function gxHits(){ var h = [1, .8, .6, .4, .22].map(function(f){ return GXH.map(function(m){ return '<circle data-hk="' + E(m[0]) + '" cx="' + m[1] + '" cy="' + m[2] + '" r="' + +(m[3] * f).toFixed(1) + '"/>'; }).join(''); }).join(''); GXH = []; return h ? '<g class="gxhit" fill="none" pointer-events="all" aria-hidden="true">' + h + '</g>' : ''; }
   function gxNames(p){ return (p.participants || []).map(function(x){ return ((x.athlete || {}).displayName) || ''; }).filter(function(x){ return x; }); }
   function gxWho(p){ var N = gxNames(p), t = String(p.text || p.shortText || '');
     if(D.k === 'soccer' && N.length){ var ty = ((p.type || {}).text || ''); return N[0] + (/own/i.test(ty) ? ' (own goal)' : /pen/i.test(ty) ? ' (penalty)' : '') + (N[1] && !/own|pen/i.test(ty) ? ' \u00b7 assist ' + N[1] : ''); }
@@ -665,7 +669,7 @@ window.bsRide = (function(){
     var G = (j.keyEvents || []).filter(function(k){ return k.scoringPlay || /^goal/i.test((k.type || {}).text || ''); }), n = {h: 0, a: 0};
     G.forEach(function(k){ var home = String((k.team || {}).id) === String(H.id), side = home ? 'h' : 'a', y = 118 + (n[side]++ % 4) * 56, x = home ? 960 : 90;
       k.scoringPlay = true; s += gxM(id, k, x, y, 70, '<circle cx="' + x + '" cy="' + y + '" r="18" fill="#fff" stroke="' + col(home ? H : A) + '" stroke-width="5"/><text x="' + (home ? x - 30 : x + 30) + '" y="' + (y + 9) + '" fill="#fff" font-size="34" font-weight="800" text-anchor="' + (home ? 'end' : 'start') + '" font-family="Barlow Condensed, Barlow, sans-serif">' + E((k.clock || {}).displayValue || '') + '</text>'); });
-    return s + '</svg>' + (G.length ? gxTap(id, A, H, col) : ''); }
+    return s + gxHits() + '</svg>' + (G.length ? gxTap(id, A, H, col) : ''); }
   /* 12/18 (owner: "NHL can have the ice"): a small rink with the last 14 shot attempts where ESPN put them (coordinate x -100..100 ft
      along the ice, y -42.5..42.5 across): a goal is a filled team-colour dot, a shot on goal a ring, a miss or block a cross; the
      newest is ringed. Teams switch ends each period, so the marks are where the shots were taken, not a side per team. */
@@ -685,7 +689,7 @@ window.bsRide = (function(){
         : /^shot/i.test(ty) ? '<circle cx="' + cx + '" cy="' + cy + '" r="12" fill="#fff" stroke="' + k + '" stroke-width="6"/>'
         : '<path d="M' + (cx - 11) + ' ' + (cy - 11) + 'l22 22M' + (cx + 11) + ' ' + (cy - 11) + 'l-22 22" stroke="' + k + '" stroke-width="7" stroke-linecap="round"/>')
         + (i === shots.length - 1 ? '<circle cx="' + cx + '" cy="' + cy + '" r="26" fill="none" stroke="#0d171e" stroke-width="3" stroke-dasharray="6 5"/>' : '')); });
-    return s + '</svg>' + (GXI[id] ? gxTap(id, A, H, col) : '') + '<p class="gxd"><span><i class="gxlg" style="background:' + col(A) + '"></i>' + E(A.abbreviation || '') + '</span><span><i class="gxlg" style="background:' + col(H) + '"></i>' + E(H.abbreviation || '') + '</span><span>\u25cf goal \u25cb on goal \u2715 missed</span></p>'; }
+    return s + gxHits() + '</svg>' + (GXI[id] ? gxTap(id, A, H, col) : '') + '<p class="gxd"><span><i class="gxlg" style="background:' + col(A) + '"></i>' + E(A.abbreviation || '') + '</span><span><i class="gxlg" style="background:' + col(H) + '"></i>' + E(H.abbreviation || '') + '</span><span>\u25cf goal \u25cb on goal \u2715 missed</span></p>'; }
   /* 12/18 (owner: "Baseball can have a diamond"): the diamond with the runners on, the count and outs, and who is up against whom.
      From the summary's situation, else the scoreboard's (ESPN keeps one on an MLB game in play). Dormant until the MLB season has games. */
   function gxDiamond(j, id){
@@ -801,10 +805,8 @@ window.bsRide = (function(){
     if(kb && window.CSS && CSS.escape){ var n = sec.querySelector('.gxm[data-gk="' + CSS.escape(k) + '"]'); if(n) n.focus(); } }   /* the card is redrawn: keep a keyboard user on the mark */
   /* a tap anywhere on the picture picks the nearest mark within its reach (marks sit close together on a phone, so overlapping tap
      circles would hand a goal's tap to the miss drawn over it) */
-  host.addEventListener('click', function(e){ var svg = e.target.closest && e.target.closest('.gx svg.gxc'); if(!svg || !svg.getScreenCTM) return; var M = svg.getScreenCTM(); if(!M) return;
-    var pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; pt = pt.matrixTransform(M.inverse()); var best = null, bd = 1e9;
-    [].forEach.call(svg.querySelectorAll('.gxm'), function(m){ var dx = pt.x - +m.getAttribute('data-x'), dy = pt.y - +m.getAttribute('data-y'), d = Math.sqrt(dx * dx + dy * dy); if(d <= +m.getAttribute('data-r') && d <= bd){ bd = d; best = m; } });
-    if(best) gxPick(best, false); });
+  host.addEventListener('click', function(e){ var t = e.target.closest && e.target.closest('.gxhit [data-hk]'), k = t && t.getAttribute('data-hk'); if(!t) return;
+    var m = [].filter.call(t.closest('svg').querySelectorAll('.gxm'), function(x){ return x.getAttribute('data-gk') === k; })[0]; if(m) gxPick(m, false); });
   host.addEventListener('keydown', function(e){ var m = e.target.closest && e.target.closest('.gx .gxm'); if(m && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); gxPick(m, true); } });
   host.addEventListener('click', function(e){ var b = e.target.closest('.gx button'); if(!b) return; var sec = b.closest('.spgame'), id = sec && sec.getAttribute('data-id'); if(!id || !LV.js[id]) return;
     if(b.dataset.go) GXO[id] = GXO[id] === b.dataset.go ? '' : b.dataset.go; else if(b.dataset.gf) GXF[id] = b.dataset.gf === 'a' ? '' : b.dataset.gf; else if(b.dataset.gt) GXT[id] = b.dataset.gt; else if(b.dataset.gq) GXQ[id] = b.nextElementSibling ? +b.dataset.gq : 0; else if(b.dataset.gh) GXO[id + 'in'] = b.getAttribute('aria-expanded') !== 'true'; else if(b.dataset.gm) GXO[id + 'all'] = +b.dataset.gm;
