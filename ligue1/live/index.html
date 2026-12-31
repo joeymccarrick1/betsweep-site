@@ -168,7 +168,7 @@ html.stshon{overflow:hidden}
 .stsh button:focus-visible,.stdk .sdkup:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 @media (prefers-reduced-motion: reduce){ .stsh .stdk.big{animation:none} }
 </style>
-<link rel="stylesheet" href="/s/sp-67831ec9a4.css">
+<link rel="stylesheet" href="/s/sp-751d0c52c0.css">
 <link rel="stylesheet" href="/s/site-7939b2d7a8.css"></head>
 <body>
 <style>#bssting{position:fixed;inset:0;z-index:2147483000;background:#121e24;display:flex;align-items:center;justify-content:center;opacity:1;transition:opacity .35s ease;cursor:pointer;-webkit-tap-highlight-color:transparent}#bssting.out{opacity:0;pointer-events:none}#bssting video,#bssting img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#121e24}#bssting img{opacity:0;transition:opacity .3s ease}#bssting.still img{opacity:1}#bssting.still video{display:none}@media (min-aspect-ratio:3/4){#bssting video,#bssting img{object-fit:contain}}#bssting span{position:absolute;left:0;right:0;bottom:calc(22px + env(safe-area-inset-bottom));text-align:center;font:600 12px/1 'IBM Plex Sans',system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:rgba(241,232,215,.45)}html.bsstinging{overflow:hidden}</style><script>(function(){try{
@@ -590,7 +590,7 @@ window.bsRide = (function(){
   function gxCourt(j, id){
     var comp = ((j.header || {}).competitions || [])[0] || {}, cs = {}; (comp.competitors || []).forEach(function(c){ cs[c.homeAway] = c.team || {}; });
     var A = cs.away || {}, H = cs.home || {}, col = function(t){ return '#' + (t.color || t.alternateColor || '667788'); };
-    var shots = (j.plays || []).filter(function(p){ var c = p.coordinate || {}; return p.shootingPlay && !/free throw/i.test((p.type || {}).text || p.text || '') && c.x >= 0 && c.x <= 50 && c.y >= 0 && c.y <= 47; });
+    var shots = (j.plays || []).filter(function(p){ var c = p.coordinate || {}; return p.shootingPlay && !/free throw/i.test((p.type || {}).text || p.text || '') && c.x >= 0 && c.x <= 50 && c.y >= -6 && c.y <= 94; });   /* 12/31: ESPN files a deep corner three at y -1 to -3 and a heave past half court; both were left out, so "5 of 17" sat beside a box score saying 7-21. A free throw's place is -214748340 */
     if(!shots.length && SP === 'cbb') return '';   /* ESPN plots shots for only some college games: no places, no court */
     var all = shots; shots = gxYours(id, all, 14);
     var bd = '', F = 'font-family="Barlow Condensed, Barlow, sans-serif" font-weight="800"'; for(var y = 1; y < 10; y++) bd += '<path d="M0 ' + y * 50 + 'H940"/>'; for(y = 0; y < 20; y++) bd += '<path d="M' + (y * 97 % 940) + ' ' + (y % 10) * 50 + 'v50"/>';
@@ -602,7 +602,7 @@ window.bsRide = (function(){
       + '<g fill="none" stroke="#e25822" stroke-width="5"><circle cx="54" cy="250" r="10"/><circle cx="886" cy="250" r="10"/></g><path d="M40 220V280M900 220V280" stroke="#fff" stroke-width="6"/></g>'
       + '<text x="470" y="253" fill="' + col(H) + '" font-size="46" text-anchor="middle" dominant-baseline="middle" ' + F + '>' + E(H.abbreviation || '') + '</text>';
     shots.forEach(function(p, i){ var c = p.coordinate, home = String((p.team || {}).id) === String(H.id), t = home ? H : A;
-      var cx = home ? 940 - 52 - c.y * 10 : 52 + c.y * 10, cy = home ? 500 - c.x * 10 : c.x * 10, k = col(t), last = i === shots.length - 1;
+      var cy0 = Math.min(c.y, 40), cx = home ? 940 - 52 - cy0 * 10 : 52 + cy0 * 10, cy = home ? 500 - c.x * 10 : c.x * 10, k = col(t), last = i === shots.length - 1;
       cx = Math.max(16, Math.min(924, cx)); cy = Math.max(16, Math.min(484, cy));
       s += gxM(id, p, cx, cy, 60, (p.scoringPlay ? '<circle cx="' + cx + '" cy="' + cy + '" r="15" fill="' + k + '" stroke="#fff" stroke-width="5"/>'
         : '<path d="M' + (cx - 11) + ' ' + (cy - 11) + 'l22 22M' + (cx + 11) + ' ' + (cy - 11) + 'l-22 22" stroke="#fff" stroke-width="14" style="stroke-linecap:round"/><path d="M' + (cx - 11) + ' ' + (cy - 11) + 'l22 22M' + (cx + 11) + ' ' + (cy - 11) + 'l-22 22" stroke="' + k + '" stroke-width="7" stroke-linecap="round"/>')
@@ -648,7 +648,7 @@ window.bsRide = (function(){
      tapped: every mark has rings of shrinking size, all the big ones under all the small ones, so the nearest mark's ring is on top. */
   function gxHits(){ var h = [1, .8, .6, .4, .22].map(function(f){ return GXH.map(function(m){ return '<circle data-hk="' + E(m[0]) + '" cx="' + m[1] + '" cy="' + m[2] + '" r="' + +(m[3] * f).toFixed(1) + '"/>'; }).join(''); }).join(''); GXH = []; return h ? '<g class="gxhit" fill="none" pointer-events="all" aria-hidden="true">' + h + '</g>' : ''; }
   function gxNames(p){ return (p.participants || []).map(function(x){ return ((x.athlete || {}).displayName) || ''; }).filter(function(x){ return x; }); }
-  function gxWho(p){ var N = gxNames(p), t = String(p.text || p.shortText || '');
+  function gxWho(p){ var N = gxNames(p), t = String(p.text || p.shortText || '').replace(/ 's\b/g, "'s");
     if(D.k === 'soccer' && N.length){ var ty = ((p.type || {}).text || ''); return N[0] + (/own/i.test(ty) ? ' (own goal)' : /pen/i.test(ty) ? ' (penalty)' : '') + (N[1] && !/own|pen/i.test(ty) ? ' \u00b7 assist ' + N[1] : ''); }
     if(!t && N.length) t = N[0];
     if(p.scoringPlay && N.length > 1 && !/assist/i.test(t)) t += ' \u00b7 assist ' + N.slice(1).join(', ');
@@ -795,7 +795,7 @@ window.bsRide = (function(){
      man who passed, blocked or saved it. */
   var GXY = {};
   function gxShooter(p){ var t = String(p.text || p.shortText || '') || gxNames(p)[0] || '', b = / blocks (.+)$/i.exec(t); return b ? b[1] : t.replace(/\([^()]*(?:assist|block|steal)[^()]*\)/gi, '').replace(/,? assist(?:s|ed)?\b.*$/i, '').replace(/,? (?:saved|blocked|stopped) by .*$/i, ''); }
-  function gxYours(id, all, n){ var M = GXY[id] ? gxMe(id) : []; return M.length ? all.filter(function(p){ return gxHas(M, gxShooter(p)); }).slice(-60) : all.slice(-n); }
+  function gxYours(id, all, n){ var M = GXY[id] ? gxMe(id) : []; return M.length ? all.filter(function(p){ return gxHas(M, gxShooter(p)); }).slice(-160) : all.slice(-n); }
   function gxYrow(id, all, shots, line, hoop){ var M = gxMe(id), on = !!GXY[id], seen = {}, T = []; if(!M.length || !all.length) return line;
     if(on && hoop) gxMine(id).filter(isPl).forEach(function(l){ var k = nk(l.n); if(seen[k]) return; seen[k] = 1; var S = shots.filter(function(p){ return gxHas([k], gxShooter(p)); }); if(S.length) T.push('<em><b>' + E(String(l.n).trim().replace(/^\S+ /, '')) + '</b> ' + S.filter(function(p){ return p.scoringPlay; }).length + ' of ' + S.length + '</em>'); });
     var pk = line.indexOf('gxi') > 0, tx = on && !shots.length ? 'No shots from your players yet' : T.length ? T.join(', ') : hoop && !pk ? 'Tap a mark for who and when' : on ? 'Every shot by your players' : 'The last ' + shots.length + ' shots';
@@ -897,7 +897,7 @@ window.bsRide = (function(){
     var op = NHO[id] !== false, h = '<div class="nh"><button type="button" data-nh="fold" aria-expanded="' + op + '">Heating up \u00b7 ' + a.length + '<i>' + (op ? 'Hide \u25b4' : 'Show \u25be') + '</i></button>';
     if(op){ h += a.map(function(r){ var y = r.best, x = null; if(y) (NHL[id] || []).forEach(function(z){ var d = String((z.l || {}).id).split('|'); if(d[0] === r.p.id && d[1] === y.k && d.length === 3 && z.n > y.now && z.n <= y.fin && (!x || z.n > x.n)) x = z; });
         var on = !!(x && B.has(x)), u = y && {pts: 'pts', reb: 'reb', ast: 'ast', fg3: 'threes'}[y.k];
-        return '<div class="nhr"><span><b>' + E(r.p.n) + '</b> <small style="display:inline">' + E(r.p.tm) + '</small><small class="w">' + E(r.why.slice(0, 2).join(' \u00b7 ')) + '</small>' + (r.also.length ? '<small>' + E(r.also.join(' \u00b7 ')) + '</small>' : '') + (y ? '<small>On pace for ' + Math.floor(y.fin) + ' ' + u + '</small>' : '') + '</span>'
+        return '<div class="nhr"><span><b>' + E(r.p.n) + '</b> <small style="display:inline">' + E(r.p.tm) + '</small><small class="w">' + E(r.why.slice(0, 2).join(' \u00b7 ')) + '</small>' + (r.also.length ? '<small>' + E(r.also.join(' \u00b7 ')) + '</small>' : '') + (y && Math.floor(y.fin) > y.now ? '<small>On pace for ' + Math.floor(y.fin) + ' ' + u + '</small>' : '') + '</span>'
           + (x ? '<button type="button" data-nl="' + E(x.l.id) + '" aria-pressed="' + on + '" aria-label="Add ' + E(r.p.n + ' ' + x.n + '+ ' + u) + ' to your slip">' + (on ? '\u2713 ' : '+ ') + x.n + '+ ' + u + ' ' + (V && V.chip ? V.chip(V.q(x.l, SP)) : '') + '</button>' : '') + '</div>'; }).join('')
         + '<p>Hunches, not proven picks. In past NBA games, hot scorers at halftime did no better than their live price.</p>'; }
     h += '</div>'; if(b) b.outerHTML = h; else { var at = sec.querySelector('.bx'); if(at) at.insertAdjacentHTML('beforebegin', h); else sec.insertAdjacentHTML('beforeend', h); }
@@ -931,7 +931,7 @@ window.bsRide = (function(){
   function cfbBox(g, x, sec){ var hs = +x.h.score || 0, as = +x.a.score || 0, h = '<div class="bx"><ul>';
     if(g.sp != null){ var m = hs + g.sp - as; h += '<li class="' + (m > 0 ? 'hit' : '') + '"><b>' + E(g.h) + ' ' + (g.sp > 0 ? '+' : '') + g.sp + '</b><small>' + E(D.sl || 'the spread') + '</small><span>' + (m > 0 ? 'covering' : m < 0 ? 'not covering' : 'push') + '</span></li>'; }
     if(g.tot != null){ var t = hs + as; h += '<li class="' + (t > g.tot ? 'hit' : '') + '"><b>Total ' + g.tot + '</b><small>' + t + ' so far</small><span>' + (t > g.tot ? 'over' : 'under ' + (g.tot - t).toFixed(1) + ' to go') + '</span></li>'; }
-    h += '</ul></div>'; var b = sec.querySelector('.bx'); if(b) b.outerHTML = h; else sec.insertAdjacentHTML('beforeend', h); }
+    h = /<li/.test(h) ? h + '</ul></div>' : '<div class="bx" hidden></div>';   /* hockey has no line here: no empty strip under the card */ var b = sec.querySelector('.bx'); if(b) b.outerHTML = h; else sec.insertAdjacentHTML('beforeend', h); }
   /* 12/18 (owner: "I'd like it for college sports too"): college basketball gets the same court block. A Division I night can have
      fifty games in play, so a game's summary is asked for only while its card is on screen (or holds one of the visitor's legs),
      every refresh while it is on and once when it is final. */
@@ -997,6 +997,6 @@ window.bsRide = (function(){
 })();</script>
 <nav class="nx" aria-label="Where to next"><h2>Where to next</h2><div class="nxl"><a href="/ligue1/heat/"><b>Heat Map</b><small>Every edge on one screen</small></a><a href="/ligue1/best/"><b>Model&#x27;s Best</b><small>The strongest reads in one list</small></a><a href="/ligue1/mismatches/"><b>Mismatch Board</b><small>Soft and tough matchups</small></a></div></nav>
 <p class="bsfoot">Information and analysis only, not betting advice; no outcome is guaranteed. 21+ (18+ where permitted). Problem gambling help: 1-800-GAMBLER. BetSweep is not affiliated with any sportsbook, league or team. Follow <a href="https://x.com/bet_sweep" style="color:var(--ink)">@bet_sweep on X</a> and <a href="https://www.instagram.com/bet_sweep" style="color:var(--ink)">Instagram</a>. Questions, corrections or a leg that graded wrong: <a href="mailto:support@betsweep.co" style="color:var(--ink)">support@betsweep.co</a>. BetSweep may earn a commission when you bet through links on this site; it never changes a pick or a grade (<a href="/responsible-gambling/" style="color:var(--ink)">disclosures</a>). © 2026 BetSweep LLC. BetSweep™ is a trademark of BetSweep LLC (U.S. Serial No. 50169404). · <a href="/guide/" style="color:var(--ink)">How to read BetSweep</a> · <a href="/how/#data" style="color:var(--ink)">Data sources</a> · <a href="/terms/" style="color:var(--ink)">Terms</a> · <a href="/privacy/" style="color:var(--ink)">Privacy</a> · <a href="/responsible-gambling/" style="color:var(--ink)">Responsible gambling</a>.</p><nav class="apptabs" aria-label="app tabs"><a href="/" class=""><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/><circle cx="12" cy="12" r="9"/></svg><span>Builder</span></a><a href="/boards/" class=""><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg><span>Boards</span></a><a href="/team/" class=""><svg viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1.5A3.5 3.5 0 0 0 7.5 11M17 6h3v1.5A3.5 3.5 0 0 1 16.5 11"/><path d="M12 14v3M8.5 20h7M10 17h4v3h-4z"/></svg><span>Fantasy</span></a><a href="/live/" class=""><svg viewBox="0 0 24 24"><path d="M4 12h3l2-6 4 12 2-6h5"/></svg><span>Live</span></a><a href="/social/" class=""><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.5c2.6 0 4.3 1.6 4.8 4.5"/></svg><span>Tailgate</span></a></nav>
-<script src="/s/app-792956a0db.js" defer></script>
+<script src="/s/app-7e01dbeec2.js" defer></script>
 </body>
 </html>
