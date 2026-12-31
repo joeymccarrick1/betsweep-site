@@ -73,6 +73,7 @@ a{color:var(--ink)}
 
 .bl .go .bks{display:grid;grid-template-columns:1fr 1fr;gap:8px} .bl .go .bks[hidden]{display:none} .bl .go .bks a:only-child{grid-column:1/-1} .bl .go #blbooks{display:grid;gap:8px} .bl .go #blbooks:empty{display:none} .bl .go .bks a small{display:block;font-size:12px;font-weight:600;opacity:.85}
 .bl .go a.dk{background:#53d337;border-color:#53d337;color:#0b1a07} .bl .go a.hr{background:#5b2d8e;border-color:#5b2d8e;color:#fff}
+html[data-bbk="hr"] .bl .go:has(.bks a.hr) > :is(.bks,#blbooks),html[data-bbk="dk"] .bl .go:has(.bks a.dk) > :is(.bks,#blbooks){order:-1} html[data-bbk="hr"] .bl .go .bks a.hr,html[data-bbk="dk"] .bl .go .bks a.dk{order:-1;grid-column:1/-1;font-size:18px} html[data-bbk="hr"] .bl .go .bks:has(a.hr) a.dk,html[data-bbk="dk"] .bl .go .bks:has(a.dk) a.hr{grid-column:1/-1}
 .bl .go .bknote{margin:-2px 0 0;font-size:11.5px;color:var(--mute);line-height:1.4;text-align:center}
 .bl .go .row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px} .bl .go button.sv{border-color:var(--red)} .bl .go button.sv.on{background:var(--red);color:#fff}
 .bl .svnote{margin:-2px 0 8px;font-size:12.5px;color:var(--mute);text-align:center} .bl .svnote[hidden]{display:none}
@@ -226,7 +227,7 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
 <p class="cap">🥂 RING IN +2027
 ➡️Tail Here: betsweep.co/b/w17-13
 
-It&#x27;s almost 2027, so I built one that pays exactly that. NBA, NHL, college hoops and football, all tonight:
+It&#x27;s almost 2027, so I built one to match. NBA, NHL, college hoops and football, all tonight:
 Wendell Carter Jr. 6+ rebounds: 29 of 31 games
 Cameron Johnson 3+ rebounds: 8 of his last 10
 Mammoth +1.5: we&#x27;ve got them covering 64% of the time
@@ -236,7 +237,7 @@ UConn to win: we&#x27;ve got the Huskies by 7
 Jeremiah Fears 4+ assists: 26 of 35 games
 Joe Burrow 275+ pass yds: 8 of 11 QBs beat their average on Baltimore
 Rangers +1.5: we&#x27;ve got them covering 67% of the time
-$10 wins $202. What are you doing with it in the new year? 🎆
+What are you doing with it in the new year? 🎆
 PICKS. DATA. EDGE. SWEEP.
 21+ | gamble responsibly</p>
 <div class="lk">Short link <code>betsweep.co/b/w17-13</code><button type="button" data-copy="https://betsweep.co/b/w17-13">Copy</button></div>
@@ -251,7 +252,8 @@ PICKS. DATA. EDGE. SWEEP.
   var tries = 0; (function tick(){ var CFG = window.__BS_ACCOUNT || {};
     if(window.supabase && CFG.url){ try { window.supabase.createClient(CFG.url, CFG.key).rpc('link_hit', {c: code}).then(function(){}, function(){}); } catch(e){} return; }
     if(++tries < 60) setTimeout(tick, 100); })();
-  var last = +root.dataset.lastKo || 0; if(last && Date.now() > last){ var fd = root.querySelector('a.fd'); if(fd){ fd.textContent = 'Games have kicked off - see the live page'; fd.href = '/live/'; } root.querySelectorAll('.go .bks, .go .bknote').forEach(function(x){ x.hidden = true; }); }
+  try { var bbk = localStorage.getItem('bs_book'); if(bbk === 'hr' || bbk === 'dk') document.documentElement.setAttribute('data-bbk', bbk); } catch(e){}
+  var last = +root.dataset.firstKo || +root.dataset.lastKo || 0; if(last && Date.now() > last){ var pg = root.querySelector('.st.live'); if(pg){ pg.textContent = 'Started'; pg.classList.remove('live'); } var fd = root.querySelector('a.fd'); if(fd){ fd.textContent = 'Games have started: follow it live'; fd.href = '/live/'; } root.querySelectorAll('.go .bks, .go .bknote').forEach(function(x){ x.hidden = true; }); }
 })();</script><script>(function(){
   function sameSet(a, b){ if(a.length !== b.length) return false; var m = {}; a.forEach(function(k){ m[k] = 1; }); return b.every(function(k){ return m[k]; }); }
   function get(w){ try { var a = JSON.parse(localStorage.getItem('bs_slips_w' + w) || '[]'); return Array.isArray(a) ? a : []; } catch(e){ return []; } }
@@ -428,6 +430,6 @@ li[data-sk].swdead > b{text-decoration:line-through;text-decoration-color:color-
   read(); setInterval(function(){ if(Date.now() - last >= 29e3) read(); }, 5e3);
   document.addEventListener('visibilitychange', function(){ if(!document.hidden && Date.now() - last > 8e3) read(); });
 } if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start(); })();</script><p class="bsfoot">Information and analysis only, not betting advice; no outcome is guaranteed. 21+ (18+ where permitted). Problem gambling help: 1-800-GAMBLER. BetSweep is not affiliated with any sportsbook, league or team. Follow <a href="https://x.com/bet_sweep" style="color:var(--ink)">@bet_sweep on X</a> and <a href="https://www.instagram.com/bet_sweep" style="color:var(--ink)">Instagram</a>. Questions, corrections or a leg that graded wrong: <a href="mailto:support@betsweep.co" style="color:var(--ink)">support@betsweep.co</a>. BetSweep may earn a commission when you bet through links on this site; it never changes a pick or a grade (<a href="/responsible-gambling/" style="color:var(--ink)">disclosures</a>). © 2026 BetSweep LLC. BetSweep™ is a trademark of BetSweep LLC (U.S. Serial No. 50169404). · <a href="/guide/" style="color:var(--ink)">How to read BetSweep</a> · <a href="/how/#data" style="color:var(--ink)">Data sources</a> · <a href="/terms/" style="color:var(--ink)">Terms</a> · <a href="/privacy/" style="color:var(--ink)">Privacy</a> · <a href="/responsible-gambling/" style="color:var(--ink)">Responsible gambling</a>.</p><nav class="apptabs" aria-label="app tabs"><a href="/" class=""><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/><circle cx="12" cy="12" r="9"/></svg><span>Builder</span></a><a href="/boards/" class=""><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg><span>Boards</span></a><a href="/team/" class=""><svg viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1.5A3.5 3.5 0 0 0 7.5 11M17 6h3v1.5A3.5 3.5 0 0 1 16.5 11"/><path d="M12 14v3M8.5 20h7M10 17h4v3h-4z"/></svg><span>Fantasy</span></a><a href="/live/" class=""><svg viewBox="0 0 24 24"><path d="M4 12h3l2-6 4 12 2-6h5"/></svg><span>Live</span></a><a href="/social/" class=""><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.5c2.6 0 4.3 1.6 4.8 4.5"/></svg><span>Tailgate</span></a></nav>
-<script src="/s/app-87a2175cb4.js" defer></script>
+<script src="/s/app-ec16925150.js" defer></script>
 </body>
 </html>
