@@ -1,8 +1,43 @@
 {
  "news": [],
  "week": 17,
- "built": "Thu 12/31 10:25 AM",
- "checked": "2026-12-31T16:42:17Z",
+ "built": "Thu 12/31 10:34 AM",
+ "checked": "2026-12-31T17:12:23Z",
  "legs_checked": 1619,
- "moves": []
+ "moves": [
+  {
+   "key": "Derrick Henry|Receptions|2",
+   "pl": "Derrick Henry",
+   "m": "Receptions",
+   "ln": 2.0,
+   "gid": "BAL-CIN",
+   "ko": 1798766100000,
+   "built": 106,
+   "now": 124.0,
+   "pts": -3.9,
+   "p": 0.4632,
+   "value": false,
+   "dir": "DRIFTED",
+   "tier": "",
+   "pulled": "2026-12-31 10:48",
+   "detail": "Derrick Henry rec 2+: FanDuel +106 at build -> +124 now (-3.9 implied pts against us)"
+  },
+  {
+   "key": "Justice Hill|Longest Reception|15",
+   "pl": "Justice Hill",
+   "m": "Longest Reception",
+   "ln": 15.0,
+   "gid": "BAL-CIN",
+   "ko": 1798766100000,
+   "built": 200,
+   "now": 175.0,
+   "pts": 3.0,
+   "p": 0.2944,
+   "value": false,
+   "dir": "SHORTENED",
+   "tier": "",
+   "pulled": "2026-12-31 10:48",
+   "detail": "Justice Hill long rec 15+: FanDuel +200 at build -> +175 now (+3.0 implied pts toward the model)"
+  }
+ ]
 }
