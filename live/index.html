@@ -290,8 +290,8 @@ table.lvt .chip.slip{background:var(--ink);border-color:var(--ink);color:var(--b
 .lg2 > .tdcel > i{position:absolute;top:-12px;left:var(--x);width:8px;height:14px;border-radius:2px;background:var(--k);transform:rotate(var(--r));animation:tdfall 2.6s linear var(--d) both}
 @keyframes tdin{from{opacity:0}to{opacity:1}} @keyframes tdout{to{opacity:0}} @keyframes tdpop{from{transform:translate(-50%,-50%) scale(.4);opacity:0}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
 @keyframes tdfall{to{transform:translateY(420px) rotate(calc(var(--r) + 540deg))}}
-#tdtoast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:90;transform:translate(-50%,-140%);transition:transform .35s ease;max-width:calc(100% - 24px)}
-#tdtoast.on{transform:translate(-50%,0)}
+#tdtoast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:90;transform:translate(-50%,calc(-100% - env(safe-area-inset-top,0px) - 50px));visibility:hidden;transition:transform .35s ease,visibility 0s .35s;max-width:calc(100% - 24px)}   
+#tdtoast.on{transform:translate(-50%,0);visibility:visible;transition:transform .35s ease,visibility 0s}
 #tdtoast a{display:flex;align-items:center;gap:10px;padding:8px 16px 8px 8px;border-radius:999px;background:linear-gradient(90deg,var(--c1),var(--c2));color:#fff;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.35);white-space:nowrap}
 #tdtoast a .badge{width:30px;height:30px;font-size:0;flex:none} #tdtoast a b{font-family:var(--display);font-weight:800;font-size:17px;letter-spacing:.06em;text-transform:uppercase} #tdtoast a span{font-size:13px;opacity:.92}
 @media (prefers-reduced-motion:reduce){ .lg2 > .tdcel,.lg2 > .tdcel .tdw{animation:none} .lg2 > .tdcel > i{display:none} #tdtoast{transition:none} }
@@ -603,7 +603,7 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
   <div class="mast">
     <img src="/logo.png" alt="BetSweep" loading="lazy" decoding="async">
     <span class="bspth" hidden></span><style>.bsttl{display:block;position:relative;flex:none;max-width:100%;line-height:0}.bsttl svg{display:block;width:100%;height:auto;overflow:visible}.bsvh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.mast h1 b.bsttlb{display:block;margin-top:4px}</style>
-    <p>What the model likes that has not happened yet. Every tracked Week 17 leg against the live box score, with the model's chance from here. Built Thu 12/31 8:22 PM CT.</p>
+    <p>What the model likes that has not happened yet. Every tracked Week 17 leg against the live box score, with the model's chance from here. Built Thu 12/31 8:48 PM CT.</p>
   </div>
   <nav class="nav" aria-label="jump to game"><a href="/build/" class="tool">Every Bet</a> <a href="#lv-BAL-CIN">CIN·BAL</a> <a href="#lv-JAX-WAS">JAX·WAS</a> <a href="#lv-KC-LAC">LAC·KC</a> <a href="#lv-ATL-NO">ATL·NO</a> <a href="#lv-BUF-MIA">MIA·BUF</a> <a href="#lv-CAR-SEA">CAR·SEA</a> <a href="#lv-CLE-IND">CLE·IND</a> <a href="#lv-DAL-NYG">DAL·NYG</a> <a href="#lv-LA-TB">TB·LA</a> <a href="#lv-MIN-NYJ">NYJ·MIN</a> <a href="#lv-PIT-TEN">TEN·PIT</a> <a href="#lv-ARI-LV">ARI·LV</a> <a href="#lv-CHI-DET">CHI·DET</a> <a href="#lv-PHI-SF">SF·PHI</a> <a href="#lv-DEN-NE">NE·DEN</a> <a href="#lv-GB-HOU">GB·HOU</a></nav>
   
@@ -623,8 +623,8 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
  <div id="lvdrill" hidden></div>
 
 </div>
-<script src="/live/data-a1a80b06b869.js"></script>
-<script>window.__LVM = "/live/data-124d07cd9763.js";</script>
+<script src="/live/data-c0ff56dacd80.js"></script>
+<script>window.__LVM = "/live/data-81648618d5e6.js";</script>
 <script>
 window.BSLive = (function(){
   var ESPN = {WSH:'WAS', LAR:'LA'};
