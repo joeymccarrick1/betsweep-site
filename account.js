@@ -148,7 +148,7 @@ window.bsPushKeep = window.bsPushKeep || (function(){
   document.addEventListener('bs-account', function(e){ if(e.detail && e.detail.user && window.bsPushKeep && location.pathname.indexOf('/me/') !== 0) setTimeout(function(){ window.bsPushKeep.keep(false); }, 1500); });
   document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'visible' && window.bsAccount && window.bsAccount.user && window.bsPushKeep && location.pathname.indexOf('/me/') !== 0) window.bsPushKeep.keep(false); });
   // ---- which browser-storage keys follow the account (everything a person builds; not caches) ----
-  var SYNC = /^bs_(bankroll(?:_plan)?|clv_w\d+|log_w\d+|slips?_w\d+|slipk_w\d+|slipg_w\d+|slipmeta_w\d+|xslips?|trade_\d+|manual|teams|team_cur|sleeper_user|sleeper_league|team_mode|tip|tracked.*|dfs_saved|dfs_lu_.*|dfs_site|dfs_fmt|dfs_sal_.*|handle|follow|survivor|watch|pricewatch|heat|livestar_w\d+|slip_clear|level)$/;   /* 12/28 slip_clear: the slip's 'Keep my legs' switch (slipdrawer.py); 12/28 heat + livestar: the heating up alert (push/slip-alerts.ts heatUp) reads the switch and the Live stars; 12/16 watch: winwatch.py; 12/17 level: level.py (how much you bet) */
+  var SYNC = /^bs_(bankroll(?:_plan)?|clv_w\d+|log_w\d+|slips?_w\d+|slipk_w\d+|slipg_w\d+|slipmeta_w\d+|xslips?|trade_\d+|manual|teams|team_cur|sleeper_user|sleeper_league|team_mode|tip|tracked.*|dfs_saved|dfs_lu_.*|dfs_site|dfs_fmt|dfs_sal_.*|handle|follow|survivor|watch|pricewatch|heat|livestar_w\d+|slip_clear|level|hide)$/;   /* 1/1/27 hide: mysports.py, the sports turned off */   /* 12/28 slip_clear: the slip's 'Keep my legs' switch (slipdrawer.py); 12/28 heat + livestar: the heating up alert (push/slip-alerts.ts heatUp) reads the switch and the Live stars; 12/16 watch: winwatch.py; 12/17 level: level.py (how much you bet) */
   var META_KEY = 'bs_sync_meta', meta = {}; try{ meta = JSON.parse(localStorage.getItem(META_KEY)||'{}')||{}; }catch(e){}
   function saveMeta(){ try{ localStorage.setItem(META_KEY, JSON.stringify(meta)); }catch(e){} }
   var user = null, pending = {}, timer = null, ready = false;
@@ -1536,4 +1536,56 @@ window.bsPushKeep = window.bsPushKeep || (function(){
       : '<span><b>Bring a friend</b><small>' + (going ? going + (going === 1 ? ' friend is' : ' friends are') + ' on the way to 100 tokens each' : 'You both get 100 tokens') + '</small></span><em>Invite</em>'; });
   /* the token block on My BetSweep is drawn when its own answer lands: the line goes under it */
   if(PATH.indexOf('/me/') === 0) document.addEventListener('bs-tokens', function(){ setTimeout(function(){ var el = document.getElementById('invln'), t = document.getElementById('tkme'); if(el && t && t.nextSibling !== el) t.parentNode.insertBefore(el, t.nextSibling); }, 0); });
+})();
+
+(function(){ var T = null, TZ = 'bs_alert_tz', ON = 'bs_bell';
+  function el(){ return document.getElementById('bsbell'); }
+  function show(n){ var a = el(), b = document.getElementById('bsbelln'); if(!a || !b) return; n = +n || 0; a.hidden = false; var m = document.getElementById('mesoc'); if(m) m.hidden = false;   /* My BetSweep's line to the switches */
+    b.hidden = !n; b.textContent = n > 99 ? '99+' : String(n);
+    a.setAttribute('aria-label', n ? 'Alerts, ' + n + ' new' : 'Alerts'); a.title = n ? n + ' new alert' + (n === 1 ? '' : 's') : 'Alerts'; }
+  function hide(){ var a = el(); if(a) a.hidden = true; }
+  function get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
+  function set(k, v){ try { if(v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch(e){} }
+  function check(){ var A = window.bsAccount, u = A && A.user; if(!A || !A.client || !u){ hide(); return; } if(document.hidden) return;
+    A.client.rpc('alerts_count').then(function(r){ if(!A.user || A.user.id !== u.id) return;
+      if(r.error){ if(/alerts_count|schema cache|PGRST202/i.test(String(r.error.code || '') + ' ' + String(r.error.message || ''))){ set(ON, null); hide(); } return; }   /* not there yet: no bell. A dropped connection keeps the last count */
+      set(ON, u.id); show(r.data);
+      /* quiet hours are the reader's own: the phone's time zone is saved once, and again when it changes */
+      var z = ''; try { z = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch(e){}
+      if(z && get(TZ) !== u.id + '|' + z) A.client.rpc('alert_prefs_set', {p: {tz: z}}).then(function(x){ if(!x.error) set(TZ, u.id + '|' + z); }, function(){}); }, function(){}); }
+  window.bsBell = {show: show, check: check};
+  document.addEventListener('bs-account', function(e){ var u = e.detail && e.detail.user; clearInterval(T); if(!u){ hide(); return; } if(get(ON) === u.id && el() && el().hidden) show(0); check(); T = setInterval(check, 60000); });
+  document.addEventListener('visibilitychange', function(){ if(!document.hidden) check(); });
+})();
+
+(function(){ if(window.bsLegCount) return; window.bsLegCount = 1; var Q = 'bs_ladd', T = null, MAX = 30;
+  function off(){ try { return localStorage.getItem('bs_noan') === '1' || navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true || !!navigator.webdriver
+      || (screen.width === 2000 && screen.height === 2000) || (screen.width === 1364 && /Linux/.test(navigator.userAgent) && !/Android/.test(navigator.userAgent)); } catch(e){ return true; } }
+  function dev(){ try { var k = 'bs_tdev', v = localStorage.getItem(k); if(!/^[a-z0-9]{10,40}$/.test(v || '')){ var a = new Uint32Array(4); crypto.getRandomValues(a); v = [].map.call(a, function(x){ return ('000000' + x.toString(36)).slice(-7); }).join(''); localStorage.setItem(k, v); } return v; } catch(e){ return null; } }   /* tailcount.py's code for this browser */
+  function arr(v){ try { var a = JSON.parse(v || '[]'); return Array.isArray(a) ? a : []; } catch(e){ return []; } }
+  function slug(n){ return String(n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/['.\u2019]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60); }
+  function store(){ var s; try { s = JSON.parse(localStorage.getItem(Q) || '{}') || {}; } catch(e){ s = {}; } var now = Date.now(), d = {}; Object.keys(s.d || {}).forEach(function(k){ if(s.d[k] > now) d[k] = s.d[k]; });
+    return {d: d, q: (Array.isArray(s.q) ? s.q : []).filter(function(x){ return x && (x.w || x.ko > now); }).slice(-60)}; }
+  function keep(s){ try { localStorage.setItem(Q, JSON.stringify(s)); } catch(e){} }
+  function rpc(fn, a){ var A = window.bsAccount, C = window.__BS_ACCOUNT || {}; if(A && A.client && A.client.rpc) return Promise.resolve(A.client.rpc(fn, a)).then(function(r){ return !!r && !r.error; });
+    if(!C.url) return Promise.resolve(false);
+    return fetch(C.url + '/rest/v1/rpc/' + fn, {method: 'POST', keepalive: true, headers: {'Content-Type': 'application/json', apikey: C.key, Authorization: 'Bearer ' + C.key}, body: JSON.stringify(a)}).then(function(r){ return r.ok; }); }
+  /* an NFL key names no game: the week's slip file does (slipdrawer.py bsSlip). null = ask again on another page, 0 = not a leg we can place */
+  function nfl(x){ var B = window.bsSlip; if(!B || !B.leg || !B.data) return null; if(+B.week > +x.w) return 0; if(+B.week !== +x.w) return null; if(!B.data()) return null; var l = B.leg(x.k); if(!l || !l.g) return 0; var ko = B.ko(l.g);
+    return ko ? {sp: 'nfl', g: x.w + ':' + l.g, pl: l.gl ? '' : slug(l.pl), ko: String(ko)} : 0; }
+  function other(l){ if(!l || !l.sp || l.sp === 'nfl' || !l.id || !l.g || !(+l.ko > 0)) return 0; return {sp: String(l.sp).toLowerCase(), g: String(l.g), pl: String(l.id).indexOf(l.g + '|') === 0 ? '' : slug(l.n), ko: String(+l.ko)}; }
+  var busy = false;
+  function flush(){ T = null; if(busy || off()) return; var s = store(); if(!s.q.length) return; var B = window.bsSlip, need = s.q.some(function(x){ return x.w; });
+    (need && B && B.load ? Promise.resolve(B.load()).catch(function(){}) : Promise.resolve()).then(function(){ s = store(); var send = [], wait = [], now = Date.now();
+      s.q.forEach(function(x){ var r = x.w ? nfl(x) : x; if(r === null){ wait.push(x); return; } if(!r || !(+r.ko > now) || s.d[r.sp + '~' + r.g + '~' + r.pl]) return; if(send.length < MAX) send.push(r); else wait.push(x); });
+      s.q = wait; keep(s); var id = send.length && dev(); if(!id) return; busy = true;
+      rpc('leg_add', {p_dev: id, p_legs: send}).then(function(ok){ var z = store(); if(ok) send.forEach(function(r){ z.d[r.sp + '~' + r.g + '~' + r.pl] = +r.ko; }); else z.q = z.q.concat(send); keep(z); busy = false; if(ok && z.q.some(function(x){ return !x.w; })) soon(); },
+        function(){ var z = store(); z.q = z.q.concat(send); keep(z); busy = false; }); }); }
+  function soon(){ clearTimeout(T); T = setTimeout(flush, 1500); }
+  function added(k, was, now){ if(off()) return; var m = /^bs_slipk_w(\d+)$/.exec(k), have = {}, s = null; was.forEach(function(x){ have[m ? x : (x && x.sp) + '~' + (x && x.id)] = 1; });
+    now.forEach(function(x){ if(have[m ? x : (x && x.sp) + '~' + (x && x.id)]) return; var r = m ? (typeof x === 'string' ? {w: +m[1], k: x} : 0) : other(x); if(!r) return; s = s || store(); s.q.push(r); }); if(s){ keep(s); soon(); } }
+  try { var SET = Storage.prototype.setItem; Storage.prototype.setItem = function(k, v){ var was = null;
+      try { if(this === window.localStorage && (k === 'bs_xslip' || /^bs_slipk_w\d+$/.test(k))) was = arr(this.getItem(k)); } catch(e){}
+      var r = SET.apply(this, arguments); if(was) try { added(k, was, arr(v)); } catch(e){} return r; }; } catch(e){}
+  setTimeout(flush, 4000);
 })();
