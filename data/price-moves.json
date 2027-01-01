@@ -2,9 +2,26 @@
  "news": [],
  "week": 17,
  "built": "Fri 1/1 1:18 AM",
- "checked": "2027-01-01T10:42:17Z",
- "legs_checked": 1470,
+ "checked": "2027-01-01T11:12:23Z",
+ "legs_checked": 1463,
  "moves": [
+  {
+   "key": "Jeremiyah Love|Receiving Yards|20",
+   "pl": "Jeremiyah Love",
+   "m": "Receiving Yards",
+   "ln": 20.0,
+   "gid": "ARI-LV",
+   "ko": 1799010300000,
+   "built": 198,
+   "now": 154.0,
+   "pts": 5.8,
+   "p": 0.3358,
+   "value": false,
+   "dir": "SHORTENED",
+   "tier": "",
+   "pulled": "2027-01-01 4:48",
+   "detail": "Jeremiyah Love rec yds 20+: FanDuel +198 at build -> +154 now (+5.8 implied pts toward the model)"
+  },
   {
    "key": "Kalif Raymond|Longest Reception|20",
    "pl": "Kalif Raymond",
@@ -19,7 +36,7 @@
    "value": false,
    "dir": "DRIFTED",
    "tier": "",
-   "pulled": "2027-01-01 3:48",
+   "pulled": "2027-01-01 4:48",
    "detail": "Kalif Raymond long rec 20+: FanDuel +230 at build -> +300 now (-5.3 implied pts against us)"
   },
   {
@@ -36,7 +53,7 @@
    "value": true,
    "dir": "DRIFTED",
    "tier": "",
-   "pulled": "2027-01-01 3:48",
+   "pulled": "2027-01-01 4:48",
    "detail": "Nico Collins under rec 4.5: FanDuel -136 at build -> -112 now (-4.8 implied pts against us)"
   },
   {
@@ -53,8 +70,25 @@
    "value": true,
    "dir": "DRIFTED",
    "tier": "",
-   "pulled": "2027-01-01 3:48",
+   "pulled": "2027-01-01 4:48",
    "detail": "D'Andre Swift under rec 3.5: FanDuel -160 at build -> -132 now (-4.6 implied pts against us)"
+  },
+  {
+   "key": "Mason Taylor|Under Receptions|3",
+   "pl": "Mason Taylor",
+   "m": "Under Receptions",
+   "ln": 2.5,
+   "gid": "MIN-NYJ",
+   "ko": 1798999200000,
+   "built": -180,
+   "now": -148.0,
+   "pts": -4.6,
+   "p": 0.6177,
+   "value": false,
+   "dir": "DRIFTED",
+   "tier": "",
+   "pulled": "2027-01-01 4:48",
+   "detail": "Mason Taylor under rec 2.5: FanDuel -180 at build -> -148 now (-4.6 implied pts against us)"
   },
   {
    "key": "Colston Loveland|Under Receptions|5",
@@ -70,7 +104,7 @@
    "value": true,
    "dir": "DRIFTED",
    "tier": "",
-   "pulled": "2027-01-01 3:48",
+   "pulled": "2027-01-01 4:48",
    "detail": "Colston Loveland under rec 4.5: FanDuel -122 at build -> -102 now (-4.5 implied pts against us)"
   },
   {
@@ -87,7 +121,7 @@
    "value": true,
    "dir": "DRIFTED",
    "tier": "",
-   "pulled": "2027-01-01 3:48",
+   "pulled": "2027-01-01 4:48",
    "detail": "Stefon Diggs under rec 4.5: FanDuel -138 at build -> -118 now (-3.9 implied pts against us)"
   },
   {
@@ -104,8 +138,42 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2027-01-01 3:48",
+   "pulled": "2027-01-01 4:48",
    "detail": "Quentin Johnston under rec 3.5: FanDuel +102 at build -> -114 now (+3.8 implied pts toward the model)"
+  },
+  {
+   "key": "Jeremiyah Love|Longest Reception|15",
+   "pl": "Jeremiyah Love",
+   "m": "Longest Reception",
+   "ln": 15.0,
+   "gid": "ARI-LV",
+   "ko": 1799010300000,
+   "built": 330,
+   "now": 270.0,
+   "pts": 3.8,
+   "p": 0.2076,
+   "value": false,
+   "dir": "SHORTENED",
+   "tier": "",
+   "pulled": "2027-01-01 4:48",
+   "detail": "Jeremiyah Love long rec 15+: FanDuel +330 at build -> +270 now (+3.8 implied pts toward the model)"
+  },
+  {
+   "key": "Ashton Jeanty|Under Receptions|5",
+   "pl": "Ashton Jeanty",
+   "m": "Under Receptions",
+   "ln": 4.5,
+   "gid": "ARI-LV",
+   "ko": 1799010300000,
+   "built": -160,
+   "now": -138.0,
+   "pts": -3.6,
+   "p": 0.6189,
+   "value": false,
+   "dir": "DRIFTED",
+   "tier": "",
+   "pulled": "2027-01-01 4:48",
+   "detail": "Ashton Jeanty under rec 4.5: FanDuel -160 at build -> -138 now (-3.6 implied pts against us)"
   },
   {
    "key": "Jonathan Taylor|Under Receptions|3",
@@ -121,7 +189,7 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2027-01-01 3:48",
+   "pulled": "2027-01-01 4:48",
    "detail": "Jonathan Taylor under rec 2.5: FanDuel +104 at build -> -110 now (+3.4 implied pts toward the model)"
   },
   {
@@ -138,7 +206,7 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2027-01-01 3:48",
+   "pulled": "2027-01-01 4:48",
    "detail": "Laquon Treadwell under rec 1.5: FanDuel +128 at build -> +112 now (+3.3 implied pts toward the model)"
   },
   {
@@ -155,7 +223,7 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2027-01-01 3:48",
+   "pulled": "2027-01-01 4:48",
    "detail": "Rome Odunze under rec 3.5: FanDuel -114 at build -> -130 now (+3.3 implied pts toward the model)"
   },
   {
@@ -172,8 +240,25 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2027-01-01 3:48",
+   "pulled": "2027-01-01 4:48",
    "detail": "Kalif Raymond under rec 2.5: FanDuel +116 at build -> +102 now (+3.2 implied pts toward the model)"
+  },
+  {
+   "key": "Jeremiyah Love|Under Receptions|3",
+   "pl": "Jeremiyah Love",
+   "m": "Under Receptions",
+   "ln": 2.5,
+   "gid": "ARI-LV",
+   "ko": 1799010300000,
+   "built": -200,
+   "now": -174.0,
+   "pts": -3.2,
+   "p": 0.6881,
+   "value": true,
+   "dir": "DRIFTED",
+   "tier": "",
+   "pulled": "2027-01-01 4:48",
+   "detail": "Jeremiyah Love under rec 2.5: FanDuel -200 at build -> -174 now (-3.2 implied pts against us)"
   },
   {
    "key": "Tyler Warren|Longest Reception|15",
@@ -189,7 +274,7 @@
    "value": false,
    "dir": "DRIFTED",
    "tier": "",
-   "pulled": "2027-01-01 3:48",
+   "pulled": "2027-01-01 4:48",
    "detail": "Tyler Warren long rec 15+: FanDuel -220 at build -> -190 now (-3.2 implied pts against us)"
   },
   {
@@ -206,7 +291,7 @@
    "value": false,
    "dir": "DRIFTED",
    "tier": "",
-   "pulled": "2027-01-01 3:48",
+   "pulled": "2027-01-01 4:48",
    "detail": "Quentin Johnston long rec 15+: FanDuel -330 at build -> -280 now (-3.1 implied pts against us)"
   }
  ]
