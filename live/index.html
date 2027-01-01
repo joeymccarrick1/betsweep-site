@@ -537,6 +537,18 @@ ul.chg{list-style:none;margin:0;padding:0} ul.chg li{display:grid;grid-template-
 .mixgrp .mxs .hgr{border-radius:0 0 11px 11px}
 @media (max-width:359px){.hgr{gap:8px;padding-left:12px}.hgr a,.hgr .px{padding:0 9px;font-size:14px}.hgr:has(label ~ label){flex-wrap:wrap}.hgr:has(label ~ label) .t{flex-basis:100%;min-height:0}}
 
+.pjl{max-width:1360px;margin:0 auto 12px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.pjl > button{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:0;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer} .pjl > button b{font:800 14.5px/1.2 var(--display);letter-spacing:.01em;white-space:nowrap} .pjl > button span{flex:1;min-width:0;font-size:13px;line-height:1.3;color:var(--mute)} .pjl > button:focus-visible{outline:2px solid var(--red);outline-offset:-2px}
+.pjl .car{flex:none;width:8px;height:8px;margin:0 4px 4px;border:solid var(--mute);border-width:0 2px 2px 0;transform:rotate(45deg)} .pjl > button[aria-expanded="true"] .car{transform:rotate(225deg);margin:4px 4px 0}
+.pjb{padding:2px 0 12px} .pjb table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums} .pjb th,.pjb td{padding:7px 0;text-align:right;font-size:14px;border:0;border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent);background:none;color:var(--ink)} .pjb td{font:700 15px/1.2 var(--display)} .pjb thead th{border-top:0;font-size:12.5px;font-weight:500;color:var(--mute);text-transform:none;letter-spacing:0} .pjb tr > :first-child{text-align:left;font-weight:500}
+.pjb p{margin:8px 0 0;font-size:13px;line-height:1.45;color:var(--mute)} .pjb h4{margin:14px 0 6px;font:800 14px/1.2 var(--display);color:var(--ink)}
+.pjw{display:flex;align-items:flex-end;gap:2px;max-width:420px;margin:0;padding:0;list-style:none} .pjw li{flex:1;text-align:center} .pjw b{display:block;font:700 13px/1.4 var(--display);color:var(--ink)} .pjw i{display:block;width:22px;margin:0 auto;border-radius:4px 4px 0 0;background:color-mix(in srgb,var(--ink) 45%,transparent)} .pjw small{display:block;margin-top:4px;font-size:12px;color:var(--mute)}
+#lvdrill .pj .gxtm button{flex:1;padding:5px 4px} #lvdrill .pjt{display:flex;gap:14px;align-items:baseline;margin:4px 0 10px;font-size:13px;color:var(--mute)} #lvdrill .pjt span{flex:1} #lvdrill .pjt b{font:800 16px/1.2 var(--display);color:var(--ink)} #lvdrill .pjs{margin:8px 0 4px;font-size:13px;line-height:1.4;color:var(--mute)} #lvdrill .pjs b{font:700 13.5px/1.4 var(--display);letter-spacing:.01em;text-transform:none;color:var(--ink)}
+#lvdrill .pj .mt{grid-column:auto;margin:0} #lvdrill .pj ul{list-style:none;margin:0;padding:0} #lvdrill .pj li{display:grid;grid-template-columns:minmax(0,1fr) 72px 66px;align-items:center;gap:8px;min-height:36px;padding:4px 0;border:0;border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent)} #lvdrill .pj .ln{min-width:0;margin:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--ink)} #lvdrill .pj .ln b{font:700 14.5px/1.2 var(--display)} #lvdrill .pj .ln u{text-decoration:none;font-size:12px;color:var(--mute)}
+#lvdrill .pj em{font:700 14px/1 var(--display);text-align:right;color:var(--mute);font-variant-numeric:tabular-nums} #lvdrill .pj em.ok{color:var(--good)} #lvdrill .pj .lv{margin:0;text-align:right;font:600 13.5px/1 var(--display);color:var(--mute);font-variant-numeric:tabular-nums} #lvdrill .pj .lv b{font-weight:800;font-size:16px;color:var(--ink)}
+#lvdrill .pj .mt{display:block;position:relative;height:5px;border-radius:3px;background:color-mix(in srgb,var(--ink) 14%,transparent)} #lvdrill .pj .mt s{display:block;height:100%;border-radius:3px;background:var(--warn,#c98a00)} #lvdrill .pj .mt.up s{background:var(--good)} #lvdrill .pj .pm{position:absolute;top:-2px;width:2px;height:9px;background:var(--ink)}
+#lvdrill .pj .tmb{padding:9px 4px;font-size:12px;letter-spacing:.02em;white-space:nowrap} #lvdrill .dtabs:has(.dtab:nth-child(4)){gap:4px;padding:10px} #lvdrill .dtabs:has(.dtab:nth-child(4)) .dtab{flex:1 1 auto;padding:6px 4px;letter-spacing:.02em;white-space:nowrap}
+
 </style>
 
 <link rel="stylesheet" href="/s/site-d6bda6c0b6.css"></head>
@@ -590,7 +602,7 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
   <div class="mast">
     <img src="/logo.png" alt="BetSweep" loading="lazy" decoding="async">
     <span class="bspth" hidden></span><style>.bsttl{display:block;position:relative;flex:none;max-width:100%;line-height:0}.bsttl svg{display:block;width:100%;height:auto;overflow:visible}.bsvh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.mast h1 b.bsttlb{display:block;margin-top:4px}</style>
-    <p>What the model likes that has not happened yet. Every tracked Week 17 leg against the live box score, with the model's chance from here. Built Thu 12/31 7:29 PM CT.</p>
+    <p>What the model likes that has not happened yet. Every tracked Week 17 leg against the live box score, with the model's chance from here. Built Thu 12/31 7:47 PM CT.</p>
   </div>
   <nav class="nav" aria-label="jump to game"><a href="/build/" class="tool">Every Bet</a> <a href="#lv-BAL-CIN">CIN·BAL</a> <a href="#lv-JAX-WAS">JAX·WAS</a> <a href="#lv-KC-LAC">LAC·KC</a> <a href="#lv-ATL-NO">ATL·NO</a> <a href="#lv-BUF-MIA">MIA·BUF</a> <a href="#lv-CAR-SEA">CAR·SEA</a> <a href="#lv-CLE-IND">CLE·IND</a> <a href="#lv-DAL-NYG">DAL·NYG</a> <a href="#lv-LA-TB">TB·LA</a> <a href="#lv-MIN-NYJ">NYJ·MIN</a> <a href="#lv-PIT-TEN">TEN·PIT</a> <a href="#lv-ARI-LV">ARI·LV</a> <a href="#lv-CHI-DET">CHI·DET</a> <a href="#lv-PHI-SF">SF·PHI</a> <a href="#lv-DEN-NE">NE·DEN</a> <a href="#lv-GB-HOU">GB·HOU</a></nav>
   
@@ -601,6 +613,7 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
 <div class="lv">
  <button type="button" id="lvline" class="lvline" hidden></button>
  <div class="lvbar lvtools"><button type="button" class="rfr" id="impopen">Import a slip</button><button type="button" class="rfr" id="lvrefresh" title="Pull the scores and box scores again now">↻</button><span class="upd" id="upd"></span></div>
+ <div class="pjl" id="pjl" hidden></div>
  <div class="imp" id="impwrap" hidden><h3>Import a slip</h3><p>One leg per line, the way you'd say it or the way FanDuel shows it: <em>Bijan Robinson 60+ rushing yards</em> · <em>Drake London anytime TD</em> · <em>Commanders -3.5</em> · <em>Over 48.5 SF/WAS</em> · <em>Kittle 4+ receptions</em>. Lines are matched to this week's board; a leg at a line the board doesn't carry is matched to the closest one and marked ≈.</p>
   <textarea id="imptxt" placeholder="Paste or type your legs here…"></textarea>
   <div class="row"><input type="text" class="nm" id="impname" placeholder="Slip name (optional)"><input type="text" class="od" id="impodds" inputmode="numeric" placeholder="+593"><input type="text" class="od" id="impstake" inputmode="decimal" placeholder="stake $"><button type="button" class="rfr" id="impmatch">Match</button><button type="button" class="rfr go" id="impgo" disabled>Nothing matched yet</button></div>
@@ -609,8 +622,8 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
  <div id="lvdrill" hidden></div>
 
 </div>
-<script src="/live/data-0fdb23092772.js"></script>
-<script>window.__LVM = "/live/data-fedbb67a7bf7.js";</script>
+<script src="/live/data-a46fe48e6615.js"></script>
+<script>window.__LVM = "/live/data-5bd825be5736.js";</script>
 <script>
 window.BSLive = (function(){
   var ESPN = {WSH:'WAS', LAR:'LA'};
@@ -1745,7 +1758,7 @@ function lvApp(){
   try { document.getElementById('lvline').addEventListener('click', lineOpen); } catch(e){}
   var RENDER_FAILS = 0;
   function render(force){
-    try { renderCore(force); RENDER_FAILS = 0; }
+    try { renderCore(force); RENDER_FAILS = 0; pjLine(); }
     catch(err){ RENDER_FAILS++; try { console.error('BetSweep live render', err); } catch(e){}
       if(RENDER_FAILS === 1){ try { localStorage.removeItem('bs_live_cache_w' + D.week); } catch(e){} SUMM = {}; try { renderCore(force); RENDER_FAILS = 0; return; } catch(e3){} }
       var u = $('#upd'); if(u) u.textContent = 'Live could not draw this page (' + String(err && err.message || err).slice(0, 120) + '). Tap \u21bb to retry; scores still update.'; }
@@ -2464,10 +2477,38 @@ function lvApp(){
       n = nx; }
     while(cur){ nx = cur.nextSibling; a.removeChild(cur); cur = nx; }
   }
+  var PJC = {"n":["Rec yds","Rush yds","Catches","Pass yds"],"c":[15,15,1,40],"u":"rec yards","d":1,"t":"this week"}, PJS = 0, PJO = false;
+  function pjF(L, k, d){ return L && L[k] && L[k][0] ? (L[k][1] / L[k][0]).toFixed(d == null ? PJC.d : d) : null; }
+  function pjTxt(d){ return +d.slice(5, 7) + '/' + +d.slice(8); }
+  function pjOut(A, T, nf, nr){ var td = pjF(T, 0, 1), c = PJC, th = function(s){ return '<th scope="col">' + s + '</th>'; };
+    if(!A && !td) return '';
+    var h = '<button type="button" aria-expanded="' + PJO + '"><b>Our projections</b><span>off by ' + (td || pjF(A.l7, 0, 1)) + ' ' + c.u + ' a player' + (td ? ' ' + c.t : ', ' + A.lb[0]) + '</span><i class="car" aria-hidden="true"></i></button>';
+    if(!PJO) return h;
+    h += '<div class="pjb"><table><thead><tr><th scope="col">Average miss</th>' + (td ? th(c.t.charAt(0).toUpperCase() + c.t.slice(1)) : '') + (A ? th(A.lb[1]) + th(A.lb[2]) : '') + '</tr></thead><tbody>'
+      + c.n.map(function(n, k){ var q = function(L){ return '<td>' + (pjF(L, k) || '–') + '</td>'; }; return '<tr><th scope="row">' + n + '</th>' + (td ? q(T) : '') + (A ? q(A.l7) + q(A.all) : '') + '</tr>'; }).join('') + '</tbody></table>';
+    if(td) h += '<p>' + c.t.charAt(0).toUpperCase() + c.t.slice(1) + ': ' + nf + (nf === 1 ? ' final, ' : ' finals, ') + nr + ' of ' + T[0][0] + ' players within ' + c.c[0] + ' ' + (c.c[0] === 1 ? c.u.replace(/s$/, '') : c.u) + '.</p>';
+    if(A){ var W = A.w || []; if(W.length > 1){ var m = Math.max.apply(null, W.map(function(w){ return w[2] / w[1]; }));
+        h += '<h4>' + c.u.charAt(0).toUpperCase() + c.u.slice(1) + ', week by week</h4><ol class="pjw">' + W.map(function(w){ var v = w[2] / w[1], l = /-/.test(w[0]) ? pjTxt(w[0]) : w[0]; return '<li title="' + l + ': off by ' + v.toFixed(2) + ' over ' + w[1] + ' player games"><b>' + v.toFixed(c.d) + '</b><i style="height:' + (v / m * 44).toFixed(0) + 'px"></i><small>' + l + '</small></li>'; }).join('') + '</ol>'; }
+      h += '<p>Lower is better. ' + A.all[0][0].toLocaleString() + ' player games since ' + (/^\d/.test(A.since) ? pjTxt(A.since) : A.since.toLowerCase()) + (A.avg ? '. A player\'s season average alone misses by ' + pjF(A.avg, 0, 2) + ' ' + c.u + ' and we miss by ' + pjF(A.all, 0, 2) : '') + '.' + (A.tm && A.tm[0] ? ' Team scores: off by ' + (A.tm[1] / A.tm[0]).toFixed(1) + '.' : '') + '</p>'; }
+    return h + '</div>'; }
+  var PJP = null, PJW = 0, PJK = ['recy', 'rush', 'rec', 'pass'];
+  function pjGet(){ if(PJW || !order.some(function(g){ return (STATE[g] || {}).st === 'in' || (STATE[g] || {}).st === 'post'; })) return; PJW = 1;
+    fetch('/data/projlive.json').then(function(r){ return r.json(); }).then(function(d){ if(d.week !== D.week) return; PJP = d.p; pjLine(); if(DRILL) drawDrill(); }).catch(function(){ setTimeout(function(){ PJW = 0; }, 60000); }); }
+  function pjRows(gid, k){ var g = games[gid]; return Object.keys(PJP || {}).filter(function(n){ var p = PJP[n]; return (p[0] === g.a || p[0] === g.b) && p[1 + k] != null && BOX[norm(n)]; }).map(function(n){ return [n, PJP[n][0], PJP[n][1 + k], BOX[norm(n)][PJK[k]] || 0]; }).sort(function(x, y){ return y[2] - x[2]; }); }
+  function pjSum(R){ return [R.length, R.reduce(function(s, r){ return s + Math.abs(r[2] - r[3]); }, 0)]; }
+  function pjTab(gid){ var g = games[gid], s = STATE[gid] || {}, k = PJS, c = PJC.c[k], R = pjRows(gid, k), fin = s.st === 'post', f = 1 - remainingFrac(s), t = pjSum(R), nr = R.filter(function(r){ return Math.abs(r[2] - r[3]) <= c; }).length;
+    return '<div class="pj">' + (g.pa != null && g.pb != null ? '<p class="pjt"><span>We projected</span><b>' + g.a + ' ' + Math.round(g.pa) + '</b><b>' + g.b + ' ' + Math.round(g.pb) + '</b></p>' : '')
+      + '<div class="tmsel">' + PJC.n.map(function(n, i){ return '<button type="button" class="tmb' + (i === k ? ' on' : '') + '" data-gs="' + i + '" aria-pressed="' + (i === k) + '">' + n + '</button>'; }).join('') + '</div>'
+      + '<p class="pjs">' + (!R.length ? 'No numbers in yet.' : fin ? '<b>Off by ' + pjF([t], 0, 1) + ' a player.</b> ' + nr + ' of ' + R.length + ' within ' + c + '.' : 'So far, beside our number for the full game. The mark is where he should be by now.') + '</p><ul>'
+      + R.map(function(r){ var d = r[3] - r[2]; return '<li><span class="ln"><b>' + esc(r[0].replace(/^(\S)\S* /, '$1. ')) + '</b> <u>' + r[1] + '</u></span>' + (fin ? '<em' + (Math.abs(d) <= c ? ' class="ok"' : '') + '>' + (d >= 0 ? '+' : '−') + Math.abs(d).toFixed(1) + '</em>' : r[2] > 0 ? '<span class="mt' + (r[3] >= r[2] * f ? ' up' : '') + '"><s style="width:' + Math.max(0, Math.min(100, r[3] / r[2] * 100)).toFixed(0) + '%"></s><span class="pm" style="left:' + (f * 100).toFixed(0) + '%"></span></span>' : '<em></em>') + '<span class="lv"><b>' + r[3] + '</b>/' + r[2].toFixed(1) + '</span></li>'; }).join('') + '</ul></div>'; }
+  function pjLine(){ var el = document.getElementById('pjl'); if(!el) return; pjGet(); var F = PJP ? order.filter(function(g){ return (STATE[g] || {}).st === 'post' && pjRows(g, 0).length; }) : [], nr = 0,
+      T = PJK.map(function(_, k){ return F.reduce(function(a, g){ var R = pjRows(g, k), s = pjSum(R); if(!k) nr += R.filter(function(r){ return Math.abs(r[2] - r[3]) <= PJC.c[0]; }).length; return [a[0] + s[0], a[1] + s[1]]; }, [0, 0]); }), h = pjOut(D.acc, T, F.length, nr);
+    el.hidden = !h; if(el._h !== h){ el._h = h; el.innerHTML = h; } }
+  document.addEventListener('click', function(e){ if(e.target.closest('#pjl button')){ PJO = !PJO; pjLine(); } });
   function drawDrill(force, toTop){
     if(!DRILL) return; var gid = DRILL.gid, js = SUMM[gid], g = games[gid], s = STATE[gid] || {}; var box = $('#lvdrill');
-    var tabs = ['box', 'plays', 'scoring'].map(function(t){ return '<button type="button" class="dtab' + (DRILL.tab === t ? ' on' : '') + '" data-t="' + t + '">' + ({box: 'Box score', plays: 'Play by play', scoring: 'Scoring'})[t] + '</button>'; }).join('');
-    var body = !js ? '<p class="none">Loading from ESPN…</p>' : DRILL.tab === 'box' ? drillBox(js, gid) : DRILL.tab === 'plays' ? drillPlays(js, gid) : drillScoring(js);
+    var pt = js && PJP && (s.st === 'in' || s.st === 'post'); var tabs = ['box', 'plays', 'scoring'].concat(pt ? ['proj'] : []).map(function(t){ return '<button type="button" class="dtab' + (DRILL.tab === t ? ' on' : '') + '" data-t="' + t + '">' + ({box: 'Box score', plays: 'Play by play', scoring: 'Scoring', proj: 'Projected'})[t] + '</button>'; }).join('');
+    var body = !js ? '<p class="none">Loading from ESPN…</p>' : DRILL.tab === 'box' ? drillBox(js, gid) : DRILL.tab === 'plays' ? drillPlays(js, gid) : DRILL.tab === 'proj' && pt ? pjTab(gid) : drillScoring(js);
     if(!force && drillBusy()){ if(!DRILLWAIT) DRILLWAIT = setTimeout(function(){ DRILLWAIT = null; drawDrill(); }, 250); return; }
     var scr = box.querySelector('.dscr'), H = {
       dhd: '<div class="dt">' + badge(g.a, g.ca) + ' ' + g.a + ' <b>' + (s.sa != null ? s.sa : '–') + '–' + (s.sb != null ? s.sb : '–') + '</b> ' + g.b + ' ' + badge(g.b, g.cb) + '<small>' + (s.st === 'in' ? '<span class="lvtag">Live</span> ' + esc(s.det || '') : s.st === 'post' ? 'Final' : '') + ' · refreshes every 10 s</small></div><button type="button" class="dclose" aria-label="Close">×</button>',
@@ -2489,7 +2530,7 @@ function lvApp(){
     var b = ev.target.closest('.drill'); if(b){ openDrill(b.dataset.g); return; }
     if(ev.target.closest('.dclose') || (ev.target.id === 'lvdrill')){ closeDrill(); return; }
     var t = ev.target.closest('.dtab'); if(t && DRILL){ DRILL.tab = t.dataset.t; drawDrill(true, true); return; }
-    var tb = ev.target.closest('.tmb'); if(tb && DRILL){ DRILL.team = tb.dataset.tm; drawDrill(true, true); return; }
+    var tb = ev.target.closest('.tmb'); if(tb && DRILL){ if(tb.dataset.gs) PJS = +tb.dataset.gs; else DRILL.team = tb.dataset.tm; drawDrill(true, true); return; }
     var qt = ev.target.closest('.qb'); if(qt && DRILL){ DRILL.q = +qt.dataset.q; drawDrill(true, true); } });
   document.addEventListener('keydown', function(ev){ if(ev.key === 'Escape' && DRILL) closeDrill(); });
   (function(){ var m = (location.hash || '').match(/^#box-([A-Z]{2,3}-[A-Z]{2,3})$/); if(m && games[m[1]]) setTimeout(function(){ openDrill(m[1]); }, 1200); })();

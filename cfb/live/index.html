@@ -737,12 +737,12 @@ window.bsHedge = window.bsHedge || (function(){
   function nhlRows(eid, j){ var rows = [], seen = {};
       ((j.boxscore || {}).players || []).forEach(function(t){ (t.statistics || []).forEach(function(grp){ var K = grp.keys || grp.names || [], L = grp.labels || [];
         function col(keys, labs){ for(var i = 0; i < keys.length; i++){ var x = K.indexOf(keys[i]); if(x >= 0) return x; } for(i = 0; i < labs.length; i++){ x = L.indexOf(labs[i]); if(x >= 0) return x; } return -1; }
-        var cg = col(['goals'], ['G']), ca = col(['assists'], ['A']), cs = col(['shotsTotal', 'shotsOnGoal'], ['S']), cb = col(['blockedShots'], ['BS', 'BLK']), cv = col(['saves'], ['SV', 'SVS']),
+        var ct = col(['timeOnIce'], ['TOI']), cg = col(['goals'], ['G']), ca = col(['assists'], ['A']), cs = col(['shotsTotal', 'shotsOnGoal'], ['S']), cb = col(['blockedShots'], ['BS', 'BLK']), cv = col(['saves'], ['SV', 'SVS']),
             csa = col(['shotsAgainst'], ['SA']), cga = col(['goalsAgainst'], ['GA']);
         (grp.athletes || []).forEach(function(a){ var s = a.stats || [], aid = String((a.athlete || {}).id || ''); if(!s.length || (aid && seen[aid])) return; seen[aid] = 1; var f = function(c){ if(c < 0) return null; var v = parseFloat(s[c]); return isFinite(v) ? v : null; };
           var sv = f(cv); if(sv == null && f(csa) != null && f(cga) != null) sv = f(csa) - f(cga);
-          rows.push({k: nk((a.athlete || {}).displayName), g: f(cg), a: f(ca), sog: f(cs), blk: f(cb), sv: sv}); }); }); });
-      if(rows.length){ LV.sum[eid] = rows; mine(); } }
+          rows.push({k: nk((a.athlete || {}).displayName), g: f(cg), a: f(ca), sog: f(cs), blk: f(cb), sv: sv, toi: s[ct]}); }); }); });
+      if(rows.length){ LV.sum[eid] = rows; pjNhl(eid, rows); mine(); } }
   window.addEventListener('storage', function(e){ if(e.key === 'bs_xslips'){ mine(); arrange(); } });
   var ET = (function(){ try { return new Intl.DateTimeFormat('en-CA', {timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit'}); } catch(e){ return null; } })();
   function ds(){ var s = {}; D.g.forEach(function(g){ if(g.ko){ var d = new Date(g.ko); if(isNaN(d)) return; s[d.toISOString().slice(0, 10).replace(/-/g, '')] = 1;
@@ -1053,7 +1053,7 @@ window.bsHedge = window.bsHedge || (function(){
     gxTeams(j, id); var last = P.filter(function(p){ return !gxQuiet(p); }).pop(), o = GXO[id] || '';
     var h = '<div class="gx">' + (SP === 'cfb' ? gxField(j, id) : D.k === 'soccer' ? gxPitch(j, id) : SP === 'nhl' ? gxIce(j, id) : SP === 'mlb' ? gxDiamond(j, id) : gxCourt(j, id)) + (last && o !== 'pbp' ? '<p class="gxl' + (gxGoal(last) ? ' s' : '') + gxCols([last], id) + '"><b class="lp">Last play' + (gxPer(last) ? ' \u00b7 ' + E(gxPer(last)) : '') + '</b>' + gxPlay(last, id, 1) + '</p>' : '');
     h += gxTicket(id);
-    var TS = gxTeam(j, id), PT = SP === 'nba' && pjTab(id); if((o === 'tm' && !TS) || (o === 'pj' && !PT)) o = ''; h += '<div class="gxt' + (TS && PT ? ' t4' : TS || PT ? ' t3' : '') + '"><button type="button" data-go="box"' + (o === 'box' ? ' class="on"' : '') + '>Box score</button><button type="button" data-go="pbp"' + (o === 'pbp' ? ' class="on"' : '') + '>Play by play</button>' + (TS ? '<button type="button" data-go="tm"' + (o === 'tm' ? ' class="on"' : '') + '>Team stats</button>' : '') + (PT ? '<button type="button" data-go="pj"' + (o === 'pj' ? ' class="on"' : '') + '>Projected</button>' : '') + '</div>'
+    var TS = gxTeam(j, id), PT = (SP === 'nba' || SP === 'nhl') && pjTab(id); if((o === 'tm' && !TS) || (o === 'pj' && !PT)) o = ''; h += '<div class="gxt' + (TS && PT ? ' t4' : TS || PT ? ' t3' : '') + '"><button type="button" data-go="box"' + (o === 'box' ? ' class="on"' : '') + '>Box score</button><button type="button" data-go="pbp"' + (o === 'pbp' ? ' class="on"' : '') + '>Play by play</button>' + (TS ? '<button type="button" data-go="tm"' + (o === 'tm' ? ' class="on"' : '') + '>Team stats</button>' : '') + (PT ? '<button type="button" data-go="pj"' + (o === 'pj' ? ' class="on"' : '') + '>Projected</button>' : '') + '</div>'
       + (o ? '<div class="gxo">' + (o === 'box' ? gxBox(j, id) : o === 'tm' ? TS : o === 'pj' ? PT : gxPbp(j, id)) + '</div>' : '') + '</div>';
     var b = sec.querySelector('.gx'); if(!b){ (sec.querySelector('.lvgo') || sec.querySelector('header')).insertAdjacentHTML('afterend', h); return; } if(b._h === h) return;
     var X = [].map.call(b.querySelectorAll('.gxbw'), function(w){ return w.scrollLeft; }), rd = null, top = 0;
@@ -1140,7 +1140,7 @@ window.bsHedge = window.bsHedge || (function(){
     h = /<li/.test(h) ? h + '</ul></div>' : '<div class="bx" hidden></div>';     var b = sec.querySelector('.bx'); if(b) b.outerHTML = h; else sec.insertAdjacentHTML('beforeend', h); }
   var GXV = {}, GXIO = ('IntersectionObserver' in window) ? new IntersectionObserver(function(es){ es.forEach(function(e){ var id = e.target.getAttribute('data-id'); GXV[id] = e.isIntersecting;
       if(e.isIntersecting && GO[id] && LV.g[id] && LV.g[id].st !== 'pre' && (LV.g[id].st === 'in' || !LV.js[id])) cbbSum(id, e.target); }); }, {rootMargin: '300px 0px'}) : null;
-  function cbbSum(id, sec){ if(GXV[id + 'f']) return; GXV[id + 'f'] = 1; fetch(base + 'summary?event=' + id).then(function(r){ return r.json(); }).then(function(j){ GXV[id + 'f'] = 0; try { if(sumWant(id) && (LV.g[id] || {}).st !== 'pre') (SP === 'nhl' ? nhlRows : soccerRows)(id, j); } catch(e){} try { gx(id, sec, j); } catch(e){ try { console.warn('live card block', e); } catch(_){} } }, function(){ GXV[id + 'f'] = 0; }); }
+  function cbbSum(id, sec){ if(GXV[id + 'f']) return; GXV[id + 'f'] = 1; fetch(base + 'summary?event=' + id).then(function(r){ return r.json(); }).then(function(j){ GXV[id + 'f'] = 0; try { if((SP === 'nhl' || sumWant(id)) && (LV.g[id] || {}).st !== 'pre') (SP === 'nhl' ? nhlRows : soccerRows)(id, j); } catch(e){} try { gx(id, sec, j); } catch(e){ try { console.warn('live card block', e); } catch(_){} } }, function(){ GXV[id + 'f'] = 0; }); }
   if((SP === 'cbb' || SP === 'cfb' || SP === 'nhl' || SP === 'mlb' || D.k === 'soccer') && GXIO) [].forEach.call(host.querySelectorAll('.spgame'), function(s){ GXIO.observe(s); });
   function atmNow(){ try{ var p = new Intl.DateTimeFormat('en-US', {timeZone: 'America/Chicago', hour: 'numeric', minute: 'numeric', hourCycle: 'h23'}).formatToParts(new Date(window.__bsAtmoNow || Date.now())), h = 0, mi = 0;
       p.forEach(function(x){ if(x.type === 'hour') h = +x.value; if(x.type === 'minute') mi = +x.value; }); var t = h * 60 + mi; return t >= 1080 || t < 300 ? 'night' : t >= 900 ? 'late' : 'day'; }catch(e){ return ''; } }
@@ -1202,7 +1202,7 @@ window.bsHedge = window.bsHedge || (function(){
       RNK[g.id] = [x.h, x.a].some(function(c){ var q = +((c.curatedRank || {}).current) || 99; return q <= 25; });
       LV.g[g.id] = {st: st, hs: +x.h.score || 0, as: +x.a.score || 0, H: g.h, A: g.a, d: x.st.shortDetail || '', q: +(e.status || {}).period || 0, ck: (e.status || {}).displayClock || '', sc: g.h + ' ' + (+x.h.score || 0) + '\u2013' + (+x.a.score || 0) + ' ' + g.a, gl: gl};
       var card = (SP === 'cbb' || SP === 'cfb' || SP === 'nhl' || SP === 'mlb' || D.k === 'soccer') && st !== 'pre' && (st === 'in' || !LV.js[g.id]) && (GO[g.id] && (GXV[g.id] || !GXIO) || gxMine(g.id).length);
-      if(!card && st !== 'pre' && (st === 'in' || !LV.sum[g.id]) && sumWant(g.id)) (SP === 'nhl' ? nhlSum : soccerSum)(g.id);
+      if(!card && st !== 'pre' && (st === 'in' || !LV.sum[g.id]) && (sumWant(g.id) || st === 'post' && (D.pj || {})[g.id])) (SP === 'nhl' ? nhlSum : soccerSum)(g.id);
       if(card) cbbSum(g.id, sec);
       if(st !== 'pre'){ if(D.k === 'nba'){ if(st === 'in' || !box[g.id]) nbaBox(g.id, sec); } else if(D.k === 'soccer') soccerBox(g, x, sec); else cfbBox(g, x, sec); } });
     ANS = ANS || ok; arrange(); bar(ok); mine(); picks(); var live = Object.keys(LV.g).some(function(id){ return LV.g[id].st === 'in'; });
