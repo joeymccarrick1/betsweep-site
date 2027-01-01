@@ -63,8 +63,8 @@ a{color:var(--ink)}
 .hf .leg b{font:700 18.5px/1.15 var(--display,'Barlow Condensed',sans-serif);color:var(--ink)} .hf .leg .o{font:700 19px/1 var(--display,'Barlow Condensed',sans-serif);font-variant-numeric:tabular-nums;color:var(--ink)}
 .hf .leg small{grid-column:1/-1;font-size:14px;line-height:1.4;color:var(--mute,#8a8a8a)} .hf .leg small.hit{color:var(--good,#1f9d57);font-weight:600} .hf .leg small.no{color:var(--red,#E32920);font-weight:600}
 .hf .tot{padding:14px 16px;display:flex;justify-content:space-between;align-items:baseline;gap:12px} .hf .tot b{font:800 28px/1 var(--display,'Barlow Condensed',sans-serif);color:var(--ink);font-variant-numeric:tabular-nums} .hf .tot span{font-size:14px;line-height:1.35;color:var(--mute,#8a8a8a)}
-.hf .bk{display:flex;gap:8px;margin:14px 0 0} .hf .bk a{flex:1 1 0;min-width:0;min-height:50px;display:grid;place-items:center;border-radius:10px;font:700 17px/1 var(--display,'Barlow Condensed',sans-serif);text-decoration:none;white-space:nowrap}
-.hf .bk .k-fd{background:#1493ff;color:#0b0f15} .hf .bk .k-dk{background:#53d337;color:#0b1a07} .hf .bk .k-hr{background:#5b2d8e;color:#fff}
+.hf .bk{display:flex;gap:8px;margin:14px 0 0} .hf .bk a{flex:1 1 0;min-width:0;min-height:50px;display:grid;place-items:center;align-content:center;border-radius:10px;font:700 17px/1 var(--display,'Barlow Condensed',sans-serif);text-decoration:none;white-space:nowrap}
+.hf .bk a small{display:block;margin-top:4px;font:600 13px/1 var(--display,'Barlow Condensed',sans-serif);text-align:center} .hf .bk .k-fd{background:#1493ff;color:#0b0f15} .hf .bk .k-dk{background:#53d337;color:#0b1a07} .hf .bk .k-hr{background:#5b2d8e;color:#fff}
 .hf .fine{font-size:13.5px;line-height:1.45;color:var(--mute,#8a8a8a);margin:10px 0 0}
 .hf .own{margin:14px 0 0;padding:14px;border:2px solid var(--red,#E32920);border-radius:14px} .hf .own p{margin:0 0 12px;font-size:15px;line-height:1.4;color:var(--ink)}
 .hf .own div{display:flex;gap:8px} .hf .own button{min-height:50px;border-radius:10px;font:700 18px/1 var(--display,'Barlow Condensed',sans-serif);cursor:pointer} .hf .own .go{flex:2;border:0;background:var(--red,#E32920);color:#fff} .hf .own .sk{flex:1;background:none;border:1px solid var(--line,rgba(127,127,127,.5));color:var(--ink)}
@@ -129,10 +129,16 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
   function unit(m, n){ return m === 'Receptions' ? (n === 1 ? 'catch' : 'catches') : m === 'Rushing Yards' ? 'rushing yards' : 'receiving yards'; }
   function token(){ var A = window.bsAccount, C = A && A.client; if(!C || !C.auth) return Promise.resolve(''); return C.auth.getSession().then(function(r){ return r && r.data && r.data.session && r.data.session.access_token || ''; }, function(){ return ''; }); }
   function ask(o){ return token().then(function(t){ return fetch(FN, {method: 'POST', headers: {'Content-Type': 'application/json', apikey: KEY, Authorization: 'Bearer ' + (t || KEY)}, body: JSON.stringify(o)}); }).then(function(r){ if(!r.ok) throw 0; return r.json(); }); }
-  function links(L){ var o = {}, I = function(b){ var a = L.map(function(l){ return l.ids && l.live && l.live[b] && l.ids[b]; }); return a.every(Boolean) ? a : null; }, f = I(0), d = I(1), h = I(2);
-    if(f) o.fd = 'https://sportsbook.fanduel.com/addToBetslip?' + f.map(function(x, i){ return 'marketId[' + i + ']=' + encodeURIComponent(x[0]) + '&selectionId[' + i + ']=' + encodeURIComponent(x[1]); }).join('&');
-    if(d) o.dk = 'https://sportsbook.draftkings.com/?outcomes=' + d.map(encodeURIComponent).join('+');
-    if(h) o.hr = h.length > 1 ? 'hardrock://betslip/' + h.map(encodeURIComponent).join(',') : 'https://share.hardrock.bet/Pt0T/bet?deep_link_value=hardrock://betslip/' + encodeURIComponent(h[0]);
+  function links(L){ var o = {}, B = ['fd', 'dk', 'hr'], N = ['FanDuel', 'DraftKings', 'Hard Rock'];
+    B.forEach(function(k, b){ var ids = [], sub = [], no = [];
+      L.forEach(function(l){ var x = l.ids && l.live && l.live[b] && l.ids[b], q = !x && l.near && l.near[b];
+        if(x) ids.push(x); else if(q){ ids.push(q[2]); sub.push(esc(l.n) + ' ' + q[0] + '+ (' + am(q[1]) + ') for ' + l.ln + '+'); } else no.push(esc(l.n) + ' ' + l.ln + '+ ' + unit(l.m, l.ln)); });
+      if(!ids.length) return;
+      var t = (sub.length ? ' It uses ' + sub.join(' and ') + '.' : '') + (no.length ? ' It does not have ' + no.join(' or ') + ' right now.' : '');
+      o[k] = {n: ids.length, t: t && N[b] + ' opens with ' + ids.length + ' of ' + L.length + ' legs.' + t,
+        u: k === 'fd' ? 'https://sportsbook.fanduel.com/addToBetslip?' + ids.map(function(x, i){ return 'marketId[' + i + ']=' + encodeURIComponent(x[0]) + '&selectionId[' + i + ']=' + encodeURIComponent(x[1]); }).join('&')
+         : k === 'dk' ? 'https://sportsbook.draftkings.com/?outcomes=' + ids.map(encodeURIComponent).join('+')
+         : ids.length > 1 ? 'hardrock://betslip/' + ids.map(encodeURIComponent).join(',') : 'https://share.hardrock.bet/Pt0T/bet?deep_link_value=hardrock://betslip/' + encodeURIComponent(ids[0])}; });
     return o; }
   function leg(l, i, S){ var g = S.got ? S.got[i] : null, now = l.live ? l.live[0] : 0, was = l.r[0];
     var t = g != null ? '<small class="' + (g >= l.ln ? 'hit">Hit' : 'no">Missed') + ': he finished with ' + g + '.</small>'
@@ -143,14 +149,14 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
     var L = S.legs, K = S.res ? {} : links(L), o = S.lo || S.o, sc = S.sc || {}, ks = Object.keys(K), on = !S.res && S.lo !== undefined, N = {fd: 'FanDuel', dk: 'DraftKings', hr: 'Hard Rock'};
     var h = (S.st === 'sent' ? '' : '<p class="kick">' + (S.st === 'draft' ? 'Draft' : 'Skipped') + '</p>') + '<h2>' + esc(NM[S.a] || S.a) + ' at ' + esc(NM[S.b] || S.b) + '</h2><p class="sub">'
       + (S.a in sc && S.b in sc ? 'At the half: ' + esc(S.a) + ' ' + sc[S.a] + ', ' + esc(S.b) + ' ' + sc[S.b] + '. ' : '') + 'Players with the most room left at their usual pace.</p>';
-    var save = {w: S.w, n: 'Halftime slip: ' + S.a + ' at ' + S.b, k: L.map(function(l){ return l.n + '|' + l.m + '|' + l.ln; }), o: o, fd: K.fd || null};
+    var save = {w: S.w, n: 'Halftime slip: ' + S.a + ' at ' + S.b, k: L.map(function(l){ return l.n + '|' + l.m + '|' + l.ln; }), o: o, fd: K.fd && K.fd.n === L.length ? K.fd.u : null};
     h += '<div data-bsslip="' + esc(JSON.stringify(save)) + '"><div class="card">' + L.map(function(l, i){ return leg(l, i, S); }).join('') + '<div class="tot"><span>' + (S.res ? (S.res === 'W' ? 'Won' : 'Lost') + ', sent at about' : on ? 'About, at FanDuel right now' : 'About, when it was made') + '</span><b>' + am(S.res ? S.o : o) + '</b></div></div>';
     var own = '';
     if(D.own && S.st === 'draft') own = '<div class="own"><p>Only you can see this. Followers get it on their phones when you send it.</p><div><button type="button" class="go"' + (on && S.lo ? '' : ' disabled') + '>Send to followers</button><button type="button" class="sk">Skip</button></div></div>';
     else if(D.own && S.st === 'sent' && S.n != null) own = '<p class="fine">Sent to ' + S.n + (S.n === 1 ? ' phone.' : ' phones.') + '</p>';
     h += own;
-    if(!S.res) h += ks.length ? '<div class="bk">' + ks.map(function(b){ return '<a class="k-' + b + '" href="' + esc(K[b]) + '" target="_blank" rel="noopener">' + N[b] + '</a>'; }).join('') + '</div><p class="fine">These are live bets on one game, so your sportsbook sets the final price and it can move before you get there.</p>'
-      : '<p class="fine">' + (on ? 'No sportsbook has all three legs up right now.' : 'Live prices are not coming in right now.') + '</p>';
+    if(!S.res) h += ks.length ? '<div class="bk">' + ks.map(function(b){ return '<a class="k-' + b + '" href="' + esc(K[b].u) + '" target="_blank" rel="noopener">' + N[b] + (K[b].n < L.length ? '<small>' + K[b].n + ' of ' + L.length + ' legs</small>' : '') + '</a>'; }).join('') + '</div>' + ks.map(function(b){ return K[b].t ? '<p class="fine">' + K[b].t + '</p>' : ''; }).join('') + (on && !K.hr ? '<p class="fine">Hard Rock has none of these legs up right now.</p>' : '') + '<p class="fine">These are live bets on one game, so your sportsbook sets the final price and it can move before you get there.</p>'
+      : '<p class="fine">' + (on ? 'No sportsbook has these legs up right now.' : 'Live prices are not coming in right now.') + '</p>';
     h += '</div>';
     h += rec(); box.innerHTML = h;
     var go = box.querySelector('.go'), sk = box.querySelector('.sk'); if(go) go.addEventListener('click', function(){ send(false, S, o); }); if(sk) sk.addEventListener('click', function(){ send(true, S, o); }); }
