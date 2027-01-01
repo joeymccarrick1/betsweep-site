@@ -2,8 +2,8 @@
  "news": [],
  "week": 17,
  "built": "Fri 1/1 1:18 AM",
- "checked": "2027-01-01T09:42:20Z",
- "legs_checked": 1482,
+ "checked": "2027-01-01T10:12:17Z",
+ "legs_checked": 1470,
  "moves": [
   {
    "key": "Kalif Raymond|Longest Reception|20",
@@ -19,8 +19,25 @@
    "value": false,
    "dir": "DRIFTED",
    "tier": "",
-   "pulled": "2027-01-01 2:48",
+   "pulled": "2027-01-01 3:48",
    "detail": "Kalif Raymond long rec 20+: FanDuel +230 at build -> +300 now (-5.3 implied pts against us)"
+  },
+  {
+   "key": "Nico Collins|Under Receptions|5",
+   "pl": "Nico Collins",
+   "m": "Under Receptions",
+   "ln": 4.5,
+   "gid": "GB-HOU",
+   "ko": 1799111700000,
+   "built": -136,
+   "now": -112.0,
+   "pts": -4.8,
+   "p": 0.5899,
+   "value": true,
+   "dir": "DRIFTED",
+   "tier": "",
+   "pulled": "2027-01-01 3:48",
+   "detail": "Nico Collins under rec 4.5: FanDuel -136 at build -> -112 now (-4.8 implied pts against us)"
   },
   {
    "key": "D'Andre Swift|Under Receptions|4",
@@ -36,7 +53,7 @@
    "value": true,
    "dir": "DRIFTED",
    "tier": "",
-   "pulled": "2027-01-01 2:48",
+   "pulled": "2027-01-01 3:48",
    "detail": "D'Andre Swift under rec 3.5: FanDuel -160 at build -> -132 now (-4.6 implied pts against us)"
   },
   {
@@ -53,7 +70,7 @@
    "value": true,
    "dir": "DRIFTED",
    "tier": "",
-   "pulled": "2027-01-01 2:48",
+   "pulled": "2027-01-01 3:48",
    "detail": "Colston Loveland under rec 4.5: FanDuel -122 at build -> -102 now (-4.5 implied pts against us)"
   },
   {
@@ -70,7 +87,7 @@
    "value": true,
    "dir": "DRIFTED",
    "tier": "",
-   "pulled": "2027-01-01 2:48",
+   "pulled": "2027-01-01 3:48",
    "detail": "Stefon Diggs under rec 4.5: FanDuel -138 at build -> -118 now (-3.9 implied pts against us)"
   },
   {
@@ -87,8 +104,42 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2027-01-01 2:48",
+   "pulled": "2027-01-01 3:48",
    "detail": "Quentin Johnston under rec 3.5: FanDuel +102 at build -> -114 now (+3.8 implied pts toward the model)"
+  },
+  {
+   "key": "Jonathan Taylor|Under Receptions|3",
+   "pl": "Jonathan Taylor",
+   "m": "Under Receptions",
+   "ln": 2.5,
+   "gid": "CLE-IND",
+   "ko": 1798999200000,
+   "built": 104,
+   "now": -110.0,
+   "pts": 3.4,
+   "p": 0.5399,
+   "value": false,
+   "dir": "SHORTENED",
+   "tier": "",
+   "pulled": "2027-01-01 3:48",
+   "detail": "Jonathan Taylor under rec 2.5: FanDuel +104 at build -> -110 now (+3.4 implied pts toward the model)"
+  },
+  {
+   "key": "Laquon Treadwell|Under Receptions|2",
+   "pl": "Laquon Treadwell",
+   "m": "Under Receptions",
+   "ln": 1.5,
+   "gid": "CLE-IND",
+   "ko": 1798999200000,
+   "built": 128,
+   "now": 112.0,
+   "pts": 3.3,
+   "p": 0.4207,
+   "value": false,
+   "dir": "SHORTENED",
+   "tier": "",
+   "pulled": "2027-01-01 3:48",
+   "detail": "Laquon Treadwell under rec 1.5: FanDuel +128 at build -> +112 now (+3.3 implied pts toward the model)"
   },
   {
    "key": "Rome Odunze|Under Receptions|4",
@@ -104,7 +155,7 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2027-01-01 2:48",
+   "pulled": "2027-01-01 3:48",
    "detail": "Rome Odunze under rec 3.5: FanDuel -114 at build -> -130 now (+3.3 implied pts toward the model)"
   },
   {
@@ -121,8 +172,25 @@
    "value": false,
    "dir": "SHORTENED",
    "tier": "",
-   "pulled": "2027-01-01 2:48",
+   "pulled": "2027-01-01 3:48",
    "detail": "Kalif Raymond under rec 2.5: FanDuel +116 at build -> +102 now (+3.2 implied pts toward the model)"
+  },
+  {
+   "key": "Tyler Warren|Longest Reception|15",
+   "pl": "Tyler Warren",
+   "m": "Longest Reception",
+   "ln": 15.0,
+   "gid": "CLE-IND",
+   "ko": 1798999200000,
+   "built": -220,
+   "now": -190.0,
+   "pts": -3.2,
+   "p": 0.6414,
+   "value": false,
+   "dir": "DRIFTED",
+   "tier": "",
+   "pulled": "2027-01-01 3:48",
+   "detail": "Tyler Warren long rec 15+: FanDuel -220 at build -> -190 now (-3.2 implied pts against us)"
   },
   {
    "key": "Quentin Johnston|Longest Reception|15",
@@ -138,7 +206,7 @@
    "value": false,
    "dir": "DRIFTED",
    "tier": "",
-   "pulled": "2027-01-01 2:48",
+   "pulled": "2027-01-01 3:48",
    "detail": "Quentin Johnston long rec 15+: FanDuel -330 at build -> -280 now (-3.1 implied pts against us)"
   }
  ]
