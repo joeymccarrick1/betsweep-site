@@ -208,6 +208,12 @@ html.stshon{overflow:hidden}
 .tc .verdict .even > div{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .tc .verdict .even .addbtn{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:5px 12px 5px 7px;margin:0;border-radius:10px;font-family:var(--body);font-size:13.5px;font-weight:600} .tc .verdict .even small{color:var(--mute);font-weight:500;font-variant-numeric:tabular-nums}
 .tc .crd{display:flex;justify-content:space-between;align-items:baseline;padding:9px 0 0;border-top:1px solid var(--line);margin-top:0} .tc .crd small{color:var(--mute);font-size:13px} .tc .crd b{font-family:var(--display);font-size:18px;color:var(--good);font-variant-numeric:tabular-nums}
+.tc button.chip.tr{background:none;font:inherit;font-size:11px;line-height:1.5;cursor:pointer;position:relative} .tc button.chip.tr::after{content:"";position:absolute;inset:-9px -3px}
+.tc .legs .trx{grid-column:1/-1}
+.tc table.rk .chg{display:block;margin:1px 0 0 auto;padding:4px 0 4px 8px;min-height:24px;background:none;border:0;font:inherit;font-size:11.5px;font-weight:600;color:var(--mute);cursor:pointer;white-space:nowrap} .tc table.rk .chg.up{color:var(--good)}
+.tc .trc{padding:2px 0 4px} .tc .trc .rd{margin:0 0 4px;font-size:13px;color:var(--mute);text-align:left;font-variant-numeric:tabular-nums} .tc .trc .rd b{color:var(--ink)}
+.tc .trc svg{display:block;width:100%;height:auto;max-height:150px;touch-action:pan-y;background:color-mix(in srgb,var(--chalk) 45%,transparent);border-radius:8px} .tc .trc path{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round} .tc .trc circle{fill:var(--red);stroke:var(--card);stroke-width:2} .tc .trc line{stroke:var(--mute);stroke-width:1} .tc .trc line[hidden]{display:none}
+.tc .trc .ax{display:flex;justify-content:space-between;gap:8px;margin:4px 0 0;font-size:11.5px;color:var(--mute)}
 .tc .warn{font-size:12px;color:var(--warn)}
 .tc table.rk{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
 .tc table.rk th{text-align:left;font-family:var(--display);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);padding:6px 8px;border-bottom:1px solid var(--line);cursor:pointer;white-space:nowrap}
@@ -233,6 +239,7 @@ html.stshon{overflow:hidden}
 .tc .chip.up{color:var(--good);border-color:var(--good)}.tc .chip.dn{color:var(--bad);border-color:var(--bad)}.tc .chip.q{color:var(--warn);border-color:var(--warn)}
 .tc .rkopts{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;align-items:center}
 .tc .rkopts button{font:inherit;font-size:13px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
+@media(max-width:480px){.tc .rkopts{gap:5px}.tc .rkopts button{padding:5px 8px;min-height:32px}}
 .tc .rkopts button.on{border-color:var(--red);background:color-mix(in srgb,var(--red) 14%,transparent)}
 .tc .meth{font-size:13px;color:var(--mute);line-height:1.55}
 .tc .meth b{color:var(--ink)}
@@ -543,19 +550,21 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
  <div data-tab="rank">
  <section class="panel">
   <h2 style="margin:0 0 6px;font-family:var(--display);font-size:20px"><span id="rkhead">Rest-of-season rankings</span> <small style="color:var(--mute);font-size:12px;font-weight:500">Weeks 17–17 · for the format set under Calculator</small></h2>
-  <div class="rkopts"><button type="button" data-pos="ALL" class="on">All</button><button type="button" data-pos="QB">QB</button><button type="button" data-pos="RB">RB</button><button type="button" data-pos="WR">WR</button><button type="button" data-pos="TE">TE</button><span class="meth" id="replnote"></span></div>
+  <div class="rkopts"><button type="button" data-pos="ALL" class="on">All</button><button type="button" data-pos="QB">QB</button><button type="button" data-pos="RB">RB</button><button type="button" data-pos="WR">WR</button><button type="button" data-pos="TE">TE</button><button type="button" data-mv="1" aria-pressed="false" aria-label="Rising">▲ Up</button><button type="button" data-mv="-1" aria-pressed="false" aria-label="Falling">▼ Down</button></div>
+  <p class="meth" id="trnote" style="margin:0 0 8px" hidden></p>
   <div class="rkwrap"><table class="rk"><thead><tr><th class="r n">#</th><th>Player</th><th class="r ol" data-k="adj">Outlook</th><th class="r mk" title="our value minus the market's (FantasyCalc), on the same 0-9,999 scale">vs mkt</th><th class="r v" data-k="v">Value</th><th class="ab">Add</th></tr></thead><tbody id="rk"></tbody></table></div>
   <button type="button" class="bsbtn sec rkmore" id="rkMore" hidden></button>
+  <p class="meth" id="replnote" style="margin:10px 0 0;font-size:12px"></p>
  </section>
  <details class="panel meth methd"><summary>How these values are built</summary>
   <b>The star adjustment.</b> Two or three good players do not add up to one great one: the side getting the star saves a roster spot and starts the best player in the deal. So the side giving up the best player gets a credit: about 10% of his value for each extra player coming back, more when those players are far below him and less when one of them is nearly as good. Small throw-ins barely count. It is our own rule, the same one the Find a player offers use.<br><b>How the value is built.</b> Every number starts from this season's game log, games the player actually played and finished (a missed week is not a zero, and a game he left early - under 35% of his normal touches - is dropped rather than counted as a bad game). Per-game averages become fantasy points under the scoring you pick, are blended with the last two seasons' per-game lines (2025 counting double, each aged to this season on the position curve, together weighted like six games - so a star who has missed most of this season is still priced as the player he was, and a hot month does not rewrite him); a player with no history at all (a rookie, a first-year starter) is pulled down toward the average starter when a short sample is running hot - three pseudo-games' worth, because five good games is not yet a career - and left alone otherwise; then multiplied by the games left: regular-season weeks through Week 17, minus the bye, minus the weeks the injury report says he misses (IR "through Week N" and "out for the season" are read from our availability table; an unlisted timeline assumes four weeks). Nobody who plays is a zero: a quarter of a player's own points rides along under the above-baseline term, so bench bodies keep a small value and the table fades to nothing only at the practice-squad end. Value is points above a bench-depth baseline for your format (the 18th QB, 45th RB, 54th WR, 18th TE in a 12-team league - 1.5x the starters, so a fringe starter is worth something); with superflex on, the baseline is the 30th QB instead of the 18th, which is why quarterbacks jump - raised to a power and scaled so the best player is 9,999. The curve is deliberate - one star is worth more than two average starters, which is how real trade markets behave - and its steepness is fitted to the market's own shape when market values are on, so a "vs market" gap is a disagreement about a player, not about scale. With TE premium on, the bonus is added on top of a baseline measured in base scoring, so every tight end goes up and the high-catch ones go up most. Superflex, TE premium, scoring and league size recompute everything on the page.<br><br>
   <b>Dynasty.</b> With the toggle on, value is this season's remainder plus the next two seasons: next year's points per game is this year's times the position's age curve (from every 2012-2025 pair of seasons with 8+ games both years: running backs lose about 11% a year from 25 and 21% a year from 30; receivers hold until 24 then lose 6% at 25 and 15% a year at 30; tight ends peak at 24; quarterbacks are flat to 30), times the chance he is still a relevant player the following year (about 80% in the mid-20s, 60% for a 30-year-old back), above the same replacement starter, discounted 20% a year. Rookie picks are priced from what drafted players actually produced in their first three seasons, busts counted as zero (early firsts about 16.5 ppg at their best, mid firsts 13.4, late firsts 11.2, seconds 10.2, thirds 8.2; NFL round-one pick buckets stand in for early/mid/late fantasy firsts, which is an approximation) priced like any player here: his first three seasons from the draft year (70% of that number as a rookie, then 100%), above the flex baseline, discounted 20% a year from today, then blended 30% with the market's pick prices when they are on. Firsts and seconds land within about 15% of the market; thirds run below it because busts count as zero here and the market prices hope. A player with no birth date on file is treated as 26 and says so. The research, tables and sample sizes are published in the generator bundle (gen/research/dynasty/RESEARCH.md). It is a projection-model view of dynasty value, deliberately blind to hype; contracts and depth charts beyond this season are not in it yet.<br><br>
   <b>Market blend.</b> The value shown is 70% the market and 30% ours. The market is FantasyCalc's values, which come from real trades, for the matching format (redraft or dynasty, 1QB or superflex), each on the 0-9,999 scale. We lean on the market until our own numbers beat it on a weekly check; until 11/17 the mix was the other way round. So far the market has ranked the weeks that followed better in 3 of 3 weekly builds (through Week 10). The chip on each player shows how far our number sits from the market's - that gap is where the model disagrees with the crowd, and it is the part worth reading.<br><br>
-  Built Fri 1/1 1:56 PM CT from data through Week 16; ages on file for 554 of 556 players, prior-season lines for 412, market values for 363. Information only.
+  Built Fri 1/1 2:14 PM CT from data through Week 16; ages on file for 554 of 556 players, prior-season lines for 412, market values for 363. Information only.
  </details>
  </div>
 </div>
-<script src="/trade/data-e0604eb3b1b1.js"></script>
+<script src="/trade/data-93945adf4d77.js"></script>
 <script>
 (function(){
   function $(s, r){ return (r || document).querySelector(s); }
@@ -803,7 +812,7 @@ window.bsOutlook = (function(){
   var PICKS = [];
   [[2027, 1], [2028, 2]].forEach(function(yr){ var y = yr[0], lag = yr[1];
     [['early 1st','early1'],['mid 1st','mid1'],['late 1st','late1'],['2nd','r2'],['3rd','r3']].forEach(function(k){
-      var pn = y+' '+k[0]+' round pick'; PICKS.push({n: pn, pos:'PICK', tm:'pick', g:0, a:null, R:0, Re:0, st:'', why:'', ppg_rk: DYN.rookie[k[1]], lag: lag, pick:true, mkt: (D.pickmkt||{})[pn] || null}); }); });
+      var pn = y+' '+k[0]+' round pick'; PICKS.push({n: pn, pos:'PICK', tm:'pick', g:0, a:null, R:0, Re:0, st:'', why:'', ppg_rk: DYN.rookie[k[1]], lag: lag, pick:true, mkt: (D.pickmkt||{})[pn] || null, was: (D.pickwas||{})[pn] || null}); }); });
   var ALL = P.concat(PICKS);
   try{ var f0 = JSON.parse(localStorage.getItem('bs_trade_fmt')||'null'); if(f0){ st.sf=!!f0.sf; st.tep=f0.tep||0; st.ppr=(f0.ppr==null?1:f0.ppr); st.teams=f0.teams||12; st.dyn=!!f0.dyn; } }catch(e){}
   try{ var s = JSON.parse(localStorage.getItem('bs_trade_'+WEEK)||'null'); if(s){ st.sf=!!s.sf; st.tep=s.tep||0; st.ppr=(s.ppr==null?1:s.ppr); st.teams=s.teams||12; st.dyn=!!s.dyn; st.A=s.A||[]; st.B=s.B||[]; } }catch(e){}
@@ -861,7 +870,9 @@ window.bsOutlook = (function(){
       p.score = sc; p.ros = 0; p.fut = sc; p.adj = p.ppg_rk; p.pts = 0; p.vorp = 0; });
     var W = D.mkt_w || 0, mk = function(p){ if(!p.mkt) return null; var v = st.dyn ? (st.sf ? p.mkt.d2 : p.mkt.d1) : (st.sf ? p.mkt.r2 : p.mkt.r1); return (v==null||isNaN(v))? null : v; };
     var mmax = 0; P.forEach(function(p){ var v = mk(p); if (v!=null && v>mmax) mmax = v; });
-    ALL.forEach(function(p){ var v = mk(p); p.mv = (v!=null && mmax)? Math.round(9999*v/mmax) : null; });
+    ALL.forEach(function(p){ var v = mk(p); p.mv = (v!=null && mmax)? Math.round(9999*v/mmax) : null;
+      var o = p.was ? p.was[(st.dyn?0:2)+(st.sf?1:0)] : 0; p.chg = (p.mv!=null && o) ? p.mv - Math.round(9999*o/mmax) : null; });
+    st.k = mmax ? 9999/mmax : 0;
     var expo = 1.4;
     if (W){ var fitP = P.filter(function(p){ return p.mv!=null && p.mv>=1000 && p.score>0; }); if (fitP.length >= 30){ var best = null;
       for (var e=0.7; e<=1.8; e+=0.05){ var ss = 0; fitP.forEach(function(p){ var o = 9999*Math.pow(p.score/vmax, e); ss += Math.pow(Math.log(Math.max(o,1)/p.mv), 2); }); if (best===null || ss<best[0]) best=[ss,e]; } expo = best[1]; } }
@@ -872,8 +883,27 @@ window.bsOutlook = (function(){
   }
   var byName = {}; ALL.forEach(function(p){ byName[p.n]=p; });
   function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function when(d){ var x = String(d).split('-'); return ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+x[1]-1] + ' ' + (+x[2]); }
+  function chgTxt(c){ return (c > 0 ? '▲ ' : c < 0 ? '▼ ' : '') + Math.abs(c).toLocaleString(); }
+  function trendBtn(p){ return p.chg==null ? '' : '<button type="button" class="chip tr'+(p.chg>0?' up':'')+'" data-tr="'+esc(p.n)+'" aria-expanded="'+(st.tr===p.n)+'" title="market value since '+when(D.was)+'">'+(p.chg ? chgTxt(p.chg) : 'no change')+' since '+when(D.was)+'</button>'; }
+  var HIST = null, HWAIT = null;
+  function hist(){ return HIST ? Promise.resolve(HIST) : HWAIT || (HWAIT = fetch('/trade/hist.json?v=' + encodeURIComponent(D.built)).then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); }).then(function(h){ return HIST = h; }, function(e){ HWAIT = null; throw e; })); }
+  function lineOf(p){ var v = HIST.k[p.pick ? 'PICK|'+p.n : p.n+'|'+p.pos] || [], c = (st.dyn?0:2)+(st.sf?1:0), t0 = Date.parse(HIST.d[0]);
+    return v.map(function(x, i){ return x && x[c] ? {d: HIST.d[i], t: (Date.parse(HIST.d[i])-t0)/864e5, v: Math.round(x[c]*st.k)} : null; }).filter(Boolean); }
+  function chart(p){ var L = lineOf(p); if(L.length < 3) return '<p class="meth">Not enough weeks on file yet.</p>';
+    var W = 320, H = 92, x0 = 6, x1 = W-6, y0 = 10, y1 = H-10, vs = L.map(function(q){ return q.v; }), lo = Math.min.apply(null, vs), hi = Math.max.apply(null, vs), mid = (lo+hi)/2, half = Math.max((hi-lo)/2, mid*0.06, 60), a = L[0].t, b = L[L.length-1].t;
+    L.forEach(function(q){ q.x = x0+(x1-x0)*(q.t-a)/Math.max(b-a,1); q.y = y1-(y1-y0)*(q.v-mid+half)/(2*half); });
+    var e = L[L.length-1];
+    return '<div class="trc" data-l="'+esc(JSON.stringify(L.map(function(q){ return [Math.round(q.x*10)/10, Math.round(q.y*10)/10, when(q.d), q.v]; })))+'"><p class="rd"><b>'+e.v.toLocaleString()+'</b> on the market today · high '+hi.toLocaleString()+' · low '+lo.toLocaleString()+'</p><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(p.n)+' market value by week, '+L[0].v.toLocaleString()+' on '+when(L[0].d)+' to '+e.v.toLocaleString()+' today"><path d="M'+L.map(function(q){ return q.x.toFixed(1)+' '+q.y.toFixed(1); }).join('L')+'"/><line y1="0" y2="'+H+'" hidden/><circle r="4" cx="'+e.x.toFixed(1)+'" cy="'+e.y.toFixed(1)+'"/></svg><p class="ax"><span>'+when(L[0].d)+' · '+L[0].v.toLocaleString()+'</span><span>'+(st.dyn?'dynasty':'redraft')+' '+(st.sf?'superflex':'1QB')+', by week</span><span>today</span></p></div>'; }
+  function trendBox(p){ if(st.tr !== p.n || p.chg==null) return ''; if(HIST) return chart(p);
+    hist().then(function(){ if(st.tr) paint(); }, function(){ document.querySelectorAll('.trw').forEach(function(x){ x.textContent = 'The past weeks did not load. Tap again in a moment.'; }); }); return '<p class="meth trw">Loading the past weeks…</p>'; }
+  function paint(){ document.getElementById('sideA').innerHTML = sideHtml('A'); document.getElementById('sideB').innerHTML = sideHtml('B'); rankings(); }
+  document.addEventListener('pointermove', function(e){ var c = e.target.closest && e.target.closest('.trc svg'); if(!c) return; var box = c.parentNode, L = JSON.parse(box.dataset.l), r = c.getBoundingClientRect(), x = (e.clientX-r.left)/r.width*320;
+    var q = L.reduce(function(m, z){ return Math.abs(z[0]-x) < Math.abs(m[0]-x) ? z : m; }); var l = c.querySelector('line'), o = c.querySelector('circle'); l.removeAttribute('hidden'); l.setAttribute('x1', q[0]); l.setAttribute('x2', q[0]); o.setAttribute('cx', q[0]); o.setAttribute('cy', q[1]);
+    box.querySelector('.rd').innerHTML = '<b>'+q[3].toLocaleString()+'</b> on the market, '+q[2]; });
+  document.addEventListener('click', function(e){ var b = e.target.closest('[data-tr]'); if(!b) return; st.tr = st.tr === b.dataset.tr ? null : b.dataset.tr; paint(); });
   function chips(p){ var h='';
-    if (p.pick) return '<span class="chip">rookie pick · '+p.ppg_rk.toFixed(1)+' ppg expected</span>';
+    if (p.pick) return '<span class="chip">rookie pick · '+p.ppg_rk.toFixed(1)+' ppg expected</span>'+trendBtn(p);
     if (st.dyn){ h += '<span class="chip">'+(p.age? 'age '+p.age.toFixed(0) : 'age ? (26 assumed)')+'</span>'; if (p.futppg) h += '<span class="chip">\'27 '+p.futppg[0].toFixed(1)+' · \'28 '+p.futppg[1].toFixed(1)+' ppg</span>'; }
     if (p.mv!=null && D.mkt_w){ var d = p.ours - p.mv; h += '<span class="chip '+(d>=1500?'up':d<=-1500?'dn':'')+'" title="our number '+p.ours.toLocaleString()+' vs the market '+p.mv.toLocaleString()+'">'+(d>=0?'+':'')+Math.round(d/100)/10+'k vs market</span>'; }
     if (p.Re===0) h += '<span class="chip dn">'+esc(p.why||'out')+'</span>';
@@ -883,9 +913,9 @@ window.bsOutlook = (function(){
     if (p.sig && /DOWN|SLIP|FALL/i.test(p.sig)) h += '<span class="chip dn">snaps slipping</span>';
     if (p.g<3) h += '<span class="chip">'+p.g+' full game'+(p.g===1?'':'s')+(p.part? ' ('+p.part+' left early)' : '')+(p.prior!=null? ' · \'25 '+p.prior.toFixed(1)+' ppg' : '')+'</span>';
     if (p.bye && p.bye>=WEEK) h += '<span class="chip">bye '+p.bye+'</span>';
-    return h; }
+    return h + trendBtn(p); }
   function sideHtml(key){ var cr = starAdj(pile('A'), pile('B'))[key], list = st[key].map(function(n){ return byName[n]; }).filter(Boolean); var tot = list.reduce(function(s,p){ return s+p.v; },0);
-    return list.map(function(p){ return '<li><span class="pos '+p.pos+'">'+(p.pick?'PK':p.pos)+'</span><span class="who"><b>'+esc(p.n)+(p.pick?'':' <small>'+p.tm+' · '+p.prk+'</small>')+'</b><small>'+(p.pick? '' : p.adj.toFixed(1)+' ppg'+(st.dyn ? '' : ' · '+p.pts+' pts over '+p.Re+' game'+(p.Re===1?'':'s')))+chips(p)+'</small></span><span class="val">'+p.v.toLocaleString()+'</span><button class="x" data-side="'+key+'" data-n="'+esc(p.n)+'" aria-label="remove">×</button></li>'; }).join('')
+    return list.map(function(p){ return '<li><span class="pos '+p.pos+'">'+(p.pick?'PK':p.pos)+'</span><span class="who"><b>'+esc(p.n)+(p.pick?'':' <small>'+p.tm+' · '+p.prk+'</small>')+'</b><small>'+(p.pick? '' : p.adj.toFixed(1)+' ppg'+(st.dyn ? '' : ' · '+p.pts+' pts over '+p.Re+' game'+(p.Re===1?'':'s')))+chips(p)+'</small></span><span class="val">'+p.v.toLocaleString()+'</span><button class="x" data-side="'+key+'" data-n="'+esc(p.n)+'" aria-label="remove">×</button>'+(st.tr===p.n && p.chg!=null ? '<div class="trx">'+trendBox(p)+'</div>' : '')+'</li>'; }).join('')
       + (cr ? '<div class="crd"><small>Star adjustment</small><b>+'+cr.toLocaleString()+'</b></div>' : '')
       + '<div class="tot"><small>'+(list.length? list.length+' player'+(list.length>1?'s':'') : 'add players')+'</small><b>'+(tot+cr).toLocaleString()+'</b></div>'; }
   function starAdj(A, B){ var top = function(l){ return l.reduce(function(m, p){ return Math.max(m, p.v); }, 0); }, a = top(A), b = top(B), z = {A: 0, B: 0};
@@ -915,7 +945,7 @@ window.bsOutlook = (function(){
     el.innerHTML = h; }
   function render(){ compute(); document.getElementById('sideA').innerHTML = sideHtml('A'); document.getElementById('sideB').innerHTML = sideHtml('B'); verdict(); rankings(); save(); if (window.__bsLeague && !document.getElementById('slOut').hidden) window.__bsLeague();
     document.querySelectorAll('.opts label').forEach(function(l){ var i=l.querySelector('input'); if(i) l.classList.toggle('on', i.checked); }); fmtLine(); }
-  function rankings(){ var pos = st.rkpos, list = ALL.filter(function(p){ return (pos==='ALL' || p.pos===pos) && (st.dyn || !p.pick); }).sort(function(a,b){ return st.sortk==='adj'? b.adj-a.adj : st.sortk==='pts'? b.pts-a.pts : b.v-a.v; }).slice(0, pos==='ALL'?150:60);
+  function rankings(){ var pos = st.rkpos, list = ALL.filter(function(p){ return (pos==='ALL' || p.pos===pos) && (st.dyn || !p.pick) && (!st.mv || (p.chg!=null && p.chg*st.mv > 0 && p.mv >= 400)); }).sort(function(a,b){ return st.mv ? (b.chg-a.chg)*st.mv : st.sortk==='adj'? b.adj-a.adj : st.sortk==='pts'? b.pts-a.pts : b.v-a.v; }).slice(0, pos==='ALL'?150:60);
     var full = list.length, mb = document.getElementById('rkMore'); if(!st.rkAll) list = list.slice(0, 30);
     if(mb){ mb.hidden = full <= 30; mb.textContent = st.rkAll ? 'Show the top 30' : 'Show all ' + full; }
     document.getElementById('rk').innerHTML = list.map(function(p,i){
@@ -923,7 +953,8 @@ window.bsOutlook = (function(){
       var sub = p.pick ? 'rookie pick' : esc(p.tm)+' · '+p.prk+(st.dyn && p.age ? ' · age '+p.age.toFixed(0) : '');
       var look = p.pick ? '<span class="o1">'+p.ppg_rk.toFixed(1)+'</span><span class="o2">ppg at best</span>' : st.dyn && p.futppg ? '<span class="o1">'+p.adj.toFixed(1)+' → '+p.futppg[0].toFixed(1)+' → '+p.futppg[1].toFixed(1)+'</span><span class="o2">ppg now · \'27 · \'28</span>' : '<span class="o1">'+p.adj.toFixed(1)+' ppg</span><span class="o2">'+p.Re+' games · '+p.pts+' pts</span>';
       var d = (p.mv!=null && D.mkt_w) ? p.ours - p.mv : null, mk = d==null ? '<span class="na">—</span>' : '<span class="'+(d>=1500?'up':d<=-1500?'dn':'')+'" title="our number '+p.ours.toLocaleString()+' vs the market '+p.mv.toLocaleString()+'">'+(d>=0?'+':'')+(Math.round(d/100)/10).toFixed(1)+'k</span>';
-      return '<tr class="'+(p.Re===0 && !p.pick?'out':'')+'"><td class="r n">'+(i+1)+'</td><td class="pl"><b>'+esc(p.n)+'</b>'+status+'<small>'+sub+'</small></td><td class="r ol">'+look+'</td><td class="r mk">'+mk+'</td><td class="r v"><b>'+p.v.toLocaleString()+'</b></td><td class="ab"><button class="addbtn" data-n="'+esc(p.n)+'" data-side="A" title="add to side A">A</button><button class="addbtn" data-n="'+esc(p.n)+'" data-side="B" title="add to side B">B</button></td></tr>'; }).join('');
+      return '<tr class="'+(p.Re===0 && !p.pick?'out':'')+'"><td class="r n">'+(i+1)+'</td><td class="pl"><b>'+esc(p.n)+'</b>'+status+'<small>'+sub+'</small></td><td class="r ol">'+look+'</td><td class="r mk">'+mk+'</td><td class="r v"><b>'+p.v.toLocaleString()+'</b>'+(p.chg==null ? '' : '<button type="button" class="chg'+(p.chg>0?' up':'')+'" data-tr="'+esc(p.n)+'" aria-expanded="'+(st.tr===p.n)+'" aria-label="'+esc(p.n)+', value trend">'+(p.chg ? chgTxt(p.chg) : 'even')+'</button>')+'</td><td class="ab"><button class="addbtn" data-n="'+esc(p.n)+'" data-side="A" title="add to side A">A</button><button class="addbtn" data-n="'+esc(p.n)+'" data-side="B" title="add to side B">B</button></td></tr>'+(st.tr===p.n && p.chg!=null ? '<tr class="trr"><td colspan="6">'+trendBox(p)+'</td></tr>' : ''); }).join('') || '<tr><td colspan="6" class="meth">Nobody here moved that way since '+when(D.was)+'.</td></tr>';
+    var tn = document.getElementById('trnote'); tn.hidden = !D.was; if(D.was) tn.textContent = (st.mv ? 'Biggest '+(st.mv>0?'gains':'drops')+' in market value since '+when(D.was)+'. ' : '▲ ▼ is the change in market value since '+when(D.was)+'. ')+'Tap one for the line.';
     document.getElementById('rkhead').textContent = st.dyn ? 'Dynasty rankings' : 'Rest-of-season rankings';
     document.getElementById('replnote').textContent = 'Baseline this format: QB '+st.repl.QB.toFixed(1)+' · RB '+st.repl.RB.toFixed(1)+' · WR '+st.repl.WR.toFixed(1)+' · TE '+st.repl.TE.toFixed(1)+' ppg'+(D.mkt_w? ' · curve fitted to the market (exponent '+st.expo.toFixed(2)+')' : '')+'.'; }
   function wire(key){ var inp = document.getElementById('in'+key), sug = document.getElementById('sug'+key), k = -1, cur = [];
@@ -939,7 +970,7 @@ window.bsOutlook = (function(){
   document.addEventListener('click', function(e){ var x = e.target.closest('.x[data-side]'); if(x){ var s = st[x.dataset.side]; var i = s.indexOf(x.dataset.n); if(i>=0) s.splice(i,1); render(); return; }
     var ab = e.target.closest('.addbtn[data-side]'); if(ab){ if(st.A.indexOf(ab.dataset.n)<0 && st.B.indexOf(ab.dataset.n)<0){ st[ab.dataset.side].push(ab.dataset.n); render(); toCalc(); } return; }
     if(e.target.closest('#rkMore')){ st.rkAll = !st.rkAll; rankings(); return; }
-    var rb = e.target.closest('.rkopts button'); if(rb){ if(rb.dataset.pos){ st.rkpos = rb.dataset.pos; } document.querySelectorAll('.rkopts button[data-pos]').forEach(function(b){ b.classList.toggle('on', b.dataset.pos===st.rkpos); }); rankings(); return; }
+    var rb = e.target.closest('.rkopts button'); if(rb){ if(rb.dataset.mv){ st.mv = st.mv === +rb.dataset.mv ? 0 : +rb.dataset.mv; st.rkAll = false; document.querySelectorAll('.rkopts button[data-mv]').forEach(function(b){ var on = +b.dataset.mv === st.mv; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); } if(rb.dataset.pos){ st.rkpos = rb.dataset.pos; } document.querySelectorAll('.rkopts button[data-pos]').forEach(function(b){ b.classList.toggle('on', b.dataset.pos===st.rkpos); }); rankings(); return; }
     var th = e.target.closest('th[data-k]'); if(th){ st.sortk = th.dataset.k; rankings(); } });
   document.getElementById('sf').addEventListener('change', function(e){ st.sf = e.target.checked; render(); });
   document.getElementById('dyn').addEventListener('change', function(e){ st.dyn = e.target.checked; if(!st.dyn){ st.A = st.A.filter(function(n){ return !(byName[n]&&byName[n].pick); }); st.B = st.B.filter(function(n){ return !(byName[n]&&byName[n].pick); }); } render(); });
