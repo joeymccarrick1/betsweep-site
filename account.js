@@ -1307,10 +1307,10 @@ window.bsPushKeep = window.bsPushKeep || (function(){
       count().then(function(n){ if(n == null){ if(el) el.remove(); return; } css();
         if(!el){ el = document.createElement('p'); el.id = 'fndme'; el.className = 'fndme'; box.parentNode.insertBefore(el, box.nextSibling); }
         if(d && d.num != null){ var f = +d.refs || 0;
-          el.innerHTML = '<b>Founding Sweeper #' + (+d.num) + '</b> · ' + f + ' friend' + (f === 1 ? '' : 's') + ' joined · <button type="button" id="fndcp">Copy invite link</button> · <a href="/founders/">Your spot</a>';
-          var b = document.getElementById('fndcp'); b.addEventListener('click', function(){ copy(window.bsFounder.link(), b); track('founder_share', {how: 'me'}); });
+          el.innerHTML = '<b>Founding Sweeper #' + (+d.num) + '</b> · ' + f + ' friend' + (f === 1 ? '' : 's') + ' joined · ' + (window.bsInvite && window.bsInvite.me() ? '' : '<button type="button" id="fndcp">Copy invite link</button> · ') + '<a href="/founders/">Your spot</a>';   /* 1/1/27: one invite link a person; invite.py's line has it */
+          var b = document.getElementById('fndcp'); if(b) b.addEventListener('click', function(){ copy(window.bsFounder.link(), b); track('founder_share', {how: 'me'}); });
         } else el.innerHTML = 'The BetSweep app is coming. <a href="/founders/">Join the Founding Sweepers</a> to get it first.'; }); }
-    document.addEventListener('bs-founder', paint); setTimeout(paint, 1200); })();
+    document.addEventListener('bs-founder', paint); document.addEventListener('bs-invite', paint); setTimeout(paint, 1200); })();
   function copy(t, b){ var done = function(){ if(!b) return; var o = b.textContent; b.textContent = 'Copied'; setTimeout(function(){ b.textContent = o; }, 1600); };
     try { if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(t).then(done, function(){}); return; } } catch(e){}
     try { var i = document.createElement('input'); i.value = t; document.body.appendChild(i); i.select(); document.execCommand('copy'); i.remove(); done(); } catch(e){} }
@@ -1388,4 +1388,152 @@ window.bsPushKeep = window.bsPushKeep || (function(){
   document.addEventListener('bs-account', function(e){ var u = e.detail && e.detail.user; if(u && window.bsTails.u !== u.id){ window.bsTails.u = u.id; load(); } });
   function go(){ css(); setTimeout(load, 600); setTimeout(more, 3500); }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+})();
+
+(function(){
+  var K = 'bs_tok', KP = 'bs_tokp', KS = 'bs_skin', PATH = location.pathname, ME = null, CARD, CP = null, LV = [[0, "Rookie"], [500, "Starter"], [2000, "All-Star"], [6000, "MVP"], [15000, "Hall of Famer"]], TR = {"right10":["Warmed up","bronze","10"],"sweep":["Clean card","silver","5/5"],"right50":["Sharp eye","silver","50"],"dogs":["Upset caller","silver","DOG"],"brain":["Film junkie","silver","IQ"],"right250":["Oracle","gold","250"],"cash":["First cash","bronze","1ST"],"rider1":["First ride","bronze","+1"],"crew5":["Good company","silver","x5"],"big":["Four figures","silver","+1K"],"rider10":["Party bus","gold","x10"],"week":["Full week","bronze","7D"],"sports5":["All-around","bronze","ALL"],"bowl":["Big game","silver","SB"],"madness":["Bracket busy","silver","MM"],"month":["Everyday player","gold","30D"]}, FR = {"f-chrome":1,"f-turf":1,"f-court":1,"f-ice":1,"f-ember":1,"f-violet":1,"f-gold":1,"f-legend":1}, COIN = "<svg class=\"tkc\" viewBox=\"0 0 24 24\" width=\"1em\" height=\"1em\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"11\" fill=\"#B9852B\"/><circle cx=\"12\" cy=\"12\" r=\"9\" fill=\"#E6B94F\"/><path d=\"M7 15.5c3.5.4 6.6-1.500 8.300-5.500M15.900 13l-.3-3.600-3.200 1.500\" fill=\"none\" stroke=\"#5b3d0c\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>";
+  function g(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
+  function put(k, v){ try { if(v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch(e){} }
+  function jg(k){ try { return JSON.parse(g(k) || 'null'); } catch(e){ return null; } }
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); }
+  function acc(){ return window.bsAccount || null; }
+  function track(n, p){ try { if(window.bsTrack) window.bsTrack(n, p || {}); } catch(e){} }
+  function css(){ if(document.getElementById('tkcss')) return; var s = document.createElement('style'); s.id = 'tkcss'; s.textContent = ".f-chrome{box-shadow:0 0 0 2px #f4f6f8,0 0 0 4px #8d99a5!important}.f-turf{box-shadow:0 0 0 2px #c9f2c4,0 0 0 4px #2c8a3c!important}.f-court{box-shadow:0 0 0 2px #f6c98d,0 0 0 4px #b5651d!important}.f-ice{box-shadow:0 0 0 2px #e9fbff,0 0 0 4px #4fb6de!important}.f-ember{box-shadow:0 0 0 2px #ffd27a,0 0 0 4px #e4572e!important}.f-violet{box-shadow:0 0 0 2px #e2cbff,0 0 0 4px #8a4be0!important}.f-gold{box-shadow:0 0 0 2px #fff0b0,0 0 0 4px #d4a017!important}.f-legend{box-shadow:0 0 0 2px #fff6d8,0 0 0 4px #d7332a!important}.tkc{vertical-align:-.14em;flex:none}.tkm{--a:#c98b5a;--b:#7a4a24;display:inline-grid;place-items:center;flex:none;width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#fff8 0,#fff0 45%),var(--a);border:3px solid var(--b);box-sizing:border-box;color:#1d1206;font:800 12px/1 var(--display,sans-serif);letter-spacing:0;font-style:normal}.tkm.silver{--a:#cfd6dd;--b:#75818d;color:#14191e}.tkm.gold{--a:#f0c553;--b:#96690f;color:#2a1c02}.tkm.no{background:none;border:2px dashed color-mix(in srgb,var(--mute) 60%,transparent);color:var(--mute)}.tklv{display:inline-block;vertical-align:middle;margin-left:6px;font:700 11px/1 var(--display,sans-serif);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:3px 7px 2px}.tkpr{grid-column:1/-1;display:flex;gap:14px;align-items:flex-end;width:100%;flex-basis:100%;margin:12px 0 2px}.tkpr .bd{flex:none;width:112px;border-radius:12px;overflow:hidden;background:var(--chalk);line-height:0}.tkpr .bd svg{width:100%;height:auto;display:block}.tkpr .tx{min-width:0;flex:1}.tkpr .tx b{display:block;font:italic 800 19px/1.15 var(--brand,sans-serif);margin-bottom:8px;color:var(--ink)}.tkpr .md,.tkme .md{display:flex;flex-wrap:wrap;gap:6px}.tksl{display:flex;align-items:center;gap:8px;min-height:36px;margin:8px 0 0;font-size:13.5px;line-height:1.35;color:var(--mute)}.tksl b{color:var(--ink);font-weight:600}.tksl button{min-height:36px;padding:0 13px;border:1px solid var(--line);border-radius:18px;background:none;color:var(--ink);font:600 13px/1 var(--display,sans-serif);letter-spacing:.06em;text-transform:uppercase;cursor:pointer}.tkst{display:flex;align-items:center;gap:12px;min-height:64px;margin:14px 16px 0;padding:10px 14px;box-sizing:border-box;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);text-decoration:none}.tkst .tkc{font-size:30px}.tkst span{flex:1;min-width:0}.tkst b{display:block;font:italic 800 18px/1.15 var(--brand,sans-serif)}.tkst small{display:block;margin-top:3px;font-size:13px;line-height:1.3;color:var(--mute)}.tkst em{flex:none;font:700 14px/1 var(--display,sans-serif);letter-spacing:.06em;text-transform:uppercase;font-style:normal;color:#fff;background:var(--red);border-radius:18px;padding:11px 15px 10px}.tkme{margin:12px 0 4px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card)}.tkme .r{display:flex;align-items:center;gap:10px}.tkme .n{font:700 34px/1 var(--display,sans-serif);display:flex;align-items:center;gap:7px}.tkme .n .tkc{font-size:26px}.tkme .l{margin-left:auto;text-align:right;font-size:13px;line-height:1.35;color:var(--mute)}.tkme .l b{display:block;font:italic 800 18px/1.1 var(--brand,sans-serif);color:var(--ink)}.tkbar{display:block;height:7px;margin:11px 0 12px;border-radius:4px;background:var(--chalk);overflow:hidden}.tkbar u{display:block;height:100%;border-radius:4px;background:#E6B94F}.tkh{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:13px 14px;color:var(--ink)}.tkh.up{border-color:var(--red)}.tkh.w{border-color:var(--good)}.tkh .who{display:flex;align-items:center;gap:8px;font-size:13.5px;line-height:1.3;color:var(--mute);min-width:0}.tkh .who span{min-width:0;overflow-wrap:anywhere}.tkh .who b{color:var(--ink);font-weight:600}.tkh .who em{margin-left:auto;flex:none;font:700 12px/1 var(--display,sans-serif);letter-spacing:.08em;text-transform:uppercase;font-style:normal;color:#1d1206;background:#E6B94F;border-radius:5px;padding:5px 7px 4px}.tkh .q{margin:9px 0 7px;font:italic 800 19px/1.22 var(--brand,sans-serif);overflow-wrap:anywhere}.tkh .m{display:flex;justify-content:space-between;gap:10px;font-size:13px;line-height:1.35;color:var(--mute)}.tkh .m span:last-child{text-align:right}.tkh .a{display:flex;gap:8px;margin-top:11px}.tkh .a button{flex:1;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:none;color:var(--ink);font:700 15px/1.1 var(--display,sans-serif);letter-spacing:.04em;text-transform:uppercase;cursor:pointer}.tkh .a button.k{background:var(--red);border-color:var(--red);color:#fff}.tkh .a button:disabled{opacity:.6;cursor:default}.tkh .s{margin:9px 0 0;font-size:14px;line-height:1.4;color:var(--ink)}.tkh .s.g{color:var(--good);font-weight:600}.tkh .s:empty{display:none}.tkme .b{display:flex;gap:8px;margin-top:12px}.tkme .b a{flex:1;display:grid;place-items:center;min-height:44px;border:1px solid var(--line);border-radius:10px;color:var(--ink);text-decoration:none;font:700 14px/1 var(--display,sans-serif);letter-spacing:.05em;text-transform:uppercase}.tkme .b a.k{background:var(--red);border-color:var(--red);color:#fff}"; document.head.appendChild(s); }
+  function fire(){ document.dispatchEvent(new CustomEvent('bs-tokens', {detail: ME})); }
+  /* the theme worn: the head script puts its sheet on the next page; this one puts it on now. skin(key, true) only tries it on */
+  function skin(k, trying){ k = /^(midnight|forest|sunset|steel)$/.test(k || '') ? k : null; var el = document.getElementById('bsskin'); if(!trying) put(KS, k);
+    if(!k){ if(el) el.remove(); return; } var u = '/s/skins/' + k + '.css'; if(el && el.getAttribute('href') === u) return;
+    var n = document.createElement('link'); n.rel = 'stylesheet'; n.href = u; n.id = 'bsskin'; if(el) el.remove(); document.head.appendChild(n); }
+  function keep(d){ var A = acc(); if(!d || !A || !A.user) return null; d.uid = A.user.id; d.t = Date.now(); ME = d; put(K, JSON.stringify(d)); skin((d.wear || {}).theme); fire(); return d; }
+  function rpc(n, a){ var A = acc(); if(!A || !A.client || !A.client.rpc) return Promise.resolve({error: {message: 'Not connected'}});
+    return A.client.rpc(n, a || {}).then(function(r){ return r || {error: {message: 'No answer'}}; }, function(){ return {error: {message: 'Check your connection and try again.'}}; }); }
+  var LOADING = null;
+  function load(){ var A = acc(); if(!A || !A.user) return Promise.resolve(null); if(LOADING) return LOADING;
+    LOADING = rpc('token_me').then(function(r){ LOADING = null; return r.error || !r.data || r.data.balance == null ? null : keep(r.data); }); return LOADING; }
+  /* the day's games; null while the database has none of this (the SQL not run): then nothing is drawn anywhere */
+  function card(again){ if(CP && !again) return CP; var A = acc(); if(!A || !A.client || !A.client.from) return Promise.resolve(null);
+    var d = new Date(Date.now() - 36 * 36e5).toISOString().slice(0, 10);
+    CP = A.client.from('token_games').select('id,kind,day,sort,sport,game,q,a,a2,b,b2,lock_at,result,note').gte('day', d).order('day').order('sort').then(function(r){ return CARD = r && !r.error && Array.isArray(r.data) ? r.data : null; }, function(){ return CARD = null; }); return CP; }
+  function held(){ return jg(KP) || {}; }
+  function pick(id, v, x){ var A = acc(); if(!A || !A.user){ var h = held(); h[id] = v; put(KP, JSON.stringify(h)); return Promise.resolve({held: true}); }
+    track('token_pick', x || {}); return rpc('token_pick', {p_game: id, p_pick: v}).then(function(r){ if(!r.error && ME){ ME.picks = ME.picks || {}; ME.picks[id] = v; if(r.data && r.data.streak != null) ME.streak = r.data.streak; put(K, JSON.stringify(ME)); } return r; }); }
+  function sendHeld(){ var h = held(), ids = Object.keys(h); put(KP, null); return Promise.all(ids.slice(0, 20).map(function(i){ return pick(i, h[i], {kind: 'held'}); })); }
+  function level(n){ var i = 0; LV.forEach(function(l, k){ if(n >= l[0]) i = k; }); var nx = LV[i + 1]; return {i: i, name: LV[i][1], next: nx ? nx[1] : null, left: nx ? nx[0] - n : 0, pct: nx ? Math.max(3, Math.round(100 * (n - LV[i][0]) / (nx[0] - LV[i][0]))) : 100}; }
+  function medal(k, no){ var t = TR[k]; return t ? '<i class="tkm ' + (no ? 'no' : t[1]) + '" title="' + esc(t[0]) + (no ? '' : ', earned') + '"><span aria-hidden="true">' + esc(t[2]) + '</span><span class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">' + esc(t[0]) + '</span></i>' : ''; }
+  var ART = null;
+  function art(){ if(window.bsScraps) return Promise.resolve(window.bsScraps); return ART || (ART = new Promise(function(ok){ var s = document.createElement('script'); s.src = '/s/tokart.js'; s.onload = function(){ ok(window.bsScraps); }; s.onerror = function(){ ok(null); }; document.head.appendChild(s); })); }
+  function faceOf(w, emoji){ var m = /^sc-([a-z]{2,5})$/.exec(emoji || ''); return (w && w.face) || (m ? m[1] : 'lock'); }
+
+  /* ---- handshake bets (sql/tokens_v2_handshakes.sql). bsTokens.shake: list(before, n, openOnly) -> rows or null while the SQL is not run; card(row) -> the
+     card's HTML, its buttons wired here wherever it is drawn; after a tap 'bs-shake' fires with the changed row, and the card redraws itself. ---- */
+  var SH = (function(){
+    var TWO = {};
+    function uid(){ var A = acc(); return A && A.user ? A.user.id : ''; }
+    function at(x){ return x ? '@' + x.h : ''; }
+    function when(t){ return new Date(t).toLocaleString([], {weekday: 'short', hour: 'numeric', minute: '2-digit'}) + '\u200c'; }
+    function name(x){ return x ? '<b>' + esc(x.u === uid() ? 'You' : at(x)) + '</b>' : ''; }
+    function inner(r, msg){ var u = uid(), mine = !!u && r.by && r.by.u === u, took = !!u && r.taker && r.taker.u === u, me2 = mine || took, over = Date.parse(r.lock_at) <= Date.now(), won = r.winner && r.winner === u, h = '', b = '', s = '', good = false;
+      var head = r.state === 'on' || r.state === 'won' ? name(r.by) + ' v ' + name(r.taker) : name(r.by) + (r.to ? ' to ' + name(r.to) : '');
+      var side = took ? r.other : r.claim, left = r.n + ' tokens each, winner gets ' + 2 * r.n, right = r.state === 'won' ? 'Settled' : r.state === 'back' ? 'Returned' : over ? 'Game on' : (r.state === 'open' ? 'Closes ' : 'Starts ') + when(r.lock_at);
+      if(r.state === 'open' && !over){ if(mine) b = '<button type="button" data-sh="off">Take it down</button>'; else if(r.to && r.to.u === u) b = '<button type="button" class="k" data-sh="take">Shake on it</button><button type="button" data-sh="off">No thanks</button>'; else b = '<button type="button" class="k" data-sh="take">I\u2019ll take the other side</button>'; if(!mine) s = 'You would have: ' + r.other + '.'; else s = r.to ? 'Waiting on ' + at(r.to) + '.' : ''; }
+      else if(r.state === 'open') s = 'Nobody took it. The tokens go back.';
+      else if(r.state === 'on'){ if(me2 && !over){ var asked = r.off_by, byMe = asked === u; b = byMe ? '' : '<button type="button" data-sh="off">' + (asked ? 'Agree to call it off' : 'Ask to call it off') + '</button>'; s = byMe ? 'You asked to call it off. It stands unless they agree.' : asked ? at(mine ? r.taker : r.by) + ' wants to call it off.' : ''; } else if(!me2) s = at(r.taker) + ' has: ' + r.other + '.'; }
+      else if(r.state === 'won'){ var w = r.winner === r.by.u ? r.by : r.taker; good = won; s = me2 ? (won ? 'You won ' + r.n + ' tokens.' : at(w) + ' won this one.') : at(w) + ' won ' + r.n + ' tokens.'; }
+      else if(r.state === 'back') s = (r.note || 'It does not count') + '. ' + (me2 ? 'Your ' + r.n + ' tokens came back.' : 'Tokens went back.');
+      if(TWO[r.id] && r.state === 'open' && !over && !mine){ b = '<button type="button" class="k" data-sh="go">Put up ' + r.n + ' tokens</button><button type="button" data-sh="no">Not now</button>'; s = 'You are taking: ' + r.other + '. ' + r.n + ' of your tokens are set aside until it settles.'; }
+      return '<div class="who"><span>' + head + ' \u00b7 ' + esc(r.game) + '</span><em>Handshake</em></div><p class="q">' + (me2 && (r.state === 'on' || r.state === 'won') ? 'You have: ' : '') + esc(side) + '</p><div class="m"><span>' + esc(left) + '</span><span>' + esc(right) + '</span></div><p class="s' + (good ? ' g' : '') + '" role="status">' + esc(msg || s) + '</p>' + (b ? '<div class="a">' + b + '</div>' : ''); }
+    function cls(r){ return 'tkh' + (r.state === 'open' && Date.parse(r.lock_at) > Date.now() ? ' up' : r.state === 'won' && r.winner === uid() && uid() ? ' w' : ''); }
+    var ROWS = {};
+    function cardOf(r, msg){ css(); ROWS[r.id] = r; return '<div class="' + cls(r) + '" data-shk="' + (+r.id) + '">' + inner(r, msg) + '</div>'; }
+    function redraw(r, msg){ ROWS[r.id] = r; [].forEach.call(document.querySelectorAll('[data-shk="' + (+r.id) + '"]'), function(e){ e.className = cls(r); e.innerHTML = inner(r, msg); }); }
+    function call(fn, a){ return rpc(fn, a).then(function(x){ return x.error ? {error: x.error.message || 'That did not go through. Try again.'} : {row: x.data}; }); }
+    document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('[data-sh]'), c = b && b.closest('[data-shk]'), r = c && ROWS[+c.getAttribute('data-shk')], w = b && b.getAttribute('data-sh'); if(!r) return; e.preventDefault(); e.stopPropagation(); var A = acc();
+      if(!uid()){ if(A && A.signIn) A.signIn({from: 'handshake', title: 'Shake on it', lead: 'Sign in to take this handshake. Enter your email and type the code we send (no password).'}); return; }
+      if(w === 'take' || w === 'no'){ TWO[r.id] = w === 'take'; redraw(r); return; }
+      [].forEach.call(c.querySelectorAll('button'), function(x){ x.disabled = true; });
+      call(w === 'go' ? 'shake_take' : 'shake_off', {p_id: r.id}).then(function(x){ delete TWO[r.id]; if(x.error){ redraw(r, x.error); return; } track('token_shake', {what: w === 'go' ? 'take' : 'off', n: r.n}); redraw(x.row); document.dispatchEvent(new CustomEvent('bs-shake', {detail: x.row})); load(); }); });
+    return {card: cardOf, list: function(before, n, open){ return rpc('shake_list', {p_before: before || null, p_n: n || 20, p_open: !!open}).then(function(r){ return r.error || !Array.isArray(r.data) ? null : r.data; }); },
+      mine: function(){ return uid() ? rpc('shake_me').then(function(r){ return r.error ? null : r.data; }) : Promise.resolve(null); },
+      find: function(q, g){ return rpc('shake_find', {p_q: q || null, p_gid: g || null}).then(function(r){ return r.error ? null : r.data; }); },
+      offer: function(c, s, n, to){ return call('shake_offer', {p_claim: c, p_side: s, p_n: n, p_to: to || null}).then(function(x){ if(!x.error){ track('token_shake', {what: 'offer', n: n, friend: !!to}); document.dispatchEvent(new CustomEvent('bs-shake', {detail: x.row})); load(); } return x; }); }}; })();
+  window.bsTokens = {shake: SH, me: function(){ return ME; }, load: load, card: card, pick: pick, held: held, rpc: rpc, keep: keep, skin: skin, level: level, medal: medal, art: art, css: css, face: faceOf, coin: COIN, esc: esc, track: track,
+    avatars: function(){ var o = (ME && ME.owned) || []; return o.filter(function(k){ return /^[a-z]{2,5}$/.test(k) && {"king":"Crowned","chef":"Cooking","wiz":"Wizard","vr":"Plugged in","dj":"On the decks","race":"Pole position","buck":"Bucket hat","grad":"Honor roll","top":"High roller","space":"Moon shot","neon":"Neon","ruby":"Ruby"}[k]; }).map(function(k){ return [{"king":"Crowned","chef":"Cooking","wiz":"Wizard","vr":"Plugged in","dj":"On the decks","race":"Pole position","buck":"Bucket hat","grad":"Honor roll","top":"High roller","space":"Moon shot","neon":"Neon","ruby":"Ruby"}[k], 'sc-' + k]; }); }};
+  document.addEventListener('bs-account', function(e){ var u = e.detail && e.detail.user;
+    if(!u){ ME = null; put(K, null); skin(null); fire(); return; }
+    var d = jg(K); if(d && d.uid === u.id){ ME = d; skin((d.wear || {}).theme); } else { put(K, null); ME = null; }
+    var busy = Object.keys(held()).length > 0, here = /^\/(tokens|me|social|today)\//.test(PATH);
+    if(busy) load().then(function(m){ if(m) sendHeld().then(load); }); else if(here || !ME || Date.now() - ME.t > 6 * 36e5) load(); });
+
+  /* ---- Today: one line under the Daily Sweep ---- */
+  if(PATH.indexOf('/today/') === 0) (function(){
+    function draw(){ card().then(function(c){ var at = document.getElementById('sweep') || document.getElementById('socstrip'), el = document.getElementById('tkst'); if(!c || !at) return;
+      var now = Date.now(), open = c.filter(function(x){ return x.kind === 'pickem' && Date.parse(x.lock_at) > now; }); if(!open.length){ if(el) el.remove(); return; }
+      var day = open[0].day, D = c.filter(function(x){ return x.kind === 'pickem' && x.day === day; }), P = (ME && ME.picks) || held(), n = D.filter(function(x){ return P[x.id]; }).length, nx = open[0];
+      css(); if(!el){ el = document.createElement('a'); el.id = 'tkst'; el.className = 'tkst'; el.href = '/tokens/'; el.addEventListener('click', function(){ track('token_strip'); }); at.parentNode.insertBefore(el, at.nextSibling); }
+      el.innerHTML = COIN + '<span><b>Pick\u2019em</b><small>' + (n ? n + ' of ' + D.length + ' picked' : D.length + ' games, free to play') + ' \u00b7 ' + (n === D.length ? 'all set' : 'next locks ' + new Date(nx.lock_at).toLocaleString([], {weekday: 'short', hour: 'numeric', minute: '2-digit'}) + '\u200c') + '</small></span><em>' + (n === D.length ? 'See it' : 'Play') + '</em>'; }); }
+    document.addEventListener('bs-tokens', draw); setTimeout(draw, 900); })();
+
+  /* ---- My BetSweep: balance, level, medals ---- */
+  if(PATH.indexOf('/me/') === 0) document.addEventListener('bs-tokens', function(){ var box = document.getElementById('mep'), el = document.getElementById('tkme'); if(!ME || !box){ if(el) el.remove(); return; }
+    css(); if(!el){ el = document.createElement('section'); el.id = 'tkme'; el.className = 'tkme'; el.setAttribute('aria-label', 'Tokens, level and trophies'); var f = document.getElementById('fndme'); box.parentNode.insertBefore(el, (f || box).nextSibling); }
+    var L = level(ME.earned), t = (ME.trophies || []).map(function(x){ return x.k; }), next = Object.keys(TR).filter(function(k){ return t.indexOf(k) < 0; }).slice(0, t.length ? Math.max(0, 6 - t.length) : 4);
+    el.innerHTML = '<div class="r"><span class="n">' + COIN + (+ME.balance).toLocaleString() + '</span><span class="l"><b>' + L.name + '</b>' + (L.next ? L.left.toLocaleString() + ' to ' + L.next : 'Top level') + (ME.streak > 1 ? ' \u00b7 ' + ME.streak + ' days in a row' : '') + '</span></div>' +
+      '<span class="tkbar"><u style="width:' + L.pct + '%"></u></span><div class="md">' + t.slice(-8).map(function(k){ return medal(k); }).join('') + next.map(function(k){ return medal(k, 1); }).join('') + '</div>' +
+      '<div class="b"><a class="k" href="/tokens/">Play today</a><a href="/tokens/#locker">Locker</a><a href="/tokens/#trophies">Trophies</a></div>'; });
+
+  /* ---- Tailgate: frames beside names, a profile's Scraps and medals, and which of your own posts is the day's token slip ---- */
+  if(/^\/(social|me)\//.test(PATH)) (function(){
+    var W = {}, ASKED = {}, T = null, OFF = false;
+    function prof(){ var A = acc(), m = location.hash.match(/^#u=([0-9a-f-]{36})$/); if(PATH.indexOf('/social/') === 0) return m ? {u: m[1], el: document.querySelector('#feed .prof')} : null; return A && A.user ? {u: A.user.id, el: document.getElementById('mep')} : null; }
+    function ring(a, u){ var f = W[u] && W[u].wear && W[u].wear.frame, c = f && FR[f] ? f : ''; if(!a) return; var was = (a.className.match(/\bf-[a-z]+\b/) || [''])[0]; if(was !== c){ if(was) a.classList.remove(was); if(c) a.classList.add(c); } }
+    function heads(){ return [].slice.call(document.querySelectorAll('b.h[data-u]')); }
+    function emojiOf(el){ var i = el.querySelector('img.scp'); var m = i && /scraps\/([a-z]{2,5})\.svg/.exec(i.getAttribute('src')); return m ? 'sc-' + m[1] : ''; }
+    function draw(){ css();
+      heads().forEach(function(b){ var u = b.getAttribute('data-u'), p = b.closest('.ph, summary'); if(p) ring(p.querySelector('.av'), u); });
+      var p = prof(); if(p && p.el && W[p.u]){ var d = W[p.u], sig = p.u + JSON.stringify(d), el = p.el.querySelector('.tkpr'); if(PATH.indexOf('/me/') === 0) [].forEach.call(document.querySelectorAll('.me .pav'), function(a){ if(!a.closest('form')) ring(a, p.u); }); else ring(p.el.querySelector('.av.big, .phd > .av'), p.u);
+        if(PATH.indexOf('/social/') === 0 && !(el && el._s === sig) && !p.el.querySelector('#pedit')){ var em = emojiOf(p.el), n = document.createElement('div'); n.className = 'tkpr'; n._s = sig;
+          n.innerHTML = '<div class="bd"></div><div class="tx"><b>' + LV[Math.max(0, Math.min(4, (d.level || 1) - 1))][1] + '</b><div class="md">' + (d.trophies || []).map(function(k){ return medal(k); }).join('') + '</div></div>'; if(el) el.remove(); p.el.appendChild(n);
+          art().then(function(S){ if(S) n.firstChild.innerHTML = S.svg(Object.assign({}, d.wear, {face: faceOf(d.wear, em)}), 112, 'Scraps, dressed by this player'); }); } }
+      slips(); }
+    function slips(){ var A = acc(); if(!ME || !A || !A.user || PATH.indexOf('/social/') !== 0) return; var by = {}; (ME.slips || []).forEach(function(s){ by[s.post] = s; });
+      [].forEach.call(document.querySelectorAll('article.post.mine[data-id]'), function(a){ var id = +a.getAttribute('data-id'), s = by[id], f = a.querySelector('.pf'), el = a.querySelector('.tksl'), over = a.classList.contains('over') || a.querySelector('.st.live'); if(!f) return;
+        var pays = s && s.dec ? Math.min(500, Math.round(10 * s.dec)) : 0, h = s ? (s.state === 'won' ? COIN + '<span><b>Token slip</b> \u00b7 paid ' + pays + ' tokens</span>' : s.state === 'in' ? COIN + '<span><b>Your token slip</b>' + (over ? '' : pays ? ' \u00b7 pays ' + pays + ' tokens if it cashes' : ' \u00b7 its token price is being worked out') + '</span>' : '') : over ? '' : '<button type="button" data-tks="' + id + '">Make it my token slip</button>';
+        if(!h){ if(el) el.remove(); return; } if(el && el._h === h) return; if(!el){ el = document.createElement('div'); el.className = 'tksl'; f.insertBefore(el, f.lastElementChild); } el._h = h; el.innerHTML = h; }); }
+    document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('[data-tks]'); if(!b) return; b.disabled = true;
+      rpc('token_slip_set', {p_post: +b.getAttribute('data-tks')}).then(function(r){ if(r.error){ b.disabled = false; b.textContent = r.error.message; return; } load().then(draw); }); });
+    function scan(){ T = null; if(OFF) return; var p = prof(), ids = []; heads().map(function(b){ return b.getAttribute('data-u'); }).concat(p ? [p.u] : []).forEach(function(u){ if(/^[0-9a-f-]{36}$/.test(u) && !ASKED[u] && ids.indexOf(u) < 0) ids.push(u); });
+      draw(); if(!ids.length) return; var A = acc(); if(!A || !A.client || !A.client.rpc) return; ids = ids.slice(0, 200); ids.forEach(function(u){ ASKED[u] = 1; });
+      rpc('token_looks_of', {p_ids: ids}).then(function(r){ if(r.error){ OFF = true; return; } (Array.isArray(r.data) ? r.data : []).forEach(function(x){ if(x && x.user_id) W[x.user_id] = x; }); draw(); }); }
+    function soon(){ if(!T) T = setTimeout(scan, 260); }
+    if(window.MutationObserver) new MutationObserver(function(ms){ for(var i = 0; i < ms.length; i++){ var n = ms[i].target; if(n && n.closest && n.closest('.tkpr,.tksl,.tkme')) continue; soon(); return; } }).observe(document.body, {childList: true, subtree: true});
+    window.addEventListener('hashchange', soon); document.addEventListener('bs-tokens', soon); setTimeout(scan, 900); })();
+})();
+
+(function(){
+  var K = 'bs_inv', PATH = location.pathname, ME = null, LOADING = null;
+  function g(){ try { var d = JSON.parse(localStorage.getItem(K) || 'null'); return d && d.r && Date.now() - d.t < 30 * 864e5 ? d.r : null; } catch(e){ return null; } }
+  function put(r){ try { if(r) localStorage.setItem(K, JSON.stringify({r: r, t: Date.now()})); else localStorage.removeItem(K); } catch(e){} }
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); }
+  function track(n, p){ try { if(window.bsTrack) window.bsTrack(n, p || {}); } catch(e){} }
+  function rpc(n, a){ var A = window.bsAccount; if(!A || !A.client || !A.client.rpc) return Promise.resolve(null);
+    return A.client.rpc(n, a || {}).then(function(r){ return r && !r.error && r.data && typeof r.data === 'object' ? r.data : null; }, function(){ return null; }); }
+  function keep(d){ if(!d || d.on !== true) return null; ME = d; document.dispatchEvent(new CustomEvent('bs-invite', {detail: d})); return d; }
+  function load(){ var A = window.bsAccount; if(!A || !A.user) return Promise.resolve(null); return LOADING || (LOADING = rpc('invite_me').then(function(d){ LOADING = null; return keep(d); })); }
+  /* the code somebody arrived with; a Founding Sweepers link counts too, and this one counts for their list */
+  try { var r0 = new URLSearchParams(location.search).get('r'); if(r0 && /^[a-z0-9]{4,12}$/i.test(r0) && /^\/(invite|founders)\//.test(PATH)){ put(r0.toLowerCase()); if(PATH.indexOf('/invite/') === 0) localStorage.setItem('bs_fref', r0.toLowerCase()); } } catch(e){}
+  window.bsInvite = {me: function(){ return ME; }, load: load, rpc: rpc, code: g, esc: esc, track: track, why: null, settled: null, link: function(){ return ME && ME.code ? 'https://betsweep.co/invite/?r=' + ME.code : ''; }};
+  document.addEventListener('bs-account', function(e){ var u = e.detail && e.detail.user, r = g(), I = window.bsInvite; if(!u){ ME = null; document.dispatchEvent(new CustomEvent('bs-invite', {detail: null})); return; }
+    if(r) I.settled = rpc('invite_claim', {p_code: r}).then(function(d){ if(!d || !d.why){ return load(); } put(null); I.why = d.why; track('invite_claim', {why: d.why}); return keep(d.me); });
+    else if(/^\/(invite|me|tokens)\//.test(PATH)) I.settled = load(); });
+  /* one line on Play and on My BetSweep */
+  if(/^\/(me|tokens)\//.test(PATH)) document.addEventListener('bs-invite', function(){
+    var el = document.getElementById('invln'), me = PATH.indexOf('/me/') === 0, at = me ? document.getElementById('tkme') || document.getElementById('fndme') || document.getElementById('mep') : document.getElementById('tk-play');
+    if(!ME || !at){ if(el) el.remove(); return; }
+    if(!document.getElementById('invcss')){ var st = document.createElement('style'); st.id = 'invcss'; st.textContent = ".invln{display:flex;align-items:center;gap:12px;min-height:60px;margin:14px 0 0;padding:10px 14px;box-sizing:border-box;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);text-decoration:none}.invln span{flex:1;min-width:0}.invln b{display:block;font:italic 800 18px/1.15 var(--brand,sans-serif)}.invln small{display:block;margin-top:3px;font-size:13px;line-height:1.35;color:var(--mute)}.invln em{flex:none;font:700 14px/1 var(--display,sans-serif);letter-spacing:.06em;text-transform:uppercase;font-style:normal;border:1px solid var(--line);border-radius:18px;padding:11px 15px 10px}.invln:focus-visible{outline:2px solid var(--redtxt);outline-offset:2px}"; document.head.appendChild(st); }
+    if(!el){ el = document.createElement('a'); el.id = 'invln'; el.className = 'invln'; el.href = '/invite/'; if(me) at.parentNode.insertBefore(el, at.nextSibling); else at.appendChild(el); }
+    var f = ME.from, on = f && !f.paid && !f.late, going = (ME.friends || []).filter(function(x){ return x.state === 'going'; }).length;
+    el.innerHTML = on ? '<span><b>' + esc(f.h) + ' invited you</b><small>' + f.days + ' of 3 days played. At 3 you both get 100 tokens.</small></span><em>See it</em>'
+      : '<span><b>Bring a friend</b><small>' + (going ? going + (going === 1 ? ' friend is' : ' friends are') + ' on the way to 100 tokens each' : 'You both get 100 tokens') + '</small></span><em>Invite</em>'; });
+  /* the token block on My BetSweep is drawn when its own answer lands: the line goes under it */
+  if(PATH.indexOf('/me/') === 0) document.addEventListener('bs-tokens', function(){ setTimeout(function(){ var el = document.getElementById('invln'), t = document.getElementById('tkme'); if(el && t && t.nextSibling !== el) t.parentNode.insertBefore(el, t.nextSibling); }, 0); });
 })();

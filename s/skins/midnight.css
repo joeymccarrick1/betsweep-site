@@ -1,0 +1,5 @@
+/* the midnight app theme (tokens.py) */
+:root:root:root[data-theme="dark"]{--bg:#0a0b1e;--card:#13152e;--chalk:#1b1e3d;--line:#2c3059;--mute:#a9abc9;--red:#5a55d6;--redtxt:#a3a0ff}
+@media not all and (prefers-color-scheme: light){:root:root:root:not([data-theme="light"]){--bg:#0a0b1e;--card:#13152e;--chalk:#1b1e3d;--line:#2c3059;--mute:#a9abc9;--red:#5a55d6;--redtxt:#a3a0ff}}
+:root:root:root[data-theme="light"]{--bg:#e6e7f4;--card:#f4f4fb;--chalk:#d9dbee;--line:#c3c6e2;--mute:#565a7a;--red:#4a45c4;--redtxt:#423dae;--good:#17623d;--a11y-good:#17623d}
+@media (prefers-color-scheme: light){:root:root:root:not([data-theme="dark"]){--bg:#e6e7f4;--card:#f4f4fb;--chalk:#d9dbee;--line:#c3c6e2;--mute:#565a7a;--red:#4a45c4;--redtxt:#423dae;--good:#17623d;--a11y-good:#17623d}}

@@ -191,6 +191,7 @@
 <url><loc>https://betsweep.co/guide/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
 <url><loc>https://betsweep.co/how/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
 <url><loc>https://betsweep.co/hunches/</loc><lastmod>2027-01-01</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
+<url><loc>https://betsweep.co/invite/</loc><lastmod>2027-01-01</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
 <url><loc>https://betsweep.co/laliga/</loc><lastmod>2027-01-01</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
 <url><loc>https://betsweep.co/laliga/all/</loc><lastmod>2027-01-01</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
 <url><loc>https://betsweep.co/laliga/badbeats/</loc><lastmod>2027-01-01</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
@@ -825,6 +826,7 @@
 <url><loc>https://betsweep.co/teasers/</loc><lastmod>2027-01-01</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
 <url><loc>https://betsweep.co/terms/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
 <url><loc>https://betsweep.co/today/</loc><lastmod>2027-01-01</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
+<url><loc>https://betsweep.co/tokens/</loc><lastmod>2027-01-01</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
 <url><loc>https://betsweep.co/trade/</loc><lastmod>2027-01-01</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
 <url><loc>https://betsweep.co/trends/</loc><lastmod>2027-01-01</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
 <url><loc>https://betsweep.co/ucl/</loc><lastmod>2027-01-01</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>

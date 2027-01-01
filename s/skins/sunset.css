@@ -1,0 +1,5 @@
+/* the sunset app theme (tokens.py) */
+:root:root:root[data-theme="dark"]{--bg:#190b16;--card:#261322;--chalk:#331b2e;--line:#502b46;--mute:#c3a7b6;--red:#c2481c;--redtxt:#ff9466}
+@media not all and (prefers-color-scheme: light){:root:root:root:not([data-theme="light"]){--bg:#190b16;--card:#261322;--chalk:#331b2e;--line:#502b46;--mute:#c3a7b6;--red:#c2481c;--redtxt:#ff9466}}
+:root:root:root[data-theme="light"]{--bg:#f8e5d6;--card:#fdf3ea;--chalk:#f2d8c5;--line:#e2bfa8;--mute:#735345;--red:#b8400f;--redtxt:#a3380c;--good:#17623d;--a11y-good:#17623d}
+@media (prefers-color-scheme: light){:root:root:root:not([data-theme="dark"]){--bg:#f8e5d6;--card:#fdf3ea;--chalk:#f2d8c5;--line:#e2bfa8;--mute:#735345;--red:#b8400f;--redtxt:#a3380c;--good:#17623d;--a11y-good:#17623d}}
