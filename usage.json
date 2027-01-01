@@ -14,19 +14,19 @@
   "lal": 201,
   "fra": 36
  },
- "updated": "2027-01-01T23:08:04Z",
- "account_left": 4988852,
+ "updated": "2027-01-01T23:38:31Z",
+ "account_left": 4988492,
  "2027-01": {
-  "nba_props": 296,
+  "nba_props": 328,
   "nhl_props": 173,
   "sea": 73,
   "epl": 136,
   "lal": 49,
   "fra": 52,
-  "cbb": 9,
-  "nba": 9,
+  "cbb": 12,
+  "nba": 12,
   "nhl": 9,
-  "cfb": 9,
-  "nfl": 9
+  "cfb": 12,
+  "nfl": 12
  }
 }
