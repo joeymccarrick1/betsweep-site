@@ -2,7 +2,25 @@
  "news": [],
  "week": 17,
  "built": "Fri 1/1 1:18 AM",
- "checked": "2027-01-01T07:42:17Z",
- "legs_checked": 1495,
- "moves": []
+ "checked": "2027-01-01T08:12:38Z",
+ "legs_checked": 1493,
+ "moves": [
+  {
+   "key": "Colston Loveland|Under Receptions|5",
+   "pl": "Colston Loveland",
+   "m": "Under Receptions",
+   "ln": 4.5,
+   "gid": "CHI-DET",
+   "ko": 1799011500000,
+   "built": -122,
+   "now": -102.0,
+   "pts": -4.5,
+   "p": 0.5877,
+   "value": true,
+   "dir": "DRIFTED",
+   "tier": "",
+   "pulled": "2027-01-01 1:48",
+   "detail": "Colston Loveland under rec 4.5: FanDuel -122 at build -> -102 now (-4.5 implied pts against us)"
+  }
+ ]
 }
