@@ -252,6 +252,18 @@
    "gap": 3.2,
    "p": 0.3502,
    "seen": "2026-12-31 20:48"
+  },
+  "Caleb Williams|Rushing Yards|50": {
+   "pl": "Caleb Williams",
+   "m": "Rushing Yards",
+   "ln": 50.0,
+   "g": "CHI-DET",
+   "fd": 750.0,
+   "dk": 548.0,
+   "hr": 575.0,
+   "gap": 3.1,
+   "p": 0.102,
+   "seen": "2027-01-01 2:48"
   }
  }
 }
