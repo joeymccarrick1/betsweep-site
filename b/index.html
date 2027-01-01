@@ -26,7 +26,7 @@
   if(t){ t = JSON.parse(t); if(!t || !t.access_token || !(t.expires_at * 1000 > Date.now() + 30000)) return; o.headers = {authorization: 'Bearer ' + t.access_token}; }
   window.__BSB = fetch(C.url + '/rest/v1/' + (p ? 'feed_posts?select=id,handle,title,week,legs,fd_odds,last_ko,result&id=eq.' + p : 'short_links?select=code,week,title,legs,fd_odds,link&code=eq.' + s) + '&limit=1&apikey=' + encodeURIComponent(C.key), o)
     .then(function(r){ return r.ok ? r.json() : null; }).then(function(j){ return j && j[0] || null; }).catch(function(){ return null; });
-} catch(e){} })();</script><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script defer src="/account.js?v=3dd7ffb8a6"></script><script defer src="/risk.js?v=2c7e7711db"></script>
+} catch(e){} })();</script><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script defer src="/account.js?v=bb7ad64e19"></script><script defer src="/risk.js?v=2c7e7711db"></script>
 <link rel="preload" href="/s/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/s/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin><title>BetSweep bet links</title>
 <style>
 

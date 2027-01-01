@@ -1540,7 +1540,7 @@ window.bsPushKeep = window.bsPushKeep || (function(){
 
 /* ---- pfp.py (1/1/27): your own photo as your profile picture ---- */
 (function(){
-  var FN = 'https://fuwiqijgkgbzvnfnsans.supabase.co/functions/v1/profile-photo', KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ1d2lxaWpna2dienZuZm5zYW5zIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1NDMxNzMsImV4cCI6MjEwODExOTE3M30.cHHSmNne8GWkMvVO5n3DRIyrmC2D0hmpI8DNbOxs7eU', RE = /^ph-[0-9a-f]{16}$/, READY = null, WHY = ["Nudity or sexual", "Hate or violence", "Someone under 18", "Pretending to be someone else", "Spam or an ad", "Something else"], LASTPH = null;
+  var FN = 'https://fuwiqijgkgbzvnfnsans.supabase.co/functions/v1/swift-service', KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ1d2lxaWpna2dienZuZm5zYW5zIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1NDMxNzMsImV4cCI6MjEwODExOTE3M30.cHHSmNne8GWkMvVO5n3DRIyrmC2D0hmpI8DNbOxs7eU', RE = /^ph-[0-9a-f]{16}$/, READY = null, WHY = ["Nudity or sexual", "Hate or violence", "Someone under 18", "Pretending to be someone else", "Spam or an ad", "Something else"], LASTPH = null;
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
   function url(e){ return RE.test(e || '') ? 'https://fuwiqijgkgbzvnfnsans.supabase.co/storage/v1/object/public/avatars/' + e.slice(3) + '.jpg' : ''; }
   function acc(){ return window.bsAccount || null; }
