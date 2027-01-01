@@ -1,0 +1,14 @@
+{
+ "at": "2027-01-01T10:08:41Z",
+ "event": "c44277ff0597923c6275930c59af3302",
+ "home": "Brest",
+ "away": "Marseille",
+ "books": {
+  "hardrockbet": [
+   "h2h",
+   "h2h_3_way",
+   "spreads",
+   "totals"
+  ]
+ }
+}
