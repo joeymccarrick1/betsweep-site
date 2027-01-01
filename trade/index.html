@@ -203,6 +203,11 @@ html.stshon{overflow:hidden}
 .tc .verdict .bar i{display:block;height:100%}
 .tc .verdict .bar i.a{background:var(--red)}.tc .verdict .bar i.b{background:#2563eb}
 .tc .verdict h3{margin:0;font-size:22px}.tc .verdict p{margin:4px 0 0;color:var(--mute);font-size:13px;font-family:var(--body)}
+.tc .verdict .staradj{color:var(--ink);font-size:13.5px;margin-top:8px}
+.tc .verdict .even{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)} .tc .verdict .even p{margin:0 0 8px}
+.tc .verdict .even > div{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.tc .verdict .even .addbtn{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:5px 12px 5px 7px;margin:0;border-radius:10px;font-family:var(--body);font-size:13.5px;font-weight:600} .tc .verdict .even small{color:var(--mute);font-weight:500;font-variant-numeric:tabular-nums}
+.tc .crd{display:flex;justify-content:space-between;align-items:baseline;padding:9px 0 0;border-top:1px solid var(--line);margin-top:0} .tc .crd small{color:var(--mute);font-size:13px} .tc .crd b{font-family:var(--display);font-size:18px;color:var(--good);font-variant-numeric:tabular-nums}
 .tc .warn{font-size:12px;color:var(--warn)}
 .tc table.rk{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
 .tc table.rk th{text-align:left;font-family:var(--display);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);padding:6px 8px;border-bottom:1px solid var(--line);cursor:pointer;white-space:nowrap}
@@ -505,7 +510,7 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
   <section class="panel side"><h2>Side A <small>gives</small></h2><div class="add"><input id="inA" placeholder="Add a player…" autocomplete="off"><div class="sug" id="sugA" hidden></div></div><ul class="legs" id="sideA"></ul></section>
   <section class="panel side"><h2>Side B <small>gives</small></h2><div class="add"><input id="inB" placeholder="Add a player…" autocomplete="off"><div class="sug" id="sugB" hidden></div></div><ul class="legs" id="sideB"></ul></section>
   </div>
-  <div class="acts"><button type="button" id="swap" class="addbtn" style="font-size:13px;padding:6px 10px">Swap sides</button><button type="button" id="clear" class="addbtn" style="font-size:13px;padding:6px 10px">Clear</button></div>
+  <div class="acts"><button type="button" id="share" class="addbtn" style="font-size:13px;padding:6px 10px" hidden>Share this trade</button><button type="button" id="swap" class="addbtn" style="font-size:13px;padding:6px 10px">Swap sides</button><button type="button" id="clear" class="addbtn" style="font-size:13px;padding:6px 10px">Clear</button></div>
  </div>
  <div data-tab="league">
   <section class="panel">
@@ -543,14 +548,14 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
   <button type="button" class="bsbtn sec rkmore" id="rkMore" hidden></button>
  </section>
  <details class="panel meth methd"><summary>How these values are built</summary>
-  <b>How the value is built.</b> Every number starts from this season's game log, games the player actually played and finished (a missed week is not a zero, and a game he left early - under 35% of his normal touches - is dropped rather than counted as a bad game). Per-game averages become fantasy points under the scoring you pick, are blended with the last two seasons' per-game lines (2025 counting double, each aged to this season on the position curve, together weighted like six games - so a star who has missed most of this season is still priced as the player he was, and a hot month does not rewrite him); a player with no history at all (a rookie, a first-year starter) is pulled down toward the average starter when a short sample is running hot - three pseudo-games' worth, because five good games is not yet a career - and left alone otherwise; then multiplied by the games left: regular-season weeks through Week 17, minus the bye, minus the weeks the injury report says he misses (IR "through Week N" and "out for the season" are read from our availability table; an unlisted timeline assumes four weeks). Nobody who plays is a zero: a quarter of a player's own points rides along under the above-baseline term, so bench bodies keep a small value and the table fades to nothing only at the practice-squad end. Value is points above a bench-depth baseline for your format (the 18th QB, 45th RB, 54th WR, 18th TE in a 12-team league - 1.5x the starters, so a fringe starter is worth something); with superflex on, the baseline is the 30th QB instead of the 18th, which is why quarterbacks jump - raised to a power and scaled so the best player is 9,999. The curve is deliberate - one star is worth more than two average starters, which is how real trade markets behave - and its steepness is fitted to the market's own shape when market values are on, so a "vs market" gap is a disagreement about a player, not about scale. With TE premium on, the bonus is added on top of a baseline measured in base scoring, so every tight end goes up and the high-catch ones go up most. Superflex, TE premium, scoring and league size recompute everything on the page.<br><br>
+  <b>The star adjustment.</b> Two or three good players do not add up to one great one: the side getting the star saves a roster spot and starts the best player in the deal. So the side giving up the best player gets a credit: about 10% of his value for each extra player coming back, more when those players are far below him and less when one of them is nearly as good. Small throw-ins barely count. It is our own rule, the same one the Find a player offers use.<br><b>How the value is built.</b> Every number starts from this season's game log, games the player actually played and finished (a missed week is not a zero, and a game he left early - under 35% of his normal touches - is dropped rather than counted as a bad game). Per-game averages become fantasy points under the scoring you pick, are blended with the last two seasons' per-game lines (2025 counting double, each aged to this season on the position curve, together weighted like six games - so a star who has missed most of this season is still priced as the player he was, and a hot month does not rewrite him); a player with no history at all (a rookie, a first-year starter) is pulled down toward the average starter when a short sample is running hot - three pseudo-games' worth, because five good games is not yet a career - and left alone otherwise; then multiplied by the games left: regular-season weeks through Week 17, minus the bye, minus the weeks the injury report says he misses (IR "through Week N" and "out for the season" are read from our availability table; an unlisted timeline assumes four weeks). Nobody who plays is a zero: a quarter of a player's own points rides along under the above-baseline term, so bench bodies keep a small value and the table fades to nothing only at the practice-squad end. Value is points above a bench-depth baseline for your format (the 18th QB, 45th RB, 54th WR, 18th TE in a 12-team league - 1.5x the starters, so a fringe starter is worth something); with superflex on, the baseline is the 30th QB instead of the 18th, which is why quarterbacks jump - raised to a power and scaled so the best player is 9,999. The curve is deliberate - one star is worth more than two average starters, which is how real trade markets behave - and its steepness is fitted to the market's own shape when market values are on, so a "vs market" gap is a disagreement about a player, not about scale. With TE premium on, the bonus is added on top of a baseline measured in base scoring, so every tight end goes up and the high-catch ones go up most. Superflex, TE premium, scoring and league size recompute everything on the page.<br><br>
   <b>Dynasty.</b> With the toggle on, value is this season's remainder plus the next two seasons: next year's points per game is this year's times the position's age curve (from every 2012-2025 pair of seasons with 8+ games both years: running backs lose about 11% a year from 25 and 21% a year from 30; receivers hold until 24 then lose 6% at 25 and 15% a year at 30; tight ends peak at 24; quarterbacks are flat to 30), times the chance he is still a relevant player the following year (about 80% in the mid-20s, 60% for a 30-year-old back), above the same replacement starter, discounted 20% a year. Rookie picks are priced from what drafted players actually produced in their first three seasons, busts counted as zero (early firsts about 16.5 ppg at their best, mid firsts 13.4, late firsts 11.2, seconds 10.2, thirds 8.2; NFL round-one pick buckets stand in for early/mid/late fantasy firsts, which is an approximation) priced like any player here: his first three seasons from the draft year (70% of that number as a rookie, then 100%), above the flex baseline, discounted 20% a year from today, then blended 30% with the market's pick prices when they are on. Firsts and seconds land within about 15% of the market; thirds run below it because busts count as zero here and the market prices hope. A player with no birth date on file is treated as 26 and says so. The research, tables and sample sizes are published in the generator bundle (gen/research/dynasty/RESEARCH.md). It is a projection-model view of dynasty value, deliberately blind to hype; contracts and depth charts beyond this season are not in it yet.<br><br>
   <b>Market blend.</b> The value shown is 70% the market and 30% ours. The market is FantasyCalc's values, which come from real trades, for the matching format (redraft or dynasty, 1QB or superflex), each on the 0-9,999 scale. We lean on the market until our own numbers beat it on a weekly check; until 11/17 the mix was the other way round. So far the market has ranked the weeks that followed better in 3 of 3 weekly builds (through Week 10). The chip on each player shows how far our number sits from the market's - that gap is where the model disagrees with the crowd, and it is the part worth reading.<br><br>
-  Built Fri 1/1 1:18 PM CT from data through Week 16; ages on file for 554 of 556 players, prior-season lines for 412, market values for 363. Information only.
+  Built Fri 1/1 1:43 PM CT from data through Week 16; ages on file for 554 of 556 players, prior-season lines for 412, market values for 363. Information only.
  </details>
  </div>
 </div>
-<script src="/trade/data-5943adefd498.js"></script>
+<script src="/trade/data-42a58e6f4ea7.js"></script>
 <script>
 (function(){
   function $(s, r){ return (r || document).querySelector(s); }
@@ -787,19 +792,33 @@ window.bsOutlook = (function(){
 <script>
 (function(){
   var D = window.__BS, P = D.players, WEEK = D.week;
+  var OFF = WEEK > D.last;
+  if (OFF) P.forEach(function(p){ p.R = p.Re = 17; p.st = ''; p.why = ''; p.bye = null; });
   var st = {sf:false, tep:0, ppr:1, teams:12, dyn:false, A:[], B:[], rkpos:'ALL', sortk:'v', rkAll:false};
   var TABS = bsTabs.mount(document.getElementById('tcTabs'), [{id:'calc', label:'Calculator'}, {id:'league', label:'My league'}, {id:'find', label:'Find a player'}, {id:'rank', label:'Rankings'}],
-                          {root: document.querySelector('.tc'), key: 'bs_tab_trade', start: location.hash === '#league' ? 'league' : /^#find(=|$)/.test(location.hash) ? 'find' : null});
+                          {root: document.querySelector('.tc'), key: 'bs_tab_trade', start: location.hash === '#league' ? 'league' : /^#find(=|$)/.test(location.hash) ? 'find' : /^#t=/.test(location.hash) ? 'calc' : null});
   function toCalc(){ TABS.show('calc', true); window.scrollTo({top:0,behavior:'smooth'}); }
   function fmtLine(){ var e = document.getElementById('fmtSum'); if(e) e.textContent = (st.dyn?'Dynasty':'Redraft')+' · '+(st.sf?'Superflex':'1QB')+' · '+(st.ppr===1?'PPR':st.ppr===0.5?'Half PPR':'Standard')+(st.tep?' · TE +'+st.tep:'')+' · '+st.teams+' teams'; }
-  var DYN = D.dyn, DISC = 0.8, YEARS = 3, SEASON_G = 17;
+  var DYN = D.dyn, DISC = 0.8, YEARS = 3, AHEAD = OFF ? YEARS : YEARS - 1, SEASON_G = 17;
   var PICKS = [];
   [[2027, 1], [2028, 2]].forEach(function(yr){ var y = yr[0], lag = yr[1];
     [['early 1st','early1'],['mid 1st','mid1'],['late 1st','late1'],['2nd','r2'],['3rd','r3']].forEach(function(k){
       var pn = y+' '+k[0]+' round pick'; PICKS.push({n: pn, pos:'PICK', tm:'pick', g:0, a:null, R:0, Re:0, st:'', why:'', ppg_rk: DYN.rookie[k[1]], lag: lag, pick:true, mkt: (D.pickmkt||{})[pn] || null}); }); });
   var ALL = P.concat(PICKS);
+  try{ var f0 = JSON.parse(localStorage.getItem('bs_trade_fmt')||'null'); if(f0){ st.sf=!!f0.sf; st.tep=f0.tep||0; st.ppr=(f0.ppr==null?1:f0.ppr); st.teams=f0.teams||12; st.dyn=!!f0.dyn; } }catch(e){}
   try{ var s = JSON.parse(localStorage.getItem('bs_trade_'+WEEK)||'null'); if(s){ st.sf=!!s.sf; st.tep=s.tep||0; st.ppr=(s.ppr==null?1:s.ppr); st.teams=s.teams||12; st.dyn=!!s.dyn; st.A=s.A||[]; st.B=s.B||[]; } }catch(e){}
-  function save(){ try{ localStorage.setItem('bs_trade_'+WEEK, JSON.stringify({sf:st.sf,tep:st.tep,ppr:st.ppr,teams:st.teams,dyn:st.dyn,A:st.A,B:st.B})); }catch(e){} }
+  var SHARED = false;
+  function codeOf(p){ return p.sid ? String(p.sid) : encodeURIComponent(p.n); }
+  function shareUrl(){ var side = function(k){ return st[k].map(function(n){ return byName[n]; }).filter(Boolean).map(codeOf).join(','); };
+    return location.origin + '/trade/#t=' + [st.dyn?1:0, st.sf?1:0, st.tep, st.ppr, st.teams].join(',') + '~' + side('A') + '~' + side('B'); }
+  function openShared(){ var m = /^#t=([^~]*)~([^~]*)~([^~]*)$/.exec(location.hash); if(!m) return false;
+    var f = m[1].split(',').map(Number), by = {}; ALL.forEach(function(p){ by[codeOf(p)] = p.n; if(p.sid) by[encodeURIComponent(p.n)] = p.n; });
+    var rd = function(x){ return x.split(',').map(function(c){ if(by[c]) return by[c]; try{ return by[encodeURIComponent(decodeURIComponent(c))]; }catch(e){ return null; } }).filter(function(n, i, a){ return n && a.indexOf(n) === i; }).slice(0, 12); };
+    var A = rd(m[2]), B = rd(m[3]).filter(function(n){ return A.indexOf(n) < 0; }); if(!A.length && !B.length) return false;
+    st.dyn = f[0] === 1; st.sf = f[1] === 1; st.tep = [0, 0.5, 1].indexOf(f[2]) >= 0 ? f[2] : 0; st.ppr = [0, 0.5, 1].indexOf(f[3]) >= 0 ? f[3] : 1; st.teams = [10, 12, 14].indexOf(f[4]) >= 0 ? f[4] : 12;
+    st.A = A; st.B = B; try{ history.replaceState(null, '', location.pathname + location.search); }catch(e){} return true; }
+  SHARED = openShared(); if(OFF) st.dyn = true;
+  function save(){ try{ localStorage.setItem('bs_trade_'+WEEK, JSON.stringify({sf:st.sf,tep:st.tep,ppr:st.ppr,teams:st.teams,dyn:st.dyn,A:st.A,B:st.B})); localStorage.setItem('bs_trade_fmt', JSON.stringify({sf:st.sf,tep:st.tep,ppr:st.ppr,teams:st.teams,dyn:st.dyn})); }catch(e){} }
   function curve(pos, age){ var c = DYN.curve[pos]; if(!c) return 1; var a = Math.round(age); if(c[a]!=null) return c[a]; var ks = Object.keys(c).map(Number); return a < Math.min.apply(null,ks) ? c[Math.min.apply(null,ks)] : c[Math.max.apply(null,ks)]; }
   function surv(pos, age){ var c = DYN.survival[pos]; if(!c) return 1; var a = Math.round(age); if(c[a]!=null) return c[a]; var ks = Object.keys(c).map(Number); return a < Math.min.apply(null,ks) ? c[Math.min.apply(null,ks)] : c[Math.max.apply(null,ks)]; }
   function ppgOf(a, pos, tep){ var rp = st.ppr + (pos==='TE'? (tep==null? st.tep : tep) : 0);
@@ -832,9 +851,9 @@ window.bsOutlook = (function(){
       repl[k] = healthy[Math.min(n-1, healthy.length-1)] ? healthy[Math.min(n-1, healthy.length-1)].adj0 : 0;
     }
     var vmax = 0;
-    P.forEach(function(p){ p.vorp = Math.max(0, p.adj0 - repl[p.pos]) + (p.adj - p.adj0) + 0.25*Math.max(0, p.adj); p.ros = p.vorp * p.Re; p.pts = Math.round(p.adj*p.Re);
+    P.forEach(function(p){ p.vorp = Math.max(0, p.adj0 - repl[p.pos]) + (p.adj - p.adj0) + 0.25*Math.max(0, p.adj); p.ros = OFF ? 0 : p.vorp * p.Re; p.pts = Math.round(p.adj*p.Re);
       var age = p.age || 26, ppg = p.adj, ppg0 = p.adj0, sv = 1, fut = 0, future = [];
-      for (var y=1; y<YEARS; y++){ var ay = age + y; ppg = ppg * curve(p.pos, ay); ppg0 = ppg0 * curve(p.pos, ay); sv = sv * surv(p.pos, ay - 1); var vy = (Math.max(0, ppg0 - repl[p.pos]) + (ppg - ppg0) + 0.25*Math.max(0, ppg)) * SEASON_G * sv * Math.pow(DISC, y); fut += vy; future.push(Math.round(ppg*10)/10); }
+      for (var y=1; y<=AHEAD; y++){ var ay = age + y; ppg = ppg * curve(p.pos, ay); ppg0 = ppg0 * curve(p.pos, ay); sv = sv * surv(p.pos, ay - 1); var vy = (Math.max(0, ppg0 - repl[p.pos]) + (ppg - ppg0) + 0.25*Math.max(0, ppg)) * SEASON_G * sv * Math.pow(DISC, y); fut += vy; future.push(Math.round(ppg*10)/10); }
       p.fut = fut; p.futppg = future; p.score = st.dyn ? p.ros + fut : p.ros; if (p.score>vmax) vmax=p.score; });
     var flexRepl = (repl.RB + repl.WR) / 2;
     PICKS.forEach(function(p){ var sc = 0;
@@ -865,14 +884,35 @@ window.bsOutlook = (function(){
     if (p.g<3) h += '<span class="chip">'+p.g+' full game'+(p.g===1?'':'s')+(p.part? ' ('+p.part+' left early)' : '')+(p.prior!=null? ' · \'25 '+p.prior.toFixed(1)+' ppg' : '')+'</span>';
     if (p.bye && p.bye>=WEEK) h += '<span class="chip">bye '+p.bye+'</span>';
     return h; }
-  function sideHtml(key){ var list = st[key].map(function(n){ return byName[n]; }).filter(Boolean); var tot = list.reduce(function(s,p){ return s+p.v; },0);
-    return list.map(function(p){ return '<li><span class="pos '+p.pos+'">'+(p.pick?'PK':p.pos)+'</span><span class="who"><b>'+esc(p.n)+(p.pick?'':' <small>'+p.tm+' · '+p.prk+'</small>')+'</b><small>'+(p.pick? '' : p.adj.toFixed(1)+' ppg · '+p.pts+' pts over '+p.Re+' games')+chips(p)+'</small></span><span class="val">'+p.v.toLocaleString()+'</span><button class="x" data-side="'+key+'" data-n="'+esc(p.n)+'" aria-label="remove">×</button></li>'; }).join('')
-      + '<div class="tot"><small>'+(list.length? list.length+' player'+(list.length>1?'s':'') : 'add players')+'</small><b>'+tot.toLocaleString()+'</b></div>'; }
-  function verdict(){ var a = st.A.reduce(function(s,n){ return s+(byName[n]?byName[n].v:0); },0), b = st.B.reduce(function(s,n){ return s+(byName[n]?byName[n].v:0); },0);
-    var el = document.getElementById('verdict'); if(!a && !b){ el.innerHTML = '<h3>Add players to both sides</h3><p>'+(D.mkt_w ? 'Values are '+Math.round(D.mkt_w*100)+'% the trade market and '+Math.round((1-D.mkt_w)*100)+'% our model. A player\'s chip shows where the two disagree.' : 'Values are rest-of-season, from the model\'s own game data - not a vote.')+'</p>'; return; }
-    var t=a+b, pa = t? a/t*100 : 50, diff = Math.abs(a-b), fair = diff/Math.max(a,b,1) < 0.05, more = Math.round(diff/Math.max(Math.min(a,b),1)*100);
-    var who = (!a || !b) ? 'Add players to Side '+(a ? 'B' : 'A') : fair ? 'Fair trade' : (a>b ? 'Side A' : 'Side B')+' gives '+(more > 300 ? 'far' : more+'%')+' more';
-    el.innerHTML = '<h3>'+who+'</h3><div class="bar"><i class="a" style="width:'+pa.toFixed(1)+'%"></i><i class="b" style="width:'+(100-pa).toFixed(1)+'%"></i></div><p>'+((a && b && !fair) ? (a>b ? 'Side B' : 'Side A')+' comes out ahead · ' : '')+'Side A '+a.toLocaleString()+' · Side B '+b.toLocaleString()+' · '+(st.dyn?'dynasty (3-year)':'rest of season')+' · '+(st.sf?'superflex':'1QB')+(st.tep?' · TE +'+st.tep:'')+' · '+(st.ppr===1?'PPR':st.ppr===0.5?'half PPR':'standard')+' · '+st.teams+' teams</p>'; }
+  function sideHtml(key){ var cr = starAdj(pile('A'), pile('B'))[key], list = st[key].map(function(n){ return byName[n]; }).filter(Boolean); var tot = list.reduce(function(s,p){ return s+p.v; },0);
+    return list.map(function(p){ return '<li><span class="pos '+p.pos+'">'+(p.pick?'PK':p.pos)+'</span><span class="who"><b>'+esc(p.n)+(p.pick?'':' <small>'+p.tm+' · '+p.prk+'</small>')+'</b><small>'+(p.pick? '' : p.adj.toFixed(1)+' ppg'+(st.dyn ? '' : ' · '+p.pts+' pts over '+p.Re+' game'+(p.Re===1?'':'s')))+chips(p)+'</small></span><span class="val">'+p.v.toLocaleString()+'</span><button class="x" data-side="'+key+'" data-n="'+esc(p.n)+'" aria-label="remove">×</button></li>'; }).join('')
+      + (cr ? '<div class="crd"><small>Star adjustment</small><b>+'+cr.toLocaleString()+'</b></div>' : '')
+      + '<div class="tot"><small>'+(list.length? list.length+' player'+(list.length>1?'s':'') : 'add players')+'</small><b>'+(tot+cr).toLocaleString()+'</b></div>'; }
+  function starAdj(A, B){ var top = function(l){ return l.reduce(function(m, p){ return Math.max(m, p.v); }, 0); }, a = top(A), b = top(B), z = {A: 0, B: 0};
+    if(!a || !b || a === b) return z;
+    var S = Math.max(a, b), few = a > b ? A : B, many = a > b ? B : A, bodies = function(l){ return l.reduce(function(s, p){ return s + Math.min(1, p.v / (0.3 * S)); }, 0); };
+    var x = bodies(many) - bodies(few); if(x <= 0) return z;
+    z[a > b ? 'A' : 'B'] = Math.round(0.10 * S * x * Math.min(1.6, 0.4 + 1.5 * (1 - Math.min(a, b) / S))); return z; }
+  function pile(k){ return st[k].map(function(n){ return byName[n]; }).filter(Boolean); }
+  function weigh(A, B){ var sum = function(l){ return l.reduce(function(s, p){ return s + p.v; }, 0); }, z = starAdj(A, B), a = sum(A) + z.A, b = sum(B) + z.B;
+    return {a: a, b: b, adj: z, fair: Math.abs(a - b) / Math.max(a, b, 1) < 0.05}; }
+  function evenUp(w){ var k = w.a < w.b ? 'A' : 'B', A = pile('A'), B = pile('B'), own = window.__bsHolder ? window.__bsHolder(st[k]) : null, gap0 = Math.abs(w.a - w.b);
+    var c = (own ? own.ps : ALL.filter(function(p){ return st.dyn || !p.pick; })).filter(function(p){ return p.v >= 100 && st.A.indexOf(p.n) < 0 && st.B.indexOf(p.n) < 0; }).map(function(p){
+      var x = k === 'A' ? weigh(A.concat([p]), B) : weigh(A, B.concat([p])); return {p: p, gap: Math.abs(x.a - x.b), fair: x.fair}; }).filter(function(x){ return x.gap < gap0; }).sort(function(x, y){ return x.gap - y.gap; });
+    var out = [], seen = {}, pk = c.filter(function(x){ return x.fair && x.p.pick; })[0]; if(pk){ seen.PICK = 1; out.push(pk); }
+    c.forEach(function(x){ if(out.length < 3 && x.fair && !seen[x.p.pos]){ seen[x.p.pos] = 1; out.push(x); } });
+    c.forEach(function(x){ if(out.length < 3 && out.indexOf(x) < 0 && (x.fair || !out.length)) out.push(x); });
+    return {k: k, team: own ? own.name : '', list: out, closes: !!(out[0] && out[0].fair)}; }
+  function verdict(){ var A = pile('A'), B = pile('B'), w = weigh(A, B), a = w.a, b = w.b, el = document.getElementById('verdict'), sh = document.getElementById('share'); if(sh) sh.hidden = !(A.length && B.length);
+    if(!a && !b){ el.innerHTML = '<h3>Add players to both sides</h3><p>'+(D.mkt_w ? 'Values are '+Math.round(D.mkt_w*100)+'% the trade market and '+Math.round((1-D.mkt_w)*100)+'% our model. A player\'s chip shows where the two disagree.' : 'Values come from the model\'s own game data - not a vote.')+'</p>'; return; }
+    var t=a+b, pa = t? a/t*100 : 50, fair = w.fair, more = Math.round(Math.abs(a-b)/Math.max(Math.min(a,b),1)*100), both = a && b;
+    var who = !both ? 'Add players to Side '+(a ? 'B' : 'A') : fair ? 'Fair trade' : (a>b ? 'Side A' : 'Side B')+' gives '+(more > 300 ? 'far' : more+'%')+' more';
+    var k = w.adj.A ? 'A' : w.adj.B ? 'B' : '', star = k ? pile(k).sort(function(x,y){ return y.v-x.v; })[0] : null;
+    var h = '<h3>'+who+'</h3><div class="bar"><i class="a" style="width:'+pa.toFixed(1)+'%"></i><i class="b" style="width:'+(100-pa).toFixed(1)+'%"></i></div><p>'+((both && !fair) ? (a>b ? 'Side B' : 'Side A')+' comes out ahead · ' : '')+'Side A '+a.toLocaleString()+' · Side B '+b.toLocaleString()+' · '+(st.dyn?'dynasty (3-year)':'rest of season')+' · '+(st.sf?'superflex':'1QB')+(st.tep?' · TE +'+st.tep:'')+' · '+(st.ppr===1?'PPR':st.ppr===0.5?'half PPR':'standard')+' · '+st.teams+' teams</p>';
+    if(star) h += '<p class="staradj">Side '+k+' gets <b>+'+w.adj[k].toLocaleString()+'</b> for giving up the best player, '+esc(star.n)+'.</p>';
+    if(both && !fair){ var e = evenUp(w); if(e.list.length) h += '<div class="even"><p>'+(e.closes ? 'To even it out, Side '+e.k+' could add' : 'Closest single add for Side '+e.k)+(e.team ? ' from '+esc(e.team) : '')+'</p><div>'
+      + e.list.map(function(x){ return '<button type="button" class="addbtn" data-even="'+e.k+'" data-n="'+esc(x.p.n)+'"><span class="pos '+x.p.pos+'">'+(x.p.pick?'PK':x.p.pos)+'</span>'+esc(x.p.n.replace(' round pick',''))+' <small>'+x.p.v.toLocaleString()+'</small></button>'; }).join('')+'</div></div>'; }
+    el.innerHTML = h; }
   function render(){ compute(); document.getElementById('sideA').innerHTML = sideHtml('A'); document.getElementById('sideB').innerHTML = sideHtml('B'); verdict(); rankings(); save(); if (window.__bsLeague && !document.getElementById('slOut').hidden) window.__bsLeague();
     document.querySelectorAll('.opts label').forEach(function(l){ var i=l.querySelector('input'); if(i) l.classList.toggle('on', i.checked); }); fmtLine(); }
   function rankings(){ var pos = st.rkpos, list = ALL.filter(function(p){ return (pos==='ALL' || p.pos===pos) && (st.dyn || !p.pick); }).sort(function(a,b){ return st.sortk==='adj'? b.adj-a.adj : st.sortk==='pts'? b.pts-a.pts : b.v-a.v; }).slice(0, pos==='ALL'?150:60);
@@ -907,6 +947,10 @@ window.bsOutlook = (function(){
   document.getElementById('ppr').addEventListener('change', function(e){ st.ppr = +e.target.value; render(); });
   document.getElementById('teams').addEventListener('change', function(e){ st.teams = +e.target.value; render(); });
   document.getElementById('swap').addEventListener('click', function(){ var t = st.A; st.A = st.B; st.B = t; render(); });
+  document.getElementById('verdict').addEventListener('click', function(e){ var b = e.target.closest('[data-even]'); if(!b) return; st[b.dataset.even].push(b.dataset.n); render(); });
+  document.getElementById('share').addEventListener('click', function(){ var b = this, u = shareUrl(), said = function(t){ b.textContent = t; clearTimeout(b._t); b._t = setTimeout(function(){ b.textContent = 'Share this trade'; }, 2200); };
+    function copy(){ if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(function(){ said('Link copied'); }, function(){ window.prompt('Copy this link', u); }); else window.prompt('Copy this link', u); }
+    if(navigator.share && matchMedia('(pointer:coarse)').matches) navigator.share({title: 'Who wins this trade?', url: u}).catch(function(e){ if(!e || e.name !== 'AbortError') copy(); }); else copy(); });
   document.getElementById('clear').addEventListener('click', function(){ st.A=[]; st.B=[]; render(); });
   (function(){
     var API = 'https://api.sleeper.app/v1/', $ = function(q){ return document.querySelector(q); };
@@ -922,7 +966,7 @@ window.bsOutlook = (function(){
     var S = {user:null, leagues:[], league:null, season:null, rosters:null, users:null, pm:null};
     $('#slGo').addEventListener('click', function(){ connect(true); }); $('#slUser').addEventListener('keydown', function(e){ if(e.key==='Enter') connect(true); });
     try{ var su = localStorage.getItem('bs_sleeper_user'); if(su) $('#slUser').value = su; }catch(e){}
-    if($('#slUser').value) setTimeout(function(){ connect(false); }, 0);
+    if($('#slUser').value && !SHARED) setTimeout(function(){ connect(false); }, 0);
     function connect(byHand){ var u = $('#slUser').value.trim().replace(/^@/,''); if(!u) return; $('#slGo').disabled = true; say('Looking up '+u+' on Sleeper…'); $('#slOut').hidden = true; $('#slLeagues').innerHTML = '';
       get('state/nfl').then(function(x){ S.season = String(x.season || new Date().getFullYear()); return get('user/'+encodeURIComponent(u)); })
       .then(function(user){ if(!user || !user.user_id) throw new Error('no user'); S.user = user; try{ localStorage.setItem('bs_sleeper_user', u); }catch(e){} return get('user/'+user.user_id+'/leagues/nfl/'+S.season); })
@@ -940,7 +984,7 @@ window.bsOutlook = (function(){
       $('#sf').checked = st.sf; $('#dyn').checked = st.dyn; $('#tep').value = String(st.tep); $('#ppr').value = String(st.ppr); $('#teams').value = String(st.teams);
       if(window.__bsRender) window.__bsRender();
       Promise.all([players(), get('league/'+l.league_id+'/rosters'), get('league/'+l.league_id+'/users'), get('league/'+l.league_id+'/traded_picks').catch(function(){ return null; })]).then(function(r){ S.pm = r[0]; S.rosters = r[1]; S.users = r[2]; S.traded = r[3]; S.sched = undefined; say(''); bsLg.note(l.league_id, S.rosters);
-        FP.cache[l.league_id] = {t: Date.now(), ros: S.rosters || [], users: S.users || [], traded: fmtOf(l).dyn ? S.traded : null};
+        FP.cache[l.league_id] = {t: Date.now(), ros: S.rosters || [], users: S.users || [], traded: fmtOf(l).rkp ? S.traded : null};
         var gp = Math.max.apply(null, S.rosters.map(function(x){ return bsOutlook.games(x, l); })), last = ((l.settings && l.settings.playoff_week_start) || 15) - 1, ws = []; for(var w = gp + 1; w <= last; w++) ws.push(w);
         if(!ws.length){ S.sched = {}; render(); return; }
         render();
@@ -952,7 +996,7 @@ window.bsOutlook = (function(){
     var FAIR = {1: [0.90, 1.00, 1.12], 2: [0.98, 1.10, 1.25], 3: [1.06, 1.20, 1.36]};
     function fmtOf(l){ var sc = l.scoring_settings || {}, rp = l.roster_positions || [];
       return {sf: rp.indexOf('SUPER_FLEX') >= 0, tep: (sc.bonus_rec_te || 0) >= 0.75 ? 1 : (sc.bonus_rec_te || 0) > 0 ? 0.5 : 0, ppr: (sc.rec||0) >= 0.75 ? 1 : (sc.rec||0) > 0 ? 0.5 : 0,
-              dyn: !!(l.settings && l.settings.type === 2), teams: [10,12,14].reduce(function(b,x){ return Math.abs(x-(l.total_rosters||12)) < Math.abs(b-(l.total_rosters||12)) ? x : b; }, 12)}; }
+              dyn: OFF || !!(l.settings && l.settings.type === 2), rkp: !!(l.settings && l.settings.type === 2), teams: [10,12,14].reduce(function(b,x){ return Math.abs(x-(l.total_rosters||12)) < Math.abs(b-(l.total_rosters||12)) ? x : b; }, 12)}; }
     function inFormat(l, fn){ var keep = {sf: st.sf, tep: st.tep, ppr: st.ppr, dyn: st.dyn, teams: st.teams}, f = fmtOf(l), out;
       st.sf = f.sf; st.tep = f.tep; st.ppr = f.ppr; st.dyn = f.dyn; st.teams = f.teams; compute();
       try{ out = fn(f); } finally { st.sf = keep.sf; st.tep = keep.tep; st.ppr = keep.ppr; st.dyn = keep.dyn; st.teams = keep.teams; compute(); }
@@ -961,7 +1005,7 @@ window.bsOutlook = (function(){
       return get('league/'+l.league_id+'/rosters').then(function(ros){ return FP.cache[l.league_id] = {t: Date.now(), ros: ros || [], users: null, traded: undefined}; }); }
     function lgMore(l, c){ var w = [];
       if(!c.users) w.push(get('league/'+l.league_id+'/users').then(function(u){ c.users = u || []; }, function(){ c.users = []; }));
-      if(c.traded === undefined){ if(fmtOf(l).dyn) w.push(get('league/'+l.league_id+'/traded_picks').then(function(t){ c.traded = t; }, function(){ c.traded = null; })); else c.traded = null; }
+      if(c.traded === undefined){ if(fmtOf(l).rkp) w.push(get('league/'+l.league_id+'/traded_picks').then(function(t){ c.traded = t; }, function(){ c.traded = null; })); else c.traded = null; }
       return Promise.all(w).then(function(){ return c; }); }
     function isMine(r){ var me = S.user.user_id; return r.owner_id === me || (r.co_owners || []).indexOf(me) >= 0; }
     function holderOf(ros, pm, p){ for(var i = 0; i < ros.length; i++){ var ids = ros[i].players || []; for(var j = 0; j < ids.length; j++) if(modelFor(ids[j], pm) === p) return ros[i]; } return null; }
@@ -1174,9 +1218,13 @@ window.bsOutlook = (function(){
     document.addEventListener('click', function(e){ var b = e.target.closest('[data-idea]'); if(!b) return; var k = b.dataset.idea.split('|'); st.A = [k[0]]; st.B = [k[1]]; window.__bsRender(); toCalc(); });
     document.addEventListener('click', function(e){ var b = e.target.closest('[data-ol]'); if(!b) return; var k = b.dataset.ol.split('|'); st.A = k[0] ? k[0].split(';') : []; st.B = k[1] ? k[1].split(';') : []; window.__bsRender(); toCalc(); });
     window.__bsLeague = render;
+    window.__bsHolder = function(names){ if(!S.league || !S.rosters || !S.pm || !names.length) return null; var ts = teamsOf(S.rosters, S.users || [], S.pm);
+      for(var i = 0; i < ts.length; i++){ var has = ts[i].ps.filter(function(x){ return x.mp; }).map(function(x){ return x.mp; }); if(names.every(function(n){ return has.some(function(p){ return p.n === n; }); })) return {name: ts[i].me ? 'your roster' : ts[i].name, ps: has}; }
+      return null; };
   })();
   window.__bsRender = render;
   document.getElementById('sf').checked = st.sf; document.getElementById('dyn').checked = st.dyn; document.getElementById('tep').value = String(st.tep); document.getElementById('ppr').value = String(st.ppr); document.getElementById('teams').value = String(st.teams);
+  if(OFF){ document.getElementById('dyn').disabled = true; document.getElementById('dyn').closest('label').title = 'The season is over: values look at the seasons ahead'; }
   render();
 })();
 </script>
