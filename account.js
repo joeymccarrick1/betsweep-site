@@ -195,7 +195,7 @@ window.bsPushKeep = window.bsPushKeep || (function(){
   document.addEventListener('visibilitychange', repull); window.addEventListener('pageshow', function(e){ if (e.persisted) repull(); }); window.addEventListener('focus', repull);
   // ---- UI ----
   function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
-  function scr(e){ var m = /^sc-([a-z]{2,5})$/.exec(e || ''); return m ? '<img class="scp" src="/s/scraps/' + m[1] + '.svg" alt="" width="40" height="40">' : esc(e); }   /* 12/28: a Scraps picture or an emoji (scraps.py) */
+  function scr(e){ var m = /^sc-([a-z]{2,5})$/.exec(e || ''); return m ? '<img class="scp" src="/s/scraps/' + m[1] + '.svg" alt="" width="40" height="40">' : /^ph-[0-9a-f]{16}$/.test(e || '') ? '<img class="scp" src="https://fuwiqijgkgbzvnfnsans.supabase.co/storage/v1/object/public/avatars/' + e.slice(3) + '.jpg" alt="" width="40" height="40" onerror="this.remove()">' : esc(e); }   /* 12/28: a Scraps picture or an emoji (scraps.py); 1/1: or their own photo (pfp.py) */
   var slot = document.getElementById('bsacct'); if(!slot) return;
   function prof(){ if (!user) return null; if (window.bsAccount.profile && window.bsAccount.profile.user_id === user.id) return window.bsAccount.profile; try { var p = JSON.parse(localStorage.getItem('bs_prof') || 'null'); return p && p.user_id === user.id ? p : null; } catch(e){ return null; } }
   // 11/19 (owner: "My BetSweep and my profile on the social page need to combine"): one identity. The header shows the avatar picked on My BetSweep.
@@ -1536,6 +1536,85 @@ window.bsPushKeep = window.bsPushKeep || (function(){
       : '<span><b>Bring a friend</b><small>' + (going ? going + (going === 1 ? ' friend is' : ' friends are') + ' on the way to 100 tokens each' : 'You both get 100 tokens') + '</small></span><em>Invite</em>'; });
   /* the token block on My BetSweep is drawn when its own answer lands: the line goes under it */
   if(PATH.indexOf('/me/') === 0) document.addEventListener('bs-tokens', function(){ setTimeout(function(){ var el = document.getElementById('invln'), t = document.getElementById('tkme'); if(el && t && t.nextSibling !== el) t.parentNode.insertBefore(el, t.nextSibling); }, 0); });
+})();
+
+/* ---- pfp.py (1/1/27): your own photo as your profile picture ---- */
+(function(){
+  var FN = 'https://fuwiqijgkgbzvnfnsans.supabase.co/functions/v1/profile-photo', KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ1d2lxaWpna2dienZuZm5zYW5zIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1NDMxNzMsImV4cCI6MjEwODExOTE3M30.cHHSmNne8GWkMvVO5n3DRIyrmC2D0hmpI8DNbOxs7eU', RE = /^ph-[0-9a-f]{16}$/, READY = null, WHY = ["Nudity or sexual", "Hate or violence", "Someone under 18", "Pretending to be someone else", "Spam or an ad", "Something else"], LASTPH = null;
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function url(e){ return RE.test(e || '') ? 'https://fuwiqijgkgbzvnfnsans.supabase.co/storage/v1/object/public/avatars/' + e.slice(3) + '.jpg' : ''; }
+  function acc(){ return window.bsAccount || null; }
+  function track(n, p){ try { if(window.bsTrack) window.bsTrack(n, p || {}); } catch(e){} }
+  function call(body, tok){ return fetch(FN, {method: 'POST', headers: {'content-type': 'application/json', apikey: KEY, authorization: 'Bearer ' + (tok || KEY)}, body: JSON.stringify(body)}); }
+  function sweep(){ try { call({mode: 'sweep'}).then(function(){}, function(){}); } catch(e){} }
+  /* photos I reported: gone for me at once, on every page */
+  function hid(){ try { var a = JSON.parse(localStorage.getItem('bs_phx') || '[]'); return Array.isArray(a) ? a.filter(function(x){ return RE.test(x); }) : []; } catch(e){ return []; } }
+  function hide(){ var h = hid(), s = document.getElementById('bsphx'); if(!h.length) return; if(!s){ s = document.createElement('style'); s.id = 'bsphx'; document.head.appendChild(s); }
+    s.textContent = h.map(function(c){ return 'img[src*="' + c.slice(3) + '"]'; }).join(',') + '{visibility:hidden!important}'; }
+  hide(); (function(){ var s = document.createElement('style'); s.textContent = ".bsph[hidden]{display:none} .bsph .phr{display:flex;align-items:center;gap:10px;flex-wrap:wrap} .bsph .phr label.tile{position:relative;cursor:pointer}\n.pedit .bsph .phr .tile i{width:56px;height:56px} .pedit .bsph .phr .tile img.scp{width:48px;height:48px;border-radius:10px}\n.bsph .phb{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer}\n.pedit .bsph .phn{margin:7px 0 0;font-size:12.5px;line-height:1.4;color:var(--mute)}\n.phd0{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:flex-end;justify-content:center;background:rgba(10,14,20,.6)}\n.phb0{box-sizing:border-box;width:100%;max-width:460px;max-height:92vh;overflow:auto;padding:14px 16px calc(18px + env(safe-area-inset-bottom,0px));border:1px solid var(--line);border-bottom:0;border-radius:16px 16px 0 0;background:var(--card);color:var(--ink);font-size:14px}\n.phb0 h3{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 6px;font-family:var(--display);font-weight:800;font-size:20px;line-height:1.15}\n.phb0 h3 button{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:none;color:var(--mute);font-size:18px;cursor:pointer}\n.phb0 p{margin:6px 0 12px;font-size:13.5px;line-height:1.45;color:var(--mute)} .phb0 p.err{color:var(--bad,var(--red));font-weight:700}\n.phb0 .stage{position:relative;width:min(300px,76vw);aspect-ratio:1;margin:6px auto 12px;border-radius:14px;overflow:hidden;background:#0d171e;touch-action:none;cursor:grab}\n.phb0 .stage canvas{display:block;width:100%;height:100%} .phb0 .stage::after{content:\"\";position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 200px rgba(10,14,20,.55);outline:2px solid #fff;outline-offset:-2px;pointer-events:none}\n.phb0 .stage:focus-visible{outline:3px solid var(--red);outline-offset:3px}\n.phb0 .zm{display:flex;align-items:center;gap:12px;width:min(300px,76vw);margin:0 auto 6px;font-size:13px;font-weight:700} .phb0 .zm input{flex:1;min-width:0;height:44px;accent-color:var(--red)}\n.phb0 .row{display:flex;gap:8px} .phb0 .row button{flex:1;min-height:46px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:14.5px;font-weight:700;cursor:pointer}\n.phb0 .row button.pri{border-color:var(--red);background:var(--red);color:#fff} .phb0 button[disabled]{opacity:.55;cursor:default}\n.phb0 ul{list-style:none;margin:0;padding:0} .phb0 li+li{border-top:1px solid var(--line)} .phb0 li button{display:block;width:100%;min-height:50px;padding:9px 2px;border:0;background:none;color:var(--ink);font:inherit;font-size:15px;font-weight:600;text-align:left;cursor:pointer}\n.phb0 button:focus-visible{outline:2px solid var(--red);outline-offset:2px}\n.sfq .phv{float:right;width:64px;height:64px;margin:0 0 6px 10px;border-radius:50%;object-fit:cover}\n"; document.head.appendChild(s); })();   // here, not in the site's stylesheet: only these boxes use it, and it must not weigh on a page's first draw
+  function shut(){ var o = document.querySelector('.phd0'); if(o) o.remove(); }
+  function sheet(html, label){ shut(); var d = document.createElement('div'), from = document.activeElement; d.className = 'phd0'; d.innerHTML = '<div class="phb0" role="dialog" aria-modal="true" aria-label="' + esc(label) + '">' + html + '</div>'; document.body.appendChild(d);
+    d.addEventListener('click', function(e){ if(e.target.closest('[data-px]') || (e.target === d && !d.dataset.stay)){ if(d.dataset.busy) return; d.remove(); if(from && from.isConnected) try { from.focus(); } catch(x){} } });
+    return d; }
+  document.addEventListener('keydown', function(e){ var d = document.querySelector('.phd0'); if(e.key === 'Escape' && d && !d.dataset.busy) d.remove(); });
+  var X = '<button type="button" data-px aria-label="Close">✕</button>';
+
+  /* ---- the editors ---- */
+  function inner(em){ var has = RE.test(em || '');
+    return '<legend>Your photo</legend><div class="em phr">' + (has ? '<label class="tile"><input type="radio" name="e" value="' + em + '" checked><i><img class="scp" src="' + url(em) + '" alt="" width="48" height="48"></i><span class="sr">My photo</span></label>' : '') +
+      '<button type="button" class="phb" data-photo>' + (has ? 'Change photo' : 'Choose a photo') + '</button></div>' +
+      '<p class="phn">' + (has ? 'To take it down, pick a picture below and save.' : 'We check each photo before anyone else sees it.') + '</p>'; }
+  function field(em){ if(READY === null){ READY = false; fetch(FN).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){ READY = !!(j && j.ready); if(READY) [].forEach.call(document.querySelectorAll('.bsph'), function(f){ f.hidden = false; }); }, function(){ READY = null; }); }
+    return '<fieldset class="bsph"' + (READY || RE.test(em || '') ? '' : ' hidden') + '>' + inner(em) + '</fieldset>'; }
+  document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('[data-photo]'); if(!b) return; e.preventDefault();
+    var i = document.createElement('input'); i.type = 'file'; i.accept = 'image/jpeg,image/png,image/webp'; i.style.display = 'none'; i.id = 'bsphf'; var o = document.getElementById('bsphf'); if(o) o.remove(); document.body.appendChild(i);
+    i.addEventListener('change', function(){ var f = i.files && i.files[0]; i.remove(); if(f) open(f); }); i.click(); });
+  function oops(t){ sheet('<h3>Your photo' + X + '</h3><p class="err" role="alert">' + esc(t) + '</p><div class="row"><button type="button" class="pri" data-px>OK</button></div>', 'Your photo'); }
+  function open(f){ if(f.size > 40e6) return oops('That file is too big. Pick a smaller photo.');
+    var u = URL.createObjectURL(f), im = new Image(); im.onerror = function(){ URL.revokeObjectURL(u); oops('That file didn’t open as a photo. Pick a JPEG or PNG.'); };
+    im.onload = function(){ var w = im.naturalWidth, h = im.naturalHeight; if(!w || !h || Math.min(w, h) < 100){ URL.revokeObjectURL(u); return oops('That photo is too small. Pick one at least 100 pixels wide.'); }
+      var k = Math.min(1, 1600 / Math.max(w, h)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k)); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); crop(c); };
+    im.src = u; }
+  function crop(src){ var S = 400, lo = S / Math.min(src.width, src.height), hi = lo * 4, z = lo, x = (S - src.width * z) / 2, y = (S - src.height * z) / 2;
+    var d = sheet('<h3>Move and zoom' + X + '</h3><div class="stage" tabindex="0" role="group" aria-label="Your photo. Drag to move it, or use the arrow keys."><canvas width="400" height="400"></canvas></div>' +
+      '<label class="zm">Zoom<input type="range" min="0" max="100" value="0" aria-label="Zoom"></label><p role="status">We check each photo before anyone else sees it. Its location data is removed.</p>' +
+      '<div class="row"><button type="button" data-px>Cancel</button><button type="button" class="pri" data-go>Use this photo</button></div>', 'Move and zoom your photo');
+    d.dataset.stay = 1; var st = d.querySelector('.stage'), cv = st.querySelector('canvas'), g = cv.getContext('2d'), r = d.querySelector('input'), msg = d.querySelector('p'), go = d.querySelector('[data-go]'), P = {}, was = null;
+    function draw(){ x = Math.min(0, Math.max(S - src.width * z, x)); y = Math.min(0, Math.max(S - src.height * z, y)); g.fillStyle = '#fff'; g.fillRect(0, 0, S, S); g.imageSmoothingQuality = 'high'; g.drawImage(src, x, y, src.width * z, src.height * z); }
+    function zoom(n, cx, cy){ n = Math.min(hi, Math.max(lo, n)); x = cx - (cx - x) * n / z; y = cy - (cy - y) * n / z; z = n; r.value = Math.round(Math.log(z / lo) / Math.log(hi / lo) * 100); draw(); }
+    function at(e){ var b = st.getBoundingClientRect(); return [(e.clientX - b.left) * S / b.width, (e.clientY - b.top) * S / b.height]; }
+    function pair(){ var k = Object.keys(P); return k.length === 2 ? {d: Math.hypot(P[k[0]][0] - P[k[1]][0], P[k[0]][1] - P[k[1]][1]), c: [(P[k[0]][0] + P[k[1]][0]) / 2, (P[k[0]][1] + P[k[1]][1]) / 2]} : null; }
+    st.addEventListener('pointerdown', function(e){ if(d.dataset.busy || Object.keys(P).length > 1) return; try { st.setPointerCapture(e.pointerId); } catch(x0){} P[e.pointerId] = at(e); was = pair(); });
+    st.addEventListener('pointermove', function(e){ var o = P[e.pointerId]; if(!o || d.dataset.busy) return; var n = at(e); P[e.pointerId] = n; var q = pair();
+      if(q && was){ x += q.c[0] - was.c[0]; y += q.c[1] - was.c[1]; if(was.d > 0) zoom(z * q.d / was.d, q.c[0], q.c[1]); was = q; } else if(!q){ x += n[0] - o[0]; y += n[1] - o[1]; draw(); } });
+    ['pointerup', 'pointercancel'].forEach(function(t){ st.addEventListener(t, function(e){ delete P[e.pointerId]; was = pair(); }); });
+    st.addEventListener('keydown', function(e){ var m = {ArrowLeft: [-16, 0], ArrowRight: [16, 0], ArrowUp: [0, -16], ArrowDown: [0, 16]}[e.key]; if(!m || d.dataset.busy) return; e.preventDefault(); x += m[0]; y += m[1]; draw(); });
+    r.addEventListener('input', function(){ var n = lo * Math.pow(hi / lo, r.value / 100); x = S / 2 - (S / 2 - x) * n / z; y = S / 2 - (S / 2 - y) * n / z; z = n; draw(); });
+    function busy(on){ if(on) d.dataset.busy = 1; else delete d.dataset.busy; [].forEach.call(d.querySelectorAll('button,input'), function(b){ b.disabled = !!on; }); }
+    go.addEventListener('click', function(){ var A = acc(); if(!A || !A.user) return; busy(true); msg.className = ''; msg.textContent = 'Checking your photo. This takes a few seconds.';
+      var q = .86, b; do { b = cv.toDataURL('image/jpeg', q).split(',')[1] || ''; q -= .12; } while(b.length > 180000 && q > .3);
+      function bad(t){ busy(false); msg.className = 'err'; msg.textContent = t; }
+      A.client.auth.getSession().then(function(s){ var t = s && s.data && s.data.session && s.data.session.access_token; if(!t) return bad('Sign in again, then try once more.');
+        return call({img: b}, t).then(function(r0){ return r0.json().then(function(j){ if(!j || !RE.test(j.code || '')){ track('photo_no', {why: (j && j.why) || String(r0.status)}); return bad((j && j.error) || 'Your photo didn’t save. Try again in a minute.'); }
+          track('photo_set'); set(j.code); d.remove(); }); }); }).catch(function(){ bad('Your photo didn’t go through. Check your connection and try again.'); }); });
+    draw(); st.focus({preventScroll: true}); }
+  /* it is up: put it in the open editor as the picked picture, then tell the page */
+  function set(code){ var A = acc(), p = A && A.profile; [].forEach.call(document.querySelectorAll('.bsph'), function(f){ [].forEach.call((f.form || document).querySelectorAll('input[name=e]:checked'), function(i){ i.checked = false; }); f.innerHTML = inner(code); f.hidden = false; });
+    if(p && A.setProfile) A.setProfile(Object.assign({}, p, {emoji: code}));
+    [].forEach.call(document.querySelectorAll('.bsph input[name=e]'), function(i){ i.dispatchEvent(new Event('change', {bubbles: true})); });
+    var m = document.getElementById('pemsg'); if(m){ m.className = 'msg'; m.textContent = 'Your photo is up.'; } }
+  /* a photo swapped for another picture, or an account deleted: have its file deleted now */
+  document.addEventListener('bs-profile', function(e){ var n = (e.detail && e.detail.emoji) || ''; if(LASTPH && n !== LASTPH && !RE.test(n)) sweep(); LASTPH = RE.test(n) ? n : null; });
+
+  /* ---- report ---- */
+  function report(uid, h, code){ var A = acc(); if(!A || !A.user){ if(A && A.signIn) A.signIn({from: 'photo'}); return; }
+    var d = sheet('<h3>Report @' + esc(h) + '’s photo' + X + '</h3><p>What is wrong with it?</p><ul>' + WHY.map(function(w, i){ return '<li><button type="button" data-w="' + i + '">' + esc(w) + '</button></li>'; }).join('') + '</ul>', 'Report a photo');
+    d.querySelector('ul').addEventListener('click', function(e){ var b = e.target.closest('[data-w]'); if(!b) return; [].forEach.call(d.querySelectorAll('button'), function(q){ q.disabled = true; });
+      function no(){ sheet('<h3>Report a photo' + X + '</h3><p class="err" role="alert">The report did not send. Try again.</p>', 'Report a photo'); }
+      A.client.rpc('bs_report_user', {p_user: uid, p_reason: 'Photo: ' + WHY[+b.getAttribute('data-w')]}).then(function(r){ if(r && r.error) return no();
+        if(RE.test(code || '')){ var l = hid(); if(l.indexOf(code) < 0) l.push(code); try { localStorage.setItem('bs_phx', JSON.stringify(l.slice(-200))); } catch(x){} hide(); }
+        sheet('<h3>Reported' + X + '</h3><p>Thanks. That photo is hidden for you now. BetSweep reviews every report within 24 hours and removes what breaks the rules. @' + esc(h) + ' isn’t told who reported it.</p><div class="row"><button type="button" class="pri" data-px>Done</button></div>', 'Reported'); }, no); }); }
+  window.bsPhoto = {is: function(e){ return RE.test(e || ''); }, url: url, field: field, report: report, sweep: sweep};
 })();
 
 (function(){ var T = null, TZ = 'bs_alert_tz', ON = 'bs_bell';
