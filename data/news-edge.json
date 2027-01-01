@@ -190,6 +190,114 @@
    "st": "Doubtful",
    "ts": "2027-01-01T17:00:15Z",
    "legs": {}
+  },
+  "Sam Roush|2027-01-01T17:10": {
+   "pl": "Sam Roush",
+   "tm": "CHI",
+   "pos": "TE",
+   "st": "Out",
+   "ts": "2027-01-01T17:10:16Z",
+   "legs": {
+    "Rome Odunze|Receptions|6": {
+     "pl": "Rome Odunze",
+     "m": "Receptions",
+     "ln": 6.0,
+     "built": 430,
+     "p": 0.2094,
+     "first": null,
+     "moved": null,
+     "now": 430.0,
+     "pulled": "2027-01-01 6:48"
+    },
+    "Rome Odunze|Receiving Yards|70": {
+     "pl": "Rome Odunze",
+     "m": "Receiving Yards",
+     "ln": 70.0,
+     "built": 168,
+     "p": 0.372,
+     "first": null,
+     "moved": null,
+     "now": 168.0,
+     "pulled": "2027-01-01 6:48"
+    },
+    "Colston Loveland|Receiving Yards|110": {
+     "pl": "Colston Loveland",
+     "m": "Receiving Yards",
+     "ln": 110.0,
+     "built": 920,
+     "p": 0.092,
+     "first": null,
+     "moved": null,
+     "now": 920.0,
+     "pulled": "2027-01-01 6:48"
+    },
+    "Kalif Raymond|Receiving Yards|60": {
+     "pl": "Kalif Raymond",
+     "m": "Receiving Yards",
+     "ln": 60.0,
+     "built": 850,
+     "p": 0.0983,
+     "first": null,
+     "moved": null,
+     "now": 850.0,
+     "pulled": "2027-01-01 6:48"
+    },
+    "Kalif Raymond|Receptions|6": {
+     "pl": "Kalif Raymond",
+     "m": "Receptions",
+     "ln": 6.0,
+     "built": 750,
+     "p": 0.1003,
+     "first": null,
+     "moved": null,
+     "now": 750.0,
+     "pulled": "2027-01-01 6:48"
+    },
+    "Kalif Raymond|Longest Reception|20": {
+     "pl": "Kalif Raymond",
+     "m": "Longest Reception",
+     "ln": 20.0,
+     "built": 300,
+     "p": 0.2303,
+     "first": null,
+     "moved": null,
+     "now": 300.0,
+     "pulled": "2027-01-01 6:48"
+    },
+    "Colston Loveland|Receptions|9": {
+     "pl": "Colston Loveland",
+     "m": "Receptions",
+     "ln": 9.0,
+     "built": 880,
+     "p": 0.078,
+     "first": null,
+     "moved": null,
+     "now": 880.0,
+     "pulled": "2027-01-01 6:48"
+    },
+    "Rome Odunze|Longest Reception|20": {
+     "pl": "Rome Odunze",
+     "m": "Longest Reception",
+     "ln": 20.0,
+     "built": -230,
+     "p": 0.664,
+     "first": null,
+     "moved": null,
+     "now": -230.0,
+     "pulled": "2027-01-01 6:48"
+    },
+    "Colston Loveland|Longest Reception|15": {
+     "pl": "Colston Loveland",
+     "m": "Longest Reception",
+     "ln": 15.0,
+     "built": -340,
+     "p": 0.7259,
+     "first": null,
+     "moved": null,
+     "now": -340.0,
+     "pulled": "2027-01-01 6:48"
+    }
+   }
   }
  }
 }
