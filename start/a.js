@@ -92,10 +92,13 @@
       return r; }; } catch(e){}
   var SP = path.match(/^\/(nba|cbb|nhl|mlb|cfb|epl|bundesliga|laliga|seriea|mls|ligue1|ucl|europa|conference|facup|carabao|copadelrey|dfbpokal|coppaitalia)(\/|$)/), sport = SP ? SP[1] : 'nfl';
   var pageCode = (path.match(/^\/b\/([a-z0-9-]+)\/$/i) || [])[1] || null, pageName = pageCode ? document.title.replace(/\s*·\s*BetSweep\s*$/, '') : null;
-  function slipOf(el){ var o = {slip: pageCode, slip_name: pageName, odds: null}, box = el;
+  // 12/31: a bet on the reader's OWN slip is not a tap on a house slip. The Parlay Builder's "Your slip" step has the house strip inside it,
+  // so its buttons took the strip's first code, and the betslip drawer over a /b/ page took that page's. A house card inside is still itself.
+  var OWN = '#slip,.ezbar,#bslip,.bslip,.bsdr,.bsdrov';
+  function slipOf(el){ var mine = !!(el && el.closest && el.closest(OWN) && !el.closest('article')), o = {slip: mine ? null : pageCode, slip_name: mine ? null : pageName, odds: null}, box = el;
     for(var i = 0; box && box !== document.body && i < 8; i++, box = box.parentElement){
-      if(!o.slip && box.querySelector){ var s = box.querySelector('[data-url*="/b/"],[data-copy*="/b/"],a[href^="/b/"]'); if(s){ var mm = (s.getAttribute('data-url') || s.getAttribute('data-copy') || s.getAttribute('href') || '').match(/\/b\/([a-z0-9-]+)/i); if(mm) o.slip = mm[1]; } }
-      if(!o.slip_name && box.querySelector){ var t = box.querySelector('[data-name]'); if(t) o.slip_name = (t.getAttribute('data-name') || '').slice(0, 60); }
+      if(!mine && !o.slip && box.querySelector){ var s = box.querySelector('[data-url*="/b/"],[data-copy*="/b/"],a[href^="/b/"]'); if(s){ var mm = (s.getAttribute('data-url') || s.getAttribute('data-copy') || s.getAttribute('href') || '').match(/\/b\/([a-z0-9-]+)/i); if(mm) o.slip = mm[1]; } }
+      if(!mine && !o.slip_name && box.querySelector){ var t = box.querySelector('[data-name]'); if(t) o.slip_name = (t.getAttribute('data-name') || '').slice(0, 60); }
       if(o.odds === null && box.getAttribute && box.getAttribute('data-odds')) o.odds = +box.getAttribute('data-odds') || null;
       if(box.matches && box.matches('article,.promo,.leg,.lg,li,.card,section,aside')) break; }
     return o; }
