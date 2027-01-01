@@ -605,7 +605,7 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
   <div class="mast">
     <img src="/logo.png" alt="BetSweep" loading="lazy" decoding="async">
     <span class="bspth" hidden></span><style>.bsttl{display:block;position:relative;flex:none;max-width:100%;line-height:0}.bsttl svg{display:block;width:100%;height:auto;overflow:visible}.bsvh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.mast h1 b.bsttlb{display:block;margin-top:4px}</style>
-    <p>What the model likes that has not happened yet. Every tracked Week 17 leg against the live box score, with the model's chance from here. Built Thu 12/31 10:22 PM CT.</p>
+    <p>What the model likes that has not happened yet. Every tracked Week 17 leg against the live box score, with the model's chance from here. Built Thu 12/31 11:22 PM CT.</p>
   </div>
   <nav class="nav" aria-label="jump to game"><a href="/build/" class="tool">Every Bet</a> <a href="#lv-BAL-CIN">CIN·BAL</a> <a href="#lv-JAX-WAS">JAX·WAS</a> <a href="#lv-KC-LAC">LAC·KC</a> <a href="#lv-ATL-NO">ATL·NO</a> <a href="#lv-BUF-MIA">MIA·BUF</a> <a href="#lv-CAR-SEA">CAR·SEA</a> <a href="#lv-CLE-IND">CLE·IND</a> <a href="#lv-DAL-NYG">DAL·NYG</a> <a href="#lv-LA-TB">TB·LA</a> <a href="#lv-MIN-NYJ">NYJ·MIN</a> <a href="#lv-PIT-TEN">TEN·PIT</a> <a href="#lv-ARI-LV">ARI·LV</a> <a href="#lv-CHI-DET">CHI·DET</a> <a href="#lv-PHI-SF">SF·PHI</a> <a href="#lv-DEN-NE">NE·DEN</a> <a href="#lv-GB-HOU">GB·HOU</a></nav>
   
@@ -625,8 +625,8 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
  <div id="lvdrill" hidden></div>
 
 </div>
-<script src="/live/data-48f682e869c4.js"></script>
-<script>window.__LVM = "/live/data-01b8d2f8c772.js";</script>
+<script src="/live/data-023de61efd35.js"></script>
+<script>window.__LVM = "/live/data-dac09066f3e7.js";</script>
 <script>
 window.BSLive = (function(){
   var ESPN = {WSH:'WAS', LAR:'LA'};
@@ -2401,7 +2401,7 @@ function lvApp(){
     if(i.ref) d.push(['Referee', esc(i.ref)]);
     if(w && w.upd && wxText(w) && !/Indoors|No forecast/.test(wxText(w))) d.push(['Forecast', 'kickoff hour, updated ' + esc(String(w.upd).replace(/^\d{4}-\d\d-\d\d /, ''))]);
     return '<div class="gdet">' + d.map(function(x){ return '<span><b>' + x[0] + '</b>' + x[1] + '</span>'; }).join('') + '</div>'; }
-  var SIMG = ["ARI-LV", "ATL-NO", "BAL-CIN", "BUF-MIA", "CAR-SEA", "CHI-DET", "CLE-IND", "DAL-NYG", "DEN-NE", "GB-HOU", "JAX-WAS", "KC-LAC", "LA-TB", "MIN-NYJ", "PHI-SF", "PIT-TEN"], SIMD = null, SIMWAIT = false, SIMS = {}, SIMTICK = null;
+  var SIMG = ["ARI-LV", "ATL-NO", "BUF-MIA", "CAR-SEA", "CHI-DET", "CLE-IND", "DAL-NYG", "DEN-NE", "GB-HOU", "JAX-WAS", "KC-LAC", "LA-TB", "MIN-NYJ", "PHI-SF", "PIT-TEN"], SIMD = null, SIMWAIT = false, SIMS = {}, SIMTICK = null;
   function simClock(d){ if(d[0] === 3) return 'OT'; var late = d[1] <= 900, q = d[0] === 1 ? (late ? 2 : 1) : (late ? 4 : 3), sec = late ? d[1] : d[1] - 900; return 'Q' + q + ' ' + Math.floor(sec / 60) + ':' + ('0' + (sec % 60)).slice(-2); }
   function simInner(gid){
     var st = SIMS[gid], G = SIMD && SIMD.games && SIMD.games[gid], top = '<b>Simulated game</b>';
