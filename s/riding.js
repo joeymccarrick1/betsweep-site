@@ -49,7 +49,7 @@ window.bsRide = (function(){
           if(sp === 'nba'){ var p = f(col([], ['PTS'])) || 0, e = f(col([], ['REB'])) || 0, a = f(col([], ['AST'])) || 0; o = {pts: p, reb: e, ast: a, fg3: num(String(S[LB.indexOf('3PT')] || '0-0').split('-')[0]), pra: p + e + a, pr: p + e, pa: p + a, ra: e + a, min: f(col([], ['MIN'])), pf: f(col([], ['PF']))}; }
           else if(sp === 'nhl' && !P['#' + A.id]){ var gl = f(col(['goals'], ['G'])), as = f(col(['assists'], ['A'])), sv = f(col(['saves'], ['SV'])); o = {g: gl, a: as, pts: gl == null || as == null ? null : gl + as, sog: f(col(['shotsTotal', 'shotsOnGoal'], ['S'])), blk: f(col(['blockedShots'], ['BS', 'BLK'])), sv: sv}; }
           if(o) P['#' + A.id] = P[nm] = o; }); }); });
-      if(any) BX[k] = {p: P, fin: s.st === 'post'}; }); }
+      if(any) BX[k] = {p: P, fin: s.st === 'post', js: sp === 'nfl' ? b : null}; }); }
   function player(l){ var sp = l.sp || 'nfl', id = String(l.id || '').split('|'); return sp === 'nfl' ? !isLine(String(l.k || '').split('|')[1]) : sp === 'nba' ? id.length === 3 : id.length >= 4; }
   function count(v, n, fin, unit, d){ if(v == null) return fin ? {s: 'wait'} : {s: 'live', d: d, t: ''}; return v >= n ? {s: 'hit', v: v, n: n, d: d, t: v + ' ' + unit} : fin ? {s: 'miss', v: v, n: n, t: 'finished on ' + v} : {s: 'live', v: v, n: n, d: d, t: v + ' of ' + n + ' ' + unit}; }
   /* a side or a total against its number: m > 0 is ahead. sure = it cannot turn back (an over already past the total) */
@@ -96,7 +96,7 @@ window.bsRide = (function(){
   window.bsNow = function(legs){ return games().then(function(){ var g = legs[0] && game(legs[0]), sp = g && g.sp; if(!g || !g.ko || !ESPN[sp]) return null; var a = eday(g.ko), u = new Date(g.ko).toISOString().slice(0, 10).replace(/-/g, ''), D = soccer(sp) && u !== a ? [a, u] : [a];
       return Promise.all(D.map(function(d){ return once(sp + '|' + d, function(){ return ask(sp, d); }); })).then(function(){ var s = score(game(legs[0])); if(!s) return null;
         return (legs.some(player) && s.st !== 'pre' ? once(sp + '#' + s.id, function(){ return box(sp, s); }) : Promise.resolve()).then(function(){ var b = (BX[sp + '#' + s.id] || {}).p;
-          return {a: s.a, h: s.h, as: s.as, hs: s.hs, d: s.d, st: s.st, v: legs.map(function(l){ if(!b || !player(l)) return null; var o = read(l, g, s, false); return o.v == null ? null : o.v; }),
+          return {a: s.a, h: s.h, as: s.as, hs: s.hs, d: s.d, st: s.st, js: (BX[sp + '#' + s.id] || {}).js, v: legs.map(function(l){ if(!b || !player(l)) return null; var o = read(l, g, s, false); return o.v == null ? null : o.v; }),
             x: legs.map(function(l){ return !b || !player(l) || sp === 'nfl' ? null : (sp !== 'nhl' && b['#' + String(l.id).split('|')[0]]) || b[nk(l.n)] || null; })}; }); }); }).catch(function(){ return null; }); };
   return function(legs, done){ var same = JSON.stringify(legs) === JSON.stringify(L); cb = done; if(same){ SIG = ''; if(GM) tell(); return; } L = legs; SIG = ''; RUN++; if(!L.length){ clearTimeout(timer); return; }
     var B = window.bsSlip, nfl = L.some(function(l){ return (l.sp || 'nfl') === 'nfl'; });
