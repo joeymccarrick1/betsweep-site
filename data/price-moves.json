@@ -1,26 +1,8 @@
 {
  "news": [],
  "week": 17,
- "built": "Thu 12/31 5:49 PM",
- "checked": "2027-01-01T00:12:21Z",
- "legs_checked": 1616,
- "moves": [
-  {
-   "key": "Mike Gesicki|Longest Reception|20",
-   "pl": "Mike Gesicki",
-   "m": "Longest Reception",
-   "ln": 20.0,
-   "gid": "BAL-CIN",
-   "ko": 1798766100000,
-   "built": 320,
-   "now": 270.0,
-   "pts": 3.2,
-   "p": 0.2209,
-   "value": false,
-   "dir": "SHORTENED",
-   "tier": "",
-   "pulled": "2026-12-31 17:48",
-   "detail": "Mike Gesicki long rec 20+: FanDuel +320 at build -> +270 now (+3.2 implied pts toward the model)"
-  }
- ]
+ "built": "Thu 12/31 6:21 PM",
+ "checked": "2027-01-01T00:42:19Z",
+ "legs_checked": 1615,
+ "moves": []
 }
