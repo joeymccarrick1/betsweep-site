@@ -355,6 +355,7 @@ table.lvt td.st .rm{font:inherit;font-size:14px;line-height:1;background:none;bo
 #lvdrill .dhd{flex:none}
 
 #lvdrill .dscr{flex:1 1 auto;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;overflow-anchor:none}
+.lg2 > .lvln{margin-top:10px}
 #lvdrill .dtabs{position:sticky;top:0;z-index:2;background:var(--card)}
 #lvdrill .bxw{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain}
 body.drillopen{overflow:hidden;position:fixed;left:0;right:0;width:100%}
@@ -602,7 +603,7 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
   <div class="mast">
     <img src="/logo.png" alt="BetSweep" loading="lazy" decoding="async">
     <span class="bspth" hidden></span><style>.bsttl{display:block;position:relative;flex:none;max-width:100%;line-height:0}.bsttl svg{display:block;width:100%;height:auto;overflow:visible}.bsvh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.mast h1 b.bsttlb{display:block;margin-top:4px}</style>
-    <p>What the model likes that has not happened yet. Every tracked Week 17 leg against the live box score, with the model's chance from here. Built Thu 12/31 7:47 PM CT.</p>
+    <p>What the model likes that has not happened yet. Every tracked Week 17 leg against the live box score, with the model's chance from here. Built Thu 12/31 8:13 PM CT.</p>
   </div>
   <nav class="nav" aria-label="jump to game"><a href="/build/" class="tool">Every Bet</a> <a href="#lv-BAL-CIN">CIN·BAL</a> <a href="#lv-JAX-WAS">JAX·WAS</a> <a href="#lv-KC-LAC">LAC·KC</a> <a href="#lv-ATL-NO">ATL·NO</a> <a href="#lv-BUF-MIA">MIA·BUF</a> <a href="#lv-CAR-SEA">CAR·SEA</a> <a href="#lv-CLE-IND">CLE·IND</a> <a href="#lv-DAL-NYG">DAL·NYG</a> <a href="#lv-LA-TB">TB·LA</a> <a href="#lv-MIN-NYJ">NYJ·MIN</a> <a href="#lv-PIT-TEN">TEN·PIT</a> <a href="#lv-ARI-LV">ARI·LV</a> <a href="#lv-CHI-DET">CHI·DET</a> <a href="#lv-PHI-SF">SF·PHI</a> <a href="#lv-DEN-NE">NE·DEN</a> <a href="#lv-GB-HOU">GB·HOU</a></nav>
   
@@ -622,8 +623,8 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
  <div id="lvdrill" hidden></div>
 
 </div>
-<script src="/live/data-a46fe48e6615.js"></script>
-<script>window.__LVM = "/live/data-5bd825be5736.js";</script>
+<script src="/live/data-973da0fcc78d.js"></script>
+<script>window.__LVM = "/live/data-512897368756.js";</script>
 <script>
 window.BSLive = (function(){
   var ESPN = {WSH:'WAS', LAR:'LA'};
@@ -2497,7 +2498,7 @@ function lvApp(){
   function pjRows(gid, k){ var g = games[gid]; return Object.keys(PJP || {}).filter(function(n){ var p = PJP[n]; return (p[0] === g.a || p[0] === g.b) && p[1 + k] != null && BOX[norm(n)]; }).map(function(n){ return [n, PJP[n][0], PJP[n][1 + k], BOX[norm(n)][PJK[k]] || 0]; }).sort(function(x, y){ return y[2] - x[2]; }); }
   function pjSum(R){ return [R.length, R.reduce(function(s, r){ return s + Math.abs(r[2] - r[3]); }, 0)]; }
   function pjTab(gid){ var g = games[gid], s = STATE[gid] || {}, k = PJS, c = PJC.c[k], R = pjRows(gid, k), fin = s.st === 'post', f = 1 - remainingFrac(s), t = pjSum(R), nr = R.filter(function(r){ return Math.abs(r[2] - r[3]) <= c; }).length;
-    return '<div class="pj">' + (g.pa != null && g.pb != null ? '<p class="pjt"><span>We projected</span><b>' + g.a + ' ' + Math.round(g.pa) + '</b><b>' + g.b + ' ' + Math.round(g.pb) + '</b></p>' : '')
+    return '<div class="pj">' + (g.fa != null && g.fb != null ? '<p class="pjt"><span>We projected</span><b>' + g.a + ' ' + Math.round(g.fa) + '</b><b>' + g.b + ' ' + Math.round(g.fb) + '</b></p>' : '')
       + '<div class="tmsel">' + PJC.n.map(function(n, i){ return '<button type="button" class="tmb' + (i === k ? ' on' : '') + '" data-gs="' + i + '" aria-pressed="' + (i === k) + '">' + n + '</button>'; }).join('') + '</div>'
       + '<p class="pjs">' + (!R.length ? 'No numbers in yet.' : fin ? '<b>Off by ' + pjF([t], 0, 1) + ' a player.</b> ' + nr + ' of ' + R.length + ' within ' + c + '.' : 'So far, beside our number for the full game. The mark is where he should be by now.') + '</p><ul>'
       + R.map(function(r){ var d = r[3] - r[2]; return '<li><span class="ln"><b>' + esc(r[0].replace(/^(\S)\S* /, '$1. ')) + '</b> <u>' + r[1] + '</u></span>' + (fin ? '<em' + (Math.abs(d) <= c ? ' class="ok"' : '') + '>' + (d >= 0 ? '+' : '−') + Math.abs(d).toFixed(1) + '</em>' : r[2] > 0 ? '<span class="mt' + (r[3] >= r[2] * f ? ' up' : '') + '"><s style="width:' + Math.max(0, Math.min(100, r[3] / r[2] * 100)).toFixed(0) + '%"></s><span class="pm" style="left:' + (f * 100).toFixed(0) + '%"></span></span>' : '<em></em>') + '<span class="lv"><b>' + r[3] + '</b>/' + r[2].toFixed(1) + '</span></li>'; }).join('') + '</ul></div>'; }
@@ -2506,12 +2507,12 @@ function lvApp(){
     el.hidden = !h; if(el._h !== h){ el._h = h; el.innerHTML = h; } }
   document.addEventListener('click', function(e){ if(e.target.closest('#pjl button')){ PJO = !PJO; pjLine(); } });
   function drawDrill(force, toTop){
-    if(!DRILL) return; var gid = DRILL.gid, js = SUMM[gid], g = games[gid], s = STATE[gid] || {}; var box = $('#lvdrill');
+    if(!DRILL) return; var gid = DRILL.gid, js = SUMM[gid], g = games[gid], s = STATE[gid] || {}, hx = sides(g, s); var box = $('#lvdrill');
     var pt = js && PJP && (s.st === 'in' || s.st === 'post'); var tabs = ['box', 'plays', 'scoring'].concat(pt ? ['proj'] : []).map(function(t){ return '<button type="button" class="dtab' + (DRILL.tab === t ? ' on' : '') + '" data-t="' + t + '">' + ({box: 'Box score', plays: 'Play by play', scoring: 'Scoring', proj: 'Projected'})[t] + '</button>'; }).join('');
     var body = !js ? '<p class="none">Loading from ESPN…</p>' : DRILL.tab === 'box' ? drillBox(js, gid) : DRILL.tab === 'plays' ? drillPlays(js, gid) : DRILL.tab === 'proj' && pt ? pjTab(gid) : drillScoring(js);
     if(!force && drillBusy()){ if(!DRILLWAIT) DRILLWAIT = setTimeout(function(){ DRILLWAIT = null; drawDrill(); }, 250); return; }
     var scr = box.querySelector('.dscr'), H = {
-      dhd: '<div class="dt">' + badge(g.a, g.ca) + ' ' + g.a + ' <b>' + (s.sa != null ? s.sa : '–') + '–' + (s.sb != null ? s.sb : '–') + '</b> ' + g.b + ' ' + badge(g.b, g.cb) + '<small>' + (s.st === 'in' ? '<span class="lvtag">Live</span> ' + esc(s.det || '') : s.st === 'post' ? 'Final' : '') + ' · refreshes every 10 s</small></div><button type="button" class="dclose" aria-label="Close">×</button>',
+      dhd: '<div class="dt">' + badge(hx.l.t, hx.l.c) + ' ' + hx.l.t + ' <b>' + (hx.l.s != null ? hx.l.s : '–') + '–' + (hx.r.s != null ? hx.r.s : '–') + '</b> ' + hx.r.t + ' ' + badge(hx.r.t, hx.r.c) + '<small>' + (s.st === 'in' ? '<span class="lvtag">Live</span> ' + esc(s.det || '') : s.st === 'post' ? 'Final' : '') + ' · refreshes every 10 s</small></div><button type="button" class="dclose" aria-label="Close">×</button>',
       dgc: s.st === 'in' && js ? gamecast(gid) : '', dtabs: tabs, dbody: body };
     if(!scr || DRILLH.gid !== gid){ DRILLH = {gid: gid}; box.innerHTML = '<div class="dwrap"><div class="dhd"></div><div class="dscr"><div class="dgc"></div><div class="dtabs"></div><div class="dbody"></div></div></div>'; scr = box.querySelector('.dscr'); }
     var tb = scr.querySelector('.dtabs'), bd = scr.querySelector('.dbody'), low = function(){ return tb.getBoundingClientRect().bottom; };
