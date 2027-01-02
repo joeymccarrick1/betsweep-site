@@ -1322,14 +1322,14 @@ window.bsPushKeep = window.bsPushKeep || (function(){
     function targets(){ var out = [];
       [].forEach.call(document.querySelectorAll('b.h[data-u]'), function(b){ out.push([b, b.getAttribute('data-u')]); });
       var m = location.hash.match(/^#u=([0-9a-f-]{36})$/), A = acc(), h;
-      if(PATH.indexOf('/social/') === 0 && m){ h = document.querySelector('.pn h2'); if(h) out.push([h, m[1]]); }
-      if(PATH.indexOf('/me/') === 0 && A && A.user){ h = document.querySelector('#mep .pn h2'); if(h) out.push([h, A.user.id]); }
+      if(PATH.indexOf('/social/') === 0 && m){ h = document.querySelector('.pn h2') || document.querySelector('#feed .pxh h2.nm'); if(h) out.push([h, m[1]]); }
+      if(PATH.indexOf('/me/') === 0 && A && A.user){ h = document.querySelector('#mepx h2.nm') || document.querySelector('#mep .pn h2'); if(h) out.push([h, A.user.id]); }
       return out; }
-    function draw(){ targets().forEach(function(t){ var el = t[0], n = NUM[t[1]], at = el.tagName === 'H2' ? el.querySelector('.fndb') : (el.nextElementSibling && /\bfndb\b/.test(el.nextElementSibling.className) ? el.nextElementSibling : null);
+    function draw(){ targets().forEach(function(t){ var el = t[0], n = NUM[t[1]], ins = el.tagName === 'H2' || !!(el.closest && el.closest('.t8')), at = ins ? el.querySelector('.fndb') : (el.nextElementSibling && /\bfndb\b/.test(el.nextElementSibling.className) ? el.nextElementSibling : null);
         if(!n){ if(at && at.getAttribute('data-u') !== t[1]) at.remove(); return; }
         if(at){ if(at.getAttribute('data-u') === t[1]) return; at.remove(); }
         css(); var s = document.createElement('span'); s.className = 'fndb'; s.setAttribute('data-u', t[1]); s.title = 'Joined BetSweep before the app launched'; s.textContent = 'Founder #' + n;
-        if(el.tagName === 'H2') el.appendChild(s); else el.parentNode.insertBefore(s, el.nextSibling); }); }
+        if(ins) el.appendChild(s); else el.parentNode.insertBefore(s, el.nextSibling); }); }
     function scan(){ T = null; if(OFF) return; var ids = []; targets().forEach(function(t){ if(/^[0-9a-f-]{36}$/.test(t[1]) && !ASKED[t[1]] && ids.indexOf(t[1]) < 0) ids.push(t[1]); });
       draw(); if(!ids.length) return; var A = acc(); if(!A || !A.client || !A.client.rpc) return; ids = ids.slice(0, 200); ids.forEach(function(i){ ASKED[i] = 1; });
       A.client.rpc('founder_nums', {p_ids: ids}).then(function(r){ if(!r || r.error){ OFF = true; return; } (Array.isArray(r.data) ? r.data : []).forEach(function(x){ if(x && x.user_id) NUM[x.user_id] = +x.num; }); draw(); }, function(){ OFF = true; }); }
