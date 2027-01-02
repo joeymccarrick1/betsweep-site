@@ -255,7 +255,7 @@ a{color:var(--ink)}
 .sctabs a.on{background:var(--card,var(--bg));color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.18)}
 .sctabs b{min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--red);color:#fff;font:700 11px/18px var(--body,inherit);letter-spacing:0} .sctabs b[hidden]{display:none}
 </style>
-<link rel="stylesheet" href="/s/site-99a3b3d480.css"></head>
+<link rel="stylesheet" href="/s/site-862993e6f9.css"></head>
 <body>
 <style>#bssting{position:fixed;inset:0;z-index:2147483000;background:#121e24;display:flex;align-items:center;justify-content:center;opacity:1;transition:opacity .35s ease;cursor:pointer;-webkit-tap-highlight-color:transparent}#bssting.out{opacity:0;pointer-events:none}#bssting video,#bssting img,#bssting canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#bssting video,#bssting img{background:#121e24}#bssting img{opacity:0;transition:opacity .3s ease}#bssting.still img{opacity:1}#bssting.still video{display:none}#bssting:before{content:'';position:absolute;inset:0;background:#121e24;z-index:1}#bssting.on:before{display:none}#bssting img,#bssting canvas,#bssting span{z-index:2}#bssting.film img{transition:none}#bssting video::-webkit-media-controls,#bssting video::-webkit-media-controls-start-playback-button{display:none!important;-webkit-appearance:none}@media (min-aspect-ratio:3/4){#bssting video,#bssting img,#bssting canvas{object-fit:contain}}#bssting span{position:absolute;left:0;right:0;bottom:calc(22px + env(safe-area-inset-bottom));text-align:center;font:600 12px/1 'IBM Plex Sans',system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:rgba(241,232,215,.45)}html.bsstinging{overflow:hidden}</style><script>(function(){try{
 var d=document,w=window,q=location.search,force=/[?&]sting(&|=|$)/.test(q),ls=null,ss=null,t0=0;
@@ -310,14 +310,18 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
   function me(){ var A = window.bsAccount; if(!A || !A.user) return null; if(A.profile) return A.profile; try { var p = JSON.parse(localStorage.getItem('bs_prof') || 'null'); if(p && p.user_id === A.user.id) return p; } catch(e){} return {user_id: A.user.id, handle: ''}; }
   function pic(p){ var m = /^sc-([a-z]{2,5})$/.exec(p.emoji || ''), i = (String(p.handle || '').match(/[A-Z]/g) || []).slice(0, 2).join('') || String(p.handle || '?').slice(0, 2).toUpperCase();
     return '<i class="tla k c' + (((+p.color | 0) % 8 + 8) % 8) + (p.emoji ? ' em' : '') + '">' + (m ? '<img class="scp" src="/s/scraps/' + m[1] + '.svg" alt="">' : /^ph-[0-9a-f]{16}$/.test(p.emoji || '') ? '<img class="scp ph" src="https://fuwiqijgkgbzvnfnsans.supabase.co/storage/v1/object/public/avatars/' + p.emoji.slice(3) + '.jpg" alt="" onerror="this.remove()">' : p.emoji ? esc(p.emoji) : esc(i)) + '</i>'; }
-  var blank = b.innerHTML, N = '';
-  function paint(){ var p = me(), r = document.getElementById('tlyoume'), i = document.getElementById('tlyouin'), m = document.getElementById('tlyoup'); b.innerHTML = p ? (window.bsPic ? window.bsPic(p) : pic(p)) : blank;
-    r.hidden = m.hidden = !p; i.hidden = !!p; if(p){ r.innerHTML = b.innerHTML + '<span><b>' + (p.handle ? '@' + esc(p.handle) : 'You') + '</b><small>' + (N || 'Your profile') + '</small></span><em>Edit</em>'; m.href = '/social/#u=' + p.user_id; } }
+  var blank = b.innerHTML, N = '', one = function(){ return document.querySelector('#bsacct a.me'); };
+  function paint(){ var p = me(), o = one(); b.hidden = !!(p && o); if(o){ o.setAttribute('aria-haspopup', 'dialog'); o.setAttribute('aria-label', 'You: your page, play, contest and my posts'); }
+    paint1(); }
+  function paint1(){ var p = me(), r = document.getElementById('tlyoume'), i = document.getElementById('tlyouin'), m = document.getElementById('tlyoup'); b.innerHTML = p ? (window.bsPic ? window.bsPic(p) : pic(p)) : blank;
+    r.hidden = m.hidden = !p; i.hidden = !!p; if(p){ r.innerHTML = b.innerHTML + '<span><b>' + (p.handle ? '@' + esc(p.handle) : 'You') + '</b><small>' + (N || 'Your page') + '</small></span><em>Open</em>'; r.href = '/me/'; m.href = '/social/#u=' + p.user_id; } }
   function count(){ var A = window.bsAccount, p = me(); if(!p || !A.client || !A.client.from) return;
     Promise.all([A.client.from('feed_follows').select('followee').eq('follower', p.user_id), A.client.from('feed_follows').select('follower').eq('followee', p.user_id)]).then(function(r){ var a = ((r[0] || {}).data || []).length, f = ((r[1] || {}).data || []).length; N = a + ' following · ' + f + (f === 1 ? ' follower' : ' followers'); paint(); }, function(){}); }
   function invite(){ var I = window.bsInvite, v = document.getElementById('tlyouinv'); if(!I || !I.load || !I.me || !v) return; try { Promise.resolve(I.load()).then(function(){ v.hidden = !I.me(); }, function(){}); } catch(e){} }
-  function show(on){ d.hidden = !on; b.setAttribute('aria-expanded', on ? 'true' : 'false'); if(on){ paint(); count(); invite(); var f = d.querySelector('.rw:not([hidden])'); if(f) f.focus({preventScroll: true}); } else b.focus({preventScroll: true}); }
+  function show(on){ d.hidden = !on; b.setAttribute('aria-expanded', on ? 'true' : 'false'); if(on){ paint(); count(); invite(); var f = d.querySelector('.rw:not([hidden])'); if(f) f.focus({preventScroll: true}); } else { var t = b.hidden ? one() : b; if(t) t.focus({preventScroll: true}); } }
   b.addEventListener('click', function(){ show(true); });
+  document.addEventListener('click', function(e){ var o = e.target.closest && e.target.closest('#bsacct a.me'); if(!o || !me() || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); show(true); });
+  if(window.MutationObserver){ var sl = document.getElementById('bsacct'); if(sl) new MutationObserver(function(){ paint(); }).observe(sl, {childList: true}); }
   d.addEventListener('click', function(e){ if(e.target === d) return show(false); var r = e.target.closest('.rw'); if(!r) return; if(r.id === 'tlyouin'){ show(false); var i = document.querySelector('#bsacct button.in'); if(i) i.click(); return; } d.hidden = true; });
   document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && !d.hidden) show(false); });
   document.addEventListener('bs-account', paint); document.addEventListener('bs-profile', paint); paint();
