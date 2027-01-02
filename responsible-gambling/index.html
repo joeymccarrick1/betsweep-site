@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="BetSweep Responsible Gambling">
 <meta name="twitter:description" content="Help lines, how to use BetSweep responsibly, the affiliate disclosure, and who BetSweep is and is not affiliated with."><meta name="twitter:image" content="https://betsweep.co/og.jpg">
 <script>window.__BS_ACCOUNT={url:"https://fuwiqijgkgbzvnfnsans.supabase.co",key:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ1d2lxaWpna2dienZuZm5zYW5zIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1NDMxNzMsImV4cCI6MjEwODExOTE3M30.cHHSmNne8GWkMvVO5n3DRIyrmC2D0hmpI8DNbOxs7eU",google:true,apple:false,phone:false};</script>
-<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script defer src="/account.js?v=52f595c943"></script><script defer src="/risk.js?v=2c7e7711db"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script defer src="/account.js?v=9f07b20833"></script><script defer src="/risk.js?v=2c7e7711db"></script>
 <link rel="preload" href="/s/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/s/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin><meta charset="utf-8">
 <title>BetSweep Responsible Gambling</title>
 <link rel="stylesheet" href="/s/tpl-bc75f8f9fe.css">
@@ -1504,6 +1504,10 @@ document.addEventListener('click',go,true);document.addEventListener('keydown',g
   function fdCode(v){ v = String(v || '').trim(); if(!v) return ''; var m = /^https:\/\/(?:[a-z]{2}\.)?sportsbook\.fanduel\.com\/addToBetslip\?(?:[^#\s]*&)?shareCode=([A-Za-z0-9]{4,16})(?:&[^#\s]*)?$/.exec(v); return m ? m[1] : null; }
   window.BSPostLegs = function(ls, opt){ opt = opt || {}; SRC = {legs: ls || [], ko: opt.ko, week: opt.week, done: opt.done, say: opt.say, sc: /^[A-Za-z0-9]{4,16}$/.test(opt.sc || '') ? opt.sc : null};
     $('sdT').value = opt.title || ''; $('sdO').value = opt.odds ? ((+opt.odds > 0 ? '+' : '') + (+opt.odds)) : ''; $('sdF').value = SRC.sc ? 'https://sportsbook.fanduel.com/addToBetslip?shareCode=' + SRC.sc : ''; openForm(); };
+  window.bsPostRow = function(){ if(nflElsewhere()) return {go: '/build/#do=tokens'}; var was = SRC; SRC = null; try { var ls = legsNow(); if(!ls.length) return {err: 'Add some legs first.'}; if(ls.length > 25) return {err: 'A token slip takes up to 25 legs.'};
+      var kos = ls.map(koOf); if(kos.some(function(k){ return !k; })) return {err: 'Could not read the start times for these legs.'}; if(kos.some(function(k){ return Date.now() >= k; })) return {err: 'Remove the legs from games that already started first.'};
+      var dec = ls.reduce(function(a, l){ return l.o ? a * (l.o > 0 ? 1 + l.o / 100 : 1 + 100 / -l.o) : a; }, 1), all = !ls.some(function(l){ return !l.o; });
+      return {week: (window.__BS || {}).week || (window.__BSL || {}).week || +window.__BSW || null, legs: packLegs(ls), fd_odds: all ? Math.round(dec >= 2 ? (dec - 1) * 100 : -100 / (dec - 1)) : null, dec: all ? dec : null}; } finally { SRC = was; } };
   function legLine(l){ if(l.x) return l.n + (l.l ? ' ' + l.l : ''); if(l.gl) return l.pl; if(/^(Anytime|First|Either|2\+|3\+) ?TD$/.test(l.m)) return l.pl + ' ' + l.m.toLowerCase(); if(/^Under /.test(l.m)) return l.pl + ' under ' + l.ln + ' ' + l.m.slice(6).toLowerCase(); return l.pl + ' ' + Math.round(l.ln || 1) + '+ ' + String(l.m).toLowerCase(); }
   function packLegs(ls){ return ls.map(function(l){ if(l.x){ var xr = {k: l.k, id: l.id, sp: l.sp, pl: l.pl, m: l.m, n: l.n, l: l.l, p: l.p, o: l.o, g: l.g, gk: l.gk, ko: l.ko, fd: l.fd}; if(l.dk) xr.dk = l.dk; if(l.hr) xr.hr = l.hr; return xr; }
       return {k: l.pl + '|' + l.m + '|' + Math.round(l.ln || 1), pl: l.pl, m: l.m, ms: l.ms, ln: l.ln, o: l.o, g: l.g, tm: l.tm, opp: l.opp,
