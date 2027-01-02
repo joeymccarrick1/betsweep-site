@@ -1530,16 +1530,20 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
   function hrs(t){ return (Date.now() - new Date(t).getTime()) / 36e5; }
   /* For You's order: newest first, moved up by what people did with it and by what the reader follows and bets on. sweeper101 has two places at
      most, what cashed stays two days, and the Daily Sweep is always near the top. */
-  function forYou(me){ var it = [], bots = [], botw = 0, kept = MSG.filter(keepM), have = {}, RW = {}, lone = {};
-    kept.forEach(function(m){ if(!rtOf(m)) have['m' + m.id] = 1; }); POSTS.forEach(function(p){ if(!held(p) && shown(fate(p))) have['p' + p.id] = 1; });
+  /* 1/1/27 owner: "Let's take all the sweeper101 stuff off for you and just have it on tailgate". The AI account's posts and slips, and
+     reposts of them, are left out of For You; 10:10 PM: "We can have cashed slips hit for you", so his slips that cashed do show. The rest stay on the Tailgate tab (his row), on Following if you follow him, and on his profile. */
+  function aiRowM(m){ if(!m) return false; var r = rtOf(m); if(!r) return !!m.bot || !!BOTS[m.uid]; if(r.k === 'm') return !!(r.row && (r.row.bot || BOTS[r.row.uid])); var p = postById(r.id); return !!(p && aiSlipOff(p)); }
+  function aiSlipOff(p){ return !!BOTS[p.user_id] && fate(p) !== 'cashed'; }
+  function forYou(me){ var it = [], kept = MSG.filter(keepM).filter(function(m){ return !aiRowM(m); }), have = {}, RW = {}, lone = {};
+    kept.forEach(function(m){ if(!rtOf(m)) have['m' + m.id] = 1; }); POSTS.forEach(function(p){ if(!held(p) && shown(fate(p)) && !aiSlipOff(p)) have['p' + p.id] = 1; });
     kept.forEach(function(m){ var k = rtKey(m); if(rtOf(m) && !RW[k]) RW[k] = rtWho(m); });
     kept.forEach(function(m){ var r = rtOf(m), k = rtKey(m); if(r){ if(have[k] || lone[k]) return; lone[k] = 1; it.push({s: -hrs(m.at) + 2 + (FOL[m.uid] ? 5 : 0) + (mine(m) && hrs(m.at) < 1 ? 40 : 0), h: function(){ return row(m); }}); return; }
-      if(m.bot && ++botw > 1) return; it.push({s: -hrs(m.at) + Math.min(4, m.likes * .7 + m.replies * .9 + (+m.reposts || 0) * .9) + (RW[k] ? 3 : 0) + (FOL[m.uid] ? 5 : 0) + (mine(m) && hrs(m.at) < 1 ? 40 : 0) - (m.bot ? 5 : 0), h: function(){ return say(m, {why: RW[k]}); }}); });
+      it.push({s: -hrs(m.at) + Math.min(4, m.likes * .7 + m.replies * .9 + (+m.reposts || 0) * .9) + (RW[k] ? 3 : 0) + (FOL[m.uid] ? 5 : 0) + (mine(m) && hrs(m.at) < 1 ? 40 : 0), h: function(){ return say(m, {why: RW[k]}); }}); });
     SHAKES.forEach(function(x){ var t = x && (x.at || x.created_at), u = x && (x.uid || x.user_id); if(t && !BLK[u]) it.push({s: -hrs(t) + 3 + (FOL[u] ? 5 : 0), h: function(){ return '<div class="tlsh">' + shakeApi().card(x) + '</div>'; }}); });
-    POSTS.forEach(function(p){ if(held(p)) return; var st = fate(p); if(!shown(st)) return; var c = st === 'cashed', t = c ? Math.min(Date.now(), +new Date(p.last_ko || p.created_at) + 3 * 36e5) : p.created_at, h = hrs(t); if(c && h > 48) return;
+    POSTS.forEach(function(p){ if(held(p)) return; var st = fate(p); if(!shown(st)) return; if(aiSlipOff(p)) return; var c = st === 'cashed', t = c ? Math.min(Date.now(), +new Date(p.last_ko || p.created_at) + 3 * 36e5) : p.created_at, h = hrs(t); if(c && h > 48) return;
       var rw = RW['p' + p.id], why = (c ? (h < 24 ? 'Cashed in the last day' : '') : whyOf(p)) || rw || '', x = {s: -h + Math.min(4, (p.score || 0) * .7 + (CNT[p.id] || 0) * .9) + (c ? 2 : 3) + (why && !c && why !== rw ? 6 : 0) + (rw ? 3 : 0) + (FOL[p.user_id] ? 5 : 0) + (p.user_id === me && hrs(p.created_at) < 1 ? 40 : 0), h: function(){ return card(p, me, null, false, why); }};
-      if(BOTS[p.user_id]){ x.s -= 4; bots.push(x); } else it.push(x); });
-    function by(a, b){ return b.s - a.s; } bots.sort(by).slice(0, 2).forEach(function(x){ it.push(x); }); it.sort(by);
+      it.push(x); });
+    function by(a, b){ return b.s - a.s; } it.sort(by);
     var hs = houses(), sw = hs.filter(isSweep)[0], rest = hs.filter(function(c){ return c !== sw; }), out = it.slice(0, 80).map(function(x){ return x.h(); });
     rest.slice(0, 2).forEach(function(c, i){ out.splice(Math.min(out.length, 4 + i * 5), 0, house(c)); }); if(sw) out.splice(Math.min(out.length, 1), 0, house(sw, true)); return out; }
   function tlRender(){ var me = A && A.user ? A.user.id : null; gradeHouse(); newBtn(); setTimeout(gLines, 0);
