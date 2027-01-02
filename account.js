@@ -1047,7 +1047,7 @@ window.bsPushKeep = window.bsPushKeep || (function(){
     g.shown = 1; set(GO, g); show(); }
   function show(){ var st = document.createElement('style'); st.textContent = "\n.impn{position:fixed;left:10px;right:10px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:130;max-width:500px;margin:0 auto;background:#0D171E;color:#fff;border-radius:16px;padding:14px 14px 12px;box-shadow:0 10px 30px rgba(0,0,0,.35);font-family:inherit;transform:translateY(12px);opacity:0;transition:transform .2s,opacity .2s}\n.impn.in{transform:none;opacity:1}\n@media (prefers-reduced-motion: reduce){.impn{transition:none}}\n.impn .r{display:flex;gap:12px;align-items:center} .impn .ic{font-size:28px;line-height:1} .impn b{display:block;font-size:16px;line-height:1.25}\n.impn .r span{font-size:13px;line-height:1.4;opacity:.85}\n.impn .f{display:flex;gap:8px;margin-top:12px} .impn .f a,.impn .f button{font:inherit;font-weight:800;font-size:15px;border-radius:10px;padding:11px 14px;text-align:center;cursor:pointer}\n.impn .f a{flex:1;background:#D23A2C;color:#fff;text-decoration:none} .impn .f button{background:none;color:#fff;border:1px solid rgba(255,255,255,.35)}\n"; (document.head || document.documentElement).appendChild(st);
     el = document.createElement('div'); el.className = 'impn'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Placed it on FanDuel?');
-    el.innerHTML = '<div class="r"><div class="ic" aria-hidden="true">🧾</div><div><b>Placed it on FanDuel?</b><span>Screenshot the slip and add it. We\'ll sweat every leg on Live and grade it.</span></div></div>'
+    el.innerHTML = '<div class="r"><div class="ic" aria-hidden="true">🧾</div><div><b>Placed it on FanDuel?</b><span>Screenshot the slip and add it. We\'ll sweat every leg on Games and grade it.</span></div></div>'
       + '<div class="f"><a href="/me/#import" data-impn="add">Add screenshot</a><button type="button" data-impn="no">Not now</button></div>';
     document.body.appendChild(el); requestAnimationFrame(function(){ el.classList.add('in'); }); track('imp_nudge_shown');
     el.addEventListener('click', function(e){ var b = e.target.closest('[data-impn]'); if(!b) return; var a = b.getAttribute('data-impn'), r = get(REST) || {};
@@ -1614,7 +1614,24 @@ window.bsPushKeep = window.bsPushKeep || (function(){
       A.client.rpc('bs_report_user', {p_user: uid, p_reason: 'Photo: ' + WHY[+b.getAttribute('data-w')]}).then(function(r){ if(r && r.error) return no();
         if(RE.test(code || '')){ var l = hid(); if(l.indexOf(code) < 0) l.push(code); try { localStorage.setItem('bs_phx', JSON.stringify(l.slice(-200))); } catch(x){} hide(); }
         sheet('<h3>Reported' + X + '</h3><p>Thanks. That photo is hidden for you now. BetSweep reviews every report within 24 hours and removes what breaks the rules. @' + esc(h) + ' isn’t told who reported it.</p><div class="row"><button type="button" class="pri" data-px>Done</button></div>', 'Reported'); }, no); }); }
-  window.bsPhoto = {is: function(e){ return RE.test(e || ''); }, url: url, field: field, report: report, sweep: sweep};
+  /* 1/1/27 a photo in a Tailgate post (timeline.py; sql/timeline_v2_social.sql). The same function checks it before anyone sees it. The phone
+     draws a new JPEG, 1,280px on the long side at most, which leaves the camera's hidden data (location) behind. */
+  var PREADY = null;
+  function postReady(){ if(!PREADY) PREADY = fetch(FN).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){ return !!(j && j.post); }, function(){ PREADY = null; return false; }); return PREADY; }
+  function shrink(file){ return new Promise(function(ok, no){ if(!file || !/^image\//.test(file.type || '')) return no(new Error('type')); var u = URL.createObjectURL(file), im = new Image();
+    im.onload = function(){ URL.revokeObjectURL(u); var sw = im.naturalWidth, sh = im.naturalHeight, sx = 0, sy = 0; if(sw < 64 || sh < 64) return no(new Error('small'));
+      if(sw > sh * 2.8){ sx = (sw - sh * 2.8) / 2; sw = sh * 2.8; } if(sh > sw * 2.8){ sy = (sh - sw * 2.8) / 2; sh = sw * 2.8; }   // a very long strip keeps its middle
+      var k = Math.min(1, 1280 / Math.max(sw, sh)), w = Math.max(64, Math.round(sw * k)), h = Math.max(64, Math.round(sh * k)), cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+      var c = cv.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, w, h); c.drawImage(im, sx, sy, sw, sh, 0, 0, w, h);
+      var q = .84, b; do { b = cv.toDataURL('image/jpeg', q).split(',')[1] || ''; q -= .12; } while(b.length > 800000 && q > .3);
+      if(b.length > 900000) return no(new Error('big')); ok({b64: b, w: w, h: h, url: 'data:image/jpeg;base64,' + b}); };
+    im.onerror = function(){ URL.revokeObjectURL(u); no(new Error('load')); }; im.src = u; }); }
+  function postSend(file){ var A = acc(); if(!A || !A.user) return Promise.resolve({error: 'Sign in first.'});
+    return shrink(file).then(function(p){ return A.client.auth.getSession().then(function(s){ var t = s && s.data && s.data.session && s.data.session.access_token; if(!t) return {error: 'Sign in again, then try once more.'};
+      return call({img: p.b64, mode: 'post'}, t).then(function(r0){ return r0.json().then(function(j){ if(!j || !/^[0-9a-f]{16}$/.test(j.code || '')){ track('post_photo_no', {why: (j && j.why) || String(r0.status)}); return {error: (j && j.error) || 'Your photo didn’t save. Try again in a minute.'}; }
+        track('post_photo'); return {code: j.code, w: +j.w || p.w, h: +j.h || p.h, url: p.url}; }); }); }).catch(function(){ return {error: 'Your photo didn’t go through. Check your connection and try again.'}; }); },
+      function(){ return {error: 'We can’t read that file as a photo. Try another.'}; }); }
+  window.bsPhoto = {is: function(e){ return RE.test(e || ''); }, url: url, field: field, report: report, sweep: sweep, post: {ready: postReady, send: postSend, url: function(c){ return /^[0-9a-f]{16}$/.test(c || '') ? 'https://fuwiqijgkgbzvnfnsans.supabase.co/storage/v1/object/public/posts/' + c + '.jpg' : ''; }}};
 })();
 
 (function(){ var T = null, TZ = 'bs_alert_tz', ON = 'bs_bell';
