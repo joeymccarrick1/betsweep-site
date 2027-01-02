@@ -412,14 +412,15 @@ html.lgopen{overflow:hidden}
 .fzmore{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 2px 8px}
 .fzmore span{font:700 13px/1 var(--ctl,var(--display));letter-spacing:.09em;text-transform:uppercase;color:var(--mute);margin-right:2px}
 .fzmore a{display:inline-flex;align-items:center;min-height:40px;box-sizing:border-box;border:1px solid var(--line);border-radius:20px;padding:0 11px;color:var(--ink);text-decoration:none;font:700 15px/1 var(--ctl,var(--display));letter-spacing:.01em;text-transform:none}
-#fzteam{scroll-margin-top:84px}
+#fzteam,#sfgrade,#sfebuild,#sfnbuild,#sfbyhand{scroll-margin-top:84px}
 .fzwh{display:block;font:700 13px/1 var(--ctl,var(--display));letter-spacing:.09em;text-transform:uppercase;color:var(--mute);padding:14px 14px 0}
 .tm-wrap .fzwh + .mode{padding-top:8px}
 .fzsteps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:6px 14px 10px;padding:0;list-style:none}
 .fzsteps li{display:flex;align-items:center;gap:7px;font-size:13.5px;line-height:1.25;color:var(--ink)}
 .fzsteps i{font:700 14px/1 var(--ctl,var(--display));font-style:normal;flex:none;width:22px;height:22px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;color:var(--mute)}
-.tm-wrap #sleeperBox.conn .fzsteps{display:none}
-@media (max-width:760px){ .tm-wrap .connect{display:block} .tm-wrap .connect input{display:block;width:100%;box-sizing:border-box;margin:0 0 10px} .tm-wrap .connect #go{display:block;width:100%;min-height:52px} .tm-wrap .connect .howd{margin-top:12px} }
+.tm-wrap #sleeperBox.conn .fzsteps,.tm-wrap.fzhas .fzsteps{display:none}
+.fzalt{margin:0;padding:0 14px 12px;font-size:13.5px;color:var(--mute)} .fzalt a{color:var(--ink)}
+@media (max-width:760px){ .tm-wrap .connect{display:block} .tm-wrap .connect input{display:block;width:100%;box-sizing:border-box;margin:0 0 10px} .tm-wrap .connect #go,.tm-wrap form.connect button{display:block;width:100%;min-height:52px} .tm-wrap .connect .howd{margin-top:12px} }
 .fzsub{margin:0;padding:0 14px 10px;color:var(--mute);font-size:13px;line-height:1.4}
 .fzlk{margin-left:auto;font:700 13px/1 var(--ctl,var(--display));font-style:normal;letter-spacing:.04em;text-transform:uppercase;color:var(--ink);text-decoration:none;white-space:nowrap}
 .fzcl{list-style:none;margin:0;padding:0 14px 6px}
@@ -573,7 +574,7 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
   <div class="mast">
     <img src="/logo.png" alt="BetSweep" loading="lazy" decoding="async">
     <span class="bspth" hidden></span>
-    <p>Import your Sleeper league and the model grades it: the lineup it would start under your league's scoring, how many points you are leaving on the bench, your matchup odds, and the best free agents available. 345 players projected for Week 17. Built Fri 1/1 8:02 PM CT.</p>
+    <p>Import your Sleeper league and the model grades it: the lineup it would start under your league's scoring, how many points you are leaving on the bench, your matchup odds, and the best free agents available. 345 players projected for Week 17. Built Fri 1/1 8:42 PM CT.</p>
   </div>
   <nav class="nav" aria-label="jump to game"><a href="/boards/" class="tool">Matchup Boards</a> <a href="/team/compare/">Who should I start?</a> <a href="/trade/">Trade calculator</a> <a href="/dfs/">DFS</a></nav>
   
@@ -583,7 +584,7 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
 <div class="grid" style="display:block">
 <div class="tm-wrap">
  <div class="quick"><a class="bsbtn sec" href="/team/compare/">Who should I start?</a><a class="bsbtn sec" href="/trade/#league">Buy or sell?</a></div>
- <section class="fzask" id="fzask" aria-label="What do you want to do?"><h2 class="fzq">What do you want to do?</h2><div class="fzbig"><a href="#fzteam" class="fzbg main"><span class="fzic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9"/><path d="M17 17l2 2 3-4"/></svg></span><b>Set my lineup</b><small>Type your Sleeper name. See who to start and your chance to win.</small><span class="fzch" aria-hidden="true">›</span></a><a href="/team/compare/" class="fzbg"><span class="fzic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg></span><b>Who do I start?</b><small>Pick two players. Get one call.</small><span class="fzch" aria-hidden="true">›</span></a><a href="/trade/" class="fzbg"><span class="fzic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M5 8h14M5 8l-2.5 6a3 3 0 0 0 5 0zM19 8l-2.5 6a3 3 0 0 0 5 0zM8 20h8"/></svg></span><b>Is this trade fair?</b><small>Put in both sides. See who wins it.</small><span class="fzch" aria-hidden="true">›</span></a></div><div class="fzmore"><span>More</span><a href="/playoffs/">Schedule</a><a href="/trade/#league">Buy or sell</a><a href="/dfs/">DFS</a><a href="/survivor/">Survivor</a></div></section>
+ <section class="fzask" id="fzask" aria-label="What do you want to do?"><h2 class="fzq">What do you want to do?</h2><div class="fzbig"><a href="#fzteam" class="fzbg main" data-focus="#user"><span class="fzic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9"/><path d="M17 17l2 2 3-4"/></svg></span><b>Set my lineup</b><small>Type your Sleeper name. See who to start and your chance to win.</small><span class="fzch" aria-hidden="true">›</span></a><a href="/team/compare/" class="fzbg"><span class="fzic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg></span><b>Who do I start?</b><small>Pick two players. Get one call.</small><span class="fzch" aria-hidden="true">›</span></a><a href="/trade/" class="fzbg"><span class="fzic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M5 8h14M5 8l-2.5 6a3 3 0 0 0 5 0zM19 8l-2.5 6a3 3 0 0 0 5 0zM8 20h8"/></svg></span><b>Is this trade fair?</b><small>Put in both sides. See who wins it.</small><span class="fzch" aria-hidden="true">›</span></a></div><div class="fzmore"><span>More</span><a href="/playoffs/">Schedule</a><a href="/trade/#league">Buy or sell</a><a href="/dfs/">DFS</a><a href="/survivor/">Survivor</a></div></section>
  <section class="panel" id="fzteam">
   <span class="fzwh">Where is your team?</span>
   <div class="mode"><button type="button" class="on" data-m="sleeper">Sleeper</button><button type="button" data-m="manual">ESPN, Yahoo, other</button></div>
@@ -670,7 +671,7 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
   </div>
  </div>
 </div>
-<script src="/team/data-e497760899f3.js"></script>
+<script src="/team/data-1e4e4c487302.js"></script>
 <script>
 (function(){
   function $(s, r){ return (r || document).querySelector(s); }
@@ -983,17 +984,17 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
 </script>
 <script>
 (function(){
-  var a = document.getElementById('fzask'), box = document.getElementById('sleeperBox'), out = document.getElementById('out'), man = document.getElementById('manualBox');
-  if(!a || !box) return;
-  var hand = false; try{ hand = localStorage.getItem('bs_team_mode') === 'manual' && !!localStorage.getItem('bs_manual'); }catch(e){}
-  function sync(){ a.hidden = hand || box.classList.contains('conn') || !!(out && !out.hidden); }
+  var a = document.getElementById('fzask'), wrap = document.querySelector('.tm-wrap');
+  if(!wrap) return;
+  var hand = false; try{ hand = !!document.getElementById('manualBox') && localStorage.getItem('bs_team_mode') === 'manual' && !!localStorage.getItem('bs_manual'); }catch(e){}
+  function sync(){ var sc = wrap.querySelector('#fzsc'); var on = hand || !!wrap.querySelector('#sleeperBox.conn, #out:not([hidden])') || !!(sc && !sc.hidden && sc.getClientRects().length && sc.childNodes.length); if(a && a.hidden !== on) a.hidden = on; if(wrap.classList.contains('fzhas') !== on) wrap.classList.toggle('fzhas', on); }
   sync();
-  try{ var mo = new MutationObserver(sync); mo.observe(box, {attributes: true, attributeFilter: ['class']}); if(out) mo.observe(out, {attributes: true, attributeFilter: ['hidden']}); }catch(e){}
-  var go = a.querySelector('a[href="#fzteam"]');
-  if(go) go.addEventListener('click', function(e){ e.preventDefault(); var p = document.getElementById('fzteam'); if(!p) return;
+  try{ new MutationObserver(sync).observe(wrap, {attributes: true, subtree: true, attributeFilter: ['class', 'hidden']}); }catch(e){}
+  var go = a && a.querySelector('a.main[href^="#"]');
+  if(go) go.addEventListener('click', function(e){ e.preventDefault(); var p = document.querySelector(go.getAttribute('href')); if(!p) return;
     var calm = false; try{ calm = matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(x){}
     p.scrollIntoView({block: 'start', behavior: calm ? 'auto' : 'smooth'});
-    var u = document.getElementById('user'); if(u && !box.hidden) setTimeout(function(){ try{ u.focus({preventScroll: true}); }catch(x){} }, calm ? 0 : 450); });
+    var u = go.dataset.focus && p.querySelector(go.dataset.focus); if(u && u.getClientRects().length) setTimeout(function(){ try{ u.focus({preventScroll: true}); }catch(x){} }, calm ? 0 : 450); });
 })();
 </script>
 <script>window.bsBk3 = window.bsBk3 || function(o, bk){
