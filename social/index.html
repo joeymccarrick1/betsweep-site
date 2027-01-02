@@ -593,9 +593,12 @@ d.addEventListener('pointerdown',function(){var n=Date.now();if(n-t0>60000){t0=n
   function board(u){ var c = BD[u]; if(!c || Date.now() - c.t > 25000) c = BD[u] = {t: Date.now(), p: get(u, {cache: 'no-store'})}; return c.p; }
   function base(sp){ return 'https://site.api.espn.com/apis/site/v2/sports/' + ESPN[sp] + '/'; }
   /* the game as ESPN has it now; null = ESPN gave no answer, {none: 1} = it answered and has no such game */
-  function game(k){ return board(base(k.sp) + 'scoreboard?dates=' + k.day + (k.sp === 'cbb' ? '&groups=50&limit=400' : k.sp === 'cfb' ? '&groups=80&limit=200' : '')).then(function(j){ if(!j || !Array.isArray(j.events)) return null;
+  function near(d, n){ return new Date(Date.UTC(+d.slice(0, 4), +d.slice(4, 6) - 1, +d.slice(6) + n)).toISOString().slice(0, 10).replace(/-/g, ''); }
+  /* 1/2: ESPN can list a game under the day before or after the one it is played on (Texas-Wake Forest), so a miss asks those two days as well */
+  function game(k){ return onDay(k, k.day).then(function(g){ return !g || !g.none ? g : onDay(k, near(k.day, -1)).then(function(b){ return b && !b.none ? b : onDay(k, near(k.day, 1)).then(function(c){ return c && !c.none ? c : b && c ? g : null; }); }); }); }
+  function onDay(k, day){ return board(base(k.sp) + 'scoreboard?dates=' + day + (k.sp === 'cbb' ? '&groups=50&limit=400' : k.sp === 'cfb' ? '&groups=80&limit=200' : '')).then(function(j){ if(!j || !Array.isArray(j.events)) return null;
     for(var i = 0; i < j.events.length; i++){ var ev = j.events[i], c = (ev.competitions || [])[0] || {}, by = {}; (c.competitors || []).forEach(function(x){ by[x.homeAway] = x; });
-      if(!by.away || !by.home || ab(k.sp, (by.away.team || {}).abbreviation) !== k.a || ab(k.sp, (by.home.team || {}).abbreviation) !== k.h) continue;
+      if(!by.away || !by.home || ab(k.sp, (by.away.team || {}).abbreviation) !== k.a || ab(k.sp, (by.home.team || {}).abbreviation) !== k.h || (day !== k.day && eday(ev.date) !== k.day)) continue;
       var t = (c.status || ev.status || {}).type || {}, s = c.situation || {}, nm = function(x){ return x.team.location || x.team.shortDisplayName || x.team.displayName || ''; };
       return {id: String(ev.id), ko: +new Date(ev.date), st: t.state || 'pre', ck: String(t.shortDetail || '').replace(/ - /g, ' '), ac: hex(by.away), hc: hex(by.home), as: by.away.score, hs: by.home.score, an: k.sp === 'nfl' || k.sp === 'nba' || k.sp === 'nhl' || k.sp === 'mlb' ? by.away.team.shortDisplayName || nm(by.away) : nm(by.away),
         hn: k.sp === 'nfl' || k.sp === 'nba' || k.sp === 'nhl' || k.sp === 'mlb' ? by.home.team.shortDisplayName || nm(by.home) : nm(by.home), ps: poss(s, by)}; }
