@@ -1,0 +1,265 @@
+{
+ "mirrored": "2027-01-02T11:12:46Z",
+ "carried": 84,
+ "files": {
+  "nba/scoreboard.json": {
+   "ok": true,
+   "n": 24,
+   "how": "one request a day (3 of 3 days answered)"
+  },
+  "nba/injuries.json": {
+   "ok": true,
+   "n": 132
+  },
+  "nba/box-401910235.json": {
+   "ok": true,
+   "stale": true,
+   "why": "final, kept from the last run"
+  },
+  "nba/box-401910236.json": {
+   "ok": true,
+   "stale": true,
+   "why": "final, kept from the last run"
+  },
+  "nba/box-401910237.json": {
+   "ok": true,
+   "stale": true,
+   "why": "final, kept from the last run"
+  },
+  "nba/box-401910238.json": {
+   "ok": true,
+   "stale": true,
+   "why": "final, kept from the last run"
+  },
+  "nba/box-401910239.json": {
+   "ok": true,
+   "stale": true,
+   "why": "final, kept from the last run"
+  },
+  "nba/box-401910240.json": {
+   "ok": true,
+   "stale": true,
+   "why": "final, kept from the last run"
+  },
+  "nba/depth.json": {
+   "ok": true,
+   "stale": true,
+   "why": "read every 6 hours"
+  },
+  "epl/scoreboard.json": {
+   "ok": true,
+   "n": 27,
+   "how": "one request a day (14 of 14 days answered)"
+  },
+  "epl/lineups.json": {
+   "ok": true,
+   "n": 2
+  },
+  "epl/fpl.json": {
+   "ok": true,
+   "n": 695
+  },
+  "cfb/scoreboard.json": {
+   "ok": true,
+   "n": 13,
+   "how": "one request a day (19 of 19 days answered)"
+  },
+  "cbb/scoreboard.json": {
+   "ok": true,
+   "n": 200,
+   "how": "one request a day (4 of 4 days answered)"
+  },
+  "bun/scoreboard.json": {
+   "ok": true,
+   "n": 13,
+   "how": "one request a day (14 of 14 days answered)"
+  },
+  "bun/lineups.json": {
+   "ok": true,
+   "n": 0
+  },
+  "bun/season.json": {
+   "ok": true,
+   "n": 126,
+   "with_players": 126
+  },
+  "lal/scoreboard.json": {
+   "ok": true,
+   "n": 20,
+   "how": "one request a day (14 of 14 days answered)"
+  },
+  "lal/lineups.json": {
+   "ok": true,
+   "n": 0
+  },
+  "lal/season.json": {
+   "ok": true,
+   "n": 172,
+   "with_players": 172
+  },
+  "sea/scoreboard.json": {
+   "ok": true,
+   "n": 30,
+   "how": "one request a day (14 of 14 days answered)"
+  },
+  "sea/lineups.json": {
+   "ok": true,
+   "n": 1
+  },
+  "sea/season.json": {
+   "ok": true,
+   "n": 160,
+   "with_players": 160
+  },
+  "mls/scoreboard.json": {
+   "ok": true,
+   "n": 0,
+   "how": "one request a day (14 of 14 days answered)"
+  },
+  "mls/lineups.json": {
+   "ok": true,
+   "n": 0
+  },
+  "mls/season.json": {
+   "ok": true,
+   "n": 538,
+   "with_players": 538
+  },
+  "fra/scoreboard.json": {
+   "ok": true,
+   "n": 9,
+   "how": "one request a day (14 of 14 days answered)"
+  },
+  "fra/lineups.json": {
+   "ok": true,
+   "n": 0
+  },
+  "fra/season.json": {
+   "ok": true,
+   "n": 126,
+   "with_players": 126
+  },
+  "ucl/scoreboard.json": {
+   "ok": true,
+   "n": 0,
+   "how": "one request a day (14 of 14 days answered)"
+  },
+  "ucl/lineups.json": {
+   "ok": true,
+   "n": 0
+  },
+  "ucl/season.json": {
+   "ok": true,
+   "n": 108,
+   "with_players": 108
+  },
+  "uel/scoreboard.json": {
+   "ok": true,
+   "n": 0,
+   "how": "one request a day (14 of 14 days answered)"
+  },
+  "uel/lineups.json": {
+   "ok": true,
+   "n": 0
+  },
+  "uel/season.json": {
+   "ok": true,
+   "n": 108,
+   "with_players": 108
+  },
+  "uecl/scoreboard.json": {
+   "ok": true,
+   "n": 0,
+   "how": "one request a day (14 of 14 days answered)"
+  },
+  "uecl/lineups.json": {
+   "ok": true,
+   "n": 0
+  },
+  "uecl/season.json": {
+   "ok": true,
+   "n": 108,
+   "with_players": 108
+  },
+  "fac/scoreboard.json": {
+   "ok": true,
+   "n": 32,
+   "how": "one request a day (14 of 14 days answered)"
+  },
+  "fac/lineups.json": {
+   "ok": true,
+   "n": 0
+  },
+  "fac/season.json": {
+   "ok": true,
+   "n": 60,
+   "with_players": 60
+  },
+  "efl/scoreboard.json": {
+   "ok": true,
+   "n": 1,
+   "how": "one request a day (14 of 14 days answered)"
+  },
+  "efl/lineups.json": {
+   "ok": true,
+   "n": 0
+  },
+  "efl/season.json": {
+   "ok": true,
+   "n": 88,
+   "with_players": 88
+  },
+  "cdr/scoreboard.json": {
+   "ok": true,
+   "n": 8,
+   "how": "one request a day (14 of 14 days answered)"
+  },
+  "cdr/lineups.json": {
+   "ok": true,
+   "n": 0
+  },
+  "cdr/season.json": {
+   "ok": true,
+   "n": 120,
+   "with_players": 120
+  },
+  "dfb/scoreboard.json": {
+   "ok": true,
+   "n": 0,
+   "how": "one request a day (14 of 14 days answered)"
+  },
+  "dfb/lineups.json": {
+   "ok": true,
+   "n": 0
+  },
+  "dfb/season.json": {
+   "ok": true,
+   "n": 56,
+   "with_players": 56
+  },
+  "cit/scoreboard.json": {
+   "ok": true,
+   "n": 1,
+   "how": "one request a day (14 of 14 days answered)"
+  },
+  "cit/lineups.json": {
+   "ok": true,
+   "n": 0
+  },
+  "cit/season.json": {
+   "ok": true,
+   "n": 33,
+   "with_players": 33
+  },
+  "epl/season.json": {
+   "ok": true,
+   "n": 181,
+   "with_players": 181
+  },
+  "ch2/season.json": {
+   "ok": true,
+   "n": 300,
+   "with_players": 300
+  }
+ }
+}
